@@ -1,4 +1,4 @@
-# Les seize shorts — textes d'accompagnement
+# Les dix-sept shorts — textes d'accompagnement
 
 **Propositions de l'agent, à valider par le décideur.** Rien ici n'est publié : ces textes sont prêts à coller le jour où
 les films seront postés. Ils ne promettent rien que le jeu ne fasse (ni avis, ni chiffre, ni durée de jeu), et ne nomment
@@ -26,8 +26,8 @@ shorts 3, 6, 8 et 9, un seul chaque fois (le décideur : « Diversifie les angle
 Mots-clés proposés, à choisir selon le réseau : `#ISNAD` `#jeuvideo` `#jeuderole` `#JRPG` `#pixelart` `#jeuindependant`
 `#histoire` `#histoiredelislam` `#Compagnons`
 
-**Images générées par IA.** Les deux premières secondes des shorts 1 et 2 sont un plan d'ambiance généré par IA (une
-lampe et des rouleaux ; un désert à l'aube). Les réseaux demandent de le signaler à la publication. Tout le reste est le
+**Images générées par IA.** Les deux premières secondes des shorts 1, 2 et 17 sont un plan d'ambiance généré par IA (une
+lampe et des rouleaux ; un désert à l'aube ; une avenue entre des tours de verre). Les réseaux demandent de le signaler à la publication. Tout le reste est le
 jeu lui-même, filmé image par image.
 
 ## 1 — « De qui tiens-tu cela ? »
@@ -198,3 +198,16 @@ il se présente lui-même devant le juge Shurayh.
 
 *À valider de près : la parole citée (« Parole de vérité par laquelle on vise le faux. » — 'Alî ibn Abî Tâlib, Muslim),
 telle que le jeu l'affiche ; et la scène devant le juge Shurayh, telle que le récit la joue.*
+
+## 17 — « Combien ça a fait de vues ? »
+
+`17-bande-annonce.mp4` · 30 s · *ajouté le 29 novembre (D243) : une bande-annonce de tout le jeu*
+
+**Titre.** Combien ça a fait de vues ?
+
+**Description.** En 2084, dans une ville de verre, on ne demande plus « De qui tiens-tu cela ? ». Un râwî remonte la Chaîne
+jusqu'aux Compagnons : cinq sagas, de 632 à 661, et des combats où l'on n'affronte jamais des personnes.
+
+**Image générée par IA.** Les deux premières secondes (une avenue vide entre des tours de verre, au crépuscule) sont un
+plan d'ambiance généré par IA (Higgsfield). À signaler à la publication. Tout le reste est le jeu lui-même, filmé image par
+image.

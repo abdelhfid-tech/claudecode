@@ -2771,6 +2771,58 @@ pages privées de son compte.
   réécrite).** Après D205, on propose d'ajouter à l'exigence 2 : « L'émotion d'un Compagnon passe par l'attitude du corps
   et les bulles ; celle des autres peut aussi passer par le visage. » (aujourd'hui, l'exigence dit : « Le caractère et
   l'émotion passent toujours par le costume, l'attribut et l'attitude du corps (`D.POSES`). »)
+- [ ] **D243. Une vidéo promotionnelle avec Higgsfield : le short 17, « Combien ça a fait de vues ? » (le décideur,
+  29 novembre ; le film, son montage et ses légendes sont des propositions de l'agent, à valider).** « Génère moi une vidéo
+  promotionnelle avec higgsfield ». Ses choix, à nos quatre questions : un short vertical de 30 s ; les 50 crédits
+  gratuits du compte Higgsfield, sans achat ; des plans IA d'une ville de verre au crépuscule ; le jeu en entier.
+  - **Ce que Higgsfield a fait.** Higgsfield, le 29 novembre, depuis le compte du décideur (formule gratuite, 50
+    crédits). Plusieurs modèles ont été refusés sans rien facturer : Seedance 2.5 et Seedance 2.5 Flash (« Plus plan »),
+    Kling 4.0 Flash et Grok Video 1.5 Lite (« Basic plan »). Le seul modèle accepté est **Minimax Hailuo 2.3** : 6 s, en
+    1366 × 768, sans son, 6 crédits le plan. Trois plans ont été faits, pour **18 crédits** ; il en reste 32. Les prompts,
+    gardés ici selon la règle de `docs/propriete-intellectuelle.md` § 2.8 :
+    1. « Wide establishing shot with a slow, smooth aerial drift: an invented futuristic city of tall glass towers rising
+       above a calm turquoise creek at golden-hour dusk. Saturated orange, pink and violet sky, warm sunlight reflecting on
+       mirrored facades. At the foot of the towers, an old low quarter of flat-roofed sandstone houses with wooden lattice
+       screens, and a long curved viaduct crossing the water. Luminous, vivid, cinematic, high dynamic range. The city is
+       completely empty: no people, no animals, no birds, no vehicles, no boats, no text, no letters, no signs, no logos, no
+       billboards, no recognizable landmarks, no domes, no minarets, no religious buildings. »
+    2. « Slow forward dolly at ground level along a wide, empty avenue between tall modern glass skyscrapers at dusk. A
+       glowing, saturated orange and pink sky; warm reflections slide across the mirrored facades; the smooth stone pavement
+       shines with the evening light; tall street lamps softly turn on one after another. Only modern glass towers.
+       Luminous, vivid, cinematic, steady camera. Completely empty: no people, no animals, no birds, no cars, no text, no
+       letters, no signs, no logos, no billboards, no screens showing images, no recognizable landmarks, no old buildings,
+       no towers with balconies, no domes, no minarets, no religious buildings. »
+    3. « Low-angle shot slowly tilting upward along gleaming modern glass tower facades toward a vivid dusk sky streaked
+       with orange, magenta and violet clouds. Golden sun flares glint and travel across the mirrored windows; abstract
+       modern architecture with clean straight lines. Only modern glass towers. Luminous, saturated, cinematic, smooth
+       camera motion. No people, no animals, no birds, no text, no letters, no signs, no logos, no billboards, no
+       recognizable landmarks, no old buildings, no domes, no minarets, no spires, no religious buildings. »
+  - **La relecture, image par image** (D171, D206).
+    - Le plan 1 est **écarté** : malgré le prompt, son vieux quartier montre deux tours qui se lisent comme des minarets,
+      avec des coupoles.
+    - Le plan 3 est **écarté** : dans le cadrage vertical du short, une petite flèche coiffée d'une coupole reste au bord
+      droit pendant tout le plan.
+    - Le plan 2 est **retenu**, ses 3 premières secondes seulement. Une petite tour à coupole entre au bord gauche après
+      3,2 s, hors du cadrage vertical ; le fichier gardé s'arrête avant elle.
+    - Ce qu'on voit : des tours de verre inventées, une avenue vide, un ciel rose. Ni personne, ni animal, ni lettre, ni
+      enseigne, ni monument, ni édifice religieux.
+    - `promo/shorts/plans-ia/verre.mp4` (0 à 3 s), hors du dépôt comme les autres. Le prompt ne nomme aucune ville réelle.
+  - **Le short** (`promo/shorts/17-bande-annonce.js`, 30 s avec le plan du soutien).
+    - Les plans, dans l'ordre :
+      - l'accroche, « Combien ça a fait de vues ? » (la question que le jeu fait dire au vieil homme, D233), posée sur la
+        ville de verre, qui se dissout dans la Cité-Miroir du jeu ;
+      - le vieil homme, sa réplique dite par le jeu ;
+      - les quartiers (« Les quartiers de la Cité », leur nom dans le jeu) ;
+      - la Chaîne, tous ses maillons ouverts ;
+      - Abû Bakr, Khâlid et 'Uthmân en marche (noms, Lumières et années lus dans le jeu) ;
+      - un combat, avec la légende du short 09, « On n'y combat jamais des personnes. », les rangées du groupe hors champ
+        (D172) ;
+      - le carton final et le plan du soutien.
+    - Les percussions seules (D176). Aucune phrase nouvelle : les légendes viennent du jeu ou des films livrés.
+  - **À valider** : le film lui-même (le sujet, l'ordre des plans, l'accroche, les percussions) ; l'usage d'un plan IA de
+    Higgsfield (D171 en limitait l'usage aux plans d'essai d'ElevenLabs). Rien n'est publié. À la publication, le plan
+    d'ouverture se signale comme généré par IA (`promo/shorts/legendes.md`). Contrôles de `shorts.js` : la première image
+    (luminance 108), l'accroche dès l'image 1, la durée (30 s au plus).
 
 ## Autorisations et accès mis de côté jusqu'au retour du décideur
 
@@ -2778,7 +2830,9 @@ Rien de ce qui suit n'a été fait. Chaque point attend un accord explicite.
 
 1. **Services payants de génération** (voix, musique, images) : tout ce que le jeu contient est produit par le code.
    *Exceptions accordées :* le 16 novembre, six images de référence (D153) ; le 17 novembre, trois plans vidéo
-   d'essai pour les shorts, dont deux ont été générés (D171). Rien de cela n'entre dans le jeu ni dans le dépôt.
+   d'essai pour les shorts, dont deux ont été générés (D171) ; le 29 novembre, une vidéo promotionnelle avec Higgsfield,
+   sur les crédits gratuits du compte du décideur : trois plans, 18 crédits, un seul gardé (D243). Rien de cela n'entre
+   dans le jeu ni dans le dépôt.
 2. **Partage ou passage en public de l'Artifact** : le jeu reste privé. *Constat du 15 novembre* : la
    plateforme indique que l'Artifact du **livret** est partagé « par lien ». Ce réglage ne se fait que
    du côté de son propriétaire ; l'agent ne l'a pas fait et ne peut pas le changer. Chaque mise à jour
