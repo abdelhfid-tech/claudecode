@@ -106,9 +106,11 @@ tos = "autocomplétion Google au Maroc (« concept + fès », « concept + casab
 # Familles, concepts et écosystème local : config/assortiment.toml
 
 [source.wikimedia_country]
+# Coupé le 29 novembre 2026 : les pages les plus lues aux USA sont du sport et des célébrités,
+# rien de transposable en produit ou en service. Remettre « true » pour le réactiver.
 family = "attention"
 cadence = "daily"
-enabled = true
+enabled = false
 publishable = true
 tos = "jeu public de Wikimedia (pages vues par pays, confidentialité différentielle)"
 countries = ["US", "CA", "GB", "DE", "ES", "IT", "NL", "FR", "BE", "CH", "LU", "MA", "DZ", "TN", "SN", "CI", "CM", "CD"]

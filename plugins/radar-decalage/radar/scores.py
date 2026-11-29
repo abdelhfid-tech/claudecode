@@ -25,6 +25,18 @@ def _clip(x: float) -> float:
     return max(0.0, min(1.0, x))
 
 
+def _n(x: float) -> str:
+    """Nombre à la française : espaces entre les milliers."""
+    return f"{x:,.0f}".replace(",", "\u202f")
+
+
+def _pct(x: float) -> str:
+    return f"{100 * x:.0f}\u00a0%"
+
+
+SOURCING_LABEL = {"fes": "à Fès", "maroc": "au Maroc", "casablanca": "à Casablanca", "import": "à l'import"}
+
+
 def _log_scale(value: float, top: float) -> float:
     return _clip(math.log10(1 + max(value, 0)) / math.log10(1 + top))
 
@@ -49,11 +61,11 @@ def archetype_scores(e: Any, archetype: dict[str, Any], profile: Any, cfg: dict[
         feas = min(feas, 0.2)
     return {
         "alignement": round(100 * align), "rentabilite": round(100 * renta), "faisabilite": round(100 * feas),
-        "pourquoi_alignement": f"chance de décoller en 12 mois : {e.chance_12m:.0%} (100 = {chance_top:.0%} ou plus)",
-        "pourquoi_rentabilite": f"{e.net_month_success:,.0f} €/mois si ça marche, {e.e24_eur_p50:,.0f} € en moyenne sur 24 mois".replace(",", " "),
-        "pourquoi_faisabilite": (f"{e.hours_24_months:,.0f} h sur 24 mois pour {hours_avail:,.0f} h disponibles, "
-                                 f"{archetype.get('C', 0):,.0f} € de capital pour {capital_max:,.0f} €, "
-                                 f"premiers revenus vers la semaine {t1_weeks:.0f}").replace(",", " ")
+        "pourquoi_alignement": f"chance de décoller en 12 mois : {_pct(e.chance_12m)} (100 = {_pct(chance_top)} ou plus)",
+        "pourquoi_rentabilite": f"{_n(e.net_month_success)} €/mois si ça marche, {_n(e.e24_eur_p50)} € en moyenne sur 24 mois, échecs compris",
+        "pourquoi_faisabilite": (f"{_n(e.hours_24_months)} h sur 24 mois pour {_n(hours_avail)} h disponibles, "
+                                 f"{_n(float(archetype.get('C', 0)))} € de capital pour {_n(capital_max)} €, "
+                                 f"premiers revenus vers la semaine {t1_weeks:.0f}")
                                 + (" ; écarté dans ce scénario" if e.excluded else ""),
     }
 
@@ -89,8 +101,10 @@ def concept_scores(row: dict[str, Any], family: dict[str, Any], live_seasons: se
     return {
         "alignement": round(100 * _clip(align)), "rentabilite": round(100 * _clip(renta)), "faisabilite": round(100 * _clip(feas)),
         "pourquoi_alignement": " · ".join(why_a),
-        "pourquoi_rentabilite": f"marge visée {marge:.0%}, panier ≈ {ticket:.0f} DH (hypothèses de la famille)",
-        "pourquoi_faisabilite": f"approvisionnement {family.get('sourcing', 'casablanca')}" + (f" ; à vérifier : {', '.join(risks)}" if risks else ""),
+        "pourquoi_rentabilite": f"marge visée {_pct(marge)}, panier ≈ {_n(ticket)} DH (hypothèses de la famille)",
+        "pourquoi_faisabilite": (f"marchandise achetée {SOURCING_LABEL.get(family.get('sourcing', 'casablanca'), family.get('sourcing', ''))}"
+                                 + (", fragile" if family.get("fragile") else "")
+                                 + (f" ; à vérifier : {', '.join(risks)}" if risks else "")),
     }
 
 
@@ -111,7 +125,7 @@ def product_scores(row: dict[str, Any], cfg: dict[str, Any] | None = None) -> di
     return {
         "alignement": round(100 * _clip(align)), "rentabilite": round(100 * _clip(renta)), "faisabilite": round(100 * feas),
         "pourquoi_alignement": f"Casablanca {row.get('casablanca')}, Fès {row.get('fes')}, cité {row.get('citations', 0)} fois",
-        "pourquoi_rentabilite": f"marge supposée {marge:.0%} pour ce type de produit",
+        "pourquoi_rentabilite": f"marge supposée {_pct(marge)} pour ce type de produit",
         "pourquoi_faisabilite": ("à vérifier : " + risks) if risks else "aucun risque repéré",
     }
 

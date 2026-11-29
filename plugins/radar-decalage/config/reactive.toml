@@ -23,6 +23,7 @@ days = 2                    # derniers jours de tendances du jour pris en compte
 min_traffic = 1000          # trafic minimal annoncé par Google (« 1K+ »)
 
 [wikimedia]
+enabled = false             # coupé : des pages de sport et de célébrités, pas des produits (voir sources.toml)
 min_views = 20000           # vues minimales de la page aux USA le dernier jour
 lookback_from_days = 3      # « nouvelle » : absente du top US entre J-8 et J-3
 lookback_to_days = 8

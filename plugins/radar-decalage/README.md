@@ -13,11 +13,11 @@ Le paquet Python `radar` (bibliothèque standard uniquement, Python 3.11 ou plus
 | `apple_lookup` | Disponibilité de chaque app suivie, vitrine par vitrine | 27 vitrines |
 | `gtrends_daily` | Tendances du jour de Google Trends | US, FR, MA |
 | `autocomplete` | Autocomplétion Google et YouTube, par pays et par langue (Amazon exclu : robots.txt) | US, FR, BE, Québec, MA, SN, CI |
-| `wikimedia_country` | Pages vues par pays (top par projet, QID suivis, couverture du jour) | 18 pays |
+| `wikimedia_country` | Pages vues par pays. **Coupée** : elle ne remontait que du sport et des célébrités américaines, rien de transposable (`enabled = true` dans `config/sources.toml` pour la remettre) | 18 pays |
 | `autocomplete_villes` | Suggestions Google « tendance + ville » et « métier + ville », chaque lundi | Paris, Lyon, Casablanca, Rabat, Marrakech, Fès, Tanger |
 | `autocomplete_produits` | Produits cherchés à l'achat (« prix … », « ثمن … » au Maroc, « price … » à Dubaï), puis comparés entre Casablanca et Fès, chaque lundi | Maroc, Émirats |
 
-Origines suivies : USA et pays sentinelles, Golfe (App Store, tendances du jour et suggestions aux Émirats, App Store et tendances en Arabie saoudite) et Chine (App Store seulement : Google et Wikipedia y sont bloqués).
+Origines suivies : USA et pays sentinelles, Golfe (App Store, tendances du jour et suggestions aux Émirats, App Store et tendances en Arabie saoudite) et Chine (App Store seulement : Google y est bloqué).
 
 Les données vont dans un espace de travail, jamais dans la branche de code :
 

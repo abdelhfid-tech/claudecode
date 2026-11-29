@@ -115,3 +115,11 @@ def test_gulf_trends_are_candidates_too(tmp_path):
     out = reactive.build(store, date(2026, 11, 28), cfg)
     assert [c["title"] for c in out] == ["Dubai chocolate bar"]  # une seule fois ; la crème déjà en France
     assert "USA" in out[0]["signal"]["source"] or "Émirats" in out[0]["signal"]["source"]
+
+
+def test_page_candidates_are_off_when_disabled(tmp_path):
+    store = RawStore(tmp_path)
+    store.append("wikimedia_country", [page("US", "Q1", "Old_Page", 90000, "2026-11-20")], date(2026, 11, 21))
+    store.append("wikimedia_country", [page("US", "Q2", "New_Format", 40000, "2026-11-27")], date(2026, 11, 28))
+    cfg = {**CFG, "wikimedia": {**CFG["wikimedia"], "enabled": False}}
+    assert reactive.build(store, date(2026, 11, 28), cfg) == []

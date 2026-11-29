@@ -5,7 +5,8 @@ courte liste de candidats, le flux n8n en choisit au plus un, Claude rédige, vo
 
 Trois sources de candidats, toutes déjà collectées :
 - tendances du jour Google aux USA absentes des tendances françaises et marocaines ;
-- pages Wikipedia nouvelles dans le top américain, peu ou pas lues en France ou au Maroc ;
+- pages Wikipedia nouvelles dans le top américain, peu ou pas lues en France ou au Maroc
+  (coupée par défaut : elle remontait du sport et des célébrités, rien de transposable) ;
 - apps récentes fortes aux USA et indisponibles en France ou au Maroc.
 
 Limite connue : ces sources gratuites captent surtout des événements (sport, célébrités,
@@ -83,6 +84,8 @@ def trend_candidates(store: RawStore, cfg: dict[str, Any], patterns: list[re.Pat
 
 
 def page_candidates(store: RawStore, cfg: dict[str, Any], patterns: list[re.Pattern]) -> list[dict[str, Any]]:
+    if not cfg.get("enabled", True):
+        return []
     days = store.days("wikimedia_country")
     if not days:
         return []
