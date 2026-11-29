@@ -51,8 +51,11 @@ module.exports = {
     /* 2 — 2084 : le vieil homme le dit, dans une ruelle de la Cité-Miroir (la réplique est celle du jeu, dite par le jeu) */
     s.marque('2084');
     await s.legende('2084 · la Cité-Miroir', { zone: 'sur', style: 'titre', duree: 2, dans: 0.05 });
+    // la réplique s'écrit, puis un toucher l'écrit d'un coup (comme au doigt : « un toucher écrit la page ») — la question
+    // entière est lisible avant le passage
     await s.toucherPnj('vieux'); await s.zoom(1.9, 4);
-    await jusquauPassage(14 * T);
+    await s.tourner(0.9); await s.touche('Enter');
+    await jusquauPassage(14 * T - 0.9);
 
     /* 3 — les quartiers de la Cité : le parc, la grande roue, les manèges ; Idris y passe */
     s.marque('quartiers');
@@ -86,10 +89,10 @@ module.exports = {
     await s.combat(['echo', 'echo'], { fond: 'romaine', attente: 500 });
     await s.arrivee(0, 0.5);
     await s.legende('On n’y combat jamais<br>des personnes.', { y: 286, style: 'titre', taille: 21, duree: 10 * T - PASSE - 0.2, dans: 0.25 });
-    await s.tourParTour(10 * T - PASSE); await s.passage(PASSE, 0);
+    await s.tourParTour(10 * T);   // (pas de lueur ici : le carton s'ouvre sur son propre noir)
 
     /* 9 — le carton final : l'écran-titre, la devise, l'adresse, la réserve (v2/tools/promotion.js) */
     s.marque('carton');
-    await s.carton(12 * T - 0.3);
+    await s.carton(12 * T - 0.45);   // (30 secondes en tout, plan du soutien compris)
   }
 };
