@@ -1,0 +1,17 @@
+---
+# Planification de la Claude Console : chaque lundi à 5 h 41, heure du Maroc.
+name: Radar du lundi
+agent: ../agents/radar-decalage.md
+environment_id: ../environments/radar-decalage.yaml
+resources:
+  - ../memory_stores/radar-historique.yaml   # mémoire d'un lundi à l'autre, en lecture et écriture
+schedule:
+  type: cron
+  expression: "41 5 * * 1"
+  timezone: Africa/Casablanca
+budget:
+  type: limit
+  max_list_cost: {amount: "500", currency: USD}   # 5 $ par lundi au plus ; à ajuster après le premier essai
+---
+
+Lance le radar de la semaine : installation, collecte, calcul, rapport, mise à jour de la mémoire, puis le résumé en 15 lignes.

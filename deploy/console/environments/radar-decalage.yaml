@@ -1,0 +1,15 @@
+# Environnement de la Claude Console pour l'agent « Radar Décalage ».
+# Réseau limité : GitHub (pour cloner le dépôt public) et les seules sources du radar.
+name: radar-decalage
+config:
+  type: cloud
+  networking:
+    type: limited
+    allow_package_managers: true   # seulement pour installer un Python récent si le conteneur en manque
+    allow_mcp_servers: false
+    allowed_hosts:
+      - github.com
+      - suggestqueries.google.com   # suggestions Google et YouTube
+      - trends.google.com           # tendances du jour
+      - itunes.apple.com            # disponibilité des apps
+      - rss.marketingtools.apple.com  # classements App Store

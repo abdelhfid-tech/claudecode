@@ -1,6 +1,6 @@
 ---
 name: radar-scan
-description: Relevé à la demande du radar de tendances (App Store, Google Play, autocomplétion, Wikimedia, Google Trends) puis lecture des nouveaux écarts entre les USA, l'Europe, la France et le Maroc. À utiliser quand l'utilisateur veut des données fraîches ou les signaux du jour.
+description: Relevé à la demande du radar de tendances (App Store, autocomplétion Google et YouTube, Google Trends) puis lecture des nouveaux écarts entre les USA, l'Europe, la France et le Maroc. À utiliser quand l'utilisateur veut des données fraîches ou les signaux du jour.
 ---
 
 # Relevé à la demande
