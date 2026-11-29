@@ -7,6 +7,8 @@
   villes    tendances et métiers locaux, ville par ville
   produits  produits recherchés au Maroc : installés à Casablanca, pas encore à Fès
   assortiment  familles d'un commerce de Fès : à mettre en avant, tester, vendre en ligne ou réduire
+  semaine   plan de la semaine : magasin de Fès et vue d'ensemble pour le digital (et envoi au flux n8n)
+  scores    alignement, rentabilité et faisabilité sur 100 : modèles d'activité, produits, assortiment
   incitations aides et freins : douane, fiscalité, aides, règles (Maroc, France)
   initiatives classement des modèles d'activité (--scenario solo, petit_ia, agence)
 """
@@ -273,6 +275,58 @@ def cmd_assortiment(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_semaine(args: argparse.Namespace) -> int:
+    import os
+
+    from . import semaine
+
+    if args.post_if_set:
+        args.post = bool(os.environ.get("RADAR_N8N_SEMAINE_WEBHOOK", "").strip())
+    url = args.url or (os.environ.get("RADAR_N8N_SEMAINE_WEBHOOK", "").strip() if args.post else "")
+    if args.post and not url:
+        print("aucune adresse de webhook : définissez RADAR_N8N_SEMAINE_WEBHOOK ou passez --url", file=sys.stderr)
+        return 2
+    out = semaine.run(datetime.now(timezone.utc), post_url=url or None,
+                      token=os.environ.get("RADAR_N8N_TOKEN", "").strip() or None, dry_run=args.dry_run)
+    if args.json:
+        print(json.dumps(out, ensure_ascii=False, indent=1))
+        return 0
+    print(semaine.render(out["plan"]))
+    if out["post_status"] is not None:
+        print(f"\nEnvoyé au flux n8n : statut {out['post_status']}")
+        return 0 if 200 <= out["post_status"] < 300 else 1
+    return 0
+
+
+def cmd_scores(args: argparse.Namespace) -> int:
+    from . import scores
+
+    rows: list[dict] = []
+    if args.quoi == "modeles":
+        from . import initiatives
+        profile = initiatives.load_profile()
+        if args.scenario:
+            profile = initiatives.apply_scenario(profile, args.scenario)
+        cfg = initiatives.load_archetypes()
+        for e in initiatives.rank(args.buyer, args.seller, profile):
+            rows.append({"modele": e.archetype, "ecarte": e.excluded, **scores.archetype_scores(e, cfg["archetype"][e.archetype], profile)})
+        name = "modele"
+    elif args.quoi == "produits":
+        from . import produits
+        rows = produits.table(RawStore(paths.data_dir()))
+        name = "produit"
+    else:
+        from . import assortiment
+        rows = [{**r, "concept": r["terme"] or r["terme_ar"]} for r in assortiment.table(RawStore(paths.data_dir()))]
+        name = "concept"
+    rows.sort(key=lambda r: -(r["alignement"] + r["rentabilite"] + r["faisabilite"]))
+    if args.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=1, default=str))
+        return 0
+    print(scores.render(rows[: args.limit], name))
+    return 0
+
+
 def cmd_produits(args: argparse.Namespace) -> int:
     from . import produits
 
@@ -405,6 +459,21 @@ def build_parser() -> argparse.ArgumentParser:
     asr.add_argument("--ecosysteme", action="store_true", help="seulement l'écosystème local (clients, fournisseurs, relais)")
     asr.add_argument("--json", action="store_true")
     asr.set_defaults(func=cmd_assortiment)
+    sm = sub.add_parser("semaine", help="plan de la semaine : magasin de Fès et vue d'ensemble pour le digital")
+    sm.add_argument("--post", action="store_true", help="envoyer le plan au flux n8n (RADAR_N8N_SEMAINE_WEBHOOK)")
+    sm.add_argument("--post-if-set", action="store_true", help="envoyer seulement si RADAR_N8N_SEMAINE_WEBHOOK est réglé")
+    sm.add_argument("--url", help="adresse du webhook, à la place de la variable")
+    sm.add_argument("--dry-run", action="store_true", help="ne rien écrire ni envoyer")
+    sm.add_argument("--json", action="store_true")
+    sm.set_defaults(func=cmd_semaine)
+    sc = sub.add_parser("scores", help="alignement, rentabilité et faisabilité sur 100")
+    sc.add_argument("quoi", nargs="?", default="modeles", choices=["modeles", "produits", "assortiment"])
+    sc.add_argument("--scenario", default="petit_ia", help="scénario des modèles (petit_ia par défaut)")
+    sc.add_argument("--buyer", default="FR")
+    sc.add_argument("--seller", default="MA")
+    sc.add_argument("--limit", type=int, default=40)
+    sc.add_argument("--json", action="store_true")
+    sc.set_defaults(func=cmd_scores)
     inc = sub.add_parser("incitations", help="aides et freins (douane, fiscalité, aides, règles) au Maroc et en France")
     inc.add_argument("--pays", help="MA, FR (FR inclut les règles européennes)")
     inc.add_argument("--pour", help="produit_importe, colis_ecommerce, service_numerique, concept_franchise, export_depuis_maroc, artisanat")

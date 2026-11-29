@@ -3,8 +3,14 @@
 # Il dit ce qui est déjà demandé à Fès, ce qui est en avance à Casablanca, ce qui se cherche
 # partout sans lieu (à vendre en ligne) et ce que presque personne ne cherche.
 #
-# Ce relevé ne voit pas les achats d'impulsion (confiserie, petits cadeaux) : on ne les cherche
-# pas sur Google, on les achète en les voyant. Pour ces familles, la caisse juge, pas le radar.
+# Hypothèses économiques d'une famille, pour les scores (radar/scores.py), à remplacer par la matrice
+# de coût réelle : marge visée sur le prix de vente, panier moyen en DH, approvisionnement (fes, maroc,
+# casablanca, import) et fragile (casse et livraison plus chères).
+#
+# Rôle d'une famille :
+#   magasin  · en rayon ; saison · rayon et vitrine selon le calendrier ; en_ligne · surtout en ligne ;
+#   pros     · vendu aux professionnels ; vision · hors rayon, suivi pour le digital et la vue d'ensemble.
+# Le relevé ne voit pas les achats d'impulsion (confiserie, petits cadeaux) : pour eux, la caisse juge.
 #
 # La liste ci-dessous est un exemple. Un commerçant met la sienne dans <espace>/config/assortiment.toml
 # (elle reste sur le serveur, hors du dépôt public).
@@ -24,80 +30,207 @@ gros = "\\b(gros|grossiste|derb omar|fournisseur|fabricant|usine)\\b|الجمل�
 personnalise = "\\b(personnalise|personnalisee|prenom|gravure|brode|broderie)\\b"
 cadeau = "\\b(cadeau|coffret|box|offrir)\\b|هدية|هدايا"
 
+# Risques à vérifier avant de vendre (affichés, jamais éliminatoires ; le plan de la semaine
+# ne propose pas de pousser un produit à risque de contrefaçon).
+[[risques]]
+label = "contrefaçon possible : vendre seulement sans marque"
+pattern = "\\b(crocs|labubu|stanley|dupe|replica|imitation)\\b|كروكس"
+[[risques]]
+label = "cosmétique : déclaration à l'AMMPS à vérifier"
+pattern = "\\b(shampoing|deodorant|gel douche|serum|creme|eau micellaire|brume|parfum|huile d argan|ghassoul|savon noir|diffuseur)\\b|شامبو|عطر|زيت أركان|غاسول|الصابون البلدي"
+[[risques]]
+label = "alimentaire : fournisseur autorisé par l'ONSSA, emballé"
+pattern = "\\b(bonbons|chocolat|the vert|dattes|confiserie)\\b"
+[[risques]]
+label = "jouet : marquage de conformité"
+pattern = "\\b(peluche|puzzle|jouet|jeux|kit creatif)\\b|العاب"
+[[risques]]
+label = "émail au contact des aliments : sans plomb"
+pattern = "\\b(poterie|tasse|mug|vaisselle|service de table|tajine)\\b"
+
+# Saisons : début, fin, fenêtre de commande (prepa_semaines avant le début) et dernier moment pour
+# commander (commande_semaines avant). Fêtes religieuses : dates prévues, selon le croissant.
+[[saison]]
+id = "hiver"
+label = "Hiver"
+debut = "2026-12-01"
+fin = "2027-02-28"
+prepa_semaines = 6
+commande_semaines = 2
+[[saison]]
+id = "ramadan"
+label = "Ramadan 2027"
+debut = "2027-02-08"
+fin = "2027-03-09"
+prepa_semaines = 10
+commande_semaines = 6
+approximatif = true
+[[saison]]
+id = "saint_valentin"
+label = "Saint-Valentin"
+debut = "2027-02-14"
+prepa_semaines = 6
+commande_semaines = 3
+[[saison]]
+id = "aid_fitr"
+label = "Aïd al-Fitr 2027"
+debut = "2027-03-10"
+fin = "2027-03-12"
+prepa_semaines = 8
+commande_semaines = 3
+approximatif = true
+[[saison]]
+id = "aid_adha"
+label = "Aïd al-Adha 2027"
+debut = "2027-05-16"
+fin = "2027-05-18"
+prepa_semaines = 8
+commande_semaines = 4
+approximatif = true
+[[saison]]
+id = "fin_annee_scolaire"
+label = "Fin d'année scolaire"
+debut = "2027-06-01"
+fin = "2027-06-30"
+prepa_semaines = 6
+commande_semaines = 3
+[[saison]]
+id = "mariages"
+label = "Mariages et diaspora"
+debut = "2027-06-15"
+fin = "2027-08-31"
+prepa_semaines = 8
+commande_semaines = 4
+[[saison]]
+id = "rentree"
+label = "Rentrée"
+debut = "2027-08-25"
+fin = "2027-09-15"
+prepa_semaines = 8
+commande_semaines = 4
+[[saison]]
+id = "ramadan_2028"
+label = "Ramadan 2028"
+debut = "2028-01-28"
+fin = "2028-02-25"
+prepa_semaines = 10
+commande_semaines = 6
+approximatif = true
+
 [[famille]]
 id = "enfants"
+marge = 0.45
+ticket = 90
+sourcing = "casablanca"
 label = "Enfants et naissance"
+role = "magasin"
 concepts = [
-  { fr = "pyjama enfant", ar = "بيجامة اطفال" },
-  { fr = "peluche" },
+  { fr = "pyjama enfant", ar = "بيجامة اطفال", saisons = ["aid_fitr", "hiver"] },
+  { fr = "peluche", saisons = ["aid_fitr"] },
   { fr = "puzzle enfant" },
   { fr = "jeux educatifs", ar = "العاب تعليمية" },
   { fr = "jouet montessori" },
   { fr = "kit creatif enfant" },
-  { fr = "livre enfant" },
-  { fr = "fournitures scolaires", ar = "ادوات مدرسية" },
-  { fr = "trousse scolaire" },
-  { fr = "cartable" },
+  { fr = "livre enfant", saisons = ["rentree"] },
+  { fr = "fournitures scolaires", ar = "ادوات مدرسية", saisons = ["rentree"] },
+  { fr = "trousse scolaire", saisons = ["rentree"] },
+  { fr = "cartable", saisons = ["rentree"] },
   { fr = "cadeau naissance", ar = "هدية مولود" },
   { fr = "coffret naissance" },
 ]
 
 [[famille]]
 id = "nuit"
-label = "Nuit, détente et basiques"
+marge = 0.45
+ticket = 180
+sourcing = "casablanca"
+label = "Nuit, détente et chaussons"
+role = "en_ligne"
 concepts = [
-  { fr = "pyjama femme", ar = "بيجامة نسائية" },
+  { fr = "pyjama femme", ar = "بيجامة نسائية", saisons = ["hiver"] },
   { fr = "pyjama homme" },
-  { fr = "pyjama satin" },
-  { fr = "pyjama polaire" },
+  { fr = "pyjama satin", saisons = ["saint_valentin", "mariages"] },
+  { fr = "pyjama polaire", saisons = ["hiver"] },
   { fr = "peignoir", ar = "روب حمام" },
   { fr = "ensemble interieur femme" },
-  { fr = "pantoufle", ar = "شبشب" },
+  { fr = "pantoufle", ar = "شبشب", saisons = ["hiver"] },
+  { fr = "sabot femme" },
   { fr = "crocs", ar = "كروكس" },
-  { fr = "chaussettes" },
+  { fr = "chaussettes", saisons = ["hiver"] },
   { fr = "legging femme" },
-  { fr = "plaid" },
+  { fr = "plaid", saisons = ["hiver"] },
 ]
 
 [[famille]]
 id = "cuisine"
+marge = 0.5
+ticket = 150
+sourcing = "fes"
+fragile = true
 label = "Cuisine et art de la table"
+role = "magasin"
 concepts = [
-  { fr = "theiere", ar = "براد" },
-  { fr = "verres a the", ar = "كيسان" },
-  { fr = "service a the" },
-  { fr = "plateau", ar = "صينية" },
-  { fr = "vaisselle", ar = "اواني" },
-  { fr = "service de table" },
-  { fr = "mug personnalise" },
+  { fr = "theiere", ar = "براد", saisons = ["ramadan"] },
+  { fr = "verres a the", ar = "كيسان", saisons = ["ramadan"] },
+  { fr = "service a the", saisons = ["ramadan", "mariages"] },
+  { fr = "plateau", ar = "صينية", saisons = ["ramadan", "aid_adha"] },
+  { fr = "vaisselle", ar = "اواني", saisons = ["ramadan", "aid_adha"] },
+  { fr = "service de table", saisons = ["aid_adha"] },
+  { fr = "mug personnalise", saisons = ["fin_annee_scolaire"] },
   { fr = "tasse cafe" },
-  { fr = "nappe de table" },
-  { fr = "bocaux en verre" },
-  { fr = "ustensiles de cuisine", ar = "اواني المطبخ" },
+  { fr = "nappe de table", saisons = ["ramadan"] },
+  { fr = "bocaux en verre", saisons = ["ramadan", "aid_adha"] },
+  { fr = "ustensiles de cuisine", ar = "اواني المطبخ", saisons = ["aid_adha"] },
   { fr = "boite de rangement" },
 ]
 
 [[famille]]
 id = "artisanat"
+marge = 0.45
+ticket = 220
+sourcing = "fes"
+fragile = true
 label = "Artisanat et décoration"
+role = "magasin"
 concepts = [
   { fr = "poterie" },
   { fr = "zellige" },
-  { fr = "lanterne marocaine", ar = "فانوس" },
-  { fr = "plateau cuivre" },
+  { fr = "lanterne marocaine", ar = "فانوس", saisons = ["ramadan"] },
+  { fr = "plateau cuivre", saisons = ["ramadan", "mariages"] },
   { fr = "panier osier", ar = "سلة" },
   { fr = "vase ceramique" },
   { fr = "tapis berbere" },
   { fr = "decoration maison", ar = "ديكور" },
   { fr = "miroir decoratif" },
   { fr = "fleurs artificielles", ar = "ورد اصطناعي" },
-  { fr = "bougie parfumee", ar = "شموع" },
-  { fr = "cadre photo" },
+  { fr = "bougie parfumee", ar = "شموع", saisons = ["saint_valentin", "mariages"] },
+  { fr = "cadre photo", saisons = ["fin_annee_scolaire"] },
+]
+
+[[famille]]
+id = "ramadan"
+marge = 0.5
+ticket = 120
+sourcing = "fes"
+label = "Ramadan et prêts à offrir"
+role = "saison"
+concepts = [
+  { fr = "decoration ramadan", ar = "ديكور رمضان", saisons = ["ramadan"] },
+  { fr = "coffret ramadan", saisons = ["ramadan"] },
+  { fr = "tapis de priere", ar = "سجادة صلاة", saisons = ["ramadan"] },
+  { fr = "chapelet", ar = "سبحة", saisons = ["ramadan"] },
+  { fr = "encensoir", ar = "مبخرة", saisons = ["ramadan"] },
+  { fr = "bakhour", ar = "بخور", saisons = ["ramadan"] },
+  { fr = "cadeau aid", ar = "هدية العيد", saisons = ["aid_fitr"] },
 ]
 
 [[famille]]
 id = "hygiene"
+marge = 0.25
+ticket = 45
+sourcing = "casablanca"
 label = "Hygiène et beauté courante"
+role = "vision"
 concepts = [
   { fr = "shampoing", ar = "شامبو" },
   { fr = "deodorant" },
@@ -108,9 +241,13 @@ concepts = [
 
 [[famille]]
 id = "soin"
-label = "Soin, bien-être et parfum"
+marge = 0.45
+ticket = 120
+sourcing = "maroc"
+label = "Soin, hammam et parfum"
+role = "magasin"
 concepts = [
-  { fr = "coffret hammam" },
+  { fr = "coffret hammam", saisons = ["aid_fitr", "mariages"] },
   { fr = "huile d'argan", ar = "زيت أركان" },
   { fr = "ghassoul", ar = "غاسول" },
   { fr = "kessa", ar = "كيس الحمام" },
@@ -118,7 +255,7 @@ concepts = [
   { fr = "creme hydratante" },
   { fr = "eau micellaire" },
   { fr = "brume parfumee" },
-  { fr = "parfum femme", ar = "عطر" },
+  { fr = "parfum femme", ar = "عطر", saisons = ["aid_fitr", "saint_valentin"] },
   { fr = "diffuseur parfum" },
   { fr = "trousse de toilette" },
   { fr = "organisateur maquillage" },
@@ -126,7 +263,11 @@ concepts = [
 
 [[famille]]
 id = "caisse"
+marge = 0.6
+ticket = 30
+sourcing = "casablanca"
 label = "Caisse : cheveux, confiserie, petits cadeaux"
+role = "magasin"
 impulsion = true
 concepts = [
   { fr = "pince cheveux", ar = "مشبك الشعر" },
@@ -138,34 +279,53 @@ concepts = [
 
 [[famille]]
 id = "cadeaux"
-label = "Coffrets, cadeaux et saisons"
+marge = 0.5
+ticket = 250
+sourcing = "fes"
+label = "Coffrets et cadeaux"
+role = "pros"
 concepts = [
-  { fr = "coffret cadeau", ar = "هدايا" },
+  { fr = "coffret cadeau", ar = "هدايا", saisons = ["aid_fitr"] },
   { fr = "box cadeau" },
-  { fr = "cadeau personnalise" },
+  { fr = "cadeau entreprise" },
+  { fr = "coffret the" },
+  { fr = "cadeau personnalise", saisons = ["fin_annee_scolaire"] },
   { fr = "cadeau anniversaire" },
-  { fr = "cadeau mariage" },
-  { fr = "cadeau saint valentin" },
+  { fr = "cadeau mariage", saisons = ["mariages"] },
+  { fr = "cadeau invites mariage", saisons = ["mariages"] },
+  { fr = "cadeau saint valentin", saisons = ["saint_valentin"] },
   { fr = "emballage cadeau" },
-  { fr = "decoration ramadan", ar = "ديكور رمضان" },
-  { fr = "coffret ramadan" },
-  { fr = "tapis de priere", ar = "سجادة صلاة" },
-  { fr = "chapelet", ar = "سبحة" },
-  { fr = "encensoir", ar = "مبخرة" },
-  { fr = "bakhour", ar = "بخور" },
 ]
 
 # Écosystème local : qui peut acheter en volume, fournir ou relayer, cherché à Fès.
+# « coffret » : le coffret du catalogue à leur proposer.
 [[ecosysteme]]
 role = "Clients professionnels"
-termes = ["riad", "maison d'hote", "spa", "hammam", "clinique", "creche", "ecole privee", "salle des fetes",
-          "negafa", "traiteur", "wedding planner", "cadeau entreprise", "salle de sport"]
+termes = [
+  { terme = "centre d'appel", coffret = "Ramadan, Merci" },
+  { terme = "clinique", coffret = "Naissance, Ramadan" },
+  { terme = "creche", coffret = "Naissance, Merci" },
+  { terme = "ecole privee", coffret = "Merci, Ramadan" },
+  { terme = "universite privee", coffret = "Fait main à Fès, lauréats" },
+  { terme = "riad", coffret = "Kit Accueil, Fait main à Fès" },
+  { terme = "maison d'hote", coffret = "Kit Accueil" },
+  { terme = "hotel", coffret = "Kit Accueil, séminaires" },
+  { terme = "spa", coffret = "Hammam en dépôt" },
+  { terme = "hammam", coffret = "Hammam en dépôt" },
+  { terme = "salle des fetes", coffret = "Cadeaux d'invités" },
+  { terme = "negafa", coffret = "Cadeaux d'invités, Hammam" },
+  { terme = "traiteur", coffret = "Cadeaux d'invités" },
+  { terme = "wedding planner", coffret = "Cadeaux d'invités" },
+  { terme = "promoteur immobilier", coffret = "Remise des clés" },
+  { terme = "concessionnaire", coffret = "Coffret remis avec la voiture" },
+  { terme = "salle de sport", coffret = "Hammam, Merci" },
+]
 
 [[ecosysteme]]
 role = "Fournisseurs et artisans"
 termes = ["grossiste", "cooperative", "poterie", "zellige", "dinanderie", "babouche", "broderie", "maroquinerie",
-          "tissage", "savon artisanal", "artisan"]
+          "tissage", "vannerie", "savon artisanal", "artisan", "carton emballage", "gravure laser"]
 
 [[ecosysteme]]
 role = "Relais digitaux et services"
-termes = ["livraison", "photographe", "influenceuse", "imprimerie", "emballage", "agence marketing"]
+termes = ["livraison", "coursier", "photographe", "influenceuse", "imprimerie", "agence marketing"]

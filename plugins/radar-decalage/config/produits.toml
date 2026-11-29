@@ -84,7 +84,7 @@ pattern = "\\b(labubu|stanley|dupe|replica|imitation|original|nike|adidas|zara|d
 
 [[risks]]
 label = "complément alimentaire ou cosmétique : autorisation sanitaire à vérifier"
-pattern = "\\b(creatine|whey|proteine|complement|vitamine|collagene|skincare|serum|creme|parfum|minoxidil|glp)\\b|كرياتين|بروتين|فيتامين|كريم|عطر"
+pattern = "\\b(creatine|whey|proteine|complement|vitamine|collagene|skincare|serum|creme|parfum|minoxidil|glp|shampoing|dercos|coloration|teinture|deodorant)\\b|كرياتين|بروتين|فيتامين|كريم|عطر|شامبو|صباغة"
 
 [[risks]]
 label = "lourd, fragile ou électrique : livraison et retours coûteux"
@@ -100,4 +100,8 @@ pattern = "\\b(nan|nido|guigoz|lait infantile|lait bebe|formula)\\b|حليب ا�
 
 [[risks]]
 label = "électronique : garantie, pannes et retours"
-pattern = "\\b(telephone|smartphone|iphone|samsung|xiaomi|redmi|oppo|tecno|infinix|pc|ordinateur|laptop|macbook|ipad|tablette|ecouteurs|airpods|montre connectee|camera|ps5)\\b|هاتف|ايفون|حاسوب|كاميرا"
+pattern = "\\b(telephone|smartphone|iphone|samsung|galaxy|xiaomi|redmi|oppo|vivo|realme|honor|tecno|infinix|pc|ordinateur|laptop|macbook|ipad|tablette|ecouteurs|airpods|montre connectee|smartwatch|whoop|camera|gopro|dji|osmo|drone|ps5|playstation|xbox|console|ultra|fold|flip)\\b|\\bs[0-9]{2}\\b|هاتف|ايفون|حاسوب|كاميرا"
+
+[[risks]]
+label = "produit alimentaire : fournisseur autorisé par l'ONSSA, emballé"
+pattern = "\\b(nutella|chocolat|huile d olive|miel|cafe|the vert|dattes|amlou|epices|bonbons|biscuits)\\b|زيت الزيتون|عسل|قهوة|تمر|املو"

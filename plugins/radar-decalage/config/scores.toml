@@ -1,0 +1,26 @@
+# Réglages des trois scores (alignement, rentabilité, faisabilité), sur 100. Voir radar/scores.py.
+
+[modeles]
+chance_pleine = 0.35          # une chance de décoller en 12 mois de 35 % ou plus vaut 100 d'alignement
+net_mois_plein = 5000         # 5 000 € par mois si ça marche : plein score de rentabilité (échelle logarithmique)
+moyenne_24_pleine = 30000     # 30 000 € en moyenne sur 24 mois, échecs compris : plein score
+
+[produits]
+# Marge supposée selon le risque repéré : hypothèse à remplacer par le vrai prix d'achat.
+marge_defaut = 0.4
+[produits.marge_par_risque]
+"électronique" = 0.15
+"contrefaçon" = 0.0
+"lourd, fragile" = 0.3
+"cosmétique" = 0.45
+"appareil médical" = 0.25
+"aliment pour bébé" = 0.15
+"produit alimentaire" = 0.25
+[produits.penalite_par_risque]
+"contrefaçon" = 0.7
+"électronique" = 0.4
+"lourd, fragile" = 0.4
+"cosmétique" = 0.35
+"appareil médical" = 0.5
+"aliment pour bébé" = 0.6
+"produit alimentaire" = 0.35

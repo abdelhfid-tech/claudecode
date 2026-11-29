@@ -1,0 +1,179 @@
+{
+  "name": "Radar : plan de la semaine",
+  "nodes": [
+    {
+      "id": "61c85e09-2874-5c91-a5af-01c35ed5cbdf",
+      "name": "Plan du radar",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "1151736b-1244-51ab-bab0-531808af7247",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "radar-semaine",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "bb01e7a5-0119-5c85-8225-3757480b375f",
+      "name": "Réglages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Réglages du flux « Radar : plan de la semaine ». Modifiez seulement cet objet.\nconst REGLAGES = {\n  // Votre identifiant de discussion Telegram (le même que pour le flux du contenu réactif).\n  telegram_chat_id: \"\",\n\n  // Modèle Claude et niveau d'effort. Un appel par semaine : quelques centimes (estimation).\n  model: \"claude-opus-5-5\",\n  effort: \"medium\",\n\n  // Le commerce, en une phrase, et les publics du digital.\n  commerce: \"un concept store de maison, de cadeaux et d'enfants à Fès, sur un lieu de passage (école, arrêt de bus, lavage auto, pharmacie, grande avenue)\",\n  audience_magasin: \"familles et voisins de Fès, en darija et en français\",\n  audience_digital: \"entrepreneurs et curieux du numérique en France et au Maroc, et la diaspora\",\n};\n\nreturn $input.all().map((item) => ({ json: { ...item.json, settings: REGLAGES } }));\n"
+      }
+    },
+    {
+      "id": "b1204407-a827-5aec-a47b-58a20a757548",
+      "name": "Préparer la demande à Claude",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Prépare la demande à Claude à partir du plan de la semaine envoyé par le radar.\nconst item = $input.first().json;\nconst s = item.settings;\nconst plan = item.body || {};\nif (!plan.releve) return [];\n\nconst texte = { type: \"string\" };\nconst SCHEMA = {\n  type: \"object\",\n  additionalProperties: false,\n  required: [\"statuts\", \"instagram\", \"message_pros\", \"saison\", \"vue_ensemble\", \"a_verifier\"],\n  properties: {\n    statuts: {\n      type: \"array\",\n      items: {\n        type: \"object\", additionalProperties: false, required: [\"produit\", \"fr\", \"ary_latin\", \"ary_arabe\"],\n        properties: { produit: texte, fr: texte, ary_latin: texte, ary_arabe: texte },\n      },\n    },\n    instagram: {\n      type: \"object\", additionalProperties: false, required: [\"fr\", \"ary_latin\", \"idee_photo\"],\n      properties: { fr: texte, ary_latin: texte, idee_photo: texte },\n    },\n    message_pros: {\n      type: \"object\", additionalProperties: false, required: [\"secteur\", \"coffret\", \"fr\", \"ary_arabe\"],\n      properties: { secteur: texte, coffret: texte, fr: texte, ary_arabe: texte },\n    },\n    saison: {\n      type: \"object\", additionalProperties: false, required: [\"titre\", \"action\"],\n      properties: { titre: texte, action: texte },\n    },\n    vue_ensemble: {\n      type: \"object\", additionalProperties: false, required: [\"idee_contenu\", \"initiative\", \"pourquoi\"],\n      properties: { idee_contenu: texte, initiative: texte, pourquoi: texte },\n    },\n    a_verifier: { type: \"array\", items: texte },\n  },\n};\n\nconst system = [\n  `Tu prépares la semaine du digital pour ${s.commerce}, et pour son fondateur, créateur entre la France et le Maroc.`,\n  \"Une personne relira, corrigera et validera tout avant publication : tu proposes, elle décide.\",\n  \"\",\n  \"On te donne le plan de la semaine du radar : ce que Fès cherche, les saisons et leurs dates de commande,\",\n  \"ce qu'il faut annoncer en ligne, les professionnels à démarcher avec le coffret à leur proposer,\",\n  \"et la vue d'ensemble du radar (tendances étrangères, apps absentes, produits, villes, initiatives digitales).\",\n  \"\",\n  \"Rédige :\",\n  \"- 3 statuts WhatsApp courts, un par produit de « a_pousser », en français, en darija latine et en darija arabe ;\",\n  \"- 1 publication Instagram pour le magasin, avec une idée de photo faisable au bureau ;\",\n  \"- 1 message de démarchage pour un secteur de « pros », avec le coffret indiqué, en français et en darija arabe ;\",\n  \"- pour la saison la plus proche : une action concrète cette semaine (commander, vitrine, publication) ;\",\n  \"- vue d'ensemble : une idée de contenu tirée des tendances ou des apps absentes, pour le public du digital,\",\n  \"  et l'initiative digitale la plus intéressante à tester ce mois, en trois phrases.\",\n  \"\",\n  \"Règles :\",\n  \"- N'invente aucun prix, aucun chiffre, aucune date ni citation : ce qui doit être vérifié va dans a_verifier.\",\n  \"- Un produit marqué d'un risque (cosmétique, alimentaire, jouet, émail) : rappelle la vérification dans a_verifier.\",\n  \"- Jamais de marque copiée ni le nom d'une marque sur un produit sans marque.\",\n  \"- Phrases courtes, ton de commerçant du quartier, pas de slogan ; peu d'émojis.\",\n  `Public du magasin : ${s.audience_magasin}. Public du digital : ${s.audience_digital}.`,\n  `Semaine du : ${plan.semaine_du}.`,\n].join(\"\\n\");\n\nconst request = {\n  model: s.model,\n  max_tokens: 16000,\n  fallbacks: \"default\",\n  output_config: { effort: s.effort, format: { type: \"json_schema\", schema: SCHEMA } },\n  system,\n  messages: [{ role: \"user\", content: \"Plan de la semaine :\\n\" + JSON.stringify(plan, null, 1).slice(0, 60000) }],\n};\n\nreturn [{ json: { plan, request } }];\n"
+      }
+    },
+    {
+      "id": "bc6738fe-a600-5444-ac94-f89c917cdc8c",
+      "name": "Claude : rédiger la semaine",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2026-10-21"
+            },
+            {
+              "name": "anthropic-beta",
+              "value": "server-side-fallback-2026-07-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.request) }}",
+        "options": {
+          "timeout": 180000
+        }
+      }
+    },
+    {
+      "id": "9c6f38c8-ff5e-5d72-b341-153dd02c3710",
+      "name": "Lire la réponse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Lit la réponse de Claude et compose le message Telegram du lundi.\nconst res = $input.first().json;\nconst plan = $(\"Préparer la demande à Claude\").first().json.plan;\nif (res.stop_reason === \"refusal\") return [{ json: { message: \"Plan de la semaine : Claude a refusé la demande. Voir l'exécution dans n8n.\" } }];\nconst text = (res.content || []).filter((b) => b.type === \"text\").map((b) => b.text).join(\"\");\nlet o;\ntry {\n  o = JSON.parse(text);\n} catch (e) {\n  return [{ json: { message: \"Plan de la semaine : réponse illisible. Voir l'exécution dans n8n.\" } }];\n}\nconst saisons = (plan.saisons || []).map((x) => `• ${x.label} : ${x.statut}, ${x.action}`);\nconst parts = [\n  `Plan de la semaine du ${plan.semaine_du} (relevé du ${plan.releve})`,\n  ...(saisons.length ? [\"\", \"Saisons :\", ...saisons] : []),\n  \"\", `Cette semaine : ${o.saison.titre} — ${o.saison.action}`,\n  \"\", \"— Statuts WhatsApp —\",\n  ...o.statuts.flatMap((x) => [`[${x.produit}]`, x.fr, x.ary_latin, x.ary_arabe, \"\"]),\n  \"— Instagram —\", o.instagram.fr, o.instagram.ary_latin, `Photo : ${o.instagram.idee_photo}`,\n  \"\", `— Message aux pros (${o.message_pros.secteur}, coffret ${o.message_pros.coffret}) —`, o.message_pros.fr, o.message_pros.ary_arabe,\n  \"\", \"— Vue d'ensemble —\", `Contenu : ${o.vue_ensemble.idee_contenu}`, `Initiative à tester : ${o.vue_ensemble.initiative}`, o.vue_ensemble.pourquoi,\n];\nif (o.a_verifier && o.a_verifier.length) parts.push(\"\", \"À vérifier avant publication :\", ...o.a_verifier.map((x) => \"• \" + x));\nparts.push(\"\", \"Rien n'est publié : relisez, corrigez, publiez vous-même.\");\nlet message = parts.join(\"\\n\");\nif (message.length > 4000) message = message.slice(0, 3990) + \" […]\";\nreturn [{ json: { message } }];\n"
+      }
+    },
+    {
+      "id": "f32626f1-f21e-5188-99e2-2c446fcd8b99",
+      "name": "Telegram : plan de la semaine",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "chatId": "={{ $('Réglages').first().json.settings.telegram_chat_id }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Plan du radar": {
+      "main": [
+        [
+          {
+            "node": "Réglages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Réglages": {
+      "main": [
+        [
+          {
+            "node": "Préparer la demande à Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer la demande à Claude": {
+      "main": [
+        [
+          {
+            "node": "Claude : rédiger la semaine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude : rédiger la semaine": {
+      "main": [
+        [
+          {
+            "node": "Lire la réponse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire la réponse": {
+      "main": [
+        [
+          {
+            "node": "Telegram : plan de la semaine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

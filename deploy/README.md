@@ -50,6 +50,7 @@ sudo -u radar radar-run villes --decalage casablanca:fes   # ce qui est install�
 sudo -u radar radar-run produits --fes     # produits installés à Casablanca, pas encore à Fès
 sudo -u radar radar-run incitations --pays MA --pour produit_importe   # aides et freins à l'import au Maroc
 sudo -u radar radar-run assortiment        # familles du magasin : demandé à Fès, en avance à Casablanca, en ligne, à réduire
+sudo -u radar radar-run semaine            # plan de la semaine : magasin de Fès et vue d'ensemble du radar
 sudo -u radar radar-run initiatives --buyer FR --seller MA --scenario petit_ia   # vous et l'IA
 ```
 
@@ -105,6 +106,14 @@ sudo nano /etc/radar-decalage.env
 sudo -u radar radar-run reactive --post      # test : vous devez recevoir un brouillon sur Telegram
 ```
 
+### Le plan de la semaine (5 minutes de plus)
+
+Chaque lundi à 06:07 (heure du serveur), le radar envoie son plan de la semaine : le magasin de Fès (ce que la ville cherche, les saisons et leurs dates de commande, les professionnels à démarcher) et la vue d'ensemble du radar (tendances étrangères, apps absentes, produits, villes, initiatives digitales). Un second flux en tire des brouillons envoyés sur Telegram : 3 statuts WhatsApp, une publication Instagram, un message aux pros, une idée de contenu et une initiative à tester.
+
+1. Importez [`n8n/radar-plan-semaine.json`](n8n/radar-plan-semaine.json), choisissez les mêmes identifiants que pour le premier flux (Header Auth « X-Radar-Token », clé Anthropic, Telegram) et remplissez `telegram_chat_id` dans son nœud **Réglages**.
+2. Activez le flux, copiez l'adresse de production du nœud **Plan du radar** (elle se termine par `/webhook/radar-semaine`).
+3. Sur le serveur, ajoutez `RADAR_N8N_SEMAINE_WEBHOOK=<cette adresse>` dans `/etc/radar-decalage.env`, puis testez : `sudo -u radar radar-run semaine --post`.
+
 Si Claude ne retient aucun candidat (par exemple un jour de sport et de célébrités), aucun message n'arrive : ce n'est pas une erreur. Pour un test sûr, utilisez le formulaire **Tendance repérée** (son adresse de production est dans le nœud).
 
 ---
@@ -128,6 +137,7 @@ Le nœud n8n officiel de Blotato (`@blotato/n8n-nodes-blotato`) peut remplacer l
 
 - **06:47** (heure du serveur, UTC le plus souvent) : le radar envoie les candidats du jour. Si Claude en retient un, vous recevez le brouillon sur Telegram avec un lien vers un formulaire. Choisissez « Programmer » ou « Rejeter ». Sans réponse sous 48 heures, rien n'est publié.
 - **Quand vous voyez une tendance** (TikTok, Instagram) : remplissez le formulaire **Tendance repérée**. Environ 15 minutes par semaine.
+- **Lundi 06:07** : le plan de la semaine arrive sur Telegram, avec ses brouillons. Sans le flux, `sudo -u radar radar-run semaine` l'affiche dans le terminal.
 - **Alerte** : si une source du radar répond moins de 90 % des jours, un message Telegram vous prévient.
 - **Bilan du pilote** : `sudo -u radar radar-run health --days 14`.
 

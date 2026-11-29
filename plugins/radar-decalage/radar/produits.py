@@ -151,6 +151,9 @@ def table(store: RawStore, day: date | None = None, cfg: dict[str, Any] | None =
             "precisions_fes": " ; ".join(precisions.get("fes", [])[:4]),
             "verdict": verdict(casa, fes), "risques": " ; ".join(risks(p["produit"], cfg)), "releve": d.isoformat(),
         })
+    from .scores import product_scores
+    for r in rows:
+        r.update(product_scores(r))
     priority = {"Installé à Casablanca, pas encore à Fès": 0, "À surveiller": 1, "Déjà recherché à Fès": 2,
                 "Demande nationale, peu localisée": 3}
     return sorted(rows, key=lambda r: (priority[r["verdict"]], -r["niveau_casablanca"], -r["citations"], r["produit"]))
