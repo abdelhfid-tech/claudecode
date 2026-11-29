@@ -1,0 +1,7 @@
+# Mémoire de l'agent « Radar Décalage », gardée d'un lundi à l'autre.
+name: radar-historique
+description: >-
+  Mémoire du radar de la semaine. profil.toml : profil du propriétaire, à copier dans
+  RADAR_WORKSPACE/profile.toml avant toute commande. derniere-semaine.json : instantané du
+  relevé précédent, à comparer avec historique.py puis à remplacer. journal.md : une ligne
+  par semaine. Jamais de secret ni de donnée de client ici.
