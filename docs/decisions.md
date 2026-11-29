@@ -2775,8 +2775,8 @@ pages privées de son compte.
   29 novembre ; le film, son montage et ses légendes sont des propositions de l'agent, à valider).** « Génère moi une vidéo
   promotionnelle avec higgsfield ». Ses choix, à nos quatre questions : un short vertical de 30 s ; les 50 crédits
   gratuits du compte Higgsfield, sans achat ; des plans IA d'une ville de verre au crépuscule ; le jeu en entier.
-  - **Ce que Higgsfield a fait.** Higgsfield, le 29 novembre, depuis le compte du décideur (formule gratuite, 50
-    crédits). Plusieurs modèles ont été refusés sans rien facturer : Seedance 2.5 et Seedance 2.5 Flash (« Plus plan »),
+  - **Ce que Higgsfield a fait.** Higgsfield, le 29 novembre, depuis le compte du décideur (d'abord la formule gratuite,
+    50 crédits ; puis la formule Basic, ci-dessous). Plusieurs modèles ont été refusés sans rien facturer : Seedance 2.5 et Seedance 2.5 Flash (« Plus plan »),
     Kling 4.0 Flash et Grok Video 1.5 Lite (« Basic plan »). Le seul modèle accepté est **Minimax Hailuo 2.3** : 6 s, en
     1366 × 768, sans son, 6 crédits le plan. Trois plans ont été faits, pour **18 crédits** ; il en reste 32. Les prompts,
     gardés ici selon la règle de `docs/propriete-intellectuelle.md` § 2.8 :
@@ -2802,15 +2802,23 @@ pages privées de son compte.
       avec des coupoles.
     - Le plan 3 est **écarté** : dans le cadrage vertical du short, une petite flèche coiffée d'une coupole reste au bord
       droit pendant tout le plan.
-    - Le plan 2 est **retenu**, ses 3 premières secondes seulement. Une petite tour à coupole entre au bord gauche après
-      3,2 s, hors du cadrage vertical ; le fichier gardé s'arrête avant elle.
-    - Ce qu'on voit : des tours de verre inventées, une avenue vide, un ciel rose. Ni personne, ni animal, ni lettre, ni
-      enseigne, ni monument, ni édifice religieux.
-    - `promo/shorts/plans-ia/verre.mp4` (0 à 3 s), hors du dépôt comme les autres. Le prompt ne nomme aucune ville réelle.
+    - Le plan 2 était bon dans ses 3 premières secondes (une petite tour à coupole entre au bord gauche après 3,2 s, hors
+      du cadrage vertical). Il est gardé de côté (`plans-ia/verre-minimax.mp4`, de 0 à 3 s), mais n'est pas utilisé.
+  - **Kling, après le passage à la formule Basic** (le décideur : « j'ai mis à jour mon forfait higgsfield »). La formule
+    Basic n'ouvre pas Seedance 2.5 (qui demande la formule Plus), mais elle ouvre **Kling 4.0 Flash** : 5 s, en 720 × 1280
+    vertical d'origine, 7,5 crédits le plan. Deux plans ont été faits, sur les prompts 2 et 3 (le prompt 2 avec, en plus,
+    « no spires »), pour 15 crédits.
+    - **Le plan 3 de Kling est retenu, à partir de 2,4 s** (`promo/shorts/plans-ia/verre.mp4`, sans son). On y voit des
+      façades de verre, puis le ciel du crépuscule qui s'ouvre au-dessus de deux tours. Dans le reflet, la ville n'est
+      qu'une rangée de blocs. Ni personne, ni animal, ni lettre, ni enseigne, ni monument, ni coupole, ni édifice
+      religieux. Luminance de 83 à 98.
+    - Le plan 2 de Kling (l'avenue) est plus sombre : il n'est pas utilisé.
+  - **En tout : cinq plans, 33 crédits** (18 sur la formule gratuite, 15 sur la Basic). Un seul est utilisé. Les fichiers
+    restent hors du dépôt ; aucun prompt ne nomme une ville réelle.
   - **Le short** (`promo/shorts/17-bande-annonce.js`, 30 s avec le plan du soutien).
     - Les plans, dans l'ordre :
-      - l'accroche, « Combien ça a fait de vues ? » (la question que le jeu fait dire au vieil homme, D233), posée sur la
-        ville de verre, qui se dissout dans la Cité-Miroir du jeu ;
+      - l'accroche, « Combien ça a fait de vues ? » (la question que le jeu fait dire au vieil homme, D233), posée sur le
+        ciel du plan de verre, qui se dissout dans la Cité-Miroir du jeu ;
       - le vieil homme, sa réplique dite par le jeu ;
       - les quartiers (« Les quartiers de la Cité », leur nom dans le jeu) ;
       - la Chaîne, tous ses maillons ouverts ;
@@ -2831,7 +2839,7 @@ Rien de ce qui suit n'a été fait. Chaque point attend un accord explicite.
 1. **Services payants de génération** (voix, musique, images) : tout ce que le jeu contient est produit par le code.
    *Exceptions accordées :* le 16 novembre, six images de référence (D153) ; le 17 novembre, trois plans vidéo
    d'essai pour les shorts, dont deux ont été générés (D171) ; le 29 novembre, une vidéo promotionnelle avec Higgsfield,
-   sur les crédits gratuits du compte du décideur : trois plans, 18 crédits, un seul gardé (D243). Rien de cela n'entre
+   sur le compte du décideur : cinq plans, 33 crédits, un seul utilisé (D243). Rien de cela n'entre
    dans le jeu ni dans le dépôt.
 2. **Partage ou passage en public de l'Artifact** : le jeu reste privé. *Constat du 15 novembre* : la
    plateforme indique que l'Artifact du **livret** est partagé « par lien ». Ce réglage ne se fait que

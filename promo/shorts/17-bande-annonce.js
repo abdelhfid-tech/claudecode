@@ -1,9 +1,10 @@
 /* Short 17 — « Combien ça a fait de vues ? » : une bande-annonce de tout le jeu (le décideur, 29 novembre : « Génère moi une
    vidéo promotionnelle avec higgsfield » ; ses choix : un short vertical de 30 s, les crédits gratuits de Higgsfield, une
    ville de verre au crépuscule, le jeu en entier).
-   L'ouverture est un plan d'ambiance généré par IA (promo/shorts/plans-ia/verre.mp4, hors du dépôt : Higgsfield, Minimax
-   Hailuo 2.3, le 29 novembre ; une avenue vide entre des tours de verre, au crépuscule — ni personne, ni animal, ni lettre,
-   ni lieu saint, relu image par image : D171, D243). Il se dissout dans la Cité-Miroir du jeu, au même crépuscule.
+   L'ouverture est un plan d'ambiance généré par IA (promo/shorts/plans-ia/verre.mp4, hors du dépôt : Higgsfield, Kling 4.0
+   Flash, le 29 novembre ; des façades de verre, puis le ciel du crépuscule qui s'ouvre au-dessus de deux tours — ni personne,
+   ni animal, ni lettre, ni lieu saint, relu image par image : D171, D243 ; on en prend la seconde moitié, à partir de 2,4 s).
+   Il se dissout dans la Cité-Miroir du jeu, au même crépuscule.
    Puis, tout tiré du jeu : le vieil homme et sa réplique (dite par le jeu), les quartiers de la Cité, la Chaîne, trois
    sagas en marche, un combat, le carton final. L'accroche est la question que le jeu fait dire au vieil homme (D233) ; la
    légende « Les quartiers de la Cité » est le nom que le jeu leur donne ; les autres légendes sont celles des films livrés
@@ -43,7 +44,7 @@ module.exports = {
        en place, au même crépuscule, et le plan s'y dissout */
     await s.chapitre('idris', 0, { lieu: ['ruelle', -4, 1], obj: 1 });
     await s.cadre('carre'); await s.propre({ cible: false }); await s.zoom(Z);
-    const ia = await s.plan('verre', 8 * T, { fondu: 0.4 });
+    const ia = await s.plan('verre', 8 * T, { fondu: 0.4, de: 2.4 });
     // l'accroche entière dès l'image 1 : sur le plan d'ambiance ; sans lui, au milieu d'un passage, sur la ruelle de 2084
     await s.ouverture('Combien ça a fait<br>de vues ?', ia ? { lueur: 0, duree: 8 * T - 0.1, legende: { y: 214, taille: 36 } } : { z: Z, duree: 8 * T - 0.1, legende: { y: 150, taille: 36 } });
     await s.tourner(8 * T);

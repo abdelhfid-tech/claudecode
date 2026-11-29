@@ -27,7 +27,7 @@ Mots-clés proposés, à choisir selon le réseau : `#ISNAD` `#jeuvideo` `#jeude
 `#histoire` `#histoiredelislam` `#Compagnons`
 
 **Images générées par IA.** Les deux premières secondes des shorts 1, 2 et 17 sont un plan d'ambiance généré par IA (une
-lampe et des rouleaux ; un désert à l'aube ; une avenue entre des tours de verre). Les réseaux demandent de le signaler à la publication. Tout le reste est le
+lampe et des rouleaux ; un désert à l'aube ; des façades de verre au crépuscule). Les réseaux demandent de le signaler à la publication. Tout le reste est le
 jeu lui-même, filmé image par image.
 
 ## 1 — « De qui tiens-tu cela ? »
@@ -208,6 +208,6 @@ telle que le jeu l'affiche ; et la scène devant le juge Shurayh, telle que le r
 **Description.** En 2084, dans une ville de verre, on ne demande plus « De qui tiens-tu cela ? ». Un râwî remonte la Chaîne
 jusqu'aux Compagnons : cinq sagas, de 632 à 661, et des combats où l'on n'affronte jamais des personnes.
 
-**Image générée par IA.** Les deux premières secondes (une avenue vide entre des tours de verre, au crépuscule) sont un
+**Image générée par IA.** Les deux premières secondes (des façades de verre sous un ciel de crépuscule) sont un
 plan d'ambiance généré par IA (Higgsfield). À signaler à la publication. Tout le reste est le jeu lui-même, filmé image par
 image.
