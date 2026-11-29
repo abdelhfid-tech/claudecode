@@ -15,6 +15,10 @@ exclude_patterns = [
   "_\\(american_football\\)", "_\\(basketball\\)", "_\\(footballer\\)", "_\\(rapper\\)",
   "^main_page$", "^special:", "^wikipedia:", "^list_of", "^deaths_in", "^\\d{4}(_in|$)",
   "election", "élection", "guerre", "\\bwar\\b", "shooting", "fusillade", "obituary", "\\bdies\\b", "décès",
+  # actualité sans produit derrière : météo, armée, avions et aéroports, séismes (ajouté le 29 novembre 2026)
+  "weather", "météo", "طقس", "\\bstorm\\b", "tempête", "earthquake", "séisme", "زلزال",
+  "military", "\\bforces\\b", "\\barmy\\b", "قوات", "جيش", "حرب", "انتخابات", "مباراة",
+  "airport", "aéroport", "مطار", "\\bflight\\b", "boeing", "airbus", "\\biran\\b", "israel", "gaza",
 ]
 
 [gtrends]
