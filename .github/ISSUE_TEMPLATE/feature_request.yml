@@ -1,0 +1,29 @@
+name: 💡 Proposer une idée
+description: Suggérer une nouvelle fonctionnalité ou une amélioration
+title: "[Idée] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Quel problème cette idée résout-elle ?
+      description: Expliquez le besoin plutôt que la solution.
+      placeholder: Je trouve pénible de ... parce que ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solution proposée
+      description: Décrivez ce que vous aimeriez voir.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives envisagées
+      description: Avez-vous pensé à d'autres façons de faire ?
+    validations:
+      required: false
