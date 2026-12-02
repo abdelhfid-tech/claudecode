@@ -1,0 +1,47 @@
+name: 🐛 Signaler un bug
+description: Quelque chose ne fonctionne pas comme prévu
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de signaler ce problème.
+        Avant d'envoyer, vérifiez qu'une issue similaire n'existe pas déjà.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description du problème
+      description: Décrivez clairement ce qui ne va pas.
+      placeholder: Quand je fais X, il se passe Y.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Étapes pour reproduire
+      description: Listez les étapes qui mènent au problème.
+      placeholder: |
+        1. Aller sur ...
+        2. Cliquer sur ...
+        3. Voir l'erreur
+    validations:
+      required: true
+
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Comportement attendu
+      description: Qu'est-ce qui aurait dû se passer ?
+    validations:
+      required: true
+
+  - type: textarea
+    id: contexte
+    attributes:
+      label: Contexte
+      description: Système, navigateur, version, captures d'écran, messages d'erreur...
+    validations:
+      required: false
