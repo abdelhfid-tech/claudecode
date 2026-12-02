@@ -1,0 +1,11 @@
+// Configuration du linter Markdown (markdownlint)
+// Documentation des règles : https://github.com/DavidAnson/markdownlint#rules--aliases
+{
+  "default": true,
+
+  // Longueur de ligne : désactivée, les longues phrases sont normales en documentation
+  "MD013": false,
+
+  // Le modèle de PR commence volontairement par un titre de niveau 2
+  "MD041": false
+}

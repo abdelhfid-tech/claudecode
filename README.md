@@ -26,12 +26,12 @@ cd claudecode
 
 ### Convention des messages de commit
 
-| Préfixe     | Usage                                  |
-|-------------|----------------------------------------|
-| `feat:`     | nouvelle fonctionnalité                |
-| `fix:`      | correction de bug                      |
-| `docs:`     | documentation                          |
-| `chore:`    | maintenance (configuration, outils...) |
+| Préfixe     | Usage                                        |
+|-------------|----------------------------------------------|
+| `feat:`     | nouvelle fonctionnalité                      |
+| `fix:`      | correction de bug                            |
+| `docs:`     | documentation                                |
+| `chore:`    | maintenance (configuration, outils...)       |
 | `refactor:` | restructuration sans changer le comportement |
 
 ## Licence

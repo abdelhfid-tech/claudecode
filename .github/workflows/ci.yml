@@ -1,0 +1,55 @@
+# Vérifications automatiques lancées sur chaque pull request et sur main
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Droits minimum : le workflow lit le code, il ne modifie rien
+permissions:
+  contents: read
+
+# Si on pousse un nouveau commit, la vérification précédente est annulée
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  markdown:
+    name: Markdown (style et liens)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Vérifier le style Markdown
+        run: npx --yes markdownlint-cli2@0.24.2 "**/*.md"
+
+      - name: Vérifier les liens
+        run: |
+          find . -name "*.md" -not -path "./node_modules/*" -print0 \
+            | xargs -0 -n1 npx --yes markdown-link-check@3.15.0 -q -c .markdown-link-check.json
+
+  secrets:
+    name: Détection de secrets
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Récupérer tout l'historique
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Analyser avec Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: false
