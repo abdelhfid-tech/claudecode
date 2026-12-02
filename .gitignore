@@ -1,0 +1,40 @@
+# Secrets et variables d'environnement
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Éditeurs et IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs et fichiers temporaires
+*.log
+logs/
+tmp/
+*.tmp
+
+# Dépendances et builds (JavaScript / Node)
+node_modules/
+dist/
+build/
+coverage/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Paramètres locaux de Claude Code
+.claude/settings.local.json
