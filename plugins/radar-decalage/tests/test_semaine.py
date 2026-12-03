@@ -105,3 +105,11 @@ def test_semaine_adds_the_big_picture_and_posts(tmp_path, monkeypatch):
                       token="t", opener=opener)
     assert out["post_status"] == 200 and sent["url"].endswith("radar-semaine") and sent["token"] == "t"
     assert (tmp_path / "ws" / "semaine" / "plan-2026-12-07.json").exists()
+
+
+def test_evolution_names_the_place_that_moved():
+    from radar.assortiment import _evolution
+    maroc_seul = {"avant": "absent", "maintenant": "absent", "maroc_avant": "en train d'arriver", "maroc_maintenant": "installé"}
+    assert _evolution(maroc_seul) == "Maroc en train d'arriver → installé"
+    fes = {"avant": "à peine", "maintenant": "installé", "maroc_avant": "installé", "maroc_maintenant": "installé"}
+    assert _evolution(fes) == "Fès à peine → installé"

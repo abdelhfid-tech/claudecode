@@ -316,6 +316,16 @@ def changes(store: RawStore, cfg: dict[str, Any], day: date | None = None) -> di
             "baisse": [i for _, i in sorted(down, key=lambda x: x[0])][:8], "releve_precedent": prev.isoformat()}
 
 
+def _evolution(c: dict[str, Any]) -> str:
+    """Dit ce qui a bougé : Fès d'abord, sinon le Maroc (un changement peut ne toucher que le Maroc)."""
+    bits = []
+    if c["avant"] != c["maintenant"]:
+        bits.append(f"Fès {c['avant']} → {c['maintenant']}")
+    if c.get("maroc_avant") != c.get("maroc_maintenant"):
+        bits.append(f"Maroc {c['maroc_avant']} → {c['maroc_maintenant']}")
+    return " · ".join(bits)
+
+
 def _reason(r: dict[str, Any], seasons: dict[str, dict[str, Any]]) -> str:
     bits = []
     if r["niveau_fes"] >= 2:
@@ -408,8 +418,8 @@ def render_plan(plan: dict[str, Any]) -> str:
     ch = plan["changements"]
     if ch.get("monte") or ch.get("baisse"):
         out += ["", f"Depuis le relevé du {ch.get('releve_precedent')}"]
-        out += [f"  ↑ {c['terme']} : {c['avant']} → {c['maintenant']}" for c in ch["monte"]]
-        out += [f"  ↓ {c['terme']} : {c['avant']} → {c['maintenant']}" for c in ch["baisse"]]
+        out += [f"  ↑ {c['terme']} : {_evolution(c)}" for c in ch["monte"]]
+        out += [f"  ↓ {c['terme']} : {_evolution(c)}" for c in ch["baisse"]]
     if plan["hors_rayon"]:
         out += ["", "Hors rayon, à suivre pour le digital"] + [f"  {t['terme']:28} Fès {t['fes']:>18} · Maroc {t['maroc']:>18}" for t in plan["hors_rayon"]]
     if plan["alertes"]:

@@ -18,6 +18,7 @@ exclude_patterns = [
   # actualité sans produit derrière : météo, armée, avions et aéroports, séismes (ajouté le 29 novembre 2026)
   "weather", "météo", "طقس", "\\bstorm\\b", "tempête", "earthquake", "séisme", "زلزال",
   "military", "\\bforces\\b", "\\barmy\\b", "قوات", "جيش", "حرب", "انتخابات", "مباراة",
+  "\\bcontra\\b", "posiciones", "\\bpartido\\b", "\\bf[uú]tbol\\b", "\\bliga\\b", "\\bjogo\\b",
   "airport", "aéroport", "مطار", "\\bflight\\b", "boeing", "airbus", "\\biran\\b", "israel", "gaza",
 ]
 
