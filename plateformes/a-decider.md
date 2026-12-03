@@ -38,6 +38,12 @@ seul peux trancher, par ordre de priorité.
   développeur), puis Archive → TestFlight & App Store. Le projet n'a jamais été compilé (pas de Mac ici) : le premier essai
   est le tien, et je corrige ce qui coince d'après ce que Xcode affiche.
 
+## 3 bis. Steam (version pour ordinateur, 2.50)
+
+- `steam.md` : essayer le zip de ton ordinateur (Windows ou Mac : jamais lancés ici) ; ton compte Steamworks et le droit
+  d'entrée (100 $ US par jeu) ; la page du magasin ; l'icône, la signature, Steam Cloud et le SDK Steamworks (choix
+  proposés, à valider).
+
 ## 4. Newgrounds, CrazyGames
 
 - **Newgrounds** : ses règles n'ont pas pu être lues (le site refuse les lectures automatiques) ; juger s'il convient à

@@ -1,0 +1,14 @@
+{
+  "name": "isnad-bureau",
+  "productName": "ISNAD",
+  "version": "2.50.0",
+  "private": true,
+  "description": "ISNAD 2.x — la version pour ordinateur (Windows, macOS, Linux ; Steam), faite à côté du jeu : node v2/tools/plateformes.js steam",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "@electron/packager": "20.3.0",
+    "electron": "45.3.4"
+  }
+}

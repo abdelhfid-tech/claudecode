@@ -2843,6 +2843,14 @@ pages privées de son compte.
   protéger » dit maintenant « *Esquive* évite à coup sûr le prochain coup reçu » (au lieu de « tente de l'éviter »), dans
   les trois langues et en arabe vocalisé (traductions de l'agent, à relire). Contrôle : `manette.js` (7 ter, refait : un
   compagnon seul face à deux chimères — le premier coup esquivé, le suivant qui porte, l'esquive dépensée).
+- [ ] **D245. Une version pour ordinateur, pour Steam (le décideur, 3 décembre) — outil et choix de l'agent, à valider.**
+  Le décideur : « Refais moi toutes les versions » ; « iOS android steam etc » ; « Oui, tout le plan ». Les paquets existants
+  (web, itch.io, Newgrounds, CrazyGames, Poki, le site, iOS) sont refaits à la 2.50 par leur outil, sans changement. Steam
+  n'avait pas de cible : `steam` (`v2/tools/plateformes/steam.js`, `plateformes/bureau/`) pose le paquet web, octet pour
+  octet, dans une fenêtre Electron (45.3.4, figé), pour Windows, macOS (Intel et Apple) et Linux, un zip par plateforme ;
+  ni signé, ni notarisé, sans le SDK Steamworks, l'icône d'Electron. Le jeu n'est pas modifié. Essai :
+  `steam/essai.js` (« PROGRAMME CONFORME », Linux seulement). Ce qui attend le décideur : `plateformes/steam.md`. Android
+  n'a pas pu être refait ici : le SDK Android ne se télécharge pas depuis la machine de l'agent (dl.google.com refusé).
 
 ## Autorisations et accès mis de côté jusqu'au retour du décideur
 
