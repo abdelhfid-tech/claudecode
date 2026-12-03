@@ -89,3 +89,11 @@ def test_collector_discovers_then_checks_cities(monkeypatch):
     assert kinds.count("suggest_discovery") == 2 and kinds.count("suggest_product_city") == 4
     city_queries = [r["meta"]["query"] for r in res.records if r["kind"] == "suggest_product_city"]
     assert "trottinette electrique fès" in city_queries and "كاميرات المراقبة فاس" in city_queries
+
+
+def test_real_config_excludes_medical_acts_and_car_fluids():
+    from radar import produits
+    cfg = produits.load_config()
+    for item in ("زراعة الاسنان", "adblue", "implant dentaire"):
+        assert produits.excluded(produits.norm_u(item), cfg), item
+    assert not produits.excluded(produits.norm_u("theiere"), cfg)

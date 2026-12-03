@@ -65,7 +65,8 @@ exclude = [
   "\\b(carburant|baril|petrole|peage|timbre|recommande)\\b", "طريق السيار|تذاكر|ظرف|مضمون الوصول|البريد",
   # médicaments et soins
   "\\b(augmentin|amoxicilline|doliprane|biafine|azix|ventoline|insuline|pilule|consultation|radio|echographie)\\b",
-  "طبيب|حبوب|حبة|منع الحمل|تحليل|عملية|أسنان",
+  "طبيب|حبوب|حبة|منع الحمل|تحليل|عملية|أسنان|الاسنان|اسنان|زراعة",
+  "\\b(implant|implants|dentaire|adblue|ad blue|huile moteur|lubrifiant)\\b",
   # denrées de base
   "^(سكر|قالب السكر|الطماطم|البطاطس|البطاطا|البصل|اللحم|الدجاج|الحليب|البيض|الدقيق|الزيت)$", "^قالب السكر",
   # encore des véhicules, de l'alcool, des jeux d'argent, de l'énergie, des services religieux et du vocabulaire
