@@ -2831,6 +2831,18 @@ pages privées de son compte.
     Higgsfield (D171 en limitait l'usage aux plans d'essai d'ElevenLabs). Rien n'est publié. À la publication, le plan
     d'ouverture se signale comme généré par IA (`promo/shorts/legendes.md`). Contrôles de `shorts.js` : la première image
     (luminance 108), l'accroche dès l'image 1, la durée (30 s au plus).
+- [ ] **D244. L'esquive sûre, une seule fois (version 2.50 ; le décideur, 3 décembre) — amende D224 et le tirage de la
+  2.19 ; textes de l'agent, à valider.** Le décideur : « je veux que l'esquive marche tout le temps (1 fois) au prochain
+  coup de l'ennemi, si un deuxième ennemi attaque l'esquive n'est plus une option ». *L'esquive* (`v2/src/core/battle.js`) :
+  on la choisit à son tour, comme avant ; jusqu'à son prochain tour, le premier coup d'une chimère qui le vise — lui seul ou
+  tout le groupe — passe à côté, à coup sûr, sans dégâts ni effets ; l'esquive est alors dépensée, et le coup suivant, de la
+  même chimère ou d'une autre, porte. Plus de tirage : `D.ESQUIVE` (une chance sur deux, une sur quatre) est retiré. Ce que
+  D224 a posé ne change pas : rien sur la scène au choix, « Esquivé » et le pas de côté au coup. Lecture de l'agent, à
+  valider : une attaque à plusieurs frappes compte pour un seul coup (elle passe à côté tout entière) ; un coup qui vise un
+  autre héros ne dépense pas l'esquive ; l'esquive inutilisée tombe à son tour suivant, comme avant. *La leçon* « Se
+  protéger » dit maintenant « *Esquive* évite à coup sûr le prochain coup reçu » (au lieu de « tente de l'éviter »), dans
+  les trois langues et en arabe vocalisé (traductions de l'agent, à relire). Contrôle : `manette.js` (7 ter, refait : un
+  compagnon seul face à deux chimères — le premier coup esquivé, le suivant qui porte, l'esquive dépensée).
 
 ## Autorisations et accès mis de côté jusqu'au retour du décideur
 

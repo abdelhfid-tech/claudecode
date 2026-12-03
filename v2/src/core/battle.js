@@ -605,8 +605,9 @@
     $('#battle .cmd').innerHTML = '';
     if (cmd.type === 'ordre') { floater(e, I.t('Ordonne'), 'info'); await I.sleep(260); return; } // son tour est allé à l'ordre donné aux rangs
     if (cmd.type === 'guard') { e.st.garde = 1; e.niyya = Math.min(5, e.niyya + 1); e.sakina = Math.min(100, e.sakina + 8); fx('guard', e, e.color); floater(e, I.t('Garde'), 'info'); I.audio.sfx('tek'); await I.sleep(420); return; }
-    // 2.19 — l'esquive : un mouvement du corps, rien d'autre (exigence 17) ; jusqu'à son prochain tour, un coup peut passer à
-    // côté de lui (D.ESQUIVE). Un pari, quand la garde est une certitude : ni Niyya, un peu de Sérénité.
+    // 2.19 — l'esquive : un mouvement du corps, rien d'autre (exigence 17) ; jusqu'à son prochain tour, le prochain coup qui le
+    // vise passe à côté de lui. Ni Niyya, un peu de Sérénité. Depuis la 2.50 (D244), ce n'est plus un pari : le prochain coup passe à côté,
+    // à coup sûr, une seule fois (plus bas, `evites`).
     // 2.32 (D224 ; le décideur, 24 novembre : « l'esquive doit être appliquée au moment de recevoir le coup pas au moment où
     // on sélectionne l'esquive ») : au choix, rien ne paraît sur la scène — l'ordre pris se lit sur sa rangée (« Esquive ») ;
     // l'esquive se voit au coup, et seulement là (plus bas, `esquiver`).
@@ -635,10 +636,14 @@
     const fer = hero && sk.basic && sk.el === 'fer', vif = fer && e.gear.vif && Math.random() < e.gear.vif; if (vif) floater(e, I.t('Coup double'), 'info');
     const hits = (sk.hits || 1) + (sk.basic && hero ? boost : 0) + (vif ? 1 : 0), mult = sk.basic ? 1 : 1 + 0.5 * boost;
     let targets = cmd.targets.filter(t => t.alive || sk.revive);
-    // 2.19 — l'esquive : un coup d'une chimère sur l'un des nôtres qui s'est mis à l'esquive peut passer à côté de lui — un
-    // tirage par coup porté (D.ESQUIVE : seul visé, ou tout le groupe) ; il n'en prend ni dégâts ni effets. Il se dit et se
-    // voit quand le coup arrive : « Esquivé », un pas de côté, loin des chimères.
-    const evites = !hero && (sk.target === 'foe' || sk.target === 'foes') ? targets.filter(t => t.side === 'hero' && t.st.esquive && Math.random() < ((D.ESQUIVE || {})[sk.target === 'foe' && targets.length === 1 ? 'seul' : 'groupe'] || 0)) : [];
+    // 2.19 — l'esquive : un coup d'une chimère sur l'un des nôtres qui s'est mis à l'esquive passe à côté de lui ; il n'en
+    // prend ni dégâts ni effets. Il se dit et se voit quand le coup arrive : « Esquivé », un pas de côté, loin des chimères.
+    // 2.50 (D244 ; le décideur, 3 décembre : « je veux que l'esquive marche tout le temps (1 fois) au prochain coup de
+    // l'ennemi, si un deuxième ennemi attaque l'esquive n'est plus une option ») : plus de tirage. Le premier coup d'une
+    // chimère qui le vise — lui seul ou tout le groupe — passe à côté, à coup sûr, et l'esquive est dépensée : le coup suivant,
+    // de la même chimère ou d'une autre, porte. Une attaque à plusieurs frappes est un seul coup : elle passe à côté tout entière.
+    const evites = !hero && (sk.target === 'foe' || sk.target === 'foes') ? targets.filter(t => t.side === 'hero' && t.st.esquive) : [];
+    evites.forEach(t => { delete t.st.esquive; });
     if (evites.length) targets = targets.filter(t => !evites.includes(t));
     // 2.32 (D224) : au moment où la chimère arrive au bout de son élan, celui qui esquive s'écarte d'un pas, et le coup tombe
     // dans le vide, là où il se tenait — « Esquivé », le bruit de l'air.
