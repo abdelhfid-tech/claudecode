@@ -2851,6 +2851,12 @@ pages privées de son compte.
   ni signé, ni notarisé, sans le SDK Steamworks, l'icône d'Electron. Le jeu n'est pas modifié. Essai :
   `steam/essai.js` (« PROGRAMME CONFORME », Linux seulement). Ce qui attend le décideur : `plateformes/steam.md`. Android
   n'a pas pu être refait ici : le SDK Android ne se télécharge pas depuis la machine de l'agent (dl.google.com refusé).
+- [ ] **D246. L'APK Android construit par GitHub (le décideur, 3 décembre : « Oui, ajoute le workflow ») — workflow de
+  l'agent, à valider.** La machine de l'agent ne peut pas télécharger le SDK Android. `.github/workflows/android.yml` lance
+  `node v2/tools/plateformes.js android` sur un serveur de GitHub (Java 21, SDK 36, Playwright 1.63.0) à chaque changement
+  du jeu poussé sur sa branche ou proposé par une PR vers elle, et à la main (« Run workflow », une fois le fichier aussi
+  sur la branche par défaut) ; l'APK de test, l'AAB non signé et le contrôle se téléchargent dans « Artifacts », 30 jours.
+  Aucune clé ni secret. `plateformes/android.md`, § 0.
 
 ## Autorisations et accès mis de côté jusqu'au retour du décideur
 

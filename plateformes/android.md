@@ -17,6 +17,14 @@ l'application. **Rien n'est collecté, rien ne part sur Internet.**
 > **Attention : l'APK n'a encore été lancé ni sur un téléphone ni sur un émulateur** (la machine de l'agent n'en a pas).
 > Le pont n'a été éprouvé qu'avec un faux Capacitor dans un navigateur. Le premier essai sur un vrai téléphone est le tien.
 
+## 0. Sans ordinateur : GitHub le construit (2.50, D246)
+
+Le workflow `.github/workflows/android.yml` fait l'APK de test et l'AAB non signé sur les serveurs de GitHub, à chaque
+changement du jeu poussé sur la branche du jeu (et sur une PR vers elle). Pour le récupérer : sur GitHub, l'onglet
+**Actions** → **Android (APK de test)** → le dernier passage vert → en bas, **Artifacts** → `isnad-android-<numéro>`
+(un zip : l'APK, l'AAB, `controle.txt`). Gardé 30 jours. Aucune clé, aucun secret : l'APK est signé d'une clé de débogage
+propre à chaque build — un APK d'un autre build ne remplace donc pas le précédent sans désinstaller (§ 1, étape 1).
+
 ## 1. Installer l'APK de test sur un téléphone
 
 1. **Avant tout, si une version d'ISNAD est déjà installée** et qu'elle vient d'ailleurs (Google Play, ou un APK fait sur une
