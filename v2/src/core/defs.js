@@ -167,9 +167,10 @@
   // 2.19 — les parades du combat (demande du décideur, 20 novembre : « Rajoute une parade "esquive" » ; « Rajoute aussi une
   // parade "fuire" pour quitter le combat même si on sera poursuivi il faudra courir pour échapper au monstre »). Nombres
   // proposés par l'agent, à valider par le décideur ; un fichier de saga n'en fixe aucun, et une chimère n'esquive jamais.
-  // L'esquive : jusqu'à son prochain tour, un coup d'une chimère porté sur lui seul passe à côté une fois sur deux, un coup
-  // porté sur tout le groupe une fois sur quatre (ni dégâts, ni effets de ce coup-là pour lui).
-  D.ESQUIVE = { seul: 0.5, groupe: 0.25 };
+  // L'esquive (2.50, D244 ; le décideur, 3 décembre : « je veux que l'esquive marche tout le temps (1 fois) au prochain coup
+  // de l'ennemi, si un deuxième ennemi attaque l'esquive n'est plus une option ») : jusqu'à son prochain tour, le premier
+  // coup d'une chimère qui le vise — lui seul ou tout le groupe — passe à côté, à coup sûr (ni dégâts, ni effets) ; l'esquive
+  // est alors dépensée, et le coup suivant porte. Aucun tirage : il n'y a plus de nombre à régler.
   // La fuite, d'un combat de rencontre seulement (une chimère qui erre sur la carte, ou qui rôde sur les ponts) : un temps de
   // grâce (`grace`, en secondes) où rien ne touche le groupe ; la chimère se reprend (`reprise`), puis poursuit celui qui mène
   // à `vitesse` points par seconde — entre la marche (82) et la course (100,45) : à pied, elle rattrape, toujours ; en courant,
@@ -290,7 +291,7 @@
   // 30 %) · « baisse » : la cible perd `niyya` point de Niyya ; sans Niyya (ou tant qu'elle ne la voit pas encore,
   // lecons.js), `serenite` points de Sérénité · « perdu » : l'étourdissement (« Étourdi », le tour perdu), une chance sur
   // quatre. La Garde les reçoit comme un coup, à moitié (`garde`) : le recul est de moitié, et la Niyya qui baisse ou le tour
-  // perdu n'ont qu'une chance sur deux de porter ; une attaque esquivée (D.ESQUIVE) n'a aucun effet. `rodent` : ce que pèsent,
+  // perdu n'ont qu'une chance sur deux de porter ; une attaque esquivée (D244) n'a aucun effet. `rodent` : ce que pèsent,
   // parmi ce qui rôde sur les ponts du labyrinthe d'un récit des Compagnons (rodeurs.js), les chimères communes de la ghafla
   // (coeur.js), à côté des petites chimères du récit (1 chacune). Nombres proposés par l'agent, à valider.
   D.TEMPS = { recul: 0.3, niyya: 1, serenite: 10, perdu: 0.25, garde: 0.5, rodent: { sawfa: 1, lahw: 1, long_espoir: 0.35 } };

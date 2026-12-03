@@ -2317,17 +2317,24 @@ même si on sera poursuivi il faudra courir pour échapper au monstre. Éclairer
   de la cible remplace le « Retour » de la liste (un seul à la fois). Sur un écran tactile, il ne descend pas sous dix
   points et demi et se touche au pouce. `doigt.js` le vérifie à chaque pas, en hauteur et en largeur : dans l'écran, hors
   de la manette, sous le doigt, et B qui revient d'un cran.
-- **L'Esquive** (`D.ESQUIVE`, `e.st.esquive`, `STN.esquive`). Jusqu'à son prochain tour, un coup d'une chimère porté sur
-  lui seul passe à côté une fois sur deux, un coup porté sur tout le groupe une fois sur quatre (nombres de l'agent, à
-  valider) : ni dégâts, ni les effets (`fx`) de ce coup-là pour lui ; « Esquivé », et un pas de côté, loin des chimères.
+- **L'Esquive** (`e.st.esquive`, `STN.esquive`). Depuis la 2.50 (D244 ; le décideur, 3 décembre : « je veux que
+  l'esquive marche tout le temps (1 fois) au prochain coup de l'ennemi, si un deuxième ennemi attaque l'esquive n'est plus
+  une option ») : jusqu'à son prochain tour, le **premier** coup d'une chimère qui le vise — lui seul ou tout le groupe —
+  passe à côté, **à coup sûr** ; l'esquive est alors dépensée (`evites`, dans `perform`, retire `e.st.esquive`), et le coup
+  suivant, de la même chimère ou d'une autre, porte. Une attaque à plusieurs frappes est un seul coup : elle passe à côté
+  tout entière. Plus de tirage, plus de `D.ESQUIVE` (de la 2.19 à la 2.49 : une chance sur deux pour un coup sur lui seul,
+  une sur quatre pour un coup sur tout le groupe, à chaque coup jusqu'à son tour). Ni dégâts, ni les effets (`fx`) de ce
+  coup-là pour lui ; « Esquivé », et un pas de côté, loin des chimères.
   Depuis la 2.32 (D224 ; le décideur, 24 novembre : « l'esquive doit être appliquée au moment de recevoir le coup pas au
   moment où on sélectionne l'esquive » ; « Commande, effet au coup ») : au choix, rien ne paraît sur la scène — ni mot qui
   flotte, ni pas, ni traits derrière le héros ; l'ordre se lit sur sa rangée (« Esquive ») ; au coup, quand la chimère arrive
   au bout de son élan, `esquiver` : le pas de côté (16 points), le coup qui tombe dans le vide là où il se tenait (son effet
   dessiné à sa place première), « Esquivé », le bruit de l'air. Une attaque sans dégâts s'esquive au même instant.
-  Un pari, quand la Garde est une certitude (elle divise les dégâts par deux, rend un point de Niyya et 8 de Sérénité) :
-  l'Esquive ne rend pas de Niyya, et 4 de Sérénité. Un mouvement du corps, rien d'autre (exigence 17). Une chimère
-  n'esquive jamais ; le joueur de test (`autoCmd`) ne s'en sert pas, pour que `bataille.js mesures` reste comparable.
+  Face à la Garde (elle divise par deux les dégâts de chaque coup jusqu'à son tour, rend un point de Niyya et 8 de
+  Sérénité) : l'Esquive annule entièrement un seul coup, effets compris, ne rend pas de Niyya, et 4 de Sérénité. Un
+  mouvement du corps, rien d'autre (exigence 17). Une chimère n'esquive jamais ; le joueur de test (`autoCmd`) ne s'en
+  sert pas, pour que `bataille.js mesures` reste comparable. Contrôle : `manette.js` (7 ter : deux chimères, le premier
+  coup esquivé, le suivant qui porte).
 - **Fuir** (`opts.fuite`, `C.peutFuir`, `partir` ; `rodeurs.js`, « la fuite »). Seulement d'un combat de rencontre, et
   c'est celui qui le lance qui le dit : une chimère qui erre sur la carte, que le récit n'attend pas (`W.fuyable` : ni
   idole, ni visée par un objectif), ce qui rôde sur les ponts d'un labyrinthe (`R.contactMeute`), ce qui rôde dans la
@@ -2364,7 +2371,7 @@ sans écran. Trois effets (`D.FX` : `recul`, `baisse`, `perdu` ; `D.FX_TEMPS`), 
 - **Le tour perdu** (`perdu`). L'étourdissement qui existe (« Étourdi », un tour passé), une chance sur quatre
   (`D.TEMPS.perdu`) ; contre une idole, la moitié, comme tout étourdissement.
 - **Ce qui y répond.** La Patience et le Savoir (les failles de toute la famille de la ghafla) ; l'Esquive, comme d'un coup
-  ordinaire : une attaque esquivée ne porte rien (l'esquivé n'est plus parmi les cibles) ; la Garde, comme d'un coup, à
+  ordinaire (elle dépense l'esquive, D244) : une attaque esquivée ne porte rien (l'esquivé n'est plus parmi les cibles) ; la Garde, comme d'un coup, à
   moitié (`D.TEMPS.garde`) : le recul de moitié, la Niyya qui baisse et le tour perdu une chance sur deux de porter (« Tient
   bon » sinon).
 - **Les données.** Les attaques du cahier validé sont ajoutées aux chimères existantes, sans en retirer une ; la plupart
