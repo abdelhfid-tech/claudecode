@@ -40,7 +40,7 @@ label = "cosmétique : déclaration à l'AMMPS à vérifier"
 pattern = "\\b(shampoing|deodorant|gel douche|serum|creme|eau micellaire|brume|parfum|huile d argan|ghassoul|savon noir|diffuseur)\\b|شامبو|عطر|زيت أركان|غاسول|الصابون البلدي"
 [[risques]]
 label = "alimentaire : fournisseur autorisé par l'ONSSA, emballé"
-pattern = "\\b(bonbons|chocolat|the vert|dattes|confiserie)\\b"
+pattern = "\\b(bonbons|chocolat|the vert|matcha|dattes|confiserie)\\b|ماتشا"
 [[risques]]
 label = "jouet : marquage de conformité"
 pattern = "\\b(peluche|puzzle|jouet|jeux|kit creatif)\\b|العاب"
@@ -178,6 +178,7 @@ concepts = [
   { fr = "service de table", saisons = ["aid_adha"] },
   { fr = "mug personnalise", saisons = ["fin_annee_scolaire"] },
   { fr = "tasse cafe" },
+  { fr = "matcha", ar = "ماتشا" },   # ajouté le 3 décembre 2026 : installé à Casablanca, Rabat et Marrakech, en train d'arriver à Fès
   { fr = "nappe de table", saisons = ["ramadan"] },
   { fr = "bocaux en verre", saisons = ["ramadan", "aid_adha"] },
   { fr = "ustensiles de cuisine", ar = "اواني المطبخ", saisons = ["aid_adha"] },
