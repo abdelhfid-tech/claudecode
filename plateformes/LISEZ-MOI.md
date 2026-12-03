@@ -112,3 +112,14 @@ node v2/tools/plateformes.js essai site      # son essai propre (en-têtes de _h
 
 Les sources, les réglages (`site.json` : TestFlight, itch.io, indexation) et les textes à valider sont dans `site/`
 (`site/LISEZ-MOI.md`) ; l'outil dans `v2/tools/plateformes/site.js` et `v2/tools/plateformes/site/` (ce dossier n'est pas une cible).
+
+## Steam : la version pour ordinateur (2.50)
+
+```sh
+node v2/tools/plateformes.js steam                     # sortie/steam/isnad-<numéro>-{win32-x64,darwin-x64,darwin-arm64,linux-x64}.zip
+xvfb-run -a node v2/tools/plateformes/steam/essai.js   # le programme Linux lancé pour de vrai : « PROGRAMME CONFORME »
+```
+
+Le paquet web, tel quel, dans une fenêtre Electron (`bureau/` : `package.json`, son verrou, `main.js` ; `node_modules/`
+et `www/` ne sont pas versionnés). L'outil est `v2/tools/plateformes/steam.js` ; son essai, `v2/tools/plateformes/steam/`
+(ce dossier n'est pas une cible). Fiche : `steam.md`.
