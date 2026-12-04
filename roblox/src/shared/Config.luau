@@ -20,9 +20,28 @@ local Config = {
 
 	-- Rencontre
 	RAYON_RENCONTRE = 26, -- à cette distance du point de rencontre, les murmures surgissent
-	PORTEE_ECLAIRER = 45, -- distance maximale entre le témoin et sa chimère
-	DELAI_ECLAIRER = 0.4, -- entre deux gestes d'un même témoin
 	PAS_MINIMUM = 8, -- distance parcourue pour compter le « premier pas »
+
+	-- Combat au tour par tour (les règles sont dans Combat.luau)
+	-- À plusieurs, un témoin qui ne choisit pas se met en Garde au bout de ce temps, pour ne pas
+	-- bloquer les autres. Seul, on attend autant qu'il faut : pas de minuteur.
+	ATTENTE_MAX = 30,
+	PAUSE_VAGUE = 2.5, -- entre les murmures et le Mirage, le temps de lire la légende
+	-- Le temps de jouer chaque événement à l'écran ; le serveur attend la somme avant la suite.
+	DUREES = {
+		tour = 0.3,
+		frappe = 0.2,
+		coup = 0.55,
+		devoile = 1.1, -- en plus du coup qui dévoile
+		garde = 0.7,
+		competence = 1.1,
+		recul = 0.4,
+		assis = 1,
+		releve = 1,
+		revoile = 1,
+		dissipee = 0.6,
+		attend = 0.8,
+	} :: { [string]: number },
 
 	-- Rythme
 	PAUSE_AVANT_DEFAIT = 1.5,

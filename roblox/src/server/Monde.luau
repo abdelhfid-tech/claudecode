@@ -3,8 +3,10 @@
 --
 --      z = -105  ─────────── limite ───────────
 --      z =  -88            ✦ la lumière
+--      z =  -76            ≈ le Mirage (seconde vague du combat)
 --      z =  -72     ○   ○   ○   ○   les murmures (un par témoin, 12 studs entre eux)
 --      z =  -60          · point de rencontre ·
+--      z =  -56      ☺  ☺  ☺  ☺    les témoins pendant le combat (6 studs entre eux)
 --      z =   14          [ apparition ]   🔥 feu
 --      z = 4…32      ▲ tentes ▲   (le camp en détail : Decor.luau, d'après le plan Camp.luau)
 --      z =   40  ─────────── limite ───────────
@@ -24,6 +26,9 @@ local Monde = {}
 Monde.APPARITION = CFrame.new(0, 0.5, 14) -- regarde vers -Z, c'est-à-dire vers la lumière
 Monde.POINT_RENCONTRE = Vector3.new(0, 0, -60)
 Monde.LUMIERE = Vector3.new(0, 0, -88)
+Monde.FORMATION = Vector3.new(0, 0, -56) -- au sol, au centre de la ligne des témoins
+Monde.ECART_TEMOINS = 6
+Monde.MIRAGE = Vector3.new(0, 7, -76)
 
 local SABLE_NUIT = Color3.fromRGB(168, 142, 104)
 local BOIS = Color3.fromRGB(92, 64, 42)
@@ -243,10 +248,52 @@ end
 
 -- Un murmure : une boule de clarté sans visage qui flotte et laisse filer du sable.
 -- Ce n'est pas une personne : c'est ce que la soif fait dire au cœur.
-function Monde.creerChimere(id: string, rang: number, total: number, teinte: number): BasePart
-	-- 12 studs d'écart : à 8, les étiquettes des murmures se chevauchaient à l'écran.
-	local x = (rang - (total + 1) / 2) * 12
-	local depart = CFrame.new(x, 5, -72)
+-- Les voiles : des coques translucides autour du cœur, une par voile. Le client les fait éclater
+-- quand un voile tombe et les remet quand la chimère se revoile ; le serveur ne les touche plus.
+local function voiles(corps: BasePart, nombre: number, couleur: Color3, forme: Vector3)
+	for i = 1, nombre do
+		local coque = Instance.new("Part")
+		coque.Name = "Voile" .. i
+		coque.Size = forme * (1.35 + 0.35 * i)
+		coque.Color = couleur
+		coque.Material = Enum.Material.ForceField
+		coque.Transparency = 0.1
+		coque.CanCollide = false
+		coque.CanQuery = false
+		coque.CanTouch = false
+		coque.CastShadow = false
+		coque.Massless = true
+		coque.CFrame = corps.CFrame
+		local rond = Instance.new("SpecialMesh")
+		rond.MeshType = Enum.MeshType.Sphere
+		rond.Parent = coque
+		local soudure = Instance.new("WeldConstraint")
+		soudure.Part0 = corps
+		soudure.Part1 = coque
+		soudure.Parent = coque
+		coque.Parent = corps
+	end
+end
+
+local function lueur(corps: BasePart, couleur: Color3, portee: number)
+	local lumiere = Instance.new("PointLight")
+	lumiere.Color = couleur
+	lumiere.Range = portee
+	lumiere.Brightness = 2
+	lumiere.Parent = corps
+end
+
+local function flotter(corps: BasePart, depart: CFrame, amplitude: number)
+	local balancement = TweenInfo.new(1.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+	TweenService:Create(corps, balancement, { CFrame = depart + Vector3.new(0, amplitude, 0) }):Play()
+end
+
+-- Un murmure de soif : une boule de lumière dans un tourbillon de sable, et son voile.
+function Monde.creerChimere(id: string, rang: number, total: number, teinte: number, nombreVoiles: number): BasePart
+	-- 12 studs d'écart (à 8, les étiquettes se chevauchaient), sur une ligne face à la caméra
+	-- de combat, qui regarde de biais : vues de là, les chimères ne se cachent pas l'une l'autre.
+	local o = (rang - (total + 1) / 2) * 12
+	local depart = CFrame.new(o * 0.91, 5, -72 - o * 0.42)
 	local couleur = Color3.fromHSV(teinte / 360, 0.75, 1)
 
 	local corps = Instance.new("Part")
@@ -261,14 +308,11 @@ function Monde.creerChimere(id: string, rang: number, total: number, teinte: num
 	corps.CastShadow = false
 	corps.CFrame = depart
 	corps:SetAttribute("Chimere", id)
-
-	local lumiere = Instance.new("PointLight")
-	lumiere.Color = couleur
-	lumiere.Range = 14
-	lumiere.Brightness = 2
-	lumiere.Parent = corps
+	lueur(corps, couleur, 14)
+	voiles(corps, nombreVoiles, couleur, Vector3.new(3, 3, 3))
 
 	local sable = Instance.new("ParticleEmitter")
+	sable.Name = "Sable"
 	sable.Rate = 18
 	sable.Lifetime = NumberRange.new(1.2, 2)
 	sable.Speed = NumberRange.new(1, 3)
@@ -286,9 +330,56 @@ function Monde.creerChimere(id: string, rang: number, total: number, teinte: num
 	sable.Parent = corps
 
 	corps.Parent = chimeres
+	flotter(corps, depart, 1.5)
+	return corps
+end
 
-	local flotter = TweenInfo.new(1.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
-	TweenService:Create(corps, flotter, { CFrame = depart + Vector3.new(0, 1.5, 0) }):Play()
+-- Le Mirage : une nappe d'eau debout, qui ondule et miroite, entre la colonne et la lumière.
+function Monde.creerMirage(id: string, teinte: number, nombreVoiles: number): BasePart
+	local depart = CFrame.new(Monde.MIRAGE)
+	local couleur = Color3.fromHSV(teinte / 360, 0.55, 1)
+	local forme = Vector3.new(5, 7, 1.6)
+
+	local corps = Instance.new("Part")
+	corps.Name = "Chimere_" .. id
+	corps.Size = forme
+	corps.Material = Enum.Material.Glass
+	corps.Reflectance = 0.25
+	corps.Color = couleur
+	corps.Transparency = 0.35
+	corps.Anchored = true
+	corps.CanCollide = false
+	corps.CastShadow = false
+	corps.CFrame = depart
+	corps:SetAttribute("Chimere", id)
+	local rond = Instance.new("SpecialMesh")
+	rond.MeshType = Enum.MeshType.Sphere
+	rond.Parent = corps
+	lueur(corps, couleur, 22)
+	voiles(corps, nombreVoiles, couleur, forme)
+
+	-- Des gouttes qui montent et s'éteignent : l'eau qui n'est pas là.
+	local gouttes = Instance.new("ParticleEmitter")
+	gouttes.Name = "Sable"
+	gouttes.Rate = 30
+	gouttes.Lifetime = NumberRange.new(1, 1.8)
+	gouttes.Speed = NumberRange.new(1, 2.5)
+	gouttes.SpreadAngle = Vector2.new(40, 40)
+	gouttes.EmissionDirection = Enum.NormalId.Top
+	gouttes.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.5),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	gouttes.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.2),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	gouttes.Color = ColorSequence.new(couleur, Color3.new(1, 1, 1))
+	gouttes.LightEmission = 1
+	gouttes.Parent = corps
+
+	corps.Parent = chimeres
+	flotter(corps, depart, 1)
 	return corps
 end
 
@@ -299,6 +390,8 @@ function Monde.dissiper(corps: BasePart)
 			enfant.Enabled = false
 		elseif enfant:IsA("PointLight") then
 			TweenService:Create(enfant, TweenInfo.new(1.2), { Brightness = 0 }):Play()
+		elseif enfant:IsA("BasePart") then
+			TweenService:Create(enfant, TweenInfo.new(0.6), { Transparency = 1 }):Play()
 		end
 	end
 	TweenService:Create(corps, TweenInfo.new(1.2), { Transparency = 1, Size = corps.Size * 2.5 }):Play()

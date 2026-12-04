@@ -33,17 +33,14 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .ghost{background:transparent;color:var(--sable);border:1px solid var(--trait)}
 #jeu{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;background:#0d0f22}
 #jeu canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#legende,#avis,#aide,#flash,#devoile,.nom3d{pointer-events:none}
+#legende,#avis,#aide,#flash,#devoile,.etiq,.flot,#frise,#bandeau,#aide-combat,#equipe{pointer-events:none}
 #legende{position:absolute;left:50%;top:72px;transform:translateX(-50%);width:min(820px,calc(100% - 32px));padding:10px 18px;border-radius:12px;background:rgba(14,16,28,.66);font:400 clamp(16px,2.2vw,24px)/1.35 Merriweather,Georgia,serif;text-align:center;opacity:0;transition:opacity .3s}
 #legende.on{opacity:1}
+#jeu.combat #legende{width:min(540px,calc(100% - 32px));top:64px;font-size:clamp(15px,1.6vw,17px)}
 #legende .cache{visibility:hidden}
 #avis{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:calc(100% - 32px);text-align:center;color:var(--or);font:400 17px/1.3 Merriweather,serif;text-shadow:0 1px 3px #000;opacity:0;transition:opacity .3s}
 #avis.on{opacity:1}
 #inviter{position:absolute;right:16px;top:16px;box-shadow:0 2px 10px rgba(0,0,0,.4)}
-#eclairer{position:absolute;right:28px;top:60%;transform:translateY(-50%);width:clamp(110px,20vmin,170px);height:clamp(110px,20vmin,170px);border-radius:50%;background:var(--or);font:800 clamp(16px,2.6vmin,22px)/1.15 Montserrat,sans-serif;box-shadow:0 0 0 6px rgba(255,196,92,.25),0 0 40px rgba(255,196,92,.45);display:none;padding:0 12px}
-#eclairer.on{display:block}
-#eclairer:active{transform:translateY(-50%) scale(.9)}
-#eclairer small{display:block;font-size:13px;font-weight:600;opacity:.75;margin-top:4px}
 #flash{position:absolute;inset:0;background:#fff;opacity:0}
 #devoile{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font:700 clamp(40px,9vw,96px)/1 Merriweather,serif;color:var(--or);text-shadow:0 3px 0 #0e101c,0 0 30px rgba(255,160,60,.6);opacity:0;white-space:nowrap}
 #devoile.on{animation:dev 2s ease-out}
@@ -55,7 +52,60 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 #fin .or{background:var(--or)}
 #depart{position:absolute;inset:0;background:var(--nuit);display:grid;place-items:center;padding:16px;text-align:center;font:400 clamp(18px,3vw,28px) Merriweather,serif;transition:opacity .6s;z-index:5}
 #depart.off{opacity:0;pointer-events:none}
-.nom3d{position:absolute;left:0;top:0;font:400 14px Merriweather,serif;color:var(--sable);text-shadow:0 1px 3px #000;white-space:nowrap}
+/* Combat au tour par tour (src/client/Bataille.luau) */
+#combat{display:none}
+#jeu.combat #combat{display:block}
+#jeu.combat #inviter,#jeu.combat #joy,#jeu.combat #courir,#jeu.combat #sauter,#jeu.combat #avis{display:none}
+#frise{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:6px}
+#frise i,#equipe i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--c);color:var(--encre);font:800 11px/1 Montserrat,sans-serif;font-style:normal;opacity:.85;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+#frise i.chim{background:radial-gradient(circle at 40% 35%,#fff8 0,var(--c) 45%,#0006 100%)}
+#frise i.grand{width:46px;height:46px;opacity:1;outline:3px solid var(--or);outline-offset:2px;margin-right:6px}
+#frise i.moi,#equipe i.moi{outline:2px solid var(--or)}
+#frise i.grand.moi{outline-width:3px}
+#bandeau{position:absolute;left:50%;top:110px;transform:translateX(-50%);width:calc(100% - 32px);text-align:center;font:800 clamp(17px,2.3vw,24px)/1.2 Montserrat,sans-serif;color:var(--sable);text-shadow:0 2px 6px #000,0 0 2px #000;opacity:0}
+#bandeau.replique{font:italic 400 clamp(18px,2.4vw,26px)/1.3 Merriweather,serif}
+#bandeau.on{animation:bandeau 2.6s ease-out}
+@keyframes bandeau{0%{opacity:0;transform:translate(-50%,6px)}10%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+#commandes{position:absolute;right:16px;bottom:16px;width:244px;display:grid;gap:6px}
+#commandes button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;background:rgba(14,16,28,.86);color:var(--sable);border:1px solid rgba(236,222,190,.18);text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#commandes button b{width:8px;height:26px;border-radius:4px;background:var(--c);flex:none}
+#commandes button span{flex:1;font-size:16px}
+#commandes button small{font:600 12px/1 Montserrat,sans-serif;color:var(--or)}
+#commandes button:not(:disabled):hover{background:rgba(40,44,70,.95)}
+#commandes button:not(:disabled):active{transform:scale(.97)}
+#commandes button:disabled{opacity:.5;cursor:default}
+#commandes button.faille{border:2px solid var(--or);box-shadow:0 0 14px rgba(255,196,92,.45)}
+#commandes button.essayee span{opacity:.5}
+#commandes button.essayee small{color:var(--gris)}
+#niyya{display:flex;align-items:center;gap:5px;padding:6px 6px 6px 12px;border-radius:10px;background:rgba(14,16,28,.7)}
+#niyya span{font:700 12px Montserrat,sans-serif;margin-right:4px}
+#niyya i{width:11px;height:11px;border-radius:50%;background:rgba(255,196,92,.18)}
+#niyya i.on{background:var(--or)}
+#niyya i.mis{background:rgba(255,196,92,.55);box-shadow:0 0 0 2px var(--or) inset}
+#niyya button{margin-left:auto;min-height:34px;padding:0 10px;white-space:nowrap;background:var(--or);color:var(--encre);border:0;width:auto}
+#niyya button:disabled{opacity:.35}
+#aide-combat{position:absolute;right:16px;bottom:356px;width:min(260px,calc(100% - 32px));text-align:right;font:400 15px/1.35 Merriweather,serif;color:var(--or);text-shadow:0 1px 3px #000;opacity:0;transition:opacity .4s}
+#aide-combat.on{opacity:1}
+#equipe{position:absolute;left:16px;bottom:16px;width:240px;display:grid;gap:6px}
+#equipe div{display:grid;grid-template-columns:32px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:4px 10px 4px 4px;border-radius:10px;background:rgba(14,16,28,.72)}
+#equipe div i{grid-row:span 2;width:30px;height:30px}
+#equipe span{height:8px;border-radius:4px;background:rgba(0,0,0,.6);overflow:hidden}
+#equipe span b{display:block;height:100%;background:var(--or);transition:width .35s}
+#equipe small{font-size:11px;color:var(--gris)}
+.etiq{position:absolute;left:0;top:0;width:150px;text-align:center;transition:opacity .5s}
+.etiq p{margin:0 0 3px;font:400 14px Merriweather,serif;color:var(--sable);text-shadow:0 1px 3px #000;white-space:nowrap}
+.etiq .jauge{height:7px;margin:0 16px;border-radius:4px;background:rgba(0,0,0,.65);overflow:hidden}
+.etiq .jauge b{display:block;height:100%;transition:width .35s}
+.etiq .marques{display:flex;justify-content:space-between;margin:5px 16px 0}
+.etiq .voiles i{display:inline-block;width:9px;height:9px;margin-right:5px;transform:rotate(45deg);border:1px solid var(--sable);background:transparent}
+.etiq .voiles i.on{background:var(--sable)}
+.etiq .failles i{display:inline-grid;place-items:center;width:13px;height:13px;margin-left:4px;border-radius:50%;background:#5a5a64;color:#fff;font:700 9px/1 Montserrat,sans-serif;font-style:normal}
+.etiq.visee p{color:var(--or)}
+.etiq.visee::after{content:"";position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);border:7px solid transparent;border-top-color:var(--or)}
+.etiq.fond{opacity:0}
+.flot{position:absolute;transform:translate(-50%,-50%);font:800 20px/1 Montserrat,sans-serif;text-shadow:0 2px 0 #0e101c,0 0 6px #000;white-space:nowrap;animation:flot 1.05s ease-out forwards}
+.flot.grand{font-size:28px}
+@keyframes flot{0%{opacity:0;margin-top:6px}12%{opacity:1}65%{opacity:1}100%{opacity:0;margin-top:-46px}}
 #aide{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);max-width:calc(100% - 32px);text-align:center;font-size:13px;color:var(--sable);background:rgba(14,16,28,.7);padding:7px 12px;border-radius:8px;transition:opacity .6s}
 #aide.off{opacity:0}
 #joy{position:absolute;left:20px;bottom:20px;width:120px;height:120px;border-radius:50%;background:rgba(236,222,190,.12);border:2px solid rgba(236,222,190,.35);display:none;touch-action:none}
@@ -71,14 +121,28 @@ summary span{color:var(--sable)}
 #courir{right:118px;bottom:30px;width:72px;height:72px}
 #courir[aria-pressed=true]{background:var(--or);color:var(--encre);border-color:var(--or)}
 #sauter:active{background:rgba(236,222,190,.4)}
-@media (pointer:coarse){#joy,#courir,#sauter{display:block}#aide{bottom:156px}#eclairer{top:min(60%,calc(100% - 200px))}}
+@media (pointer:coarse){#joy,#courir,#sauter{display:block}#aide{bottom:156px}}
+@media (pointer:coarse),(max-width:600px),(max-height:560px){
+  #commandes{grid-template-columns:repeat(3,1fr);width:min(420px,calc(100% - 24px));right:12px;bottom:12px;gap:5px}
+  #commandes button{min-height:40px;padding:0 8px;gap:6px}#commandes button span{font-size:14px}#commandes button small{display:none}
+  #niyya{grid-column:1/-1;order:-1;padding:3px 3px 3px 10px}#niyya button{min-height:30px}
+  #equipe{width:180px;left:12px;bottom:auto;top:62px}#equipe small{display:none}#equipe div{grid-template-rows:auto}
+  #aide-combat{bottom:150px;right:12px;font-size:13px}#bandeau{top:66px}}
 @media (pointer:coarse) and (max-height:500px){.bar{padding-block:6px}.bar p,.long{display:none}h1{font-size:16px}button{min-height:40px}
   #joy{width:100px;height:100px;left:14px;bottom:12px}#joy b{left:23px;top:23px}
   #sauter{width:70px;height:70px;right:14px;bottom:12px}#courir{width:62px;height:62px;right:96px;bottom:16px}
-  #eclairer{top:auto;bottom:12px;right:172px;transform:none;width:96px;height:96px}#eclairer:active{transform:scale(.9)}
   #aide{display:none}#inviter{top:12px}#legende{top:62px}#avis{top:124px}}
-@media (max-width:600px){.bar{padding-block:8px}.bar p,.long{display:none}h1{font-size:17px}.ctl{gap:8px}.places{font-size:0;gap:5px}#eclairer{right:16px}#legende{top:68px}#avis{top:140px}}
-@media (prefers-reduced-motion:reduce){#devoile.on{animation:devdoux 2s ease-out}@keyframes devdoux{0%,70%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%)}}}
+@media (max-width:600px){.bar{padding-block:8px}.bar p,.long{display:none}h1{font-size:17px}.ctl{gap:8px}.places{font-size:0;gap:5px}#legende{top:68px}#avis{top:140px}
+  .etiq{width:120px}.etiq p{font-size:12px}.etiq .jauge,.etiq .marques{margin-inline:12px}
+  #jeu.combat #legende{top:96px;font-size:15px}#jeu.combat #aide{display:none}#equipe{display:none}#frise i{width:26px;height:26px}#frise i.grand{width:36px;height:36px}#bandeau{top:52px}}
+@media (pointer:coarse) and (max-height:500px),(max-height:420px){
+  #commandes{grid-template-columns:1fr 1fr;width:236px;right:8px;bottom:8px;gap:4px}#commandes button{min-height:36px}
+  #equipe{top:8px;left:8px;width:150px}#equipe div{padding:2px 8px 2px 2px}#equipe div i{width:24px;height:24px}
+  #frise{top:6px}#frise i{width:24px;height:24px}#frise i.grand{width:32px;height:32px}#bandeau{top:40px;font-size:16px}
+  .etiq{width:120px}.etiq p{font-size:12px}.etiq .jauge,.etiq .marques{margin-inline:12px}
+  #aide-combat{left:8px;right:auto;bottom:8px;width:min(220px,calc(100% - 260px));text-align:left;font-size:12px}
+  #jeu.combat #legende,#jeu.combat #aide{display:none}}
+@media (prefers-reduced-motion:reduce){.flot{animation:flotdoux 1.05s forwards}@keyframes flotdoux{0%,70%{opacity:1}100%{opacity:0}}#devoile.on{animation:devdoux 2s ease-out}@keyframes devdoux{0%,70%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%)}}}
 </style>
 </head>
 <body>
@@ -98,7 +162,6 @@ summary span{color:var(--sable)}
   <div id="legende" aria-live="polite"></div>
   <div id="avis" aria-live="polite"></div>
   <button id="inviter" type="button"></button>
-  <button id="eclairer" type="button"></button>
   <div id="flash"></div>
   <div id="devoile"></div>
   <div id="fin"><p id="fin-texte"></p><div><button id="rejouer" class="or" type="button"></button><button id="inviter-fin" type="button"></button></div></div>
@@ -106,6 +169,20 @@ summary span{color:var(--sable)}
   <div id="joy" aria-hidden="true"><b></b></div>
   <button id="courir" type="button" aria-pressed="false"></button>
   <button id="sauter" type="button"></button>
+  <div id="combat">
+    <div id="frise" aria-hidden="true"></div>
+    <div id="bandeau" aria-live="polite"></div>
+    <div id="aide-combat" aria-live="polite"></div>
+    <div id="equipe"></div>
+    <div id="commandes" role="group" aria-label="Commandes du combat">
+      <div id="niyya"><span id="niyya-nom"></span><i></i><i></i><i></i><i></i><i></i><button id="elan" type="button"></button></div>
+      <button data-a="fer" type="button" style="--c:#c9ced6"><b></b><span></span><small></small></button>
+      <button data-a="shajaa" type="button" style="--c:#ff7a5c"><b></b><span></span><small></small></button>
+      <button data-a="sabr" type="button" style="--c:#7fd69a"><b></b><span></span><small></small></button>
+      <button data-a="ilm" type="button" style="--c:#c49bff"><b></b><span></span><small></small></button>
+      <button data-a="garde" type="button" style="--c:#ecdebe"><b></b><span></span><small></small></button>
+    </div>
+  </div>
   <div id="depart"></div>
 </main>
 <footer>
@@ -123,16 +200,17 @@ if (!window.THREE) { jeu.insertAdjacentHTML('beforeend', '<p class="err">La 3D n
 
 // Textes repris tels quels de src/shared/Textes.luau
 const T = {
-  fr: { legende_lieu: "Désert de Samâwa, an 13 de l’Hégire.", legende_marche: "La colonne marche de nuit. Avance vers la lumière.", legende_murmure: "Quelque chose murmure dans le vent.", bouton_eclairer: "Éclairer", devoile: "DÉVOILÉ", legende_defait: "Le murmure se défait. La colonne reprend sa marche.", fin_essai: "Fin de l’essai. Merci d’avoir marché avec la colonne.", rejouer: "Recommencer", inviter: "Inviter un compagnon de route", caravane_preparation: "Préparation de ta caravane…", nom_murmure: "Murmure de soif", trop_loin: "Approche-toi du murmure.", bouton_courir: "Courir", bouton_marcher: "Marcher", aide_courir: "Maintiens Maj pour courir." },
-  en: { legende_lieu: "The Samawa desert, year 13 of the Hijra.", legende_marche: "The column marches by night. Walk toward the light.", legende_murmure: "Something is whispering in the wind.", bouton_eclairer: "Shed light", devoile: "UNVEILED", legende_defait: "The whisper comes apart. The column marches on.", fin_essai: "End of the test. Thank you for walking with the column.", rejouer: "Start again", inviter: "Invite a fellow traveller", caravane_preparation: "Preparing your caravan…", nom_murmure: "Whisper of thirst", trop_loin: "Get closer to the whisper.", bouton_courir: "Run", bouton_marcher: "Walk", aide_courir: "Hold Shift to run." }
+  fr: { legende_lieu: "Désert de Samâwa, an 13 de l’Hégire.", legende_marche: "La colonne marche de nuit. Avance vers la lumière.", legende_murmure: "Quelque chose murmure dans le vent.", legende_mirage: "Plus loin, une eau brille. Elle recule quand on avance.", devoile: "DÉVOILÉ", legende_defait: "Le mirage se défait. La colonne reprend sa marche.", fin_essai: "Fin de l’essai. Merci d’avoir marché avec la colonne.", rejouer: "Recommencer", inviter: "Inviter un compagnon de route", caravane_preparation: "Préparation de ta caravane…", caravane_complete: "Cette caravane est complète (4 places). Une nouvelle caravane part pour toi.", caravane_echec: "La caravane n’a pas pu partir. Nouvel essai…", caravane_abandon: "La caravane n’a pas pu partir. Reviens dans un moment.", invitation_studio: "Les invitations ne marchent pas dans Studio : teste-les sur la place publiée.", nom_murmure: "Murmure de soif", bouton_courir: "Courir", bouton_marcher: "Marcher", aide_courir: "Maintiens Maj pour courir.", replique_murmure: "Combien de gorgées reste-t-il ?", replique_mirage: "Viens. Encore dix pas.", aide_combat: "Trouve sa faille : essaie Frapper, Courage, Patience ou Savoir.", aide_elan: "Élan : dépense ta Niyya pour frapper plusieurs fois.", aide_cible: "Touche une chimère pour la viser.", bouton_fer: "Frapper", bouton_shajaa: "Courage", bouton_sabr: "Patience", bouton_ilm: "Savoir", bouton_garde: "Garde", bouton_elan: "Élan", nom_mirage: "Le Mirage", nom_gorge: "Gorge sèche", nom_eau: "Eau trompeuse", nom_loin: "Toujours plus loin", nom_niyya: "Niyya", nom_constance: "Constance", statut_a_toi: "À toi", statut_compagnon: "Un compagnon choisit", statut_faille: "Faille !", statut_voile: "Voile ôté", statut_revoile: "Se revoile", statut_assis: "S’assied", statut_releve: "Se relève", statut_garde: "En garde", statut_retarde: "Retardé" },
+  en: { legende_lieu: "The Samawa desert, year 13 of the Hijra.", legende_marche: "The column marches by night. Walk toward the light.", legende_murmure: "Something is whispering in the wind.", legende_mirage: "Further on, water shimmers. It draws back as you walk.", devoile: "UNVEILED", legende_defait: "The mirage comes apart. The column marches on.", fin_essai: "End of the test. Thank you for walking with the column.", rejouer: "Start again", inviter: "Invite a fellow traveller", caravane_preparation: "Preparing your caravan…", caravane_complete: "This caravan is full (4 seats). A new caravan is leaving for you.", caravane_echec: "The caravan could not leave. Trying again…", caravane_abandon: "The caravan could not leave. Please come back in a moment.", invitation_studio: "Invites do not work in Studio: test them on the published place.", nom_murmure: "Whisper of thirst", bouton_courir: "Run", bouton_marcher: "Walk", aide_courir: "Hold Shift to run.", replique_murmure: "How many sips are left?", replique_mirage: "Come. Ten more steps.", aide_combat: "Find its weak spot: try Strike, Courage, Patience or Knowledge.", aide_elan: "Surge: spend your Niyya to strike several times.", aide_cible: "Tap a chimera to aim at it.", bouton_fer: "Strike", bouton_shajaa: "Courage", bouton_sabr: "Patience", bouton_ilm: "Knowledge", bouton_garde: "Guard", bouton_elan: "Surge", nom_mirage: "The Mirage", nom_gorge: "Dry throat", nom_eau: "False water", nom_loin: "Ever further", nom_niyya: "Niyya", nom_constance: "Resolve", statut_a_toi: "Your turn", statut_compagnon: "A companion is choosing", statut_faille: "Weak spot!", statut_voile: "Veil removed", statut_revoile: "Veils again", statut_assis: "Sits down", statut_releve: "Gets up", statut_garde: "On guard", statut_retarde: "Delayed" }
 };
 // Textes propres à la démo (ils n'existent pas dans le jeu)
 const D = {
-  fr: { rejoint: "Un compagnon de route rejoint la caravane.", pleine: "Caravane complète : 4 places sur 4.", clavier: "ZQSD ou flèches pour marcher, Maj pour courir, Espace pour sauter, glisser pour tourner la vue, E pour éclairer", tactile: "Joystick pour marcher, Courir et Sauter à droite, glisser pour tourner la vue", places: "Caravane", sauter: "Sauter" },
-  en: { rejoint: "A fellow traveller joins the caravan.", pleine: "Caravan full: 4 of 4 seats.", clavier: "WASD or arrows to walk, Shift to run, Space to jump, drag to turn the view, E to shed light", tactile: "Joystick to walk, Run and Jump on the right, drag to turn the view", places: "Caravan", sauter: "Jump" }
+  fr: { rejoint: "Un compagnon de route rejoint la caravane.", pleine: "Caravane complète : 4 places sur 4.", clavier: "ZQSD ou flèches pour marcher, Maj pour courir, Espace pour sauter, glisser pour tourner la vue", combatClavier: "Combat : touches 1 à 5 pour agir, Q pour l’Élan, clic sur une chimère pour la viser", combatTactile: "Combat : touche une commande, ou une chimère pour la viser", tactile: "Joystick pour marcher, Courir et Sauter à droite, glisser pour tourner la vue", places: "Caravane", sauter: "Sauter" },
+  en: { rejoint: "A fellow traveller joins the caravan.", pleine: "Caravan full: 4 of 4 seats.", clavier: "WASD or arrows to walk, Shift to run, Space to jump, drag to turn the view", combatClavier: "Combat: keys 1 to 5 to act, Q for Surge, click a chimera to aim at it", combatTactile: "Combat: tap a command, or a chimera to aim at it", tactile: "Joystick to walk, Run and Jump on the right, drag to turn the view", places: "Caravan", sauter: "Jump" }
 };
 // Réglages repris de src/shared/Config.luau
-const C = { RAYON: 26, PORTEE: 45, DELAI: 0.4, PAS: 8, P_DEFAIT: 1.5, P_FIN: 5, ECRIT: 0.035, LIRE: 3.5, MARCHE: 16, COURSE: 26, POUSSIERE: 20 };
+const C = { RAYON: 26, PAS: 8, P_DEFAIT: 1.5, P_FIN: 5, ECRIT: 0.035, LIRE: 3.5, MARCHE: 16, COURSE: 26, POUSSIERE: 20, PAUSE_VAGUE: 2.5,
+  DUREES: { tour: 0.3, frappe: 0.2, coup: 0.55, devoile: 1.1, garde: 0.7, competence: 1.1, recul: 0.4, assis: 1, releve: 1, revoile: 1, dissipee: 0.6, attend: 0.8 } };
 // Physique de Roblox par défaut : gravité 196,2 studs/s², saut de 7,2 studs.
 const GRAVITE = 196.2, ELAN = Math.sqrt(2 * 196.2 * 7.2), CHAMP = 60, CHAMP_COURSE = 67;
 const ETAPES = ["Arrivee", "PremierPas", "Rencontre", "PremierDevoile", "FinEssai"];
@@ -474,7 +552,7 @@ const temoins = [];
 const placeDe = i => i === 0 ? { x: 0, z: 14 } : { x: (i % 2 ? 1 : -1) * 3 * Math.ceil(i / 2), z: 17 };
 function ajouterTemoin(joueur) {
   const i = temoins.length, p = placeDe(i);
-  const w = { id: i + 1, nom: joueur ? 'Toi' : 'Témoin ' + (i + 1), joueur, g: avatar(AVATARS[i]), pos: new THREE.Vector3(p.x, 0, p.z), cap: 0, pas: 0, vit: 0, v: 0, y: 0, vy: 0, penche: 0, sautDans: 0, poudre: 0, depart: null, etapes: new Set(), t0: performance.now(), dernier: -9, fait: false, pret: 0, essai: 0 };
+  const w = { id: i + 1, nom: joueur ? 'Toi' : 'Témoin ' + (i + 1), joueur, g: avatar(AVATARS[i]), pos: new THREE.Vector3(p.x, 0, p.z), cap: 0, pas: 0, vit: 0, v: 0, y: 0, vy: 0, penche: 0, sautDans: 0, poudre: 0, depart: null, etapes: new Set(), t0: performance.now() };
   temoins.push(w); marquer(w, 1); majPlaces(); return w;
 }
 
@@ -527,63 +605,575 @@ function marquer(w, n) {
   if (n === 4 && w.joueur) log(s < 60 ? '→ Objectif tenu : premier DÉVOILÉ avant 60 s.' : '→ Objectif manqué : premier DÉVOILÉ après 60 s.', s < 60);
 }
 
-// ---------- Rencontre (src/shared/Chimere.luau + src/server/Rencontre.luau) ----------
-let phase = 'marche', cycle = 0, etats = [];
-const murmures = {};
-const lumMurmures = [0, 1, 2, 3].map(() => { const l = new THREE.PointLight(0xff9f40, 0, 18, 1.5); scene.add(l); return l; });
-function creerMurmure(e, rang, total) {
-  const g = new THREE.Group(); g.position.set((rang - (total + 1) / 2) * 12, 5, -72);
-  const noyau = new THREE.Mesh(new THREE.SphereGeometry(1.5, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffa24a, transparent: true, opacity: .9 })); g.add(noyau);
-  const h = halo(0xff9f40, 10, .85); g.add(h);
-  const N = 26, pp = new Float32Array(N * 3), info = [];
-  for (let i = 0; i < N; i++) info.push({ a: rnd() * 6.28, r: 1.6 + rnd() * 2.2, y: rnd() * 4 - 1.5, v: .6 + rnd() * .8 });
+// ---------- Combat au tour par tour : copie conforme de src/shared/Combat.luau ----------
+const Combat = (() => {
+  const K = {};
+
+  // Les quatre coups offerts au témoin. Frapper (le fer) pèse sur la Force ; les trois lumières
+  // pèsent sur l'Esprit et frappent un peu moins fort, comme Éclairer dans le jeu web.
+  K.COUPS = ['fer', 'shajaa', 'sabr', 'ilm'];
+  K.PUISSANCE = { fer: 1.0, shajaa: 0.9, sabr: 0.9, ilm: 0.9 };
+  K.ACTIONS = ['fer', 'shajaa', 'sabr', 'ilm', 'garde'];
+
+  K.HEROS = { constance: 100, force: 10, esprit: 10, garde: 10, vitesse: 10 };
+  K.NIYYA_MAX = 5; // +1 au début de chaque tour, +1 en Garde
+  K.ELAN_MAX = 3; // points de Niyya dépensés au plus sur un coup : autant de coups en plus
+  K.FAILLE = 1.3; // un coup sur une faille
+  K.DEVOILE = 1.5; // un coup sur une chimère dévoilée
+  K.GARDE = 0.5; // les coups reçus en Garde
+  K.RETARD_DEVOILE = 400; // la chimère dévoilée perd du temps…
+  K.RECUL = 0.3; // « Toujours plus loin » : le tour du témoin recule d'un tiers
+  K.RELEVE = 0.4; // le témoin assis se relève avec 40 % de sa Constance
+  K.FRISE = 6;
+
+  // Saga Khâlid, jeu web : Murmure de soif et Mirage. sbire : une par témoin, qui vise ce témoin.
+  // echelle : la Constance et la Force suivent le nombre de témoins, comme dans le jeu web (qui
+  // s'arrête à trois héros ; à quatre témoins, la Constance passe à 130 %).
+  // initiative : la chimère agit dès son entrée, avant les témoins.
+  K.DEFINITIONS = {
+    murmure: {
+      id: 'murmure', nom: 'nom_murmure', replique: 'replique_murmure',
+      voiles: 1, failles: ['shajaa', 'fer'], constance: 44, force: 7, garde: 6, vitesse: 8, teinte: 30,
+      sbire: true, echelle: false, initiative: false,
+      competences: [{ id: 'gorge', nom: 'nom_gorge', puissance: 0.9, poids: 1, recul: false }],
+    },
+    mirage: {
+      id: 'mirage', nom: 'nom_mirage', replique: 'replique_mirage',
+      voiles: 2, failles: ['sabr', 'shajaa', 'ilm'], constance: 300, force: 11, garde: 10, vitesse: 10, teinte: 190,
+      sbire: false, echelle: true, initiative: true,
+      competences: [
+        { id: 'eau', nom: 'nom_eau', puissance: 1.0, poids: 2, recul: false },
+        { id: 'loin', nom: 'nom_loin', puissance: 0.6, poids: 2, recul: true },
+      ],
+    },
+  };
+
+  const arrondi = x => Math.floor(x + 0.5);
+  const periode = c => 1000 / c.vitesse;
+
+  // Le hasard du combat : générateur de Park et Miller. Le même en Luau, au chiffre près.
+  K.alea = graine => {
+    let s = Math.floor(Math.abs(graine)) % 2147483647;
+    if (s === 0) s = 1;
+    return () => { s = (s * 48271) % 2147483647; return s / 2147483647; };
+  };
+
+  K.nouveau = (heros, vagues, graine) => {
+    const e = { heros: [], chimeres: [], vagues, vague: 0, alea: K.alea(graine), tour: 0, actif: null, fini: false };
+    heros.forEach((id, i) => {
+      const b = K.HEROS;
+      e.heros.push({
+        camp: 'heros', id, constance: b.constance, max: b.constance, force: b.force, esprit: b.esprit,
+        garde: b.garde, vitesse: b.vitesse, niyya: 0, enGarde: false, assis: false,
+        ct: periode(b) * (0.5 + 0.1 * i), // les témoins ont l'initiative, dans l'ordre d'arrivée
+      });
+    });
+    entrerVague(e, 0);
+    return e;
+  };
+
+  function entrerVague(e, n) {
+    e.vague = n;
+    e.chimeres = [];
+    const nb = e.heros.length;
+    e.vagues[n].forEach((defId, i) => {
+      const d = K.DEFINITIONS[defId];
+      const kc = d.echelle ? (nb >= 4 ? 1.3 : nb === 3 ? 1 : nb === 2 ? 0.64 : 0.42) : 1;
+      const kf = d.echelle ? (nb >= 3 ? 1 : nb === 2 ? 0.84 : 0.72) : 1;
+      const constance = arrondi(d.constance * kc);
+      e.chimeres.push({
+        camp: 'chimere', id: defId + (i + 1), def: defId, constance, max: constance,
+        force: d.force * kf, garde: d.garde, vitesse: d.vitesse,
+        voiles: d.voiles, voilesMax: d.voiles, devoilee: false, dissipee: false,
+        connues: {}, essayees: {}, vise: d.sbire && e.heros[i] ? e.heros[i].id : null,
+        ct: d.initiative ? 0 : periode(d), // le Mirage surgit et frappe aussitôt
+      });
+    });
+  }
+
+  K.vivantes = e => e.chimeres.filter(c => !c.dissipee);
+  const acteurs = e => e.heros.concat(K.vivantes(e)); // à égalité, les témoins d'abord
+  K.trouver = (e, id) => acteurs(e).find(x => x.id === id) || null;
+
+  // Le prochain à agir : celui dont le temps est le plus court.
+  function suivant(liste) {
+    let a = liste[0];
+    for (const x of liste) if (x.ct < a.ct) a = x;
+    return a;
+  }
+
+  // Les prochains tours, pour la frise (sans toucher au combat).
+  K.frise = (e, n) => {
+    const liste = acteurs(e).map(x => ({ id: x.id, ct: x.ct, p: periode(x) }));
+    const ordre = [];
+    while (ordre.length < n && liste.length > 0) {
+      const a = suivant(liste);
+      ordre.push(a.id);
+      a.ct += a.p;
+    }
+    return ordre;
+  };
+
+  // La chimère que vise un témoin s'il n'a rien choisi : la sienne, sinon la plus avancée.
+  K.cibleParDefaut = (e, herosId) => {
+    const vivantes = K.vivantes(e);
+    for (const c of vivantes) if (c.vise === herosId) return c;
+    let meilleure = null;
+    for (const c of vivantes) {
+      if (!meilleure || c.voiles < meilleure.voiles || (c.voiles === meilleure.voiles && c.constance < meilleure.constance)) meilleure = c;
+    }
+    return meilleure;
+  };
+
+  // Le début d'un tour. choix vaut vrai si un témoin doit choisir : on attend alors K.agir.
+  K.debutTour = e => {
+    if (e.fini) return null;
+    const liste = acteurs(e);
+    const a = suivant(liste);
+    const dt = a.ct;
+    for (const x of liste) x.ct -= dt;
+    e.tour += 1;
+    e.actif = a.id;
+    a.ct = periode(a);
+    const ev = [{ type: 'tour', acteur: a.id }];
+
+    if (a.camp === 'chimere') {
+      if (a.devoilee) {
+        // Dévoilée, elle passe son tour à remettre ses voiles.
+        a.devoilee = false;
+        a.voiles = a.voilesMax;
+        ev.push({ type: 'revoile', acteur: a.id, voiles: a.voiles });
+      } else {
+        agirChimere(e, a, ev);
+      }
+      return { acteur: a.id, evenements: ev, choix: false };
+    }
+
+    a.enGarde = false; // la Garde tient jusqu'au tour suivant de celui qui l'a prise
+    if (a.assis) {
+      a.assis = false;
+      a.constance = arrondi(a.max * K.RELEVE);
+      ev.push({ type: 'releve', acteur: a.id, constance: a.constance });
+      return { acteur: a.id, evenements: ev, choix: false };
+    }
+    a.niyya = Math.min(K.NIYYA_MAX, a.niyya + 1);
+    ev.push({ type: 'niyya', acteur: a.id, niyya: a.niyya });
+    return { acteur: a.id, evenements: ev, choix: true };
+  };
+
+  // Ce que le témoin a choisi, nettoyé ; null si le choix n'est pas recevable.
+  K.commande = (e, herosId, action, cible, elan) => {
+    if (e.fini || e.actif !== herosId) return null;
+    const h = e.heros.find(x => x.id === herosId);
+    if (!h || !K.ACTIONS.includes(action)) return null;
+    let c = null;
+    if (typeof cible === 'string') {
+      c = K.vivantes(e).find(x => x.id === cible) || null;
+      if (!c) return null;
+    }
+    let n = typeof elan === 'number' && elan === elan ? Math.floor(elan) : 0;
+    n = Math.max(0, Math.min(n, K.ELAN_MAX, h.niyya));
+    if (action === 'garde') n = 0;
+    return { action, cible: c ? c.id : null, elan: n };
+  };
+
+  K.agir = (e, herosId, cmd) => {
+    const h = e.heros.find(x => x.id === herosId);
+    const ev = [];
+    if (cmd.action === 'garde') {
+      h.enGarde = true;
+      h.niyya = Math.min(K.NIYYA_MAX, h.niyya + 1);
+      ev.push({ type: 'garde', acteur: h.id, niyya: h.niyya });
+      return ev;
+    }
+    const cible = (cmd.cible && K.vivantes(e).find(x => x.id === cmd.cible)) || K.cibleParDefaut(e, h.id);
+    const elan = Math.max(0, Math.min(cmd.elan, K.ELAN_MAX, h.niyya));
+    h.niyya -= elan;
+    ev.push({ type: 'frappe', acteur: h.id, cible: cible.id, element: cmd.action, coups: 1 + elan, niyya: h.niyya });
+    for (let rang = 1; rang <= 1 + elan; rang++) {
+      if (cible.dissipee) break;
+      coup(e, h, cible, cmd.action, rang, ev);
+    }
+    verifier(e, ev);
+    return ev;
+  };
+
+  function coup(e, a, t, el, rang, ev) {
+    const d0 = K.DEFINITIONS[t.def];
+    const stat = el === 'fer' ? a.force : a.esprit;
+    const faille = d0.failles.includes(el);
+    let d = stat * K.PUISSANCE[el] * 2.2 * (50 / (50 + t.garde)) * (0.92 + e.alea() * 0.16);
+    if (faille) d *= K.FAILLE;
+    if (t.devoilee) d *= K.DEVOILE;
+    d = Math.max(1, arrondi(d));
+    t.constance = Math.max(0, t.constance - d);
+    let voile = null;
+    if (faille) {
+      t.connues[el] = true;
+      if (!t.devoilee) {
+        t.voiles -= 1;
+        if (t.voiles <= 0) {
+          t.voiles = 0;
+          t.devoilee = true;
+          t.ct += K.RETARD_DEVOILE;
+          voile = 'devoile';
+        } else voile = 'ote';
+      }
+    } else t.essayees[el] = true;
+    ev.push({ type: 'coup', acteur: a.id, cible: t.id, element: el, rang, degats: d, faille, voile, constance: t.constance, voiles: t.voiles });
+    if (t.constance <= 0) {
+      t.dissipee = true;
+      ev.push({ type: 'dissipee', acteur: t.id, par: a.id });
+    }
+  }
+
+  function agirChimere(e, c, ev) {
+    const d0 = K.DEFINITIONS[c.def];
+    const debout = e.heros.filter(h => !h.assis);
+    if (debout.length === 0) {
+      ev.push({ type: 'attend', acteur: c.id });
+      return;
+    }
+    let total = 0;
+    for (const k of d0.competences) total += k.poids;
+    let r = e.alea() * total, sk = d0.competences[0];
+    for (const k of d0.competences) { r -= k.poids; if (r <= 0) { sk = k; break; } }
+    let cible = debout.find(h => h.id === c.vise) || null;
+    if (!cible) cible = debout[Math.min(debout.length - 1, Math.floor(e.alea() * debout.length))];
+    let d = c.force * sk.puissance * 2.2 * (50 / (50 + cible.garde)) * (0.92 + e.alea() * 0.16);
+    if (cible.enGarde) d *= K.GARDE;
+    d = Math.max(1, arrondi(d));
+    cible.constance = Math.max(0, cible.constance - d);
+    ev.push({ type: 'competence', acteur: c.id, cible: cible.id, competence: sk.id, nom: sk.nom, degats: d, constance: cible.constance, garde: cible.enGarde });
+    if (cible.constance <= 0) {
+      // Personne ne tombe : le témoin s'assied et perd son prochain tour, puis se relève.
+      cible.assis = true;
+      ev.push({ type: 'assis', acteur: cible.id });
+    } else if (sk.recul) {
+      cible.ct += K.RECUL * periode(cible) * (cible.enGarde ? K.GARDE : 1);
+      ev.push({ type: 'recul', acteur: cible.id });
+    }
+  }
+
+  function verifier(e, ev) {
+    if (K.vivantes(e).length > 0) return;
+    if (e.vague + 1 < e.vagues.length) {
+      entrerVague(e, e.vague + 1);
+      ev.push({ type: 'vague', vague: e.vague + 1, chimeres: e.chimeres.map(c => c.id) });
+    } else {
+      e.fini = true;
+      ev.push({ type: 'fin' });
+    }
+  }
+
+  // Le temps de jouer ces événements à l'écran : le serveur attend autant avant la suite.
+  K.duree = (evenements, durees) => {
+    let total = 0;
+    for (const ev of evenements) {
+      total += durees[ev.type] || 0;
+      if (ev.type === 'coup' && ev.voile === 'devoile') total += durees.devoile || 0;
+    }
+    return total;
+  };
+
+  // Un témoin quitte la caravane en plein combat : sa chimère reste, les autres s'en chargent.
+  K.retirerHeros = (e, herosId) => {
+    e.heros = e.heros.filter(h => h.id !== herosId);
+    for (const c of e.chimeres) if (c.vise === herosId) c.vise = null;
+    if (e.heros.length === 0) e.fini = true;
+  };
+
+  // Ce que voient les joueurs : rien des failles qu'ils n'ont pas encore trouvées.
+  K.vue = e => ({
+    vague: e.vague + 1, tour: e.tour, actif: e.actif, fini: e.fini,
+    heros: e.heros.map(h => ({ id: h.id, constance: h.constance, max: h.max, niyya: h.niyya, enGarde: h.enGarde, assis: h.assis })),
+    chimeres: e.chimeres.map(c => ({
+      id: c.id, def: c.def, constance: c.constance, max: c.max, voiles: c.voiles, voilesMax: c.voilesMax,
+      devoilee: c.devoilee, dissipee: c.dissipee, vise: c.vise,
+      failles: K.DEFINITIONS[c.def].failles.map(el => (c.connues[el] ? el : '?')),
+      essayees: K.COUPS.filter(el => c.essayees[el]),
+    })),
+    frise: K.frise(e, K.FRISE),
+  });
+
+  return K;
+})();
+
+// ---------- Rencontre et combat (src/server/Rencontre.luau, src/client/Bataille.luau) ----------
+const BLANC = new THREE.Color(0xffffff);
+const FORMATION_Z = -56, ECART_TEMOINS = 6, POS_MIRAGE = V(0, 7, -76);
+// Le cadre du combat, celui du jeu : derrière la ligne des témoins, un peu sur la droite.
+const VUE_COMBAT = { pos: V(12, 9, -40), vise: V(-1, 8.5, -68), champ: 70 };
+// Sur un écran en hauteur, les commandes couvrent le bas : on recule et on remonte la scène.
+const VUE_ETROITE = { pos: V(5, 14, -24), vise: V(-1, 2, -68), champ: 70 };
+const COULEURS = { fer: '#c9ced6', shajaa: '#ff7a5c', sabr: '#7fd69a', ilm: '#c49bff', garde: '#ecdebe' };
+const hsl = (teinte, s, l) => `hsl(${teinte} ${s}% ${l}%)`;
+let phase = 'marche', cycle = 0, etat = null, vueC = null, monTour = false, elan = 0, cible = null, choixEnAttente = null, secousse = 0;
+const chimeres3d = {}, aidesVues = new Set();
+const lumChimeres = [0, 1, 2, 3, 4].map(() => { const l = new THREE.PointLight(0xff9f40, 0, 18, 1.5); scene.add(l); return l; });
+const idDe = w => 'h' + w.id;
+const temoinDe = id => temoins.find(w => idDe(w) === id) || null;
+const moiId = () => temoins[0] ? idDe(temoins[0]) : null;
+
+// Les voiles : une coque translucide par voile autour du cœur, comme dans Monde.luau (taille du
+// cœur × 1,7 puis × 2,05).
+function coquesVoiles(g, n, rayon, couleur, forme) {
+  const liste = [];
+  for (let i = 1; i <= n; i++) {
+    const k = 1.35 + .35 * i;
+    const m = new THREE.Mesh(new THREE.SphereGeometry(rayon, 28, 18), new THREE.MeshBasicMaterial({ color: couleur, transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    m.scale.set(forme[0] * k, forme[1] * k, forme[2] * k);
+    g.add(m); liste.push({ m, base: m.scale.clone(), pop: -1, k: i });
+  }
+  return liste.reverse(); // de l'extérieur vers l'intérieur, comme dans le jeu
+}
+function creerChimere3d(c, rang, total) {
+  const d = Combat.DEFINITIONS[c.def], g = new THREE.Group(), couleur = new THREE.Color(hsl(d.teinte, 100, 64));
+  let noyau, h, pts, info = [], hauteur;
+  if (d.sbire) {
+    // En ligne face à la caméra de combat, qui regarde de biais : les étiquettes ne se couvrent pas.
+    const o = (rang - (total + 1) / 2) * 12; g.position.set(o * .91, 5, -72 - o * .42); hauteur = 3.4;
+    noyau = new THREE.Mesh(new THREE.SphereGeometry(1.5, 24, 16), new THREE.MeshBasicMaterial({ color: couleur, transparent: true, opacity: .9 }));
+    h = halo(couleur, 10, .85);
+  } else {
+    g.position.copy(POS_MIRAGE); hauteur = 6.4;
+    noyau = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.MeshLambertMaterial({ color: couleur, emissive: couleur, emissiveIntensity: .55, transparent: true, opacity: .62 }));
+    noyau.scale.set(2.5, 3.5, .8);
+    h = halo(couleur, 16, .7);
+  }
+  g.add(noyau); g.add(h);
+  const N = d.sbire ? 26 : 34, pp = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) info.push({ a: rnd() * 6.28, r: d.sbire ? 1.6 + rnd() * 2.2 : .6 + rnd() * 2.4, y: rnd() * 4 - 1.5, v: .6 + rnd() * .8 });
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pp, 3));
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: tex, color: 0xffb36b, size: 1.1, transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending })); g.add(pts);
+  pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: tex, color: d.sbire ? couleur : 0xe8fbff, size: d.sbire ? 1.1 : .7, transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending })); g.add(pts);
+  const voiles = coquesVoiles(g, d.voiles, d.sbire ? 1.5 : 1, couleur, d.sbire ? [1, 1, 1] : [2.5, 3.5, .8]);
   scene.add(g);
-  const lum = lumMurmures[rang - 1]; lum.intensity = 1.6;
-  const etiquette = document.createElement('div'); etiquette.className = 'nom3d'; etiquette.textContent = t('nom_murmure'); jeu.insertBefore(etiquette, $('flash'));
-  murmures[e.id] = { g, noyau, h, pts, info, lum, etiquette, mort: -1, decal: rnd() * 6 };
+  const lum = d.sbire ? lumChimeres[(rang - 1) % 4] : lumChimeres[4]; lum.color.copy(couleur); lum.intensity = d.sbire ? 1.6 : 2.4; lum.distance = d.sbire ? 18 : 26;
+  const etiq = document.createElement('div'); etiq.className = 'etiq';
+  etiq.innerHTML = '<p></p><div class="jauge"><b></b></div><div class="marques"><span class="voiles"></span><span class="failles"></span></div>';
+  jeu.insertBefore(etiq, $('flash'));
+  chimeres3d[c.id] = { id: c.id, def: d, g, noyau, h, pts, info, lum, etiq, voiles, couleur, hauteur, mort: -1, eclat: 0, decal: rnd() * 6, base: g.position.y, sbire: d.sbire, etage: d.sbire && rang % 2 === 0 ? 24 : 0 };
 }
-function retirerMurmure(id) { const m = murmures[id]; if (!m) return; scene.remove(m.g); m.lum.intensity = 0; m.etiquette.remove(); delete murmures[id]; }
-function attribuer(id) {
-  return etats.find(e => e.temoin === id && !e.devoilee)
-    || (() => { const e = etats.find(e => e.temoin === null && !e.devoilee); if (e) e.temoin = id; return e; })()
-    || etats.find(e => !e.devoilee) || null;
+function retirerChimere3d(id) { const m = chimeres3d[id]; if (!m) return; scene.remove(m.g); m.lum.intensity = 0; m.etiq.remove(); delete chimeres3d[id]; }
+function montrerVoiles(id, n) {
+  const m = chimeres3d[id]; if (!m) return;
+  m.voiles.forEach((v, i) => {
+    const garder = i >= m.voiles.length - n, visible = v.m.visible && v.pop < 0;
+    if (garder && !visible) { v.pop = -1; v.m.visible = true; v.m.scale.copy(v.base); v.m.material.opacity = 0; v.revient = 0; }
+    else if (!garder && visible) v.pop = 0;
+  });
 }
+function majEtiquette(c) {
+  const m = chimeres3d[c.id]; if (!m) return;
+  m.etiq.querySelector('p').textContent = t(m.def.nom);
+  const b = m.etiq.querySelector('.jauge b'); b.style.width = (100 * c.constance / c.max) + '%'; b.style.background = hsl(m.def.teinte, 90, 66);
+  m.etiq.querySelector('.voiles').innerHTML = Array.from({ length: c.voilesMax }, (_, i) => `<i class="${i < c.voiles ? 'on' : ''}"></i>`).join('');
+  m.etiq.querySelector('.failles').innerHTML = c.failles.map(el => el === '?' ? '<i>?</i>' : `<i style="background:${COULEURS[el]}"></i>`).join('');
+}
+
+// ----- L'écran de combat -----
+function flotter(position, texte, couleur, grand) {
+  const p = position.clone(); p.y += 2.2; p.project(camera);
+  if (p.z > 1) return;
+  const f = document.createElement('div'); f.className = 'flot' + (grand ? ' grand' : ''); f.textContent = texte; f.style.color = couleur;
+  f.style.left = ((p.x + 1) / 2 * jeu.clientWidth + (rnd() - .5) * 24) + 'px'; f.style.top = ((1 - p.y) / 2 * jeu.clientHeight) + 'px';
+  jeu.insertBefore(f, $('flash')); setTimeout(() => f.remove(), 1100);
+}
+function positionDe(id) {
+  const m = chimeres3d[id]; if (m) return m.g.position.clone();
+  const w = temoinDe(id); return w ? V(w.pos.x, w.y + 3.4, w.pos.z) : null;
+}
+let bandeauJeton = 0;
+function bandeau(texte, couleur, italique) {
+  const b = $('bandeau'), j = ++bandeauJeton; b.textContent = texte; b.style.color = couleur || ''; b.classList.toggle('replique', !!italique);
+  b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); setTimeout(() => { if (j === bandeauJeton) b.classList.remove('on'); }, 2600);
+}
+function aideCombat(cle) {
+  if (aidesVues.has(cle)) return; aidesVues.add(cle);
+  const a = $('aide-combat'); a.textContent = t(cle); a.classList.add('on'); setTimeout(() => { if (a.textContent === t(cle)) a.classList.remove('on'); }, 6000);
+}
+const traits = [];
+function trait(depuis, vers, couleur, duree, taille) {
+  const s = halo(new THREE.Color(couleur), taille * 3, 1); s.position.copy(depuis); scene.add(s);
+  const queue = halo(new THREE.Color(couleur), taille * 2, .5); queue.position.copy(depuis); scene.add(queue);
+  traits.push({ s, queue, depuis: depuis.clone(), vers: vers.clone(), t: 0, duree });
+}
+function animerTraits(dt) {
+  for (let i = traits.length - 1; i >= 0; i--) {
+    const r = traits[i]; r.t += dt; const f = Math.min(1, r.t / r.duree), k = f * f;
+    r.s.position.lerpVectors(r.depuis, r.vers, k); r.queue.position.lerpVectors(r.depuis, r.vers, Math.max(0, k - .12));
+    if (f >= 1) { r.s.material.opacity -= dt * 6; r.queue.material.opacity -= dt * 6; if (r.s.material.opacity <= 0) { scene.remove(r.s); scene.remove(r.queue); traits.splice(i, 1); } }
+  }
+}
+const eclats = Array.from({ length: 60 }, () => { const s = halo(0xffffff, .9, 0); s.visible = false; scene.add(s); return { s, vie: 0, v: V(0, 0, 0) }; });
+let prochainEclat = 0;
+function gerbe(position, n) {
+  for (let i = 0; i < n; i++) {
+    const e = eclats[prochainEclat]; prochainEclat = (prochainEclat + 1) % eclats.length;
+    e.s.position.copy(position); e.v.set((rnd() - .5) * 24, (rnd() - .3) * 20, (rnd() - .5) * 24); e.vie = .9; e.s.visible = true; e.s.material.opacity = 1;
+  }
+}
+function animerEclats(dt) { for (const e of eclats) { if (e.vie <= 0) continue; e.vie -= dt; if (e.vie <= 0) { e.s.visible = false; continue; } e.v.y -= 20 * dt; e.s.position.addScaledVector(e.v, dt); e.s.material.opacity = e.vie / .9; } }
+function secouer(force) { if (!reduit) secousse = Math.max(secousse, force); }
+
+function icone(id, grand) {
+  const w = temoinDe(id), m = chimeres3d[id] || null, d = m ? m.def : (Combat.DEFINITIONS[id.replace(/\d+$/, '')] || null);
+  const couleur = d ? hsl(d.teinte, 90, 62) : '#' + new THREE.Color(AVATARS[(w ? w.id - 1 : 0) % 4].haut).getHexString();
+  const lettre = w ? (w.joueur ? (lang === 'fr' ? 'Toi' : 'You') : String(w.id)) : '';
+  return `<i class="${grand ? 'grand' : ''}${w && w.joueur ? ' moi' : ''}${d ? ' chim' : ''}" style="--c:${couleur}">${lettre}</i>`;
+}
+function majFrise() { if (!vueC) return; $('frise').innerHTML = (vueC.actif ? icone(vueC.actif, true) : '') + vueC.frise.map(id => icone(id, false)).join(''); }
+function majEquipe() {
+  if (!vueC) return;
+  $('equipe').innerHTML = vueC.heros.map(h => {
+    const w = temoinDe(h.id), etats = [t('nom_constance') + ' ' + h.constance];
+    if (h.assis) etats.push(t('statut_assis')); else if (h.enGarde) etats.push(t('statut_garde'));
+    return `<div class="${w && w.joueur ? 'moi' : ''}">${icone(h.id, false)}<span><b style="width:${100 * h.constance / h.max}%"></b></span><small>${etats.join(' · ')}</small></div>`;
+  }).join('');
+}
+const mien = () => vueC && vueC.heros.find(h => h.id === moiId());
+const chimereVue = id => vueC && id ? vueC.chimeres.find(c => c.id === id && !c.dissipee) : null;
+function cibleParDefaut() {
+  if (!vueC) return null; let meilleure = null;
+  for (const c of vueC.chimeres) { if (c.dissipee) continue; if (c.vise === moiId()) return c.id; if (!meilleure || c.voiles < meilleure.voiles || (c.voiles === meilleure.voiles && c.constance < meilleure.constance)) meilleure = c; }
+  return meilleure ? meilleure.id : null;
+}
+function majCommandes() {
+  const h = mien(), niyya = h ? h.niyya : 0;
+  elan = Math.max(0, Math.min(elan, Combat.ELAN_MAX, niyya));
+  document.querySelectorAll('#niyya i').forEach((p, i) => { p.className = i < niyya - elan ? 'on' : i < niyya ? 'mis' : ''; });
+  const be = $('elan'); be.textContent = t('bouton_elan') + (elan > 0 ? ' ×' + (1 + elan) : '') + (tactile ? '' : ' (Q)'); be.disabled = !monTour || niyya <= 0;
+  if (!chimereVue(cible)) cible = cibleParDefaut();
+  const c = chimereVue(cible);
+  document.querySelectorAll('#commandes [data-a]').forEach((b, rang) => {
+    const a = b.dataset.a, connue = !!(c && c.failles.includes(a)), essayee = !!(c && c.essayees.includes(a));
+    b.querySelector('span').textContent = t('bouton_' + a);
+    b.querySelector('small').textContent = a !== 'garde' && elan > 0 ? '×' + (1 + elan) : connue ? t('statut_faille') : essayee ? '×' : tactile ? '' : String(rang + 1);
+    b.classList.toggle('faille', monTour && connue); b.classList.toggle('essayee', essayee && !connue); b.disabled = !monTour;
+  });
+  for (const m of Object.values(chimeres3d)) m.etiq.classList.toggle('visee', monTour && m.id === cible);
+}
+function appliquerVue() {
+  vueC = Combat.vue(etat);
+  for (const c of vueC.chimeres) if (!c.dissipee) majEtiquette(c);
+  majFrise(); majEquipe(); majCommandes();
+}
+function choisir(action) {
+  if (!monTour || !choixEnAttente) return;
+  const cmd = Combat.commande(etat, moiId(), action, cible, action === 'garde' ? 0 : elan);
+  if (!cmd) return;
+  monTour = false; elan = 0; $('aide-combat').classList.remove('on'); majCommandes();
+  const r = choixEnAttente; choixEnAttente = null; r(cmd);
+}
+function cyclerElan() { const h = mien(); if (!monTour || !h || h.niyya <= 0) return; elan = (elan + 1) % (Math.min(Combat.ELAN_MAX, h.niyya) + 1); majCommandes(); }
+
+// Les compagnons simulés jouent comme un joueur attentif : ils cherchent la faille, la reprennent,
+// se gardent parfois, et donnent tout (Élan 3) sur une chimère dévoilée.
+function choixCompagnon(id) {
+  const h = etat.heros.find(x => x.id === id), c = Combat.cibleParDefaut(etat, id);
+  const connue = Combat.COUPS.find(el => c.connues[el]);
+  if (c.devoilee) return Combat.commande(etat, id, connue || 'fer', c.id, 3);
+  if (rnd() < .15) return Combat.commande(etat, id, 'garde', null, 0);
+  if (connue) return Combat.commande(etat, id, connue, c.id, h.niyya >= 4 ? 1 : 0);
+  return Combat.commande(etat, id, Combat.COUPS.find(el => !c.essayees[el]), c.id, 0);
+}
+
+function jouerEvenement(ev) {
+  const D0 = C.DUREES, w = temoinDe(ev.acteur);
+  switch (ev.type) {
+    case 'tour': vueC.actif = ev.acteur; majFrise(); break;
+    case 'frappe': { const vers = positionDe(ev.cible); if (w && vers) w.elan = { t: 0, vers }; if (w) flotter(positionDe(ev.acteur), t('bouton_' + ev.element), COULEURS[ev.element]); break; }
+    case 'coup': {
+      const depuis = positionDe(ev.acteur), vers = positionDe(ev.cible);
+      if (depuis && vers) { depuis.y -= .8; trait(depuis, vers, COULEURS[ev.element], .16, .8); }
+      setTimeout(() => {
+        const m = chimeres3d[ev.cible]; if (m) m.eclat = 1;
+        if (vers) flotter(vers, (ev.faille ? t('statut_faille') + ' ' : '') + ev.degats, ev.faille ? '#ffc45c' : '#ecdebe', ev.faille);
+        const c = chimereVue(ev.cible); if (c) { c.constance = ev.constance; c.voiles = ev.voiles; majEtiquette(c); }
+        if (ev.voile) montrerVoiles(ev.cible, ev.voiles);
+        if (ev.voile === 'devoile') { devoiler(); if (vers) gerbe(vers, 26); secouer(.6); if (w) { marquer(w, 4); faireSauterCompagnons(.3); } }
+        else if (ev.voile === 'ote' && vers) { flotter(vers, t('statut_voile'), '#ecdebe'); secouer(.15); }
+      }, 160);
+      break;
+    }
+    case 'dissipee': { const m = chimeres3d[ev.acteur]; if (m) { m.mort = 0; m.etiq.classList.add('fond'); } break; }
+    case 'garde': if (w) { flotter(positionDe(ev.acteur), t('statut_garde'), '#ecdebe'); w.garde = 1; } break;
+    case 'competence': {
+      const m = chimeres3d[ev.acteur]; bandeau(t(ev.nom), m ? hsl(m.def.teinte, 90, 72) : '');
+      const depuis = positionDe(ev.acteur), vers = positionDe(ev.cible);
+      if (depuis && vers && m) { vers.y -= 1; trait(depuis, vers, '#' + m.couleur.getHexString(), .3, 1.4); }
+      setTimeout(() => { const c = temoinDe(ev.cible); if (c) c.touche = 1; if (vers) flotter(vers, String(ev.degats), '#ff7a5c'); if (c && c.joueur) secouer(.25); }, 300);
+      break;
+    }
+    case 'recul': flotter(positionDe(ev.acteur), t('statut_retarde'), '#ecdebe'); break;
+    case 'assis': if (w) { w.assis = true; flotter(positionDe(ev.acteur), t('statut_assis'), '#ff7a5c'); } break;
+    case 'releve': if (w) { w.assis = false; flotter(positionDe(ev.acteur), t('statut_releve'), '#ecdebe'); } break;
+    case 'revoile': { const p = positionDe(ev.acteur); if (p) flotter(p, t('statut_revoile'), '#ecdebe'); montrerVoiles(ev.acteur, ev.voiles); break; }
+    case 'vague': raconter(['legende_mirage']); break;
+  }
+  return sleep(((D0[ev.type] || 0) + (ev.type === 'coup' && ev.voile === 'devoile' ? D0.devoile : 0)) * 1000);
+}
+async function jouer(evenements, c) { for (const ev of evenements) { if (cycle !== c) return; await jouerEvenement(ev); } if (cycle === c) appliquerVue(); }
+
+async function boucle(c) {
+  while (etat && !etat.fini && cycle === c) {
+    const tour = Combat.debutTour(etat);
+    let ev = tour.evenements;
+    if (tour.choix) {
+      await jouer(ev, c); if (cycle !== c) return;
+      const w = temoinDe(tour.acteur);
+      let cmd;
+      if (w && w.joueur) {
+        monTour = true; cible = chimereVue(cible) ? cible : cibleParDefaut(); majCommandes();
+        bandeau(t('statut_a_toi'), '#ffc45c'); aideCombat('aide_combat'); const h = mien(); if (h && h.niyya >= 2) aideCombat('aide_elan');
+        cmd = await new Promise(r => { choixEnAttente = r; });
+      } else {
+        bandeau(t('statut_compagnon'));
+        await sleep(900 + rnd() * 900); if (cycle !== c) return;
+        cmd = choixCompagnon(tour.acteur);
+      }
+      if (cycle !== c) return;
+      ev = Combat.agir(etat, tour.acteur, cmd);
+    }
+    await jouer(ev, c); if (cycle !== c) return;
+    if (ev.some(x => x.type === 'vague')) {
+      await sleep(C.PAUSE_VAGUE * 1000); if (cycle !== c) return;
+      etat.chimeres.forEach((ch, i) => creerChimere3d(ch, i + 1, etat.chimeres.length));
+      bandeau(t(Combat.DEFINITIONS[etat.chimeres[0].def].replique), '', true);
+      appliquerVue();
+    }
+  }
+  if (etat && etat.fini && cycle === c) conclure(c);
+}
+
 function setPhase(p) { phase = p; appliquerPhase(p); }
 function surgir() {
   if (phase !== 'marche') return;
   setPhase('rencontre');
-  const total = Math.max(1, Math.min(4, temoins.length));
-  etats = [];
-  for (let r = 1; r <= total; r++) { const e = { id: 'murmure' + r, voiles: 1, devoilee: false, temoin: null }; etats.push(e); creerMurmure(e, r, total); }
-  for (const w of temoins) { marquer(w, 3); if (!w.joueur) w.pret = 1 + rnd() * 2.5; }
+  const presents = temoins.slice(0, 4), n = presents.length;
+  presents.forEach((w, i) => { w.pos.set((i + 1 - (n + 1) / 2) * ECART_TEMOINS, 0, FORMATION_Z); w.cap = 0; w.y = w.vy = 0; w.vit = w.v = 0; w.combat = true; w.assis = false; marquer(w, 3); });
+  etat = Combat.nouveau(presents.map(idDe), [presents.map(() => 'murmure'), ['mirage']], 1 + Math.floor(Math.random() * 2147483645));
+  etat.chimeres.forEach((ch, i) => creerChimere3d(ch, i + 1, etat.chimeres.length));
+  jeu.classList.add('combat'); monTour = false; elan = 0; cible = null;
+  appliquerVue();
+  setTimeout(() => { if (phase === 'rencontre') bandeau(t('replique_murmure'), '', true); }, 1200);
+  if (n > 1) setTimeout(() => { if (phase === 'rencontre') aideCombat('aide_cible'); }, 5000);
+  boucle(cycle);
 }
 async function conclure(c) {
-  await sleep(C.P_DEFAIT * 1000); if (cycle !== c) return; setPhase('defait');
+  await sleep(C.P_DEFAIT * 1000); if (cycle !== c) return;
+  quitterCombat(); setPhase('defait');
   await sleep(C.P_FIN * 1000); if (cycle !== c) return; setPhase('fin');
   for (const w of temoins) marquer(w, 5);
 }
-function eclairer(w) {
-  if (phase !== 'rencontre') return false;
-  const now = performance.now() / 1000;
-  if (now - w.dernier < C.DELAI) return false;
-  w.dernier = now;
-  const aPortee = etats.some(e => !e.devoilee && murmures[e.id] && horiz(w.pos, murmures[e.id].g.position) <= C.PORTEE);
-  if (!aPortee) { if (w.joueur) montrerAvis(t('trop_loin')); return false; }
-  const e = attribuer(w.id); if (!e) return false;
-  e.voiles = Math.max(e.voiles - 1, 0);
-  if (e.voiles === 0) {
-    e.devoilee = true; if (murmures[e.id]) murmures[e.id].mort = 0;
-    devoiler(); marquer(w, 4); faireSauterCompagnons(.05);
-    if (etats.every(x => x.devoilee)) conclure(cycle);
-  }
-  return true;
+function quitterCombat() {
+  jeu.classList.remove('combat'); monTour = false; choixEnAttente = null; etat = null; vueC = null;
+  for (const w of temoins) { w.combat = false; w.assis = false; }
 }
-function replacer() { temoins.forEach((w, i) => { const p = placeDe(i); w.pos.set(p.x, 0, p.z); w.y = w.vy = w.sautDans = 0; w.dernier = -9; w.fait = false; }); }
+function replacer() { temoins.forEach((w, i) => { const p = placeDe(i); w.pos.set(p.x, 0, p.z); w.y = w.vy = w.sautDans = 0; w.combat = false; w.assis = false; }); }
 function recommencer() {
   if (phase !== 'fin') return;
-  cycle++; Object.keys(murmures).forEach(retirerMurmure); etats = []; replacer(); setPhase('marche');
+  cycle++; Object.keys(chimeres3d).forEach(retirerChimere3d); quitterCombat(); replacer(); setPhase('marche');
 }
 setInterval(() => {
   for (const w of temoins) {
@@ -591,6 +1181,23 @@ setInterval(() => {
     if (phase === 'marche' && horiz(w.pos, { x: 0, z: -60 }) < C.RAYON) surgir();
   }
 }, 250);
+// Toucher ou cliquer une chimère pour la viser.
+const rayon = new THREE.Raycaster(), pointeur = new THREE.Vector2();
+function viser(e) {
+  if (!monTour) return false;
+  const r = canvas.getBoundingClientRect(); pointeur.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  rayon.setFromCamera(pointeur, camera);
+  const vivantes = Object.values(chimeres3d).filter(m => m.mort < 0 && chimereVue(m.id));
+  const touche = rayon.intersectObjects(vivantes.map(m => m.noyau), false)[0];
+  let choisie = touche ? vivantes.find(m => m.noyau === touche.object) : null;
+  if (!choisie) {
+    // Une cible un peu petite à l'écran : on prend la plus proche du doigt, à moins de 60 pixels.
+    let mieux = 60;
+    for (const m of vivantes) { const p = m.g.position.clone().project(camera); const dx = (p.x - pointeur.x) * r.width / 2, dy = (p.y - pointeur.y) * r.height / 2, d = Math.hypot(dx, dy); if (d < mieux) { mieux = d; choisie = m; } }
+  }
+  if (choisie) { cible = choisie.id; majCommandes(); return true; }
+  return false;
+}
 
 // ---------- Interface (src/client/Main.client.luau) ----------
 let jeton = 0, jetonAvis = 0, aideCourirVue = false;
@@ -614,36 +1221,35 @@ function devoiler() {
   if (!reduit) $('flash').animate([{ opacity: .55 }, { opacity: 0 }], { duration: 700, easing: 'ease-out' });
   const d = $('devoile'); d.classList.remove('on'); void d.offsetWidth; d.classList.add('on');
 }
-function boutonEclairer(on) { $('eclairer').classList.toggle('on', on); }
 function appliquerPhase(p) {
   if (p === 'marche') {
-    $('fin').classList.remove('on'); boutonEclairer(false); raconter(['legende_lieu', 'legende_marche']);
+    $('fin').classList.remove('on'); raconter(['legende_lieu', 'legende_marche']);
     if (!tactile && !aideCourirVue) { aideCourirVue = true; setTimeout(() => montrerAvis(t('aide_courir')), 5000); }
   }
-  else if (p === 'rencontre') { raconter(['legende_murmure']); boutonEclairer(true); }
-  else if (p === 'defait') { boutonEclairer(false); raconter(['legende_defait']); }
+  else if (p === 'rencontre') { raconter(['legende_murmure']); const a = $('aide'); a.textContent = tactile ? D[lang].combatTactile : D[lang].combatClavier; a.classList.remove('off'); aideVue = performance.now() + 4000; }
+  else if (p === 'defait') raconter(['legende_defait']);
   else if (p === 'fin') $('fin').classList.add('on');
 }
 function majPlaces() { $('places').innerHTML = `${D[lang].places} ${temoins.length}/4 ` + [0, 1, 2, 3].map(i => `<i class="${i < temoins.length ? 'on' : ''}"></i>`).join(''); }
 function majTextes() {
   document.documentElement.lang = lang;
   $('lang-fr').setAttribute('aria-pressed', lang === 'fr'); $('lang-en').setAttribute('aria-pressed', lang === 'en');
-  const e = $('eclairer'); e.textContent = t('bouton_eclairer'); if (!tactile) { const s = document.createElement('small'); s.textContent = '(E)'; e.appendChild(s); }
   $('inviter').textContent = t('inviter'); $('inviter-fin').textContent = t('inviter'); $('rejouer').textContent = t('rejouer');
   $('fin-texte').textContent = t('fin_essai'); $('devoile').textContent = t('devoile'); $('depart').textContent = t('caravane_preparation');
   $('aide').textContent = tactile ? D[lang].tactile : D[lang].clavier;
-  for (const m of Object.values(murmures)) m.etiquette.textContent = t('nom_murmure');
+  $('niyya-nom').textContent = t('nom_niyya');
+  for (const m of Object.values(chimeres3d)) m.etiq.querySelector('p').textContent = t(m.def.nom);
+  majCommandes(); majEquipe(); majFrise();
   majCourir(); $('sauter').textContent = D[lang].sauter;
   majPlaces();
 }
 function inviter() {
   if (temoins.length >= 4) { montrerAvis(D[lang].pleine); return; }
-  const w = ajouterTemoin(false); w.fait = phase !== 'marche'; montrerAvis(D[lang].rejoint);
+  ajouterTemoin(false); montrerAvis(D[lang].rejoint);
 }
-function gesteJoueur() { if (!$('eclairer').classList.contains('on')) return; eclairer(temoins[0]); }
 async function toutRecommencer(premiere) {
-  cycle++; jeton++; Object.keys(murmures).forEach(retirerMurmure); etats = []; phase = 'attente';
-  $('fin').classList.remove('on'); boutonEclairer(false); $('legende').classList.remove('on');
+  cycle++; jeton++; Object.keys(chimeres3d).forEach(retirerChimere3d); quitterCombat(); phase = 'attente';
+  $('fin').classList.remove('on'); $('legende').classList.remove('on');
   $('depart').classList.remove('off'); camYaw = 0;
   if (!premiere) { $('log').textContent = ''; replacer(); }
   await sleep(1400);
@@ -659,12 +1265,17 @@ let camYaw = 0, glisse = null, jv = { x: 0, y: 0 }, jid = null, aideVue = perfor
 addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('button') && (e.code === 'Space' || e.code === 'Enter')) return;
   touches[e.code] = true;
-  if (e.code === 'KeyE' && !e.repeat) gesteJoueur();
+  if (jeu.classList.contains('combat') && !e.repeat) {
+    const n = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'].indexOf(e.code);
+    if (n < 0) { const m = ['Numpad1', 'Numpad2', 'Numpad3', 'Numpad4', 'Numpad5'].indexOf(e.code); if (m >= 0) choisir(Combat.ACTIONS[m]); }
+    else choisir(Combat.ACTIONS[n]);
+    if (e.code === 'KeyQ') cyclerElan();
+  }
   if (/^Arrow|^Space$/.test(e.code)) e.preventDefault();
 });
 addEventListener('keyup', e => { touches[e.code] = false; });
 addEventListener('blur', () => { for (const k in touches) touches[k] = false; });
-canvas.addEventListener('pointerdown', e => { jeu.focus({ preventScroll: true }); glisse = { id: e.pointerId, x: e.clientX }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointerdown', e => { jeu.focus({ preventScroll: true }); if (jeu.classList.contains('combat')) { viser(e); return; } glisse = { id: e.pointerId, x: e.clientX }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', e => { if (glisse && e.pointerId === glisse.id) { camYaw -= (e.clientX - glisse.x) * .006; glisse.x = e.clientX; } });
 const lacher = e => { if (glisse && e.pointerId === glisse.id) glisse = null; };
 canvas.addEventListener('pointerup', lacher); canvas.addEventListener('pointercancel', lacher);
@@ -681,7 +1292,8 @@ const boutonSaut = $('sauter');
 boutonSaut.addEventListener('pointerdown', e => { e.preventDefault(); sautTactile = true; boutonSaut.setPointerCapture(e.pointerId); });
 const finSaut = () => { sautTactile = false; };
 boutonSaut.addEventListener('pointerup', finSaut); boutonSaut.addEventListener('pointercancel', finSaut);
-$('eclairer').addEventListener('click', gesteJoueur);
+document.querySelectorAll('#commandes [data-a]').forEach(b => b.addEventListener('click', () => choisir(b.dataset.a)));
+$('elan').addEventListener('click', cyclerElan);
 $('inviter').addEventListener('click', inviter); $('inviter-fin').addEventListener('click', inviter);
 $('rejouer').addEventListener('click', recommencer);
 $('reset').addEventListener('click', () => toutRecommencer(false));
@@ -701,6 +1313,7 @@ function deplacer(w, mx, mz, vitesse, dt) {
 // En l'air, bras levés comme les avatars Roblox.
 const vers = (o, cible, k) => { o.rotation.x += (cible - o.rotation.x) * k; };
 function animer(w, dt) {
+  if (w.combat) return animerAuCombat(w, dt);
   const u = w.g.userData, enLair = w.y > 0, k = 1 - Math.exp(-18 * dt);
   const m = Math.min(1, w.v / C.MARCHE), c = Math.max(0, Math.min(1, (w.v - C.MARCHE) / (C.COURSE - C.MARCHE)));
   w.pas += dt * w.v * .62;
@@ -713,6 +1326,28 @@ function animer(w, dt) {
   w.g.position.set(w.pos.x, w.y + (enLair ? 0 : Math.abs(Math.sin(w.pas)) * .3 * c), w.pos.z);
   w.g.rotation.set(w.penche, w.cap, 0);
 }
+// Au combat : le témoin tient sa place, s'élance vers sa cible et revient, se garde, s'assied.
+function animerAuCombat(w, dt) {
+  const u = w.g.userData, k = 1 - Math.exp(-14 * dt);
+  let dx = 0, dz = 0, leve = 0;
+  if (w.elan) {
+    w.elan.t += dt; const f = Math.min(1, w.elan.t / .38), a = Math.sin(Math.PI * f) * 3;
+    const vx = w.elan.vers.x - w.pos.x, vz = w.elan.vers.z - w.pos.z, l = Math.hypot(vx, vz) || 1;
+    dx = vx / l * a; dz = vz / l * a; leve = Math.sin(Math.PI * f);
+    if (f >= 1) w.elan = null;
+  }
+  if (w.assis) { vers(u.jg, 1.5, k); vers(u.jd, 1.5, k); vers(u.bg, .3, k); vers(u.bd, .3, k); }
+  else { vers(u.jg, 0, k); vers(u.jd, 0, k); vers(u.bg, 1.4 * leve, k); vers(u.bd, -.2 + 2.6 * leve, k); }
+  u.bg.rotation.z = -.04; u.bd.rotation.z = .04;
+  w.g.position.set(w.pos.x + dx, (w.assis ? -1.6 : 0) + (reduit ? 0 : Math.sin(temps * 2 + w.id) * .03), w.pos.z + dz);
+  w.g.rotation.set(0, 0, 0);
+  if (!w.anneau) { w.anneau = halo(0xecdebe, 7, 0); w.coupe = halo(0xff5a3c, 6, 0); scene.add(w.anneau); scene.add(w.coupe); }
+  w.anneau.position.set(w.pos.x, 2.6, w.pos.z); w.coupe.position.set(w.pos.x, 3, w.pos.z);
+  const visee = vueC && vueC.heros.find(h => h.id === idDe(w));
+  w.anneau.material.opacity += (((visee && visee.enGarde) ? .5 : 0) + (w.garde || 0) * .6 - w.anneau.material.opacity) * k;
+  w.garde = Math.max(0, (w.garde || 0) - dt * 2);
+  w.coupe.material.opacity = Math.max(0, (w.touche || 0) * .9); w.touche = Math.max(0, (w.touche || 0) - dt * 3);
+}
 const vise = new THREE.Vector3(), proj = new THREE.Vector3();
 let avant = performance.now(), temps = 0;
 function image(maintenant) {
@@ -722,26 +1357,30 @@ function image(maintenant) {
     const av = ((touches.KeyW || touches.ArrowUp) ? 1 : 0) - ((touches.KeyS || touches.ArrowDown) ? 1 : 0) - jv.y;
     const dr = ((touches.KeyD || touches.ArrowRight) ? 1 : 0) - ((touches.KeyA || touches.ArrowLeft) ? 1 : 0) + jv.x;
     const court = !!(touches.ShiftLeft || touches.ShiftRight || courseTactile);
-    deplacer(moi, -Math.sin(camYaw) * av + Math.cos(camYaw) * dr, -Math.cos(camYaw) * av - Math.sin(camYaw) * dr, court ? C.COURSE : C.MARCHE, dt);
-    if ((touches.Space || sautTactile) && phase !== 'attente' && moi.y === 0 && moi.vy === 0) { sauter(moi); faireSauterCompagnons(.12); }
+    if (!moi.combat) deplacer(moi, -Math.sin(camYaw) * av + Math.cos(camYaw) * dr, -Math.cos(camYaw) * av - Math.sin(camYaw) * dr, court ? C.COURSE : C.MARCHE, dt);
+    if (!moi.combat && (touches.Space || sautTactile) && phase !== 'attente' && moi.y === 0 && moi.vy === 0) { sauter(moi); faireSauterCompagnons(.12); }
     if ((moi.vit > .05 && maintenant - aideVue > 1500) || maintenant - aideVue > 14000) $('aide').classList.add('off');
     temoins.forEach((w, i) => {
-      if (w.joueur) return;
-      let cx, cz;
-      if (phase === 'rencontre' && !w.fait) {
-        cx = ((i % 4) - 1.5) * 7; cz = -60; w.pret -= dt; w.essai -= dt;
-        if (w.pret <= 0 && w.essai <= 0) { w.essai = .7 + rnd() * .6; if (eclairer(w)) w.fait = true; }
-      } else { const o = [[-3, 4], [3, 4], [0, 7]][(i - 1) % 3]; cx = moi.pos.x + o[0]; cz = moi.pos.z + o[1]; }
+      if (w.joueur || w.combat) return;
+      const o = [[-3, 4], [3, 4], [0, 7]][(i - 1) % 3], cx = moi.pos.x + o[0], cz = moi.pos.z + o[1];
       const dx = cx - w.pos.x, dz = cz - w.pos.z, d = Math.hypot(dx, dz);
       // Plus ils sont loin, plus ils pressent le pas : ils courent avec toi quand tu cours.
       if (d > 1.2) deplacer(w, dx / d, dz / d, Math.min(C.COURSE, d * 3.2), dt); else w.vit = w.v = 0;
     });
     temoins.forEach(w => { physique(w, dt); animer(w, dt); });
     const k = 1 - Math.exp(-8 * dt);
-    vise.set(moi.pos.x + Math.sin(camYaw) * 17, 8.5 + moi.y * .5, moi.pos.z + Math.cos(camYaw) * 17);
-    camera.position.lerp(vise, k);
-    camera.lookAt(moi.pos.x - Math.sin(camYaw) * 6, 3 + moi.y * .7, moi.pos.z - Math.cos(camYaw) * 6);
-    const champ = court && moi.vit > .1 && !reduit ? CHAMP_COURSE : CHAMP;
+    let champ = court && moi.vit > .1 && !reduit ? CHAMP_COURSE : CHAMP;
+    if (moi.combat) {
+      // Le cadre du combat, et la vue qui tremble au DÉVOILÉ.
+      const vc = camera.aspect < 1 ? VUE_ETROITE : VUE_COMBAT;
+      camera.position.lerp(vc.pos, 1 - Math.exp(-4 * dt)); champ = vc.champ;
+      const f = secousse * 1.2; secousse = Math.max(0, secousse - dt);
+      camera.lookAt(vc.vise.x + (rnd() - .5) * f, vc.vise.y + (rnd() - .5) * f, vc.vise.z);
+    } else {
+      vise.set(moi.pos.x + Math.sin(camYaw) * 17, 8.5 + moi.y * .5, moi.pos.z + Math.cos(camYaw) * 17);
+      camera.position.lerp(vise, k);
+      camera.lookAt(moi.pos.x - Math.sin(camYaw) * 6, 3 + moi.y * .7, moi.pos.z - Math.cos(camYaw) * 6);
+    }
     if (Math.abs(camera.fov - champ) > .05) { camera.fov += (champ - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); }
   }
   animerGrains(dt);
@@ -751,22 +1390,31 @@ function image(maintenant) {
   animerEtincelles(dt); animerCaravane(temps); if (moi && !reduit) animerVent(dt, moi.pos);
   for (const l of lampes) { const k = 1 + Math.sin(temps * 9 + l.d) * .06 + Math.sin(temps * 13.7 + l.d) * .04; l.l.intensity = 1.1 * k; l.h.material.opacity = .8 * k; }
   const W = jeu.clientWidth, H = jeu.clientHeight;
-  for (const [id, m] of Object.entries(murmures)) {
-    const y = 5 + (reduit ? 0 : .75 * (1 - Math.cos(Math.PI * (temps + m.decal) / 1.8)));
+  animerTraits(dt); animerEclats(dt);
+  for (const [id, m] of Object.entries(chimeres3d)) {
+    const y = m.base + (reduit ? 0 : (m.sbire ? .75 : .5) * (1 - Math.cos(Math.PI * (temps + m.decal) / 1.8)));
     m.g.position.y = y; m.lum.position.copy(m.g.position);
     const pa = m.pts.geometry.attributes.position;
-    m.info.forEach((p, i) => { p.a += p.v * dt * 1.4; p.y += dt * .9; if (p.y > 2.5) p.y = -1.5; pa.setXYZ(i, Math.cos(p.a) * p.r, p.y, Math.sin(p.a) * p.r); });
+    m.info.forEach((p, i) => { p.a += p.v * dt * (m.sbire ? 1.4 : .5); p.y += dt * (m.sbire ? .9 : 1.6); if (p.y > (m.sbire ? 2.5 : 4)) p.y = m.sbire ? -1.5 : -3.5; pa.setXYZ(i, Math.cos(p.a) * p.r, p.y, Math.sin(p.a) * p.r * (m.sbire ? 1 : .4)); });
     pa.needsUpdate = true;
+    if (!m.sbire && !reduit) { m.noyau.scale.set(2.5 * (1 + .05 * Math.sin(temps * 3.1)), 3.5 * (1 + .04 * Math.cos(temps * 2.3)), .8); m.noyau.material.emissiveIntensity = .5 + .15 * Math.sin(temps * 5); }
+    // Le coup qui porte : le cœur blanchit un instant.
+    m.eclat = Math.max(0, m.eclat - dt * 4);
+    if (m.sbire) m.noyau.material.color.copy(m.couleur).lerp(BLANC, m.eclat); else m.noyau.material.emissive.copy(m.couleur).lerp(BLANC, m.eclat);
+    for (const v of m.voiles) {
+      if (v.pop >= 0) { v.pop += dt; const f = Math.min(1, v.pop / .35); v.m.scale.copy(v.base).multiplyScalar(1 + .5 * f); v.m.material.opacity = .3 * (1 - f); if (f >= 1) { v.m.visible = false; v.pop = -1; v.m.scale.copy(v.base); v.m.material.opacity = 0; } }
+      else if (v.m.visible) { const cible = .16 + (reduit ? 0 : .06 * Math.sin(temps * 4 + v.k)); v.m.material.opacity += (cible - v.m.material.opacity) * Math.min(1, dt * 3); }
+    }
     if (m.mort >= 0) {
       m.mort += dt; const f = Math.min(1, m.mort / 1.2);
-      m.g.scale.setScalar(1 + 1.5 * f); m.noyau.material.opacity = .9 * (1 - f); m.h.material.opacity = .85 * (1 - f); m.pts.material.opacity = .7 * (1 - f); m.lum.intensity = 1.6 * (1 - f);
-      m.etiquette.style.opacity = 1 - f;
-      if (m.mort > 2) { retirerMurmure(id); continue; }
+      m.g.scale.setScalar(1 + 1.5 * f); m.noyau.material.opacity = (m.sbire ? .9 : .62) * (1 - f); m.h.material.opacity = .85 * (1 - f); m.pts.material.opacity = .7 * (1 - f); m.lum.intensity = (m.sbire ? 1.6 : 2.4) * (1 - f);
+      for (const v of m.voiles) v.m.material.opacity *= (1 - f);
+      if (m.mort > 2) { retirerChimere3d(id); continue; }
     }
-    proj.copy(m.g.position); proj.y += 3.2 * m.g.scale.y;
-    const loin = camera.position.distanceTo(m.g.position) > 90; proj.project(camera);
-    if (loin || proj.z > 1) m.etiquette.style.display = 'none';
-    else { m.etiquette.style.display = ''; m.etiquette.style.transform = `translate(${(proj.x + 1) / 2 * W}px,${(1 - proj.y) / 2 * H}px) translate(-50%,-100%)`; }
+    proj.copy(m.g.position); proj.y += m.hauteur * m.g.scale.y;
+    const loin = camera.position.distanceTo(m.g.position) > 140; proj.project(camera);
+    if (loin || proj.z > 1) m.etiq.style.display = 'none';
+    else { m.etiq.style.display = ''; m.etiq.style.transform = `translate(${(proj.x + 1) / 2 * W}px,${(1 - proj.y) / 2 * H - m.etage}px) translate(-50%,-100%)`; }
   }
   renderer.render(scene, camera);
   requestAnimationFrame(image);

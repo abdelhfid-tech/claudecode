@@ -164,10 +164,7 @@ end
 -- Démarrage
 ---------------------------------------------------------------------------
 
--- t : la fonction de traduction du client, pour le titre du bouton tactile.
-function Course.demarrer(t: (string) -> string)
-	traduire = t
-
+local function lier()
 	ContextActionService:BindAction(ACTION, function(_, etat, entree)
 		if entree.UserInputType == Enum.UserInputType.Keyboard then
 			-- Clavier : on court tant que Maj est enfoncée.
@@ -183,6 +180,28 @@ function Course.demarrer(t: (string) -> string)
 		appliquer()
 		return Enum.ContextActionResult.Sink
 	end, true, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
+end
+
+-- Pendant le combat, on ne court pas : le bouton Courir disparaît et l'on repasse au pas.
+function Course.suspendre(oui: boolean)
+	if oui then
+		ContextActionService:UnbindAction(ACTION)
+		enCourse = false
+		local humanoide = humanoideActuel()
+		if humanoide then
+			humanoide.WalkSpeed = Config.VITESSE_MARCHE
+		end
+	else
+		lier()
+		appliquer()
+	end
+end
+
+-- t : la fonction de traduction du client, pour le titre du bouton tactile.
+function Course.demarrer(t: (string) -> string)
+	traduire = t
+
+	lier()
 	appliquer()
 
 	-- Si la fenêtre perd le focus pendant que Maj est enfoncée, on ne reste pas bloqué en course.

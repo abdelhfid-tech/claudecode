@@ -13,13 +13,13 @@
       },
       "IsnadReseau": {
         "$className": "Folder",
-        "Eclairer": {
+        "Commande": {
+          "$className": "RemoteEvent"
+        },
+        "Combat": {
           "$className": "RemoteEvent"
         },
         "Recommencer": {
-          "$className": "RemoteEvent"
-        },
-        "Moment": {
           "$className": "RemoteEvent"
         },
         "Caravane": {

@@ -20,13 +20,24 @@ DÉVOILÉ avant 60 secondes, la caravane fermée de 4 places et l'invitation d'u
    téléphone, clic du stick gauche à la manette. En course, la vue s'élargit un peu et le sable vole
    sous les pieds de chacun.
 2. Deux légendes s'écrivent en haut de l'écran : le lieu et la date, puis « avance vers la lumière ».
-3. À mi-chemin, un murmure de soif surgit pour chaque joueur présent (quatre au plus).
-4. Le bouton **Éclairer** (ou la touche E, ou X à la manette) le dévoile : éclair **DÉVOILÉ**.
-5. Quand tous sont dévoilés, une dernière légende, puis la fin de l'essai avec **Recommencer** et
-   **Inviter un compagnon de route**.
+3. À mi-chemin, un murmure de soif surgit pour chaque joueur présent (quatre au plus). Le combat
+   commence, **au tour par tour**, avec les règles du jeu web ISNAD 2.50 : chacun prend sa place
+   dans la ligne, la caméra se fixe, une frise en haut montre qui joue et dans quel ordre.
+4. À ton tour, tu choisis : **Frapper**, **Courage**, **Patience**, **Savoir** (touches 1 à 4) ou
+   **Garde** (5). Chaque chimère cache une faille parmi les quatre premiers coups ; la trouver lui
+   ôte un voile, et au dernier voile, éclair **DÉVOILÉ** : elle perd son tour et prend plus de
+   coups. La **Niyya** monte d'un point à chaque tour ; **Élan** (Q, ou Y à la manette) la dépense
+   pour frapper jusqu'à quatre fois d'un coup. On vise une chimère en cliquant ou en la touchant.
+   Le premier DÉVOILÉ arrive dès ton premier tour si tu frappes juste.
+5. Les murmures dissipés, **le Mirage** arrive : plus solide, trois voiles, il agit en premier et
+   frappe à son tour. Il s'agit alors de jouer ensemble : la Garde, la faille partagée, l'Élan.
+6. Quand il se défait, une dernière légende, puis la fin de l'essai avec **Recommencer** et
+   **Inviter un compagnon de route**. Le tout dure deux à trois minutes.
 
-Personne ne tombe, il n'y a pas de minuteur, rien à acheter, aucune citation et aucune parole
-prêtée à un Compagnon. Les textes sont en français et en anglais selon la langue Roblox du joueur.
+Personne ne tombe : à bout de Constance, on s'assied, et on se relève au tour suivant. Seul, on a
+tout le temps de choisir ; à plusieurs, au bout de 30 secondes sans choix, on se met en Garde pour ne
+pas faire attendre les autres. Rien à acheter, aucune citation et aucune parole prêtée à un
+Compagnon. Les textes sont en français et en anglais selon la langue Roblox du joueur.
 
 ## Le décor
 
@@ -83,9 +94,11 @@ sur place. Pour les tester, il faut publier la place (en privé), voir plus bas.
 
 Dans `roblox/` :
 
-- `lune run tests/tout` : teste la caravane, les chimères, le plan du camp et les textes (y compris :
+- `lune run tests/tout` : teste la caravane, le combat, le plan du camp et les textes (y compris :
   aucune légende de plus de 90 signes, aucun guillemet de citation, chaque texte en français et en
-  anglais, rien sur le chemin de la lumière).
+  anglais, rien sur le chemin de la lumière). Pour le combat, deux parties jouées d'avance doivent
+  donner exactement les mêmes coups que le moteur de la démo web : si un test `PARTIE_A` ou
+  `PARTIE_B` échoue, envoie-moi la ligne, c'est une différence entre les deux moteurs.
 - `selene src` : relit le code à la recherche d'erreurs courantes.
 
 ## Réglages à faire à la main
@@ -110,12 +123,18 @@ Dans Studio :
       voyelle seule ; ligne mixte français-arabe lisible.
 - [ ] Un joueur qui découvre le jeu obtient son premier DÉVOILÉ avant 60 secondes (ligne
       `étape 4 (PremierDevoile) après … s` dans *Output*).
-- [ ] À deux (Clients and Servers) : chacun a son murmure ; celui qui a fini peut aider l'autre.
+- [ ] Le combat : chacun est placé dans la ligne et ne bouge plus ; la frise montre le bon ordre ;
+      les cinq boutons et l'Élan répondent, au clic comme aux touches 1 à 5 et Q ; cliquer une
+      chimère la vise (flèche dorée au-dessus d'elle).
+- [ ] À deux (Clients and Servers) : chacun a son murmure ; on voit le tour de l'autre ; le Mirage
+      arrive après les murmures et frappe ; personne ne reste bloqué si l'un ne joue pas (Garde au
+      bout de 30 secondes).
+- [ ] À la fin du combat, chacun retrouve sa liberté de mouvement et la caméra normale.
 - [ ] Le camp : on entre dans une tente sans se cogner au toit ; rien ne flotte au-dessus du sable
       ni ne s'y enfonce trop ; la file de chameaux passe au loin quand on approche de la lumière.
 - [ ] Sur téléphone, le camp reste fluide (sinon, dis-le-moi : on allégera les camps lointains).
-- [ ] Sur téléphone (émulateur d'appareil de Studio) : le bouton Éclairer est visible et ne
-      recouvre ni le bouton de saut ni le bouton Courir ; les légendes se lisent.
+- [ ] Sur téléphone (émulateur d'appareil de Studio) : en combat, les boutons se touchent bien,
+      ne cachent ni la frise ni les chimères ; les légendes se lisent.
 - [ ] Maj fait courir (le verrouillage de la caméra par Maj est coupé exprès), et on repasse au
       pas en la lâchant ; à deux, chacun voit le sable voler sous les pieds de l'autre.
 
@@ -140,19 +159,20 @@ roblox/
 │   ├── shared/               modules sans API Roblox, testés avec Lune
 │   │   ├── Camp.luau         plan du camp : tentes, chameaux, arbres, pierres
 │   │   ├── Caravane.luau     invitation, codes de caravane, décision à l'arrivée
-│   │   ├── Chimere.luau      voiles, geste Éclairer, attribution aux témoins
+│   │   ├── Combat.luau       combat au tour par tour : ordre, coups, voiles, Mirage
 │   │   ├── Config.luau       distances, durées, étapes de l'entonnoir
 │   │   └── Textes.luau       textes français et anglais
 │   ├── server/
 │   │   ├── Main.server.luau  point d'entrée : jouer ici ou partir en caravane
 │   │   ├── CaravaneServeur.luau  serveurs réservés, téléportation, nouvelles tentatives
-│   │   ├── Monde.luau        désert, ciel, feu, lumière, murmures
+│   │   ├── Monde.luau        désert, ciel, feu, lumière, murmures, Mirage
 │   │   ├── Decor.luau        le camp de bédouins, d'après Camp.luau
-│   │   ├── Rencontre.luau    phases et vérification du geste Éclairer
+│   │   ├── Rencontre.luau    phases, déroulé du combat, vérification des commandes
 │   │   ├── Tenue.luau        apparition des joueurs (robe désactivée)
 │   │   └── Etapes.luau       entonnoir d'accueil (Analytics)
 │   └── client/
 │       ├── Main.client.luau  légendes, boutons, éclair DÉVOILÉ, invitation
+│       ├── Bataille.luau     écran de combat : frise, commandes, étiquettes, effets
 │       ├── Course.luau       courir, vue élargie, sable sous les pieds
 │       ├── Horizon.luau      la file de chameaux qui passe au loin
 │       └── Essais.luau       essais d'arabe, dans Studio seulement

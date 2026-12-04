@@ -4,7 +4,9 @@
 -- Module pur, testable hors de Studio (tests/textes.luau).
 --
 -- Règles : aucune citation sourcée, aucune parole prêtée à un Compagnon. Ce ne sont que des
--- légendes de récit et des mots d'interface. Une légende tient en 90 signes au plus.
+-- légendes de récit, des répliques de chimères et des mots d'interface. Une légende tient en
+-- 90 signes au plus. Les clés bouton_, nom_ et statut_ sont des mots d'interface (4 mots au
+-- plus) ; tout le reste compte dans le budget de lecture de l'essai.
 
 local Textes = {}
 
@@ -16,9 +18,9 @@ local TABLES: { [string]: { [string]: string } } = {
 		legende_lieu = "Désert de Samâwa, an 13 de l’Hégire.",
 		legende_marche = "La colonne marche de nuit. Avance vers la lumière.",
 		legende_murmure = "Quelque chose murmure dans le vent.",
-		bouton_eclairer = "Éclairer",
+		legende_mirage = "Plus loin, une eau brille. Elle recule quand on avance.",
 		devoile = "DÉVOILÉ",
-		legende_defait = "Le murmure se défait. La colonne reprend sa marche.",
+		legende_defait = "Le mirage se défait. La colonne reprend sa marche.",
 		fin_essai = "Fin de l’essai. Merci d’avoir marché avec la colonne.",
 		rejouer = "Recommencer",
 		inviter = "Inviter un compagnon de route",
@@ -28,18 +30,45 @@ local TABLES: { [string]: { [string]: string } } = {
 		caravane_abandon = "La caravane n’a pas pu partir. Reviens dans un moment.",
 		invitation_studio = "Les invitations ne marchent pas dans Studio : teste-les sur la place publiée.",
 		nom_murmure = "Murmure de soif",
-		trop_loin = "Approche-toi du murmure.",
 		bouton_courir = "Courir",
 		bouton_marcher = "Marcher",
 		aide_courir = "Maintiens Maj pour courir.",
+		-- Combat : répliques des chimères, reprises du jeu web (ce sont des chimères, pas des
+		-- personnes ; elles s'affichent en italique, sans guillemets).
+		replique_murmure = "Combien de gorgées reste-t-il ?",
+		replique_mirage = "Viens. Encore dix pas.",
+		aide_combat = "Trouve sa faille : essaie Frapper, Courage, Patience ou Savoir.",
+		aide_elan = "Élan : dépense ta Niyya pour frapper plusieurs fois.",
+		aide_cible = "Touche une chimère pour la viser.",
+		bouton_fer = "Frapper",
+		bouton_shajaa = "Courage",
+		bouton_sabr = "Patience",
+		bouton_ilm = "Savoir",
+		bouton_garde = "Garde",
+		bouton_elan = "Élan",
+		nom_mirage = "Le Mirage",
+		nom_gorge = "Gorge sèche",
+		nom_eau = "Eau trompeuse",
+		nom_loin = "Toujours plus loin",
+		nom_niyya = "Niyya",
+		nom_constance = "Constance",
+		statut_a_toi = "À toi",
+		statut_compagnon = "Un compagnon choisit",
+		statut_faille = "Faille !",
+		statut_voile = "Voile ôté",
+		statut_revoile = "Se revoile",
+		statut_assis = "S’assied",
+		statut_releve = "Se relève",
+		statut_garde = "En garde",
+		statut_retarde = "Retardé",
 	},
 	en = {
 		legende_lieu = "The Samawa desert, year 13 of the Hijra.",
 		legende_marche = "The column marches by night. Walk toward the light.",
 		legende_murmure = "Something is whispering in the wind.",
-		bouton_eclairer = "Shed light",
+		legende_mirage = "Further on, water shimmers. It draws back as you walk.",
 		devoile = "UNVEILED",
-		legende_defait = "The whisper comes apart. The column marches on.",
+		legende_defait = "The mirage comes apart. The column marches on.",
 		fin_essai = "End of the test. Thank you for walking with the column.",
 		rejouer = "Start again",
 		inviter = "Invite a fellow traveller",
@@ -49,10 +78,35 @@ local TABLES: { [string]: { [string]: string } } = {
 		caravane_abandon = "The caravan could not leave. Please come back in a moment.",
 		invitation_studio = "Invites do not work in Studio: test them on the published place.",
 		nom_murmure = "Whisper of thirst",
-		trop_loin = "Get closer to the whisper.",
 		bouton_courir = "Run",
 		bouton_marcher = "Walk",
 		aide_courir = "Hold Shift to run.",
+		replique_murmure = "How many sips are left?",
+		replique_mirage = "Come. Ten more steps.",
+		aide_combat = "Find its weak spot: try Strike, Courage, Patience or Knowledge.",
+		aide_elan = "Surge: spend your Niyya to strike several times.",
+		aide_cible = "Tap a chimera to aim at it.",
+		bouton_fer = "Strike",
+		bouton_shajaa = "Courage",
+		bouton_sabr = "Patience",
+		bouton_ilm = "Knowledge",
+		bouton_garde = "Guard",
+		bouton_elan = "Surge",
+		nom_mirage = "The Mirage",
+		nom_gorge = "Dry throat",
+		nom_eau = "False water",
+		nom_loin = "Ever further",
+		nom_niyya = "Niyya",
+		nom_constance = "Resolve",
+		statut_a_toi = "Your turn",
+		statut_compagnon = "A companion is choosing",
+		statut_faille = "Weak spot!",
+		statut_voile = "Veil removed",
+		statut_revoile = "Veils again",
+		statut_assis = "Sits down",
+		statut_releve = "Gets up",
+		statut_garde = "On guard",
+		statut_retarde = "Delayed",
 	},
 }
 
@@ -94,6 +148,16 @@ function Textes.manquantes(): { string }
 	end
 	table.sort(manque)
 	return manque
+end
+
+-- Vrai pour un mot d'interface (bouton, nom, statut), qui ne compte pas dans le budget de lecture.
+function Textes.estInterface(cle: string): boolean
+	for _, prefixe in { "bouton_", "nom_", "statut_" } do
+		if string.sub(cle, 1, #prefixe) == prefixe then
+			return true
+		end
+	end
+	return false
 end
 
 -- Nombre de mots d'un texte, pour tenir le budget de 500 à 600 mots de l'épisode.

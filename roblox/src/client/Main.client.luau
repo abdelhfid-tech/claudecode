@@ -1,12 +1,12 @@
 -- ISNAD sur Roblox, tranche d'essai : ce que voit et touche le joueur.
--- Légendes en machine à écrire, gros bouton « Éclairer », éclair DÉVOILÉ, invitation d'un ami,
--- écran d'attente pendant le départ de la caravane, course (module Course). Aucune discussion libre.
+-- Légendes en machine à écrire, éclair DÉVOILÉ, invitation d'un ami, écran d'attente pendant le
+-- départ de la caravane, course (module Course), combat au tour par tour (module Bataille).
+-- Aucune discussion libre.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
-local ContextActionService = game:GetService("ContextActionService")
 local SocialService = game:GetService("SocialService")
 local StarterGui = game:GetService("StarterGui")
 local TextChatService = game:GetService("TextChatService")
@@ -19,9 +19,7 @@ local Caravane = require(Isnad:WaitForChild("Caravane"))
 local Config = require(Isnad:WaitForChild("Config"))
 
 local reseau = ReplicatedStorage:WaitForChild("IsnadReseau")
-local evEclairer = reseau:WaitForChild("Eclairer") :: RemoteEvent
 local evRecommencer = reseau:WaitForChild("Recommencer") :: RemoteEvent
-local evMoment = reseau:WaitForChild("Moment") :: RemoteEvent
 local evCaravane = reseau:WaitForChild("Caravane") :: RemoteEvent
 
 local joueur = Players.LocalPlayer
@@ -55,6 +53,20 @@ for _, genre in { Enum.CoreGuiType.Chat, Enum.CoreGuiType.EmotesMenu, Enum.CoreG
 		StarterGui:SetCoreGuiEnabled(genre, false)
 	end)
 end
+
+-- Pas de « Réinitialiser le personnage » : en plein combat, le témoin doit garder sa place.
+-- SetCore n'est prêt qu'un peu après le lancement : on réessaie quelques fois.
+task.spawn(function()
+	for _ = 1, 10 do
+		local ok = pcall(function()
+			StarterGui:SetCore("ResetButtonCallback", false)
+		end)
+		if ok then
+			return
+		end
+		task.wait(0.5)
+	end
+end)
 
 ---------------------------------------------------------------------------
 -- 2. L'écran
@@ -163,38 +175,6 @@ local function montrerAvis(cle: string)
 		end
 	end)
 end
-
--- Gros bouton « Éclairer », à droite, au-dessus du bouton de saut des téléphones.
-local boutonEclairer = Instance.new("TextButton")
-boutonEclairer.Name = "Eclairer"
-boutonEclairer.AnchorPoint = Vector2.new(1, 0.5)
-boutonEclairer.Position = UDim2.new(1, -28, 0.6, 0)
-boutonEclairer.Size = UDim2.fromScale(0.2, 0.2)
-boutonEclairer.BackgroundColor3 = OR
-boutonEclairer.TextColor3 = NUIT
-boutonEclairer.Font = Enum.Font.GothamBold
-boutonEclairer.TextScaled = true
-boutonEclairer.Text = if UserInputService.KeyboardEnabled and not UserInputService.TouchEnabled
-	then t("bouton_eclairer") .. "\n(E)"
-	else t("bouton_eclairer")
-boutonEclairer.Visible = false
-boutonEclairer.Parent = ecran
-arrondir(boutonEclairer, UDim.new(0.5, 0))
-borner(boutonEclairer, Vector2.new(110, 110), Vector2.new(180, 180))
-plafondTexte(boutonEclairer, 28)
-do
-	local ratio = Instance.new("UIAspectRatioConstraint")
-	ratio.AspectRatio = 1
-	ratio.Parent = boutonEclairer
-	local marge = Instance.new("UIPadding")
-	marge.PaddingLeft = UDim.new(0.14, 0)
-	marge.PaddingRight = UDim.new(0.14, 0)
-	marge.PaddingTop = UDim.new(0.14, 0)
-	marge.PaddingBottom = UDim.new(0.14, 0)
-	marge.Parent = boutonEclairer
-end
-local echelleBouton = Instance.new("UIScale")
-echelleBouton.Parent = boutonEclairer
 
 -- Inviter un ami : en haut à droite.
 local boutonInviter = bouton("Inviter", t("inviter"), SABLE, ecran)
@@ -324,40 +304,8 @@ local function raconter(cles: { string })
 end
 
 ---------------------------------------------------------------------------
--- 4. Éclairer
+-- 4. L'éclair DÉVOILÉ (le combat l'appelle quand le dernier voile d'une chimère tombe)
 ---------------------------------------------------------------------------
-
-local dernierGeste = 0
-
-local function eclairer()
-	if not boutonEclairer.Visible then
-		return
-	end
-	local maintenant = os.clock()
-	if maintenant - dernierGeste < Config.DELAI_ECLAIRER then
-		return
-	end
-	dernierGeste = maintenant
-	evEclairer:FireServer()
-
-	echelleBouton.Scale = 0.88
-	TweenService:Create(echelleBouton, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-end
-
-boutonEclairer.Activated:Connect(eclairer)
-
-local function lierTouches(actif: boolean)
-	if actif then
-		ContextActionService:BindAction("IsnadEclairer", function(_, etat)
-			if etat == Enum.UserInputState.Begin then
-				eclairer()
-			end
-			return Enum.ContextActionResult.Sink
-		end, false, Enum.KeyCode.E, Enum.KeyCode.ButtonX)
-	else
-		ContextActionService:UnbindAction("IsnadEclairer")
-	end
-end
 
 local function devoiler()
 	voileBlanc.BackgroundTransparency = 0.55
@@ -403,47 +351,7 @@ boutonRejouer.Activated:Connect(function()
 end)
 
 ---------------------------------------------------------------------------
--- 6. Le nom des murmures, au-dessus d'eux
----------------------------------------------------------------------------
-
-local function etiqueter(objet: Instance)
-	if not objet:IsA("BasePart") then
-		return
-	end
-	local panneau = Instance.new("BillboardGui")
-	panneau.Name = "Nom"
-	panneau.Size = UDim2.fromOffset(170, 30)
-	panneau.StudsOffset = Vector3.new(0, 3.2, 0)
-	panneau.MaxDistance = 90
-	panneau.LightInfluence = 0
-	panneau.Adornee = objet
-
-	local nom = Instance.new("TextLabel")
-	nom.Size = UDim2.fromScale(1, 1)
-	nom.BackgroundTransparency = 1
-	nom.Font = Enum.Font.Merriweather
-	nom.TextColor3 = SABLE
-	nom.TextStrokeTransparency = 0.5
-	nom.TextScaled = true
-	nom.Text = t("nom_murmure")
-	nom.Parent = panneau
-
-	panneau.Parent = objet
-end
-
-task.spawn(function()
-	local dossier = workspace:WaitForChild("IsnadChimeres", 30)
-	if not dossier then
-		return
-	end
-	for _, objet in dossier:GetChildren() do
-		etiqueter(objet)
-	end
-	dossier.ChildAdded:Connect(etiqueter)
-end)
-
----------------------------------------------------------------------------
--- 7. Ce que dit le serveur
+-- 6. Ce que dit le serveur
 ---------------------------------------------------------------------------
 
 -- Au clavier, on rappelle une fois que Maj fait courir (sur téléphone, le bouton Courir se voit).
@@ -462,17 +370,11 @@ end
 local function appliquerPhase(phase: any)
 	if phase == "marche" then
 		panneauFin.Visible = false
-		boutonEclairer.Visible = false
-		lierTouches(false)
 		raconter({ "legende_lieu", "legende_marche" })
 		aiderACourir()
 	elseif phase == "rencontre" then
 		raconter({ "legende_murmure" })
-		boutonEclairer.Visible = true
-		lierTouches(true)
 	elseif phase == "defait" then
-		boutonEclairer.Visible = false
-		lierTouches(false)
 		raconter({ "legende_defait" })
 	elseif phase == "fin" then
 		panneauFin.Visible = true
@@ -485,14 +387,6 @@ end)
 if reseau:GetAttribute("Phase") ~= nil then
 	appliquerPhase(reseau:GetAttribute("Phase"))
 end
-
-evMoment.OnClientEvent:Connect(function(quoi)
-	if quoi == "devoile" then
-		devoiler()
-	elseif quoi == "loin" then
-		montrerAvis("trop_loin")
-	end
-end)
 
 local MESSAGES_CARAVANE = {
 	preparation = "caravane_preparation",
@@ -519,10 +413,20 @@ else
 	-- La file de chameaux qui passe au loin, derrière la lumière.
 	local Horizon = require(script.Parent:WaitForChild("Horizon"))
 	Horizon.demarrer()
+	-- Le combat au tour par tour : commandes, frise, barres, effets.
+	local Bataille = require(script.Parent:WaitForChild("Bataille"))
+	Bataille.demarrer({
+		t = t,
+		ecran = ecran,
+		devoiler = devoiler,
+		raconter = raconter,
+		course = Course,
+		masquer = { boutonInviter },
+	})
 end
 
 ---------------------------------------------------------------------------
--- 8. Essais réservés à Studio
+-- 7. Essais réservés à Studio
 ---------------------------------------------------------------------------
 
 if RunService:IsStudio() and Config.ESSAIS_ARABE_DANS_STUDIO then

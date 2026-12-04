@@ -6,7 +6,7 @@ local process = require("@lune/process")
 local Outils = require("./outils")
 
 require("./test_caravane")
-require("./test_chimere")
+require("./test_combat")
 require("./test_camp")
 require("./test_textes")
 

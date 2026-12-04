@@ -51,12 +51,42 @@ test("aucun texte ne contient de guillemets", function()
 	end
 end)
 
-test("l'essai reste court : moins de 150 mots en français", function()
+test("l'essai reste court : moins de 150 mots à lire en français", function()
 	local mots = 0
 	for _, cle in Textes.cles("fr") do
-		mots += Textes.mots(Textes.get("fr", cle))
+		if not Textes.estInterface(cle) then
+			mots += Textes.mots(Textes.get("fr", cle))
+		end
 	end
 	vrai(mots < 150, mots .. " mots")
+end)
+
+test("un mot d'interface tient en 4 mots", function()
+	for _, langue in Textes.LANGUES do
+		for _, cle in Textes.cles(langue) do
+			if Textes.estInterface(cle) then
+				local mots = Textes.mots(Textes.get(langue, cle))
+				vrai(mots <= 4, langue .. ":" .. cle .. " fait " .. mots .. " mots")
+			end
+		end
+	end
+end)
+
+test("chaque action et chaque chimère du combat a son texte", function()
+	local Combat = require("../src/shared/Combat")
+	for _, langue in Textes.LANGUES do
+		for _, action in Combat.ACTIONS do
+			vrai(Textes.get(langue, "bouton_" .. action) ~= "bouton_" .. action, langue .. ": bouton_" .. action)
+		end
+		for _, d in Combat.DEFINITIONS do
+			for _, cle in { d.nom, d.replique } do
+				vrai(Textes.get(langue, cle) ~= cle, langue .. ":" .. cle)
+			end
+			for _, k in d.competences do
+				vrai(Textes.get(langue, k.nom) ~= k.nom, langue .. ":" .. k.nom)
+			end
+		end
+	end
 end)
 
 return true
