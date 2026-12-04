@@ -1,0 +1,39 @@
+# Modèle des coûts d'achat, pour « radar commande ».
+#
+# Copiez ce fichier dans <espace>/config/couts.toml (à côté de vos autres réglages), puis remplissez-le.
+# Ce fichier-là reste sur votre serveur : il ne va jamais dans le dépôt public.
+#
+# Pour chaque produit, une section [produit."nom du produit"], avec le nom écrit comme dans
+# config/assortiment.toml (« theiere », « verres a the ») ou en arabe :
+#   cout_dh             prix d'achat d'une pièce, en dirhams, transport compris
+#   colis_min           nombre minimum de pièces chez le fournisseur (1 si vendu à l'unité)
+#   prix_concurrent_dh  prix vu chez un concurrent (facultatif, relevé à la main)
+#   marge_visee         part du prix de vente qui reste après le coût (facultatif : 0.5 = 50 %)
+#   saisons             pour un produit hors de la liste assortiment : ses saisons (facultatif)
+#
+# Les lignes qui commencent par « # » sont ignorées. Retirez le « # » des exemples pour vous en servir,
+# et changez les chiffres : ce sont des exemples, pas des prix réels.
+
+[reglages]
+marge_visee = 0.5          # 50 % du prix de vente reste après le coût d'achat
+arrondi_dh = 5             # prix de vente arrondi au-dessus, par pas de 5 DH
+part_max_cherche = 0.25    # au plus 25 % du budget pour un produit cherché à Fès (ou qui se vend bien)
+part_max_autre = 0.10      # au plus 10 % pour un produit que Fès ne cherche pas encore
+
+[budget]                   # budget par saison, en DH (facultatif : sinon --budget)
+# ramadan = 15000
+
+# [produit."theiere"]
+# cout_dh = 60
+# colis_min = 6
+# prix_concurrent_dh = 140
+
+# [produit."verres a the"]
+# cout_dh = 8
+# colis_min = 24
+# marge_visee = 0.55
+
+# [produit."dattes en coffret"]
+# cout_dh = 45
+# colis_min = 10
+# saisons = ["ramadan"]
