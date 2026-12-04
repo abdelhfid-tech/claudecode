@@ -491,7 +491,24 @@ def build_parser() -> argparse.ArgumentParser:
     rc.add_argument("--json", action="store_true")
     rc.add_argument("--dry-run", action="store_true", help="calculer sans rien écrire ni envoyer")
     rc.set_defaults(func=cmd_reactive)
+    register_extensions(sub)
     return p
+
+
+def register_extensions(sub) -> None:
+    """Commandes déclarées par les modules eux-mêmes : tout module de radar/ qui définit
+    register(sub) ajoute ses sous-commandes, sans modifier build_parser."""
+    import importlib
+    import pkgutil
+
+    from . import __path__ as package_path
+
+    for info in sorted(pkgutil.iter_modules(package_path), key=lambda m: m.name):
+        if info.name in ("cli", "__main__") or info.ispkg:
+            continue
+        module = importlib.import_module(f"{__package__}.{info.name}")
+        if callable(getattr(module, "register", None)):
+            module.register(sub)
 
 
 def main(argv: list[str] | None = None) -> int:

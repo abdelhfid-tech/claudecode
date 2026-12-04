@@ -89,3 +89,17 @@ def test_http_delta():
     before = {"a": {"200": 2}}
     after = {"a": {"200": 5, "429": 1}, "b": {"200": 1}}
     assert cli.http_delta(before, after) == {"a": {"200": 3, "429": 1}, "b": {"200": 1}}
+
+
+def test_modules_can_register_their_own_commands(monkeypatch):
+    import argparse
+    import types
+    import sys
+    from radar import cli
+    fake = types.ModuleType("radar.zz_essai")
+    fake.register = lambda sub: sub.add_parser("essai-extension").set_defaults(func=lambda a: 7)
+    monkeypatch.setitem(sys.modules, "radar.zz_essai", fake)
+    import pkgutil
+    real = pkgutil.iter_modules
+    monkeypatch.setattr(pkgutil, "iter_modules", lambda path: list(real(path)) + [pkgutil.ModuleInfo(None, "zz_essai", False)])
+    assert cli.main(["essai-extension"]) == 7
