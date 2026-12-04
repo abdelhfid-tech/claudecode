@@ -1,7 +1,7 @@
 # Modèle des coûts d'achat, pour « radar commande ».
 #
 # Copiez ce fichier dans <espace>/config/couts.toml (à côté de vos autres réglages), puis remplissez-le.
-# Ce fichier-là reste sur votre serveur : il ne va jamais dans le dépôt public.
+# Ce fichier-là reste sur votre serveur : il ne va jamais dans le dépôt, public ou privé.
 #
 # Pour chaque produit, une section [produit."nom du produit"], avec le nom écrit comme dans
 # config/assortiment.toml (« theiere », « verres a the ») ou en arabe :

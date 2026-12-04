@@ -192,7 +192,7 @@ max_retry_after = 60.0
 # à tous les sites). Sur le serveur seulement, dans <espace>/config/sources.toml :
 #   [host."www.exemple.ma"]
 #   user_agent = "radar-decalage/0.1.0 (+adresse de contact)"
-# Ce réglage ne va jamais dans le dépôt public.
+# Ce réglage ne va jamais dans le dépôt, public ou privé.
 
 [source.veille_verrous]
 # Listes officielles de pays des rails de paiement et des plateformes (config/veille.toml).

@@ -13,7 +13,7 @@
 # Le relevé ne voit pas les achats d'impulsion (confiserie, petits cadeaux) : pour eux, la caisse juge.
 #
 # La liste ci-dessous est un exemple. Un commerçant met la sienne dans <espace>/config/assortiment.toml
-# (elle reste sur le serveur, hors du dépôt public).
+# (elle reste sur le serveur, hors du dépôt, public ou privé).
 
 city = "fes"
 leader = "casablanca"
