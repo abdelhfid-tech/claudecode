@@ -25,6 +25,7 @@ local Course = {}
 
 local ACTION = "IsnadCourir"
 local COULEUR_SABLE = Color3.fromRGB(196, 170, 128)
+local COULEUR_ALLUME = Color3.fromRGB(255, 196, 92)
 
 local joueur = Players.LocalPlayer
 local enCourse = false
@@ -45,7 +46,13 @@ local function appliquer()
 	if humanoide then
 		humanoide.WalkSpeed = if enCourse then Config.VITESSE_COURSE else Config.VITESSE_MARCHE
 	end
-	ContextActionService:SetTitle(ACTION, traduire(if enCourse then "bouton_marcher" else "bouton_courir"))
+	-- Le bouton garde son nom ; allumé (doré), il dit qu'on court. Le changer en « Marcher »
+	-- laissait croire qu'on marchait encore.
+	ContextActionService:SetTitle(ACTION, traduire("bouton_courir"))
+	local bouton = ContextActionService:GetButton(ACTION)
+	if bouton then
+		bouton.ImageColor3 = if enCourse then COULEUR_ALLUME else Color3.new(1, 1, 1)
+	end
 end
 
 local function moinsDAnimations(): boolean
@@ -174,7 +181,7 @@ local function lier()
 				enCourse = false
 			end
 		elseif etat == Enum.UserInputState.Begin then
-			-- Téléphone et manette : une touche pour courir, une autre pour marcher.
+			-- Téléphone et manette : on touche Courir pour courir, on le retouche pour marcher.
 			enCourse = not enCourse
 		end
 		appliquer()

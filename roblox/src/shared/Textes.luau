@@ -31,7 +31,6 @@ local TABLES: { [string]: { [string]: string } } = {
 		invitation_studio = "Les invitations ne marchent pas dans Studio : teste-les sur la place publiée.",
 		nom_murmure = "Murmure de soif",
 		bouton_courir = "Courir",
-		bouton_marcher = "Marcher",
 		aide_courir = "Maintiens Maj pour courir.",
 		-- Combat : répliques des chimères, reprises du jeu web (ce sont des chimères, pas des
 		-- personnes ; elles s'affichent en italique, sans guillemets).
@@ -79,7 +78,6 @@ local TABLES: { [string]: { [string]: string } } = {
 		invitation_studio = "Invites do not work in Studio: test them on the published place.",
 		nom_murmure = "Whisper of thirst",
 		bouton_courir = "Run",
-		bouton_marcher = "Walk",
 		aide_courir = "Hold Shift to run.",
 		replique_murmure = "How many sips are left?",
 		replique_mirage = "Come. Ten more steps.",
