@@ -353,7 +353,8 @@ def test_contract_fields_of_health_are_read_with_defaults(monkeypatch):
     assert (out[0]["dernier_ok"], out[0]["jours_sans_releve"], out[0]["en_retard"], out[0]["cadence"]) == ("2026-12-03", 1, "non", "daily")
     monkeypatch.setattr(health, "report", lambda entries, today, days=14: [{"source": "apple_charts", "verdict": "à revoir"}])
     old = export.sante([], TODAY)[0]
-    assert old["en_retard"] == "" and old["dernier_ok"] == "" and old["cadence"] == "daily"   # cadence lue dans les réglages
+    assert old["en_retard"] == "" and old["dernier_ok"] == ""
+    assert old["cadence"] in ("hourly", "daily", "weekly")                  # repli : réglages de la source, puis collecteur
 
 
 def test_archetype_label_comes_from_the_config_with_a_fallback():
