@@ -1,0 +1,38 @@
+# Presse métier : flux RSS ou Atom lus par le collecteur « rss_medias ».
+#
+# Seuls les flux vérifiés et utiles figurent ici. Vérifié = robots.txt lu avec le client du radar,
+# flux reçu sans erreur, et titres relus : il faut une majorité de sujets du métier (commerce,
+# beauté, consommation). La presse généraliste est écartée : sur un échantillon de début décembre
+# 2026, aucun titre utile chez trois médias marocains généralistes sur 120 articles.
+#
+# Champs d'un flux :
+#   id, label   identifiant et nom affiché ;
+#   url         adresse du flux ;
+#   zone        pays dont parle surtout le média (US, FR, MA…) ;
+#   theme       sujet principal ;
+#   cadence     « hourly » si le média publie plus d'articles par jour que le flux n'en montre,
+#               sinon « daily » (relevé toutes les 20 heures au plus) ;
+#   enabled     false pour couper un flux sans le supprimer.
+#
+# À vérifier avant de les ajouter (adresse du flux, robots.txt, part de titres utiles) : Glossy et
+# Retail Dive (US), Consonews et Femmes du Maroc (MA). Tant qu'aucun flux marocain du métier n'est
+# vérifié, la presse ne date aucune arrivée au Maroc.
+
+[[flux]]
+id = "modern_retail"
+label = "Modern Retail"
+url = "https://www.modernretail.co/feed/"
+zone = "US"
+theme = "commerce"
+cadence = "daily"           # une dizaine d'articles en cinq jours, le flux en montre 10
+
+# Filtre facultatif des candidats « article_metier » (radar/medias.py) : mots qui rendent un titre
+# utile pour un commerce ou une activité en ligne. Vide = tous les titres des flux du métier.
+[candidats]
+jours = 7                   # articles publiés ces derniers jours
+zones = ["US", "AE"]        # presse des pays en avance (USA, Golfe)
+max = 3
+mots = [
+  "tiktok shop", "\\bshop", "retail", "store", "brand", "beauty", "skincare", "gift", "holiday",
+  "e-?commerce", "marketplace", "\\bdtc\\b", "creator", "influencer", "subscription", "bopis", "pop-up",
+]

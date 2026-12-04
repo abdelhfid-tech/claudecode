@@ -80,7 +80,8 @@ def test_weekly_sources_run_only_on_the_weekly_cadence():
     cfg = {}
     daily = {c.name for c in select_sources(cfg, None, "daily")}
     weekly = {c.name for c in select_sources(cfg, None, "weekly")}
-    assert "autocomplete_villes" not in daily and weekly == {"autocomplete_villes", "autocomplete_produits", "autocomplete_assortiment"}
+    assert "autocomplete_villes" not in daily and weekly == {"autocomplete_villes", "autocomplete_produits", "autocomplete_assortiment",
+                                                         "veille_verrous"}
     assert "autocomplete_villes" in {c.name for c in REGISTRY}
 
 
