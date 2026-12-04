@@ -7,6 +7,10 @@ local Config = {
 	ESSAIS_TELEPORTATION = 3, -- nouvelles tentatives avant d'abandonner un départ
 	PAUSE_CARAVANE_COMPLETE = 3, -- le temps de lire « caravane complète » avant d'en créer une autre
 
+	-- Avatars : chaque joueur garde son avatar Roblox (décision de l'auteur, 4 décembre 2026).
+	-- Passe à true pour revenir à la robe simple de la colonne (voir src/server/Tenue.luau).
+	ROBE_DE_LA_COLONNE = false,
+
 	-- Rencontre
 	RAYON_RENCONTRE = 26, -- à cette distance du point de rencontre, les murmures surgissent
 	PORTEE_ECLAIRER = 45, -- distance maximale entre le témoin et sa chimère

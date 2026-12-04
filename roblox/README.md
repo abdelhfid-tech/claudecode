@@ -13,8 +13,9 @@ DÉVOILÉ avant 60 secondes, la caravane fermée de 4 places et l'invitation d'u
 
 ## Ce que fait l'essai
 
-1. Tu apparais au camp, la nuit, vêtu d'une robe simple : tu gardes ton visage et tes cheveux, le
-   reste de l'avatar est retiré. Pas de chat, pas de noms au-dessus des têtes.
+1. Tu apparais au camp, la nuit, avec ton propre avatar Roblox. Pas de chat, pas de noms au-dessus
+   des têtes. (Une robe simple pour tous existe dans le code, désactivée : réglage
+   `ROBE_DE_LA_COLONNE` dans `src/shared/Config.luau`.)
 2. Deux légendes s'écrivent en haut de l'écran : le lieu et la date, puis « avance vers la lumière ».
 3. À mi-chemin, un murmure de soif surgit pour chaque joueur présent (quatre au plus).
 4. Le bouton **Éclairer** (ou la touche E, ou X à la manette) le dévoile : éclair **DÉVOILÉ**.
@@ -89,7 +90,7 @@ Sur la place publiée en privé, avec un ami ou un deuxième compte :
 - [ ] En arrivant : l'écran « Préparation de ta caravane… », puis le camp.
 - [ ] **Inviter** : l'ami arrive dans ta caravane, pas dans une autre.
 - [ ] Une cinquième personne invitée voit « caravane complète » et part dans une nouvelle caravane.
-- [ ] Ni chat, ni noms, et les robes sont appliquées.
+- [ ] Ni chat, ni noms au-dessus des têtes ; chacun garde son avatar.
 - [ ] Un à deux jours plus tard : l'entonnoir d'accueil apparaît dans le Creator Dashboard
       (Analytics), étapes Arrivee, PremierPas, Rencontre, PremierDevoile, FinEssai.
 
@@ -112,7 +113,7 @@ roblox/
 │   │   ├── CaravaneServeur.luau  serveurs réservés, téléportation, nouvelles tentatives
 │   │   ├── Monde.luau        désert, camp, feu, lumière, murmures
 │   │   ├── Rencontre.luau    phases et vérification du geste Éclairer
-│   │   ├── Tenue.luau        robe de la colonne
+│   │   ├── Tenue.luau        apparition des joueurs (robe désactivée)
 │   │   └── Etapes.luau       entonnoir d'accueil (Analytics)
 │   └── client/
 │       ├── Main.client.luau  légendes, boutons, éclair DÉVOILÉ, invitation

@@ -1,8 +1,12 @@
--- La tenue de la colonne : chacun garde son visage et ses cheveux, mais porte une robe simple.
--- On retire vêtements, t-shirts et accessoires (chapeaux, ailes, armes, vêtements en couches),
--- pour que la scène reste celle d'une colonne dans le désert et non un défilé d'avatars.
+-- Apparition des joueurs. Par défaut, chacun garde son avatar Roblox tel quel.
+-- La robe de la colonne reste disponible, désactivée : avec Config.ROBE_DE_LA_COLONNE = true,
+-- chacun garde son visage et ses cheveux, mais vêtements, t-shirts et accessoires (chapeaux,
+-- ailes, armes, vêtements en couches) laissent place à une robe simple.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("Isnad"):WaitForChild("Config"))
 
 local Tenue = {}
 
@@ -52,8 +56,19 @@ function Tenue.preparer(description: HumanoidDescription, robe: Color3): Humanoi
 	return description
 end
 
--- Fait apparaître le joueur habillé pour la colonne. rang : son ordre d'arrivée (1, 2, 3…).
+-- Fait apparaître le joueur : avec son avatar, ou en robe si le réglage est actif.
+-- rang : son ordre d'arrivée (1, 2, 3…), qui choisit le ton de la robe.
 function Tenue.habiller(player: Player, rang: number)
+	if not Config.ROBE_DE_LA_COLONNE then
+		local ok, erreur = pcall(function()
+			player:LoadCharacter()
+		end)
+		if not ok then
+			warn("[ISNAD] apparition impossible :", erreur)
+		end
+		return
+	end
+
 	local robe = ROBES[((rang - 1) % #ROBES) + 1]
 	local description = Tenue.preparer(descriptionDe(player.UserId), robe)
 	local ok, erreur = pcall(function()

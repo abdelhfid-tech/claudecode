@@ -6,7 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TextChatService = game:GetService("TextChatService")
 
--- On fait apparaître les personnages nous-mêmes, une fois habillés pour la colonne.
+-- On fait apparaître les personnages nous-mêmes (avec leur avatar, ou en robe si le réglage est actif).
 Players.CharacterAutoLoads = false
 
 local Isnad = ReplicatedStorage:WaitForChild("Isnad")
