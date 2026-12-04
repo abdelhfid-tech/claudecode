@@ -32,7 +32,7 @@ DOCUMENTS = [PLUGIN / "README.md", REPO / "README.md", REPO / "docs" / "PLAN.md"
              REPO / "deploy" / "hostinger" / "install.sh"]
 
 # Formes sans ambiguïté, cherchées partout (texte compris).
-EXPLICITE = re.compile(r"(?:python3?[ \t]+-m[ \t]+radar|radar\.sh\"?|radar-run)[ \t]+([a-z][a-z-]*)")
+EXPLICITE = re.compile(r"(?:python3?[ \t]+-m[ \t]+radar|\bsh[ \t]+\"?[^\s\"]*radar\.sh\"?|radar-run)[ \t]+([a-z][a-z-]*)")
 # « radar X » entre guillemets français, ou un code qui commence par « radar X ».
 GUILLEMETS = re.compile(r"«\s*radar[ \t]+([a-z][a-z-]*)")
 DEBUT = re.compile(r"^radar[ \t]+([a-z][a-z-]*)")
@@ -94,8 +94,10 @@ def test_la_detection_des_commandes_citees():
     texte = ('sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" semaine --json\n'
              "Lancez `radar termes`, ou « radar fiche theiere ». Le radar mesure peu.\n"
              "```\npython3 -m radar collect --dry-run\nsudo radar-run health\nradar inconnue\n```\n"
-             "sudo -u radar nano fichier ; radar-run <commande>")
-    assert citees(texte) == {"semaine", "termes", "fiche", "collect", "health", "inconnue"}
+             "sudo -u radar nano fichier ; radar-run <commande>\n"
+             "│   ├── scripts/radar.sh           lance le CLI depuis votre projet\n"
+             "sh scripts/radar.sh ventes --importer ventes.csv")
+    assert citees(texte) == {"semaine", "termes", "fiche", "collect", "health", "inconnue", "ventes"}
 
 
 @pytest.mark.parametrize("chemin", SKILLS, ids=lambda p: str(p.relative_to(REPO)))
