@@ -518,3 +518,105 @@ def test_r2_7_a_typo_in_the_terms_stops_only_the_sources_that_use_them(workspace
     runs = [r for r in RunLog(workspace / "data").entries() if r["source"] == "autocomplete"]
     assert runs and "terms.toml" in runs[0]["errors"][0]
     assert not any("suggestqueries" in c for c in fake.calls)
+
+
+# ---------------------------------------------------------------- R2-1, R2-6, R2-14 : rattrapage
+
+from radar import rattrapage  # noqa: E402
+
+GOOGLE = "suggestqueries.google.com"
+HOSTS = {"veille_verrous": {"www.paddle.com"}, "autocomplete_villes": {GOOGLE}, "autocomplete_produits": {GOOGLE},
+         "autocomplete": {GOOGLE}, "apple_charts": {"rss.marketingtools.apple.com"}}
+
+
+def test_r2_1_a_weekly_source_below_90_percent_is_taken_again_once_a_week_only():
+    entries = []
+    lundi = date(2026, 11, 30)
+    for k in range(14):
+        today = lundi + timedelta(days=k)
+        if today.weekday() == 0:   # cron du lundi
+            entries.append(run(f"{today}T04:23:00Z", "veille_verrous", 6, 7))
+        if rattrapage.due_sources(entries, today, {"veille_verrous": "weekly"}, hosts=HOSTS):
+            entries.append(run(f"{today}T05:40:00Z", "veille_verrous", 6, 7, rattrapage=True))
+    days = [e["ts"][:10] for e in entries]
+    assert days == ["2026-11-30", "2026-12-01", "2026-12-07", "2026-12-08"]   # 28 requêtes au lieu de 98
+
+
+def test_r2_1_a_host_that_refused_is_never_taken_again():
+    cad = {"autocomplete_villes": "weekly", "autocomplete": "daily"}
+    # 403 de Google à 05:17 sur la collecte du jour : le rattrapage de 05:40 ne relance pas le relevé ville par ville.
+    entries = [run("2026-11-30T04:23:00Z", "autocomplete_villes", 0, 260, refus={GOOGLE: "refus 403"})]
+    assert rattrapage.due_sources(entries, date(2026, 12, 1), cad, hosts=HOSTS) == []
+    entries = [run("2026-11-23T04:23:00Z", "autocomplete_villes", 260, 260),
+               run("2026-12-02T05:17:00Z", "autocomplete", 0, 324, http={GOOGLE: {"403": 1}})]   # ancienne ligne
+    due, held = rattrapage.plan(entries, date(2026, 12, 2), cad, hosts=HOSTS)
+    assert due == [] and "a refusé" in held["autocomplete_villes"]
+    # Le lundi suivant, la semaine repart : le relevé prévu du lundi tourne, le rattrapage aussi au besoin.
+    assert rattrapage.due_sources(entries, date(2026, 12, 8), cad, hosts=HOSTS) == ["autocomplete_villes"]
+    # Un refus vu par une fiche en direct compte aussi.
+    assert rattrapage.due_sources(entries[:1], date(2026, 12, 2), cad, hosts=HOSTS,
+                                  refus={GOOGLE: "2026-12-01"}) == []
+
+
+def test_r2_6_a_daily_source_cancelled_today_is_taken_again():
+    cad = {"apple_charts": "daily", "autocomplete": "daily"}
+    cancelled = {"ts": "2026-12-03T05:17:00Z", "source": "apple_charts", "units_total": 0, "units_ok": 0,
+                 "annulee": True, "errors": ["collecte annulée : une autre collecte tournait encore"]}
+    assert rattrapage.due_sources([cancelled], date(2026, 12, 3), cad, hosts=HOSTS) == ["apple_charts"]
+    assert rattrapage.due_sources([cancelled], date(2026, 12, 4), cad, hosts=HOSTS) == []   # le cron du jour s'en charge
+    done = [cancelled, run("2026-12-03T05:50:00Z", "apple_charts", 28, 28)]
+    assert rattrapage.due_sources(done, date(2026, 12, 3), cad, hosts=HOSTS) == []
+
+
+def test_r2_14_rattrapage_dry_run_sends_nothing(workspace, monkeypatch, capsys):
+    RunLog(workspace / "data").append(run("2026-01-05T04:23:00Z", "autocomplete_villes", 252, 252))
+    seen = []
+    monkeypatch.setattr(cli, "cmd_collect", lambda args: seen.append(args) or 0)
+    assert cli.main(["rattrapage", "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert seen == [] and "autocomplete_villes" in out and "Rien n'est interrogé" in out
+    assert cli.main(["rattrapage"]) == 0
+    assert seen and seen[0].rattrapage and not seen[0].dry_run and seen[0].attendre == 30
+    assert "autocomplete_villes" in seen[0].only.split(",")
+
+
+def test_r2_1_rattrapage_reads_the_refusal_of_a_live_product_sheet(workspace, monkeypatch, capsys):
+    from radar.storage import save_json
+
+    today = datetime.now(UTC).date()
+    RunLog(workspace / "data").append(run("2026-01-05T04:23:00Z", "autocomplete_villes", 252, 252))
+    save_json(workspace / "data" / "fiche_etat.json", {"jour": today.isoformat(), "fiches": 2,
+                                                       "refus": f"{GOOGLE} : refus 403"})
+    seen = []
+    monkeypatch.setattr(cli, "cmd_collect", lambda args: seen.append(args) or 0)
+    assert cli.main(["rattrapage"]) == 0
+    assert all(s not in (seen[0].only.split(",") if seen else []) for s in
+               ("autocomplete_villes", "autocomplete_produits", "autocomplete_assortiment"))
+    assert "a refusé" in capsys.readouterr().out
+
+
+def test_r2_1_a_refusal_only_written_in_the_errors_still_counts():
+    """Ligne de journal sans site noté : le texte de l'erreur suffit, avec les sites connus du collecteur."""
+    cad = {"autocomplete_villes": "weekly", "autocomplete": "daily"}
+    entries = [run("2026-12-07T04:23:00Z", "autocomplete_villes", 0, 260,
+                   errors=["google MA « riad fès »: hôte coupé pour cette exécution : refus 403"])]
+    assert rattrapage.due_sources(entries, date(2026, 12, 8), cad) == []
+    entries = [run("2026-12-07T04:23:00Z", "autocomplete_villes", 0, 260,
+                   errors=["google MA « riad fès »: hôte coupé : 4 adresses de suite sans réponse"])]
+    assert rattrapage.due_sources(entries, date(2026, 12, 8), cad) == ["autocomplete_villes"]   # panne : une reprise
+
+
+def test_r2_1_an_anti_robot_page_is_a_refusal_written_to_the_run_log():
+    """Page « Just a moment… » : la source n'insiste pas sur ce site, et le refus est noté pour le rattrapage."""
+    from radar.collectors.base import Context
+    from radar.collectors.verrous import VeilleVerrous
+
+    control = b"<html><title>Just a moment...</title><body>Checking your browser before accessing.</body></html>"
+    pages = [{"id": f"p{i}", "url": f"https://www.example.org/page{i}", "sentinelles": {}} for i in (1, 2)]
+    client, _, calls = routed_client(lambda url: FakeResp(body=control, url=url), robots=False)
+    ctx = Context(client=client, zones=None, watchlist=None, terms=[], source_config={"config": {"page": pages}},
+                  now=datetime(2026, 12, 7, 4, 23, tzinfo=UTC))
+    res = VeilleVerrous().collect(ctx)
+    assert res.units_ok == 0 and "anti-robot" in res.errors[0]
+    assert calls == ["https://www.example.org/page1"]          # la seconde page du même site n'est pas demandée
+    assert "anti-robot" in client.refused["www.example.org"]

@@ -32,8 +32,10 @@ def test_rattrapage_command_collects_only_the_late_weekly_sources(workspace, mon
     RunLog(workspace / "data").append(entry("2026-01-05", "autocomplete_villes", 252, 252))
     seen = []
     monkeypatch.setattr(cli, "cmd_collect", lambda args: seen.append(args) or 0)
-    assert cli.main(["rattrapage", "--dry-run"]) == 0
-    assert seen and seen[0].dry_run and set(seen[0].only.split(",")) == {
+    assert cli.main(["rattrapage", "--dry-run"]) == 0       # essai à blanc : rien n'est interrogé
+    assert seen == [] and "à reprendre" in capsys.readouterr().out
+    assert cli.main(["rattrapage"]) == 0
+    assert seen and not seen[0].dry_run and set(seen[0].only.split(",")) == {
         "autocomplete_villes", "autocomplete_produits", "autocomplete_assortiment"}
     assert "repris maintenant" in capsys.readouterr().out
     today = datetime.now(timezone.utc).date().isoformat()

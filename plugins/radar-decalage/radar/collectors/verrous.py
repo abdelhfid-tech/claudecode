@@ -171,6 +171,9 @@ class VeilleVerrous(Collector):
             out = analyse(r.text(), page, ctx.zone_ok)
             if is_control_page(out["text"]):
                 res.unit(False, f"{pid} : page de contrôle anti-robot, abandonnée sans contournement")
+                refuse = getattr(ctx.client, "refuse", None)
+                if refuse:   # un refus : le site n'est plus interrogé, ni ici ni par le rattrapage
+                    refuse(page["url"], "page de contrôle anti-robot")
                 continue
             if len(out["text"]) < MIN_TEXT:
                 res.unit(False, f"{pid} : page presque vide ({len(out['text'])} caractères), peut-être rendue par script")

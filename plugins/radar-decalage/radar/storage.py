@@ -252,8 +252,9 @@ def refus_depuis(entries: Iterable[dict[str, Any]], depuis: date) -> dict[str, s
     """{hôte: date ISO du dernier refus} depuis `depuis` (inclus), d'après le journal d'exécution.
 
     Un refus : champ « refus » d'une ligne (403, 429, page anti-robot, noté par la collecte), ou un
-    statut 403 dans son champ « http » (lignes écrites avant ce champ). Sert au rattrapage, qui ne
-    relance jamais un hôte qui a refusé, et peut servir aux fiches en direct."""
+    statut 403 ou 429 dans son champ « http » (un 429 suivi d'une reprise réussie compte aussi : le site
+    a demandé de ralentir). Sert au rattrapage, qui ne relance jamais un hôte qui a refusé, et peut
+    servir aux fiches en direct."""
     out: dict[str, str] = {}
     since = depuis.isoformat()
     for e in entries:
@@ -261,7 +262,8 @@ def refus_depuis(entries: Iterable[dict[str, Any]], depuis: date) -> dict[str, s
         if day < since:
             continue
         hosts = set((e.get("refus") or {}).keys())
-        hosts |= {h for h, counts in (e.get("http") or {}).items() if isinstance(counts, dict) and counts.get("403")}
+        hosts |= {h for h, counts in (e.get("http") or {}).items()
+                  if isinstance(counts, dict) and (counts.get("403") or counts.get("429"))}
         for h in hosts:
             if day > out.get(h, ""):
                 out[h] = day
