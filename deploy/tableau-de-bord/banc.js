@@ -1,7 +1,7 @@
 // Banc d'essai local et facultatif : ouvre index.html hors ligne avec les jeux d'un export, en simulant
 // l'API « dash » du type Dashboard de claude.ai, sur grand écran et sur téléphone (400 px).
 //
-//   node deploy/tableau-de-bord/banc.js DOSSIER_EXPORT [--captures DOSSIER]
+//   node deploy/tableau-de-bord/banc.js DOSSIER_EXPORT [--captures DOSSIER] [--page FICHIER]
 //
 // Il échoue (code 1) si la page a une erreur, si un tableau déborde sur téléphone, si le bloc
 // « Cette semaine » dépasse un écran et demi, ou si un jeu non vide ne s'affiche pas.
@@ -19,6 +19,7 @@ function playwright() {
 const args = process.argv.slice(2);
 const dossier = args[0];
 const captures = args.includes('--captures') ? args[args.indexOf('--captures') + 1] : null;
+const pageFile = args.includes('--page') ? args[args.indexOf('--page') + 1] : path.join(__dirname, 'index.html');
 if (!dossier || !fs.existsSync(path.join(dossier, 'manifest.json'))) {
   console.error("Donnez le dossier d'un export : node banc.js DOSSIER_EXPORT (il doit contenir manifest.json).");
   process.exit(2);
@@ -26,7 +27,7 @@ if (!dossier || !fs.existsSync(path.join(dossier, 'manifest.json'))) {
 const manifest = JSON.parse(fs.readFileSync(path.join(dossier, 'manifest.json'), 'utf8'));
 const data = {};
 for (const j of manifest.jeux) data[j.id] = JSON.parse(fs.readFileSync(path.join(dossier, j.fichier), 'utf8')).rows;
-const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+const html = fs.readFileSync(pageFile, 'utf8');
 
 const tokens = `:root{--color-fg:#1d1d1b;--color-fg-muted:#6b6a66;--color-bg:#faf9f6;--color-panel:#fff;--color-border-line:#e4e2dc;--color-ok:#2f7d4f;--color-warn:#a86512;--color-bad:#b3261e;
 --font-anthropic-sans:system-ui,sans-serif;--font-anthropic-serif:Georgia,serif;--cds-font-size-caption:12px;--cds-font-size-body:14px;--cds-font-size-heading:18px;--cds-font-size-title:30px;--cds-font-weight-medium:600;
@@ -36,7 +37,7 @@ const mock = `
 window.__errors = [];
 window.addEventListener('error', e => window.__errors.push(String(e.message)));
 const DATA = ${JSON.stringify(data)};
-const calcs = {}, draws = {};
+const calcs = {}, draws = {}, listeners = [];
 window.d3 = { max: (a, f) => Math.max(...a.map(f)), range: (a, b, s) => { const r = []; for (let x = a; x < b; x += s) r.push(x); return r; } };
 window.dash = {
   colors: ['var(--c0)'],
@@ -50,9 +51,12 @@ window.dash = {
     if (fn) { draws[name] = fn; return; }
     for (const el of document.querySelectorAll('[data-draw="' + name + '"]')) try { draws[name](el); } catch (e) { window.__errors.push(name + ': ' + e.message); }
   },
-  onData: () => {}, params: () => ({}), setParams: () => {}, setLink: () => {},
+  onData: (fn) => { listeners.push(fn); }, params: () => ({}), setParams: () => {}, setLink: () => {},
 };
-window.__runDraws = () => { for (const n of Object.keys(draws)) dash.draw(n); };
+window.__runDraws = () => {
+  for (const fn of listeners) try { fn(); } catch (e) { window.__errors.push('onData: ' + e.message); }
+  for (const n of Object.keys(draws)) dash.draw(n);
+};
 `;
 
 (async () => {
@@ -65,9 +69,13 @@ window.__runDraws = () => { for (const n of Object.keys(draws)) dash.draw(n); };
     page.on('pageerror', (e) => pageErrors.push(e.message));
     const body = html.replace(/<script>/g, '<script>try{').replace(/<\/script>/g, '}catch(e){window.__errors.push(e.message)}</script>');
     await page.setContent(`<!doctype html><meta charset="utf-8"><style>${tokens}</style><script>${mock}</script><div id="dash-root">${body}</div><script>__runDraws()</script>`);
-    if (width < 520) {   // sur téléphone, on ouvre toutes les sections pour mesurer les tableaux
-      await page.evaluate(() => { for (const d of document.querySelectorAll('.rd-fold')) d.open = true; });
-    }
+    // Toutes les rubriques (onglets) ouvertes, comme à l'impression, puis les dessins refaits à la bonne largeur ;
+    // sur téléphone, les sections repliées sont ouvertes pour mesurer les tableaux.
+    await page.evaluate((phone) => {
+      for (const p of document.querySelectorAll('.rd-panel')) p.hidden = false;
+      if (phone) for (const d of document.querySelectorAll('.rd-fold')) d.open = true;
+      window.__runDraws();
+    }, width < 520);
     const out = await page.evaluate((ids) => ({
       errors: window.__errors,
       pageWidth: document.documentElement.scrollWidth,
