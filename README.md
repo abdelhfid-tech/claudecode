@@ -34,6 +34,11 @@ cd claudecode
 | `chore:`    | maintenance (configuration, outils...) |
 | `refactor:` | restructuration sans changer le comportement |
 
+## Projets
+
+- [`roblox/`](roblox/) : tranche d'essai d'ISNAD sur Roblox (première minute de l'épisode Khâlid,
+  caravane fermée de 4 places). Guide pas à pas dans [roblox/README.md](roblox/README.md).
+
 ## Licence
 
 Ce projet est distribué sous licence MIT. Voir le fichier [LICENSE](LICENSE).

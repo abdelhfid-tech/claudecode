@@ -1,0 +1,5 @@
+# Outils du projet, installés par Rokit : lance « rokit install » dans ce dossier.
+[tools]
+rojo = "rojo-rbx/rojo@7.5.1"
+lune = "lune-org/lune@0.10.4"
+selene = "Kampfkarren/selene@0.29.0"

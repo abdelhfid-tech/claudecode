@@ -1,0 +1,48 @@
+{
+  "name": "isnad-essai",
+  "tree": {
+    "$className": "DataModel",
+    "Players": {
+      "$properties": {
+        "CharacterAutoLoads": false
+      }
+    },
+    "ReplicatedStorage": {
+      "Isnad": {
+        "$path": "src/shared"
+      },
+      "IsnadReseau": {
+        "$className": "Folder",
+        "Eclairer": {
+          "$className": "RemoteEvent"
+        },
+        "Recommencer": {
+          "$className": "RemoteEvent"
+        },
+        "Moment": {
+          "$className": "RemoteEvent"
+        },
+        "Caravane": {
+          "$className": "RemoteEvent"
+        }
+      }
+    },
+    "ServerScriptService": {
+      "Isnad": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "UserEmotesEnabled": false,
+        "NameDisplayDistance": 0,
+        "HealthDisplayDistance": 0
+      },
+      "StarterPlayerScripts": {
+        "Isnad": {
+          "$path": "src/client"
+        }
+      }
+    }
+  }
+}

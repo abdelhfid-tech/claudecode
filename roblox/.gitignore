@@ -1,0 +1,10 @@
+# Fichiers de place Studio : la place reste sur ton ordinateur et sur Roblox, pas dans le dépôt public.
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+
+# Générés par les outils
+sourcemap.json
+roblox.yml
+roblox.yaml
