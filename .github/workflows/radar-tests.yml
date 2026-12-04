@@ -2,11 +2,13 @@
 # collecté ni publié ici. La collecte tourne sur votre serveur (voir deploy/README.md).
 name: radar-tests
 
+# Les documents et les skills sont contrôlés aussi (tests/test_plugin_docs.py, tests/test_depot_public.py) :
+# une modification de docs/, du README ou de .claude/ relance la suite.
 on:
   push:
-    paths: ["plugins/**", "deploy/**", ".github/workflows/radar-tests.yml"]
+    paths: ["plugins/**", "deploy/**", "docs/**", "README.md", ".claude/**", ".claude-plugin/**", ".github/workflows/radar-tests.yml"]
   pull_request:
-    paths: ["plugins/**", "deploy/**", ".github/workflows/radar-tests.yml"]
+    paths: ["plugins/**", "deploy/**", "docs/**", "README.md", ".claude/**", ".claude-plugin/**", ".github/workflows/radar-tests.yml"]
 
 permissions:
   contents: read
@@ -52,10 +54,10 @@ jobs:
         run: |
           bash -n deploy/hostinger/install.sh
           sh -n deploy/hostinger/radar-run
-      - name: Aucun terme privé dans deploy/ ni plugins/
+      - name: Aucun terme privé dans le dépôt
         if: env.TERMES_PRIVES != ''
         run: |
-          if git grep -lqiE "$TERMES_PRIVES" -- deploy plugins; then
-            echo "Un terme du secret TERMES_PRIVES apparaît dans deploy/ ou plugins/. Cherchez-le en local avec git grep." >&2
+          if git grep -lqiE "$TERMES_PRIVES"; then
+            echo "Un terme du secret TERMES_PRIVES apparaît dans un fichier suivi. Cherchez-le en local avec git grep." >&2
             exit 1
           fi
