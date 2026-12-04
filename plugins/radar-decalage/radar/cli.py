@@ -395,17 +395,23 @@ def cmd_reactive(args: argparse.Namespace) -> int:
         return 2
     out = reactive.run(datetime.now(timezone.utc), post_url=url or None,
                        token=os.environ.get("RADAR_N8N_TOKEN", "").strip() or None, dry_run=args.dry_run)
+    status = out["post_status"]
+    failed = status is not None and not 200 <= status < 300
+    if failed:  # sur la sortie d'erreur : visible dans le journal du cron, même avec --json
+        print(f"envoi au flux n8n impossible : {out.get('post_error') or f'statut {status}'}", file=sys.stderr)
     if args.json:
         print(json.dumps(out, ensure_ascii=False, indent=1))
-        return 0
+        return 1 if failed else 0
     print(f"{len(out['candidates'])} candidats pour le contenu réactif")
     for c in out["candidates"]:
         print(f"  [{c['kind']}] {c['title'][:60]}  FR : {c['presence'].get('FR')}  MA : {c['presence'].get('MA')}")
-    if out["post_status"] is not None:
-        ok = 200 <= out["post_status"] < 300
-        print(f"envoi au flux n8n : HTTP {out['post_status']}{'' if ok else ' (échec)'}")
-        return 0 if ok else 1
-    return 0
+        if c.get("raison"):
+            print(f"      {c['raison'][:110]}")
+    for w in out.get("avertissements", []):
+        print(f"attention : {w}")
+    if status is not None and not failed:
+        print(f"envoyé au flux n8n (HTTP {status})")
+    return 1 if failed else 0
 
 
 def build_parser() -> argparse.ArgumentParser:

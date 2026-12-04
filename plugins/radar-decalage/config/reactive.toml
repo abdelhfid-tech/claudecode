@@ -25,7 +25,28 @@ exclude_patterns = [
 [gtrends]
 origins = ["US", "AE", "SA"]    # USA et Golfe (Dubaï, Riyad)
 days = 2                    # derniers jours de tendances du jour pris en compte
+max_age_days = 3            # un relevé plus vieux est ignoré : rien plutôt qu'une tendance périmée
 min_traffic = 1000          # trafic minimal annoncé par Google (« 1K+ »)
+min_traffic_product = 200   # seuil abaissé quand le titre ou la presse parle d'un produit (motifs plus bas)
+product_bonus = 1.0         # bonus de note pour une piste produit
+multi_origin_bonus = 0.5    # bonus par pays d'origine en plus (USA et Golfe à la fois)
+scripts = ["LATIN", "ARABIC"]   # titres en alphabet latin ou arabe seulement
+
+# Contexte de presse : appliqué au titre de la tendance ET aux titres des articles liés.
+# Liste distincte de exclude_patterns : « shooting » y écarterait à tort un appareil photo
+# présenté pour sa « fastest continuous shooting ».
+context_exclude_patterns = [
+  "(?<![\\d/–-])\\b\\d{2,3}\\s?[-–]\\s?\\d{2,3}\\b(?![-–/]\\d)",   # score d'un match : 116-98
+  "game recap", "standings", "winning numbers", "lottery|powerball|mega millions",
+  "\\(exclusive\\)", "\\bdies\\b|\\bdeath\\b", "الدوري|هداف",
+]
+
+# Pistes produit : motifs étroits. Pas de « price » ni de « سعر » (cours de monnaie, prix de
+# l'essence), pas de jeux vidéo. Relire les journaux de 14 jours avant d'étendre cette liste.
+product_patterns = [
+  "\\blaunch(es|ed|ing)?\\b", "\\breleases?\\b", "\\bintroduc(es|ing)\\b", "\\bunveil(s|ed)?\\b",
+  "\\bapps?\\b", "\\bcamera\\b", "\\brecipes?\\b", "يطلق", "تطبيق",
+]
 
 [wikimedia]
 enabled = false             # coupé : des pages de sport et de célébrités, pas des produits (voir sources.toml)
@@ -35,3 +56,5 @@ lookback_to_days = 8
 
 [apps]
 max = 3                     # apps récentes fortes aux USA, absentes en France ou au Maroc
+max_age_days = 3            # classements ou disponibilité plus vieux : aucune app proposée
+unconfirmed_penalty = 1.0   # absence vue sur un seul relevé : l'app reste, avec une note plus basse
