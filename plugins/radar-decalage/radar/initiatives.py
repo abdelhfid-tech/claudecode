@@ -143,6 +143,9 @@ class Evaluation:
     couvre_votre_heure: str = ""          # oui, cas favorable seulement, non
     net_month_societe: float | None = None  # net mensuel une fois en société, au-delà du plafond du statut
     test: dict[str, Any] = field(default_factory=dict)  # coût du test de demande : heures, euros, au_dela
+    gain_24m_eur: dict[str, float] = field(default_factory=dict)  # gain sur 24 mois, vos heures payées : p10, p50, p90
+    sous_notes: dict[str, float] = field(default_factory=dict)    # parts de la note (0 à 1), au gain prudent (P10)
+    premier_revenu_semaine: float = 0.0   # semaine des premiers revenus, construction étalée comprise
 
 
 def load_archetypes() -> dict[str, Any]:
@@ -178,7 +181,9 @@ def _dec(x: float) -> str:
 
 # ------------------------------------------------------------------ calcul
 
-def _subscores(a: dict[str, Any], gain_eur: float) -> dict[str, float]:
+def sous_notes(a: dict[str, Any], gain_eur: float) -> dict[str, float]:
+    """Parts de la note, de 0 à 1 : rendement (gain sur 24 mois, vos heures payées), délai, levier,
+    défendabilité et capital. La note vaut porte × 100 × somme des parts pondérées par WEIGHTS."""
     return {
         "rendement": 0.5 + 0.5 * math.tanh(gain_eur / GAIN_SCALE_EUR),
         "delai": math.exp(-a["T1"] / 12),
@@ -357,6 +362,7 @@ def evaluate(name: str, buyer_zone: str, seller_zone: str, profile: Profile, tre
         if 6 * stretch - 6 >= 1:  # signalé à partir d'un mois de plus
             ev.flags.append(f"construction étalée sur {6 * stretch:.0f} mois au lieu de 6 : premier revenu repoussé")
         a = {**a, "T1": a["T1"] * stretch}
+    ev.premier_revenu_semaine = round(a["T1"], 1)
     if a["C"] > profile.max_capital_eur:
         ev.excluded = True
         ev.reasons.append(f"capital de {_n(a['C'])} €, au-delà de {_n(profile.max_capital_eur)} €")
@@ -432,7 +438,7 @@ def evaluate(name: str, buyer_zone: str, seller_zone: str, profile: Profile, tre
 
     seed = int(hashlib.sha256(f"{name}|{buyer_zone}|{seller_zone}".encode()).hexdigest()[:8], 16)
     rng = random.Random(seed)
-    rates, scores, e24s = [], [], []
+    rates, scores, e24s, gains = [], [], [], []
     for i in range(draws):
         if i == 0:  # premier tirage : valeurs centrales
             kp = kr = kw = 1.0
@@ -448,14 +454,18 @@ def evaluate(name: str, buyer_zone: str, seller_zone: str, profile: Profile, tre
         e24 = _e24({**a, "Rs": a["Rs"] * kr}, p, 1.0, arpu, max(0.0, eff + kt), retention, window)
         rate = (e24 - cash) / hours
         gain = e24 - cash - w0 * kw * hours   # en euros : baisse toujours quand les heures ou le coût montent
-        sub = _subscores(a, gain)
+        sub = sous_notes(a, gain)
         scores.append(ev.gate * kg * 100 * sum(WEIGHTS[k] * sub[k] for k in WEIGHTS))
         rates.append(rate)
         e24s.append(e24)
+        gains.append(gain)
     ev.score_p10, ev.score_p50 = _q(scores, 0.10), _q(scores, 0.50)
     ev.rate_eur_h = {"p10": round(_q(rates, 0.10), 2), "p50": round(_q(rates, 0.50), 2), "p90": round(_q(rates, 0.90), 2)}
     ev.e24_eur_p50 = round(_q(e24s, 0.50), 0)
     ev.score_p10, ev.score_p50 = round(ev.score_p10, 1), round(ev.score_p50, 1)
+    ev.gain_24m_eur = {k: round(_q(gains, q)) for k, q in (("p10", 0.10), ("p50", 0.50), ("p90", 0.90))}
+    # Parts de la note au gain prudent (P10), comme la note qui fait le classement (scores modeles les affiche).
+    ev.sous_notes = {k: round(v, 4) for k, v in sous_notes(a, ev.gain_24m_eur["p10"]).items()}
     ev.couvre_votre_heure = verdict(ev.rate_eur_h, w0)
     if ev.rate_eur_h["p90"] < 0:
         ev.excluded = True

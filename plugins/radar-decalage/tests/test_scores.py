@@ -7,52 +7,115 @@ from radar import scores
 
 def ev(**k):
     base = dict(chance_12m=0.2, net_month_success=2000, e24_eur_p50=8000, hours_24_months=600, excluded=False,
-                rate_eur_h={"p10": 2.0, "p50": 7.5, "p90": 20.0}, hourly_cost_eur=15.0, gate=1.0, reasons=[], flags=[])
+                rate_eur_h={"p10": 2.0, "p50": 7.5, "p90": 20.0}, hourly_cost_eur=15.0, gate=1.0, reasons=[], flags=[],
+                score_p10=36.2, gain_24m_eur={"p10": -3202, "p50": -1332, "p90": 751}, premier_revenu_semaine=14,
+                sous_notes={"rendement": 0.2236, "delai": 0.3114, "levier": 0.6, "defendabilite": 0.5, "capital": 0.97})
     return SimpleNamespace(**{**base, **k})
 
 
-def test_archetype_scores_follow_chance_hourly_gain_and_effort():
+def test_model_notes_are_the_parts_of_the_ranking_note():
+    """La note affichée est celle du classement (P10) ; rentabilité, faisabilité et atouts en sont les parts."""
     prof = SimpleNamespace(hours_per_week=15, max_capital_eur=2000)
-    a = {"T1": 6, "C": 300}
-    s = scores.archetype_scores(ev(), a, prof, {"modeles": {}})
-    assert 0 < s["alignement"] < 100 and s["rentabilite"] == 50 and s["faisabilite"] > 50
-    assert s["total"] == s["alignement"] + s["rentabilite"] + s["faisabilite"]
-    better = scores.archetype_scores(ev(chance_12m=0.4), a, prof, {"modeles": {}})
-    assert better["alignement"] == 100
-    heavy = scores.archetype_scores(ev(hours_24_months=3000), {"T1": 30, "C": 1900}, prof, {"modeles": {}})
-    assert heavy["faisabilite"] < s["faisabilite"]
-    assert scores.archetype_scores(ev(excluded=True), a, prof, {"modeles": {}})["faisabilite"] <= 20
+    s = scores.archetype_scores(ev(), {"T1": 6, "C": 300}, prof, {"modeles": {}})
+    assert s["note"] == 36.2 and s["porte"] == 1.0
+    assert s["rentabilite"] == 22                      # 100 × rendement
+    assert s["faisabilite"] == 64                      # délai et capital, à parts égales (15 % chacun)
+    assert s["atouts"] == round(100 * (0.15 * 0.6 + 0.20 * 0.5) / 0.35)   # levier de l'IA et défendabilité
+    assert 0 < s["alignement"] < 100 and "chance de décoller en 12 mois : 20\u00a0%" in s["pourquoi_alignement"]
+    assert scores.archetype_scores(ev(chance_12m=0.4), {"T1": 6, "C": 300}, prof, {"modeles": {}})["alignement"] == 100
+    assert "levier de l'IA 0,6 sur 1" in s["pourquoi_atouts"] and "défendabilité 2,5 sur 5" in s["pourquoi_atouts"]
+    assert "semaine 14" in s["pourquoi_faisabilite"]   # construction étalée comprise, pas la semaine 6 du modèle
 
 
-def test_profitability_is_the_hourly_gain_against_your_hour():
-    """100 = le gain médian paie votre heure ; 0 = le modèle perd de l'argent, quel que soit le revenu affiché."""
+def test_profitability_is_the_gain_once_your_hours_are_paid():
+    """50 = le gain sur 24 mois paie vos heures, sans plus ; en dessous, le modèle ne les paie pas."""
     prof = SimpleNamespace(hours_per_week=10, max_capital_eur=1000)
     a = {"T1": 6, "C": 300}
-    losing = scores.archetype_scores(ev(rate_eur_h={"p50": -2.3}, net_month_success=5000, e24_eur_p50=30000), a, prof, {})
-    assert losing["rentabilite"] == 0 and "−2,3 € par heure" in losing["pourquoi_rentabilite"]
-    paid = scores.archetype_scores(ev(rate_eur_h={"p50": 40.0}), a, prof, {"modeles": {"heure_pleine": 1.0}})
-    assert paid["rentabilite"] == 100
-    stricter = scores.archetype_scores(ev(rate_eur_h={"p50": 15.0}), a, prof, {"modeles": {"heure_pleine": 2.0}})
-    assert stricter["rentabilite"] == 50
+    s = scores.archetype_scores(ev(), a, prof, {})
+    assert s["rentabilite"] < 50
+    assert "−3\u202f202 € dans le cas prudent" in s["pourquoi_rentabilite"]
+    assert "vos heures payées à 15 €" in s["pourquoi_rentabilite"] and "50 = vos heures payées" in s["pourquoi_rentabilite"]
+    even = scores.archetype_scores(ev(sous_notes={**ev().sous_notes, "rendement": 0.5}), a, prof, {})
+    assert even["rentabilite"] == 50
 
 
-def test_feasibility_includes_the_gate_and_says_why():
+def test_parts_are_computed_when_the_evaluation_has_none():
+    """Une évaluation sans parts (ancienne forme) : mêmes formules que la note, à partir du modèle et du gain."""
+    from radar import initiatives
+
+    prof = SimpleNamespace(hours_per_week=10, max_capital_eur=1000)
+    a = {"T1": 12, "C": 300, "L": 0.6, "D": 2.5}
+    s = scores.archetype_scores(ev(sous_notes={}, premier_revenu_semaine=0), a, prof, {})
+    sub = initiatives.sous_notes(a, -3202)
+    assert s["rentabilite"] == round(100 * sub["rendement"])
+    assert s["faisabilite"] == round(100 * (sub["delai"] + sub["capital"]) / 2)
+    assert "semaine 12" in s["pourquoi_faisabilite"]
+
+
+def test_gate_multiplies_the_note_and_says_why():
     prof = SimpleNamespace(hours_per_week=10, max_capital_eur=1000)
     a = {"T1": 6, "C": 300}
     reason = "Paiement : Paddle, vendeur au Maroc : non vérifié : score × 0,3"
     open_ = scores.archetype_scores(ev(), a, prof, {})
-    gated = scores.archetype_scores(ev(gate=0.3, reasons=[reason]), a, prof, {})
-    assert gated["faisabilite"] < open_["faisabilite"] / 2
+    gated = scores.archetype_scores(ev(gate=0.3, reasons=[reason], score_p10=10.2), a, prof, {})
+    assert gated["porte"] == 0.3 and gated["faisabilite"] == open_["faisabilite"]   # la porte n'est comptée qu'une fois
     assert "porte × 0,3" in gated["pourquoi_faisabilite"] and "Paddle" in gated["pourquoi_faisabilite"]
+    text = scores.render_modeles([{"rang": 1, "modele": "x", "libelle": "X", **gated}])
+    assert "porte × 0,3" in text
 
 
 def test_excluded_before_any_figure_says_why_instead_of_zeros():
     prof = SimpleNamespace(hours_per_week=10, max_capital_eur=1000)
-    out = scores.archetype_scores(ev(excluded=True, hours_24_months=0, chance_12m=0, net_month_success=0,
+    out = scores.archetype_scores(ev(excluded=True, hours_24_months=0, chance_12m=0, net_month_success=0, score_p10=0.0,
+                                     sous_notes={}, gain_24m_eur={},
                                      reasons=["exploitation de 54 h par mois, au-delà de 25 h"]), {"T1": 3, "C": 600}, prof, {})
-    assert out["total"] == 0
+    assert out["note"] == 0
     assert out["pourquoi_rentabilite"] == "écarté : exploitation de 54 h par mois, au-delà de 25 h"
     assert "0 h sur 24 mois" not in out["pourquoi_faisabilite"]
+    text = scores.render_modeles([{"rang": 3, "modele": "x", "libelle": "X", "ecarte": True, **out}])
+    assert "écarté : exploitation de 54 h par mois" in text and "note" not in text.split("X", 1)[1]
+
+
+def test_model_lines_show_the_ranking_note_first():
+    prof = SimpleNamespace(hours_per_week=10, max_capital_eur=1000)
+    s = scores.archetype_scores(ev(), {"T1": 6, "C": 300}, prof, {})
+    text = scores.render_modeles([{"rang": 1, "modele": "atelier", "libelle": "Atelier", "couvre_votre_heure": "non", **s}])
+    lines = text.splitlines()
+    row = next(i for i, line in enumerate(lines) if line == "1. Atelier")
+    assert lines[row + 1] == "   note 36,2 · rentabilité 22 · faisabilité 64 · atouts 54"
+    assert lines[row + 2].startswith("   chance 20\u00a0%")
+    assert "c'est elle qui classe" in " ".join(text.split())
+    late = scores.archetype_scores(ev(excluded=True, reasons=["perd de l'argent même dans le cas favorable"]),
+                                   {"T1": 6, "C": 300}, prof, {})
+    text = scores.render_modeles([{"rang": 20, "modele": "kdp", "libelle": "KDP", "ecarte": True, **late}])
+    assert "note 36,2" in text and "écarté : perd de l'argent même dans le cas favorable" in " ".join(text.split())
+    assert all(len(line) <= 60 for line in lines)
+
+
+def test_notes_never_contradict_the_ranking(workspace):
+    """Sur la configuration livrée : aucun modèle retenu n'est classé derrière un autre qu'il bat ou égale
+    sur toutes les notes affichées (rentabilité, faisabilité, atouts), à porte égale."""
+    from radar import initiatives
+
+    cfg = initiatives.load_archetypes()
+    profile = initiatives.apply_scenario(initiatives.load_profile(), initiatives.SCENARIO_DEFAUT)
+    checked = 0
+    for buyer, seller in (("FR", "MA"), ("MA", "MA"), ("FR", "FR")):
+        rows = []
+        for e in initiatives.rank(buyer, seller, profile, cfg=cfg):
+            if e.excluded:
+                continue
+            n = scores.archetype_scores(e, cfg["archetype"][e.archetype], profile)
+            assert n["note"] == e.score_p10
+            rows.append((e.archetype, n["porte"], n["rentabilite"], n["faisabilite"], n["atouts"]))
+        for i, ahead in enumerate(rows):
+            for behind in rows[i + 1:]:
+                if behind[1] != ahead[1]:
+                    continue
+                checked += 1
+                dominates = all(b >= a for a, b in zip(ahead[2:], behind[2:])) and behind[2:] != ahead[2:]
+                assert not dominates, (buyer, seller, ahead, behind)
+    assert checked > 50
 
 
 def test_scores_follow_the_initiative_ranking_and_limit_applies_to_json(workspace, capsys):
