@@ -1,0 +1,49 @@
+# Ce que les gens cherchent au Maroc : règles de lecture des suggestions Google (radar/demande.py).
+#
+# Le module lit le relevé « autocomplete » (suggestions Google, pays par pays) et garde les
+# suggestions qui disent un besoin concret. Chaque suggestion reçoit le PREMIER signal dont le
+# motif la reconnaît, dans l'ordre de ce fichier. Une suggestion sans signal est ignorée.
+# Les motifs sont des expressions régulières Python, appliquées au texte en minuscules.
+# Un fichier du même nom dans <espace>/config/ remplace ces valeurs.
+
+source = "autocomplete"
+moteur = "google"
+zone = "MA"
+# Jours de relevé lus, en remontant depuis le dernier relevé.
+jours = 28
+
+# Sujets écartés (motifs sur le terme suivi), hors sujet pour un commerce.
+exclure_sujets = [
+  "glp-1",   # médicament sur ordonnance : rien à vendre ni à conseiller
+]
+
+[[signal]]
+id = "argent"
+label = "Gagner de l'argent en ligne"
+motif = "\\b(affiliate|affiliation|seller|influencer|freelance|emploi|jobs)\\b"
+
+[[signal]]
+id = "arabe"
+label = "Contenu en arabe"
+motif = "en arabe"
+
+[[signal]]
+id = "entreprise"
+label = "Besoin d'entreprise"
+motif = "\\b(whatsapp|pme|entreprise|business)\\b"
+
+[[signal]]
+id = "lieu_prix"
+label = "Lieu ou prix au Maroc"
+motif = "\\b(maroc|morocco|casablanca|rabat|marrakech|agadir|tanger|f[eè]s|marjane|dh)\\b"
+
+[[signal]]
+id = "apprendre"
+label = "Apprendre"
+motif = "(formation|academy|c'est quoi|templates|en français)"
+
+# Sujets qui sont des plateformes. La remarque vient des règles datées (config/rules/platforms.toml) :
+# elle n'apparaît que si la plateforme y est marquée « non » pour la zone. Sans règle datée, rien.
+[plateformes]
+"tiktok shop" = "tiktok_shop"
+vinted = "vinted"   # pas encore de règle datée pour Vinted : aucune remarque tant qu'elle manque
