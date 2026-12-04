@@ -14,7 +14,9 @@ Pour chaque chiffre, date ou règle du document qu'on te donne :
 Pièges connus du radar :
 - la date de sortie App Store est tronquée dans les vitrines ouvertes en 2020 (Maroc, Côte d'Ivoire, Sénégal, Algérie, Tunisie) ;
 - un rang n°1 d'une app à récompenses ou en période de Black Friday ne prouve pas une demande organique ;
-- une absence du jeu Wikimedia par pays veut dire « sous le seuil de 90 vues », pas « absent » ;
+- l'autocomplétion dit ce qui est cherché, pas ce qui se vend : « très cherché » n'est pas un volume de ventes ;
+- la marge et le panier des notes sur 100 (rentabilité) sont des hypothèses par famille, tant que les vrais coûts d'achat ne sont pas connus ;
+- les dates des fêtes musulmanes du radar sont calculées : un jour d'écart avec l'annonce marocaine est possible ;
 - les scrapers TikTok payants ne filtrent pas par pays ;
 - Stripe liste le pays du vendeur, pas celui de l'acheteur ;
 - l'interdiction des réseaux sociaux aux moins de 15 ans en France a été censurée le 14/08/2026.

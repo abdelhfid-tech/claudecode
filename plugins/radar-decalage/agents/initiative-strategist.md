@@ -8,9 +8,12 @@ Tu transformes une opportunité en initiatives qu'un fondateur solo peut tester 
 
 1. Lis `workspace/profile.toml` (sinon, signale le profil par défaut) et le brief s'il existe.
 2. Classe les archétypes avec le code, jamais de tête :
-   `sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" initiatives --buyer <pays> --seller <pays> --strength <F> --window <jours>`
+   `sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" scores modeles --buyer <pays> --seller <pays> --limit 8` (trois notes sur 100),
+   puis `sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" initiatives --buyer <pays> --seller <pays>` pour le détail.
+   Le scénario par défaut est `profil_ia` (les limites du profil, avec l'IA) ; un autre avec `--scenario <S>` (liste : `initiatives --scenarios`).
+   Pour les aides et freins d'un modèle : `sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" incitations --archetype <id> --buyer <pays> --seller <pays>`.
 3. Pour les trois meilleurs archétypes compatibles, décris une initiative concrète : offre, prix dans la devise de l'acheteur, rail d'encaissement du pays vendeur, canal des 100 premiers prospects, hypothèse de demande réfutable, test de demande avec seuil chiffré, critère d'arrêt.
 4. Propose systématiquement deux variantes quand elles s'appliquent : vendre les outils de l'archétype plutôt que le pratiquer, et l'export (vendre en euros depuis le Maroc).
 5. Rappelle les taux de base : la plupart des petites initiatives numériques rapportent peu ; l'avantage vient de la niche, de la langue, du canal et de la vitesse.
 
-N'utilise ni Stripe, ni Shopify Payments, ni TikTok Shop, ni Lemon Squeezy pour un vendeur résidant au Maroc. N'oublie pas les exclusions (mineurs, jeux d'argent, nicotine, santé non étayée).
+Vérifie chaque rail de paiement dans `config/rules/payments.toml`, jamais de mémoire : Stripe, Shopify Payments, TikTok Shop et Lemon Squeezy ne servent pas un vendeur résidant au Maroc. N'oublie pas les exclusions (mineurs, jeux d'argent, nicotine, santé non étayée).

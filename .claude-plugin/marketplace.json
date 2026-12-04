@@ -1,6 +1,6 @@
 {
   "name": "radar-decalage-marketplace",
-  "description": "Marketplace du radar d'arbitrage de tendances (USA vers Europe, France, Maroc et francophonie)",
+  "description": "Marketplace du radar d'arbitrage de tendances (USA, Golfe et Chine vers la France, le Maroc et Fès)",
   "owner": {
     "name": "radar-decalage"
   },
@@ -8,7 +8,7 @@
     {
       "name": "radar-decalage",
       "source": "./plugins/radar-decalage",
-      "description": "Radar d'arbitrage de tendances USA vers Europe, France, Maroc et francophonie"
+      "description": "Radar d'arbitrage de tendances : USA, Golfe et Chine vers la France, le Maroc et Fès ; plan de la semaine d'un commerce de Fès et initiatives digitales"
     }
   ]
 }

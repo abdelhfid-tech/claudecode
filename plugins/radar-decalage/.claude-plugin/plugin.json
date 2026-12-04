@@ -1,6 +1,9 @@
 {
   "name": "radar-decalage",
-  "version": "0.1.0",
-  "description": "Radar d'arbitrage de tendances : détecte les tendances numériques aux USA, mesure leur diffusion vers l'Europe, la France, le Maroc et la francophonie, et propose des initiatives réalisables avec Claude Code.",
-  "keywords": ["tendances", "francophonie", "maroc", "france", "veille", "arbitrage"]
+  "version": "0.2.0",
+  "description": "Radar d'arbitrage de tendances : repère ce qui monte aux USA, dans le Golfe et en Chine, mesure son arrivée en France, au Maroc et à Fès, puis rend le plan de la semaine d'un commerce de Fès et des initiatives digitales réalisables avec Claude Code.",
+  "author": {
+    "name": "radar-decalage"
+  },
+  "keywords": ["tendances", "francophonie", "maroc", "france", "fes", "commerce", "veille", "arbitrage"]
 }
