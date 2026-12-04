@@ -1,10 +1,21 @@
 #!/bin/sh
 # Lance le radar avec les réglages du serveur : radar-run collect | health | gaps | reactive …
+# Le radar tourne toujours sous l'utilisateur « radar ». Lancé en administrateur (le terminal de
+# hPanel ouvre en root), ce script passe à cet utilisateur : sinon les dossiers créés en root
+# bloqueraient ensuite la collecte du cron.
+RUN_USER="${RADAR_RUN_USER:-radar}"
+if [ "$(id -u)" = 0 ]; then
+  if id -u "$RUN_USER" >/dev/null 2>&1 && command -v runuser >/dev/null 2>&1; then
+    exec runuser -u "$RUN_USER" -- "$0" "$@"
+  fi
+  echo "radar-run : je ne tourne pas en administrateur. Lancez : sudo -u $RUN_USER radar-run $*" >&2
+  exit 1
+fi
 set -a
 [ -r /etc/radar-decalage.env ] && . /etc/radar-decalage.env
 set +a
 export RADAR_WORKSPACE="${RADAR_WORKSPACE:-/var/lib/radar-decalage}"
-cd /opt/radar-decalage/plugins/radar-decalage || exit 1
+cd "${RADAR_APP_DIR:-/opt/radar-decalage}/plugins/radar-decalage" || exit 1
 for py in python3.13 python3.12 python3.11 python3; do
   if command -v "$py" >/dev/null 2>&1 && "$py" -c 'import sys; sys.exit(sys.version_info < (3, 11))'; then
     exec "$py" -m radar "$@"

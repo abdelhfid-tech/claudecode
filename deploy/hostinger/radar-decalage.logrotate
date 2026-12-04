@@ -1,4 +1,5 @@
 /var/log/radar-decalage/*.log {
+    su radar radar
     weekly
     rotate 8
     compress

@@ -7,7 +7,8 @@
 set -euo pipefail
 
 REPO_URL="${REPO_URL:-https://github.com/abdelhfid-tech/claudecode.git}"
-BRANCH="${BRANCH:-claude/social-trends-europe-francophonie-qqsste}"
+# Branche par défaut d'une première installation : à passer à « main » une fois la branche fusionnée.
+DEFAULT_BRANCH=claude/social-trends-europe-francophonie-qqsste
 APP_DIR=/opt/radar-decalage
 DATA_DIR=/var/lib/radar-decalage
 LOG_DIR=/var/log/radar-decalage
@@ -29,17 +30,41 @@ has_python || { echo "Python 3.11 ou plus est requis et n'a pas pu être install
 
 id -u "$RUN_USER" >/dev/null 2>&1 || useradd --system --home-dir "$DATA_DIR" --shell /usr/sbin/nologin "$RUN_USER"
 
+# Branche suivie, dans cet ordre : variable BRANCH, RADAR_BRANCH dans le fichier de réglages,
+# branche de l'installation existante, branche par défaut ci-dessus.
+if [ -z "${BRANCH:-}" ] && [ -r "$ENV_FILE" ]; then
+  BRANCH="$(sed -n 's/^RADAR_BRANCH=//p' "$ENV_FILE" | tail -n 1 | tr -d "\"' ")"
+fi
+if [ -z "${BRANCH:-}" ] && [ -d "$APP_DIR/.git" ]; then
+  BRANCH="$(git -C "$APP_DIR" config --get radar.branche || true)"
+fi
+BRANCH="${BRANCH:-$DEFAULT_BRANCH}"
+# Une branche fusionnée puis supprimée ne doit pas casser la mise à jour : on passe alors à main.
+rc=0
+git ls-remote --exit-code --heads "$REPO_URL" "$BRANCH" >/dev/null 2>&1 || rc=$?
+if [ "$rc" = 2 ] && [ "$BRANCH" != main ]; then
+  echo "La branche « $BRANCH » n'existe plus sur GitHub (fusionnée ?) : installation depuis « main »." >&2
+  BRANCH=main
+elif [ "$rc" != 0 ]; then
+  echo "GitHub injoignable ou branche « $BRANCH » introuvable : vérifiez la connexion, puis relancez." >&2
+  exit 1
+fi
+
 if [ -d "$APP_DIR/.git" ]; then
   git -C "$APP_DIR" fetch -q --depth 1 origin "$BRANCH"
   git -C "$APP_DIR" checkout -q --force FETCH_HEAD
-  echo "Code mis à jour : $(git -C "$APP_DIR" log -1 --format='%h %s')"
+  echo "Code mis à jour ($BRANCH) : $(git -C "$APP_DIR" log -1 --format='%h %s')"
 else
   git clone -q --depth 1 --branch "$BRANCH" "$REPO_URL" "$APP_DIR"
-  echo "Code installé : $(git -C "$APP_DIR" log -1 --format='%h %s')"
+  echo "Code installé ($BRANCH) : $(git -C "$APP_DIR" log -1 --format='%h %s')"
 fi
+git -C "$APP_DIR" config radar.branche "$BRANCH"
 
 install -d -m 750 -o "$RUN_USER" -g "$RUN_USER" "$DATA_DIR"
+install -d -m 750 -o "$RUN_USER" -g "$RUN_USER" "$DATA_DIR/config"   # vos réglages privés (assortiment.toml…)
 install -d -m 750 -o "$RUN_USER" -g "$RUN_USER" "$LOG_DIR"
+# Un ancien « radar-run » lancé en administrateur a pu laisser des fichiers à root : on les rend au radar.
+chown -R "$RUN_USER:$RUN_USER" "$DATA_DIR" "$LOG_DIR"
 [ -f "$ENV_FILE" ] || install -m 640 -o root -g "$RUN_USER" "$APP_DIR/deploy/hostinger/radar.env.example" "$ENV_FILE"
 [ -f "$DATA_DIR/profile.toml" ] || install -m 640 -o "$RUN_USER" -g "$RUN_USER" \
   "$APP_DIR/plugins/radar-decalage/config/profile.example.toml" "$DATA_DIR/profile.toml"
@@ -50,10 +75,11 @@ install -m 644 "$APP_DIR/deploy/hostinger/radar-decalage.logrotate" /etc/logrota
 
 echo
 echo "Vérifications :"
-sudo -u "$RUN_USER" /usr/local/bin/radar-run rules
-sudo -u "$RUN_USER" /usr/local/bin/radar-run sources | sed 's/^/  /'
+runuser -u "$RUN_USER" -- /usr/local/bin/radar-run rules
+runuser -u "$RUN_USER" -- /usr/local/bin/radar-run sources | sed 's/^/  /'
 echo
 echo "Installation terminée. Collecte chaque jour à 05:17 (heure du serveur), tendances toutes les 2 heures."
-echo "  Premier relevé tout de suite (environ 15 min) : sudo -u $RUN_USER radar-run collect"
-echo "  État du pilote de 14 jours                   : sudo -u $RUN_USER radar-run health"
+echo "  Premier relevé tout de suite (environ 25 min) : sudo radar-run collect"
+echo "  État du pilote de 14 jours                   : sudo radar-run health"
 echo "  Réglages (webhook n8n)                       : sudo nano $ENV_FILE"
+echo "  Essai de la liaison avec n8n                 : sudo radar-run liaison"
