@@ -12,6 +12,9 @@ grands = [
   "tencent", "douyin", "baidu", "meituan", "xiaomi", "huawei", "kuaishou", "netease", "trip\\.com", "ctrip", "didi",
   "pinduoduo", "careem", "noon", "talabat", "emirates", "etisalat", "\\be&\\b", "\\bstc\\b",
   "joybuy", "\\bjd\\b", "jd\\.com",
+  # relevé du 3 décembre 2026 : grands groupes pris pour de petits éditeurs (revue R3-14)
+  "shopify", "edenred", "trade republic", "\\blbc france\\b", "leboncoin", "european payments initiative",
+  "\\bamp services\\b",
 ]
 
 # Chaînes de magasins et grandes marques : leur app sert les clients de leurs magasins (carte de fidélité,
@@ -25,4 +28,5 @@ enseignes = [
   "tesco", "sainsbury", "asda", "marks (and|&) spencer", "\\bboots\\b", "argos", "kohl'?s", "macy'?s",
   "\\bcvs\\b", "walgreens", "kroger", "dollar general", "rossmann", "\\bdm-drogerie", "\\brewe\\b", "edeka",
   "lulu hypermarket", "\\bmajid al futtaim\\b", "landmark group", "\\bpanda retail\\b",
+  "マツキヨ",                  # drogueries japonaises Matsukiyo Cocokara
 ]

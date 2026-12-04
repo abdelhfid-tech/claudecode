@@ -157,3 +157,16 @@ def test_gaps_command_shows_the_corridor_and_unchecked_apps(workspace, capsys):
     assert "1 app classée au rang 50 ou mieux sans relevé de disponibilité" in out and "Cash App" in out
     assert cli.main(["gaps", "--json"]) == 0
     assert capsys.readouterr().out.strip() == "[]"  # le JSON reste la liste des écarts, sans le couloir
+
+
+def test_big_groups_seen_in_the_survey_are_not_small_publishers():
+    """Revue R3-14 : éditeurs relevés le 3 décembre 2026, marqués à tort « petit éditeur »."""
+    big = analysis.big_publisher_patterns()
+    for publisher in ("Shopify Inc.", "Edenred", "Trade Republic Bank GmbH", "LBC France",
+                      "European Payments Initiative", "AMP Services Limited"):
+        assert analysis.is_independent(publisher, big) is False, publisher
+    # Une chaîne de drogueries japonaise : son app suit ses magasins, pas une tendance.
+    chain = "株式会社マツキヨココカラ&カンパニー"
+    assert analysis.is_chain(chain, "マツキヨココカラ公式アプリ", analysis.chain_patterns())
+    assert analysis.is_independent("Petit Studio", big) is True
+    assert analysis.is_independent("Ampère Studio", big) is True   # « amp » seul ne suffit pas
