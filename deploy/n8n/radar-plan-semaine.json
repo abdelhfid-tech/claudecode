@@ -2,7 +2,7 @@
   "name": "Radar : plan de la semaine",
   "nodes": [
     {
-      "id": "61c85e09-2874-5c91-a5af-01c35ed5cbdf",
+      "id": "bf5bb82e-e7d5-59fd-979f-6cdfb2fa3aaa",
       "name": "Plan du radar",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -20,7 +20,7 @@
       }
     },
     {
-      "id": "bb01e7a5-0119-5c85-8225-3757480b375f",
+      "id": "7def620a-9085-59fb-9c59-fbe3773b4138",
       "name": "Réglages",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -29,11 +29,42 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Réglages du flux « Radar : plan de la semaine ». Modifiez seulement cet objet.\nconst REGLAGES = {\n  // Votre identifiant de discussion Telegram (le même que pour le flux du contenu réactif).\n  telegram_chat_id: \"\",\n\n  // Modèle Claude et niveau d'effort. Un appel par semaine : quelques centimes (estimation).\n  model: \"claude-opus-5-5\",\n  effort: \"medium\",\n\n  // Le commerce, en une phrase, et les publics du digital.\n  commerce: \"un concept store de maison, de cadeaux et d'enfants à Fès, sur un lieu de passage (école, arrêt de bus, lavage auto, pharmacie, grande avenue)\",\n  audience_magasin: \"familles et voisins de Fès, en darija et en français\",\n  audience_digital: \"entrepreneurs et curieux du numérique en France et au Maroc, et la diaspora\",\n};\n\nreturn $input.all().map((item) => ({ json: { ...item.json, settings: REGLAGES } }));\n"
+        "jsCode": "// Réglages du flux « Radar : plan de la semaine ». Modifiez seulement cet objet.\nconst REGLAGES = {\n  // Votre identifiant de discussion Telegram (le même que pour le flux du contenu réactif).\n  telegram_chat_id: \"\",\n\n  // Modèle Claude et niveau d'effort. Un appel par semaine : quelques centimes (estimation).\n  model: \"claude-opus-5-5\",\n  effort: \"medium\",\n\n  // Votre commerce, en une phrase (rayons, lieu de passage…). Écrivez-la ici après l'import :\n  // elle reste dans votre n8n, jamais dans le dépôt public.\n  commerce: \"un commerce de Fès\",\n  audience_magasin: \"familles et voisins de Fès, en darija et en français\",\n  audience_digital: \"entrepreneurs et curieux du numérique en France et au Maroc, et la diaspora\",\n};\n\nreturn $input.all().map((item) => ({ json: { ...item.json, settings: REGLAGES } }));\n"
       }
     },
     {
-      "id": "b1204407-a827-5aec-a47b-58a20a757548",
+      "id": "63e9fa98-3929-525b-b944-63a511dc1055",
+      "name": "Messages du radar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        -220
+      ],
+      "parameters": {
+        "jsCode": "// ---- Fonctions communes (src/commun.js), ajoutées par build.py en tête de ce nœud ----\nconst LIMITE = 3500; // caractères par message Telegram (Telegram refuse au-delà de 4 096)\n\n// Coupe un texte trop long aux sauts de ligne, sans rien perdre ; une ligne trop longue est coupée à un espace.\nfunction decouper(texte, max = LIMITE) {\n  const morceaux = [];\n  let courant = \"\";\n  const ajouter = (ligne) => {\n    if (courant && courant.length + 1 + ligne.length > max) {\n      morceaux.push(courant);\n      courant = ligne;\n    } else {\n      courant = courant ? courant + \"\\n\" + ligne : ligne;\n    }\n  };\n  for (let ligne of String(texte ?? \"\").split(\"\\n\")) {\n    while (ligne.length > max) {\n      let coupe = ligne.lastIndexOf(\" \", max);\n      if (coupe < max / 2) coupe = max;\n      ajouter(ligne.slice(0, coupe));\n      ligne = ligne.slice(coupe).trimStart();\n    }\n    ajouter(ligne);\n  }\n  if (courant.trim()) morceaux.push(courant);\n  return morceaux;\n}\n\n// Range des blocs de texte dans le moins de messages possible, chacun sous la limite, sans rien perdre.\nfunction assembler(blocs, max = LIMITE) {\n  const messages = [];\n  let courant = \"\";\n  for (const bloc of blocs) {\n    if (!bloc || !String(bloc).trim()) continue;\n    for (const morceau of decouper(bloc, max)) {\n      if (courant && courant.length + 2 + morceau.length > max) {\n        messages.push(courant);\n        courant = morceau;\n      } else {\n        courant = courant ? courant + \"\\n\\n\" + morceau : morceau;\n      }\n    }\n  }\n  if (courant) messages.push(courant);\n  return messages;\n}\n\n// Nombre de jours entre deux dates AAAA-MM-JJ.\nfunction jours(de, a) {\n  return Math.round((Date.parse(a) - Date.parse(de)) / 86400000);\n}\n// Nom lisible d'une source du radar.\nconst NOMS_SOURCES = {\n  gtrends_daily: \"tendances du jour Google\", apple_charts: \"classements App Store\", apple_lookup: \"disponibilité des apps\",\n  autocomplete: \"suggestions Google\", autocomplete_assortiment: \"relevé de l'assortiment\", autocomplete_villes: \"relevé ville par ville\",\n  autocomplete_produits: \"radar produits\", autocomplete_fiche: \"fiches produits\", google_play: \"classements Google Play\",\n};\nfunction nomSource(source) {\n  return NOMS_SOURCES[source] || source;\n}\n// ---- Fin des fonctions communes ----\n\n// Messages écrits par le code à partir du plan du radar, sans IA : ils partent avant l'appel à Claude,\n// donc même si Claude échoue. Lignes courtes, lisibles sur un téléphone, sans colonnes alignées.\n// Accepte l'ancienne charge (le plan seul) et la nouvelle (champs facultatifs : alerte, resume,\n// sante ou alertes_sante, messages).\nconst p = $input.first().json.body || {};\nif (p.test) return [{ json: { text: \"Liaison OK : le radar joint le flux « plan de la semaine ». Aucun appel à Claude.\" } }];\n\nconst liste = (x) => (Array.isArray(x) ? x : []);\nconst bloc = (titre, lignes) => (lignes.length ? [titre, ...lignes].join(\"\\n\") : \"\");\nconst nom = (x) => x.terme || x.concept || x.produit || \"?\";\n\n// État du relevé : phrases du contrat « Santé » si le radar les envoie, sinon les lignes de santé.\nfunction etatReleve() {\n  if (Array.isArray(p.alertes_sante)) {\n    return p.alertes_sante.length ? bloc(\"État du relevé :\", p.alertes_sante.map((x) => \"• \" + x)) : \"État du relevé : tout est à jour.\";\n  }\n  if (Array.isArray(p.sante) && p.sante.some((r) => \"en_retard\" in r)) {\n    const retard = p.sante.filter((r) => r.en_retard);\n    return retard.length\n      ? bloc(\"État du relevé :\", retard.map((r) => `• ${nomSource(r.source)} : pas de relevé complet depuis ${r.jours_sans_releve} jours`))\n      : \"État du relevé : tout est à jour.\";\n  }\n  return \"\";\n}\n\nfunction changements(c) {\n  if (!c || typeof c !== \"object\") return [];\n  const sens = (x, mot) => {\n    const fes = x.avant !== x.maintenant ? `Fès ${x.avant} → ${x.maintenant}` : \"\";\n    const maroc = x.maroc_avant !== undefined && x.maroc_avant !== x.maroc_maintenant ? `Maroc ${x.maroc_avant} → ${x.maroc_maintenant}` : \"\";\n    return `• ${mot} ${nom(x)} : ${[fes, maroc].filter(Boolean).join(\", \") || \"variation\"}`;\n  };\n  return [...liste(c.monte).map((x) => sens(x, \"monte :\")), ...liste(c.baisse).map((x) => sens(x, \"baisse :\"))];\n}\n\nfunction vueEnsemble(v) {\n  if (!v || typeof v !== \"object\") return \"\";\n  const trois = (xs, f) => liste(xs).slice(0, 3).map(f).join(\" ; \");\n  const lignes = [\n    [\"Tendances venues d'ailleurs\", trois(v.tendances, (t) => t.titre)],\n    [\"Apps fortes ailleurs, absentes ici\", trois(v.apps_absentes, (a) => `${a.app} (${a.origine})`)],\n    [\"Installé à Casablanca, pas encore à Fès\", trois(v.produits_casablanca_avant_fes, (x) => x.produit)],\n    [\"Tendances de Casablanca pas encore à Fès\", trois(v.casablanca_vers_fes, (x) => x.sujet)],\n    [\"Initiatives pour la France\", trois(v.initiatives_france, (x) => x.initiative)],\n    [\"Initiatives pour le Maroc\", trois(v.initiatives_maroc, (x) => x.initiative)],\n    [\"Sources sans relevé\", liste(v.erreurs).join(\" ; \")],\n  ].filter(([, t]) => t).map(([titre, t]) => `• ${titre} : ${t}`);\n  return bloc(\"Vue d'ensemble du radar (brute, sans IA) :\", lignes);\n}\n\nconst messages = [];\nif (p.resume) messages.push(...decouper(\"Résumé de l'agent du lundi\\n\\n\" + p.resume));\n\nif (!p.releve) {\n  messages.push(...assembler([\n    `Plan de la semaine${p.semaine_du ? \" du \" + p.semaine_du : \"\"} : pas de relevé de l'assortiment.`,\n    p.alerte || p.message || \"La collecte du lundi n'a pas tourné, ou elle a échoué.\",\n    \"À faire sur le serveur : radar-run collect --cadence weekly, puis radar-run semaine --post.\",\n    etatReleve(),\n  ]));\n} else if (liste(p.messages).length) {\n  messages.push(...p.messages.flatMap((m) => decouper(m))); // messages déjà composés par le radar\n} else {\n  messages.push(...assembler([\n    `Plan de la semaine du ${p.semaine_du} (relevé du ${p.releve})` + (p.alerte ? `\\nAttention : ${p.alerte}` : \"\"),\n    bloc(\"Saisons :\", liste(p.saisons).map((x) => `• ${x.label} : ${x.statut}` + (x.action ? `. ${x.action}` : \"\"))),\n    bloc(\"À pousser cette semaine :\", liste(p.a_pousser).map((x) => `• ${nom(x)} : ${x.pourquoi || \"\"}`)),\n    bloc(\"En rayon :\", liste(p.magasin).map((x) => `• ${nom(x)} (${x.famille}) : ${x.fes} à Fès`)),\n    bloc(\"À annoncer d'abord en ligne :\", liste(p.en_ligne).map((x) => `• ${nom(x)} : ${x.fes} à Fès, ${x.maroc} au Maroc`)),\n    bloc(\"Changements depuis le dernier relevé :\", changements(p.changements)),\n    bloc(\"Points de vigilance :\", liste(p.alertes).map((x) => \"• \" + x)),\n  ]));\n  messages.push(...assembler([\n    bloc(\"Professionnels à démarcher :\", liste(p.pros).map((x) => `• ${x.secteur} (${x.niveau}) : coffret ${x.coffret}`)),\n    p.cadeau_entreprise ? `Cadeau d'entreprise à Fès : ${p.cadeau_entreprise}` : \"\",\n    bloc(\"Cherché à Fès, hors rayon :\", liste(p.hors_rayon).map((x) => `• ${nom(x)} : ${x.fes} à Fès`\n      + (liste(x.risques).length ? ` (${x.risques.join(\", \")})` : \"\"))),\n    vueEnsemble(p.vision),\n    etatReleve(),\n  ]));\n}\nreturn messages.map((text) => ({ json: { text } }));\n"
+      }
+    },
+    {
+      "id": "88fa389d-21f3-5698-ad56-a8b309c7fda0",
+      "name": "Telegram : plan du radar",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        -220
+      ],
+      "parameters": {
+        "chatId": "={{ $('Réglages').first().json.settings.telegram_chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      }
+    },
+    {
+      "id": "ea612a45-39a4-5f1e-bfb3-1fef3b65cb7a",
       "name": "Préparer la demande à Claude",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -42,11 +73,11 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Prépare la demande à Claude à partir du plan de la semaine envoyé par le radar.\nconst item = $input.first().json;\nconst s = item.settings;\nconst plan = item.body || {};\nif (!plan.releve) return [];\n\nconst texte = { type: \"string\" };\nconst SCHEMA = {\n  type: \"object\",\n  additionalProperties: false,\n  required: [\"statuts\", \"instagram\", \"message_pros\", \"saison\", \"vue_ensemble\", \"a_verifier\"],\n  properties: {\n    statuts: {\n      type: \"array\",\n      items: {\n        type: \"object\", additionalProperties: false, required: [\"produit\", \"fr\", \"ary_latin\", \"ary_arabe\"],\n        properties: { produit: texte, fr: texte, ary_latin: texte, ary_arabe: texte },\n      },\n    },\n    instagram: {\n      type: \"object\", additionalProperties: false, required: [\"fr\", \"ary_latin\", \"idee_photo\"],\n      properties: { fr: texte, ary_latin: texte, idee_photo: texte },\n    },\n    message_pros: {\n      type: \"object\", additionalProperties: false, required: [\"secteur\", \"coffret\", \"fr\", \"ary_arabe\"],\n      properties: { secteur: texte, coffret: texte, fr: texte, ary_arabe: texte },\n    },\n    saison: {\n      type: \"object\", additionalProperties: false, required: [\"titre\", \"action\"],\n      properties: { titre: texte, action: texte },\n    },\n    vue_ensemble: {\n      type: \"object\", additionalProperties: false, required: [\"idee_contenu\", \"initiative\", \"pourquoi\"],\n      properties: { idee_contenu: texte, initiative: texte, pourquoi: texte },\n    },\n    a_verifier: { type: \"array\", items: texte },\n  },\n};\n\nconst system = [\n  `Tu prépares la semaine du digital pour ${s.commerce}, et pour son fondateur, créateur entre la France et le Maroc.`,\n  \"Une personne relira, corrigera et validera tout avant publication : tu proposes, elle décide.\",\n  \"\",\n  \"On te donne le plan de la semaine du radar : ce que Fès cherche, les saisons et leurs dates de commande,\",\n  \"ce qu'il faut annoncer en ligne, les professionnels à démarcher avec le coffret à leur proposer,\",\n  \"et la vue d'ensemble du radar (tendances étrangères, apps absentes, produits, villes, initiatives digitales).\",\n  \"\",\n  \"Rédige :\",\n  \"- 3 statuts WhatsApp courts, un par produit de « a_pousser », en français, en darija latine et en darija arabe ;\",\n  \"- 1 publication Instagram pour le magasin, avec une idée de photo faisable au bureau ;\",\n  \"- 1 message de démarchage pour un secteur de « pros », avec le coffret indiqué, en français et en darija arabe ;\",\n  \"- pour la saison la plus proche : une action concrète cette semaine (commander, vitrine, publication) ;\",\n  \"- vue d'ensemble : une idée de contenu tirée des tendances ou des apps absentes, pour le public du digital,\",\n  \"  et l'initiative digitale la plus intéressante à tester ce mois, en trois phrases.\",\n  \"\",\n  \"Règles :\",\n  \"- N'invente aucun prix, aucun chiffre, aucune date ni citation : ce qui doit être vérifié va dans a_verifier.\",\n  \"- Un produit marqué d'un risque (cosmétique, alimentaire, jouet, émail) : rappelle la vérification dans a_verifier.\",\n  \"- Jamais de marque copiée ni le nom d'une marque sur un produit sans marque.\",\n  \"- Phrases courtes, ton de commerçant du quartier, pas de slogan ; peu d'émojis.\",\n  `Public du magasin : ${s.audience_magasin}. Public du digital : ${s.audience_digital}.`,\n  `Semaine du : ${plan.semaine_du}.`,\n].join(\"\\n\");\n\nconst request = {\n  model: s.model,\n  max_tokens: 16000,\n  fallbacks: \"default\",\n  output_config: { effort: s.effort, format: { type: \"json_schema\", schema: SCHEMA } },\n  system,\n  messages: [{ role: \"user\", content: \"Plan de la semaine :\\n\" + JSON.stringify(plan, null, 1).slice(0, 60000) }],\n};\n\nreturn [{ json: { plan, request } }];\n"
+        "jsCode": "// Prépare la demande à Claude à partir du plan de la semaine envoyé par le radar.\n// Sans relevé, ou pour un essai de liaison, Claude n'est pas appelé : le nœud « Messages du radar » répond.\nconst item = $input.first().json;\nconst s = item.settings;\nconst plan = item.body || {};\nif (plan.test || !plan.releve) return [];\n\nconst texte = { type: \"string\" };\nconst SCHEMA = {\n  type: \"object\",\n  additionalProperties: false,\n  required: [\"statuts\", \"instagram\", \"message_pros\", \"saison\", \"vue_ensemble\", \"a_verifier\"],\n  properties: {\n    statuts: {\n      type: \"array\",\n      items: {\n        type: \"object\", additionalProperties: false, required: [\"produit\", \"fr\", \"ary_latin\", \"ary_arabe\"],\n        properties: { produit: texte, fr: texte, ary_latin: texte, ary_arabe: texte },\n      },\n    },\n    instagram: {\n      type: \"object\", additionalProperties: false, required: [\"fr\", \"ary_latin\", \"idee_photo\"],\n      properties: { fr: texte, ary_latin: texte, idee_photo: texte },\n    },\n    message_pros: {\n      type: \"object\", additionalProperties: false, required: [\"secteur\", \"coffret\", \"fr\", \"ary_arabe\"],\n      properties: { secteur: texte, coffret: texte, fr: texte, ary_arabe: texte },\n    },\n    saison: {\n      type: \"object\", additionalProperties: false, required: [\"titre\", \"action\"],\n      properties: { titre: texte, action: texte },\n    },\n    vue_ensemble: {\n      type: \"object\", additionalProperties: false, required: [\"idee_contenu\", \"initiative\", \"pourquoi\"],\n      properties: { idee_contenu: texte, initiative: texte, pourquoi: texte },\n    },\n    a_verifier: { type: \"array\", items: texte },\n  },\n};\n\nconst system = [\n  `Tu prépares la semaine du digital pour ${s.commerce}, et pour son propriétaire, qui vise aussi un public en France et au Maroc.`,\n  \"Une personne relira, corrigera et validera tout avant publication : tu proposes, elle décide.\",\n  \"\",\n  \"On te donne le plan de la semaine du radar : ce que Fès cherche, les saisons et leurs dates de commande,\",\n  \"ce qu'il faut annoncer en ligne, les professionnels à démarcher avec le coffret à leur proposer,\",\n  \"et la vue d'ensemble du radar (tendances étrangères, apps absentes, produits, villes, initiatives digitales).\",\n  \"\",\n  \"Rédige :\",\n  \"- 3 statuts WhatsApp courts, un par produit de « a_pousser », en français, en darija latine et en darija arabe ;\",\n  \"- 1 publication Instagram pour le magasin, avec une idée de photo faisable au bureau ;\",\n  \"- 1 message de démarchage pour un secteur de « pros », avec le coffret indiqué, en français et en darija arabe ;\",\n  \"- pour la saison la plus proche : une action concrète cette semaine (commander, vitrine, publication) ;\",\n  \"- vue d'ensemble : une idée de contenu tirée des tendances ou des apps absentes, pour le public du digital,\",\n  \"  et l'initiative digitale la plus intéressante à tester ce mois, en trois phrases.\",\n  \"\",\n  \"Règles :\",\n  \"- N'invente aucun prix, aucun chiffre, aucune date ni citation : ce qui doit être vérifié va dans a_verifier.\",\n  \"- Un produit marqué d'un risque (cosmétique, alimentaire, jouet, émail) : rappelle la vérification dans a_verifier.\",\n  \"- Jamais de marque copiée ni le nom d'une marque sur un produit sans marque.\",\n  \"- Longueurs : 250 caractères au plus par statut et par langue ; 700 pour la publication Instagram et pour le message aux pros.\",\n  \"- Phrases courtes, ton de commerçant du quartier, pas de slogan ; peu d'émojis.\",\n  `Public du magasin : ${s.audience_magasin}. Public du digital : ${s.audience_digital}.`,\n  `Semaine du : ${plan.semaine_du}.`,\n].join(\"\\n\");\n\nconst request = {\n  model: s.model,\n  max_tokens: 16000,\n  fallbacks: \"default\",\n  output_config: { effort: s.effort, format: { type: \"json_schema\", schema: SCHEMA } },\n  system,\n  messages: [{ role: \"user\", content: \"Plan de la semaine :\\n\" + JSON.stringify(plan, null, 1).slice(0, 60000) }],\n};\n\nreturn [{ json: { plan, request } }];\n"
       }
     },
     {
-      "id": "bc6738fe-a600-5444-ac94-f89c917cdc8c",
+      "id": "521d1416-fbb6-5725-b992-9ad3de2a9f84",
       "name": "Claude : rédiger la semaine",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -54,6 +85,10 @@
         720,
         0
       ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
       "parameters": {
         "method": "POST",
         "url": "https://api.anthropic.com/v1/messages",
@@ -81,7 +116,7 @@
       }
     },
     {
-      "id": "9c6f38c8-ff5e-5d72-b341-153dd02c3710",
+      "id": "1e85b543-bfd9-512e-937b-761a6a1e9297",
       "name": "Lire la réponse",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -90,12 +125,25 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Lit la réponse de Claude et compose le message Telegram du lundi.\nconst res = $input.first().json;\nconst plan = $(\"Préparer la demande à Claude\").first().json.plan;\nif (res.stop_reason === \"refusal\") return [{ json: { message: \"Plan de la semaine : Claude a refusé la demande. Voir l'exécution dans n8n.\" } }];\nconst text = (res.content || []).filter((b) => b.type === \"text\").map((b) => b.text).join(\"\");\nlet o;\ntry {\n  o = JSON.parse(text);\n} catch (e) {\n  return [{ json: { message: \"Plan de la semaine : réponse illisible. Voir l'exécution dans n8n.\" } }];\n}\nconst saisons = (plan.saisons || []).map((x) => `• ${x.label} : ${x.statut}, ${x.action}`);\nconst parts = [\n  `Plan de la semaine du ${plan.semaine_du} (relevé du ${plan.releve})`,\n  ...(saisons.length ? [\"\", \"Saisons :\", ...saisons] : []),\n  \"\", `Cette semaine : ${o.saison.titre} — ${o.saison.action}`,\n  \"\", \"— Statuts WhatsApp —\",\n  ...o.statuts.flatMap((x) => [`[${x.produit}]`, x.fr, x.ary_latin, x.ary_arabe, \"\"]),\n  \"— Instagram —\", o.instagram.fr, o.instagram.ary_latin, `Photo : ${o.instagram.idee_photo}`,\n  \"\", `— Message aux pros (${o.message_pros.secteur}, coffret ${o.message_pros.coffret}) —`, o.message_pros.fr, o.message_pros.ary_arabe,\n  \"\", \"— Vue d'ensemble —\", `Contenu : ${o.vue_ensemble.idee_contenu}`, `Initiative à tester : ${o.vue_ensemble.initiative}`, o.vue_ensemble.pourquoi,\n];\nif (o.a_verifier && o.a_verifier.length) parts.push(\"\", \"À vérifier avant publication :\", ...o.a_verifier.map((x) => \"• \" + x));\nparts.push(\"\", \"Rien n'est publié : relisez, corrigez, publiez vous-même.\");\nlet message = parts.join(\"\\n\");\nif (message.length > 4000) message = message.slice(0, 3990) + \" […]\";\nreturn [{ json: { message } }];\n"
+        "jsCode": "// ---- Fonctions communes (src/commun.js), ajoutées par build.py en tête de ce nœud ----\nconst LIMITE = 3500; // caractères par message Telegram (Telegram refuse au-delà de 4 096)\n\n// Coupe un texte trop long aux sauts de ligne, sans rien perdre ; une ligne trop longue est coupée à un espace.\nfunction decouper(texte, max = LIMITE) {\n  const morceaux = [];\n  let courant = \"\";\n  const ajouter = (ligne) => {\n    if (courant && courant.length + 1 + ligne.length > max) {\n      morceaux.push(courant);\n      courant = ligne;\n    } else {\n      courant = courant ? courant + \"\\n\" + ligne : ligne;\n    }\n  };\n  for (let ligne of String(texte ?? \"\").split(\"\\n\")) {\n    while (ligne.length > max) {\n      let coupe = ligne.lastIndexOf(\" \", max);\n      if (coupe < max / 2) coupe = max;\n      ajouter(ligne.slice(0, coupe));\n      ligne = ligne.slice(coupe).trimStart();\n    }\n    ajouter(ligne);\n  }\n  if (courant.trim()) morceaux.push(courant);\n  return morceaux;\n}\n\n// Range des blocs de texte dans le moins de messages possible, chacun sous la limite, sans rien perdre.\nfunction assembler(blocs, max = LIMITE) {\n  const messages = [];\n  let courant = \"\";\n  for (const bloc of blocs) {\n    if (!bloc || !String(bloc).trim()) continue;\n    for (const morceau of decouper(bloc, max)) {\n      if (courant && courant.length + 2 + morceau.length > max) {\n        messages.push(courant);\n        courant = morceau;\n      } else {\n        courant = courant ? courant + \"\\n\\n\" + morceau : morceau;\n      }\n    }\n  }\n  if (courant) messages.push(courant);\n  return messages;\n}\n\n// Nombre de jours entre deux dates AAAA-MM-JJ.\nfunction jours(de, a) {\n  return Math.round((Date.parse(a) - Date.parse(de)) / 86400000);\n}\n// Nom lisible d'une source du radar.\nconst NOMS_SOURCES = {\n  gtrends_daily: \"tendances du jour Google\", apple_charts: \"classements App Store\", apple_lookup: \"disponibilité des apps\",\n  autocomplete: \"suggestions Google\", autocomplete_assortiment: \"relevé de l'assortiment\", autocomplete_villes: \"relevé ville par ville\",\n  autocomplete_produits: \"radar produits\", autocomplete_fiche: \"fiches produits\", google_play: \"classements Google Play\",\n};\nfunction nomSource(source) {\n  return NOMS_SOURCES[source] || source;\n}\n// ---- Fin des fonctions communes ----\n\n// Lit la réponse de Claude et compose les brouillons du lundi, en plusieurs messages de moins de\n// 3 500 caractères : rien n'est coupé, et « À vérifier » arrive toujours, avec le dernier message.\nconst res = $input.first().json;\nconst plan = $(\"Préparer la demande à Claude\").first().json.plan;\nconst sansBrouillon = \"Le plan du radar vous a été envoyé plus haut, sans brouillons.\";\nif (res.stop_reason === \"refusal\") {\n  return [{ json: { text: `Plan de la semaine : Claude a refusé la demande. ${sansBrouillon}` } }];\n}\nconst brut = (res.content || []).filter((b) => b.type === \"text\").map((b) => b.text).join(\"\");\nlet o;\ntry {\n  o = JSON.parse(brut);\n} catch (e) {\n  return [{ json: { text: `Plan de la semaine : réponse de Claude illisible (fin : ${res.stop_reason || \"inconnue\"}). `\n    + `${sansBrouillon} Le détail est dans l'exécution n8n.` } }];\n}\nconst lignes = (...xs) => xs.filter((x) => x && String(x).trim()).join(\"\\n\");\nconst ig = o.instagram || {};\nconst pros = o.message_pros || {};\nconst saison = o.saison || {};\nconst vue = o.vue_ensemble || {};\nconst verifier = (o.a_verifier || []).map((x) => \"• \" + x);\n\nconst messages = [\n  ...assembler([\n    `Brouillons de la semaine du ${plan.semaine_du}`,\n    \"— Statuts WhatsApp —\",\n    ...(o.statuts || []).map((x) => lignes(`[${x.produit}]`, x.fr, x.ary_latin, x.ary_arabe)),\n  ]),\n  ...assembler([\n    lignes(\"— Instagram —\", ig.fr, ig.ary_latin, ig.idee_photo && `Photo : ${ig.idee_photo}`),\n    lignes(`— Message aux pros (${pros.secteur || \"?\"}, coffret ${pros.coffret || \"?\"}) —`, pros.fr, pros.ary_arabe),\n  ]),\n  ...assembler([\n    saison.titre ? `Cette semaine : ${saison.titre}. ${saison.action || \"\"}` : \"\",\n    lignes(\"— Vue d'ensemble —\", vue.idee_contenu && `Contenu : ${vue.idee_contenu}`,\n      vue.initiative && `Initiative à tester : ${vue.initiative}`, vue.pourquoi),\n    verifier.length ? lignes(\"À vérifier avant publication :\", ...verifier) : \"\",\n    \"Rien n'est publié : relisez, corrigez, publiez vous-même.\",\n  ]),\n];\nreturn messages.map((text) => ({ json: { text } }));\n"
       }
     },
     {
-      "id": "f32626f1-f21e-5188-99e2-2c446fcd8b99",
-      "name": "Telegram : plan de la semaine",
+      "id": "911f23e5-a5c1-56ad-8bc7-1de93435f892",
+      "name": "Claude en échec",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        220
+      ],
+      "parameters": {
+        "jsCode": "// Claude n'a pas répondu, même après un second essai (clé refusée, service saturé, délai dépassé) :\n// un message le dit au lieu de se taire.\nconst e = $input.first().json.error;\nconst raison = String(typeof e === \"string\" ? e : (e && (e.message || e.description)) || \"erreur inconnue\").slice(0, 200);\nconst prep = $(\"Préparer la demande à Claude\").first().json;\nif (prep.plan) {\n  return [{ json: { text: `Plan de la semaine : Claude n'a pas répondu (${raison}). `\n    + \"Le plan du radar vous a été envoyé plus haut, sans brouillons. Rien n'est publié.\" } }];\n}\nconst noms = (prep.candidates || []).slice(0, 8).map((c) => \"• \" + c.title);\nconst lignes = [`Contenu réactif : Claude n'a pas répondu (${raison}). Aucun brouillon aujourd'hui.`];\nif (noms.length) lignes.push(\"\", \"Candidats du jour, à regarder vous-même :\", ...noms);\nreturn [{ json: { text: lignes.join(\"\\n\") } }];\n"
+      }
+    },
+    {
+      "id": "0af76879-e14f-514c-8dc1-d2f7e0e4d2c0",
+      "name": "Telegram : brouillons",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
@@ -104,7 +152,7 @@
       ],
       "parameters": {
         "chatId": "={{ $('Réglages').first().json.settings.telegram_chat_id }}",
-        "text": "={{ $json.message }}",
+        "text": "={{ $json.text }}",
         "additionalFields": {
           "appendAttribution": false,
           "disable_web_page_preview": true
@@ -128,7 +176,23 @@
       "main": [
         [
           {
+            "node": "Messages du radar",
+            "type": "main",
+            "index": 0
+          },
+          {
             "node": "Préparer la demande à Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Messages du radar": {
+      "main": [
+        [
+          {
+            "node": "Telegram : plan du radar",
             "type": "main",
             "index": 0
           }
@@ -154,6 +218,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Claude en échec",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -161,7 +232,18 @@
       "main": [
         [
           {
-            "node": "Telegram : plan de la semaine",
+            "node": "Telegram : brouillons",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude en échec": {
+      "main": [
+        [
+          {
+            "node": "Telegram : brouillons",
             "type": "main",
             "index": 0
           }

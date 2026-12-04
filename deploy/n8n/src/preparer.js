@@ -3,6 +3,7 @@ const item = $input.first().json;
 const s = item.settings;
 let source, candidates;
 
+if (item.body && item.body.test) return []; // essai de liaison : le nœud Alerte santé répond, sans Claude
 if (item.body && Array.isArray(item.body.candidates)) {
   source = "radar";
   candidates = item.body.candidates.slice(0, 8);
@@ -93,4 +94,5 @@ const request = {
   }],
 };
 
-return [{ json: { source, candidates, request } }];
+const day = (item.body && item.body.day) || new Date().toISOString().slice(0, 10);
+return [{ json: { source, candidates, request, day } }];

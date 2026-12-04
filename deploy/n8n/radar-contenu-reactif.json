@@ -63,7 +63,38 @@
         100
       ],
       "parameters": {
-        "jsCode": "// Réglages du flux « Radar : contenu réactif ». Modifiez seulement cet objet.\nconst REGLAGES = {\n  // Votre identifiant de discussion Telegram (voir deploy/README.md, étape 2).\n  telegram_chat_id: \"\",\n\n  // Modèle Claude et niveau d'effort. Environ 0,05 à 0,10 $ par jour pour un appel quotidien (estimation).\n  model: \"claude-opus-5-5\",\n  effort: \"medium\",\n\n  // Public visé, pour adapter le ton.\n  audience_fr: \"entrepreneurs, indépendants et curieux du numérique en France et en Belgique\",\n  audience_ary: \"jeunes actifs et créateurs au Maroc et dans la diaspora\",\n\n  // Comptes Blotato où programmer un texte validé (laisser la liste vide pour publier vous-même).\n  // platform : linkedin, threads, twitter, bluesky, facebook (pageId requis) ; langue : fr, ary_latin, ary_arabe.\n  // Les vidéos (TikTok, Instagram, YouTube) ne sont jamais programmées : vous recevez le script et filmez.\n  blotato: [\n    // { accountId: \"12345\", platform: \"linkedin\", langue: \"fr\" },\n    // { accountId: \"67890\", platform: \"threads\", langue: \"ary_latin\" },\n  ],\n\n  // Alerte Telegram quand une source du radar répond moins de 90 % des jours (après 3 jours observés).\n  alerte_sante: true,\n};\n\nreturn $input.all().map((item) => ({ json: { ...item.json, settings: REGLAGES } }));\n"
+        "jsCode": "// Réglages du flux « Radar : contenu réactif ». Modifiez seulement cet objet.\nconst REGLAGES = {\n  // Votre identifiant de discussion Telegram (voir deploy/README.md, étape 2).\n  telegram_chat_id: \"\",\n\n  // Modèle Claude et niveau d'effort. Environ 0,05 à 0,10 $ par jour pour un appel quotidien (estimation).\n  model: \"claude-opus-5-5\",\n  effort: \"medium\",\n\n  // Public visé, pour adapter le ton.\n  audience_fr: \"entrepreneurs, indépendants et curieux du numérique en France et en Belgique\",\n  audience_ary: \"jeunes actifs et créateurs au Maroc et dans la diaspora\",\n\n  // Comptes Blotato où programmer un texte validé (laisser la liste vide pour publier vous-même).\n  // platform : linkedin, threads, twitter, bluesky, facebook (pageId requis) ; langue : fr, ary_latin, ary_arabe.\n  // Les vidéos (TikTok, Instagram, YouTube) ne sont jamais programmées : vous recevez le script et filmez.\n  blotato: [\n    // { accountId: \"12345\", platform: \"linkedin\", langue: \"fr\" },\n    // { accountId: \"67890\", platform: \"threads\", langue: \"ary_latin\" },\n  ],\n\n  // Alerte Telegram quand une source du radar n'a plus de relevé complet (plus de 2 jours pour une\n  // source quotidienne, plus de 8 pour une source du lundi). Une même alerte est rappelée tous les\n  // rappel_alerte_jours jours, pas chaque matin.\n  alerte_sante: true,\n  rappel_alerte_jours: 3,\n\n  // Sans brouillon depuis ce nombre de jours, un court message le dit (une fois par période).\n  silence_jours: 7,\n};\n\nreturn $input.all().map((item) => ({ json: { ...item.json, settings: REGLAGES } }));\n"
+      }
+    },
+    {
+      "id": "7187e790-add6-5655-addf-6642ccec8f2b",
+      "name": "Alerte santé",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        -220
+      ],
+      "parameters": {
+        "jsCode": "// ---- Fonctions communes (src/commun.js), ajoutées par build.py en tête de ce nœud ----\nconst LIMITE = 3500; // caractères par message Telegram (Telegram refuse au-delà de 4 096)\n\n// Coupe un texte trop long aux sauts de ligne, sans rien perdre ; une ligne trop longue est coupée à un espace.\nfunction decouper(texte, max = LIMITE) {\n  const morceaux = [];\n  let courant = \"\";\n  const ajouter = (ligne) => {\n    if (courant && courant.length + 1 + ligne.length > max) {\n      morceaux.push(courant);\n      courant = ligne;\n    } else {\n      courant = courant ? courant + \"\\n\" + ligne : ligne;\n    }\n  };\n  for (let ligne of String(texte ?? \"\").split(\"\\n\")) {\n    while (ligne.length > max) {\n      let coupe = ligne.lastIndexOf(\" \", max);\n      if (coupe < max / 2) coupe = max;\n      ajouter(ligne.slice(0, coupe));\n      ligne = ligne.slice(coupe).trimStart();\n    }\n    ajouter(ligne);\n  }\n  if (courant.trim()) morceaux.push(courant);\n  return morceaux;\n}\n\n// Range des blocs de texte dans le moins de messages possible, chacun sous la limite, sans rien perdre.\nfunction assembler(blocs, max = LIMITE) {\n  const messages = [];\n  let courant = \"\";\n  for (const bloc of blocs) {\n    if (!bloc || !String(bloc).trim()) continue;\n    for (const morceau of decouper(bloc, max)) {\n      if (courant && courant.length + 2 + morceau.length > max) {\n        messages.push(courant);\n        courant = morceau;\n      } else {\n        courant = courant ? courant + \"\\n\\n\" + morceau : morceau;\n      }\n    }\n  }\n  if (courant) messages.push(courant);\n  return messages;\n}\n\n// Nombre de jours entre deux dates AAAA-MM-JJ.\nfunction jours(de, a) {\n  return Math.round((Date.parse(a) - Date.parse(de)) / 86400000);\n}\n// Nom lisible d'une source du radar.\nconst NOMS_SOURCES = {\n  gtrends_daily: \"tendances du jour Google\", apple_charts: \"classements App Store\", apple_lookup: \"disponibilité des apps\",\n  autocomplete: \"suggestions Google\", autocomplete_assortiment: \"relevé de l'assortiment\", autocomplete_villes: \"relevé ville par ville\",\n  autocomplete_produits: \"radar produits\", autocomplete_fiche: \"fiches produits\", google_play: \"classements Google Play\",\n};\nfunction nomSource(source) {\n  return NOMS_SOURCES[source] || source;\n}\n// ---- Fin des fonctions communes ----\n\n// Avis du radar, avant tout appel à Claude : essai de liaison, santé des sources, relevés trop\n// vieux, et « aucun brouillon depuis N jours ». Un incident déjà signalé n'est rappelé que tous\n// les rappel_alerte_jours jours ; un incident réglé n'est plus cité.\nconst item = $input.first().json;\nconst s = item.settings;\nconst b = item.body;\nif (!b || typeof b !== \"object\") return []; // formulaire « Tendance repérée » : rien à signaler\nif (b.test) return [{ json: { text: \"Liaison OK : le radar joint le flux « contenu réactif ». Aucun appel à Claude.\" } }];\nif (!Array.isArray(b.candidates)) return [];\nconst jour = b.day || new Date().toISOString().slice(0, 10);\nconst etat = $getWorkflowStaticData(\"global\");\n\nconst nom = (r) => nomSource(r.source);\n\n// Contrat « Santé » : cadence, dernier_ok, jours_sans_releve, en_retard. Ancienne forme : taux de jours bons.\nfunction sante(rows) {\n  if (rows.some((r) => \"en_retard\" in r)) {\n    return rows.filter((r) => r.en_retard).map((r) => ({\n      cle: r.source,\n      texte: r.dernier_ok\n        ? `${nom(r)} : pas de relevé complet depuis ${r.jours_sans_releve} jours (dernier : ${r.dernier_ok})`\n        : `${nom(r)} : aucun relevé complet sur la période`,\n    }));\n  }\n  return rows.filter((r) => r.days_observed >= 3 && r.day_rate < 0.9)\n    .map((r) => ({ cle: r.source, texte: `${nom(r)} : ${Math.round(r.day_rate * 100)} % de jours bons sur ${r.days_observed}` }));\n}\n\nconst lignes = [];\nif (s.alerte_sante) {\n  const alertes = [...sante(Array.isArray(b.health) ? b.health : []),\n    ...(b.avertissements || []).map((t) => ({ cle: t, texte: t }))];\n  const cle = alertes.map((a) => a.cle).sort().join(\"|\");\n  const deja = etat.alerte && etat.alerte.cle === cle && jours(etat.alerte.jour, jour) < (s.rappel_alerte_jours || 3);\n  if (!alertes.length) etat.alerte = null;\n  else if (!deja) {\n    lignes.push(...alertes.map((a) => \"• \" + a.texte));\n    etat.alerte = { cle, jour };\n  }\n}\n\nconst reference = etat.dernier_brouillon || etat.debut || (etat.debut = jour);\nconst sans = jours(reference, jour);\nconst periode = s.silence_jours || 7;\nif (sans >= periode && (!etat.dernier_silence || jours(etat.dernier_silence, jour) >= periode)) {\n  lignes.push(`• aucun brouillon depuis ${sans} jours : Claude n'a rien retenu de transposable. Le radar tourne.`\n    + \" Une tendance repérée vous-même ? Formulaire « Tendance repérée ».\");\n  etat.dernier_silence = jour;\n}\nif (!lignes.length) return [];\nreturn decouper(\"Radar : à surveiller\\n\" + lignes.join(\"\\n\")).map((text) => ({ json: { text } }));\n"
+      }
+    },
+    {
+      "id": "c1899384-1a90-573e-9f7f-6bae77a635d8",
+      "name": "Telegram : alerte santé",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        -220
+      ],
+      "parameters": {
+        "chatId": "={{ $('Réglages').first().json.settings.telegram_chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
       }
     },
     {
@@ -76,7 +107,7 @@
         100
       ],
       "parameters": {
-        "jsCode": "// Normalise les deux entrées (radar ou formulaire) et prépare la requête à l'API Claude.\nconst item = $input.first().json;\nconst s = item.settings;\nlet source, candidates;\n\nif (item.body && Array.isArray(item.body.candidates)) {\n  source = \"radar\";\n  candidates = item.body.candidates.slice(0, 8);\n} else {\n  // Formulaire « Tendance repérée » : une tendance vue par vous (TikTok, Instagram…).\n  const label = (start) => Object.keys(item).find((k) => k.toLowerCase().startsWith(start));\n  const tendance = String(item[label(\"tendance\")] || \"\").trim();\n  if (!tendance) return [];\n  source = \"formulaire\";\n  candidates = [{\n    id: \"manuel:\" + Date.now(),\n    kind: \"tendance_reperee\",\n    title: tendance.slice(0, 300),\n    signal: { source: \"repérée par vous\" },\n    presence: { FR: \"à vérifier\", MA: \"à vérifier\" },\n    context: [item[label(\"lien\")], item[label(\"pourquoi\")]].filter(Boolean).map(String),\n  }];\n}\nif (!candidates.length) return [];\n\nconst SCHEMA = {\n  type: \"object\",\n  additionalProperties: false,\n  required: [\"choice\", \"reason\", \"rejected\", \"draft\"],\n  properties: {\n    choice: { type: \"string\", description: \"id du candidat retenu, ou chaîne vide si aucun ne convient\" },\n    reason: { type: \"string\" },\n    rejected: {\n      type: \"array\",\n      items: {\n        type: \"object\", additionalProperties: false, required: [\"id\", \"reason\"],\n        properties: { id: { type: \"string\" }, reason: { type: \"string\" } },\n      },\n    },\n    draft: {\n      type: \"object\",\n      additionalProperties: false,\n      required: [\"format\", \"angle\", \"post_fr\", \"post_ary_latin\", \"post_ary_arabe\", \"video_script\",\n                 \"hashtags\", \"check_before_posting\", \"ai_generated_visuals\"],\n      properties: {\n        format: { type: \"string\", enum: [\"post\", \"carrousel\", \"video_courte\", \"aucun\"] },\n        angle: { type: \"string\" },\n        post_fr: { type: \"string\" },\n        post_ary_latin: { type: \"string\" },\n        post_ary_arabe: { type: \"string\" },\n        video_script: { type: \"string\" },\n        hashtags: { type: \"array\", items: { type: \"string\" } },\n        check_before_posting: { type: \"array\", items: { type: \"string\" } },\n        ai_generated_visuals: { type: \"boolean\" },\n      },\n    },\n  },\n};\n\nconst system = [\n  \"Tu prépares un brouillon de publication pour un créateur francophone qui vit entre la France et le Maroc et écrit aussi en darija.\",\n  \"Il relira, corrigera et validera lui-même le texte avant toute publication : tu proposes, il décide.\",\n  \"\",\n  \"On te donne des candidats repérés aux États-Unis ou ailleurs et encore peu présents en France ou au Maroc.\",\n  \"Choisis-en AU PLUS UN qui se prête à un contenu utile ou divertissant pour ces publics :\",\n  \"un format, un produit, une app, un usage ou un concept transposable.\",\n  \"Écarte : l'actualité, le sport, les résultats, les célébrités, la politique, les décès et les drames,\",\n  \"tout ce qui vise des mineurs, les allégations de santé, les jeux d'argent et les paris, l'alcool et la nicotine,\",\n  \"le conseil financier. Si rien ne convient, renvoie choice vide et format « aucun » : c'est une bonne réponse.\",\n  \"\",\n  \"Règles de rédaction :\",\n  \"- Écris comme un humain qui partage une découverte, pas comme une marque. Phrases courtes, un seul message par texte.\",\n  \"- N'invente aucun chiffre, aucune date ni citation. Ce qui doit être vérifié va dans check_before_posting.\",\n  \"- Le texte français fait 1 200 caractères au plus ; les deux textes en darija disent la même chose, naturellement,\",\n  \"  l'un en graphie latine (arabizi, chiffres 3, 7, 9 si besoin), l'autre en graphie arabe.\",\n  \"- 5 hashtags au plus. Pas d'émoji en excès.\",\n  \"- Si le format est une vidéo courte, écris un script de 30 à 45 secondes à filmer par l'auteur lui-même.\",\n  \"- ai_generated_visuals vaut true seulement si tu proposes des visuels à générer par IA (ils devront alors être étiquetés).\",\n  \"\",\n  `Public en français : ${s.audience_fr}. Public en darija : ${s.audience_ary}.`,\n  `Date du jour : ${new Date().toISOString().slice(0, 10)}.`,\n].join(\"\\n\");\n\nconst request = {\n  model: s.model,\n  max_tokens: 16000,\n  fallbacks: \"default\",\n  output_config: { effort: s.effort, format: { type: \"json_schema\", schema: SCHEMA } },\n  system,\n  messages: [{\n    role: \"user\",\n    content: \"Candidats du jour (\" + source + \") :\\n\" + JSON.stringify(candidates, null, 1),\n  }],\n};\n\nreturn [{ json: { source, candidates, request } }];\n"
+        "jsCode": "// Normalise les deux entrées (radar ou formulaire) et prépare la requête à l'API Claude.\nconst item = $input.first().json;\nconst s = item.settings;\nlet source, candidates;\n\nif (item.body && item.body.test) return []; // essai de liaison : le nœud Alerte santé répond, sans Claude\nif (item.body && Array.isArray(item.body.candidates)) {\n  source = \"radar\";\n  candidates = item.body.candidates.slice(0, 8);\n} else {\n  // Formulaire « Tendance repérée » : une tendance vue par vous (TikTok, Instagram…).\n  const label = (start) => Object.keys(item).find((k) => k.toLowerCase().startsWith(start));\n  const tendance = String(item[label(\"tendance\")] || \"\").trim();\n  if (!tendance) return [];\n  source = \"formulaire\";\n  candidates = [{\n    id: \"manuel:\" + Date.now(),\n    kind: \"tendance_reperee\",\n    title: tendance.slice(0, 300),\n    signal: { source: \"repérée par vous\" },\n    presence: { FR: \"à vérifier\", MA: \"à vérifier\" },\n    context: [item[label(\"lien\")], item[label(\"pourquoi\")]].filter(Boolean).map(String),\n  }];\n}\nif (!candidates.length) return [];\n\nconst SCHEMA = {\n  type: \"object\",\n  additionalProperties: false,\n  required: [\"choice\", \"reason\", \"rejected\", \"draft\"],\n  properties: {\n    choice: { type: \"string\", description: \"id du candidat retenu, ou chaîne vide si aucun ne convient\" },\n    reason: { type: \"string\" },\n    rejected: {\n      type: \"array\",\n      items: {\n        type: \"object\", additionalProperties: false, required: [\"id\", \"reason\"],\n        properties: { id: { type: \"string\" }, reason: { type: \"string\" } },\n      },\n    },\n    draft: {\n      type: \"object\",\n      additionalProperties: false,\n      required: [\"format\", \"angle\", \"post_fr\", \"post_ary_latin\", \"post_ary_arabe\", \"video_script\",\n                 \"hashtags\", \"check_before_posting\", \"ai_generated_visuals\"],\n      properties: {\n        format: { type: \"string\", enum: [\"post\", \"carrousel\", \"video_courte\", \"aucun\"] },\n        angle: { type: \"string\" },\n        post_fr: { type: \"string\" },\n        post_ary_latin: { type: \"string\" },\n        post_ary_arabe: { type: \"string\" },\n        video_script: { type: \"string\" },\n        hashtags: { type: \"array\", items: { type: \"string\" } },\n        check_before_posting: { type: \"array\", items: { type: \"string\" } },\n        ai_generated_visuals: { type: \"boolean\" },\n      },\n    },\n  },\n};\n\nconst system = [\n  \"Tu prépares un brouillon de publication pour un créateur francophone qui vit entre la France et le Maroc et écrit aussi en darija.\",\n  \"Il relira, corrigera et validera lui-même le texte avant toute publication : tu proposes, il décide.\",\n  \"\",\n  \"On te donne des candidats repérés aux États-Unis ou ailleurs et encore peu présents en France ou au Maroc.\",\n  \"Choisis-en AU PLUS UN qui se prête à un contenu utile ou divertissant pour ces publics :\",\n  \"un format, un produit, une app, un usage ou un concept transposable.\",\n  \"Écarte : l'actualité, le sport, les résultats, les célébrités, la politique, les décès et les drames,\",\n  \"tout ce qui vise des mineurs, les allégations de santé, les jeux d'argent et les paris, l'alcool et la nicotine,\",\n  \"le conseil financier. Si rien ne convient, renvoie choice vide et format « aucun » : c'est une bonne réponse.\",\n  \"\",\n  \"Règles de rédaction :\",\n  \"- Écris comme un humain qui partage une découverte, pas comme une marque. Phrases courtes, un seul message par texte.\",\n  \"- N'invente aucun chiffre, aucune date ni citation. Ce qui doit être vérifié va dans check_before_posting.\",\n  \"- Le texte français fait 1 200 caractères au plus ; les deux textes en darija disent la même chose, naturellement,\",\n  \"  l'un en graphie latine (arabizi, chiffres 3, 7, 9 si besoin), l'autre en graphie arabe.\",\n  \"- 5 hashtags au plus. Pas d'émoji en excès.\",\n  \"- Si le format est une vidéo courte, écris un script de 30 à 45 secondes à filmer par l'auteur lui-même.\",\n  \"- ai_generated_visuals vaut true seulement si tu proposes des visuels à générer par IA (ils devront alors être étiquetés).\",\n  \"\",\n  `Public en français : ${s.audience_fr}. Public en darija : ${s.audience_ary}.`,\n  `Date du jour : ${new Date().toISOString().slice(0, 10)}.`,\n].join(\"\\n\");\n\nconst request = {\n  model: s.model,\n  max_tokens: 16000,\n  fallbacks: \"default\",\n  output_config: { effort: s.effort, format: { type: \"json_schema\", schema: SCHEMA } },\n  system,\n  messages: [{\n    role: \"user\",\n    content: \"Candidats du jour (\" + source + \") :\\n\" + JSON.stringify(candidates, null, 1),\n  }],\n};\n\nconst day = (item.body && item.body.day) || new Date().toISOString().slice(0, 10);\nreturn [{ json: { source, candidates, request, day } }];\n"
       }
     },
     {
@@ -88,6 +119,10 @@
         720,
         100
       ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
       "parameters": {
         "method": "POST",
         "url": "https://api.anthropic.com/v1/messages",
@@ -115,6 +150,19 @@
       }
     },
     {
+      "id": "817f91dd-5324-595c-8cb4-0f32f18bc168",
+      "name": "Suivi de Claude",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        -60
+      ],
+      "parameters": {
+        "jsCode": "// Suivi de la réponse de Claude : prévient si Claude refuse ou répond de façon illisible, et note le\n// jour du dernier brouillon (le nœud « Alerte santé » dit quand il n'y en a plus depuis longtemps).\nconst res = $input.first().json;\nconst prep = $(\"Préparer la demande à Claude\").first().json;\nconst jour = prep.day || new Date().toISOString().slice(0, 10);\nif (res.stop_reason === \"refusal\") {\n  return [{ json: { text: \"Contenu réactif : Claude a refusé la demande du jour. Aucun brouillon aujourd'hui.\" } }];\n}\nconst brut = (res.content || []).filter((b) => b.type === \"text\").map((b) => b.text).join(\"\");\nlet out;\ntry {\n  out = JSON.parse(brut);\n} catch (e) {\n  return [{ json: { text: `Contenu réactif : réponse de Claude illisible (fin : ${res.stop_reason || \"inconnue\"}). `\n    + \"Aucun brouillon aujourd'hui. Le détail est dans l'exécution n8n.\" } }];\n}\nif (out.choice && out.draft && out.draft.format !== \"aucun\") $getWorkflowStaticData(\"global\").dernier_brouillon = jour;\nreturn [];\n"
+      }
+    },
+    {
       "id": "4933aa4b-e840-51b9-9c7a-4eedbd616c33",
       "name": "Lire la réponse",
       "type": "n8n-nodes-base.code",
@@ -124,7 +172,38 @@
         100
       ],
       "parameters": {
-        "jsCode": "// Lit la réponse de Claude ; ne continue que si un brouillon a été rédigé.\nconst res = $input.first().json;\nconst prep = $(\"Préparer la demande à Claude\").first().json;\nif (res.stop_reason === \"refusal\") return [];\nconst text = (res.content || []).filter((b) => b.type === \"text\").map((b) => b.text).join(\"\");\nlet out;\ntry {\n  out = JSON.parse(text);\n} catch (e) {\n  return [];\n}\nif (!out.choice || !out.draft || out.draft.format === \"aucun\") return [];\nconst c = prep.candidates.find((x) => x.id === out.choice) || { title: out.choice, kind: \"?\" };\nconst d = out.draft;\n\nconst parts = [\n  `Brouillon du radar (${prep.source}) : ${d.format}`,\n  `Tendance : ${c.title} [${c.kind}]`,\n  `Pourquoi : ${out.reason}`,\n  `Angle : ${d.angle}`,\n  \"\",\n  \"— Français —\", d.post_fr,\n  \"\", \"— Darija (latin) —\", d.post_ary_latin,\n  \"\", \"— Darija (arabe) —\", d.post_ary_arabe,\n];\nif (d.video_script) parts.push(\"\", \"— Script vidéo (à filmer vous-même) —\", d.video_script);\nif (d.hashtags && d.hashtags.length) parts.push(\"\", \"Hashtags : \" + d.hashtags.join(\" \"));\nif (d.check_before_posting && d.check_before_posting.length) {\n  parts.push(\"\", \"À vérifier avant publication :\", ...d.check_before_posting.map((x) => \"• \" + x));\n}\nif (d.ai_generated_visuals) parts.push(\"\", \"Visuels générés par IA proposés : étiquette « contenu généré par IA » obligatoire.\");\nconst model = res.model ? ` (rédigé par ${res.model})` : \"\";\nlet message = parts.join(\"\\n\") + model;\nif (message.length > 3500) message = message.slice(0, 3490) + \" […]\";\n\nreturn [{ json: { candidate: c, draft: d, reason: out.reason, message } }];\n"
+        "jsCode": "// Lit la réponse de Claude ; ne continue que si un brouillon a été rédigé.\n// Rend UN élément : l'en-tête (tendance, pourquoi, angle, « À vérifier », mention IA) et la liste des\n// textes, chacun entier. Rien n'est coupé : le nœud « Découper » envoie un message par texte.\nconst res = $input.first().json;\nconst prep = $(\"Préparer la demande à Claude\").first().json;\nif (res.stop_reason === \"refusal\") return [];\nconst brut = (res.content || []).filter((b) => b.type === \"text\").map((b) => b.text).join(\"\");\nlet out;\ntry {\n  out = JSON.parse(brut);\n} catch (e) {\n  return [];\n}\nif (!out.choice || !out.draft || out.draft.format === \"aucun\") return [];\nconst c = prep.candidates.find((x) => x.id === out.choice) || { title: out.choice, kind: \"?\" };\nconst d = out.draft;\nconst modele = res.model ? ` (rédigé par ${res.model})` : \"\";\n\nconst textes = [\n  `Brouillon : ${c.title}\\n\\n— Français —\\n${d.post_fr}`,\n  `— Darija (latin) —\\n${d.post_ary_latin}`,\n  `— Darija (arabe) —\\n${d.post_ary_arabe}`,\n];\nif (d.video_script) textes.push(`— Script vidéo (à filmer vous-même) —\\n${d.video_script}`);\n\n// Ce qui ne doit jamais disparaître de l'en-tête : la liste « À vérifier » et la mention IA.\nconst verifier = (d.check_before_posting || []).map((x) => \"• \" + x);\nconst ia = d.ai_generated_visuals ? \"Visuels générés par IA proposés : étiquette « contenu généré par IA » obligatoire.\" : \"\";\nlet fixe = [verifier.length ? [\"À vérifier avant publication :\", ...verifier].join(\"\\n\") : \"\", ia].filter(Boolean).join(\"\\n\\n\");\nif (fixe.length > 2500) { // liste très longue : elle part entière dans les textes, l'en-tête y renvoie\n  textes.push(fixe);\n  fixe = [\"À vérifier avant publication : voir la liste juste au-dessus.\", ia].filter(Boolean).join(\"\\n\\n\");\n}\nlet tete = [\n  `Brouillon du radar (${prep.source}) : ${d.format}${modele}`,\n  `Tendance : ${c.title} [${c.kind}]`,\n  `Pourquoi : ${out.reason}`,\n  `Angle : ${d.angle}`,\n  ...(d.hashtags && d.hashtags.length ? [`Hashtags : ${d.hashtags.join(\" \")}`] : []),\n].join(\"\\n\");\nconst place = 3300 - fixe.length; // l'en-tête reçoit encore le lien du formulaire\nif (tete.length > place) tete = tete.slice(0, place) + \" […]\";\nconst entete = fixe ? `${tete}\\n\\n${fixe}` : tete;\n\nreturn [{ json: { candidate: c, draft: d, reason: out.reason, entete, textes } }];\n"
+      }
+    },
+    {
+      "id": "fcf127f8-0777-59c5-8e22-400c29e3775e",
+      "name": "Découper",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        100
+      ],
+      "parameters": {
+        "jsCode": "// ---- Fonctions communes (src/commun.js), ajoutées par build.py en tête de ce nœud ----\nconst LIMITE = 3500; // caractères par message Telegram (Telegram refuse au-delà de 4 096)\n\n// Coupe un texte trop long aux sauts de ligne, sans rien perdre ; une ligne trop longue est coupée à un espace.\nfunction decouper(texte, max = LIMITE) {\n  const morceaux = [];\n  let courant = \"\";\n  const ajouter = (ligne) => {\n    if (courant && courant.length + 1 + ligne.length > max) {\n      morceaux.push(courant);\n      courant = ligne;\n    } else {\n      courant = courant ? courant + \"\\n\" + ligne : ligne;\n    }\n  };\n  for (let ligne of String(texte ?? \"\").split(\"\\n\")) {\n    while (ligne.length > max) {\n      let coupe = ligne.lastIndexOf(\" \", max);\n      if (coupe < max / 2) coupe = max;\n      ajouter(ligne.slice(0, coupe));\n      ligne = ligne.slice(coupe).trimStart();\n    }\n    ajouter(ligne);\n  }\n  if (courant.trim()) morceaux.push(courant);\n  return morceaux;\n}\n\n// Range des blocs de texte dans le moins de messages possible, chacun sous la limite, sans rien perdre.\nfunction assembler(blocs, max = LIMITE) {\n  const messages = [];\n  let courant = \"\";\n  for (const bloc of blocs) {\n    if (!bloc || !String(bloc).trim()) continue;\n    for (const morceau of decouper(bloc, max)) {\n      if (courant && courant.length + 2 + morceau.length > max) {\n        messages.push(courant);\n        courant = morceau;\n      } else {\n        courant = courant ? courant + \"\\n\\n\" + morceau : morceau;\n      }\n    }\n  }\n  if (courant) messages.push(courant);\n  return messages;\n}\n\n// Nombre de jours entre deux dates AAAA-MM-JJ.\nfunction jours(de, a) {\n  return Math.round((Date.parse(a) - Date.parse(de)) / 86400000);\n}\n// Nom lisible d'une source du radar.\nconst NOMS_SOURCES = {\n  gtrends_daily: \"tendances du jour Google\", apple_charts: \"classements App Store\", apple_lookup: \"disponibilité des apps\",\n  autocomplete: \"suggestions Google\", autocomplete_assortiment: \"relevé de l'assortiment\", autocomplete_villes: \"relevé ville par ville\",\n  autocomplete_produits: \"radar produits\", autocomplete_fiche: \"fiches produits\", google_play: \"classements Google Play\",\n};\nfunction nomSource(source) {\n  return NOMS_SOURCES[source] || source;\n}\n// ---- Fin des fonctions communes ----\n\n// Un message Telegram par texte du brouillon, chacun entier ; un texte de plus de 3 500 caractères\n// part en plusieurs messages, sans rien perdre.\nconst r = $input.first().json;\nreturn (r.textes || []).flatMap((t) => decouper(t)).map((text) => ({ json: { text } }));\n"
+      }
+    },
+    {
+      "id": "6ade2a54-b430-5abd-ace2-1efa65626a3c",
+      "name": "Telegram : textes",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        100
+      ],
+      "parameters": {
+        "chatId": "={{ $('Réglages').first().json.settings.telegram_chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
       }
     },
     {
@@ -133,12 +212,13 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1200,
+        1680,
         100
       ],
+      "executeOnce": true,
       "parameters": {
         "chatId": "={{ $('Réglages').first().json.settings.telegram_chat_id }}",
-        "text": "={{ $json.message }}\n\nPour décider, ouvrez ce formulaire (valable 48 h) :\n{{ $execution.resumeFormUrl }}",
+        "text": "={{ $('Lire la réponse').first().json.entete }}\n\nPour décider, ouvrez ce formulaire (valable 48 h) :\n{{ $execution.resumeFormUrl }}",
         "additionalFields": {
           "appendAttribution": false,
           "disable_web_page_preview": true
@@ -151,7 +231,7 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        1440,
+        1920,
         100
       ],
       "webhookId": "2d63d7e3-1584-57c4-a91f-2a120b79bb47",
@@ -191,7 +271,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1680,
+        2160,
         0
       ],
       "parameters": {
@@ -204,7 +284,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1920,
+        2400,
         0
       ],
       "parameters": {
@@ -226,7 +306,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        2160,
+        2640,
         0
       ],
       "parameters": {
@@ -244,7 +324,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1680,
+        2160,
         220
       ],
       "parameters": {
@@ -257,7 +337,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1920,
+        2400,
         220
       ],
       "parameters": {
@@ -270,26 +350,26 @@
       }
     },
     {
-      "id": "7187e790-add6-5655-addf-6642ccec8f2b",
-      "name": "Alerte santé",
+      "id": "3b42392f-09c7-51a7-8a80-1897d2a587bc",
+      "name": "Claude en échec",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        480,
+        960,
         320
       ],
       "parameters": {
-        "jsCode": "// Alerte si une source du radar répond mal (pilote de 14 jours).\nconst item = $input.first().json;\nif (!item.settings.alerte_sante || !item.body || !Array.isArray(item.body.health)) return [];\nconst bad = item.body.health.filter((r) => r.days_observed >= 3 && r.day_rate < 0.9);\nif (!bad.length) return [];\nconst lines = bad.map((r) => `• ${r.source} : ${Math.round(r.day_rate * 100)} % de jours bons sur ${r.days_observed}`\n  + (r.last_error ? ` (dernière erreur : ${String(r.last_error).slice(0, 120)})` : \"\"));\nreturn [{ json: { text: \"Radar : sources à surveiller\\n\" + lines.join(\"\\n\") } }];\n"
+        "jsCode": "// Claude n'a pas répondu, même après un second essai (clé refusée, service saturé, délai dépassé) :\n// un message le dit au lieu de se taire.\nconst e = $input.first().json.error;\nconst raison = String(typeof e === \"string\" ? e : (e && (e.message || e.description)) || \"erreur inconnue\").slice(0, 200);\nconst prep = $(\"Préparer la demande à Claude\").first().json;\nif (prep.plan) {\n  return [{ json: { text: `Plan de la semaine : Claude n'a pas répondu (${raison}). `\n    + \"Le plan du radar vous a été envoyé plus haut, sans brouillons. Rien n'est publié.\" } }];\n}\nconst noms = (prep.candidates || []).slice(0, 8).map((c) => \"• \" + c.title);\nconst lignes = [`Contenu réactif : Claude n'a pas répondu (${raison}). Aucun brouillon aujourd'hui.`];\nif (noms.length) lignes.push(\"\", \"Candidats du jour, à regarder vous-même :\", ...noms);\nreturn [{ json: { text: lignes.join(\"\\n\") } }];\n"
       }
     },
     {
-      "id": "c1899384-1a90-573e-9f7f-6bae77a635d8",
-      "name": "Telegram : alerte santé",
+      "id": "4fa0eb39-cb60-5b5f-b45d-a5e503cdd948",
+      "name": "Telegram : incident",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        720,
-        320
+        1200,
+        220
       ],
       "parameters": {
         "chatId": "={{ $('Réglages').first().json.settings.telegram_chat_id }}",
@@ -328,12 +408,23 @@
       "main": [
         [
           {
-            "node": "Préparer la demande à Claude",
+            "node": "Alerte santé",
             "type": "main",
             "index": 0
           },
           {
-            "node": "Alerte santé",
+            "node": "Préparer la demande à Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alerte santé": {
+      "main": [
+        [
+          {
+            "node": "Telegram : alerte santé",
             "type": "main",
             "index": 0
           }
@@ -355,7 +446,30 @@
       "main": [
         [
           {
+            "node": "Suivi de Claude",
+            "type": "main",
+            "index": 0
+          },
+          {
             "node": "Lire la réponse",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Claude en échec",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Suivi de Claude": {
+      "main": [
+        [
+          {
+            "node": "Telegram : incident",
             "type": "main",
             "index": 0
           }
@@ -363,6 +477,28 @@
       ]
     },
     "Lire la réponse": {
+      "main": [
+        [
+          {
+            "node": "Découper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Découper": {
+      "main": [
+        [
+          {
+            "node": "Telegram : textes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram : textes": {
       "main": [
         [
           {
@@ -433,11 +569,11 @@
         ]
       ]
     },
-    "Alerte santé": {
+    "Claude en échec": {
       "main": [
         [
           {
-            "node": "Telegram : alerte santé",
+            "node": "Telegram : incident",
             "type": "main",
             "index": 0
           }
