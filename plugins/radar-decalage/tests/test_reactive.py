@@ -286,3 +286,14 @@ def test_cli_reactive_fails_with_a_french_message_even_with_json(workspace, monk
     monkeypatch.setattr(reactive, "envoi", lambda *a, **k: (200, None))
     assert cli.main(["reactive", "--post", "--url", "https://n8n.example/x", "--json"]) == 0
     assert cli.main(["reactive", "--dry-run", "--json"]) == 0
+
+
+def test_cli_post_if_set_without_address_sends_nothing(workspace, monkeypatch):
+    from radar import cli
+
+    calls = []
+    monkeypatch.delenv("RADAR_N8N_WEBHOOK", raising=False)
+    monkeypatch.setattr(reactive, "envoi", lambda *a, **k: calls.append(a) or (200, None))
+    assert cli.main(["reactive", "--post-if-set", "--json"]) == 0
+    assert calls == []
+    assert cli.main(["reactive", "--post"]) == 2      # --post sans adresse : erreur claire
