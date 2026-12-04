@@ -21,7 +21,7 @@ from html.parser import HTMLParser
 from typing import Any, Callable
 
 from ..storage import make_record
-from .base import Collector, Context, Result
+from .base import Collector, Context, Result, hosts_of_urls
 
 # Balises dont le contenu n'est pas du texte lu par un visiteur.
 IGNORED_TAGS = {"script", "style", "noscript", "svg", "template", "iframe", "object"}
@@ -151,6 +151,10 @@ class VeilleVerrous(Collector):
     name = "veille_verrous"
     family = "verrous"
     cadence = "weekly"
+
+    def planned_hosts(self, source_config: dict[str, Any]) -> set[str]:
+        cfg = source_config.get("config") or load_config()
+        return hosts_of_urls([p.get("url") for p in cfg.get("page", []) if p.get("enabled", True)])
 
     def collect(self, ctx: Context) -> Result:
         res = Result()

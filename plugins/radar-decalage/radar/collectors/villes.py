@@ -63,6 +63,8 @@ class AutocompleteVilles(Collector):
     name = "autocomplete_villes"
     family = "search"
     cadence = "weekly"
+    uses_terms = True
+    hosts = ("suggestqueries.google.com",)
 
     def collect(self, ctx: Context) -> Result:
         res = Result()

@@ -23,7 +23,7 @@ from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from ..storage import iso, make_record
-from .base import Collector, Context, Result
+from .base import Collector, Context, Result, hosts_of_urls
 
 ATOM = "{http://www.w3.org/2005/Atom}"
 RSS1 = "{http://purl.org/rss/1.0/}"
@@ -156,6 +156,10 @@ class RssMedias(Collector):
     name = "rss_medias"
     family = "presse"
     cadence = "hourly"
+
+    def planned_hosts(self, source_config: dict[str, Any]) -> set[str]:
+        cfg = source_config.get("config") or load_config()
+        return hosts_of_urls([f.get("url") for f in cfg.get("flux", []) if f.get("enabled", True)])
 
     def collect(self, ctx: Context) -> Result:
         res = Result()

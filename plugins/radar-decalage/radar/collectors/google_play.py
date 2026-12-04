@@ -64,6 +64,7 @@ def parse(text: str) -> list[dict[str, Any]]:
 
 
 class GooglePlayCharts(Collector):
+    hosts = ("play.google.com",)
     name = "google_play"
     family = "stores"
 

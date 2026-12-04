@@ -20,6 +20,7 @@ class AutocompleteAssortiment(Collector):
     name = "autocomplete_assortiment"
     family = "search"
     cadence = "weekly"
+    hosts = ("suggestqueries.google.com",)
 
     def collect(self, ctx: Context) -> Result:
         from ..assortiment import load_config, plan

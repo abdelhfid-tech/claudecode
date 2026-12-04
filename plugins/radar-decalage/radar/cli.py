@@ -55,7 +55,7 @@ from .collectors import BY_NAME, REGISTRY
 from .initiatives import SCENARIO_DEFAUT
 from .collectors.base import Context
 from .net import HttpClient
-from .storage import AlreadyRunning, RawStore, RunLog, iso, load_json, run_lock, save_json
+from .storage import AlreadyRunning, RawStore, RunLog, iso, lecture_du_releve, load_json, run_lock, save_json
 from .watchlist import Watchlist, load_terms
 
 
@@ -110,20 +110,31 @@ def cmd_collect(args: argparse.Namespace) -> int:
     if zone_filter:
         zones.items = [z for z in zones.items if z["code"] in zone_filter]
     data_dir = paths.data_dir()
+    minutes = float(getattr(args, "attendre", 0) or 0)
+
+    def annonce() -> None:
+        print(f"Une autre collecte tourne : j'attends qu'elle se termine ({minutes:g} minutes au plus).",
+              file=sys.stderr)
+
     try:
-        with run_lock(data_dir):
+        with run_lock(data_dir, attente=minutes * 60, annonce=annonce):
             return _collect(args, sources_cfg, sources_raw, zones, zone_filter, only, data_dir)
     except AlreadyRunning as exc:
-        # Trace dans le journal : « health » et l'alerte du matin voient la collecte annulée.
+        # Trace dans le journal : « health » et l'alerte du matin voient la collecte annulée. Aucune
+        # unité n'a été tentée (0/0) : l'annulation ne fausse pas le taux du jour.
         cadence = getattr(args, "cadence", None) or "daily"
         skipped = [cls.name for cls in select_sources(sources_cfg, only, cadence)]
         if not getattr(args, "dry_run", False):
             runlog, ts = RunLog(data_dir), iso(datetime.now(timezone.utc))
             for name in skipped:
-                runlog.append({"ts": ts, "source": name, "units_total": 1, "units_ok": 0, "records": 0,
-                               "annulee": True, "errors": ["collecte annulée : une autre collecte tournait encore"],
-                               "duration_s": 0.0})
-        print(f"collecte annulée : {exc}. Sources non relevées : {', '.join(skipped) or 'aucune'}.", file=sys.stderr)
+                entry = {"ts": ts, "source": name, "units_total": 0, "units_ok": 0, "records": 0, "annulee": True,
+                         "errors": ["collecte annulée : une autre collecte tournait encore"], "duration_s": 0.0}
+                if getattr(args, "rattrapage", False):
+                    entry["rattrapage"] = True
+                runlog.append(entry)
+        waited = f" après {minutes:g} minutes d'attente" if minutes else ""
+        print(f"collecte annulée{waited} : {exc}. Sources non relevées : {', '.join(skipped) or 'aucune'}.",
+              file=sys.stderr)
         return 3
 
 
@@ -139,31 +150,44 @@ def _collect(args, sources_cfg, sources_raw, zones, zone_filter, only, data_dir)
     for w in (warn, watch.warning):
         if w:
             print(f"attention : {w}", file=sys.stderr)
-    terms = load_terms()
+    terms: list[dict[str, Any]] | None = None   # lus seulement pour les sources qui s'en servent
+    terms_error: str | None = None
     now = datetime.now(timezone.utc)
     work_dir = data_dir / "tmp"
     exit_code = 0
     # Sans --cadence : la collecte quotidienne seulement (les relevés du lundi ont leur propre passage).
     cadence = getattr(args, "cadence", None) or "daily"
+    catch_up = bool(getattr(args, "rattrapage", False))
     for cls in select_sources(sources_cfg, only, cadence):
         collector = cls()
         cfg = sources_cfg.get(cls.name, {})
         snapshot = json.loads(json.dumps(state))
-        ctx = Context(client=client, zones=zones, watchlist=watch, terms=terms, source_config=cfg,
-                      now=now, state=state, zone_filter=zone_filter, work_dir=work_dir, store=store)
         before = {h: dict(v) for h, v in client.stats.items()}
+        refused_before = dict(getattr(client, "refused", {}))
         mark = latency_mark(client)
         t0 = time.monotonic()
         try:
+            if getattr(cls, "uses_terms", False) and terms is None and terms_error is None:
+                try:
+                    terms = load_terms()
+                except settings.ErreurConfig as exc:
+                    terms_error = str(exc)
+            if getattr(cls, "uses_terms", False) and terms_error:
+                raise settings.ErreurConfig(terms_error)
+            ctx = Context(client=client, zones=zones, watchlist=watch, terms=terms or [], source_config=cfg,
+                          now=now, state=state, zone_filter=zone_filter, work_dir=work_dir, store=store)
             result = collector.collect(ctx)
-        except Exception as exc:  # une source en panne ne doit pas arrêter les autres
+        except (Exception, settings.ErreurConfig) as exc:  # une source en panne ou mal réglée n'arrête pas les autres
             state.clear()
             state.update(snapshot)  # l'état n'avance pas pour une source qui a planté
-            print(f"[{cls.name}] erreur : {type(exc).__name__}: {exc}", file=sys.stderr)
+            what = str(exc) if isinstance(exc, settings.ErreurConfig) else f"{type(exc).__name__}: {exc}"
+            print(f"[{cls.name}] erreur : {what}", file=sys.stderr)
             if not args.dry_run:
-                runlog.append({"ts": iso(now), "source": cls.name, "units_total": 1, "units_ok": 0, "records": 0,
-                               "errors": [f"{type(exc).__name__}: {exc}"],
-                               "duration_s": round(time.monotonic() - t0, 1)})
+                entry = {"ts": iso(now), "source": cls.name, "units_total": 1, "units_ok": 0, "records": 0,
+                         "errors": [what], "duration_s": round(time.monotonic() - t0, 1)}
+                if catch_up:
+                    entry["rattrapage"] = True
+                runlog.append(entry)
             exit_code = 1
             continue
         added = 0
@@ -180,6 +204,11 @@ def _collect(args, sources_cfg, sources_raw, zones, zone_filter, only, data_dir)
                      "http": http_delta(before, client.stats), "latence": latency_since(client, mark)}
             if skipped:
                 entry["non_envoyees"] = skipped
+            refused = {h: r for h, r in getattr(client, "refused", {}).items() if h not in refused_before}
+            if refused:   # 403, 429, page anti-robot : le rattrapage ne relancera pas ces hôtes
+                entry["refus"] = refused
+            if catch_up:
+                entry["rattrapage"] = True
             runlog.append(entry)
         rate = f"{result.units_ok}/{result.units_total}"
         extra = f", {added} apps ajoutées au suivi" if added else ""
@@ -200,8 +229,11 @@ def _collect(args, sources_cfg, sources_raw, zones, zone_filter, only, data_dir)
 
 
 def cmd_health(args: argparse.Namespace) -> int:
-    today = datetime.now(timezone.utc).date()
-    rows = health.report(list(RunLog(paths.data_dir()).entries()), today, args.days)  # cadences : sources.toml
+    from .storage import collecte_en_cours
+
+    now = datetime.now(timezone.utc)
+    today = now.date()
+    rows = health.report(list(RunLog(paths.data_dir()).entries()), now, args.days)  # cadences : sources.toml
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=1))
         return 0
@@ -209,6 +241,8 @@ def cmd_health(args: argparse.Namespace) -> int:
         print("Aucune exécution enregistrée.")
         return 0
     print(f"Santé des relevés, {args.days} derniers jours :")
+    if collecte_en_cours(paths.data_dir()):
+        print("Une collecte tourne en ce moment : les relevés de ce matin peuvent encore arriver.")
     for r in rows:
         last = "aucun relevé complet"
         if r["dernier_ok"]:
@@ -216,8 +250,14 @@ def cmd_health(args: argparse.Namespace) -> int:
         print(f"\n{r['libelle']} ({r['source']}, {health.CADENCE_FR.get(r['cadence'], r['cadence'])})")
         print(f"  {last} · {r['verdict']}")
         missing = f", {r['days_missing']} sans relevé" if r["days_missing"] else ""
-        print(f"  jours bons : {r['days_good']} sur {r['days_expected']} attendus{missing}"
-              f" · unités réussies : {r['unit_rate']:.0%}")
+        if r["cadence"] == "weekly":
+            print(f"  semaines bonnes : {r['days_good']} sur {r['days_expected']} attendues{missing}"
+                  f" · unités réussies : {r['unit_rate']:.0%}")
+        else:
+            print(f"  jours bons : {r['days_good']} sur {r['days_expected']} attendus{missing}"
+                  f" · unités réussies : {r['unit_rate']:.0%}")
+        if r.get("passages_hier") is not None:
+            print(f"  passages hier : {r['passages_hier']} sur {health.HOURLY_PER_DAY} prévus")
         if r["non_envoyees"]:
             print(f"  plafond : {r['non_envoyees']} requêtes non envoyées au dernier relevé")
         if r["last_error"] and not r["dernier_releve_bon"]:
@@ -617,6 +657,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="hourly : toutes les 2 heures ; weekly : relevés du lundi ; sans option : la collecte quotidienne")
     c.add_argument("--zones", help="restreindre toutes les sources aux zones données (codes séparés par des virgules)")
     c.add_argument("--dry-run", action="store_true", help="interroger sans rien écrire")
+    c.add_argument("--attendre", type=float, default=0, metavar="MINUTES",
+                   help="si une autre collecte tourne, l'attendre jusqu'à MINUTES au lieu d'annuler (cron : 30)")
     c.set_defaults(func=cmd_collect)
     h = sub.add_parser("health", help="santé des sources")
     h.add_argument("--days", type=int, default=14)
@@ -713,6 +755,38 @@ def register_extensions(sub) -> None:
             module.register(sub)
 
 
+# Commandes qui lisent le relevé pour le plan du lundi : elles attendent la fin d'une collecte en cours.
+LECTEURS_DU_RELEVE = frozenset({"semaine", "detecter", "rules"})
+
+
+def lit_le_releve(args: argparse.Namespace) -> bool:
+    """semaine, detecter, rules et ledger --anchor lisent le relevé (ou suivent detecter dans la chaîne du lundi)."""
+    command = getattr(args, "command", None)
+    return command in LECTEURS_DU_RELEVE or (command == "ledger" and bool(getattr(args, "anchor", False)))
+
+
+def _apres_la_collecte(args: argparse.Namespace) -> int:
+    """Lance la commande une fois la collecte en cours terminée (30 minutes au plus), puis la tient à l'écart.
+
+    Verrou partagé sur data/.lock : plusieurs lectures peuvent tourner ensemble, une collecte attend
+    qu'elles finissent. Passé le délai, la commande tourne quand même, avec un avertissement."""
+    from . import storage
+
+    minutes = storage.LECTURE_ATTENTE_S / 60
+
+    def annonce() -> None:
+        print(f"Une collecte est en cours : « {args.command} » attend qu'elle se termine "
+              f"({minutes:g} minutes au plus).", file=sys.stderr)
+
+    with lecture_du_releve(paths.data_dir(), annonce=annonce) as hors_collecte:
+        if not hors_collecte:
+            print(f"Attention : la collecte tourne encore après {minutes:g} minutes d'attente. « {args.command} » "
+                  "part sur les relevés déjà écrits : ceux de la collecte en cours peuvent manquer.", file=sys.stderr)
+        return args.func(args)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if lit_le_releve(args):
+        return _apres_la_collecte(args)
     return args.func(args)
