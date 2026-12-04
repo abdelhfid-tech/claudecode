@@ -86,3 +86,8 @@ def test_rank_to_strength():
     assert signals.rank_to_strength(None) == 0.0
     assert signals.rank_to_strength(150) == 0.0
     assert 0 < signals.rank_to_strength(100) < 0.05
+
+
+def test_strength_refuses_series_with_holes():
+    with pytest.raises(ValueError, match="jours sans relevé"):
+        signals.strength([FamilySeries("stores", [0.2, None, 0.9])])
