@@ -2,8 +2,15 @@
 # Chaque clé remplace celle du profil (workspace/profile.toml). L'effet de l'IA (ai_hours_cut) est une
 # hypothèse : part des heures de construction et de suivi que l'IA fait à votre place, à mesurer.
 
+# Scénario par défaut du plan de la semaine et de « scores » : profil_ia (vos propres limites, avec l'IA).
+# Les scénarios qui élargissent vos limites (petit_ia, agence…) signalent chaque modèle qui les dépasse.
+
+[scenario.profil_ia]
+label = "Vos limites (profil), avec l'IA : 40 % de travail en moins"
+ai_hours_cut = 0.4
+
 [scenario.solo]
-label = "Vous seul, 10 h par semaine, 1 000 €"
+label = "Vous seul, avec les limites de votre profil"
 
 [scenario.petit_ia]
 label = "Vous et l'IA : 15 h par semaine, 2 000 €, 40 % de travail en moins"

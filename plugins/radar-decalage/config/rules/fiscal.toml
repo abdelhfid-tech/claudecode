@@ -1,4 +1,7 @@
 # Statuts, seuils et contrôle des changes. Valeurs datées, à relire après chaque loi de finances.
+# Seule copie des taux du statut simple : le calcul des initiatives les lit ici (social_rate, tax_rate_on_revenue).
+# tax_au_dela : impôt compté une fois le statut simple dépassé (ou si le profil dit « societe »), sur le bénéfice.
+# revoir_le : date où relire la fiche ; « python -m radar rules » prévient 14 jours avant.
 
 [[regime]]
 id = "fr_micro"
@@ -10,6 +13,8 @@ evidence = "F"
 revenue_cap_eur = { services = 83_600, vente = 203_100 }
 vat_franchise_eur = { services = 37_500, vente = 85_000 }
 social_rate = { prestations_bic = 0.212, liberal_bnc = 0.256, vente = 0.123 }
+tax_au_dela = { taux = 0.405, libelle = "société à l'IS : 15 % puis 30 % sur les dividendes, sans les cotisations du dirigeant", preuve = "H" }
+revoir_le = 2027-01-05
 notes = "le seuil unique de franchise de TVA à 25 000 € a été abandonné ; à relire après la loi de finances 2027"
 
 [[regime]]
@@ -22,6 +27,8 @@ evidence = "F2"
 revenue_cap_mad = { services = 200_000, commerce = 500_000 }
 tax_rate_on_revenue = { services = 0.01, commerce = 0.005 }
 withholding = { rate = 0.30, threshold_mad_per_client = 80_000, rule = "art. 73 II-G-8° du CGI, opérée par le client" }
+tax_au_dela = { taux = 0.20, libelle = "SARL : IS seul, 20 % du bénéfice, sans l'impôt sur les dividendes", preuve = "F", source = "CGI 2026 (incitations.toml : ma_societe_is)" }
+revoir_le = 2027-01-05
 notes = "statut perdu après deux années consécutives de dépassement ; seuil client de 100 000 DH annoncé par le PLF 2027, non confirmé ; client étranger : règle non tranchée"
 
 [[exchange]]

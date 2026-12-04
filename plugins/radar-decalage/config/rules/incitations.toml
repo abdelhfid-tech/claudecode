@@ -3,6 +3,25 @@
 # la source officielle, H = non confirmé. Relire après chaque loi de finances (Maroc, France) et chaque
 # règlement européen. Contrôle : python -m radar rules
 
+# Champs facultatifs : pour_fes ou pour_projet (la phrase affichée en premier), ouvert = false (dispositif clos),
+# a_portee = false (hors de portée d'un petit projet), revoir_le (date où relire la fiche),
+# cote = "vendeur" (ne concerne que le pays où le vendeur est établi ; c'est le cas par défaut des
+# statuts, aides et zones).
+#
+# Sujets à chercher sur source officielle pour un commerce local au Maroc. Rien n'est affirmé ici : chaque sujet
+# deviendra une fiche datée et sourcée quand la source aura été lue.
+[a_rechercher]
+commerce_local = [
+  "bail commercial",
+  "taxe professionnelle d'un nouveau commerce",
+  "TVA du détaillant",
+  "affichage des prix et soldes",
+  "facture avec ICE pour les ventes aux entreprises",
+  "contrat de dépôt-vente",
+  "commission du terminal de paiement",
+  "contrat et délai de reversement du transporteur en paiement à la livraison",
+]
+
 # ---------- France et Union européenne (recherche du 28/11/2026, 25 dispositifs) ----------
 # Incertitudes relevées : frais de 2 € (par catégorie ou par article), sortie du droit de 3 € pour les marchandises
 # d'origine marocaine sous preuve d'origine (non confirmée pour l'IOSS), taux 2026 de la micro-entreprise à revérifier
@@ -175,12 +194,14 @@ as_of = 2026-11-28
 date_regle = "Plafonds 2026 (fiche vérifiée le 21/02/2026) ; taux (fiche vérifiée le 01/01/2026) ; versement libératoire (fiche vérifiée le 13/05/2026)"
 source = "https://entreprendre.service-public.gouv.fr/vosdroits/F32353 ; https://entreprendre.service-public.gouv.fr/vosdroits/F36232 ; https://entreprendre.service-public.gouv.fr/vosdroits/F23267"
 preuve = "F"
+revoir_le = 2027-01-05  # loi de finances 2027
 
 [[dispositif]]
 id = "fr_franchise_base_tva"
 pays = "FR"
 sens = "facilite"
 categorie = "fiscalite"
+cote = "vendeur"
 s_applique_a = ["produit_importe", "colis_ecommerce", "service_numerique", "artisanat"]
 titre = "Franchise en base de TVA : seuils maintenus à 85 000 € (ventes) et 37 500 € (services), réforme à 25 000 € abandonnée"
 resume = "Pas de TVA facturée tant que le chiffre d'affaires de l'année précédente ne dépasse pas 85 000 € pour les ventes (tolérance 93 500 € l'année en cours) et 37 500 € pour les services (tolérance 41 250 €), seuils proratisés l'année de création. Le seuil unique de 25 000 € de la loi de finances pour 2025 a été abandonné (loi n° 2025-1044 du 3 novembre 2025) et le seuil de 37 500 € pour tous proposé par le PLF 2026 n'apparaît pas dans le BOFiP du 1er juillet 2026, qui applique toujours 85 000 € et 37 500 €. Mention sur facture : « TVA non applicable, article 293 B du CGI »."
@@ -195,6 +216,7 @@ id = "fr_facturation_electronique"
 pays = "FR"
 sens = "freine"
 categorie = "fiscalite"
+cote = "vendeur"
 s_applique_a = ["produit_importe", "service_numerique", "artisanat", "concept_franchise"]
 titre = "Facturation électronique : réception obligatoire depuis le 1er septembre 2026, émission pour les micro-entreprises au 1er septembre 2027"
 resume = "Depuis le 1er septembre 2026, toutes les entreprises doivent pouvoir recevoir des factures électroniques via une plateforme agréée ; l'émission devient obligatoire le 1er septembre 2027 pour les PME et micro-entreprises. Les ventes aux particuliers et les opérations internationales ne passent pas par la facture électronique, mais leurs données doivent être transmises à l'administration (e-reporting)."
@@ -259,6 +281,7 @@ as_of = 2026-11-28
 date_regle = "Fiche catalogue Bpifrance lue en extrait (date de mise à jour non affichée)"
 source = "https://www.bpifrance.fr/catalogue-offres/bourse-french-tech"
 preuve = "F2"
+a_portee = false  # projet innovant porté par une société française
 
 [[dispositif]]
 id = "fr_zones_zfrr_qpv"
@@ -287,6 +310,7 @@ as_of = 2026-11-28
 date_regle = "Guichet unique depuis le 01/07/2021 ; article 283, 2 du CGI en vigueur au 28/11/2026, abrogé au 01/01/2027 dans le cadre du transfert des règles TVA vers le code des impositions sur les biens et services"
 source = "https://www.impots.gouv.fr/professionnel/suis-je-concerne-0 ; https://vat-one-stop-shop.ec.europa.eu/one-stop-shop/declare-and-pay-oss_en ; https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051214570"
 preuve = "F"
+revoir_le = 2027-01-01  # article 283, 2 du CGI abrogé à cette date
 
 [[dispositif]]
 id = "eu_rgpd_prestataire_hors_ue"
@@ -387,7 +411,7 @@ id = "ma_tva_import"
 pays = "MA"
 sens = "freine"
 categorie = "douane"
-s_applique_a = ["produit_importe", "colis_ecommerce"]
+s_applique_a = ["produit_importe", "colis_ecommerce", "commerce_local"]
 titre = "TVA à l'importation : 20 % sur la valeur en douane majorée des droits"
 resume = "La TVA à l'importation est de 20 % ad valorem (10 % pour une liste limitée : produits de l'article 99-B, huiles alimentaires fluides, maïs, orge, etc.), calculée sur la valeur en douane augmentée des droits d'entrée et taxes (art. 121 CGI). Elle est perçue par la douane au dédouanement, y compris sur les colis achetés en ligne."
 pour_fes = "Un importateur assujetti récupère cette TVA par déduction ; pour un particulier ou un auto-entrepreneur non assujetti, c'est un coût définitif à intégrer au prix de revient."
@@ -451,6 +475,7 @@ as_of = 2026-11-28
 date_regle = "2021-05-13 (avenant, loi 54-20)"
 source = "https://fr.le360.ma/economie/officiel-entree-en-vigueur-de-la-loi-amendant-lale-maroc-turquie-238527/ ; https://www.bladi.net/maroc-freine-produits-turcs-ankara-vend,123376.html"
 preuve = "F2"
+revoir_le = 2026-11-28  # période de 5 ans échue en mai 2026 : renouvellement à vérifier
 
 [[dispositif]]
 id = "ma_chine"
@@ -472,6 +497,7 @@ id = "ma_tva_export"
 pays = "MA"
 sens = "facilite"
 categorie = "fiscalite"
+cote = "vendeur"
 s_applique_a = ["export_depuis_maroc", "service_numerique", "artisanat"]
 titre = "Exportations de biens et de services : TVA exonérée avec droit à déduction"
 resume = "Les produits livrés et services rendus à l'exportation par les assujettis sont exonérés de TVA avec droit à déduction (art. 92-I-1° CGI) ; un service est exporté s'il est exploité ou utilisé hors du Maroc, ce qui se justifie par une facture au nom du client étranger et la preuve d'un règlement en devises. Les exportateurs peuvent aussi acheter en suspension de TVA dans la limite du chiffre d'affaires export de l'année précédente (art. 94)."
@@ -486,6 +512,7 @@ id = "ma_change_igoc2026"
 pays = "MA"
 sens = "facilite"
 categorie = "reglementation"
+cote = "vendeur"
 s_applique_a = ["export_depuis_maroc", "service_numerique", "colis_ecommerce", "concept_franchise"]
 titre = "Change (IGOC 2026) : rapatriement obligatoire, compte en devises possible, dotation e-commerce relevée"
 resume = "Depuis le 1er janvier 2026, l'exportateur de services rapatrie ses recettes sous 90 jours (150 jours pour les biens) et peut en garder jusqu'à 70 % en compte devises ou dirhams convertibles ; ce compte exportateur est réservé aux inscrits au registre du commerce, mais un Marocain résident non inscrit au RC qui a des revenus de source étrangère peut ouvrir un compte en devises crédité jusqu'à 70 % (art. 234). La dotation e-commerce passe à 20 000 DH par an pour les particuliers et à 50 000 DH minimum pour les sociétés nouvellement créées (services achetés en ligne), et la définition des importations de services est élargie. Les redevances versées à un franchiseur étranger supportent une retenue à la source de 10 % (art. 15 et 19-IV-B CGI)."
@@ -515,7 +542,7 @@ id = "ma_ae_regime"
 pays = "MA"
 sens = "facilite"
 categorie = "statut"
-s_applique_a = ["service_numerique", "artisanat", "colis_ecommerce"]
+s_applique_a = ["service_numerique", "artisanat", "colis_ecommerce", "commerce_local"]
 titre = "Auto-entrepreneur : impôt de 0,5 % ou 1 % du chiffre d'affaires, retenue de 30 % au-delà de 80 000 DH par client"
 resume = "L'auto-entrepreneur paie l'IR à 0,5 % du chiffre d'affaires encaissé pour les activités commerciales, industrielles et artisanales (plafond 500 000 DH) et à 1 % pour les services (plafond 200 000 DH), plus un droit complémentaire selon un barème, avec adhésion obligatoire à la sécurité sociale (art. 42 bis, 42 ter, 73-III CGI). La retenue à la source de 30 % est toujours en vigueur dans le CGI 2026 : au-delà de 80 000 DH de services facturés à un même client sur l'année, le surplus est retenu à 30 % par ce client."
 pour_fes = "Pour des services numériques vendus à un ou deux gros clients marocains, la retenue de 30 % au-delà de 80 000 DH par client annule l'intérêt du statut ; avec des clients nombreux, le coût reste proche de 1 % (le texte ne dit pas comment s'applique la retenue à un client étranger)."
@@ -523,13 +550,14 @@ as_of = 2026-11-28
 date_regle = "Taux : LF 2019 ; retenue de 30 % : LF 2023 ; droit complémentaire : LF 2021 ; vérifié dans le CGI 2026"
 source = "https://ecoactu.ma/wp-content/uploads/2025/12/Code-general-des-impots-CGI-2026.pdf"
 preuve = "F"
+revoir_le = 2027-01-05  # loi de finances 2027
 
 [[dispositif]]
 id = "ma_exclusion_importateur"
 pays = "MA"
 sens = "freine"
 categorie = "statut"
-s_applique_a = ["produit_importe", "export_depuis_maroc", "service_numerique"]
+s_applique_a = ["produit_importe", "export_depuis_maroc", "service_numerique", "commerce_local"]
 titre = "Marchands importateurs et exportateurs exclus de l'auto-entrepreneur et de la CPU"
 resume = "Le décret 2-15-263 (2015) exclut du régime fiscal de l'auto-entrepreneur notamment les « marchands importateurs », « marchands exportateurs », commissionnaires en marchandises et mandataires négociants, et le décret 2-08-124 (2009) exclut les mêmes professions de la contribution professionnelle unique (CPU), régime qui taxe à 10 % un revenu égal au chiffre d'affaires multiplié par un coefficient (12 % pour les autres produits non alimentaires, 20 % pour les autres prestations ; plafonds 2 MDH et 500 000 DH). En revanche, la liste des activités ouvertes à l'auto-entrepreneur comprend la vente par Internet, la vente par correspondance, le conseil, hébergement et développement informatique et le design graphique."
 pour_fes = "Importer soi-même pour revendre suppose en pratique une SARL (AU) ou un régime au réel ; un auto-entrepreneur peut vendre en ligne et facturer des services numériques, mais pas exercer comme marchand importateur ou exportateur."
@@ -543,7 +571,8 @@ id = "ma_societe_is"
 pays = "MA"
 sens = "freine"
 categorie = "fiscalite"
-s_applique_a = ["produit_importe", "service_numerique", "concept_franchise", "export_depuis_maroc"]
+cote = "vendeur"
+s_applique_a = ["produit_importe", "service_numerique", "concept_franchise", "export_depuis_maroc", "commerce_local"]
 titre = "SARL et SARL AU : IS à 20 % dès le premier dirham en 2026, et plus d'exonération export"
 resume = "Pour les exercices ouverts à partir du 1er janvier 2026, l'IS est de 20 % pour les bénéfices inférieurs à 100 MDH (contre 10 % jusqu'à 300 000 DH de bénéfice avant 2023) et 35 % au-delà ; la cotisation minimale est de 0,25 % du chiffre d'affaires, avec un minimum de 3 000 DH, mais les sociétés en sont exonérées pendant leurs 36 premiers mois d'exploitation. L'exonération quinquennale d'IS des exportateurs ne vaut plus que pour ceux dont la première exportation est antérieure au 1er janvier 2020 (LF 2020), et le capital d'une SARL est librement fixé depuis la loi 24-10."
 pour_fes = "Une SARL AU se crée sans capital minimum, donc avec moins de 2 000 €, mais un petit bénéfice y est taxé à 20 % sans avantage pour l'export, contre 0,5 % à 1 % du chiffre d'affaires en auto-entrepreneur."
@@ -557,7 +586,8 @@ id = "ma_tva_revente_avance_import"
 pays = "MA"
 sens = "freine"
 categorie = "fiscalite"
-s_applique_a = ["produit_importe", "artisanat", "service_numerique"]
+cote = "vendeur"
+s_applique_a = ["produit_importe", "artisanat", "commerce_local"]
 titre = "Importateur-revendeur : TVA obligatoire à la revente, et avance d'impôt de 3 % à l'import en projet (PLF 2027)"
 resume = "La revente en l'état de produits importés par un commerçant importateur est obligatoirement soumise à la TVA, quel que soit le chiffre d'affaires (art. 89-I-3° CGI), alors que les fabricants et prestataires personnes physiques jusqu'à 500 000 DH de chiffre d'affaires en sont exonérés (art. 91-II-3°), de même que les tapis artisanaux de production locale (art. 91-I-C-4°). Le PLF 2027 prévoit une avance d'impôt perçue au dédouanement sur les marchandises importées pour revente en l'état, imputable sur l'IS ou l'IR : 5 % de la valeur en douane pendant 60 mois dans le projet, ramenés à 3 % et 36 mois par un amendement adopté en commission le 11 novembre 2026, avec une application prévue au 1er juillet 2027, texte non encore définitivement adopté."
 pour_fes = "Un petit importateur doit gérer la TVA dès la première vente et, si la mesure est votée, avancer 3 % de la valeur de chaque lot pendant trois ans, alors qu'un artisan ou un prestataire de Fès sous 500 000 DH reste hors TVA."
@@ -565,6 +595,7 @@ as_of = 2026-11-28
 date_regle = "CGI 2026 (art. 89 et 91) ; PLF 2027 : application prévue le 2027-07-01"
 source = "https://ecoactu.ma/wp-content/uploads/2025/12/Code-general-des-impots-CGI-2026.pdf ; https://fr.le360.ma/economie/importations-lavance-fiscale-ramenee-de-5-a-3-et-limitee-a-trois-ans_FBATYTAUWRCURNEPCXJYBG7Y4I/ ; https://lematin.ma/economie/plf-2027-voici-les-principales-dispositions-fiscales-et-douanieres/371991"
 preuve = "F2"
+revoir_le = 2027-01-05  # loi de finances 2027
 
 # 4. Aides et financements
 [[dispositif]]
@@ -572,7 +603,7 @@ id = "ma_intelaka_damane"
 pays = "MA"
 sens = "facilite"
 categorie = "aide"
-s_applique_a = ["produit_importe", "service_numerique", "concept_franchise", "artisanat"]
+s_applique_a = ["produit_importe", "service_numerique", "concept_franchise", "artisanat", "commerce_local"]
 titre = "Intelaka / Damane Intelak : garantie Tamwilcom jusqu'à 80 % du crédit, programme en refonte"
 resume = "Tamwilcom affiche en 2026 « Damane Intelak », garantie couvrant jusqu'à 80 % du crédit bancaire, sans commission, ouverte aux entrepreneurs, auto-entrepreneurs et petites entreprises, avec une variante rurale. Fin mai 2026, Intelaka comptait environ 33 600 entreprises bénéficiaires et 8,2 Mds DH de crédits, mais il est jugé essoufflé et doit être intégré à la Charte TPE signée en décembre 2025 et en vigueur depuis le 1er janvier 2026 (engagement bancaire de 18 Mds DH par an). Les taux bonifiés et le plafond de prêt applicables fin 2026 n'ont pas pu être vérifiés (inconnus)."
 pour_fes = "Un crédit garanti reste possible pour un auto-entrepreneur de Fès, mais la garantie réduit seulement le risque de la banque : c'est elle qui accepte ou refuse le dossier."
@@ -594,6 +625,7 @@ as_of = 2026-11-28
 date_regle = "2026-02-28 (date limite de demande de report)"
 source = "https://www.maroc.ma/fr/actualites/programme-forsa-le-28-fevrier-dernier-delai-pour-beneficier-du-report-des-prets-dhonneur"
 preuve = "F"
+ouvert = false  # aucune édition ouverte aux nouveaux candidats
 
 [[dispositif]]
 id = "ma_innov_invest"
@@ -622,6 +654,7 @@ as_of = 2026-11-28
 date_regle = "BO n° 7454 du 2025-11-06"
 source = "https://fr.hespress.com/449569-subventions-et-secteurs-prioritaires-tout-savoir-sur-le-nouveau-dispositif-pour-les-tpme.html"
 preuve = "F2"
+a_portee = false  # dès 1 million de dirhams investis
 
 [[dispositif]]
 id = "ma_cri_fes_meknes"
@@ -636,6 +669,7 @@ as_of = 2026-11-28
 date_regle = "AFWAJ : clôture 2026-10-31 ; Fès-Shore : appel du 2026-04-09"
 source = "https://www.lavieeco.com/?p=460406 ; https://www.maroc.ma/fr/actualites/une-subvention-dinstallation-aux-entreprises-pour-simplanter-au-parc-fes-shore"
 preuve = "F2"
+ouvert = false  # AFWAJ : candidatures closes le 31/10/2026
 
 [[dispositif]]
 id = "ma_artisanat_rna_mda"
@@ -671,7 +705,7 @@ id = "ma_cosmetiques_ammps"
 pays = "MA"
 sens = "freine"
 categorie = "reglementation"
-s_applique_a = ["produit_importe", "colis_ecommerce"]
+s_applique_a = ["produit_importe", "colis_ecommerce", "commerce_local"]
 titre = "Cosmétiques : déclaration d'établissement et enregistrement auprès de l'AMMPS"
 resume = "Le guide de l'AMMPS (Agence marocaine du médicament et des produits de santé) rend obligatoire une déclaration préalable d'établissement avant toute fabrication ou commercialisation de cosmétiques, avec registre de commerce, plans des locaux (sous-sols interdits) et liste du personnel qualifié, l'enregistrement des produits relevant de la circulaire ministérielle n° 771 ; les coopératives peuvent fabriquer et exporter mais pas importer. Depuis le 31 mars 2026, la plateforme TARKHISS dématérialise déclarations d'activité, enregistrements, certificats de libre vente et autorisations d'importation de matières premières."
 pour_fes = "Revendre des cosmétiques importés suppose une société inscrite au RC, un local conforme et un enregistrement par produit, ce qui cadre mal avec un statut d'auto-entrepreneur et un budget de 2 000 €."
@@ -685,7 +719,7 @@ id = "ma_conformite_contrefacon"
 pays = "MA"
 sens = "freine"
 categorie = "reglementation"
-s_applique_a = ["produit_importe", "colis_ecommerce", "concept_franchise"]
+s_applique_a = ["produit_importe", "colis_ecommerce", "concept_franchise", "commerce_local"]
 titre = "Produits industriels : certificat de conformité obligatoire et saisie douanière des contrefaçons"
 resume = "Depuis le 1er février 2020 (loi 24-09), de nombreux produits industriels importés (électroménager et produits électriques, jouets, textiles, chaussures, cuir, plastiques, articles au contact des aliments, équipements de protection, pièces auto) doivent avoir un certificat de conformité, délivré en principe dans le pays d'export par un organisme mandaté, sans seuil de valeur, avec marquage et notices en arabe et marquage CMIM pour l'électrique et les jouets. La loi 17-97 modifiée par la loi 23-13 (en vigueur le 18 décembre 2014) permet à la douane de suspendre des marchandises suspectées de contrefaçon, à la demande du titulaire de la marque ou d'office, le titulaire ayant 10 jours ouvrables pour saisir la justice ; seuls les petits envois personnels non commerciaux sont exclus."
 pour_fes = "Un lot de jouets ou d'objets électriques sans certificat ni marquage arabe risque le blocage, et toute copie de marque peut être saisie ; à l'inverse, déposer sa marque à l'OMPIC permet de demander cette protection en douane pour un concept importé."
@@ -699,7 +733,7 @@ id = "ma_loi_31_08"
 pays = "MA"
 sens = "freine"
 categorie = "reglementation"
-s_applique_a = ["colis_ecommerce", "service_numerique", "produit_importe"]
+s_applique_a = ["colis_ecommerce", "service_numerique", "produit_importe", "commerce_local"]
 titre = "Vente à distance (loi 31-08) : 7 jours de rétractation et informations obligatoires"
 resume = "Le consommateur dispose de 7 jours pour se rétracter sans motif ni pénalité, hors frais de retour, délai porté à 30 jours si le fournisseur n'a pas confirmé par écrit les informations obligatoires ; le délai court à la réception du bien ou à l'acceptation de l'offre de service (art. 36). L'offre en ligne doit préciser notamment les caractéristiques, l'identité du vendeur, les frais et délais de livraison, le droit de rétractation et les modalités de paiement (art. 29), et un contrat en langue étrangère doit être accompagné d'une traduction en arabe (art. 206)."
 pour_fes = "Une boutique en ligne basée à Fès doit accepter les retours sous 7 jours et publier des conditions de vente complètes, avec version arabe."
