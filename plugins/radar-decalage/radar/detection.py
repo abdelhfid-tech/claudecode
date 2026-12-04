@@ -664,8 +664,9 @@ def pour_le_plan(store: RawStore, today: date, cfg: dict[str, Any] | None = None
     Renvoie un dictionnaire :
       lignes          au plus 10 phrases courtes en français, prêtes à afficher ;
       maturite        recul de l'historique (relevés, trous, date où la force devient testable) ;
-      apps_absentes   apps fortes à l'origine absentes en France ou au Maroc, avec leur statut par pays ;
-      couloir_france_maroc  apps classées en France, absentes au Maroc ;
+      apps_absentes   apps fortes à l'origine absentes en France ou au Maroc, avec leur statut par pays
+                      (6 au plus ; apps_absentes_total : leur nombre avant la coupe) ;
+      couloir_france_maroc  apps classées en France, absentes au Maroc (6 au plus ; couloir_france_maroc_total) ;
       arrivees        arrivées confirmées cette semaine ; a_verifier : bascules après un seul relevé négatif ;
       casablanca_vers_fes   sujets et produits installés à Casablanca, pas encore à Fès, et la mesure ;
       journal         prévisions ouvertes et date du premier bilan (lecture seule du journal) ;
@@ -685,7 +686,9 @@ def pour_le_plan(store: RawStore, today: date, cfg: dict[str, Any] | None = None
     return {
         "lignes": out["lignes"][:MAX_LINES], "maturite": out["maturite"],
         "apps_absentes": [short(r) for r in out["candidats"]][:6],
+        "apps_absentes_total": len(out["candidats"]),
         "couloir_france_maroc": [short(r) for r in out["couloir_france_maroc"]][:6],
+        "couloir_france_maroc_total": len(out["couloir_france_maroc"]),
         "arrivees": out["arrivees"]["cette_semaine"], "a_verifier": out["arrivees"]["a_verifier"],
         "casablanca_vers_fes": out["fes"],
         "journal": {"ouvertes": board.get("open", 0), "premier_bilan": board.get("next_horizon"),

@@ -22,3 +22,6 @@ PATH=/usr/local/bin:/usr/bin:/bin
 7 6 * * 1 radar radar-run semaine --post-if-set >> /var/log/radar-decalage/semaine.log 2>&1
 # 4. empreinte du journal des prévisions notée : la même figure dans le plan envoyé sur Telegram (preuve de date).
 13 6 * * 1 radar radar-run ledger --anchor >> /var/log/radar-decalage/ledger.log 2>&1
+# Reprise du plan du lundi que n8n n'a pas reçu (n8n arrêté à 06:07) : renvoyé tel quel, toutes les 2 heures
+# de 06:37 à 20:37, pendant 7 jours au plus ; un plan déjà accepté par n8n ne repart jamais (semaine/envoi.json)
+37 6-20/2 * * * radar radar-run envoyer-plan --en-attente >> /var/log/radar-decalage/semaine.log 2>&1

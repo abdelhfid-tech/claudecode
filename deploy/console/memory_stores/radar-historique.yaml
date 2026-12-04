@@ -7,4 +7,6 @@ description: >-
   webhook.txt (facultatif) : adresse du flux n8n du lundi. branche.txt (facultatif) : branche du
   dépôt. derniere-semaine.json : instantané du relevé précédent, à restaurer avant la collecte,
   à comparer avec historique.py, puis à remplacer seulement par un instantané non vide.
-  journal.md : une ligne par semaine. Jamais de secret ni de donnée de client ici.
+  instantane.json : instantané de la semaine écrit par radar semaine, remis avant le plan
+  (historique.py remet-instantane) et gardé après (historique.py garde-instantane), jamais vide
+  ni moins complet. journal.md : une ligne par semaine. Jamais de secret ni de donnée de client ici.

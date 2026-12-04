@@ -14,7 +14,13 @@ Règles :
   contient « rows ») : le code ne connaît pas leur contenu.
 
 Chaque export écrit aussi l'instantané de la semaine (radar/instantane.py) et le jeu
-« changements » : ce qui a bougé depuis l'instantané d'une semaine précédente.
+« changements » : ce qui a bougé depuis l'instantané d'une semaine précédente. « radar semaine »
+écrit le même instantané le lundi (instantane_de_la_semaine) ; un export d'un jour passé ne
+remplace pas un instantané plus récent.
+
+Le tableau de bord suit le plan du lundi : même scénario par défaut (initiatives.SCENARIO_DEFAUT),
+mêmes produits en rayon (semaine.rayon_et_en_ligne), même initiative retenue, avec son verdict
+sur votre heure.
 """
 
 from __future__ import annotations
@@ -37,7 +43,7 @@ from .storage import RawStore, RunLog, atomic_write
 
 CELLULES = {"FR-MA": "Clients en France, facturés depuis le Maroc", "FR-FR": "Clients en France, facturés depuis la France",
             "MA-MA": "Clients au Maroc"}
-SCENARIO_DEFAUT, CELLULE_DEFAUT = "petit_ia", "FR-MA"
+SCENARIO_DEFAUT, CELLULE_DEFAUT = initiatives.SCENARIO_DEFAUT, "FR-MA"   # le scénario du plan du lundi
 SOURCES_LIBELLES = {
     "apple_charts": "Classements App Store", "apple_lookup": "Disponibilité des apps",
     "google_play": "Classements Google Play", "gtrends_daily": "Tendances du jour Google",
@@ -305,12 +311,15 @@ def magasin(store: RawStore, today: date, cfg: dict[str, Any] | None = None) -> 
     plan = assortiment.weekly_plan(store, today, cfg)
     if not plan.get("releve"):
         return out
+    from .semaine import rayon_et_en_ligne      # la règle du plan : en rayon ce que Fès cherche
+
+    shelf, online = rayon_et_en_ligne(plan)
     for s in plan["saisons"]:
         out["saisons"].append({"id": s["id"], "label": s["label"], "debut": s["debut"], "fin": s["fin"],
                                "date_limite_commande": s["date_limite_commande"], "statut": s["statut"], "action": s["action"],
                                "approximatif": OUI_NON[bool(s.get("approximatif"))],
                                "produits": ", ".join(plan["saisons_produits"].get(s["id"], []))})
-    for liste, items in (("magasin", plan["a_pousser"]), ("en_ligne", plan["en_ligne"])):
+    for liste, items in (("magasin", shelf), ("en_ligne", online)):
         for i, r in enumerate(items):
             out["pousser"].append({
                 "liste": liste, "rang": i + 1, "concept": r["concept"], "produit": r["terme"], "famille": r["famille"],
@@ -404,11 +413,27 @@ def a_saisir(villes_rows: list[dict[str, Any]], produits_rows: list[dict[str, An
     return rows
 
 
+def _initiative(cell: dict[str, Any]) -> tuple[str, str] | None:
+    """(titre, pourquoi) de l'initiative retenue par le plan du lundi pour une façon de vendre, ou None."""
+    best = cell.get("candidat") or cell.get("moins_mauvaise")
+    if not best:
+        return None
+    verdict = initiatives.VERDICT_TEXT.get(best.get("couvre_votre_heure", ""), "")
+    head = f"Elle {verdict}." if cell.get("candidat") else f"Elle {verdict}, comme toutes les autres : c'est la moins mauvaise."
+    chiffres = (f"Chance de décoller : {round(float(best.get('chance_12_mois') or 0) * 100)} % ; "
+                f"{_n(best.get('net_par_mois_si_ca_marche') or 0)} € par mois si ça marche ; "
+                f"{_n(best.get('heures_24_mois') or 0)} h sur 2 ans.")
+    return best.get("initiative", ""), " ".join(x for x in (head, f"{best['phrase']}." if best.get("phrase") else "", chiffres) if x)
+
+
 def semaine(mag: dict[str, list[dict[str, Any]]], classement_rows: list[dict[str, Any]],
-            changements: list[dict[str, Any]], limit: int = 3) -> list[dict[str, Any]]:
+            changements: list[dict[str, Any]], limit: int = 3,
+            initiatives_plan: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """Le bloc « Cette semaine » : une ligne par action (rubrique, titre, pourquoi, échéance, risque).
 
     La page affiche ces lignes telles quelles ; le nombre de jours restants se calcule à l'affichage.
+    initiatives_plan : initiatives.pour_le_plan(…), le choix du plan du lundi (avec « paie votre heure »
+    ou non) ; sans lui, le premier modèle retenu du classement.
     """
     rows: list[dict[str, Any]] = []
 
@@ -435,7 +460,13 @@ def semaine(mag: dict[str, list[dict[str, Any]]], classement_rows: list[dict[str
         add("Professionnels", p["secteur"], " ; ".join(bits))
     scen = SCENARIO_DEFAUT if any(r["scenario"] == SCENARIO_DEFAUT for r in classement_rows) else \
         next((r["scenario"] for r in classement_rows), "")
-    for cell, rubrique in (("MA-MA", "Initiative pour le Maroc"), ("FR-MA", "Initiative pour la France")):
+    for cell, key, rubrique in (("MA-MA", "initiatives_maroc", "Initiative pour le Maroc"),
+                                ("FR-MA", "initiatives_france", "Initiative pour la France")):
+        if initiatives_plan is not None:
+            row = _initiative(initiatives_plan.get(key) or {})
+            if row:
+                add(rubrique, *row)
+            continue
         first = next((r for r in classement_rows if r["scenario"] == scen and r["cellule"] == cell and r["ecarte"] == "non"), None)
         if first:
             add(rubrique, first["libelle"], f"chance de décoller {first['chance_pct']} % · {_n(first['marge_mois_succes'])} € "
@@ -469,6 +500,30 @@ def _titre(jeu: str, fmt: dict[str, str]) -> tuple[str, str]:
     return titre.format(**fmt), desc.format(**fmt)
 
 
+def _releves(vue: RawStore) -> tuple[dict[str, str | None], dict[str, int]]:
+    """Pour chaque jeu : le dernier jour de relevé de ses sources, et le nombre de jours relevés."""
+    releves: dict[str, str | None] = {}
+    jours: dict[str, int] = {}
+    for jeu, sources in SOURCES_DES_JEUX.items():
+        days = [d for s in sources for d in vue.days(s)]
+        releves[jeu] = max(days).isoformat() if days else None
+        jours[jeu] = len(vue.days(sources[0]))
+    return releves, jours
+
+
+def instantane_de_la_semaine(store: RawStore, today: date) -> dict[str, Any]:
+    """L'instantané que « radar export » écrirait pour `today`, calculé sans le reste du tableau de bord
+    (seulement les jeux suivis). « radar semaine » l'écrit le lundi : l'historique se remplit sans export."""
+    vue = Jusqua(store, today)
+    mag = _etape("magasin", lambda: magasin(vue, today))
+    jeux = {"concepts": mag["concepts"], "pros": mag["pros"],
+            "produits": _etape("produits", lambda: produits(vue)),
+            "villes": _etape("villes", lambda: villes_mod.table(vue)),
+            "apps": _etape("apps", lambda: apps(vue)),
+            "demande": _etape("demande", lambda: jeu_demande(vue, today))}
+    return instantane.prendre(jeux, today, _releves(vue)[0])
+
+
 def build(store: RawStore, today: date, runs: list[dict[str, Any]], precedent: dict[str, Any] | None = None,
           scenarios: list[str] | None = None, cellules: list[str] | None = None) -> dict[str, Any]:
     """Calcule tous les jeux publics pour `today`, sans rien écrire.
@@ -493,12 +548,7 @@ def build(store: RawStore, today: date, runs: list[dict[str, Any]], precedent: d
     jeux["candidats"] = _etape("candidats", lambda: candidats(vue, today))
     jeux["sante"] = _etape("sante", lambda: sante(runs, today))
 
-    releves: dict[str, str | None] = {}
-    jours: dict[str, int] = {}
-    for jeu, sources in SOURCES_DES_JEUX.items():
-        days = [d for s in sources for d in vue.days(s)]
-        releves[jeu] = max(days).isoformat() if days else None
-        jours[jeu] = len(vue.days(sources[0]))
+    releves, jours = _releves(vue)
     data_days = [d for d in releves.values() if d]
     releves["changements"] = releves["semaine"] = max(data_days) if data_days else None
     releves["sante"] = max((str(e.get("ts", ""))[:10] for e in runs if str(e.get("ts", ""))[:10] <= today.isoformat()),
@@ -507,7 +557,9 @@ def build(store: RawStore, today: date, runs: list[dict[str, Any]], precedent: d
     snap = instantane.prendre(jeux, today, releves)
     jeux["changements"] = _etape("changements", lambda: [{**c, "texte": instantane.phrase(c)}
                                                          for c in instantane.comparer(precedent, snap)])
-    jeux["semaine"] = _etape("semaine", lambda: semaine(mag, jeux["classement"], jeux["changements"]))
+    jeux["semaine"] = _etape("semaine", lambda: semaine(
+        mag, jeux["classement"], jeux["changements"],
+        initiatives_plan=initiatives.pour_le_plan(initiatives.load_profile(), today)))
 
     fmt = _villes_du_magasin()
     messages = []
@@ -629,6 +681,7 @@ def cmd_export(args: argparse.Namespace) -> int:
             out["messages"].append(note)
         written = write(Path(args.dossier), out, datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                         Path(args.prive) if args.prive else None)
+        garde = instantane.plus_recent(dossier_inst, out["instantane"])
         snap = instantane.ecrire(dossier_inst, out["instantane"])
     except (ExportError, OSError) as exc:
         print(f"Export annulé : {exc}", file=sys.stderr)
@@ -637,7 +690,11 @@ def cmd_export(args: argparse.Namespace) -> int:
     print(f"{len(manifest['jeux'])} jeux écrits dans {args.dossier} (relevé du {manifest['releve'] or 'aucun relevé'}).")
     for e in manifest["jeux"]:
         print(f"  {e['fichier']:22} {e['lignes']:>5} lignes" + ("  (privé)" if e["prive"] else ""))
-    print(f"Instantané de la semaine : {snap}")
+    if garde is not None:
+        print(f"Instantané de la semaine : {snap} gardé tel quel, plus récent (pris le {garde.get('jour', '?')}) "
+              f"que cet export du {jour.isoformat()}.")
+    else:
+        print(f"Instantané de la semaine : {snap}")
     print(instantane.rendre(out["jeux"]["changements"], limite=6))
     for m in manifest["messages"]:
         print(f"- {m}")

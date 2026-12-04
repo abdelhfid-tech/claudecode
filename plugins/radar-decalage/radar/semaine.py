@@ -17,8 +17,11 @@ Le flux en tire des brouillons (statuts WhatsApp, publications, message aux pros
 
 from __future__ import annotations
 
+import errno
 import json
+import os
 import re
+import sys
 import textwrap
 import traceback
 import urllib.request
@@ -44,6 +47,22 @@ PAYS = {"US": "aux États-Unis", "CA": "au Canada", "GB": "au Royaume-Uni", "AU"
 # Motifs du contenu réactif propres aux affiches de matchs (« A - B », « A vs B ») : un nom d'app
 # « Nom - slogan » n'en est pas une. Les autres motifs (jeux d'argent, politique, guerre…) s'appliquent.
 MOTIFS_MATCH = {" – ", " - ", r"\bvs\.?\b", r"\bcontre\b", r"\bضد\b"}
+PLAN_FICHIER = re.compile(r"plan-\d{4}-\d{2}-\d{2}\.json")
+# Où le radar tourne (variable RADAR_DEPLOIEMENT, posée par l'agent de la Console) : les consignes du plan
+# disent quoi relancer, et où.
+CONSIGNES = {
+    "serveur": {
+        "sans_releve": "relancer le relevé du lundi sur le serveur : radar-run collect --cadence weekly, "
+                       "puis radar-run semaine --post",
+        "vieux_releve": "relancer le relevé du lundi sur le serveur (radar-run collect --cadence weekly) : "
+                        "ce plan repose sur un vieux relevé",
+    },
+    "console": {
+        "sans_releve": "relancer l'agent Radar Décalage depuis la Claude Console : le relevé du lundi a manqué",
+        "vieux_releve": "relancer l'agent Radar Décalage depuis la Claude Console : ce plan repose sur un vieux relevé",
+    },
+}
+RELANCE_CONSOLE = "relancez l'agent Radar Décalage depuis la Claude Console"
 
 
 # ------------------------------------------------------------------ petites aides
@@ -72,9 +91,11 @@ def niveau(label: str | None) -> str:
     return NIVEAUX.get(str(label or ""), str(label or ""))
 
 
-def _liste(items: list[str], n: int = 4) -> str:
+def _liste(items: list[str], n: int = 4, total: int | None = None) -> str:
+    """« a, b, c, d (+2) » ; `total` : le vrai nombre, quand la liste reçue est déjà coupée."""
     items = [x for x in items if x]
-    more = f" (+{len(items) - n})" if len(items) > n else ""
+    total = max(int(total or 0), len(items))
+    more = f" (+{total - n})" if total > n else ""
     return ", ".join(items[:n]) + more
 
 
@@ -130,6 +151,29 @@ def _erreur(exc: BaseException) -> str:
     return f"{type(exc).__name__} {exc}".strip() + where
 
 
+def deploiement() -> str:
+    """« console » quand l'agent de la Claude Console fait tourner le radar (RADAR_DEPLOIEMENT=console),
+    sinon « serveur » (le cron, ou une session qui donne les commandes du serveur)."""
+    return "console" if os.environ.get("RADAR_DEPLOIEMENT", "").strip().lower() == "console" else "serveur"
+
+
+def _pour_la_console(text: str) -> str:
+    """Une consigne « lancez « radar-run … » sur le serveur » dite pour la Console."""
+    return re.sub(r"lancez « radar-run [^»]+ » sur le serveur", RELANCE_CONSOLE, text)
+
+
+def rayon_et_en_ligne(plan: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Ce qui va en rayon et ce qui s'annonce d'abord en ligne, sans doublon.
+
+    La même règle sert au plan (actions datées, bloc « Magasin ») et au tableau de bord (export, jeu
+    « pousser ») : en rayon, ce que Fès cherche (plan["magasin"]) ; à défaut, les deux premiers produits
+    à pousser. En ligne : plan["en_ligne"], sans ce qui est déjà en rayon.
+    """
+    shelf = list(plan.get("magasin") or []) or list(plan.get("a_pousser") or [])[:2]
+    seen = {i.get("terme") for i in shelf}
+    return shelf, [i for i in plan.get("en_ligne") or [] if i.get("terme") not in seen]
+
+
 class Parties:
     """Calcule chaque partie du plan à part. Une exception n'arrête pas le plan : elle est notée dans
     `erreurs` (« villes : KeyError 'label' (villes.py:81) ») et la partie prend sa valeur par défaut.
@@ -144,6 +188,13 @@ class Parties:
         except (Exception, settings.ErreurConfig) as exc:   # ErreurConfig hérite de SystemExit
             self.erreurs.append(f"{nom} : {_erreur(exc)}")
             return defaut
+
+
+def dernier_plan(folder: Path | None = None) -> Path | None:
+    """Le dernier plan écrit (<espace>/semaine/plan-AAAA-MM-JJ.json, le plus récent par sa date), ou None."""
+    folder = Path(folder) if folder is not None else paths.workspace() / "semaine"
+    files = sorted(p for p in folder.glob("plan-*.json") if PLAN_FICHIER.fullmatch(p.name)) if folder.is_dir() else []
+    return files[-1] if files else None
 
 
 def plan_precedent(folder: Path, today: date) -> dict[str, Any] | None:
@@ -170,12 +221,14 @@ def _apps(rows: list[dict[str, Any]], patterns: list[re.Pattern[str]]) -> list[d
 
 def vision(store: RawStore, today: date, limit: int = 6, scenario: str | None = None,
            precedent: dict[str, Any] | None = None, parties: Parties | None = None,
-           coupees: set[str] | None = None) -> dict[str, Any]:
+           coupees: set[str] | None = None, instantane_semaine: dict[str, Any] | None = None) -> dict[str, Any]:
     """Vue d'ensemble : une clé par partie, et l'état de chacune.
 
     Clés lues par le flux n8n (gardées) : tendances, apps_absentes, produits_casablanca_avant_fes,
     casablanca_vers_fes, paris_vers_casablanca, initiatives_france, initiatives_maroc, erreurs, scenario.
     `erreurs` liste les sources sans relevé ou trop vieilles ; `erreurs_techniques` les parties qui ont planté.
+    `instantane_semaine` : l'instantané de la semaine déjà calculé (run), comparé à celui d'une semaine
+    précédente ; sans lui, les deux derniers instantanés de <espace>/instantanes.
     """
     from . import (demande, detection, initiatives, instantane, medias, produits, reactive, rules, saisie,
                    termes, verrous, villes)
@@ -203,14 +256,23 @@ def vision(store: RawStore, today: date, limit: int = 6, scenario: str | None = 
         journal_path = paths.workspace() / "ledger" / "predictions.jsonl"
         det["journal"]["empreinte"] = part("journal des prévisions",
                                            lambda: detection.Ledger(journal_path).head() if journal_path.exists() else None)
-        out["apps_absentes"] = _apps(det["apps_absentes"], patterns)[:limit]
+        def total(key: str, kept: list[dict[str, Any]]) -> int:
+            """Le vrai nombre d'apps (detection coupe sa liste), sans celles écartées ici."""
+            dropped = len(det[key]) - len(kept)
+            return max(len(kept), int(det.get(f"{key}_total", len(det[key]))) - dropped)
+
+        apps = _apps(det["apps_absentes"], patterns)
+        out["apps_absentes"] = apps[:limit]
+        out["apps_absentes_total"] = total("apps_absentes", apps)
         out["predictions"] = {k: det[k] for k in ("lignes", "maturite", "couloir_france_maroc", "arrivees",
                                                   "a_verifier", "journal", "version_modele", "casablanca_vers_fes")}
-        out["predictions"]["couloir_france_maroc"] = _apps(det["couloir_france_maroc"], patterns)
+        corridor = _apps(det["couloir_france_maroc"], patterns)
+        out["predictions"]["couloir_france_maroc"] = corridor
+        out["predictions"]["couloir_france_maroc_total"] = total("couloir_france_maroc", corridor)
         if not det["maturite"].get("releves"):
             manque("apps et prédictions", "apple_charts")
     else:
-        out["apps_absentes"], out["predictions"] = [], None
+        out["apps_absentes"], out["apps_absentes_total"], out["predictions"] = [], 0, None
 
     # Produits installés ou arrivant à Casablanca, pas encore à Fès (idées d'import à part).
     prod = part("produits", lambda: produits.pour_le_plan(store, today, limit), None)
@@ -236,8 +298,11 @@ def vision(store: RawStore, today: date, limit: int = 6, scenario: str | None = 
     if out["termes"] is not None and not out["termes"].get("jour"):
         manque("termes suivis", "autocomplete")
     out["demande_maroc"] = part("demande au Maroc", lambda: demande.pour_le_plan(store, today, limit=5), [])
-    if not out["demande_maroc"] and not store.days("autocomplete"):
+    asked = [d for d in store.days("autocomplete") if d <= today]
+    if not out["demande_maroc"] and not asked:
         manque("demande au Maroc", "autocomplete")
+    # Un relevé de plus de 3 jours : rien n'y est « nouveau » cette semaine.
+    out["demande_ancien"] = bool(asked) and (today - asked[-1]).days > termes.STALE_DAYS
     out["presse"] = part("presse métier", lambda: medias.pour_le_plan(store, today), None)
     out["reperages"] = part("repérages", lambda: saisie.pour_le_plan(store, today), None)
 
@@ -245,9 +310,9 @@ def vision(store: RawStore, today: date, limit: int = 6, scenario: str | None = 
     out["regles"] = part("règles", lambda: rules.pour_le_plan(today), None)
     out["verrous"] = part("veille des verrous", lambda: verrous.pour_le_plan(store, today), None)
 
-    # Ce qui a changé d'une semaine à l'autre (instantanés écrits par « radar export »).
-    out["changements"] = part("changements", lambda: instantane.pour_le_plan(paths.workspace() / "instantanes", today),
-                              None)
+    # Ce qui a changé d'une semaine à l'autre (instantanés écrits par « radar semaine » et « radar export »).
+    out["changements"] = part("changements", lambda: instantane.pour_le_plan(
+        paths.workspace() / "instantanes", today, actuel=instantane_semaine), None)
 
     # Initiatives digitales pour vos limites (scénario par défaut : vos limites, avec l'IA).
     ini = part("initiatives", lambda: initiatives.pour_le_plan(initiatives.load_profile(), today, scenario=scenario,
@@ -270,18 +335,26 @@ def vision(store: RawStore, today: date, limit: int = 6, scenario: str | None = 
 # ------------------------------------------------------------------ plan complet
 
 def actions(plan: dict[str, Any], today: date) -> list[dict[str, Any]]:
-    """3 à 5 actions concrètes et datées pour la semaine, tirées du plan (sans IA)."""
+    """3 à 5 actions concrètes et datées pour la semaine, tirées du plan (sans IA).
+
+    Dans l'ordre des jours, celles d'aujourd'hui d'abord (la commande en tête) : la coupe à 5 n'ôte
+    jamais une action du jour au profit d'une action plus lointaine. Ce qui rend le plan douteux (pas
+    de relevé, vieux relevé, partie magasin en erreur) passe avant tout.
+    """
+    tete: list[dict[str, Any]] = []
     out: list[dict[str, Any]] = []
     days = (today + timedelta(days=k) for k in range(1, 14))
     workdays = (d for d in days if d.weekday() != 6)          # pas de tâche le dimanche
+    consignes = CONSIGNES.get(plan.get("deploiement") or "", CONSIGNES["serveur"])
+
+    def action(quand: date, texte: str, genre: str, echeance: date | None = None) -> dict[str, Any]:
+        return {"quand": quand.isoformat(), "echeance": (echeance or quand).isoformat(), "genre": genre, "action": texte}
 
     def add(quand: date, texte: str, genre: str, echeance: date | None = None) -> None:
-        out.append({"quand": quand.isoformat(), "echeance": (echeance or quand).isoformat(), "genre": genre,
-                    "action": texte})
+        out.append(action(quand, texte, genre, echeance))
 
     if not plan.get("releve") and not plan.get("magasin_en_erreur"):
-        add(today, "relancer le relevé du lundi sur le serveur : radar-run collect --cadence weekly, "
-                   "puis radar-run semaine --post", "relevé")
+        tete.append(action(today, consignes["sans_releve"], "relevé"))
     cmd = plan.get("commande") or {}
     for s in [s for s in plan.get("saisons", []) if s.get("statut") == "commander"][:2]:
         prods = (plan.get("saisons_produits") or {}).get(s["id"], [])[:3]
@@ -295,10 +368,11 @@ def actions(plan: dict[str, Any], today: date) -> list[dict[str, Any]]:
             how = ""
         add(today, f"commander pour {s['label']}" + (f" ({', '.join(prods)})" if prods else "") + how,
             "commander", deadline)
-    shelf = [i["terme"] for i in plan.get("magasin", [])][:3] or [i["terme"] for i in plan.get("a_pousser", [])][:2]
+    shelf_items, online_items = rayon_et_en_ligne(plan)
+    shelf = [i["terme"] for i in shelf_items][:3]
     if shelf:
         add(next(workdays), f"préparer la mise en avant de {_et(shelf)} (rayon, vitrine)", "rayon")
-    online = [i["terme"] for i in plan.get("en_ligne", []) if i["terme"] not in shelf][:2]
+    online = [i["terme"] for i in online_items][:2]
     if online:
         add(next(workdays), f"photographier et annoncer en ligne {_et(online)} (statut WhatsApp, Instagram)",
             "en ligne")
@@ -307,27 +381,22 @@ def actions(plan: dict[str, Any], today: date) -> list[dict[str, Any]]:
         add(next(workdays), "appeler des professionnels de Fès, " + ", ".join(
             p["secteur"] + (f" (coffret {p['coffret']})" if p.get("coffret") else "") for p in pros[:3]), "appeler")
     restock = (plan.get("ventes") or {}).get("reassortir") or []
-    if restock and len(out) < 5:
+    if restock and len(tete) + len(out) < 5:
         add(next(workdays), "réassortir : " + ", ".join(
             p["produit"] + (f" ({p['reassort_pieces']} pièces)" if p.get("reassort_pieces") else "") for p in restock[:3]),
             "réassort")
     broken = [e.split(" : ")[0] for e in plan.get("erreurs_techniques") or []]
     if broken:
-        fix = {"quand": today.isoformat(), "echeance": today.isoformat(), "genre": "erreur",
-               "action": f"corriger ou signaler les parties en erreur ({_et(list(dict.fromkeys(broken)))}), "
-                         "voir « État du relevé »"}
-        if plan.get("magasin_en_erreur"):
-            out.insert(0, fix)
-        else:
-            out.append(fix)
+        fix = action(today, f"corriger ou signaler les parties en erreur ({_et(list(dict.fromkeys(broken)))}), "
+                            "voir « État du relevé »", "erreur")
+        (tete if plan.get("magasin_en_erreur") else out).append(fix)
     alerts = plan.get("alertes_sante") or []
     if plan.get("releve") and int(plan.get("age_releve_jours") or 0) > assortiment.RELEVE_MAX_JOURS:
-        out.insert(0, {"quand": today.isoformat(), "echeance": today.isoformat(), "genre": "relevé",
-                       "action": "relancer le relevé du lundi sur le serveur (radar-run collect --cadence weekly) : "
-                                 "ce plan repose sur un vieux relevé"})
-    elif plan.get("releve") and alerts and len(out) < 5:
+        tete.insert(0, action(today, consignes["vieux_releve"], "relevé"))
+    elif plan.get("releve") and alerts and len(tete) + len(out) < 5:
         add(today, f"vérifier le relevé du radar ({_nb(len(alerts), 'alerte')} dans « État du relevé »)", "relevé")
-    return out[:5]
+    out.sort(key=lambda a: (a["quand"], a["genre"] != "commander"))    # tri stable : l'ordre d'ajout reste
+    return (tete + out)[:5]
 
 
 def _quand(a: dict[str, Any], today: date) -> str:
@@ -341,12 +410,15 @@ def _quand(a: dict[str, Any], today: date) -> str:
 
 def build(store: RawStore, today: date, cfg: dict[str, Any] | None = None, *,
           entries: list[dict[str, Any]] | None = None, precedent: dict[str, Any] | None = None,
-          scenario: str | None = None) -> dict[str, Any]:
+          scenario: str | None = None, instantane_semaine: dict[str, Any] | None = None,
+          parties: Parties | None = None) -> dict[str, Any]:
     """Le plan complet (n'écrit rien). `entries` : journal d'exécution (par défaut <store>/runs) ;
-    `precedent` : le plan de la semaine passée (par défaut le dernier <espace>/semaine/plan-*.json)."""
+    `precedent` : le plan de la semaine passée (par défaut le dernier <espace>/semaine/plan-*.json) ;
+    `instantane_semaine` : l'instantané de la semaine, s'il est déjà calculé (voir run) ;
+    `parties` : les erreurs déjà notées avant le plan (run)."""
     from . import commande, health, ventes
 
-    part = Parties()
+    part = parties if parties is not None else Parties()
     cfg = cfg if cfg is not None else part("réglages de l'assortiment", assortiment.load_config, None)
     if precedent is None:
         precedent = plan_precedent(paths.workspace() / "semaine", today)
@@ -363,13 +435,16 @@ def build(store: RawStore, today: date, cfg: dict[str, Any] | None = None, *,
     plan["commande"] = part("commande de saison", lambda: commande.pour_le_plan(store, today, cfg), None) \
         if cfg is not None else None
     plan["ventes"] = part("ventes", lambda: ventes.pour_le_plan(store, today, cfg=cfg), None)
+    plan["deploiement"] = deploiement()
     plan["vision"] = vision(store, today, scenario=scenario, precedent=(precedent or {}).get("vision", {}).get("initiatives"),
-                            parties=part, coupees=coupees)
+                            parties=part, coupees=coupees, instantane_semaine=instantane_semaine)
     if entries is None:
         entries = part("journal d'exécution", lambda: list(RunLog(store.root).entries()), [])
     plan["sante"] = part("santé des relevés", lambda: health.report(entries, today), [])
     hp = part("santé des relevés", lambda: health.pour_le_plan(entries, today), None) or {}
     plan["alertes_sante"] = hp.get("alertes", [])
+    if plan["deploiement"] == "console":
+        plan["alertes_sante"] = [_pour_la_console(a) for a in plan["alertes_sante"]]
     plan["releve_a_jour"] = hp.get("a_jour")
     plan["sources_en_retard"] = hp.get("en_retard", [])
     plan["vision"]["erreurs_techniques"] = list(part.erreurs)
@@ -447,8 +522,9 @@ def _bloc_magasin(plan: dict[str, Any]) -> list[str]:
     if plan.get("a_tester"):
         lines += _wrap("À tester en rayon (Fès les cherche, sans précision) : "
                        + _liste([i["terme"] for i in plan["a_tester"]], 4))
-    if plan.get("en_ligne"):
-        lines += _wrap("À annoncer d'abord en ligne : " + _liste([i["terme"] for i in plan["en_ligne"]], 5))
+    online = rayon_et_en_ligne(plan)[1]
+    if online:
+        lines += _wrap("À annoncer d'abord en ligne : " + _liste([i["terme"] for i in online], 5))
     pros = plan.get("pros_semaine") or []
     if pros:
         others = max(0, int(plan.get("pros_total", len(plan.get("pros", [])))) - len(pros))
@@ -491,15 +567,17 @@ def _bloc_vision(plan: dict[str, Any]) -> list[str]:
                        + _liste([t["titre"] for t in v["tendances"]], 4) + ".")
     else:
         lines += _wrap("Tendances des États-Unis, du Golfe et de Chine : rien de neuf qui manque ici.")
-    if v.get("apps_absentes"):
+    apps = v.get("apps_absentes") or []
+    if apps:
+        others = max(int(v.get("apps_absentes_total") or 0), len(apps)) - len(apps[:3])
         lines += _wrap("Apps fortes ailleurs : " + " ; ".join(
             f"{_court(a['app'])} ({_rang(a['origine'])}, absente {where(a['absente_en'])})"
-            for a in v["apps_absentes"][:3]) + (f" ; et {len(v['apps_absentes']) - 3} autres." if len(v["apps_absentes"]) > 3
-                                                else "."))
+            for a in apps[:3]) + (f" ; et {_nb(others, 'autre')}." if others > 0 else "."))
     pred = v.get("predictions") or {}
     corridor = pred.get("couloir_france_maroc") or []
     if corridor:
-        lines += _wrap("Classées en France, absentes au Maroc : " + _liste([_court(a["app"], 20) for a in corridor], 4) + ".")
+        lines += _wrap("Classées en France, absentes au Maroc : " + _liste(
+            [_court(a["app"], 20) for a in corridor], 4, pred.get("couloir_france_maroc_total")) + ".")
     if pred and (pred.get("maturite") or {}).get("releves"):
         mat = pred.get("maturite") or {}
         j = pred.get("journal") or {}
@@ -531,13 +609,15 @@ def _bloc_vision(plan: dict[str, Any]) -> list[str]:
     t = v.get("termes") or {}
     if t.get("lignes"):
         terms = [x.split(" : ")[0].split(" (")[0] for x in t["lignes"]]
-        lines += _wrap("Vos termes suivis, cherchés à Dubaï ou aux États-Unis, pas encore au Maroc : " + _liste(terms, 5)
-                       + (" (relevé ancien)." if t.get("ancien") else "."))
+        lines += _wrap("Vos termes suivis, cherchés à Dubaï ou aux États-Unis, sans précision locale au Maroc "
+                       "(prix, ville, « maroc ») : " + _liste(terms, 5) + (" (relevé ancien)." if t.get("ancien") else "."))
     elif t.get("jour"):
         lines += _wrap("Vos termes suivis : aucun en avance ailleurs cette semaine.")
     if v.get("demande_maroc"):
+        old = bool(v.get("demande_ancien"))       # un vieux relevé n'a rien de « nouveau » cette semaine
         lines += _wrap("Ce que les gens cherchent au Maroc : " + _liste(
-            [d["suggestion"] + (" (nouveau)" if d.get("nouvelle") else "") for d in v["demande_maroc"]], 4) + ".")
+            [d["suggestion"] + (" (nouveau)" if d.get("nouvelle") and not old else "") for d in v["demande_maroc"]], 4)
+                       + (" (relevé ancien)." if old else "."))
     press = v.get("presse")
     if press is not None:
         if press.get("articles"):
@@ -576,9 +656,11 @@ def _bloc_vision(plan: dict[str, Any]) -> list[str]:
     if ch is not None:
         if ch.get("changements"):
             lines += _wrap(f"Changé depuis la semaine du {jour(ch['depuis'])} : " + " ; ".join(ch["changements"][:3])
-                           + (f" ; et {ch['total'] - 3} autres." if ch.get("total", 0) > 3 else "."))
+                           + (f" ; et {_nb(ch['total'] - 3, 'autre')}." if ch.get("total", 0) > 3 else "."))
+        elif ch.get("depuis"):
+            lines += _wrap(f"Rien de changé depuis la semaine du {jour(ch['depuis'])}.")
         else:
-            lines += _wrap("Changements d'une semaine à l'autre : pas encore d'historique (radar export, chaque semaine).")
+            lines += _wrap("Changements d'une semaine à l'autre : pas encore d'historique, il se remplit chaque lundi.")
     ini = v.get("initiatives")
     if ini:
         lines += ["", "Initiatives digitales (vos limites, avec l'IA)"]
@@ -628,22 +710,35 @@ def render(plan: dict[str, Any]) -> str:
     return "\n\n".join(blocs(plan))
 
 
+def _couper(line: str, limite: int) -> list[str]:
+    """Une ligne plus longue que `limite`, en tranches coupées à une espace (net, faute d'espace)."""
+    out = []
+    while len(line) > limite:
+        cut = line.rfind(" ", 1, limite + 1)
+        if cut <= 0:
+            out.append(line[:limite])
+            line = line[limite:]
+        else:
+            out.append(line[:cut])
+            line = line[cut + 1:]
+    return out + [line]
+
+
 def messages(plan: dict[str, Any], limite: int = LIMITE_MESSAGE) -> list[str]:
     """Messages Telegram déjà composés : les blocs rangés dans le moins de messages possible, chacun sous
-    `limite` caractères ; un bloc trop long est coupé à une fin de ligne, sans rien perdre."""
+    `limite` caractères ; un bloc trop long est coupé à une fin de ligne, sans rien perdre. Une ligne
+    plus longue que la limite est coupée à une espace et garde sa place dans le bloc."""
     out: list[str] = []
     current = ""
     for bloc in blocs(plan):
         pieces, piece = [], ""
         for line in bloc.split("\n"):
-            while len(line) > limite:
-                pieces.append(line[:limite])
-                line = line[limite:]
-            if piece and len(piece) + 1 + len(line) > limite:
-                pieces.append(piece)
-                piece = line
-            else:
-                piece = f"{piece}\n{line}" if piece else line
+            for part in _couper(line, limite):
+                if piece and len(piece) + 1 + len(part) > limite:
+                    pieces.append(piece)
+                    piece = part
+                else:
+                    piece = f"{piece}\n{part}" if piece else part
         pieces.append(piece)
         for p in pieces:
             if current and len(current) + 2 + len(p) > limite:
@@ -658,22 +753,112 @@ def messages(plan: dict[str, Any], limite: int = LIMITE_MESSAGE) -> list[str]:
 
 # ------------------------------------------------------------------ exécution
 
+RAISONS_ECRITURE = {errno.ENOSPC: "disque plein", errno.EACCES: "accès refusé", errno.EPERM: "accès refusé",
+                    errno.EROFS: "disque en lecture seule", errno.EEXIST: "un fichier porte le nom du dossier",
+                    errno.ENOTDIR: "un fichier porte le nom du dossier"}
+if hasattr(errno, "EDQUOT"):
+    RAISONS_ECRITURE[errno.EDQUOT] = "quota du disque atteint"
+
+# Erreurs d'écriture de la dernière exécution de run() : la commande « semaine » en tire son code de
+# sortie (cmd_semaine, dans cli.py, ne regarde que l'envoi).
+_DERNIERE: dict[str, Any] = {}
+
+
+def _ecriture(exc: OSError, path: Path) -> str:
+    """« /…/plan-2026-12-07.json non écrit (disque plein) »."""
+    return f"{path} non écrit ({RAISONS_ECRITURE.get(exc.errno or 0) or type(exc).__name__})"
+
+
+def _signaler(plan: dict[str, Any], erreurs: list[str], today: date) -> None:
+    """Ajoute au plan des erreurs d'écriture survenues avant l'envoi : le plan part quand même, et le dit."""
+    plan["erreurs_techniques"] = list(plan.get("erreurs_techniques") or []) + erreurs
+    plan.setdefault("vision", {})["erreurs_techniques"] = list(plan["erreurs_techniques"])
+    names = ", ".join(e.split(" : ")[0] for e in erreurs)
+    plan["alerte"] = " ".join(x for x in (plan.get("alerte"), f"Écriture impossible ({names}) : voir « État du relevé ».")
+                              if x)
+    plan["a_faire"] = actions(plan, today)
+    plan["messages"] = messages(plan)
+
+
 def run(now: datetime, post_url: str | None = None, token: str | None = None, opener=urllib.request.urlopen,
         dry_run: bool = False, sleep=None) -> dict[str, Any]:
     """Calcule le plan, l'écrit (écriture atomique) et l'envoie au flux n8n, même sans relevé.
 
-    Rend {"plan", "post_status" (None sans envoi, 0 si n8n est injoignable), "post_error" (raison en français)}.
+    Écrit aussi l'instantané de la semaine (<espace>/instantanes) quand il manque ou qu'il est plus ancien :
+    le plan compare la semaine à la précédente sans attendre « radar export ». Un plan qu'on ne peut pas
+    écrire (dossier bloqué, disque plein) part quand même, avec l'erreur. L'issue de l'envoi est notée
+    dans <espace>/semaine/envoi.json : « radar envoyer-plan --en-attente » renvoie un plan non parti.
+
+    Rend {"plan", "post_status" (None sans envoi, 0 si n8n est injoignable), "post_error" (raison en français),
+    "erreurs_ecriture" (fichiers non écrits)}.
     """
+    from . import envoi as livraison
+    from . import export, instantane
     from .reactive import envoi
 
     store = RawStore(paths.data_dir())
-    plan = build(store, now.date())
+    today = now.date()
+    part = Parties()
+    dossier_inst = paths.workspace() / "instantanes"
+    existant = instantane.lire(instantane.chemin(dossier_inst, today))[0]
+    snap = None
+    if existant is None or str(existant.get("jour", "")) <= today.isoformat():
+        snap = part("instantané de la semaine", lambda: export.instantane_de_la_semaine(store, today), None)
+        if snap is not None and not snap.get("rows"):
+            snap = None                                   # aucun relevé : rien à garder
+    plan = build(store, today, instantane_semaine=snap, parties=part)
     plan["generated_at"] = now.astimezone(timezone.utc).isoformat()
-    status, error = None, None
+    status, error, failed = None, None, []
     if not dry_run:
-        atomic_write(paths.workspace() / "semaine" / f"plan-{now.date().isoformat()}.json",
-                     json.dumps(plan, ensure_ascii=False, indent=1, default=str).encode("utf-8"))
+        if snap is not None:
+            try:
+                instantane.ecrire(dossier_inst, snap)
+            except OSError as exc:
+                failed.append(f"instantané de la semaine : {_ecriture(exc, instantane.chemin(dossier_inst, today))}")
+        path = livraison.dossier() / f"plan-{today.isoformat()}.json"
+        try:
+            atomic_write(path, json.dumps(plan, ensure_ascii=False, indent=1, default=str).encode("utf-8"))
+        except OSError as exc:
+            failed.append(f"écriture du plan : {_ecriture(exc, path)}")
+        if failed:
+            _signaler(plan, failed, today)
         if post_url:
             kwargs = {"sleep": sleep} if sleep is not None else {}
             status, error = envoi(post_url, plan, token, opener, **kwargs)
-    return {"plan": plan, "post_status": status, "post_error": error}
+            try:
+                livraison.noter(path.parent, path.name, plan, status, error, now)
+            except OSError as exc:              # le plan est déjà parti : l'erreur va sur la sortie d'erreur
+                note = f"état de l'envoi : {_ecriture(exc, path.parent / livraison.ETAT)}"
+                failed.append(note)
+                plan.setdefault("erreurs_techniques", []).append(note)
+    _DERNIERE.clear()
+    _DERNIERE["erreurs_ecriture"] = list(failed)
+    return {"plan": plan, "post_status": status, "post_error": error, "erreurs_ecriture": failed}
+
+
+# ------------------------------------------------------------------ commande
+
+def cmd_semaine(args, suite: Callable[[Any], int]) -> int:
+    """« radar semaine » : --fichier donne le chemin du dernier plan écrit ; sinon la commande de cli.py,
+    avec le code 1 si le plan, l'instantané ou l'état de l'envoi n'a pas pu être écrit."""
+    if getattr(args, "fichier", False):
+        path = dernier_plan()
+        if path is None:
+            print(f"aucun plan écrit dans {paths.workspace() / 'semaine'} : lancez « radar semaine »", file=sys.stderr)
+            return 1
+        print(path)
+        return 0
+    _DERNIERE.clear()
+    code = suite(args)
+    return code or (1 if _DERNIERE.get("erreurs_ecriture") else 0)
+
+
+def register(sub) -> None:
+    """Complète « radar semaine », déclarée dans cli.py : option --fichier et code de sortie des écritures."""
+    p = sub.choices.get("semaine")
+    suite = p.get_default("func") if p is not None else None
+    if suite is None:
+        return
+    p.add_argument("--fichier", action="store_true",
+                   help="afficher le chemin du dernier plan écrit (<espace>/semaine/plan-AAAA-MM-JJ.json), sans rien calculer")
+    p.set_defaults(func=lambda args: cmd_semaine(args, suite))
