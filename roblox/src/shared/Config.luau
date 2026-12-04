@@ -11,6 +11,13 @@ local Config = {
 	-- Passe à true pour revenir à la robe simple de la colonne (voir src/server/Tenue.luau).
 	ROBE_DE_LA_COLONNE = false,
 
+	-- Déplacements (Maj, bouton Courir sur téléphone, clic du stick gauche à la manette)
+	VITESSE_MARCHE = 16, -- la vitesse par défaut de Roblox
+	VITESSE_COURSE = 26,
+	CHAMP_DE_VISION = 70, -- celui de Roblox par défaut
+	CHAMP_EN_COURSE = 78, -- la vue s'élargit un peu quand on court
+	SEUIL_POUSSIERE = 20, -- au-delà de cette vitesse, le sable vole sous les pieds
+
 	-- Rencontre
 	RAYON_RENCONTRE = 26, -- à cette distance du point de rencontre, les murmures surgissent
 	PORTEE_ECLAIRER = 45, -- distance maximale entre le témoin et sa chimère

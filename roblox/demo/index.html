@@ -66,7 +66,17 @@ summary{cursor:pointer;color:var(--gris);font-size:13px;padding:8px 0}
 summary span{color:var(--sable)}
 #log{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:86px;overflow:auto;color:#cfd2e6}
 #log .fort{color:#9be3a8}
-@media (pointer:coarse){#joy{display:block}#aide{bottom:156px}}
+#courir,#sauter{position:absolute;display:none;padding:0;border-radius:50%;background:rgba(236,222,190,.16);color:var(--sable);border:2px solid rgba(236,222,190,.45);font:700 14px/1.1 Montserrat,sans-serif}
+#sauter{right:20px;bottom:20px;width:84px;height:84px}
+#courir{right:118px;bottom:30px;width:72px;height:72px}
+#courir[aria-pressed=true]{background:var(--or);color:var(--encre);border-color:var(--or)}
+#sauter:active{background:rgba(236,222,190,.4)}
+@media (pointer:coarse){#joy,#courir,#sauter{display:block}#aide{bottom:156px}#eclairer{top:min(60%,calc(100% - 200px))}}
+@media (pointer:coarse) and (max-height:500px){.bar{padding-block:6px}.bar p,.long{display:none}h1{font-size:16px}button{min-height:40px}
+  #joy{width:100px;height:100px;left:14px;bottom:12px}#joy b{left:23px;top:23px}
+  #sauter{width:70px;height:70px;right:14px;bottom:12px}#courir{width:62px;height:62px;right:96px;bottom:16px}
+  #eclairer{top:auto;bottom:12px;right:172px;transform:none;width:96px;height:96px}#eclairer:active{transform:scale(.9)}
+  #aide{display:none}#inviter{top:12px}#legende{top:62px}#avis{top:124px}}
 @media (max-width:600px){.bar{padding-block:8px}.bar p,.long{display:none}h1{font-size:17px}.ctl{gap:8px}.places{font-size:0;gap:5px}#eclairer{right:16px}#legende{top:68px}#avis{top:140px}}
 @media (prefers-reduced-motion:reduce){#devoile.on{animation:devdoux 2s ease-out}@keyframes devdoux{0%,70%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%)}}}
 </style>
@@ -94,6 +104,8 @@ summary span{color:var(--sable)}
   <div id="fin"><p id="fin-texte"></p><div><button id="rejouer" class="or" type="button"></button><button id="inviter-fin" type="button"></button></div></div>
   <div id="aide"></div>
   <div id="joy" aria-hidden="true"><b></b></div>
+  <button id="courir" type="button" aria-pressed="false"></button>
+  <button id="sauter" type="button"></button>
   <div id="depart"></div>
 </main>
 <footer>
@@ -111,16 +123,18 @@ if (!window.THREE) { jeu.insertAdjacentHTML('beforeend', '<p class="err">La 3D n
 
 // Textes repris tels quels de src/shared/Textes.luau
 const T = {
-  fr: { legende_lieu: "Désert de Samâwa, an 13 de l’Hégire.", legende_marche: "La colonne marche de nuit. Avance vers la lumière.", legende_murmure: "Quelque chose murmure dans le vent.", bouton_eclairer: "Éclairer", devoile: "DÉVOILÉ", legende_defait: "Le murmure se défait. La colonne reprend sa marche.", fin_essai: "Fin de l’essai. Merci d’avoir marché avec la colonne.", rejouer: "Recommencer", inviter: "Inviter un compagnon de route", caravane_preparation: "Préparation de ta caravane…", nom_murmure: "Murmure de soif", trop_loin: "Approche-toi du murmure." },
-  en: { legende_lieu: "The Samawa desert, year 13 of the Hijra.", legende_marche: "The column marches by night. Walk toward the light.", legende_murmure: "Something is whispering in the wind.", bouton_eclairer: "Shed light", devoile: "UNVEILED", legende_defait: "The whisper comes apart. The column marches on.", fin_essai: "End of the test. Thank you for walking with the column.", rejouer: "Start again", inviter: "Invite a fellow traveller", caravane_preparation: "Preparing your caravan…", nom_murmure: "Whisper of thirst", trop_loin: "Get closer to the whisper." }
+  fr: { legende_lieu: "Désert de Samâwa, an 13 de l’Hégire.", legende_marche: "La colonne marche de nuit. Avance vers la lumière.", legende_murmure: "Quelque chose murmure dans le vent.", bouton_eclairer: "Éclairer", devoile: "DÉVOILÉ", legende_defait: "Le murmure se défait. La colonne reprend sa marche.", fin_essai: "Fin de l’essai. Merci d’avoir marché avec la colonne.", rejouer: "Recommencer", inviter: "Inviter un compagnon de route", caravane_preparation: "Préparation de ta caravane…", nom_murmure: "Murmure de soif", trop_loin: "Approche-toi du murmure.", bouton_courir: "Courir", bouton_marcher: "Marcher", aide_courir: "Maintiens Maj pour courir." },
+  en: { legende_lieu: "The Samawa desert, year 13 of the Hijra.", legende_marche: "The column marches by night. Walk toward the light.", legende_murmure: "Something is whispering in the wind.", bouton_eclairer: "Shed light", devoile: "UNVEILED", legende_defait: "The whisper comes apart. The column marches on.", fin_essai: "End of the test. Thank you for walking with the column.", rejouer: "Start again", inviter: "Invite a fellow traveller", caravane_preparation: "Preparing your caravan…", nom_murmure: "Whisper of thirst", trop_loin: "Get closer to the whisper.", bouton_courir: "Run", bouton_marcher: "Walk", aide_courir: "Hold Shift to run." }
 };
 // Textes propres à la démo (ils n'existent pas dans le jeu)
 const D = {
-  fr: { rejoint: "Un compagnon de route rejoint la caravane.", pleine: "Caravane complète : 4 places sur 4.", clavier: "ZQSD ou flèches pour marcher, glisser pour tourner la vue, E pour éclairer", tactile: "Joystick pour marcher, glisser pour tourner la vue", places: "Caravane" },
-  en: { rejoint: "A fellow traveller joins the caravan.", pleine: "Caravan full: 4 of 4 seats.", clavier: "WASD or arrows to walk, drag to turn the view, E to shed light", tactile: "Joystick to walk, drag to turn the view", places: "Caravan" }
+  fr: { rejoint: "Un compagnon de route rejoint la caravane.", pleine: "Caravane complète : 4 places sur 4.", clavier: "ZQSD ou flèches pour marcher, Maj pour courir, Espace pour sauter, glisser pour tourner la vue, E pour éclairer", tactile: "Joystick pour marcher, Courir et Sauter à droite, glisser pour tourner la vue", places: "Caravane", sauter: "Sauter" },
+  en: { rejoint: "A fellow traveller joins the caravan.", pleine: "Caravan full: 4 of 4 seats.", clavier: "WASD or arrows to walk, Shift to run, Space to jump, drag to turn the view, E to shed light", tactile: "Joystick to walk, Run and Jump on the right, drag to turn the view", places: "Caravan", sauter: "Jump" }
 };
 // Réglages repris de src/shared/Config.luau
-const C = { RAYON: 26, PORTEE: 45, DELAI: 0.4, PAS: 8, P_DEFAIT: 1.5, P_FIN: 5, ECRIT: 0.035, LIRE: 3.5, VITESSE: 16 };
+const C = { RAYON: 26, PORTEE: 45, DELAI: 0.4, PAS: 8, P_DEFAIT: 1.5, P_FIN: 5, ECRIT: 0.035, LIRE: 3.5, MARCHE: 16, COURSE: 26, POUSSIERE: 20 };
+// Physique de Roblox par défaut : gravité 196,2 studs/s², saut de 7,2 studs.
+const GRAVITE = 196.2, ELAN = Math.sqrt(2 * 196.2 * 7.2), CHAMP = 60, CHAMP_COURSE = 67;
 const ETAPES = ["Arrivee", "PremierPas", "Rencontre", "PremierDevoile", "FinEssai"];
 // Quatre avatars Roblox d'exemple : dans le jeu, chacun garde le sien.
 const AVATARS = [
@@ -148,7 +162,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0d0f22);
 scene.fog = new THREE.FogExp2(0x171a30, 0.0085);
-const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 900);
+const camera = new THREE.PerspectiveCamera(CHAMP, 1, 0.5, 900);
 scene.add(new THREE.HemisphereLight(0x6a6c98, 0x4a3420, 1));
 const lune = new THREE.DirectionalLight(0xb0bcff, 0.35); lune.position.set(-60, 90, 40); scene.add(lune);
 const lam = c => new THREE.MeshLambertMaterial({ color: c });
@@ -196,7 +210,8 @@ const visage = (() => { const c = document.createElement('canvas'); c.width = c.
   for (const x of [46, 82]) { g.beginPath(); g.ellipse(x, 52, 7, 12, 0, 0, Math.PI * 2); g.fill(); }
   g.strokeStyle = '#111'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.arc(64, 66, 26, .18 * Math.PI, .82 * Math.PI); g.stroke(); return new THREE.CanvasTexture(c); })();
 function avatar(a) {
-  const g = new THREE.Group(), peau = lam(a.peau), haut = lam(a.haut), bas = lam(a.bas), pieds = lam(a.pieds), coiffe = lam(a.coiffe || 0);
+  const g = new THREE.Group(); g.rotation.order = 'YXZ';
+  const peau = lam(a.peau), haut = lam(a.haut), bas = lam(a.bas), pieds = lam(a.pieds), coiffe = lam(a.coiffe || 0);
   const box = (w, h, d, mat, x, y, z, par) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); b.position.set(x, y, z); (par || g).add(b); return b; };
   box(2, 2, 1, haut, 0, 3, 0);
   const tete = new THREE.Mesh(new THREE.CylinderGeometry(.62, .62, 1.2, 20), peau); tete.position.y = 4.62; g.add(tete);
@@ -216,9 +231,49 @@ const temoins = [];
 const placeDe = i => i === 0 ? { x: 0, z: 14 } : { x: (i % 2 ? 1 : -1) * 3 * Math.ceil(i / 2), z: 17 };
 function ajouterTemoin(joueur) {
   const i = temoins.length, p = placeDe(i);
-  const w = { id: i + 1, nom: joueur ? 'Toi' : 'Témoin ' + (i + 1), joueur, g: avatar(AVATARS[i]), pos: new THREE.Vector3(p.x, 0, p.z), cap: 0, pas: 0, vit: 0, depart: null, etapes: new Set(), t0: performance.now(), dernier: -9, fait: false, pret: 0, essai: 0 };
+  const w = { id: i + 1, nom: joueur ? 'Toi' : 'Témoin ' + (i + 1), joueur, g: avatar(AVATARS[i]), pos: new THREE.Vector3(p.x, 0, p.z), cap: 0, pas: 0, vit: 0, v: 0, y: 0, vy: 0, penche: 0, sautDans: 0, poudre: 0, depart: null, etapes: new Set(), t0: performance.now(), dernier: -9, fait: false, pret: 0, essai: 0 };
   temoins.push(w); marquer(w, 1); majPlaces(); return w;
 }
+
+// ---------- Course, saut et sable sous les pieds (src/client/Course.luau) ----------
+const grains = Array.from({ length: 120 }, () => {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xe2cfa6, transparent: true, opacity: 0, depthWrite: false }));
+  s.visible = false; scene.add(s); return { s, vie: 0, max: 1, v: new THREE.Vector3() };
+});
+let prochainGrain = 0;
+function soulever(x, z, n, force) {
+  for (let i = 0; i < n; i++) {
+    const g = grains[prochainGrain]; prochainGrain = (prochainGrain + 1) % grains.length;
+    const a = rnd() * Math.PI * 2;
+    g.s.position.set(x + Math.cos(a) * .5, .35, z + Math.sin(a) * .5);
+    g.v.set(Math.cos(a) * force * (.5 + rnd()), 1.5 + rnd() * 2.5, Math.sin(a) * force * (.5 + rnd()));
+    g.max = g.vie = .45 + rnd() * .35; g.s.visible = true;
+  }
+}
+function animerGrains(dt) {
+  for (const g of grains) {
+    if (g.vie <= 0) continue;
+    g.vie -= dt; if (g.vie <= 0) { g.s.visible = false; continue; }
+    const f = g.vie / g.max, freine = Math.max(0, 1 - 2 * dt);
+    g.v.x *= freine; g.v.z *= freine; g.v.y -= 3 * dt;
+    g.s.position.addScaledVector(g.v, dt);
+    g.s.scale.setScalar(.7 + (1 - f) * 2); g.s.material.opacity = .6 * f;
+  }
+}
+function sauter(w) { if (w.y > 0 || w.vy > 0) return; w.vy = ELAN; }
+function physique(w, dt) {
+  if (w.sautDans > 0) { w.sautDans -= dt; if (w.sautDans <= 0) sauter(w); }
+  if (w.y > 0 || w.vy > 0) {
+    w.vy -= GRAVITE * dt; w.y += w.vy * dt;
+    if (w.y <= 0) { w.y = 0; w.vy = 0; soulever(w.pos.x, w.pos.z, 10, 3); }
+  }
+  if (w.y === 0 && w.v > C.POUSSIERE) {
+    w.poudre += dt * 28;
+    while (w.poudre >= 1) { w.poudre--; soulever(w.pos.x + Math.sin(w.cap) * .6, w.pos.z + Math.cos(w.cap) * .6, 1, 1.2); }
+  }
+}
+// Les compagnons simulés suivent tes sauts, un instant après toi, et sautent de joie à chaque DÉVOILÉ.
+function faireSauterCompagnons(apres) { for (const w of temoins) if (!w.joueur) w.sautDans = apres + rnd() * .25; }
 
 // ---------- Sortie Studio (src/server/Etapes.luau) ----------
 function log(txt, fort) { const d = document.createElement('div'); d.textContent = txt; if (fort) d.className = 'fort'; $('log').appendChild(d); $('log').scrollTop = 1e6; }
@@ -277,12 +332,12 @@ function eclairer(w) {
   e.voiles = Math.max(e.voiles - 1, 0);
   if (e.voiles === 0) {
     e.devoilee = true; if (murmures[e.id]) murmures[e.id].mort = 0;
-    devoiler(); marquer(w, 4);
+    devoiler(); marquer(w, 4); faireSauterCompagnons(.05);
     if (etats.every(x => x.devoilee)) conclure(cycle);
   }
   return true;
 }
-function replacer() { temoins.forEach((w, i) => { const p = placeDe(i); w.pos.set(p.x, 0, p.z); w.dernier = -9; w.fait = false; }); }
+function replacer() { temoins.forEach((w, i) => { const p = placeDe(i); w.pos.set(p.x, 0, p.z); w.y = w.vy = w.sautDans = 0; w.dernier = -9; w.fait = false; }); }
 function recommencer() {
   if (phase !== 'fin') return;
   cycle++; Object.keys(murmures).forEach(retirerMurmure); etats = []; replacer(); setPhase('marche');
@@ -295,7 +350,7 @@ setInterval(() => {
 }, 250);
 
 // ---------- Interface (src/client/Main.client.luau) ----------
-let jeton = 0, jetonAvis = 0;
+let jeton = 0, jetonAvis = 0, aideCourirVue = false;
 async function raconter(cles) {
   const j = ++jeton, L = $('legende');
   for (const k of cles) {
@@ -318,7 +373,10 @@ function devoiler() {
 }
 function boutonEclairer(on) { $('eclairer').classList.toggle('on', on); }
 function appliquerPhase(p) {
-  if (p === 'marche') { $('fin').classList.remove('on'); boutonEclairer(false); raconter(['legende_lieu', 'legende_marche']); }
+  if (p === 'marche') {
+    $('fin').classList.remove('on'); boutonEclairer(false); raconter(['legende_lieu', 'legende_marche']);
+    if (!tactile && !aideCourirVue) { aideCourirVue = true; setTimeout(() => montrerAvis(t('aide_courir')), 5000); }
+  }
   else if (p === 'rencontre') { raconter(['legende_murmure']); boutonEclairer(true); }
   else if (p === 'defait') { boutonEclairer(false); raconter(['legende_defait']); }
   else if (p === 'fin') $('fin').classList.add('on');
@@ -332,6 +390,7 @@ function majTextes() {
   $('fin-texte').textContent = t('fin_essai'); $('devoile').textContent = t('devoile'); $('depart').textContent = t('caravane_preparation');
   $('aide').textContent = tactile ? D[lang].tactile : D[lang].clavier;
   for (const m of Object.values(murmures)) m.etiquette.textContent = t('nom_murmure');
+  majCourir(); $('sauter').textContent = D[lang].sauter;
   majPlaces();
 }
 function inviter() {
@@ -358,7 +417,7 @@ addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('button') && (e.code === 'Space' || e.code === 'Enter')) return;
   touches[e.code] = true;
   if (e.code === 'KeyE' && !e.repeat) gesteJoueur();
-  if (/^Arrow/.test(e.code)) e.preventDefault();
+  if (/^Arrow|^Space$/.test(e.code)) e.preventDefault();
 });
 addEventListener('keyup', e => { touches[e.code] = false; });
 addEventListener('blur', () => { for (const k in touches) touches[k] = false; });
@@ -372,6 +431,13 @@ joy.addEventListener('pointerdown', e => { jid = e.pointerId; joy.setPointerCapt
 joy.addEventListener('pointermove', e => { if (e.pointerId === jid) majJoy(e); });
 const finJoy = e => { if (e.pointerId === jid) { jid = null; jv = { x: 0, y: 0 }; bouton.style.transform = ''; } };
 joy.addEventListener('pointerup', finJoy); joy.addEventListener('pointercancel', finJoy);
+let courseTactile = false, sautTactile = false;
+function majCourir() { const b = $('courir'); b.setAttribute('aria-pressed', courseTactile); b.textContent = t(courseTactile ? 'bouton_marcher' : 'bouton_courir'); }
+$('courir').addEventListener('click', () => { courseTactile = !courseTactile; majCourir(); });
+const boutonSaut = $('sauter');
+boutonSaut.addEventListener('pointerdown', e => { e.preventDefault(); sautTactile = true; boutonSaut.setPointerCapture(e.pointerId); });
+const finSaut = () => { sautTactile = false; };
+boutonSaut.addEventListener('pointerup', finSaut); boutonSaut.addEventListener('pointercancel', finSaut);
 $('eclairer').addEventListener('click', gesteJoueur);
 $('inviter').addEventListener('click', inviter); $('inviter-fin').addEventListener('click', inviter);
 $('rejouer').addEventListener('click', recommencer);
@@ -384,14 +450,25 @@ const ro = new ResizeObserver(() => { const w = jeu.clientWidth, h = jeu.clientH
 ro.observe(jeu);
 function deplacer(w, mx, mz, vitesse, dt) {
   const l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; }
-  w.vit = Math.min(1, Math.hypot(mx, mz));
+  w.vit = Math.min(1, Math.hypot(mx, mz)); w.v = w.vit * vitesse;
   w.pos.x += mx * vitesse * dt; w.pos.z += mz * vitesse * dt; contraindre(w.pos);
   if (w.vit > .05) { const vise = Math.atan2(-mx, -mz); let d = vise - w.cap; d = Math.atan2(Math.sin(d), Math.cos(d)); w.cap += d * Math.min(1, dt * 12); }
 }
+// Marche à 16, course à 26 : les jambes battent plus vite et plus large, le corps se penche et rebondit.
+// En l'air, bras levés comme les avatars Roblox.
+const vers = (o, cible, k) => { o.rotation.x += (cible - o.rotation.x) * k; };
 function animer(w, dt) {
-  w.g.position.copy(w.pos); w.g.rotation.y = w.cap;
-  w.pas += dt * 10 * w.vit; const a = Math.sin(w.pas) * .7 * w.vit, u = w.g.userData;
-  u.jg.rotation.x = a; u.jd.rotation.x = -a; u.bg.rotation.x = -a * .8; u.bd.rotation.x = a * .8;
+  const u = w.g.userData, enLair = w.y > 0, k = 1 - Math.exp(-18 * dt);
+  const m = Math.min(1, w.v / C.MARCHE), c = Math.max(0, Math.min(1, (w.v - C.MARCHE) / (C.COURSE - C.MARCHE)));
+  w.pas += dt * w.v * .62;
+  const s = Math.sin(w.pas) * (.7 * m + .4 * c), bras = .8 + .25 * c;
+  if (enLair) { vers(u.bg, 2.9, k); vers(u.bd, 2.9, k); vers(u.jg, .45, k); vers(u.jd, -.2, k); }
+  else { vers(u.jg, s, k); vers(u.jd, -s, k); vers(u.bg, -s * bras, k); vers(u.bd, s * bras, k); }
+  const souffle = reduit ? 0 : (1 - m) * Math.sin(temps * 2.2 + w.id) * .05;
+  u.bg.rotation.z = -.04 - souffle; u.bd.rotation.z = .04 + souffle;
+  w.penche += ((enLair ? 0 : -.16 * c) - w.penche) * k;
+  w.g.position.set(w.pos.x, w.y + (enLair ? 0 : Math.abs(Math.sin(w.pas)) * .3 * c), w.pos.z);
+  w.g.rotation.set(w.penche, w.cap, 0);
 }
 const vise = new THREE.Vector3(), proj = new THREE.Vector3();
 let avant = performance.now(), temps = 0;
@@ -401,7 +478,9 @@ function image(maintenant) {
   if (moi) {
     const av = ((touches.KeyW || touches.ArrowUp) ? 1 : 0) - ((touches.KeyS || touches.ArrowDown) ? 1 : 0) - jv.y;
     const dr = ((touches.KeyD || touches.ArrowRight) ? 1 : 0) - ((touches.KeyA || touches.ArrowLeft) ? 1 : 0) + jv.x;
-    deplacer(moi, -Math.sin(camYaw) * av + Math.cos(camYaw) * dr, -Math.cos(camYaw) * av - Math.sin(camYaw) * dr, C.VITESSE, dt);
+    const court = !!(touches.ShiftLeft || touches.ShiftRight || courseTactile);
+    deplacer(moi, -Math.sin(camYaw) * av + Math.cos(camYaw) * dr, -Math.cos(camYaw) * av - Math.sin(camYaw) * dr, court ? C.COURSE : C.MARCHE, dt);
+    if ((touches.Space || sautTactile) && phase !== 'attente' && moi.y === 0 && moi.vy === 0) { sauter(moi); faireSauterCompagnons(.12); }
     if ((moi.vit > .05 && maintenant - aideVue > 1500) || maintenant - aideVue > 14000) $('aide').classList.add('off');
     temoins.forEach((w, i) => {
       if (w.joueur) return;
@@ -411,14 +490,18 @@ function image(maintenant) {
         if (w.pret <= 0 && w.essai <= 0) { w.essai = .7 + rnd() * .6; if (eclairer(w)) w.fait = true; }
       } else { const o = [[-3, 4], [3, 4], [0, 7]][(i - 1) % 3]; cx = moi.pos.x + o[0]; cz = moi.pos.z + o[1]; }
       const dx = cx - w.pos.x, dz = cz - w.pos.z, d = Math.hypot(dx, dz);
-      if (d > 1.2) deplacer(w, dx / d, dz / d, Math.min(C.VITESSE, d * 3), dt); else w.vit = 0;
+      // Plus ils sont loin, plus ils pressent le pas : ils courent avec toi quand tu cours.
+      if (d > 1.2) deplacer(w, dx / d, dz / d, Math.min(C.COURSE, d * 3.2), dt); else w.vit = w.v = 0;
     });
-    temoins.forEach(w => animer(w, dt));
+    temoins.forEach(w => { physique(w, dt); animer(w, dt); });
     const k = 1 - Math.exp(-8 * dt);
-    vise.set(moi.pos.x + Math.sin(camYaw) * 17, 8.5, moi.pos.z + Math.cos(camYaw) * 17);
+    vise.set(moi.pos.x + Math.sin(camYaw) * 17, 8.5 + moi.y * .5, moi.pos.z + Math.cos(camYaw) * 17);
     camera.position.lerp(vise, k);
-    camera.lookAt(moi.pos.x - Math.sin(camYaw) * 6, 3, moi.pos.z - Math.cos(camYaw) * 6);
+    camera.lookAt(moi.pos.x - Math.sin(camYaw) * 6, 3 + moi.y * .7, moi.pos.z - Math.cos(camYaw) * 6);
+    const champ = court && moi.vit > .1 && !reduit ? CHAMP_COURSE : CHAMP;
+    if (Math.abs(camera.fov - champ) > .05) { camera.fov += (champ - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); }
   }
+  animerGrains(dt);
   ciel.position.copy(camera.position);
   const fl = 1 + Math.sin(temps * 13) * .08 + Math.sin(temps * 7.3) * .06;
   flammes.forEach((f, i) => { f.scale.y = fl + i * .05; }); lumFeu.intensity = 1.9 * fl; haloFeu.material.opacity = .75 + (fl - 1) * 2;
@@ -447,7 +530,7 @@ function image(maintenant) {
 // ---------- Démarrage ----------
 function demarrer(data) {
   if (data && (data.lang === 'fr' || data.lang === 'en')) lang = data.lang;
-  if (matchMedia('(max-width: 600px)').matches) $('sortie').open = false;
+  if (matchMedia('(max-width: 600px), (max-height: 500px)').matches) $('sortie').open = false;
   majTextes();
   window.claude?.hot?.snapshot?.(() => ({ lang, amis: Math.max(0, temoins.length - 1) }));
   toutRecommencer(true).then(() => { for (let i = 0; i < Math.min(3, (data && data.amis) || 0); i++) inviter(); });

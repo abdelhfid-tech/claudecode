@@ -1,6 +1,6 @@
 -- ISNAD sur Roblox, tranche d'essai : ce que voit et touche le joueur.
 -- Légendes en machine à écrire, gros bouton « Éclairer », éclair DÉVOILÉ, invitation d'un ami,
--- écran d'attente pendant le départ de la caravane. Aucune discussion libre.
+-- écran d'attente pendant le départ de la caravane, course (module Course). Aucune discussion libre.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -446,12 +446,26 @@ end)
 -- 7. Ce que dit le serveur
 ---------------------------------------------------------------------------
 
+-- Au clavier, on rappelle une fois que Maj fait courir (sur téléphone, le bouton Courir se voit).
+local aideCourirMontree = false
+local function aiderACourir()
+	if aideCourirMontree or reseau:GetAttribute("Aiguillage") then
+		return
+	end
+	if not UserInputService.KeyboardEnabled or UserInputService.TouchEnabled then
+		return
+	end
+	aideCourirMontree = true
+	task.delay(5, montrerAvis, "aide_courir")
+end
+
 local function appliquerPhase(phase: any)
 	if phase == "marche" then
 		panneauFin.Visible = false
 		boutonEclairer.Visible = false
 		lierTouches(false)
 		raconter({ "legende_lieu", "legende_marche" })
+		aiderACourir()
 	elseif phase == "rencontre" then
 		raconter({ "legende_murmure" })
 		boutonEclairer.Visible = true
@@ -498,6 +512,10 @@ end)
 if reseau:GetAttribute("Aiguillage") then
 	voileDepart.Visible = true
 	boutonInviter.Visible = false
+else
+	-- Courir (Maj, bouton Courir, stick gauche), la vue qui s'élargit, le sable sous les pieds.
+	local Course = require(script.Parent:WaitForChild("Course"))
+	Course.demarrer(t)
 end
 
 ---------------------------------------------------------------------------

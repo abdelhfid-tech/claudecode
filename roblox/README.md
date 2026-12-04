@@ -16,6 +16,9 @@ DÉVOILÉ avant 60 secondes, la caravane fermée de 4 places et l'invitation d'u
 1. Tu apparais au camp, la nuit, avec ton propre avatar Roblox. Pas de chat, pas de noms au-dessus
    des têtes. (Une robe simple pour tous existe dans le code, désactivée : réglage
    `ROBE_DE_LA_COLONNE` dans `src/shared/Config.luau`.)
+   On marche, on court et on saute : **Maj** pour courir au clavier, bouton **Courir** sur
+   téléphone, clic du stick gauche à la manette. En course, la vue s'élargit un peu et le sable vole
+   sous les pieds de chacun.
 2. Deux légendes s'écrivent en haut de l'écran : le lieu et la date, puis « avance vers la lumière ».
 3. À mi-chemin, un murmure de soif surgit pour chaque joueur présent (quatre au plus).
 4. Le bouton **Éclairer** (ou la touche E, ou X à la manette) le dévoile : éclair **DÉVOILÉ**.
@@ -83,7 +86,9 @@ Dans Studio :
       `étape 4 (PremierDevoile) après … s` dans *Output*).
 - [ ] À deux (Clients and Servers) : chacun a son murmure ; celui qui a fini peut aider l'autre.
 - [ ] Sur téléphone (émulateur d'appareil de Studio) : le bouton Éclairer est visible et ne
-      recouvre pas le bouton de saut ; les légendes se lisent.
+      recouvre ni le bouton de saut ni le bouton Courir ; les légendes se lisent.
+- [ ] Maj fait courir (le verrouillage de la caméra par Maj est coupé exprès), et on repasse au
+      pas en la lâchant ; à deux, chacun voit le sable voler sous les pieds de l'autre.
 
 Sur la place publiée en privé, avec un ami ou un deuxième compte :
 
@@ -117,6 +122,7 @@ roblox/
 │   │   └── Etapes.luau       entonnoir d'accueil (Analytics)
 │   └── client/
 │       ├── Main.client.luau  légendes, boutons, éclair DÉVOILÉ, invitation
+│       ├── Course.luau       courir, vue élargie, sable sous les pieds
 │       └── Essais.luau       essais d'arabe, dans Studio seulement
 └── tests/                    lune run tests/tout
 ```

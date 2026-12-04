@@ -29,6 +29,9 @@ local TABLES: { [string]: { [string]: string } } = {
 		invitation_studio = "Les invitations ne marchent pas dans Studio : teste-les sur la place publiée.",
 		nom_murmure = "Murmure de soif",
 		trop_loin = "Approche-toi du murmure.",
+		bouton_courir = "Courir",
+		bouton_marcher = "Marcher",
+		aide_courir = "Maintiens Maj pour courir.",
 	},
 	en = {
 		legende_lieu = "The Samawa desert, year 13 of the Hijra.",
@@ -47,6 +50,9 @@ local TABLES: { [string]: { [string]: string } } = {
 		invitation_studio = "Invites do not work in Studio: test them on the published place.",
 		nom_murmure = "Whisper of thirst",
 		trop_loin = "Get closer to the whisper.",
+		bouton_courir = "Run",
+		bouton_marcher = "Walk",
+		aide_courir = "Hold Shift to run.",
 	},
 }
 

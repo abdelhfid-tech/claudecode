@@ -35,6 +35,7 @@
     "StarterPlayer": {
       "$properties": {
         "UserEmotesEnabled": false,
+        "EnableMouseLockOption": false,
         "NameDisplayDistance": 0,
         "HealthDisplayDistance": 0
       },
