@@ -21,7 +21,7 @@ from html.parser import HTMLParser
 from typing import Any, Callable
 
 from ..storage import make_record
-from .base import Collector, Context, Result
+from .base import Collector, Context, Result, hosts_of_urls
 
 # Balises dont le contenu n'est pas du texte lu par un visiteur.
 IGNORED_TAGS = {"script", "style", "noscript", "svg", "template", "iframe", "object"}
@@ -152,6 +152,10 @@ class VeilleVerrous(Collector):
     family = "verrous"
     cadence = "weekly"
 
+    def planned_hosts(self, source_config: dict[str, Any]) -> set[str]:
+        cfg = source_config.get("config") or load_config()
+        return hosts_of_urls([p.get("url") for p in cfg.get("page", []) if p.get("enabled", True)])
+
     def collect(self, ctx: Context) -> Result:
         res = Result()
         cfg = ctx.source_config.get("config") or load_config()
@@ -167,6 +171,9 @@ class VeilleVerrous(Collector):
             out = analyse(r.text(), page, ctx.zone_ok)
             if is_control_page(out["text"]):
                 res.unit(False, f"{pid} : page de contrôle anti-robot, abandonnée sans contournement")
+                refuse = getattr(ctx.client, "refuse", None)
+                if refuse:   # un refus : le site n'est plus interrogé, ni ici ni par le rattrapage
+                    refuse(page["url"], "page de contrôle anti-robot")
                 continue
             if len(out["text"]) < MIN_TEXT:
                 res.unit(False, f"{pid} : page presque vide ({len(out['text'])} caractères), peut-être rendue par script")

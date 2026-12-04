@@ -9,8 +9,8 @@ Cadence hebdomadaire (`collect --cadence weekly`) : environ 250 requêtes, une p
 Même point d'accès que l'autocomplétion par pays (suggestqueries.google.com, sans robots.txt).
 
 Plafond (`max_queries`) : les métiers locaux passent avant les tendances, un sujet est relevé dans
-toutes les villes ou pas du tout, et ce qui dépasse le plafond est écrit dans le journal (plus de
-coupe silencieuse). `ignorer` retire des sujets vides partout (réglage de l'espace de travail).
+toutes les villes ou pas du tout, et ce qui dépasse le plafond est noté comme requêtes non envoyées
+(« non_envoyees » du journal, vu par « health » et le plan : plus de coupe silencieuse). `ignorer` retire des sujets vides partout (réglage de l'espace de travail).
 """
 
 from __future__ import annotations
@@ -63,6 +63,8 @@ class AutocompleteVilles(Collector):
     name = "autocomplete_villes"
     family = "search"
     cadence = "weekly"
+    uses_terms = True
+    hosts = ("suggestqueries.google.com",)
 
     def collect(self, ctx: Context) -> Result:
         res = Result()
@@ -71,10 +73,9 @@ class AutocompleteVilles(Collector):
         dropped: list[str] = []
         queries = plan_city_queries(ctx.terms, cfg.get("trades", []), cities, int(cfg.get("max_queries", 260)),
                                     cfg.get("ignorer", []), dropped)
-        if dropped:   # signalé dans le journal et à l'écran, sans compter comme une requête en échec
-            res.errors.append(f"plafond de {cfg.get('max_queries', 260)} requêtes atteint : {len(dropped)} sujets non relevés "
-                              f"({', '.join(dropped[:8])}{'…' if len(dropped) > 8 else ''}) ; relevez max_queries "
-                              "ou ajoutez des sujets à « ignorer »")
+        # Plafond atteint : chaque sujet coupé l'est dans toutes les villes. Noté comme requêtes non envoyées
+        # (journal, « health », plan), pas comme une erreur : ce n'est pas une requête en échec.
+        res.noter_non_envoyees(len(dropped) * len(cities), dropped)
         for q in queries:
             r = ctx.client.request(GOOGLE.format(hl=q["hl"], gl=q["gl"], q=quote(q["query"])))
             label = f"google {q['city']} « {q['query']} »"

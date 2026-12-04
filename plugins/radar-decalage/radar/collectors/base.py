@@ -59,6 +59,18 @@ class Collector:
     name = "base"
     family = "base"
     cadence = "daily"
+    uses_terms = False              # lit les termes suivis (terms.toml, graines, repérages suivis)
+    hosts: tuple[str, ...] = ()     # sites interrogés : le rattrapage ne relance pas un site qui a refusé
 
     def collect(self, ctx: Context) -> Result:  # pragma: no cover - interface
         raise NotImplementedError
+
+    def planned_hosts(self, source_config: dict[str, Any]) -> set[str]:
+        """Sites que la source interrogera (réglages compris)."""
+        return set(self.hosts)
+
+
+def hosts_of_urls(urls: list[str]) -> set[str]:
+    from urllib.parse import urlparse
+
+    return {h for h in (urlparse(u).hostname for u in urls if isinstance(u, str)) if h}

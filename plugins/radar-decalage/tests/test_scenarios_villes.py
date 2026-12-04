@@ -115,7 +115,8 @@ def test_collector_reports_what_the_cap_left_out(monkeypatch):
                           source_config={"cities": CITIES, "trades": ["riad"], "max_queries": 2})
     res = AutocompleteVilles().collect(ctx)
     assert res.units_total == 2 and res.units_ok == 2
-    assert any("plafond de 2 requêtes atteint" in e and "padel" in e for e in res.errors)
+    # Noté comme requêtes non envoyées (vu par « health » et le plan), pas comme une erreur.
+    assert res.non_envoyees == {"nombre": 2, "sujets": ["padel"]} and res.errors == []
 
 
 def city_rec(subject, city, query, suggestions, kind="tendance"):

@@ -29,6 +29,7 @@ class AutocompleteProduits(Collector):
     name = "autocomplete_produits"
     family = "search"
     cadence = "weekly"
+    hosts = ("suggestqueries.google.com",)
 
     def _ask(self, ctx: Context, res: Result, query: str, hl: str, gl: str = "ma") -> list[str] | None:
         r = ctx.client.request(GOOGLE.format(hl=hl, gl=gl, q=quote(query)))

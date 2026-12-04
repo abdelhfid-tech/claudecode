@@ -95,6 +95,7 @@ def select(rows_factory, countries: set[str], projects: set[str] | None, top_n: 
 
 
 class WikimediaCountry(Collector):
+    hosts = ("analytics.wikimedia.org",)
     name = "wikimedia_country"
     family = "attention"
 

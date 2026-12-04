@@ -1,11 +1,12 @@
 """Liste de suivi : apps vues dans un classement, termes à interroger.
 
 workspace/watchlist.json n'a qu'un écrivain : le collecteur. Les termes viennent
-de la configuration : d'abord vos termes (workspace/config/terms.toml), puis les
-graines du plugin (config/seeds.toml). Le collecteur ne les modifie jamais.
+de la configuration : d'abord vos termes (workspace/config/terms.toml), puis vos
+repérages suivis (« radar saisie --suivre »), puis les graines du plugin
+(config/seeds.toml). Le collecteur ne les modifie jamais.
 
-Vos termes passent avant les graines : si un plafond de requêtes est atteint, ce
-sont des graines qui restent de côté, pas vos termes. Dans terms.toml :
+Vos termes et vos repérages suivis passent avant les graines : si un plafond de
+requêtes est atteint, ce sont des graines qui restent de côté. Dans terms.toml :
   status = "validated"              le terme est interrogé (avant les graines) ;
   status = "retired" ou "rejected"  la graine du même id n'est plus interrogée ;
   status = "proposed"               rien encore : le terme attend votre validation.
@@ -172,10 +173,15 @@ def terms_overview() -> dict[str, Any]:
 
 
 def load_terms() -> list[dict[str, Any]]:
-    """Termes à interroger : vos termes validés d'abord, puis les graines du plugin que vous n'avez pas retirées,
-    puis vos repérages suivis qui ont leurs variantes en, fr et ary (« radar saisie --suivre »)."""
+    """Termes à interroger, dans l'ordre où le plafond les garde : vos termes validés, puis vos repérages suivis
+    qui ont leurs variantes en, fr et ary (« radar saisie --suivre »), puis les graines du plugin que vous
+    n'avez pas retirées. Le plafond coupe par la fin : des graines, pas vos choix."""
     from .saisie import termes_suivis
 
-    terms = terms_overview()["termes"]
-    seen = {t.get("id") for t in terms}
-    return terms + [t for t in termes_suivis() if t["id"] not in seen]
+    over = terms_overview()
+    terms = over["termes"]
+    mine, seeds = terms[:len(over["valides"])], terms[len(over["valides"]):]
+    seen = {t.get("id") for t in mine}
+    followed = [t for t in termes_suivis() if t["id"] not in seen]
+    seen |= {t["id"] for t in followed}
+    return mine + followed + [t for t in seeds if t.get("id") not in seen]

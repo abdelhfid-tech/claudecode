@@ -69,6 +69,7 @@ def parse_lookup(payload: dict[str, Any]) -> dict[str, dict[str, Any]]:
 
 
 class AppleCharts(Collector):
+    hosts = ("rss.marketingtools.apple.com",)
     """Classements App Store par vitrine, flux v2 seulement.
 
     Le flux historique (itunes.apple.com/<pays>/rss/...) est interdit par le robots.txt
@@ -122,6 +123,7 @@ class AppleCharts(Collector):
 
 
 class AppleLookup(Collector):
+    hosts = ("itunes.apple.com",)
     """Disponibilité des apps suivies dans chaque vitrine (identifiants groupés)."""
 
     name = "apple_lookup"

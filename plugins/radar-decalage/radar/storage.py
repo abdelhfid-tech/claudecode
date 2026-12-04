@@ -8,6 +8,13 @@ synchronisation sur disque, renommage) : un processus tué en cours d'écriture 
 pas corrompre les relevés déjà écrits. Les lecteurs signalent un fichier illisible au
 lieu de planter. Un verrou empêche deux collectes simultanées (un seul écrivain).
 
+Verrou data/.lock, partagé entre les commandes :
+- une collecte le prend en exclusif ; si une autre collecte tourne, elle l'attend (`attente`,
+  « collect --attendre 30 » dans le cron) au lieu d'être annulée et de perdre le jour ;
+- les commandes qui lisent le relevé pour le plan (semaine, detecter, rules, ledger --anchor) le
+  prennent en partagé : elles attendent la fin d'une collecte en cours (30 minutes au plus),
+  puis tournent quand même avec un avertissement ; une collecte ne commence pas pendant leur lecture.
+
 Chaque enregistrement porte une enveloppe commune : ts, source, zone, kind, key, value, meta.
 """
 
@@ -18,13 +25,17 @@ import gzip
 import io
 import json
 import os
+import time
 import zlib
 from contextlib import contextmanager
 from datetime import date, datetime, timezone
 from pathlib import Path
-from typing import Any, Iterable, Iterator
+from typing import Any, Callable, Iterable, Iterator
 
 REQUIRED = ("ts", "source", "zone", "kind", "key", "value")
+LOCK_POLL_S = 5.0          # intervalle entre deux essais du verrou pendant une attente
+LECTURE_ATTENTE_S = 30 * 60.0   # attente maximale d'une collecte en cours avant de lire le relevé
+LECTURE_GRACE_S = 15.0     # après une collecte, le temps laissé à la commande suivante du cron (rattrapage)
 READ_ERRORS = (EOFError, gzip.BadGzipFile, zlib.error, json.JSONDecodeError, UnicodeDecodeError, OSError)
 
 
@@ -143,21 +154,120 @@ class AlreadyRunning(RuntimeError):
     pass
 
 
+def _try(fh: Any, mode: int) -> bool:
+    try:
+        fcntl.flock(fh.fileno(), mode | fcntl.LOCK_NB)
+        return True
+    except BlockingIOError:
+        return False
+
+
+def _take(fh: Any, mode: int, attente: float, annonce: Callable[[], None] | None,
+          sleep: Callable[[float], None] | None, clock: Callable[[], float] | None) -> bool:
+    """Prend le verrou, en attendant au plus `attente` secondes ; False si le délai est dépassé."""
+    sleep, clock = sleep or time.sleep, clock or time.monotonic
+    if _try(fh, mode):
+        return True
+    if attente <= 0:
+        return False
+    if annonce:
+        annonce()
+    deadline = clock() + attente
+    while clock() < deadline:
+        sleep(max(0.0, min(LOCK_POLL_S, deadline - clock())))
+        if _try(fh, mode):
+            return True
+    return False
+
+
 @contextmanager
-def run_lock(root: Path):
-    """Un seul écrivain : verrou exclusif sur data/.lock pendant toute la collecte."""
+def run_lock(root: Path, attente: float = 0.0, annonce: Callable[[], None] | None = None,
+             sleep: Callable[[float], None] | None = None, clock: Callable[[], float] | None = None):
+    """Un seul écrivain : verrou exclusif sur data/.lock pendant toute la collecte.
+
+    `attente` : secondes à attendre une autre collecte (ou une lecture du plan) avant d'abandonner ;
+    0 abandonne tout de suite (AlreadyRunning). `annonce` est appelé une fois si l'attente commence."""
     root = Path(root)
     root.mkdir(parents=True, exist_ok=True)
-    fh = (root / ".lock").open("w")
+    fh = (root / ".lock").open("a")
     try:
-        try:
-            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as exc:
-            raise AlreadyRunning("une collecte est déjà en cours sur cet espace de travail") from exc
+        if not _take(fh, fcntl.LOCK_EX, attente, annonce, sleep, clock):
+            raise AlreadyRunning("une collecte est déjà en cours sur cet espace de travail")
         yield
     finally:
         fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
         fh.close()
+
+
+@contextmanager
+def lecture_du_releve(root: Path, attente: float | None = None, annonce: Callable[[], None] | None = None,
+                      sleep: Callable[[float], None] | None = None, clock: Callable[[], float] | None = None):
+    """Lecture du relevé pour le plan : attend la fin d'une collecte en cours, puis la tient à l'écart.
+
+    Rend True si le relevé est lu hors de toute collecte, False si la collecte tournait encore après
+    `attente` secondes (la commande tourne quand même : à elle d'avertir). Après une collecte, la
+    lecture laisse LECTURE_GRACE_S secondes à la commande suivante de la même ligne du cron (le
+    rattrapage, après la collecte du jour) : le lundi, le rattrapage passe avant la détection.
+    Sans fichier de verrou (aucune collecte n'a jamais tourné), rien à attendre."""
+    attente = LECTURE_ATTENTE_S if attente is None else attente
+    sleep, clock = sleep or time.sleep, clock or time.monotonic
+    path = Path(root) / ".lock"
+    if not path.exists():
+        yield True
+        return
+    fh = path.open("r")
+    held = False
+    try:
+        deadline = clock() + attente
+        waited = not _try(fh, fcntl.LOCK_SH)
+        if waited:
+            held = _take(fh, fcntl.LOCK_SH, attente, annonce, sleep, clock)
+            if held:   # la collecte vient de finir : place à la commande suivante de la même ligne du cron
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+                sleep(LECTURE_GRACE_S)
+                held = _try(fh, fcntl.LOCK_SH) or _take(fh, fcntl.LOCK_SH, max(0.0, deadline - clock()), None,
+                                                        sleep, clock)
+        else:
+            held = True
+        yield held
+    finally:
+        if held:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        fh.close()
+
+
+def collecte_en_cours(root: Path) -> bool:
+    """Vrai si une collecte tient le verrou en ce moment (sans attendre, sans rien créer)."""
+    path = Path(root) / ".lock"
+    if not path.exists():
+        return False
+    with path.open("r") as fh:
+        if not _try(fh, fcntl.LOCK_SH):
+            return True
+        fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        return False
+
+
+def refus_depuis(entries: Iterable[dict[str, Any]], depuis: date) -> dict[str, str]:
+    """{hôte: date ISO du dernier refus} depuis `depuis` (inclus), d'après le journal d'exécution.
+
+    Un refus : champ « refus » d'une ligne (403, 429, page anti-robot, noté par la collecte), ou un
+    statut 403 ou 429 dans son champ « http » (un 429 suivi d'une reprise réussie compte aussi : le site
+    a demandé de ralentir). Sert au rattrapage, qui ne relance jamais un hôte qui a refusé, et peut
+    servir aux fiches en direct."""
+    out: dict[str, str] = {}
+    since = depuis.isoformat()
+    for e in entries:
+        day = str(e.get("ts", ""))[:10]
+        if day < since:
+            continue
+        hosts = set((e.get("refus") or {}).keys())
+        hosts |= {h for h, counts in (e.get("http") or {}).items()
+                  if isinstance(counts, dict) and (counts.get("403") or counts.get("429"))}
+        for h in hosts:
+            if day > out.get(h, ""):
+                out[h] = day
+    return out
 
 
 def load_json(path: Path, default: Any) -> tuple[Any, str | None]:

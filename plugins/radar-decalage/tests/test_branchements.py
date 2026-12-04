@@ -16,7 +16,8 @@ def test_followed_spottings_enter_the_assortment_and_the_country_terms(workspace
     families = [f["id"] for f in assortiment.load_config()["famille"]]
     assert families[-1] == "reperages"
     ids = [t["id"] for t in watchlist.load_terms()]
-    assert ids[-1] == "reperage-matcha-glace" and len(ids) == len(set(ids))
+    # Avant les graines : le plafond de requêtes coupe des graines, pas vos repérages suivis.
+    assert ids[0] == "reperage-matcha-glace" and len(ids) == len(set(ids))
 
 
 def test_without_spotting_the_assortment_config_is_unchanged(workspace):

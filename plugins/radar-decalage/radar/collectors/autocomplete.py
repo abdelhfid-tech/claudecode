@@ -89,6 +89,13 @@ def plan_queries(terms: list[dict[str, Any]], pairs: list[dict[str, Any]], max_q
 class Autocomplete(Collector):
     name = "autocomplete"
     family = "search"
+    uses_terms = True
+    hosts = ("suggestqueries.google.com",)
+
+    def planned_hosts(self, source_config: dict[str, Any]) -> set[str]:
+        amazon = {f"completion.amazon.{p.get('amazon')}" for p in source_config.get("pairs", [])
+                  if p.get("engine") == "amazon" and p.get("amazon")}
+        return set(self.hosts) | amazon
 
     def collect(self, ctx: Context) -> Result:
         res = Result()

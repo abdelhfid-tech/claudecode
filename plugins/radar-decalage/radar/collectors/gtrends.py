@@ -57,6 +57,7 @@ def parse(xml_text: str) -> list[dict[str, Any]]:
 
 
 class GoogleTrendsDaily(Collector):
+    hosts = ("trends.google.com",)
     name = "gtrends_daily"
     family = "search"
     cadence = "hourly"
