@@ -187,13 +187,13 @@ Le cron enchaîne, à l'heure du serveur :
 
 | Heure | Commande | Journal |
 |---|---|---|
-| 04:23 | `radar-run collect --cadence weekly` : villes, produits, assortiment (environ 13 minutes) | `weekly.log` |
-| 05:17 | `radar-run collect --cadence daily` : la collecte du jour (environ 23 minutes le lundi, 20 les autres jours) | `collect.log` |
+| 04:23 | `radar-run collect --cadence weekly --attendre 30` : villes, produits, assortiment (environ 13 minutes) | `weekly.log` |
+| 05:17 | `radar-run collect --cadence daily --attendre 30` : la collecte du jour (environ 23 minutes le lundi, 20 les autres jours) | `collect.log` |
+| à la suite | `radar-run rattrapage` (chaque jour) : reprend un relevé de la semaine raté, une fois dans la semaine, jamais sur un site qui a refusé | `rattrapage.log` |
 | 05:57 | `radar-run detecter` : statuts des apps par pays, arrivées, prévisions écrites au journal | `detecter.log` |
-| 05:59 | `radar-run rules` : règles par pays à relire, échéances | `rules.log` |
-| 06:03 | `radar-run rattrapage` (chaque jour) : reprend un relevé de la semaine raté | `rattrapage.log` |
-| 06:07 | `radar-run semaine --post-if-set` : le plan, envoyé au flux n8n | `semaine.log` |
-| 06:13 | `radar-run ledger --anchor` : empreinte du journal des prévisions | `ledger.log` |
+| à la suite | `radar-run rules` : règles par pays à relire, échéances | `rules.log` |
+| à la suite | `radar-run semaine --post-if-set` : le plan, envoyé au flux n8n | `semaine.log` |
+| à la suite | `radar-run ledger --anchor` : empreinte du journal des prévisions | `ledger.log` |
 
 Les journaux sont dans `/var/log/radar-decalage/`. `detecter` rend le code 3 si le journal des prévisions est occupé par une autre commande : relancez-le à la main (`sudo radar-run detecter`), puis `sudo radar-run semaine --post` si le plan est déjà parti sans la détection.
 

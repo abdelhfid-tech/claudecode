@@ -1,24 +1,28 @@
 # Radar d'arbitrage de tendances (installé par deploy/hostinger/install.sh). Heures en UTC.
 SHELL=/bin/sh
 PATH=/usr/local/bin:/usr/bin:/bin
+# Une ligne peut enchaîner plusieurs commandes (« ; ») : chacune part quand la précédente a fini.
+# « --attendre 30 » : si une autre collecte tient le verrou, la collecte l'attend 30 minutes au plus
+# au lieu de s'annuler.
+#
 # Collecte quotidienne (classements et disponibilité des apps, recherches par pays, tendances) :
-# environ 20 minutes, 23 le lundi (toute la disponibilité des apps est revérifiée)
-17 5 * * * radar radar-run collect --cadence daily >> /var/log/radar-decalage/collect.log 2>&1
-# Tendances du jour de Google, toutes les 2 heures (le verrou évite tout chevauchement)
+# environ 20 minutes, 23 le lundi (toute la disponibilité des apps est revérifiée).
+# Puis rattrapage : un relevé de la semaine raté (serveur arrêté, site injoignable) est repris une
+# fois dans la semaine, jamais sur un site qui a refusé ; une collecte du jour annulée est reprise.
+17 5 * * * radar radar-run collect --cadence daily --attendre 30 >> /var/log/radar-decalage/collect.log 2>&1; radar-run rattrapage >> /var/log/radar-decalage/rattrapage.log 2>&1
+# Tendances du jour de Google, toutes les 2 heures (un passage annulé par le verrou est repris au suivant)
 41 */2 * * * radar radar-run collect --cadence hourly >> /var/log/radar-decalage/hourly.log 2>&1
 # Candidats du contenu réactif, envoyés au flux n8n si RADAR_N8N_WEBHOOK est réglé
 47 6 * * * radar radar-run reactive --post-if-set >> /var/log/radar-decalage/reactive.log 2>&1
 # Relevés de la semaine, chaque lundi : ville par ville, produits, assortiment du magasin et écosystème de Fès
-23 4 * * 1 radar radar-run collect --cadence weekly >> /var/log/radar-decalage/weekly.log 2>&1
-# Rattrapage : un relevé de la semaine raté (serveur arrêté, site injoignable) est repris le lendemain
-3 6 * * * radar radar-run rattrapage >> /var/log/radar-decalage/rattrapage.log 2>&1
-# Le lundi, après les relevés de la semaine (04:23) et du jour (05:17, environ 23 minutes le lundi) :
-# 1. détection : statuts des apps par pays, prévisions écrites au journal (code 3 si le journal est occupé) ;
-57 5 * * 1 radar radar-run detecter >> /var/log/radar-decalage/detecter.log 2>&1
-# 2. contrôle des règles par pays : fiches à relire et échéances (code 1 seulement pour une erreur de format) ;
-59 5 * * 1 radar radar-run rules >> /var/log/radar-decalage/rules.log 2>&1
-# 3. plan de la semaine (actions, magasin, vue d'ensemble, état du relevé), envoyé au flux n8n si
+23 4 * * 1 radar radar-run collect --cadence weekly --attendre 30 >> /var/log/radar-decalage/weekly.log 2>&1
+# Le lundi, après les relevés de la semaine (04:23), du jour et le rattrapage (05:17, environ 25 minutes),
+# une seule ligne, dans cet ordre. Chaque commande attend une collecte encore en cours (30 minutes au
+# plus), puis part avec un avertissement si elle tourne toujours :
+# 1. detecter : statuts des apps par pays, prévisions écrites au journal (code 3 si le journal est occupé) ;
+# 2. rules : contrôle des règles par pays, fiches à relire et échéances (code 1 seulement pour une erreur de format) ;
+# 3. semaine : plan de la semaine (actions, magasin, vue d'ensemble, état du relevé), envoyé au flux n8n si
 #    RADAR_N8N_SEMAINE_WEBHOOK est réglé, même sans relevé de l'assortiment (une alerte le dit) ;
-7 6 * * 1 radar radar-run semaine --post-if-set >> /var/log/radar-decalage/semaine.log 2>&1
-# 4. empreinte du journal des prévisions notée : la même figure dans le plan envoyé sur Telegram (preuve de date).
-13 6 * * 1 radar radar-run ledger --anchor >> /var/log/radar-decalage/ledger.log 2>&1
+# 4. ledger --anchor : empreinte du journal des prévisions notée, la même figure dans le plan envoyé sur
+#    Telegram (preuve de date).
+57 5 * * 1 radar radar-run detecter >> /var/log/radar-decalage/detecter.log 2>&1; radar-run rules >> /var/log/radar-decalage/rules.log 2>&1; radar-run semaine --post-if-set >> /var/log/radar-decalage/semaine.log 2>&1; radar-run ledger --anchor >> /var/log/radar-decalage/ledger.log 2>&1
