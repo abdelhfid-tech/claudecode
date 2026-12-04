@@ -92,8 +92,10 @@
   - Sur Android, le verrou repose sur un service de premier plan qui surveille l'app ouverte et pose un écran par-dessus. Plusieurs fabricants (Xiaomi, Samsung, Tecno, Huawei) arrêtent agressivement ces services.
   - Google exige un type de service déclaré (`specialUse`), une déclaration « santé », et rejette souvent l'usage du service d'accessibilité.
   - (rapport Android, sections J et P ; [Google, accessibilité](https://support.google.com/googleplay/android-developer/answer/10964491))
+  - **Téléphones Android Go.** Sur Android 10 édition Go, l'autorisation d'afficher par-dessus les autres apps (`SYSTEM_ALERT_WINDOW`) ne peut pas être accordée : `canDrawOverlays()` renvoie toujours faux ([Android 10, changements de comportement](https://developer.android.com/about/versions/10/behavior-changes-all)). L'écran superposé du verrou et de Stop ne s'y affiche donc pas. Le relecteur indique que le code actuel d'Android l'interdit sur tous les appareils à faible mémoire ; pour les éditions Go d'Android 11 à 16, c'est **non vérifié**. La part de ces téléphones dans le public visé est inconnue (`recherche/flou-nudite.md`).
 - **Parade.**
   - Pas d'accessibilité ni de VPN en V1.
+  - Téléphones à faible mémoire : vérifier en semaine 1 si le Tecno de test est une édition Go, et en emprunter une sinon. L'app détecte `ActivityManager.isLowRamDevice()` ; l'accueil le dit honnêtement, et le décideur choisit entre exclure ces appareils et un mode réduit (fenêtres, mosaïque, Stop par notification, sans verrou).
   - Écran d'aide par marque pour exclure l'app de l'économie de batterie.
   - Écran « Verrou inactif : réparer » quand une autorisation manque ou que le service a été arrêté.
   - Tests d'endurance de 24 heures sur quatre appareils.
@@ -186,7 +188,7 @@ Ils ne menacent pas le calendrier, mais une erreur aurait un coût humain ou jur
 | 1 | Peut-on autoriser, choisir des apps, poser un bouclier à heure fixe et le lever, depuis un client de développement Expo avec `react-native-device-activity` ? | Bouclier posé à la minute près et levé par l'app, sur les trois iPhone. | **Stack** : Expo confirmé, ou repli sur SwiftUI natif (D-8). |
 | 2 | Le moteur de planification tient-il ? 10 activités sur 48 heures, passage de minuit, app tuée, téléphone redémarré, `intervalDidEnd` parasite. | Aucun bouclier coincé en 48 heures ; chaque bouclier de prière posé et levé à l'heure prévue. | Architecture du moteur (section 4 de `architecture.md`). |
 | 3 | Stop agit-il sans ouvrir l'app ? Contrôle avec `LiveActivityIntent` qui écrit dans `ManagedSettingsStore`, comparé à `OpenIntent`. | Bouclier visible dans Instagram en moins de 3 secondes après le toucher. | R3 ; Stop sur l'Apple Watch en V1.1 ou jamais. |
-| 4 | Le verrou Android survit-il ? Service de premier plan, `UsageStatsManager`, écran superposé, tuile des réglages rapides. | Écran posé en moins d'une seconde ; service vivant après 24 heures écran éteint sur les quatre appareils. | R6 ; liste des marques à aider dans l'accueil. |
+| 4 | Le verrou Android survit-il ? Service de premier plan, `UsageStatsManager`, écran superposé, tuile des réglages rapides. Que se passe-t-il sur un téléphone Go ou à faible mémoire ? | Écran posé en moins d'une seconde ; service vivant après 24 heures écran éteint sur les quatre appareils. Sur un téléphone Go, l'app détecte l'absence d'écran superposé et le dit. | R6 ; liste des marques à aider dans l'accueil ; sort des téléphones Go. |
 | 5 | Les signaux secondaires sont-ils fiables ? Seuil de 15 minutes avec les garde-fous, alarme AlarmKit avec un son d'adhan, détection « écran vers le bas » app ouverte. | Moins d'un déclenchement fantôme sur 10 après garde-fous ; alarme sonore en mode silencieux ; détection fiable. | Seuils du registre ; option alarme en V1 ou non. |
 
 ### Résultats du prototype
