@@ -22,7 +22,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | D-14 | Transfert de l'app vers le compte de la société | ne se pose que si le compte Apple individuel de secours sert (D-2) : demander alors à Apple | décideur | 18 décembre | ouverte |
 | D-17 | Budget du jour : valeurs et rang dans l'ordre de coupe | suggestion à − 20 % de la ligne de base ; journée de Maghrib à Maghrib si le prototype la valide ; rangs 11 et 12 de l'ordre de coupe | décideur | 18 décembre | **tranchée le 4 décembre** |
 | D-10 | Cercle au lancement ou en mise à jour | au lancement si l'AIPD est prête avant la première soumission iOS, sinon en mise à jour | décideur, juriste | 4 janvier | ouverte |
-| D-16 | Motif du carreau par défaut | Grenade, sur l'avis du jury des motifs ; Fès reste le logo et l'icône | décideur | 8 janvier | **tranchée le 4 décembre** |
+| D-16 | Motif du carreau | Grenade seul, sans choix pour l'utilisateur ; icône et logo en Grenade | décideur | 8 janvier | **tranchée le 4 décembre** |
 | D-9 | Formule payante | Pass de 60 jours, « paie ce que tu peux » | décideur | 25 janvier | ouverte |
 | D-7 | Partenariat Mawaqit | prendre contact, sans en dépendre | décideur | sans échéance bloquante | ouverte |
 | D-15 | Étude volontaire après le Ramadan | oui, avec une équipe universitaire | décideur | 25 janvier pour la prise de contact | ouverte |
@@ -172,18 +172,19 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 - **Échéance.** Premier contact avec une équipe avant le 25 janvier, pour que le protocole puisse être déposé avant l'Aïd.
 - **Fichiers.** `fondements-scientifiques.md` section 4.
 
-### D-16. Motif du carreau par défaut
+### D-16. Motif du carreau
 
-- **Décision du 4 décembre 2026.** Grenade, sur l'avis du jury des motifs. Fès reste le dessin du logo et de l'icône.
+- **Décision du 4 décembre 2026.** Grenade, sur l'avis du jury des motifs. Puis, le même jour : **Grenade seul**. L'utilisateur ne choisit plus de motif ; l'écran 17 et la planche 18 sont retirés. Le carreau, la mosaïque, la carte de l'Aïd, l'icône et le logo sont tous en Grenade. Fès, Séville et Bursa passent en réserve (`design/source/motifs/reserve/`).
+- **Analyse avant la décision** (quand le choix du motif était prévu) :
 - **Question.** Quel motif voit l'utilisateur avant d'en choisir un ?
 - **Options.** Grenade, l'étoile à huit pointes ; Fès, le motif du logo et de l'icône ; Séville ou Bursa.
 - **Recommandation.** Grenade, avis du jury des motifs du 4 décembre 2026 :
   - l'étoile à huit pointes est un signe de l'art islamique que le public reconnaît comme le sien, quelle que soit son origine ; Fès, présenté comme « zellige marocain », donnerait à tous un carreau marqué par un seul pays, sujet sensible pour les nombreux utilisateurs d'origine algérienne ;
   - ses pièces sont les mieux équilibrées (quatre coins de 14,5 % et un centre de 42 %) : les fenêtres du jour se voient autant que la nuit, et les états ont la place de se lire ;
   - elle reste nette dans le widget à 24 points et donne une belle carte de l'Aïd.
-  Le logo et l'icône restent en Fès : les deux dessins sont de la même famille.
-- **Conséquence.** Aucune sur le code : le défaut est une valeur de `design/motifs.json`, déjà réglée sur Grenade. Les planches 01 à 16 restent en Fès.
-- **Fichiers.** `cahier-des-charges.md` section 4.10, `charte.md` section 2.1, planches 17 et 18.
+  Le jury gardait le logo et l'icône en Fès ; avec Grenade seul, ils passent en Grenade.
+- **Conséquence.** Moins de travail : ni écran de choix, ni stockage du choix, ni exigences EX-MOT-01, 04 et 05. `design/motifs.json` ne contient plus que Grenade. Toutes les planches sont redessinées en Grenade. Le rang 10 de l'ordre de coupe (motifs au choix) disparaît.
+- **Fichiers.** `cahier-des-charges.md` sections 4.10, 12 et 16.2, `charte.md` sections 2, 2.1, 7 et 9, `risques.md` R7, `design/`.
 - **Échéance.** 8 janvier, avec la version soumise.
 
 ### D-17. Budget du jour : valeurs et rang dans l'ordre de coupe
@@ -222,5 +223,5 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | 2026-12-04 | D-17 | Le temps d'écran entre dans le suivi, avec des objectifs de réduction, en V1. Les valeurs restent à trancher. | décideur | cahier 7.8, architecture, registre (RM-BUD), risques R1 et R7 |
 | 2026-12-04 | D-18 | Flou de la nudité reporté ; filtre de contenu adulte maintenu. | décideur | cahier 22, `recherche/flou-nudite.md` |
 | 2026-12-04 | D-2 | Apple : compte organisation de la SARL marocaine ; compte individuel en secours le 11 décembre sans D-U-N-S. Google : compte personnel du décideur, en France. Adresse publique sur Google : adresse personnelle. | décideur | risques R5 et section 5, cahier 20, D-14, `lancement.md` S0 à S4 |
-| 2026-12-04 | D-16 | Motif par défaut : Grenade. | décideur | cahier 4.10, `charte.md` 2.1, planche 18 et `design/source/screens5.js` (la valeur `defaut` de `design/motifs.json` était déjà Grenade) |
+| 2026-12-04 | D-16 | Motif par défaut : Grenade, puis Grenade seul, sans choix pour l'utilisateur ; icône et logo en Grenade ; Fès, Séville et Bursa en réserve. | décideur | cahier 4.10, 12 et 16.2, `charte.md` 2, 2.1, 7 et 9, risques R7, `AGENTS.md` 4.5, `design/` (planches redessinées, 17 et 18 retirées, `motifs.json`) |
 | 2026-12-04 | D-17 | Budget suggéré à − 20 % ; journée de Maghrib à Maghrib, repli à minuit si le prototype échoue ; rangs 11 et 12 de l'ordre de coupe. | décideur | cahier 7.8, registre (RM-BUD-02, RM-BUD-08), architecture 4.2, risques section 4, note de statut de `recherche/temps-ecran-objectifs.md` |

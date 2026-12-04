@@ -193,7 +193,7 @@ function charte() {
           <span style="${s({ color: C.w5, fontWeight: '600' })}">Centre : Isha à Fajr</span>
         </div>
       </div>
-      ${p('Les coins suivent la course du soleil ; la nuit occupe le cœur. Un jour, un carreau ; trente carreaux font la mosaïque du mois. Le motif se choisit (planche 18), le sens ne change pas.', { size: 14.5, color: C.encre2, margin: '16px 0 22px' })}
+      ${p('Les coins suivent la course du soleil ; la nuit occupe le cœur. Un jour, un carreau ; trente carreaux font la mosaïque du mois. Le dessin est l’étoile de Grenade, d’après les mosaïques nasrides de l’Alhambra.', { size: 14.5, color: C.encre2, margin: '16px 0 22px' })}
       <div style="${s({ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px 18px' })}">${etatsHtml}</div>
     </section>
 

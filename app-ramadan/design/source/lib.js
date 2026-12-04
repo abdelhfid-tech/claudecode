@@ -45,14 +45,14 @@ function s(o) {
 }
 const px = (n) => n + 'px';
 
-// ---------- Carreau de zellige : 5 pièces, un motif au choix ----------
+// ---------- Carreau de zellige : 5 pièces, motif Grenade ----------
 // Ordre des pièces : coin haut-gauche (Fajr à Dhuhr), haut-droit (Dhuhr à Asr), bas-droit
 // (Asr à Maghrib), bas-gauche (Maghrib à Isha), centre (Isha à Fajr). Le motif change la forme
-// des pièces, jamais leur sens. Les motifs sont dans motifs/. « fes » dessine les planches 01 à 16 ;
-// le motif par défaut de l'app est la valeur defaut de motifs.json (D-16).
+// des pièces, jamais leur sens. Les motifs sont dans motifs/. Grenade est le seul motif de l'app
+// (D-16, 4 décembre 2026) ; les autres sont dans motifs/reserve/, hors du registre.
 // états : tenue | reprise | terre | dispense | encours | avenir
 const MOTIFS = require('./motifs');
-let motifDefaut = 'fes';
+let motifDefaut = 'grenade';
 function setMotifDefaut(k) { motifDefaut = k; }
 
 function tilePieces(c, gap, motif) {

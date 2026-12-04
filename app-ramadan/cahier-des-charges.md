@@ -55,7 +55,7 @@ Ces mots sont les seuls autorisés dans l'interface pour ces notions. Le nom de 
 | dispense | `WindowState.exempt` | Fenêtre couverte par une Pause de la journée. |
 | carreau | `DayTile` | Les cinq fenêtres d'un jour, dessinées en zellige. |
 | mosaïque | `Mosaic` | Les carreaux du mois, côte à côte. |
-| motif | `TileMotif` | Le dessin du carreau, choisi par l'utilisateur (section 4.10). Il change la forme des pièces, jamais leur sens. |
+| motif | `TileMotif` | Le dessin du carreau : Grenade, seul motif de l'app (section 4.10). |
 | écart | `Lapse` | Ce que l'utilisateur déclare quand il n'a pas tenu. Jamais « rechute », « craquage » ni « série brisée ». |
 | habitude | `Habit` | Ce que l'utilisateur veut changer. Jamais « addiction », « accro » ni « vice ». |
 | apps à risque | `TunnelSelection` | Les apps et sites que l'utilisateur a choisis pour la pause du Stop et la friction. |
@@ -83,7 +83,7 @@ Les cinq fenêtres d'un jour :
 | w4 | Maghrib | Isha | bas gauche | aubergine |
 | w5 | Isha | Fajr du lendemain | centre | cobalt |
 
-Les heures sont celles que calcule l'app selon la méthode de l'utilisateur (section 5.8). La fenêtre w5 appartient au jour où elle commence. Les pièces gardent cette place dans tous les motifs (section 4.10) ; dans le motif Fès, le centre est un octogone.
+Les heures sont celles que calcule l'app selon la méthode de l'utilisateur (section 5.8). La fenêtre w5 appartient au jour où elle commence. Dans le motif Grenade (section 4.10), le centre est une étoile à huit pointes et les coins sont des équerres.
 
 ### 4.2 Transitions d'état
 
@@ -154,22 +154,18 @@ Ces rendez-vous servent aux engagements du cercle, aux notifications et aux prop
 
 ### 4.10 Le motif du carreau
 
-L'utilisateur choisit le dessin de ses carreaux parmi les motifs de `design/motifs.json`, dans Réglages, « Motif du carreau » (écran 17). Le choix s'applique tout de suite, à tous les carreaux, jours passés compris. Quatre motifs sont proposés, dans cet ordre : Grenade, Fès, Séville et Bursa (`charte.md`, section 2.1). Le motif par défaut est Grenade (`decisions.md`, D-16).
+Le carreau a un seul dessin, le motif **Grenade** : une étoile à huit pointes au centre, d'après les mosaïques nasrides de l'Alhambra, et quatre coins en équerre (`charte.md`, section 2.1). Le décideur l'a choisi le 4 décembre 2026, sans choix laissé à l'utilisateur (`decisions.md`, D-16).
 
-- Le motif ne change que la forme des pièces. Le nombre de pièces, leur place, leurs couleurs, les six états et leurs textures sont les mêmes dans tous les motifs.
-- Il s'applique au carreau du jour, à la mosaïque, au widget, au bouclier et à la carte de l'Aïd. L'icône de l'app, le logo, l'icône neutre et le bouton Stop ne changent pas.
-- Tous les motifs sont proposés dès le premier jour. Aucun ne se débloque en tenant des fenêtres : le carreau n'est pas une récompense.
-- Le choix reste sur l'appareil. Il n'est ni envoyé, ni montré au cercle.
-- La géométrie de chaque motif vient de `design/motifs.json`. Aucun motif n'est ajouté ni modifié sans la vérification de sa géométrie et l'accord du décideur.
+- Le même dessin sert au carreau du jour, à la mosaïque, au widget, au bouclier, à la carte de l'Aïd, à l'icône et au logo. L'icône neutre et le bouton Stop restent un octogone.
+- La géométrie vient de `design/motifs.json`. Elle n'est ni modifiée ni remplacée sans la vérification de la géométrie et l'accord du décideur. Trois autres motifs vérifiés (Fès, Séville, Bursa) restent en réserve dans `design/source/motifs/reserve/`, hors de l'app.
 
 | ID | Exigence | Test |
 |---|---|---|
-| EX-MOT-01 | Changer de motif ne modifie aucune donnée : états des fenêtres, compteur, objectif, bilans. | Sur un mois simulé, changer trois fois de motif : les états lus par VoiceOver et le compteur sont identiques. |
-| EX-MOT-02 | Dans chaque motif, les six états se distinguent sans la couleur (EX-ACC-02) et chaque pièce reste visible à 24 points. | Pour chaque motif : capture en niveaux de gris des six états, capture du widget à 24 points. |
-| EX-MOT-03 | La carte de l'Aïd utilise le motif choisi et respecte EX-PAR-01. | Générer la carte dans chaque motif pour un mois avec écarts, reprises et dispenses : deux apparences de pièce seulement. |
-| EX-MOT-04 | Le choix du motif n'émet aucune requête réseau. | Capture réseau pendant un changement de motif : aucune requête. |
-| EX-MOT-05 | Les étiquettes VoiceOver et TalkBack des pièces ne dépendent pas du motif. | Même parcours dans deux motifs : textes identiques. |
-| EX-MOT-06 | Les pièces de chaque motif reproduisent `design/motifs.json` : cinq pièces qui pavent le carreau sans trou ni recouvrement. | Test unitaire : pour chaque motif, somme des aires égale à 1 à 0,5 % près, aucun point hors du carré. |
+| EX-MOT-02 | Les six états se distinguent sans la couleur (EX-ACC-02) et chaque pièce reste visible à 24 points. | Capture en niveaux de gris des six états, capture du widget à 24 points. |
+| EX-MOT-03 | La carte de l'Aïd utilise le motif Grenade et respecte EX-PAR-01. | Générer la carte pour un mois avec écarts, reprises et dispenses : deux apparences de pièce seulement. |
+| EX-MOT-06 | Les pièces reproduisent `design/motifs.json` : cinq pièces qui pavent le carreau sans trou ni recouvrement. | Test unitaire : somme des aires égale à 1 à 0,5 % près, aucun point hors du carré. |
+
+EX-MOT-01, EX-MOT-04 et EX-MOT-05 portaient sur le choix du motif ; elles sont supprimées avec lui.
 
 ## 5. Le verrou des prières
 
@@ -743,7 +739,7 @@ Toutes les images sont générées **sur l'appareil** et partagées par la feuil
 
 | Carte | Contenu | Interdit |
 |---|---|---|
-| **Carte de l'Aïd** (écran 10) | Format 9:16. « Mon Ramadan 1448 », nombre de fenêtres tenues, mosaïque dans le motif choisi où seules les pièces tenues sont colorées, nom de l'app, « Cinq départs par jour ». | Reprises, pièces en terre, dispenses, noms d'habitudes, nombre d'écarts. |
+| **Carte de l'Aïd** (écran 10) | Format 9:16. « Mon Ramadan 1448 », nombre de fenêtres tenues, mosaïque où seules les pièces tenues sont colorées, nom de l'app, « Cinq départs par jour ». | Reprises, pièces en terre, dispenses, noms d'habitudes, nombre d'écarts. |
 | **Carte d'invitation** | « Rejoins mon cercle pour le Ramadan », engagement choisi, lien d'invitation. | Toute donnée personnelle. |
 | **Carte de leçon** | Un mot arabe, son sens, une phrase de la leçon. | Citation religieuse hors corpus. |
 
@@ -778,7 +774,6 @@ Les planches validées sont dans `design/`, en 390 × 844 points. Les textes ci-
 | 14 | Accueil 3/6 | Choix des habitudes. | 7.1 |
 | 15 | Réglages du verrou | Niveaux, description, règle d'assouplissement, prières, horaires avec méthode, apps toujours ouvertes. | 5 |
 | 16 | Sécurité alcool | Voir section 7.4. | 7.4 |
-| 17 | Motif du carreau | Les quatre motifs en cartes, chacune avec un aperçu de quatre carreaux (tenus, un écart, une reprise, la fenêtre en cours), son nom et son lieu ; le motif choisi est coché. Rappel : la mosaïque, le widget et la carte de l'Aïd suivent, l'icône ne change pas. Planche en attente de l'accord du décideur, avec la planche 18. | 4.10 |
 
 ### 12.2 Écrans décrits, non dessinés
 
@@ -802,7 +797,7 @@ L'agent codeur les construit avec les composants des planches existantes. Aucun 
 | Budget du jour | Proposé après la ligne de base, puis dans Réglages. La ligne de base, la suggestion et son calcul en une phrase, le choix par pas de 5 minutes. Rappel : « Ce n'est pas un écart si tu l'utilises en entier. » Désactiver en un geste. Section 7.8. |
 | Mon temps d'écran | Voir section 7.8. Ouvert depuis la carte Défilement et le bilan du vendredi. |
 | Ajouter une limite du téléphone | Pas-à-pas en texte et en captures, pour iOS et pour Android. Section 7.8. |
-| Réglages | Verrou, apps à risque, apps toujours ouvertes, seuil tunnel, budget du jour, heures calmes, notifications, alarmes, mode voyage, option ja'farite, vendredi, gardien, motif du carreau, langue, données. |
+| Réglages | Verrou, apps à risque, apps toujours ouvertes, seuil tunnel, budget du jour, heures calmes, notifications, alarmes, mode voyage, option ja'farite, vendredi, gardien, langue, données. |
 | « Mes apps restent bloquées » | Accessible depuis Réglages et depuis la FAQ. Lève tous les boucliers et arrête toutes les surveillances. Confirmation en un geste. |
 | Mes données | Exporter (fichier chiffré par une phrase choisie), Tout effacer (confirmation), tableau exact de ce qui quitte le téléphone (cercle seulement). Aucun indicateur d'usage n'est envoyé (section 18). |
 | Ce que nous ne faisons pas | Page publique, aussi dans l'app : pas de compte obligatoire, pas de publicité, pas de traceur, pas de vente de données, pas de localisation envoyée, pas de vérification de la prière. Rappel factuel des affaires de revente de données de localisation par des apps musulmanes (2020 et 2021), sans nommer d'app ni d'éditeur. **[Relecture : juriste]** |
@@ -915,7 +910,6 @@ La table complète des « on dit / on évite » est dans `charte.md`.
 | Case « Orienter vite » du module Regard (RM-ORI-02) | vie sexuelle (art. 9), peut-être relative aux infractions (art. 10) | jamais conservée | aucune : elle affiche le message, puis s'efface | non |
 | Plans, phrases, scènes futures, notes vocales | potentiellement santé | appareil | jusqu'à suppression | non |
 | Âge déclaré (tranche) | donnée ordinaire | appareil | jusqu'à suppression | non |
-| Motif du carreau choisi | donnée ordinaire | appareil | jusqu'à suppression | non |
 | Ligne de base, budget du jour, jours dans le budget, fausses alertes signalées | usage de l'appareil | appareil | jusqu'à suppression | non |
 | Budget utilisé aujourd'hui (oui ou non) | usage de l'appareil, données Temps d'écran (contrat Apple) | appareil, groupe d'apps | effacé au début de la journée suivante | non |
 | Temps d'écran détaillé, iOS | usage de l'appareil | système iOS ; affiché par l'extension Report, jamais lu par l'app | selon iOS | non |

@@ -1,6 +1,6 @@
 // Fès : octogone et quatre coins, le pavage octogone-carré du zellige marocain.
 // Dans la mosaïque, les coins de quatre carreaux voisins forment un petit carré posé sur la pointe.
-const { corners } = require('./geom');
+const { corners } = require('../geom');
 
 const K = 0.36; // coupe du coin, en fraction du côté
 

@@ -16,7 +16,7 @@
 // ceux du bas les talons (deux lobes). Avec deux lobes moyens plutôt qu'un grand, les quatre
 // coins gardent la même épaisseur (cercle inscrit 0,144 et 0,131 du côté) et les droites près
 // des sommets laissent voir le losange du réseau.
-const g = require('./geom');
+const g = require('../geom');
 
 const DEBUT = 0.18; // début du premier lobe, en fraction du côté T -> R (le second finit à 1 - DEBUT)
 const RENTRE = 0.008; // les extrémités des lobes sont rentrées vers la cellule (équilibre des coins)

@@ -1,5 +1,5 @@
 // Exporte la géométrie des motifs livrés dans motifs.json, pour le code de l'app.
-// Usage : MOTIFS_LIVRES=grenade,fes,seville,bursa MOTIF_DEFAUT=grenade node export-motifs.js [fichier]
+// Usage : node export-motifs.js [fichier]. Sans MOTIFS_LIVRES, exporte les motifs du registre (Grenade seul).
 // Coordonnées dans le carré unité, y vers le bas ; pièces dans l'ordre : haut-gauche (Fajr à Dhuhr),
 // haut-droit (Dhuhr à Asr), bas-droit (Asr à Maghrib), bas-gauche (Maghrib à Isha), centre (Isha à Fajr).
 // Le joint n'est pas dans la géométrie : à l'affichage, chaque pièce est décalée vers l'intérieur

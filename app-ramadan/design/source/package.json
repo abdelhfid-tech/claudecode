@@ -4,7 +4,7 @@
   "description": "Génère les planches de design/ (HTML autonome, fichiers du canevas, captures PNG).",
   "scripts": {
     "motifs": "node motif-sheet.js --check",
-    "build": "node build.js ./screens1 ./screens2 ./screens3 ./screens4 ./screens5",
+    "build": "node build.js ./screens1 ./screens2 ./screens3 ./screens4",
     "shots": "node shots.js 2",
     "json": "node export-motifs.js ../motifs.json"
   },
