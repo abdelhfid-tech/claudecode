@@ -84,8 +84,13 @@ def _rule_status(ref: str, zone: str, rules_data: dict[str, Any] | None) -> str 
 
 
 def changes(previous: dict[str, Any], latest: dict[str, Any], rules_data: dict[str, Any] | None = None) -> list[dict[str, Any]]:
-    """Alertes nées entre deux relevés d'une même page."""
+    """Alertes nées entre deux relevés d'une même page.
+
+    Si l'un des deux relevés n'a pas trouvé un repère de la liste, toute la page a été lue : les mots
+    trouvés ne viennent pas forcément de la liste. Rien n'est comparé ; l'alerte « forme » suffit."""
     m0, m1 = previous.get("meta", {}), latest.get("meta", {})
+    if m0.get("repere_manquant") is not None or m1.get("repere_manquant") is not None:
+        return []
     liste, label, url = m1.get("liste", "inclusion"), m1.get("label", latest["key"]), m1.get("url", "")
     refs = list(m1.get("regles", []))
     where = f"la page {label} ({LIST_LABELS.get(liste, liste)})"
@@ -108,8 +113,7 @@ def changes(previous: dict[str, Any], latest: dict[str, Any], rules_data: dict[s
         out.append({"type": kind, "zone": zone, "mots": words,
                     "texte": f"{'Ouverture' if opening else 'Fermeture'} possible ({zone}) : {_quoted(words)} {verb} {where}."
                              f"{_rule_text(refs, zone, rules_data)} À relire : {url}"})
-    if (not out and m0.get("repere_manquant") is None and m1.get("repere_manquant") is None
-            and liste != "annonces" and previous.get("value") != latest.get("value")):
+    if not out and liste != "annonces" and previous.get("value") != latest.get("value"):
         out.append({"type": "liste_modifiee", "zone": None, "mots": [],
                     "texte": f"La liste de la page {label} a changé, sans pays suivi touché : relire si besoin. {url}"})
     return out
@@ -200,9 +204,11 @@ def state(store: RawStore, today: date, cfg: dict[str, Any] | None = None,
                 row["statut"] += f" ; pas de relevé réussi depuis {late} jours"
             moved = changes(recs[-2], latest, rules_data) if len(recs) > 1 else []
             # Une ouverture ou une fermeture cite déjà la règle : pas de second message pour la même zone.
+            # Repère introuvable : la page entière a été lue, pas de contradiction tirée de ses mots.
             seen_zones = {a["zone"] for a in moved if a["zone"]}
-            found = moved + _form_alert(latest) + [a for a in contradictions(latest, rules_data)
-                                                   if a["zone"] not in seen_zones]
+            doubtful = latest["meta"].get("repere_manquant") is not None
+            found = moved + _form_alert(latest) + ([] if doubtful else [
+                a for a in contradictions(latest, rules_data) if a["zone"] not in seen_zones])
             for a in found:
                 a.update({"page": pid, "date": row["dernier"], "url": page["url"], "regles": row["regles"]})
             alerts += found

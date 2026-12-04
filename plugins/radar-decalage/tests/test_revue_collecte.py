@@ -664,3 +664,40 @@ def test_r2_12_followed_spottings_pass_before_the_seeds_under_the_cap(workspace)
     cfg = settings.load("sources")["source"]["autocomplete"]
     _, over = plan(load_terms(), cfg["pairs"], int(cfg["max_queries"]))
     assert over and not any(o["term"].startswith("reperage-") for o in over)   # le plafond coupe des graines
+
+
+# ---------------------------------------------------------------- R2-13 : repère de liste disparu
+
+
+def test_r2_13_a_missing_list_marker_gives_only_the_form_alert(tmp_path):
+    """La page renomme le titre de sa liste : toute la page est lue, « Morocco » des versements apparaît.
+    Pas de fausse fermeture ni de contradiction : seulement l'alerte « forme »."""
+    from radar import verrous
+    from radar.collectors.verrous import analyse
+    from radar.storage import RawStore
+
+    page = {"id": "paddle", "label": "Paddle", "url": "https://www.paddle.com/help/x", "liste": "exclusion",
+            "regles": ["payments:paddle"], "debut": "Unsupported Countries", "fin": "This list is subject to change",
+            "sentinelles": {"MA": ["Morocco"]}}
+    filler = " Paddle lets you sell software worldwide. " * 10
+    v1 = (f"<html><body><p>{filler}</p><h2>Unsupported Countries</h2><ul><li>Cuba</li><li>Iran</li></ul>"
+          "<p>This list is subject to change.</p><p>Payouts are available to sellers in Morocco.</p></body></html>")
+    v2 = v1.replace("Unsupported Countries", "Restricted countries")
+    rules_data = {"payments": [{"id": "paddle", "status": {"MA": "non_verifie"}}]}
+
+    def rec(html, ts):
+        out = analyse(html, page)
+        return {"ts": ts, "source": "veille_verrous", "zone": "ALL", "kind": "veille_page", "key": "page:paddle",
+                "value": out["fingerprint"], "meta": {
+                    "url": page["url"], "label": "Paddle", "liste": "exclusion", "regles": page["regles"],
+                    "presences": out["presences"], "repere_manquant": out["missing_marker"]}}
+
+    a, b, c = rec(v1, "2026-11-30T04:23:00Z"), rec(v2, "2026-12-07T04:23:00Z"), rec(v1, "2026-12-14T04:23:00Z")
+    assert b["meta"]["presences"] == {"MA": ["Morocco"]} and b["meta"]["repere_manquant"]
+    assert verrous.changes(a, b, rules_data) == []
+    assert verrous.changes(b, c, rules_data) == []         # le repère revient : pas de fausse « ouverture »
+    store = RawStore(tmp_path)
+    store.append("veille_verrous", [a], date(2026, 11, 30))
+    store.append("veille_verrous", [b], date(2026, 12, 7))
+    st = verrous.state(store, date(2026, 12, 7), {"page": [page]}, rules_data)
+    assert [x["type"] for x in st["alertes"]] == ["forme"]
