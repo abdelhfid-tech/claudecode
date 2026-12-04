@@ -3,13 +3,24 @@
 Pour chaque concept d'une famille (« pyjama enfant », « theiere »…), l'autocomplétion Google est
 interrogée à Fès, à Casablanca et au Maroc, en français et en arabe quand une variante existe :
   - Demandé à Fès : des précisions locales (prix, magasin, quartier) ; à mettre en avant en rayon ;
-  - En avance à Casablanca : installé là-bas, pas encore à Fès ; à tester, et à annoncer en ligne ;
+  - En avance à Casablanca : installé là-bas (3 précisions ou plus), pas à Fès alors que Google y répond ;
+  - Cherché à Casablanca, Fès non mesuré : Google ne dit rien à Fès, on ne peut pas parler de retard ;
   - Demandé au Maroc, peu localisé : on le cherche partout sans lieu ; à vendre en ligne et livrer ;
+  - Fabriqué à Fès : zellige, poterie… on cherche la provenance (ateliers, tourisme), pas un magasin ;
   - Peu cherché sur Google : profondeur minimale, sauf achat d'impulsion (la caisse juge).
 Les précisions disent aussi comment on cherche : prix, magasin, livraison, gros, personnalisé, cadeau.
+Les précisions vides (« vaisselle fes maroc »), les autres sens du mot (« plateau bureau ») et le
+style (« براد فاسي », théière de style fassi) ne comptent pas comme une demande d'acheteurs à Fès
+(voir radar/precisions.py).
 
-Le même relevé interroge l'écosystème local (riads, cliniques, coopératives, livraison…) : clients
-professionnels, fournisseurs et relais digitaux, avec les noms que Google associe à Fès.
+« Non mesuré » n'est pas « absent » : une requête qui a échoué, ou dont aucune suggestion ne cite
+Fès, ne dit rien. Quelques produits vendus partout (les témoins) donnent le plancher de détection
+de Google à Fès, et une ville témoin de taille proche (Tanger) distingue un retard de Fès d'un effet
+de taille de ville. Un relevé coupé en route est complété requête par requête avec le relevé
+précédent, et le plan le dit.
+
+Le même relevé interroge l'écosystème local (riads, cliniques, coopératives, concurrents…) : clients
+professionnels, fournisseurs, relais et concurrents, avec les noms que Google associe à Fès.
 
 Chaque lundi, le plan de la semaine (`weekly_plan`) en tire ce qu'il faut pousser en magasin, annoncer
 en ligne et proposer aux professionnels, avec les saisons dont la date de commande approche et les
@@ -23,33 +34,55 @@ une grande part du commerce de Fès passe par Instagram, WhatsApp et le bouche-�
 from __future__ import annotations
 
 import re
+from collections import Counter
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any
 
 from . import settings
-from .produits import level, norm_u
+from .idees import IDEES_FAMILLE, with_ideas
+from .precisions import classify, compile_or_none, explain, norm_u, residual, subject_matcher
+from .saisons import check, seasons_status
 from .storage import RawStore
 
 SOURCE = "autocomplete_assortiment"
 LEVEL_NAMES = {3: "installé", 2: "en train d'arriver", 1: "à peine", 0: "absent"}
+NON_MESURE = "non mesuré"
 VERDICTS = ["Demandé à Fès", "En avance à Casablanca", "Demandé au Maroc, peu localisé", "Cherché, sans précision",
-            "Peu cherché sur Google"]
+            "Peu cherché sur Google", "Cherché à Casablanca, Fès non mesuré", "Fabriqué à Fès : fournisseurs et tourisme"]
+# Ordre d'affichage : la demande d'acheteurs d'abord, la provenance et les signaux faibles ensuite.
+VERDICT_ORDER = [VERDICTS[i] for i in (0, 1, 5, 2, 6, 3, 4)]
+LIVE = ("commander", "trop tard pour commander", "en cours")
+REPRISE_JOURS = 14          # une requête manquante est reprise d'un relevé de moins de 14 jours
+COUVERTURE_MIN = 0.9        # sous 90 % des requêtes, le relevé est dit incomplet
 
 
 def load_config() -> dict[str, Any]:
-    return settings.load("assortiment")
+    """Réglages de l'assortiment, plus les idées notées par le commerçant (famille « Vos idées »)."""
+    return with_ideas(settings.load("assortiment"))
 
 
 def concept_id(concept: dict[str, Any]) -> str:
     return re.sub(r"\s+", "-", norm_u(concept["fr"]))
 
 
+def _cities() -> dict[str, dict[str, Any]]:
+    return {c["id"]: c for c in settings.load("sources").get("source", {}).get("autocomplete_villes", {})
+            .get("cities", [])}
+
+
+def _city_ids(cfg: dict[str, Any]) -> list[str]:
+    ids = [cfg.get("city", "fes"), cfg.get("leader", "casablanca")]
+    if cfg.get("ville_temoin") and cfg["ville_temoin"] not in ids:
+        ids.append(cfg["ville_temoin"])
+    return ids
+
+
 def city_patterns(cfg: dict[str, Any]) -> dict[str, re.Pattern[str]]:
     """Motif de reconnaissance de chaque lieu (villes du relevé ville par ville, plus le Maroc)."""
-    cities = {c["id"]: c for c in settings.load("sources").get("source", {}).get("autocomplete_villes", {})
-              .get("cities", [])}
+    cities = _cities()
     out = {}
-    for cid in (cfg.get("city", "fes"), cfg.get("leader", "casablanca")):
+    for cid in _city_ids(cfg):
         latin = cities.get(cid, {}).get("match", rf"\b{re.escape(cid)}\b")
         arabic = cfg.get("city_ar_match", {}).get(cid)
         out[cid] = re.compile(f"{latin}|{arabic}" if arabic else latin)
@@ -57,15 +90,32 @@ def city_patterns(cfg: dict[str, Any]) -> dict[str, re.Pattern[str]]:
     return out
 
 
-def plan(cfg: dict[str, Any]) -> list[dict[str, Any]]:
-    """Requêtes du relevé : concept × lieu (français), concept × Fès et Maroc (arabe), puis écosystème × Fès."""
-    cities = {c["id"]: c for c in settings.load("sources").get("source", {}).get("autocomplete_villes", {})
-              .get("cities", [])}
+def place_exclusions(cfg: dict[str, Any]) -> dict[str, re.Pattern[str] | None]:
+    """Faux amis de chaque lieu (la marque Casablanca…), repris du relevé ville par ville."""
+    cities = _cities()
+    out = {cid: compile_or_none(cities.get(cid, {}).get("exclude")) for cid in _city_ids(cfg)}
+    out["maroc"] = compile_or_none(cfg.get("national", {}).get("exclude"))
+    return out
+
+
+# ---------------------------------------------------------------- requêtes
+
+def _place_words(cfg: dict[str, Any]) -> tuple[list[tuple[str, str]], list[tuple[str, str | None]]]:
+    cities = _cities()
     city, leader = cfg.get("city", "fes"), cfg.get("leader", "casablanca")
     nat = cfg.get("national", {})
     places_fr = [(city, cities.get(city, {}).get("query", city)), (leader, cities.get(leader, {}).get("query", leader)),
                  ("maroc", nat.get("fr", "maroc"))]
+    witness = cfg.get("ville_temoin")
+    if witness and witness not in (city, leader):
+        places_fr.append((witness, cities.get(witness, {}).get("query", witness)))
     places_ar = [(city, cfg.get("city_ar", {}).get(city)), ("maroc", nat.get("ar"))]
+    return places_fr, places_ar
+
+
+def concept_entries(cfg: dict[str, Any]) -> list[dict[str, Any]]:
+    """Concept × lieu (français), concept × Fès et Maroc (arabe)."""
+    places_fr, places_ar = _place_words(cfg)
     out = []
     for fam in cfg.get("famille", []):
         for c in fam.get("concepts", []):
@@ -78,12 +128,42 @@ def plan(cfg: dict[str, Any]) -> list[dict[str, Any]]:
                     if word:
                         out.append({"kind": "concept", "famille": fam["id"], "concept": cid, "terme": c["ar"],
                                     "lang": "ar", "place": place, "hl": "ar", "query": f"{c['ar']} {word}"})
-    city_word = cities.get(city, {}).get("query", city)
+    return out
+
+
+def temoin_entries(cfg: dict[str, Any]) -> list[dict[str, Any]]:
+    """Témoins de détection : produits vendus partout, cherchés à Fès et à Casablanca."""
+    cities = _cities()
+    out = []
+    for term in cfg.get("temoins", {}).get("termes", []):
+        for place in (cfg.get("city", "fes"), cfg.get("leader", "casablanca")):
+            out.append({"kind": "temoin", "terme": term, "lang": "fr", "place": place, "hl": "fr",
+                        "query": f"{term} {cities.get(place, {}).get('query', place)}"})
+    return out
+
+
+def eco_entries(cfg: dict[str, Any]) -> list[dict[str, Any]]:
+    """Écosystème × Fès : clients professionnels, fournisseurs, relais, concurrents."""
+    city = cfg.get("city", "fes")
+    word = _cities().get(city, {}).get("query", city)
+    out = []
     for eco in cfg.get("ecosysteme", []):
         for t in eco.get("termes", []):
             term = t if isinstance(t, str) else t["terme"]
             out.append({"kind": "ecosysteme", "role": eco["role"], "terme": term, "lang": "fr", "place": city, "hl": "fr",
-                        "query": f"{term} {city_word}"})
+                        "query": f"{term} {word}"})
+    return out
+
+
+def plan(cfg: dict[str, Any]) -> list[dict[str, Any]]:
+    """Requêtes du relevé : concepts, témoins, puis écosystème. Une requête identique (« poterie fès »,
+    concept et fournisseur) n'est posée qu'une fois et relue sous ses deux usages."""
+    out, asked = [], set()
+    for e in concept_entries(cfg) + temoin_entries(cfg) + eco_entries(cfg):
+        if e["query"] in asked:
+            continue
+        asked.add(e["query"])
+        out.append(e)
     return out
 
 
@@ -106,83 +186,293 @@ def intents(suggestions: list[str], cfg: dict[str, Any]) -> list[str]:
     return found
 
 
-def verdict(fes: int, casa: int, nat: int) -> str:
+def verdict(fes: int, casa: int, nat: int, mesure_fes: bool = True, provenance: bool = False) -> str:
+    """Verdict d'un concept. « En avance à Casablanca » exige 3 précisions à Casablanca et une réponse
+    de Google à Fès (et à la ville témoin, si elle est réglée) ; sinon on ne parle pas de retard."""
     if fes >= 2:
-        return VERDICTS[0]
-    if casa >= 2:
+        return VERDICTS[6] if provenance else VERDICTS[0]
+    if casa >= 2 and not mesure_fes:
+        return VERDICTS[5]
+    if casa >= 3:
         return VERDICTS[1]
-    if nat >= 2:
+    if nat >= 2 or casa >= 2:
         return VERDICTS[2]
     if max(fes, casa, nat) == 1:
         return VERDICTS[3]
     return VERDICTS[4]
 
 
+# ---------------------------------------------------------------- lecture du relevé
+
 def latest_day(store: RawStore, day: date | None = None) -> date | None:
     days = [d for d in store.days(SOURCE) if day is None or d <= day]
     return days[-1] if days else None
 
 
-def _records(store: RawStore, day: date | None) -> tuple[date | None, dict[tuple, dict[str, Any]]]:
-    d = latest_day(store, day)
-    if not d:
-        return None, {}
+def _read_day(store: RawStore, d: date) -> dict[str, dict[str, Any]]:
     seen = {}
     for r in store.read(SOURCE, d):   # plusieurs passages le même jour : le dernier l'emporte
-        m = r.get("meta", {})
-        seen[(m.get("kind"), m.get("query"))] = {**m, "suggestions": r.get("value") or []}
-    return d, seen
+        q = r.get("meta", {}).get("query")
+        if q:
+            seen[q] = {"suggestions": r.get("value") or [], "jour": d.isoformat()}
+    return seen
+
+
+@dataclass
+class Releve:
+    """Relevé lu une fois : réponses par requête, complétées avec les relevés précédents si besoin."""
+    jour: date | None
+    seen: dict[str, dict[str, Any]] = field(default_factory=dict)
+    attendues: int = 0
+    presentes: int = 0
+    reprises: dict[str, int] = field(default_factory=dict)
+    manquantes: int = 0
+
+    @property
+    def couverture(self) -> float:
+        return self.presentes / self.attendues if self.attendues else 1.0
+
+    def info(self) -> dict[str, Any]:
+        return {"releve": self.jour.isoformat() if self.jour else None, "attendues": self.attendues,
+                "relevees": self.presentes, "couverture": round(self.couverture, 2), "reprises": dict(self.reprises),
+                "non_mesurees": self.manquantes, "complet": self.couverture >= COUVERTURE_MIN}
+
+    def avertissement(self) -> str | None:
+        if not self.jour or self.couverture >= COUVERTURE_MIN:
+            return None
+        text = f"Relevé du {self.jour.isoformat()} incomplet : {self.presentes} requêtes sur {self.attendues}"
+        for d, n in sorted(self.reprises.items(), reverse=True):
+            text += f" ; {n} reprises du relevé du {d}"
+        if self.manquantes:
+            text += f" ; {self.manquantes} jamais relevées (non mesuré)"
+        return text + "."
+
+
+def releve_state(store: RawStore, day: date | None, cfg: dict[str, Any]) -> Releve:
+    """Dernier relevé (jusqu'à `day`), complété requête par requête avec les relevés des 14 jours d'avant.
+
+    Une requête en échec n'écrit rien : sans cette reprise, un relevé coupé par un refus de Google
+    remplacerait le relevé complet de la semaine d'avant, et la moitié des produits disparaîtrait.
+    """
+    d = latest_day(store, day)
+    if not d:
+        return Releve(None)
+    expected = [e["query"] for e in plan(cfg)]
+    seen = _read_day(store, d)
+    present = sum(q in seen for q in expected)
+    missing = [q for q in expected if q not in seen]
+    filled: dict[str, int] = {}
+    older = [x for x in store.days(SOURCE) if d - timedelta(days=REPRISE_JOURS) <= x < d]
+    for prev in reversed(older):
+        if not missing:
+            break
+        old = _read_day(store, prev)
+        for q in [q for q in missing if q in old]:
+            seen[q] = old[q]
+            filled[prev.isoformat()] = filled.get(prev.isoformat(), 0) + 1
+        missing = [q for q in missing if q not in seen]
+    # Une requête jamais posée avant (concept ajouté depuis) ne fait pas un relevé « incomplet » :
+    # la couverture compte ce qui était déjà relevé la semaine d'avant.
+    asked = present + sum(filled.values()) if older else len(expected)
+    return Releve(d, seen, asked, present, filled, len(missing))
+
+
+def _names_config(cfg: dict[str, Any]) -> tuple[re.Pattern[str] | None, list[str]]:
+    noms = cfg.get("noms", {})
+    generic = noms.get("generiques")
+    quartiers = sorted((norm_u(q) for q in noms.get("quartiers", [])), key=len, reverse=True)
+    return (re.compile(rf"\b(?:{generic})\b") if generic else None), quartiers
+
+
+EDGE_WORDS = {"a", "au", "aux", "de", "des", "du", "d", "la", "le", "les", "l", "et", "en", "pour", "avec", "sur", "في", "و"}
+
+
+def _strip_words(text: str, place_res: list[re.Pattern[str]], cfg: dict[str, Any]) -> str:
+    """Retire d'une suggestion les lieux, les quartiers, les mots génériques et les intentions."""
+    generic, quartiers = _names_config(cfg)
+    out = text
+    for rx in place_res:
+        out = rx.sub(" ", out)
+    for q in quartiers:
+        out = re.sub(rf"\b{re.escape(q)}\b", " ", out)
+    if generic is not None:
+        out = generic.sub(" ", out)
+    for pat in cfg.get("intents", {}).values():
+        out = re.sub(pat, " ", out)
+    ens = _enseignes(cfg)
+    if ens is not None:
+        out = ens.sub(" ", out)
+    out = re.sub(r"\b\d+\w*\b", " ", out)
+    words = out.split()
+    while words and words[0] in EDGE_WORDS:      # « touche de vie » garde son « de », pas « de touche »
+        words.pop(0)
+    while words and words[-1] in EDGE_WORDS:
+        words.pop()
+    return " ".join(words)
+
+
+def local_names(pairs: list[tuple[str, str]], place_res: list[re.Pattern[str]], cfg: dict[str, Any],
+                elsewhere: set[str] | None = None, limit: int = 5) -> list[str]:
+    """Noms propres probables dans les précisions locales (sujet, suggestion) : enseignes, cliniques, salles.
+
+    On retire le sujet, le lieu, les quartiers, les mots génériques (prix, recrutement…) et les mots
+    vus aussi ailleurs (`elsewhere`, des variantes comme « inox » ou « منزلية »). Heuristique :
+    à vérifier avant d'appeler.
+    """
+    out = []
+    for subject, s in pairs:
+        rest = _strip_words(residual(subject, s), place_res, cfg)
+        words = [w for w in rest.split() if not (elsewhere and w in elsewhere)]
+        name = " ".join(words)
+        if 3 <= len(name) and len(words) <= 3 and name not in out:
+            out.append(name)
+    return out[:limit]
+
+
+def _enseignes(cfg: dict[str, Any]) -> re.Pattern[str] | None:
+    names = cfg.get("concurrence", {}).get("enseignes", [])
+    return re.compile(r"\b(" + "|".join(re.escape(norm_u(n)) for n in names) + r")\b") if names else None
+
+
+def _buyer_demand(precisions: list[str], cfg: dict[str, Any]) -> bool:
+    """Pour un produit que Fès fabrique : au moins deux précisions d'achat sans mot de tourisme ou d'atelier."""
+    p = cfg.get("provenance", {})
+    buy, tourism = compile_or_none(p.get("achat")), compile_or_none(p.get("tourisme"))
+    if buy is None:
+        return False
+    hits = [s for s in precisions if buy.search(norm_u(s)) and not (tourism and tourism.search(norm_u(s)))]
+    return len(hits) >= 2
 
 
 def table(store: RawStore, day: date | None = None, cfg: dict[str, Any] | None = None,
-          today: date | None = None) -> list[dict[str, Any]]:
-    """Une ligne par concept : niveaux à Fès, à Casablanca et au Maroc, intentions, verdict."""
+          today: date | None = None, releve: Releve | None = None) -> list[dict[str, Any]]:
+    """Une ligne par concept : niveaux à Fès, à Casablanca et au Maroc, intentions, verdict.
+
+    `releve` évite de relire le stockage quand l'appelant l'a déjà lu (plan de la semaine).
+    """
     cfg = cfg if cfg is not None else load_config()
-    d, seen = _records(store, day)
-    if not d:
+    rel = releve if releve is not None else releve_state(store, day, cfg)
+    if not rel.jour:
         return []
-    pats = city_patterns(cfg)
+    d = rel.jour
+    pats, excl = city_patterns(cfg), place_exclusions(cfg)
     city, leader = cfg.get("city", "fes"), cfg.get("leader", "casablanca")
+    witness = next((c for c in _city_ids(cfg) if c not in (city, leader)), None)
+    places = (city, leader, "maroc") + ((witness,) if witness else ())
     fams = {f["id"]: f for f in cfg.get("famille", [])}
-    index = concept_index(cfg)
-    live = {s["id"] for s in seasons_status(cfg, today or d) if s["statut"] in ("commander", "trop tard pour commander", "en cours")}
-    rows: dict[str, dict[str, Any]] = {}
-    for m in (v for k, v in seen.items() if k[0] == "concept"):
-        fam = fams.get(m["famille"], {})
-        row = rows.setdefault(m["concept"], {
-            "famille": m["famille"], "famille_label": fam.get("label", m["famille"]),
-            "impulsion": bool(fam.get("impulsion")), "concept": m["concept"], "terme": "", "terme_ar": "",
-            "niveaux": {city: 0, leader: 0, "maroc": 0}, "precisions": {city: [], leader: [], "maroc": []},
-            "intentions": set(), "releve": d.isoformat()})
-        row["terme" if m["lang"] == "fr" else "terme_ar"] = m["terme"]
-        place = m["place"]
-        lvl, prec = level(m["terme"], m["query"], m["suggestions"], pats[place])
-        if lvl >= row["niveaux"][place]:
-            row["niveaux"][place] = lvl
-        row["precisions"][place] = (row["precisions"][place] + prec)[:6]
-        tokens = norm_u(m["terme"]).split()
-        related = [s for s in m["suggestions"] if all(re.search(rf"\b{re.escape(t)}", norm_u(s)) for t in tokens)]
-        row["intentions"].update(intents(related, cfg))
+    live = {s["id"] for s in seasons_status(cfg, today or d) if s["statut"] in LIVE}
+    style_re = compile_or_none(cfg.get("style", {}).get(city))
+    ens = _enseignes(cfg)
+    entries: dict[str, list[dict[str, Any]]] = {}
+    for e in concept_entries(cfg):
+        entries.setdefault(e["concept"], []).append(e)
+    from .scores import concept_scores
+
+    def chains(texts):
+        return {m for s in texts for m in (ens.findall(norm_u(s)) if ens else [])}
+
     out = []
-    for row in rows.values():
-        n = row.pop("niveaux")
-        p = row.pop("precisions")
-        fes, casa, nat = n[city], n[leader], n["maroc"]
-        fam, concept = index.get(row["concept"], ({}, {}))
-        row["role"] = fam.get("role", "magasin")
-        row["saisons"] = list(concept.get("saisons", fam.get("saisons", [])))
-        row["risques"] = risks(f"{row['terme']} {row['terme_ar']}", cfg)
-        out.append({**row, "intentions": sorted(row["intentions"]),
-                    "fes": LEVEL_NAMES[fes], "niveau_fes": fes, "casablanca": LEVEL_NAMES[casa], "niveau_casablanca": casa,
-                    "maroc": LEVEL_NAMES[nat], "niveau_maroc": nat,
-                    "precisions_fes": " ; ".join(p[city][:4]), "precisions_casablanca": " ; ".join(p[leader][:3]),
-                    "precisions_maroc": " ; ".join(p["maroc"][:3]),
-                    "verdict": verdict(fes, casa, nat)})
-        from .scores import concept_scores
-        out[-1].update(concept_scores(out[-1], fam, live))
+    for fam in cfg.get("famille", []):
+        for concept in fam.get("concepts", []):
+            cid = concept_id(concept)
+            got = [(e, rel.seen[e["query"]]) for e in entries.get(cid, []) if e["query"] in rel.seen]
+            if not got:
+                continue
+            sauf = compile_or_none(concept.get("sauf"))
+            lvl = {p: 0 for p in places}
+            measured = {p: False for p in places}
+            raw = {p: 0 for p in places}
+            # (sujet, suggestion) : le sujet est le terme français ou arabe de la requête.
+            prec: dict[str, list[tuple[str, str]]] = {p: [] for p in places}
+            local: dict[str, list[tuple[str, str]]] = {p: [] for p in places}
+            related_words: dict[str, set[str]] = {p: set() for p in places}
+            found_intents, style, days = set(), [], set()
+            for e, rec in got:
+                p = e["place"]
+                lec = classify(e["terme"], e["query"], rec["suggestions"], pats[p], excl.get(p), sauf)
+                lvl[p] = max(lvl[p], lec.niveau)
+                measured[p] = measured[p] or lec.mesuree
+                raw[p] += lec.brutes
+                prec[p] += [(e["terme"], s) for s in lec.precisions]
+                local[p] += [(e["terme"], s) for s in lec.locales]
+                days.add(rec["jour"])
+                mentions = subject_matcher(e["terme"])
+                related = [s for s in rec["suggestions"] if mentions(norm_u(s)) and not (sauf and sauf.search(norm_u(s)))]
+                related_words[p].update(w for s in related for w in residual(e["terme"], s).split())
+                # Intentions : ce que la recherche ajoute au concept (« livraison », « prix »), jamais le nom
+                # du concept lui-même (« cadeau anniversaire » n'est pas une intention « cadeau »).
+                found_intents.update(intents([residual(e["terme"], s) for s in related], cfg))
+                # Style : « براد فاسي » cherche une théière de style fassi, pas un magasin à Fès.
+                style += [s for s in related if style_re is not None and style_re.search(norm_u(s)) and s not in style]
+            fes, casa, nat = lvl[city], lvl[leader], lvl["maroc"]
+            fes_prec = [s for _, s in prec[city]]
+            provenance = bool(concept.get("provenance")) and fes >= 2 and not _buyer_demand(fes_prec, cfg)
+            # Ville témoin de taille proche : si Google s'y tait aussi, l'absence à Fès est un effet de
+            # taille de ville, pas un retard.
+            city_size = bool(witness) and any(e["place"] == witness for e, _ in got) and not measured[witness]
+            v = verdict(fes, casa, nat, measured[city] and not city_size, provenance)
+
+            def label(p: str) -> str:
+                return LEVEL_NAMES[lvl[p]] if measured[p] else NON_MESURE
+
+            terme, terme_ar = concept["fr"], concept.get("ar", "")
+            # Concurrence : enseignes citées dans les suggestions locales, et noms vus seulement à Fès
+            # (un mot vu aussi à Casablanca ou au Maroc est une variante du produit, pas un magasin).
+            elsewhere = related_words[leader] | related_words["maroc"]
+            names = local_names(prec[city], [pats[city]], cfg, elsewhere)
+            fes_chains = chains(s for _, s in local[city])
+            words = Counter(w for p in places for subject, s in local[p]
+                            for w in _strip_words(residual(subject, s), [pats[p], pats["maroc"]], cfg).split()
+                            if len(w) > 2)
+            row = {
+                "famille": fam["id"], "famille_label": fam.get("label", fam["id"]), "impulsion": bool(fam.get("impulsion")),
+                "concept": cid, "terme": terme, "terme_ar": terme_ar, "releve": d.isoformat(),
+                "role": fam.get("role", "magasin"), "saisons": list(concept.get("saisons", fam.get("saisons", []))),
+                "risques": risks(f"{terme} {terme_ar}", cfg), "intentions": sorted(found_intents),
+                "fes": label(city), "niveau_fes": fes, "casablanca": label(leader), "niveau_casablanca": casa,
+                "maroc": label("maroc"), "niveau_maroc": nat,
+                "precisions_fes": " ; ".join(fes_prec[:4]),
+                "precisions_casablanca": " ; ".join(s for _, s in prec[leader][:3]),
+                "precisions_maroc": " ; ".join(s for _, s in prec["maroc"][:3]),
+                "verdict": v,
+                # Champs ajoutés (les anciens restent) : mesure, provenance, style, concurrence.
+                "mesure_fes": measured[city], "mesure_casablanca": measured[leader], "mesure_maroc": measured["maroc"],
+                "suggestions_fes": raw[city], "suggestions_casablanca": raw[leader], "suggestions_maroc": raw["maroc"],
+                "nb_precisions_fes": len(prec[city]), "nb_precisions_casablanca": len(prec[leader]),
+                "nb_precisions_maroc": len(prec["maroc"]),
+                "provenance": bool(concept.get("provenance")), "niveau_demande_fes": 0 if v == VERDICTS[6] else fes,
+                "style_fes": style[:4],
+                "concurrents": sorted(fes_chains) + [n for n in names if n not in fes_chains],
+                "enseignes": sorted(chains(s for p in places for _, s in local[p])),
+                "variantes": [w for w, _ in words.most_common(5)],
+                "repris_du": min(days) if min(days) != d.isoformat() else None,
+                "temoin": witness or "", "niveau_temoin": lvl[witness] if witness else None,
+                "taille_de_ville": city_size,
+            }
+            row.update(concept_scores(row, fam, live))
+            out.append(row)
     order = {f: i for i, f in enumerate(fams)}
-    return sorted(out, key=lambda r: (order.get(r["famille"], 99), VERDICTS.index(r["verdict"]),
+    return sorted(out, key=lambda r: (order.get(r["famille"], 99), VERDICT_ORDER.index(r["verdict"]),
                                       -(r["niveau_fes"] + r["niveau_maroc"]), r["concept"]))
+
+
+def detection(rel: Releve, cfg: dict[str, Any]) -> dict[str, Any]:
+    """Plancher de détection : combien de produits vendus partout Google localise à Fès et à Casablanca."""
+    pats, excl = city_patterns(cfg), place_exclusions(cfg)
+    city, leader = cfg.get("city", "fes"), cfg.get("leader", "casablanca")
+    out: dict[str, Any] = {}
+    for place in (city, leader):
+        levels = [classify(e["terme"], e["query"], rel.seen[e["query"]]["suggestions"], pats[place], excl.get(place)).niveau
+                  for e in temoin_entries(cfg) if e["place"] == place and e["query"] in rel.seen]
+        out[place] = {"temoins": len(levels), "localises": sum(x >= 2 for x in levels), "cherches": sum(x >= 1 for x in levels)}
+    f, c = out.get(city, {}), out.get(leader, {})
+    seuil = int(cfg.get("temoins", {}).get("seuil", 3))
+    out["faible_a_fes"] = bool(f.get("temoins")) and f["localises"] < min(seuil, f["temoins"])
+    out["message"] = (f"Témoins : Google localise {f['localises']} produits courants sur {f['temoins']} à Fès, "
+                      f"{c.get('localises', 0)} sur {c.get('temoins', 0)} à Casablanca."
+                      + (" À Fès, un « absent » veut souvent dire « non mesuré »." if out["faible_a_fes"] else "")
+                      ) if f.get("temoins") else ""
+    return out
 
 
 def families(rows: list[dict[str, Any]], cfg: dict[str, Any] | None = None) -> list[dict[str, Any]]:
@@ -195,7 +485,7 @@ def families(rows: list[dict[str, Any]], cfg: dict[str, Any] | None = None) -> l
             continue
         counts = {v: sum(r["verdict"] == v for r in mine) for v in VERDICTS}
         fes = counts[VERDICTS[0]]
-        elsewhere = counts[VERDICTS[1]] + counts[VERDICTS[2]]
+        elsewhere = counts[VERDICTS[1]] + counts[VERDICTS[2]] + counts[VERDICTS[5]]
         weak = counts[VERDICTS[3]] + counts[VERDICTS[4]]
         online = counts[VERDICTS[2]] + sum("en_ligne" in r["intentions"] for r in mine if r["verdict"] != VERDICTS[2])
         if fam.get("role") == "vision":
@@ -217,95 +507,130 @@ def families(rows: list[dict[str, Any]], cfg: dict[str, Any] | None = None) -> l
         out.append({"famille": fam["id"], "label": fam.get("label", fam["id"]), "concepts": len(mine), "role": fam.get("role", "magasin"), **avg,
                     **{v: counts[v] for v in VERDICTS}, "en_ligne": online, "direction": direction,
                     "demandes_fes": [r["terme"] or r["terme_ar"] for r in mine if r["verdict"] == VERDICTS[0]],
-                    "avance_casablanca": [r["terme"] or r["terme_ar"] for r in mine if r["verdict"] == VERDICTS[1]]})
+                    "avance_casablanca": [r["terme"] or r["terme_ar"] for r in mine if r["verdict"] == VERDICTS[1]],
+                    "fabrique_a_fes": [r["terme"] or r["terme_ar"] for r in mine if r["verdict"] == VERDICTS[6]],
+                    "non_mesure_fes": sum(not r.get("mesure_fes", True) for r in mine)})
     return out
 
 
-def ecosystem(store: RawStore, day: date | None = None, cfg: dict[str, Any] | None = None) -> list[dict[str, Any]]:
-    """Écosystème local : niveau à Fès et noms associés (quartiers, enseignes, spécialités)."""
+def ecosystem(store: RawStore, day: date | None = None, cfg: dict[str, Any] | None = None,
+              releve: Releve | None = None) -> list[dict[str, Any]]:
+    """Écosystème local : niveau à Fès, noms associés (enseignes, cliniques, salles) et saisons."""
     cfg = cfg if cfg is not None else load_config()
-    d, seen = _records(store, day)
-    if not d:
+    rel = releve if releve is not None else releve_state(store, day, cfg)
+    if not rel.jour:
         return []
-    pat = city_patterns(cfg)[cfg.get("city", "fes")]
-    coffrets = {(t if isinstance(t, str) else t["terme"]): ("" if isinstance(t, str) else t.get("coffret", ""))
-                for e in cfg.get("ecosysteme", []) for t in e.get("termes", [])}
+    city = cfg.get("city", "fes")
+    pat, ex = city_patterns(cfg)[city], place_exclusions(cfg).get(city)
+    extra = {(t if isinstance(t, str) else t["terme"]): ({} if isinstance(t, str) else t)
+             for e in cfg.get("ecosysteme", []) for t in e.get("termes", [])}
     out = []
-    for m in (v for k, v in seen.items() if k[0] == "ecosysteme"):
-        lvl, prec = level(m["terme"], m["query"], m["suggestions"], pat)
-        out.append({"role": m["role"], "terme": m["terme"], "niveau": lvl, "statut": LEVEL_NAMES[lvl],
-                    "coffret": coffrets.get(m["terme"], ""), "precisions": " ; ".join(prec[:6]), "releve": d.isoformat()})
+    for e in eco_entries(cfg):
+        rec = rel.seen.get(e["query"])
+        if rec is None:
+            continue
+        lec = classify(e["terme"], e["query"], rec["suggestions"], pat, ex)
+        x = extra.get(e["terme"], {})
+        out.append({"role": e["role"], "terme": e["terme"], "niveau": lec.niveau,
+                    "statut": LEVEL_NAMES[lec.niveau] if lec.mesuree else NON_MESURE, "mesure": lec.mesuree,
+                    "coffret": x.get("coffret", ""), "saisons": list(x.get("saisons", [])),
+                    "precisions": " ; ".join(lec.precisions[:6]), "nb_precisions": len(lec.precisions),
+                    "noms": local_names([(e["terme"], sug) for sug in lec.precisions], [pat], cfg),
+                    "releve": rel.jour.isoformat(), "repris_du": rec["jour"] if rec["jour"] != rel.jour.isoformat() else None})
     roles = [e["role"] for e in cfg.get("ecosysteme", [])]
-    return sorted(out, key=lambda r: (roles.index(r["role"]) if r["role"] in roles else 99, -r["niveau"], r["terme"]))
+    # À niveau égal, le secteur aux précisions les plus nombreuses passe devant (pas l'ordre alphabétique).
+    return sorted(out, key=lambda r: (roles.index(r["role"]) if r["role"] in roles else 99, -r["niveau"],
+                                      -r["nb_precisions"], r["terme"]))
 
 
-def render(rows: list[dict[str, Any]], fams: list[dict[str, Any]], eco: list[dict[str, Any]]) -> str:
+def releve(store: RawStore, day: date | None = None, cfg: dict[str, Any] | None = None,
+           today: date | None = None) -> dict[str, Any]:
+    """Tout le relevé en une lecture : concepts, familles, écosystème, état du relevé et témoins."""
+    cfg = cfg if cfg is not None else load_config()
+    rel = releve_state(store, day, cfg)
+    rows = table(store, day, cfg, today, releve=rel)
+    return {"concepts": rows, "familles": families(rows, cfg), "ecosysteme": ecosystem(store, day, cfg, releve=rel),
+            "etat": rel.info(), "avertissement": rel.avertissement(), "detection": detection(rel, cfg) if rel.jour else {}}
+
+
+def explain_concept(store: RawStore, wanted: str, cfg: dict[str, Any], place: str | None = None) -> list[str]:
+    """Pour « radar precisions » : chaque requête d'un concept, avec ses suggestions retenues ou écartées."""
+    index = concept_index(cfg)
+    cid = next((k for k, (_, c) in index.items() if wanted in (k, norm_u(c["fr"]), norm_u(c.get("ar", "")))), None)
+    rel = releve_state(store, None, cfg)
+    if cid is None or not rel.jour:
+        return []
+    sauf = compile_or_none(index[cid][1].get("sauf"))
+    pats, excl = city_patterns(cfg), place_exclusions(cfg)
+    lines = [f"Concept « {index[cid][1]['fr']} », relevé du {rel.jour.isoformat()}"
+             + (f" · autres sens écartés : {index[cid][1]['sauf']}" if sauf else "")]
+    for e in concept_entries(cfg):
+        if e["concept"] != cid or (place and e["place"] != place):
+            continue
+        rec = rel.seen.get(e["query"])
+        lines.append(f"  « {e['query']} »" + ("" if rec else " : pas de réponse relevée (non mesuré)")
+                     + (f" (relevé du {rec['jour']})" if rec and rec["jour"] != rel.jour.isoformat() else ""))
+        if rec:
+            lines += explain(classify(e["terme"], e["query"], rec["suggestions"], pats[e["place"]], excl.get(e["place"]), sauf))
+    return lines
+
+
+def render(rows: list[dict[str, Any]], fams: list[dict[str, Any]], eco: list[dict[str, Any]],
+           header: list[str] | None = None) -> str:
     if not rows:
         return "Aucun relevé assortiment : lancez « collect --only autocomplete_assortiment --cadence weekly »."
-    lines = [f"Relevé du {rows[0]['releve']}", "", "Par famille"]
+    lines = [f"Relevé du {rows[0]['releve']}"] + [h for h in (header or []) if h] + ["", "Par famille"]
     for f in fams:
         lines.append(f"  {f['label'][:40]:40} {f['concepts']:>2} concepts · Fès {f[VERDICTS[0]]} · avance Casa "
                      f"{f[VERDICTS[1]]} · Maroc {f[VERDICTS[2]]} · faibles {f[VERDICTS[4]]}  → {f['direction']}")
     lines += ["", f"{'concept':28} {'Fès':>18} {'Casablanca':>18} {'Maroc':>18}  verdict · intentions"]
     for r in rows:
+        extra = []
+        if r["intentions"]:
+            extra.append(", ".join(r["intentions"]))
+        if r.get("style_fes"):
+            extra.append("style fassi cherché")
+        if r.get("concurrents"):
+            extra.append("vu à Fès : " + ", ".join(r["concurrents"][:3]))
         lines.append(f"{(r['terme'] or r['terme_ar'])[:28]:28} {r['fes']:>18} {r['casablanca']:>18} {r['maroc']:>18}  "
-                     f"{r['verdict']}" + (f" · {', '.join(r['intentions'])}" if r["intentions"] else ""))
+                     f"{r['verdict']}" + (f" · {' · '.join(extra)}" if extra else ""))
     if eco:
         lines += ["", "Écosystème à Fès"]
         for e in eco:
-            lines.append(f"  {e['role'][:28]:28} {e['terme'][:22]:22} {e['statut']:>18}  {e['precisions'][:90]}")
+            names = f"  noms : {', '.join(e['noms'])}" if e.get("noms") else ""
+            lines.append(f"  {e['role'][:28]:28} {e['terme'][:22]:22} {e['statut']:>18}  {e['precisions'][:90]}{names}")
     return "\n".join(lines)
 
 
 # ---------------------------------------------------------------- plan de la semaine
-
-def seasons_status(cfg: dict[str, Any], today: date, horizon_weeks: int = 14) -> list[dict[str, Any]]:
-    """Saisons dont la fenêtre de commande ou la vente approche, avec ce qu'il faut faire maintenant.
-
-    Pour chaque saison : `debut`, `fin`, `prepa_semaines` (début de la fenêtre de commande avant le début)
-    et `commande_semaines` (dernier moment pour commander). Dates approximatives pour les fêtes religieuses,
-    qui dépendent de l'observation du croissant.
-    """
-    out = []
-    for s in cfg.get("saison", []):
-        start, end = date.fromisoformat(s["debut"]), date.fromisoformat(s.get("fin", s["debut"]))
-        window = start - timedelta(weeks=int(s.get("prepa_semaines", 8)))
-        deadline = start - timedelta(weeks=int(s.get("commande_semaines", 4)))
-        if end < today or window - today > timedelta(weeks=horizon_weeks):
-            continue
-        if today < window:
-            status, action = "à venir", f"fenêtre de commande à partir du {window.isoformat()}"
-        elif today < deadline:
-            status, action = "commander", f"commander avant le {deadline.isoformat()} ({(deadline - today).days} jours)"
-        elif today < start:
-            status, action = "trop tard pour commander", "vendre le stock reçu, préparer la vitrine et le digital"
-        else:
-            status, action = "en cours", f"jusqu'au {end.isoformat()} : profondeur sur les gagnants, rien ne sort"
-        out.append({"id": s["id"], "label": s.get("label", s["id"]), "debut": start.isoformat(), "fin": end.isoformat(),
-                    "date_limite_commande": deadline.isoformat(), "statut": status, "action": action,
-                    "approximatif": bool(s.get("approximatif"))})
-    return sorted(out, key=lambda x: x["debut"])
-
 
 def previous_day(store: RawStore, day: date) -> date | None:
     days = [d for d in store.days(SOURCE) if d < day]
     return days[-1] if days else None
 
 
-def changes(store: RawStore, cfg: dict[str, Any], day: date | None = None) -> dict[str, list[dict[str, Any]]]:
-    """Ce qui monte ou baisse à Fès depuis le relevé précédent."""
+def changes(store: RawStore, cfg: dict[str, Any], day: date | None = None,
+            rows: list[dict[str, Any]] | None = None) -> dict[str, list[dict[str, Any]]]:
+    """Ce qui monte ou baisse à Fès depuis le relevé précédent. Un lieu non mesuré d'un côté ne compte pas.
+
+    `rows` : le tableau du dernier relevé, s'il est déjà calculé (évite de le recalculer).
+    """
     d = latest_day(store, day)
     prev = previous_day(store, d) if d else None
     if not d or not prev:
         return {"monte": [], "baisse": []}
-    now = {r["concept"]: r for r in table(store, d, cfg)}
+    now = {r["concept"]: r for r in (rows if rows is not None else table(store, d, cfg))}
     before = {r["concept"]: r for r in table(store, prev, cfg)}
     up, down = [], []
     for cid, r in now.items():
         b = before.get(cid)
         if not b:
             continue
-        delta = (r["niveau_fes"] - b["niveau_fes"]) * 2 + (r["niveau_maroc"] - b["niveau_maroc"])
+        delta = 0
+        if r.get("mesure_fes", True) and b.get("mesure_fes", True):
+            delta += (r["niveau_fes"] - b["niveau_fes"]) * 2
+        if r.get("mesure_maroc", True) and b.get("mesure_maroc", True):
+            delta += r["niveau_maroc"] - b["niveau_maroc"]
         item = {"concept": cid, "terme": r["terme"] or r["terme_ar"], "avant": b["fes"], "maintenant": r["fes"],
                 "maroc_avant": b["maroc"], "maroc_maintenant": r["maroc"]}
         if delta > 0:
@@ -327,13 +652,27 @@ def _evolution(c: dict[str, Any]) -> str:
 
 
 def _reason(r: dict[str, Any], seasons: dict[str, dict[str, Any]]) -> str:
+    """Pourquoi ce produit : le vrai niveau de chaque lieu, jamais « pas encore à Fès » quand Fès ne répond pas."""
     bits = []
-    if r["niveau_fes"] >= 2:
+    if r["verdict"] == VERDICTS[6]:
+        bits.append("fabriqué à Fès : on cherche la provenance (ateliers, tourisme), pas un magasin")
+    elif r["niveau_fes"] >= 2:
         bits.append(f"cherché à Fès ({r['fes']})")
-    elif r["niveau_casablanca"] >= 2:
+    elif r["niveau_casablanca"] >= 2 and r.get("taille_de_ville"):
+        bits.append(f"cherché à Casablanca ({r['casablanca']}) ; Google se tait aussi à {r['temoin'].title()} : "
+                    "la taille de la ville, pas un retard de Fès")
+    elif r["niveau_casablanca"] >= 2 and not r.get("mesure_fes", True):
+        bits.append(f"cherché à Casablanca ({r['casablanca']}) ; Fès non mesuré, Google n'y dit rien")
+    elif r["niveau_casablanca"] >= 3:
         bits.append("installé à Casablanca, pas encore à Fès")
+    elif r["niveau_casablanca"] == 2:
+        bits.append("arrive à Casablanca")
     elif r["niveau_maroc"] >= 2:
         bits.append("cherché au Maroc sans nom de ville")
+    elif r["niveau_fes"] == 1:
+        bits.append("Fès le cherche sans précision")
+    if r.get("style_fes"):
+        bits.append("style fassi cherché")
     for sid in r.get("saisons", []):
         if sid in seasons:
             bits.append(f"{seasons[sid]['label']} : {seasons[sid]['statut']}")
@@ -342,79 +681,199 @@ def _reason(r: dict[str, Any], seasons: dict[str, dict[str, Any]]) -> str:
     return " ; ".join(bits)
 
 
-def weekly_plan(store: RawStore, today: date, cfg: dict[str, Any] | None = None, picks: int = 3) -> dict[str, Any]:
-    """Le plan de la semaine : magasin, en ligne, professionnels, saisons, changements, alertes."""
+def _counterfeit(r: dict[str, Any]) -> bool:
+    return any("contrefaçon" in x for x in r.get("risques", []))
+
+
+def _per_family(rows: list[dict[str, Any]], cap: int) -> list[dict[str, Any]]:
+    seen: Counter[str] = Counter()
+    out = []
+    for r in rows:
+        if seen[r["famille"]] < cap:
+            out.append(r)
+            seen[r["famille"]] += 1
+    return out
+
+
+def pros_of_the_week(pros: list[dict[str, Any]], live: set[str], today: date, count: int = 3,
+                     recent: set[str] | frozenset[str] = frozenset()) -> list[dict[str, Any]]:
+    """Secteurs à démarcher cette semaine : d'abord ceux dont la saison est à commander ou en cours,
+    puis les autres à tour de rôle selon le numéro de la semaine (la liste change chaque lundi).
+    Un secteur appelé depuis peu (`recent`, noté avec « radar pros --contacte ») passe son tour."""
+    fresh = [p for p in pros if p["terme"] not in recent] or pros
+    seasonal = [p for p in fresh if set(p.get("saisons", [])) & live]
+    rest = [p for p in fresh if p not in seasonal]
+    if rest:
+        k = (today.isocalendar()[1] * count) % len(rest)
+        rest = rest[k:] + rest[:k]
+    return (seasonal + rest)[:count]
+
+
+def weekly_plan(store: RawStore, today: date, cfg: dict[str, Any] | None = None, picks: int = 3,
+                contacts: list[dict[str, str]] | None = None) -> dict[str, Any]:
+    """Le plan de la semaine : magasin, en ligne, professionnels, saisons, changements, alertes.
+
+    Le relevé est lu une seule fois ; le tableau n'est calculé qu'une fois pour la semaine en cours.
+    `contacts` : appels déjà notés (par défaut <espace>/pros.csv, voir radar/pros.py).
+    """
+    from .pros import load_contacts, recent_sectors
+
     cfg = cfg if cfg is not None else load_config()
-    rows = table(store, None, cfg, today)
+    recent = recent_sectors(contacts if contacts is not None else load_contacts(), today)
+    rel = releve_state(store, None, cfg)
+    rows = table(store, None, cfg, today, releve=rel)
     if not rows:
         return {"releve": None, "message": "Aucun relevé assortiment : lancez « collect --cadence weekly »."}
     seasons = {s["id"]: s for s in seasons_status(cfg, today)}
-    live = {sid for sid, s in seasons.items() if s["statut"] in ("commander", "trop tard pour commander", "en cours")}
+    live = {sid for sid, s in seasons.items() if s["statut"] in LIVE}
 
     def season_boost(r):
         return 2 if set(r.get("saisons", [])) & live else 0
 
-    shelf = [r for r in rows if r["role"] in ("magasin", "saison") and r["niveau_fes"] >= 1]
+    store_roles = ("magasin", "saison")
+    # Le rayon : seulement ce que Fès cherche avec des précisions (le même seuil que le verdict).
+    shelf = [r for r in rows if r["role"] in store_roles and r["verdict"] == VERDICTS[0]]
     shelf.sort(key=lambda r: (-(season_boost(r) + r["niveau_fes"] * 2 + r["niveau_maroc"]), r["concept"]))
-    online = [r for r in rows if r["verdict"] in (VERDICTS[1], VERDICTS[2])]
-    online.sort(key=lambda r: (r["role"] != "en_ligne", -(season_boost(r) + r["niveau_maroc"] + r["niveau_casablanca"]), r["concept"]))
-    season_items = {sid: [r["terme"] or r["terme_ar"] for r in rows if sid in r.get("saisons", [])
-                          and max(r["niveau_fes"], r["niveau_maroc"], r["niveau_casablanca"]) >= 1][:8] for sid in seasons}
-    eco = ecosystem(store, None, cfg)
+    to_test = [r for r in rows if r["role"] in store_roles and r["niveau_fes"] == 1 and set(r["saisons"]) & live]
+    to_test.sort(key=lambda r: (-(r["niveau_maroc"] + r["niveau_casablanca"]), r["concept"]))
+    candidates = [r for r in rows if r["verdict"] in (VERDICTS[1], VERDICTS[2], VERDICTS[5])
+                  and r["role"] != "vision" and not r["impulsion"]]
+    candidates.sort(key=lambda r: (-(season_boost(r) + r["niveau_maroc"] + r["niveau_casablanca"]
+                                     + ("en_ligne" in r["intentions"]) + (r["role"] == "en_ligne")), r["concept"]))
+    online = _per_family([r for r in candidates if not _counterfeit(r)], 2)
+    discarded = [r for r in candidates if _counterfeit(r)]
+    season_items = {sid: [r["terme"] or r["terme_ar"] for r in
+                          sorted((r for r in rows if sid in r.get("saisons", [])
+                                  and max(r["niveau_fes"], r["niveau_maroc"], r["niveau_casablanca"]) >= 1),
+                                 key=lambda r: (-r["niveau_demande_fes"], -r["niveau_maroc"], -r["niveau_casablanca"],
+                                                r["concept"]))][:8] for sid in seasons}
+    eco = ecosystem(store, None, cfg, releve=rel)
     pros = [e for e in eco if e["role"].startswith("Clients") and e["niveau"] >= 2]
+    pros.sort(key=lambda e: (not (set(e["saisons"]) & live), -e["niveau"], -len(e["noms"]), -e["nb_precisions"], e["terme"]))
+    rivals = [e for e in eco if e["role"].startswith("Concurrents")]
     gift = next((r for r in rows if r["concept"] == "cadeau-entreprise"), None)
     vision = [r for r in rows if r["role"] == "vision" and max(r["niveau_fes"], r["niveau_maroc"], r["niveau_casablanca"]) >= 2]
+    made_here = [r for r in rows if r["verdict"] == VERDICTS[6]]
+    gifts = sorted((r for r in rows if r["role"] == "pros"),
+                   key=lambda r: (-(r["niveau_fes"] * 2 + r["niveau_maroc"] + r["niveau_casablanca"]), r["concept"]))[:3]
 
     def item(r):
         return {"concept": r["concept"], "terme": r["terme"] or r["terme_ar"], "famille": r["famille_label"],
                 "fes": r["fes"], "maroc": r["maroc"], "pourquoi": _reason(r, seasons), "risques": r["risques"],
                 "alignement": r["alignement"], "rentabilite": r["rentabilite"], "faisabilite": r["faisabilite"],
-                "exemples": r["precisions_fes"] or r["precisions_maroc"] or r["precisions_casablanca"]}
+                "exemples": r["precisions_fes"] or r["precisions_maroc"] or r["precisions_casablanca"],
+                "concurrents": r.get("concurrents", []), "variantes": r.get("variantes", [])}
 
+    def pro(e):
+        why = [f"{seasons[s]['label']} : {seasons[s]['statut']}" for s in e["saisons"] if s in live]
+        return {"secteur": e["terme"], "niveau": e["statut"], "coffret": e["coffret"], "exemples": e["precisions"][:160],
+                "noms": e["noms"], "saisons": e["saisons"], "nb_precisions": e["nb_precisions"], "pourquoi": " ; ".join(why)}
+
+    # Un produit par famille : ce que Fès cherche, puis la saison déjà installée à Casablanca, puis l'en ligne.
+    seasonal_casa = [r for r in rows if r["verdict"] == VERDICTS[1] and season_boost(r) and r["role"] != "vision"]
     chosen, seen_fam = [], set()
-    for r in shelf + [o for o in online if o["role"] != "vision"]:   # un produit par famille, saison d'abord
-        if r["famille"] in seen_fam or r["risques"] and any("contrefaçon" in x for x in r["risques"]):
+    for r in shelf + seasonal_casa + online:
+        if r["famille"] in seen_fam or _counterfeit(r):
             continue
-        chosen.append(r); seen_fam.add(r["famille"])
+        chosen.append(r)
+        seen_fam.add(r["famille"])
         if len(chosen) >= picks:
             break
-    plan = {
+    by_family = []
+    for f in families(rows, cfg):
+        if f["role"] == "vision" or any(r["impulsion"] for r in rows if r["famille"] == f["famille"]):
+            continue
+        best = sorted((r for r in rows if r["famille"] == f["famille"]),
+                      key=lambda r: (_counterfeit(r), -(r["niveau_demande_fes"] * 2 + r["niveau_maroc"] + r["niveau_casablanca"]),
+                                     r["concept"]))[0]
+        by_family.append({"famille": f["label"], "direction": f["direction"], "a_regarder": best["terme"] or best["terme_ar"],
+                          "pourquoi": _reason(best, seasons)})
+    det = detection(rel, cfg)
+    warnings = [w for w in (rel.avertissement(), det.get("message") if det.get("faible_a_fes") else None) if w]
+    warnings += check(cfg, today)
+    return {
         "version": 1, "kind": "plan_semaine", "releve": rows[0]["releve"], "semaine_du": today.isoformat(),
         "saisons": list(seasons.values()),
         "saisons_produits": season_items,
         "a_pousser": [item(r) for r in chosen],
         "magasin": [item(r) for r in shelf[:8]],
+        "a_tester": [item(r) for r in to_test[:6]],
         "en_ligne": [item(r) for r in online[:8]],
-        "pros": [{"secteur": e["terme"], "niveau": e["statut"], "coffret": e["coffret"], "exemples": e["precisions"][:160]}
-                 for e in pros[:10]],
+        "ecartes": [{"terme": r["terme"] or r["terme_ar"], "risques": r["risques"]} for r in discarded[:6]],
+        "coffrets": [item(r) for r in gifts],
+        "familles": by_family,
+        "pros": [pro(e) for e in pros],
+        "pros_total": len(pros),
+        "pros_semaine": [pro(e) for e in pros_of_the_week(pros, live, today, recent=recent)],
+        "pros_deja_appeles": sorted(recent),
+        "concurrents": [{"terme": e["terme"], "statut": e["statut"], "noms": e["noms"]} for e in rivals if e["noms"]],
         "cadeau_entreprise": (gift["fes"] if gift else None),
-        "changements": changes(store, cfg),
+        "changements": changes(store, cfg, rows=rows),
         "hors_rayon": [{"terme": r["terme"] or r["terme_ar"], "famille": r["famille_label"], "fes": r["fes"], "maroc": r["maroc"],
                         "intentions": r["intentions"], "risques": r["risques"]} for r in vision[:8]],
-        "alertes": sorted({x for r in shelf[:8] + online[:8] for x in r["risques"]}),
+        "fabrique_a_fes": [r["terme"] or r["terme_ar"] for r in made_here],
+        "idees": [item(r) for r in rows if r["famille"] == IDEES_FAMILLE],
+        "alertes": sorted({x for r in shelf[:8] + online[:8] + discarded for x in r["risques"]}),
+        "avertissements": warnings,
+        "releve_etat": rel.info(),
+        "detection": det,
     }
-    return plan
+
+
+def _risk_note(i: dict[str, Any]) -> str:
+    return f" · à vérifier : {', '.join(i['risques'])}" if i.get("risques") else ""
 
 
 def render_plan(plan: dict[str, Any]) -> str:
     if not plan.get("releve"):
         return plan.get("message", "Aucun relevé.")
     out = [f"Plan de la semaine du {plan['semaine_du']} (relevé du {plan['releve']})", ""]
+    for w in plan.get("avertissements", []):
+        out.append(f"Attention : {w}")
+    if plan.get("avertissements"):
+        out.append("")
     if plan["saisons"]:
         out.append("Saisons")
         for s in plan["saisons"]:
             prod = ", ".join(plan["saisons_produits"].get(s["id"], [])[:6])
-            out.append(f"  {s['label']:24} {s['statut']:26} {s['action']}" + (f" · {prod}" if prod else ""))
+            approx = " (date approximative)" if s.get("approximatif") else ""
+            note = f" ; {s['note']}" if s.get("note") else ""
+            out.append(f"  {s['label']:24} {s['statut']:26} {s['action']}{approx}{note}" + (f" · {prod}" if prod else ""))
         out.append("")
     out.append("À pousser cette semaine (magasin et publications)")
     for i in plan["a_pousser"]:
-        out.append(f"  • {i['terme']} ({i['famille']}) : {i['pourquoi']}" + (f" · à vérifier : {', '.join(i['risques'])}" if i["risques"] else ""))
-    out += ["", "En rayon, ce que Fès cherche"] + [f"  {i['terme']:28} {i['fes']:>18}  {i['pourquoi']}" for i in plan["magasin"]]
-    out += ["", "À annoncer en ligne"] + [f"  {i['terme']:28} Maroc {i['maroc']:>18}  {i['pourquoi']}" for i in plan["en_ligne"]]
+        out.append(f"  • {i['terme']} ({i['famille']}) : {i['pourquoi']}{_risk_note(i)}")
+    out += ["", "En rayon, ce que Fès cherche"]
+    out += [f"  {i['terme']:28} {i['fes']:>18}  {i['pourquoi']}{_risk_note(i)}" for i in plan["magasin"]] or ["  rien de net cette semaine"]
+    if plan.get("a_tester"):
+        out += ["", "À tester en rayon : Fès les cherche sans précision"]
+        out += [f"  {i['terme']:28} {i['pourquoi']}{_risk_note(i)}" for i in plan["a_tester"]]
+    out += ["", "À annoncer en ligne (2 par famille au plus)"]
+    out += [f"  {i['terme']:28} Maroc {i['maroc']:>18}  {i['pourquoi']}{_risk_note(i)}" for i in plan["en_ligne"]]
+    if plan.get("ecartes"):
+        out.append("  écartés, risque de contrefaçon : " + ", ".join(e["terme"] for e in plan["ecartes"]))
+    if plan.get("coffrets"):
+        out += ["", "Coffrets et cadeaux"] + [f"  {i['terme']:28} {i['pourquoi']}" for i in plan["coffrets"]]
+    if plan.get("familles"):
+        out += ["", "Par famille"] + [f"  {f['famille'][:34]:34} {f['direction']} · à regarder : {f['a_regarder']}"
+                                      for f in plan["familles"]]
+    if plan.get("idees"):
+        out += ["", "Vos idées, vérifiées"] + [f"  {i['terme']:28} Fès {i['fes']} · Maroc {i['maroc']} · {i['pourquoi']}"
+                                               for i in plan["idees"]]
     if plan["pros"]:
-        out += ["", "Professionnels de Fès"] + [f"  {p['secteur']:22} {p['niveau']:>18}  coffret : {p['coffret'] or '—'}" for p in plan["pros"]]
+        out += ["", "Professionnels de Fès à démarcher cette semaine"]
+        for p in plan.get("pros_semaine", plan["pros"][:3]):
+            names = f" · à appeler : {', '.join(p['noms'][:3])}" if p.get("noms") else ""
+            why = f" · {p['pourquoi']}" if p.get("pourquoi") else ""
+            out.append(f"  {p['secteur']:22} coffret : {p['coffret'] or '—'}{names}{why}")
+        others = [p["secteur"] for p in plan["pros"] if p not in plan.get("pros_semaine", [])]
+        if others:
+            out.append(f"  autres secteurs ({len(others)}) : " + ", ".join(others))
     if plan.get("cadeau_entreprise") is not None:
         out.append(f"  « cadeau entreprise » à Fès : {plan['cadeau_entreprise']}")
+    if plan.get("concurrents"):
+        out += ["", "Concurrents vus à Fès (noms à vérifier)"]
+        out += [f"  {c['terme']:22} {', '.join(c['noms'][:5])}" for c in plan["concurrents"]]
     ch = plan["changements"]
     if ch.get("monte") or ch.get("baisse"):
         out += ["", f"Depuis le relevé du {ch.get('releve_precedent')}"]
@@ -422,6 +881,8 @@ def render_plan(plan: dict[str, Any]) -> str:
         out += [f"  ↓ {c['terme']} : {_evolution(c)}" for c in ch["baisse"]]
     if plan["hors_rayon"]:
         out += ["", "Hors rayon, à suivre pour le digital"] + [f"  {t['terme']:28} Fès {t['fes']:>18} · Maroc {t['maroc']:>18}" for t in plan["hors_rayon"]]
+    if plan.get("fabrique_a_fes"):
+        out += ["", "Fabriqué à Fès (provenance, pas une demande d'acheteurs) : " + ", ".join(plan["fabrique_a_fes"])]
     if plan["alertes"]:
         out += ["", "À vérifier avant de vendre : " + " ; ".join(plan["alertes"])]
     return "\n".join(out)
