@@ -207,3 +207,31 @@ def test_10_an_unmeasured_city_is_not_followed_as_absent(monkeypatch):
     monkeypatch.setattr(villes, "table", table)
     out = detection.city_transitions(Store(), days[-1], "casablanca", "fes")
     assert out["suivis"] == 0
+
+
+# ---------------------------------------------------------------- 11. villes : plafond
+
+def test_11_the_city_survey_cap_holds_the_whole_list():
+    cfg = settings.load("sources")["source"]["autocomplete_villes"]
+    assert int(cfg["max_queries"]) >= 48 * len(cfg["cities"])
+    doc = villes_collecteur.__doc__
+    assert "250" not in doc and "340" in doc
+
+
+def test_11_cut_subjects_are_named_in_health_the_plan_and_villes(workspace, monkeypatch, capsys):
+    rows = [{"source": "autocomplete_villes", "libelle": "Relevé ville par ville", "cadence": "weekly",
+             "non_envoyees": 21, "non_envoyees_sujets": ["pop mart", "miniso", "squishy"]}]
+    line = next(x for x in health.alertes(rows, MONDAY) if "plafond" in x)
+    assert "pop mart" in line and "squishy" in line
+    entries = [{"ts": f"{MONDAY}T04:23:00Z", "source": "autocomplete_villes", "units_total": 10, "units_ok": 10,
+                "errors": [], "non_envoyees": {"nombre": 21, "sujets": ["miniso", "pop mart", "squishy"]}}]
+    assert health.report(entries, MONDAY, cadences={"autocomplete_villes": "weekly"})[0]["non_envoyees_sujets"] == \
+        ["miniso", "pop mart", "squishy"]
+    store = RawStore(workspace / "data")
+    RunLog(store.root).append(entries[0])
+    store.append("autocomplete_villes", [make_record("autocomplete_villes", "MA", "suggest_city", "tendance:padel|fes",
+                                                     ["padel fes prix"], {"city": "fes", "subject": "padel",
+                                                                          "kind": "tendance", "query": "padel fès"})], MONDAY)
+    assert cli.main(["villes"]) == 0
+    out = capsys.readouterr().out
+    assert "miniso" in out and "pop mart" in out and "plafond" in out

@@ -259,7 +259,8 @@ def cmd_health(args: argparse.Namespace) -> int:
         if r.get("passages_hier") is not None:
             print(f"  passages hier : {r['passages_hier']} sur {health.HOURLY_PER_DAY} prévus")
         if r["non_envoyees"]:
-            print(f"  plafond : {r['non_envoyees']} requêtes non envoyées au dernier relevé")
+            print(f"  plafond : {r['non_envoyees']} requêtes non envoyées au dernier relevé"
+                  + (f" ({health.sujets_coupes(r['non_envoyees_sujets'])})" if r.get("non_envoyees_sujets") else ""))
         if r["last_error"] and not r["dernier_releve_bon"]:
             print(f"  dernière erreur : {r['last_error'][:110]}")
     lines = health.alertes(rows, today)
@@ -403,6 +404,10 @@ def cmd_villes(args: argparse.Namespace) -> int:
     warn = next((r["avertissement"] for r in rows if r.get("avertissement")), None)
     if warn and not args.json:
         print(f"Attention : {warn}\n")
+    cut = villes.sujets_coupes(RawStore(paths.data_dir()))
+    if cut and not args.json:
+        print(f"Attention : plafond atteint au relevé du {cut['jour']}, {len(cut['sujets'])} sujets pas relevés "
+              f"({cut['nombre']} requêtes) : {', '.join(cut['sujets'])}. Relevez max_queries dans config/sources.toml.\n")
     if args.decalage:
         if ":" not in args.decalage:
             print("Écrivez deux villes séparées par deux-points, par exemple : --decalage casablanca:fes", file=sys.stderr)

@@ -5,12 +5,14 @@ Une tendance arrive d'abord dans une grande ville (Paris, Casablanca), puis dans
 reformer casablanca studio »), beaucoup de gens les cherchent : la tendance est installée.
 Le même relevé porte sur des métiers locaux (riad, école privée…) pour choisir une cible.
 
-Cadence hebdomadaire (`collect --cadence weekly`) : environ 250 requêtes, une par seconde.
+Cadence hebdomadaire (`collect --cadence weekly`) : environ 340 requêtes (48 sujets × 7 villes = 336
+au 2026-12-04), une par seconde ; plafond `max_queries` = 350 dans config/sources.toml.
 Même point d'accès que l'autocomplétion par pays (suggestqueries.google.com, sans robots.txt).
 
 Plafond (`max_queries`) : les métiers locaux passent avant les tendances, un sujet est relevé dans
 toutes les villes ou pas du tout, et ce qui dépasse le plafond est noté comme requêtes non envoyées
-(« non_envoyees » du journal, vu par « health » et le plan : plus de coupe silencieuse). `ignorer` retire des sujets vides partout (réglage de l'espace de travail).
+(« non_envoyees » du journal : nombre et sujets, nommés par « health », le plan et « radar villes »).
+`ignorer` retire des sujets vides partout (réglage de l'espace de travail).
 """
 
 from __future__ import annotations
@@ -71,7 +73,7 @@ class AutocompleteVilles(Collector):
         cfg = ctx.source_config
         cities = [c for c in cfg.get("cities", []) if ctx.zone_ok(c["zone"])]
         dropped: list[str] = []
-        queries = plan_city_queries(ctx.terms, cfg.get("trades", []), cities, int(cfg.get("max_queries", 260)),
+        queries = plan_city_queries(ctx.terms, cfg.get("trades", []), cities, int(cfg.get("max_queries", 350)),
                                     cfg.get("ignorer", []), dropped)
         # Plafond atteint : chaque sujet coupé l'est dans toutes les villes. Noté comme requêtes non envoyées
         # (journal, « health », plan), pas comme une erreur : ce n'est pas une requête en échec.

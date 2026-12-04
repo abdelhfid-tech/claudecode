@@ -234,7 +234,7 @@ def test_capped_queries_and_cancelled_runs_are_alerts():
     rows = health.report([capped, cancelled], date(2026, 11, 28), cadences={"autocomplete": "daily", "apple_charts": "daily"})
     assert health.alertes(rows, date(2026, 11, 28)) == [
         "Classements App Store : collecte annulée aujourd'hui, une autre collecte tournait encore.",
-        "Recherches Google par pays : 34 requêtes non envoyées au dernier relevé (plafond atteint)."]
+        "Recherches Google par pays : 34 requêtes non envoyées au dernier relevé (plafond atteint) : blotato."]
     plan = health.pour_le_plan([capped, cancelled], date(2026, 11, 28), cadences={"autocomplete": "daily"})
     assert not plan["a_jour"] and len(plan["alertes"]) == 2 and plan["en_retard"] == []
 
