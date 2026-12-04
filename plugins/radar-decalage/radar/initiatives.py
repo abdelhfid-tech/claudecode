@@ -58,6 +58,9 @@ SCENARIO_DEFAUT = "profil_ia"   # vos limites, avec l'IA : défaut du plan de la
 FORCE_FIABLE = False            # passe à True quand le backtest aura validé la force F (radar backtest)
 SERVICE_REGIMES = {"bnc", "bic_presta", "auteur"}
 LIMITS = ("hours_per_week", "max_capital_eur", "run_max_hours_month", "test_max_hours", "test_max_eur")
+# Heures prises sur vos heures de la semaine : gardées avec vos limites quand un scénario élargit vos heures,
+# pour compter votre temps de construction avec vos propres réglages.
+OWN_HOURS = ("radar_hours_per_week", "maintenance_hours_per_week")
 PROVISOIRE = "chiffres provisoires, à remplacer par le test de 4 semaines"
 PERD = "perd de l'argent même dans le cas favorable"
 MENTION_FIXE = "classement fixe : il ne dépend pas encore des relevés de la semaine"
@@ -258,7 +261,8 @@ def _beyond_profile(ev: Evaluation, a: dict[str, Any], profile: Profile) -> None
         ev.flags.append(f"exploitation de {a['hrun']:.0f} h par mois, au-delà de vos "
                         f"{lim['run_max_hours_month']:.0f} h (scénario élargi)")
     if "hours_per_week" in lim:
-        free = lim["hours_per_week"] - profile.radar_hours_per_week - profile.maintenance_hours_per_week
+        free = (lim["hours_per_week"] - lim.get("radar_hours_per_week", profile.radar_hours_per_week)
+                - lim.get("maintenance_hours_per_week", profile.maintenance_hours_per_week))
         build = max(0.0, free) * BUILD_WEEKS
         if not build or a["h"] / build > MAX_BUILD_STRETCH:
             ev.flags.append(f"construction de {a['h']:.0f} h : plus de 12 mois à vos "
@@ -483,7 +487,9 @@ def load_scenarios() -> dict[str, Any]:
 
 def apply_scenario(profile: Profile, name: str, scenarios: dict[str, Any] | None = None) -> Profile:
     """Profil modifié par un scénario (vos limites avec l'IA, seul, petit et amplifié par l'IA, agence).
-    Les limites que le scénario élargit sont gardées dans limites_profil, pour le signaler modèle par modèle."""
+    Les limites que le scénario élargit sont gardées dans limites_profil, pour le signaler modèle par modèle.
+    Quand il élargit vos heures, vos heures de radar et de maintenance y sont gardées aussi : le temps de
+    construction « à vos heures » se compte avec vos réglages, pas avec ceux du scénario."""
     scenarios = scenarios if scenarios is not None else load_scenarios()
     if name not in scenarios:
         raise KeyError(f"scénario inconnu : {name} (connus : {', '.join(scenarios)})")
@@ -495,6 +501,9 @@ def apply_scenario(profile: Profile, name: str, scenarios: dict[str, Any] | None
     for k in LIMITS:
         if float(getattr(new, k)) > float(getattr(profile, k)) and k not in wider:
             wider[k] = float(getattr(profile, k))
+    if "hours_per_week" in wider:
+        for k in OWN_HOURS:
+            wider.setdefault(k, float(getattr(profile, k)))
     new.limites_profil = wider
     return new
 

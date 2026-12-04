@@ -638,7 +638,9 @@ def build_parser() -> argparse.ArgumentParser:
     i.add_argument("--strength", type=float, help="force de la tendance (0-100)")
     i.add_argument("--window", type=float, help="fenêtre restante en jours")
     i.add_argument("--regulatory", help="catégories réglementées touchées (identifiants de regulatory.toml)")
-    i.add_argument("--scenario", help="scénario de profil (voir --scenarios) : profil_ia, solo, petit_ia, petit_ia_fort, agence")
+    i.add_argument("--scenario", default=SCENARIO_DEFAUT,
+                   help=f"scénario de profil ({SCENARIO_DEFAUT} par défaut, comme le plan et « scores » ; "
+                        "solo = le profil tel quel ; voir --scenarios)")
     i.add_argument("--scenarios", action="store_true", help="lister les scénarios")
     i.add_argument("--json", action="store_true")
     i.set_defaults(func=cmd_initiatives)

@@ -291,3 +291,34 @@ def test_plan_notices_an_unchanged_choice(cfg, profile, workspace):
     assert any("inchangé depuis le 07/12/2026" in line for line in initiatives.texte_pour_le_plan(third))
     other = initiatives.pour_le_plan(profile, date(2026, 12, 21), cfg=cfg, precedent={**second, "signature": {}})
     assert other["inchange_depuis"] is None
+
+
+def test_agency_scenario_measures_your_build_time_with_your_own_hours(cfg, profile):
+    """Revue R3-7 : le scénario agence comptait ses propres heures de radar et de maintenance (2 + 3)
+    pour vos 10 h : fausse alerte « plus de 12 mois » sur un modèle de 300 h."""
+    p = initiatives.apply_scenario(profile, "agence")
+    assert p.limites_profil["radar_hours_per_week"] == 1 and p.limites_profil["maintenance_hours_per_week"] == 1
+    over = "plus de 12 mois à vos 10 h par semaine (scénario élargi)"
+    for name in ("seo_prog_annuaire", "donnees_api", "communaute_payante"):   # 300 à 400 h : 208 h × 2 suffisent
+        assert not any(over in f for f in evaluate(name, "FR", "FR", p, cfg=cfg).flags), name
+    assert any(over in f for f in evaluate("micro_saas", "FR", "FR", p, cfg=cfg).flags)   # 500 h : au-delà
+    # Un scénario qui ne touche pas vos heures n'ajoute rien à vos limites.
+    assert initiatives.apply_scenario(profile, "profil_ia").limites_profil == {}
+
+
+def test_initiatives_command_uses_the_plan_scenario_by_default(workspace, capsys):
+    """Revue R3-4 : « initiatives » sans --scenario prenait le profil brut, « scores » et le plan profil_ia."""
+    import json
+
+    from radar import cli
+
+    assert cli.main(["initiatives", "--buyer", "FR", "--seller", "MA", "--json"]) == 0
+    ranked = [e["archetype"] for e in json.loads(capsys.readouterr().out)]
+    assert cli.main(["scores", "modeles", "--buyer", "FR", "--seller", "MA", "--json"]) == 0
+    assert ranked == [r["modele"] for r in json.loads(capsys.readouterr().out)]
+    assert cli.main(["initiatives", "--buyer", "FR", "--seller", "MA"]) == 0
+    assert "Scénario : Vos limites (profil), avec l'IA" in " ".join(capsys.readouterr().out.split())
+    # Le profil tel quel : --scenario solo.
+    assert cli.main(["initiatives", "--buyer", "FR", "--seller", "MA", "--scenario", "solo", "--json"]) == 0
+    solo = json.loads(capsys.readouterr().out)
+    assert not any("réduites de 40 % par l'IA" in f for e in solo for f in e["flags"])
