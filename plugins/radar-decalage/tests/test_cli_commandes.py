@@ -134,3 +134,15 @@ def test_rules_also_checks_the_shop_calendar_and_manual_locks(workspace, capsys)
     assert "verrous à relire à la main : radar rules --detail" in out
     cli.main(["rules", "--detail"])
     assert "À relire à la main" in capsys.readouterr().out
+
+
+def test_user_settings_are_merged_over_the_plugin_ones(workspace):
+    from radar import settings
+
+    assert settings.deep_merge({"a": {"x": 1, "y": 2}, "l": [1, 2]}, {"a": {"y": 3}, "l": [9]}) == \
+        {"a": {"x": 1, "y": 3}, "l": [9]}                       # tables fusionnées, listes remplacées
+    (workspace / "config").mkdir()
+    (workspace / "config" / "reactive.toml").write_text("max_candidates = 2\n[apps]\nmax = 1\n", encoding="utf-8")
+    merged = settings.load("reactive")
+    assert merged["max_candidates"] == 2 and merged["apps"]["max"] == 1
+    assert "max_age_days" in merged["apps"] and merged["exclude_patterns"]          # le reste vient du plugin
