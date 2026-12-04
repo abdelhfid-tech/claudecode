@@ -7,6 +7,8 @@ Un agent hébergé par Anthropic (Managed Agents) qui, chaque lundi matin :
 
 Tu lis le résultat dans la Console, depuis ton téléphone. Aucun serveur à toi n'est nécessaire. Si tu as un n8n, le plan arrive aussi sur Telegram (étape 6, facultative).
 
+Avec un serveur, le cron fait le même travail : voir [deploy/README.md](../README.md). Le tableau de bord sur claude.ai se republie à part : voir [deploy/tableau-de-bord/README.md](../tableau-de-bord/README.md). Toutes les commandes du radar : [plugins/radar-decalage/README.md](../../plugins/radar-decalage/README.md).
+
 | Fichier | Rôle |
 |---|---|
 | `agents/radar-decalage.md` | L'agent : modèle, outils et, sous les `---`, le prompt système |

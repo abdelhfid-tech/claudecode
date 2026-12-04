@@ -80,7 +80,7 @@ runuser -u "$RUN_USER" -- /usr/local/bin/radar-run sources | sed 's/^/  /'
 echo
 echo "Installation terminée. Collecte chaque jour à 05:17 (heure du serveur), tendances toutes les 2 heures."
 echo "Le lundi : relevés de la semaine à 04:23, détection et règles vers 06:00, plan de la semaine à 06:07."
-echo "  Premier relevé tout de suite (environ 25 min) : sudo radar-run collect"
+echo "  Premier relevé tout de suite (environ 20 min) : sudo radar-run collect"
 echo "  État du pilote de 14 jours                   : sudo radar-run health"
 echo "  Réglages (webhook n8n)                       : sudo nano $ENV_FILE"
 echo "  Essai de la liaison avec n8n                 : sudo radar-run liaison"
