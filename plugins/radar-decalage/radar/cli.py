@@ -75,6 +75,7 @@ def cmd_collect(args: argparse.Namespace) -> int:
         unknown = [s for s in only if s not in BY_NAME]
         if unknown:
             print(f"sources inconnues : {', '.join(unknown)}", file=sys.stderr)
+            print(f"sources connues : {', '.join(BY_NAME)}", file=sys.stderr)
             return 2
     zones = settings.zones()
     zone_filter = {z.strip() for z in args.zones.split(",")} if args.zones else None
@@ -85,12 +86,24 @@ def cmd_collect(args: argparse.Namespace) -> int:
         with run_lock(data_dir):
             return _collect(args, sources_cfg, sources_raw, zones, zone_filter, only, data_dir)
     except AlreadyRunning as exc:
-        print(f"collecte annulée : {exc}", file=sys.stderr)
+        # Trace dans le journal : « health » et l'alerte du matin voient la collecte annulée.
+        cadence = getattr(args, "cadence", None) or "daily"
+        skipped = [cls.name for cls in select_sources(sources_cfg, only, cadence)]
+        if not getattr(args, "dry_run", False):
+            runlog, ts = RunLog(data_dir), iso(datetime.now(timezone.utc))
+            for name in skipped:
+                runlog.append({"ts": ts, "source": name, "units_total": 1, "units_ok": 0, "records": 0,
+                               "annulee": True, "errors": ["collecte annulée : une autre collecte tournait encore"],
+                               "duration_s": 0.0})
+        print(f"collecte annulée : {exc}. Sources non relevées : {', '.join(skipped) or 'aucune'}.", file=sys.stderr)
         return 3
 
 
 def _collect(args, sources_cfg, sources_raw, zones, zone_filter, only, data_dir) -> int:
-    client = HttpClient(host_policies=sources_raw.get("host", {}), robots_cache_path=data_dir / "robots_cache.json")
+    from .net import latency_mark, latency_since
+
+    client = HttpClient(host_policies=sources_raw.get("host", {}), robots_cache_path=data_dir / "robots_cache.json",
+                        persist_robots=not args.dry_run)
     store = RawStore(data_dir)
     runlog = RunLog(data_dir)
     watch = Watchlist(paths.workspace() / "watchlist.json")
@@ -102,13 +115,16 @@ def _collect(args, sources_cfg, sources_raw, zones, zone_filter, only, data_dir)
     now = datetime.now(timezone.utc)
     work_dir = data_dir / "tmp"
     exit_code = 0
-    for cls in select_sources(sources_cfg, only, args.cadence):
+    # Sans --cadence : la collecte quotidienne seulement (les relevés du lundi ont leur propre passage).
+    cadence = getattr(args, "cadence", None) or "daily"
+    for cls in select_sources(sources_cfg, only, cadence):
         collector = cls()
         cfg = sources_cfg.get(cls.name, {})
         snapshot = json.loads(json.dumps(state))
         ctx = Context(client=client, zones=zones, watchlist=watch, terms=terms, source_config=cfg,
-                      now=now, state=state, zone_filter=zone_filter, work_dir=work_dir)
+                      now=now, state=state, zone_filter=zone_filter, work_dir=work_dir, store=store)
         before = {h: dict(v) for h, v in client.stats.items()}
+        mark = latency_mark(client)
         t0 = time.monotonic()
         try:
             result = collector.collect(ctx)
@@ -123,22 +139,29 @@ def _collect(args, sources_cfg, sources_raw, zones, zone_filter, only, data_dir)
             exit_code = 1
             continue
         added = 0
+        skipped = getattr(result, "non_envoyees", None)
         if not args.dry_run:
             store.append(cls.name, result.records, now.date())
             if cls.name in ("apple_charts", "google_play"):
                 added = watch.observe_ranks(result.records, now.date(), int(cfg.get("watch_max_rank", 100)))
                 watch.save()
             save_json(_state_path(), state)  # après l'écriture des relevés, jamais avant
-            runlog.append({"ts": iso(now), "source": cls.name, "units_total": result.units_total,
-                           "units_ok": result.units_ok, "records": len(result.records),
-                           "errors": result.errors[:10], "duration_s": round(time.monotonic() - t0, 1),
-                           "http": http_delta(before, client.stats)})
+            entry = {"ts": iso(now), "source": cls.name, "units_total": result.units_total,
+                     "units_ok": result.units_ok, "records": len(result.records),
+                     "errors": result.errors[:10], "duration_s": round(time.monotonic() - t0, 1),
+                     "http": http_delta(before, client.stats), "latence": latency_since(client, mark)}
+            if skipped:
+                entry["non_envoyees"] = skipped
+            runlog.append(entry)
         rate = f"{result.units_ok}/{result.units_total}"
         extra = f", {added} apps ajoutées au suivi" if added else ""
         print(f"[{cls.name}] unités réussies {rate}, {len(result.records)} enregistrements{extra}"
               f"{' (essai, rien écrit)' if args.dry_run else ''}")
         for err in result.errors[:3]:
             print(f"    - {err}")
+        if skipped:
+            subjects = ", ".join(skipped["sujets"][:8]) + ("…" if len(skipped["sujets"]) > 8 else "")
+            print(f"    - plafond atteint : {skipped['nombre']} requêtes non envoyées ({subjects})")
     if not args.dry_run:
         client.save_robots_cache()
     for host, reason in sorted(client.blocked.items()):
@@ -149,19 +172,32 @@ def _collect(args, sources_cfg, sources_raw, zones, zone_filter, only, data_dir)
 
 
 def cmd_health(args: argparse.Namespace) -> int:
-    rows = health.report(list(RunLog(paths.data_dir()).entries()), datetime.now(timezone.utc).date(), args.days)
+    today = datetime.now(timezone.utc).date()
+    rows = health.report(list(RunLog(paths.data_dir()).entries()), today, args.days)  # cadences : sources.toml
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=1))
         return 0
     if not rows:
         print("Aucune exécution enregistrée.")
         return 0
-    print(f"{'source':20} {'jours':>5} {'bons':>5} {'taux jours':>10} {'taux unités':>11}  verdict")
+    print(f"Santé des relevés, {args.days} derniers jours :")
     for r in rows:
-        print(f"{r['source']:20} {r['days_observed']:>5} {r['days_good']:>5} {r['day_rate']:>10.0%} "
-              f"{r['unit_rate']:>11.0%}  {r['verdict']}")
-        if r["last_error"]:
-            print(f"{'':20} dernière erreur : {r['last_error'][:110]}")
+        last = "aucun relevé complet"
+        if r["dernier_ok"]:
+            last = f"dernier relevé complet {health.date_fr(r['dernier_ok'], today)}"
+        print(f"\n{r['libelle']} ({r['source']}, {health.CADENCE_FR.get(r['cadence'], r['cadence'])})")
+        print(f"  {last} · {r['verdict']}")
+        missing = f", {r['days_missing']} sans relevé" if r["days_missing"] else ""
+        print(f"  jours bons : {r['days_good']} sur {r['days_expected']} attendus{missing}"
+              f" · unités réussies : {r['unit_rate']:.0%}")
+        if r["non_envoyees"]:
+            print(f"  plafond : {r['non_envoyees']} requêtes non envoyées au dernier relevé")
+        if r["last_error"] and not r["dernier_releve_bon"]:
+            print(f"  dernière erreur : {r['last_error'][:110]}")
+    lines = health.alertes(rows, today)
+    print("\nÀ surveiller :" if lines else "\nRien à signaler : les relevés sont à jour.")
+    for line in lines:
+        print(f"- {line}")
     return 0
 
 
@@ -176,10 +212,30 @@ def cmd_sources(args: argparse.Namespace) -> int:
 
 
 def cmd_watchlist(args: argparse.Namespace) -> int:
+    from .watchlist import terms_overview
+
     w = Watchlist(paths.workspace() / "watchlist.json")
+    cfg = settings.load("sources").get("source", {}).get("apple_lookup", {})
+    today = datetime.now(timezone.utc).date()
     for platform, apps in w.data["apps"].items():
-        print(f"{platform}: {len(apps)} apps suivies")
-    print(f"termes : {len(load_terms())}")
+        print(f"{platform} : {len(apps)} apps suivies")
+    cov = w.coverage("ios", today, int(cfg.get("max_age_days", 60)), int(cfg.get("max_apps", 600)),
+                     int(cfg.get("origin_max_rank", 50)))
+    if cov["recentes"]:
+        print(f"  disponibilité vérifiée pour {cov['verifiees']} apps sur {cov['recentes']} vues ces "
+              f"{int(cfg.get('max_age_days', 60))} derniers jours")
+        print(f"  dont {cov['prioritaires']} classées dans le top {int(cfg.get('origin_max_rank', 50))} "
+              "d'une vitrine d'origine cette semaine (vérifiées en premier)")
+        if cov["prioritaires_non_verifiees"]:
+            print(f"  attention : {cov['prioritaires_non_verifiees']} de ces apps dépassent le plafond (max_apps)")
+        if cov["rang_limite"] is not None and cov["verifiees"] < cov["recentes"]:
+            print(f"  les autres apps sont vérifiées jusqu'au rang {cov['rang_limite']}")
+    t = terms_overview()
+    print(f"termes interrogés : {len(t['termes'])} (vos termes : {len(t['valides'])}, graines : {len(t['graines'])})")
+    if t["retires"]:
+        print(f"  graines retirées par vous : {', '.join(t['retires'])}")
+    if t["en_attente"]:
+        print(f"  en attente de validation : {', '.join(t['en_attente'])}")
     return 0
 
 

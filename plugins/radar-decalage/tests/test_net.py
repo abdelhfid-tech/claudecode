@@ -1,5 +1,6 @@
 import http.client
 import io
+import json
 import urllib.error
 from email.utils import format_datetime
 from datetime import datetime, timedelta, timezone
@@ -213,3 +214,84 @@ def test_unreachable_robots_without_copy_is_retried_after_a_minute():
     assert "robots" in client.request("https://h.test/a").error  # on s'abstient
     clock.t += 61
     assert client.request("https://h.test/a").ok                 # nouvelle lecture réussie
+
+
+# ---------------------------------------------------------------- robots.txt en cache, durées
+
+def _opener(script, calls=None):
+    def opener(req, timeout):
+        if calls is not None:
+            calls.append(req.full_url)
+        item = script.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+    return opener
+
+
+def test_a_recent_robots_copy_is_reused_without_a_request(tmp_path):
+    now = datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)
+    cache = tmp_path / "robots_cache.json"
+    cache.write_text('{"h.test": {"text": "User-agent: *\\nDisallow: /private\\n", '
+                     '"fetched": "2026-12-04T02:00:00+00:00"}}')
+    calls = []
+    client = HttpClient({"h.test": {"min_interval": 0}}, opener=_opener([FakeResp(200, b"ok")], calls),
+                        sleep=Clock().sleep, clock=Clock().now, robots_cache_path=cache, wall_clock=lambda: now)
+    assert client.request("https://h.test/public").ok
+    assert "robots" in client.request("https://h.test/private/x").error
+    assert calls == ["https://h.test/public"]  # copie de moins de 24 h : robots.txt n'est pas relu
+
+
+def test_an_old_robots_copy_is_read_again_and_saved_at_once(tmp_path):
+    now = datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)
+    cache = tmp_path / "robots_cache.json"
+    cache.write_text('{"h.test": {"text": "User-agent: *\\nDisallow: /\\n", "fetched": "2026-12-02T12:00:00+00:00"}}')
+    calls = []
+    client = HttpClient({"h.test": {"min_interval": 0}}, sleep=Clock().sleep, clock=Clock().now,
+                        opener=_opener([FakeResp(200, b"User-agent: *\n"), FakeResp(200, b"ok")], calls),
+                        robots_cache_path=cache, wall_clock=lambda: now)
+    assert client.request("https://h.test/a").ok  # la nouvelle copie autorise tout
+    assert calls[0] == "https://h.test/robots.txt"
+    saved = json.loads(cache.read_text())  # écrit dès la lecture, sans attendre la fin de la collecte
+    assert saved["h.test"] == {"text": "User-agent: *\n", "fetched": now.isoformat()}
+
+
+def test_robots_cache_is_not_written_during_a_dry_run(tmp_path):
+    cache = tmp_path / "robots_cache.json"
+    client = HttpClient({"h.test": {"min_interval": 0}}, sleep=Clock().sleep, clock=Clock().now,
+                        opener=_opener([FakeResp(200, b"User-agent: *\n"), FakeResp(200, b"ok")]),
+                        robots_cache_path=cache, persist_robots=False)
+    assert client.request("https://h.test/a").ok
+    client.save_robots_cache()
+    assert not cache.exists()
+
+
+def test_unreachable_robots_without_copy_is_not_called_a_refusal():
+    clock = Clock()
+    client = HttpClient({"h.test": {"min_interval": 0, "max_retries": 0}}, sleep=clock.sleep, clock=clock.now,
+                        opener=_opener([urllib.error.URLError("down")]))
+    r = client.request("https://h.test/a")
+    assert r.status is None and r.error == "robots.txt injoignable, nouvel essai plus tard"
+    assert client.stats["h.test"]["robots_injoignable"] == 1 and "robots" not in client.stats["h.test"]
+
+
+def test_latency_is_measured_per_attempt():
+    from radar.net import latency_mark, latency_since
+
+    clock = Clock()
+    script = [(1.0, None), (20.0, TimeoutError("timed out")), (2.0, None)]
+
+    def opener(req, timeout):
+        took, failure = script.pop(0)
+        clock.t += took
+        if failure:
+            raise failure
+        return FakeResp(200, b"ok")
+
+    policies = {"x.test": {"min_interval": 0, "max_retries": 1, "backoff": 0}}
+    client = HttpClient(policies, opener=opener, sleep=clock.sleep, clock=clock.now, respect_robots=False)
+    client.request("https://x.test/a")          # 1 s
+    mark = latency_mark(client)
+    client.request("https://x.test/b")          # 20 s (délai dépassé) puis 2 s
+    assert latency_since(client, mark) == {"x.test": {"n": 2, "mediane_s": 11.0, "max_s": 20.0}}
+    assert latency_since(object(), {}) == {}     # client de test sans mesures

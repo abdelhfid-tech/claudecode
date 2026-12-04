@@ -12,6 +12,8 @@ publishable = false
 tos = "flux v2 rss.marketingtools.apple.com (autorisé) ; le flux historique itunes.apple.com/*/rss/* est interdit par robots.txt"
 limit = 100
 watch_max_rank = 100
+# Vitrines d'origine et cibles d'abord ; une vitrine en échec est reprise une fois en fin de source.
+second_passage = true
 
 [source.google_play]
 family = "stores"
@@ -34,6 +36,14 @@ tos = "iTunes Search API, publique ; environ 20 appels par minute"
 batch_size = 100
 max_apps = 600
 max_age_days = 60
+# Les apps du top 50 d'une vitrine d'origine (7 derniers jours) passent avant les autres.
+origin_max_rank = 50
+# Hors vitrines cibles (FR, MA…), un couple disponible vérifié il y a 6 jours au plus est reporté
+# sans requête (méta recopiée, « reporte » = date de la mesure) ; tout est revérifié le lundi
+# (jour_complet = 0). Les couples indisponibles ou inconnus sont vérifiés chaque jour.
+report_disponibles = true
+jour_complet = 0
+report_max_jours = 6
 
 [source.gtrends_daily]
 family = "search"
@@ -49,19 +59,25 @@ cadence = "daily"
 enabled = true
 publishable = false
 tos = "autocomplétion Google et YouTube : points d'accès non officiels, sans robots.txt (zone grise) ; Amazon exclu (robots.txt : Disallow: /)"
+# Plafond par passage. Les requêtes au-delà ne partent pas : leur nombre et leurs termes sont notés
+# dans le journal (« non_envoyees ») et signalés par « health ». Un test vérifie que les graines
+# livrées tiennent sous ce plafond.
 max_queries = 400
 # Couples (moteur, zone, langue). La langue renvoie aux variantes des termes (en, fr, ar, ary).
+# Une requête identique (même moteur, même pays, même texte) n'est envoyée qu'une fois.
+# Belgique, Québec, Sénégal et Côte d'Ivoire ne sont plus relevés chaque jour (112 requêtes, aucun
+# lecteur). Pour les remettre, copiez cette liste dans <espace>/config/sources.toml et ajoutez :
+#   { engine = "google", zone = "BE", lang = "fr", hl = "fr", gl = "be" },
+#   { engine = "google", zone = "CA-QC", lang = "fr", hl = "fr", gl = "ca" },
+#   { engine = "google", zone = "SN", lang = "fr", hl = "fr", gl = "sn" },
+#   { engine = "google", zone = "CI", lang = "fr", hl = "fr", gl = "ci" },
 pairs = [
   { engine = "google", zone = "US", lang = "en", hl = "en", gl = "us" },
   { engine = "google", zone = "AE", lang = "en", hl = "en", gl = "ae" },
   { engine = "google", zone = "FR", lang = "fr", hl = "fr", gl = "fr" },
-  { engine = "google", zone = "BE", lang = "fr", hl = "fr", gl = "be" },
-  { engine = "google", zone = "CA-QC", lang = "fr", hl = "fr", gl = "ca" },
   { engine = "google", zone = "MA", lang = "fr", hl = "fr", gl = "ma" },
   { engine = "google", zone = "MA", lang = "ary", hl = "fr", gl = "ma" },
   { engine = "google", zone = "MA", lang = "ar", hl = "ar", gl = "ma" },
-  { engine = "google", zone = "SN", lang = "fr", hl = "fr", gl = "sn" },
-  { engine = "google", zone = "CI", lang = "fr", hl = "fr", gl = "ci" },
   { engine = "youtube", zone = "US", lang = "en", hl = "en", gl = "us" },
   { engine = "youtube", zone = "FR", lang = "fr", hl = "fr", gl = "fr" },
   { engine = "youtube", zone = "MA", lang = "fr", hl = "fr", gl = "ma" },
@@ -123,6 +139,8 @@ top_n_origin = 50
 qids = []
 
 # Règles de débit par site. min_interval en secondes entre deux appels au même site.
+# Le journal (data/runs, champ « latence ») garde la durée médiane et maximale des appels par site :
+# ne baisser un délai d'attente (timeout) qu'après une à deux semaines de ces mesures.
 [host."itunes.apple.com"]
 min_interval = 3.0
 max_retries = 2
