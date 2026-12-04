@@ -108,7 +108,7 @@ Module M2 du framework (« Maîtrise des modèles et équité »). La V1 ne cont
 | RM-BUD-05 | Attente avant la séance « Prolonger » | 2 min. | Proposé |
 | RM-BUD-06 | Séance après « Prolonger » | 15 min (minimum d'iOS pour une activité). | Gelé par la plateforme |
 | RM-BUD-07 | Paliers proposés le vendredi | Budget tenu 5 jours sur 7 ou plus : − 10 % ; 3 ou 4 jours : identique ; 2 jours ou moins : + 10 %. Aucune proposition de resserrer de J28 au sixième jour après l'Aïd. | Proposé |
-| RM-BUD-08 | Journée du budget | De Maghrib à Maghrib, comme le jour hégirien ; de minuit à minuit si le prototype (jour 2) ne valide pas le réarmement à Maghrib sur iOS. | Validé (décideur, 4 décembre 2026, D-17), sous réserve du prototype |
+| RM-BUD-08 | Journée du budget | De Maghrib à Maghrib, comme le jour hégirien ; de minuit à minuit, sur les deux plateformes, si le prototype (jour 2) ne valide pas le réarmement à Maghrib sur iOS. | Validé (décideur, 4 décembre 2026, D-17), sous réserve du prototype |
 | RM-BUD-09 | Conservation du relevé d'usage (Android) | 40 jours. | Proposé |
 | RM-BUD-10 | Seuil d'alerte M5 du budget | Plus de 20 % de « Ce chiffre me semble faux » parmi les boucliers du budget, dans la bêta, pour une version du système : désactivation à distance pour cette version (RM-KS-05). | Proposé |
 

@@ -11,7 +11,7 @@
 - **Doit** signale une exigence. Chaque exigence porte un identifiant (`EX-VER-03`) et un test. Si l'on ne sait pas écrire le test, l'exigence n'est pas claire.
 - **Peut** signale une option laissée au choix de l'utilisateur, pas au choix du développeur.
 - **[Relecture : addictologue]**, **[Relecture : référent religieux]** et **[Relecture : juriste]** marquent les textes qu'un validateur humain doit approuver avant la publication (voir `profil-du-projet.md`, rôles).
-- **[D-n]** renvoie à une question ouverte de `decisions.md`.
+- **[D-n]** renvoie à une décision de `decisions.md`, ouverte ou tranchée.
 - Les niveaux de preuve renvoient à `fondements-scientifiques.md`.
 
 ## 1. Le produit en une page
@@ -568,7 +568,7 @@ Le 4 décembre 2026, le décideur a demandé que le temps d'écran entre dans le
 | Périmètre | Les apps et sites à risque déjà choisis pour la friction et l'invitation tunnel. Jamais le temps d'écran total, qui compte aussi la messagerie, le Coran, les cours et le GPS. |
 | Ligne de base | La moyenne quotidienne des 7 derniers jours sur ces apps. Android : mesurée par l'app sur les jours disponibles, modifiable. iOS : l'utilisateur la lit dans Réglages, Temps d'écran, puis la recopie, guidé par des captures ; « Mon temps d'écran » la montre aussi quand la vue est en ligne et a assez de jours. Elle n'est jamais estimée de mémoire. Facultative. |
 | Budget du jour | Le temps que l'utilisateur s'accorde chaque jour sur ces apps. Suggestion : la ligne de base moins 20 %, arrondie aux 5 minutes inférieures, jamais sous 30 minutes. Choix libre par pas de 5 minutes, à partir de 15. Sans ligne de base, rien n'est prérempli. Le budget est désactivé tant que l'utilisateur ne l'a pas choisi. |
-| Journée du budget | De Maghrib à Maghrib, comme le jour du calendrier hégirien : le budget repart à l'iftar. La journée qui commence au Maghrib du dimanche est celle du lundi. Si le prototype (jour 2) ne valide pas sur iOS le réarmement quotidien à Maghrib, de minuit à minuit. **[D-17]** |
+| Journée du budget | De Maghrib à Maghrib, comme le jour du calendrier hégirien : le budget repart au Maghrib, l'heure de l'iftar pendant le Ramadan. La journée qui commence au Maghrib du dimanche est celle du lundi. Si le prototype (jour 2) ne valide pas sur iOS le réarmement quotidien à Maghrib, de minuit à minuit, sur les deux plateformes pour garder une seule règle. **[D-17]** |
 | Avant la fin | Une notification passive, 5 minutes avant : « Il te reste 5 minutes de ton budget du jour. » |
 | Budget utilisé | Les apps à risque affichent le bouclier de friction (écran 07) dans une variante : « Ton budget du jour est utilisé. Ce n'est pas un écart : il repart au Maghrib. » (« il repart demain » si la journée va de minuit à minuit). Deux choix : « Je m'arrête là » et « Prolonger ». « Prolonger » ouvre Mahla sur une attente de 2 minutes, avec Stop à portée de main, puis ouvre une séance de 15 minutes. On peut prolonger autant de fois qu'on veut. |
 | « Ce chiffre me semble faux » | Sur le bouclier. Lève le budget pour la journée et compte une fausse alerte, sur l'appareil. Sur iOS, le seuil peut se déclencher trop tôt, et l'usage d'un iPad ou d'un Mac relié au même compte peut compter (`architecture.md`, section 4.2). La journée est comptée comme tenue. |
@@ -582,7 +582,7 @@ Le 4 décembre 2026, le décideur a demandé que le temps d'écran entre dans le
 - **Accueil.** Si le budget est actif, la carte de l'habitude Défilement affiche une ligne fixe : « Budget du jour : 1 h 40 ». Ni consommation, ni jauge.
 - **Bilan du vendredi (9.4).** Une ligne : « Cette semaine, ton budget a tenu 5 jours. Depuis le début : 18 jours. » Puis la proposition de palier et le lien « Voir le détail ». Les jours dans le budget forment un compteur cumulatif qui ne descend jamais ; aucun jour consécutif n'est compté. Sur iOS, l'app ne peut pas vérifier le seuil : un jour compte comme tenu si le bouclier du budget n'est pas apparu, et l'utilisateur corrige la semaine d'un geste au bilan. Le réglage « Masquer les chiffres » retire cette ligne.
 - **Mon temps d'écran**, sur demande, depuis la carte Défilement et le bilan, jamais depuis l'accueil :
-  - aujourd'hui, depuis le dernier Maghrib : barres par heure, fenêtres de prière en bandes de fond. Sur iOS, les journées de la vue commencent à l'heure entière qui contient le Maghrib, car iOS compte par heures. Sur Android, le total exact de chaque fenêtre. Sur iOS, pas de total par fenêtre : iOS compte par heures entières, si bien qu'une fenêtre de 69 minutes serait mesurée sur 2 heures ;
+  - aujourd'hui, depuis le début de la journée du budget (le dernier Maghrib, ou minuit en repli) : barres par heure, fenêtres de prière en bandes de fond. Sur Android, le total exact de chaque fenêtre. Sur iOS, la vue commence à l'heure entière qui contient ce début, et ne donne pas de total par fenêtre : iOS compte par heures entières, si bien qu'une fenêtre de 69 minutes serait mesurée sur 2 heures ;
   - les 7 derniers jours sur les apps à risque, avec le budget en trait, et le temps d'écran total en ligne fine, car une partie du temps évité se reporte sur d'autres apps ;
   - la première semaine : « Pas encore assez de jours pour comparer. » ;
   - pied d'écran : « Données de Temps d'écran, visibles seulement ici. Mahla ne les lit pas et ne les envoie nulle part. » Sur Android : « Mahla les garde sur ton téléphone et ne les envoie nulle part. »
@@ -603,7 +603,7 @@ Le 4 décembre 2026, le décideur a demandé que le temps d'écran entre dans le
 | EX-BUD-05 | « Ce chiffre me semble faux » lève le bouclier du budget pour la journée en moins de 2 secondes. | Chronométrer sur un iPhone et un Android. |
 | EX-BUD-06 | Sur iOS, l'app ne lit aucune minute d'usage en V1 ; la vue détaillée vient de l'extension Report. | Revue du code : aucun appel à `activityData`. |
 | EX-BUD-07 | Les apps et sites du module Regard n'apparaissent pas dans « Mon temps d'écran » hors de l'espace discret. | Choisir un site dans Regard : absent de la vue ouverte depuis l'accueil. |
-| EX-BUD-08 | Le bouclier du budget se lève au début de la journée suivante, même si l'app n'a pas été ouverte. | Utiliser le budget, ne plus ouvrir l'app : apps libres après Maghrib (ou minuit). |
+| EX-BUD-08 | Le bouclier du budget se lève au début de la journée suivante, même si l'app n'a pas été ouverte. | Utiliser le budget, ne plus ouvrir l'app, verrou des prières désactivé pour le test : bouclier du budget levé à Maghrib (ou minuit). |
 | EX-BUD-09 | Aucun texte ne parle de budget raté, dépassé ou d'échec. | Grille de vocabulaire en CI. |
 
 ## 8. Après un écart (écran 04)
@@ -778,7 +778,7 @@ Les planches validées sont dans `design/`, en 390 × 844 points. Les textes ci-
 | 14 | Accueil 3/6 | Choix des habitudes. | 7.1 |
 | 15 | Réglages du verrou | Niveaux, description, règle d'assouplissement, prières, horaires avec méthode, apps toujours ouvertes. | 5 |
 | 16 | Sécurité alcool | Voir section 7.4. | 7.4 |
-| 17 | Motif du carreau | Les quatre motifs en cartes, chacune avec un aperçu de quatre carreaux (tenus, un écart, une reprise, la fenêtre en cours), son nom et son lieu ; le motif choisi est coché. Rappel : la mosaïque, le widget et la carte de l'Aïd suivent, l'icône ne change pas. Planche à valider avec la planche 18 (D-16). | 4.10 |
+| 17 | Motif du carreau | Les quatre motifs en cartes, chacune avec un aperçu de quatre carreaux (tenus, un écart, une reprise, la fenêtre en cours), son nom et son lieu ; le motif choisi est coché. Rappel : la mosaïque, le widget et la carte de l'Aïd suivent, l'icône ne change pas. Planche en attente de l'accord du décideur, avec la planche 18. | 4.10 |
 
 ### 12.2 Écrans décrits, non dessinés
 
@@ -1061,7 +1061,7 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 - **Décision du 4 décembre 2026 (D-2).** App Store : compte « organisation » de la SARL marocaine du décideur, avec son numéro D-U-N-S ; sans D-U-N-S le 11 décembre, un compte individuel sert de secours. Google Play : compte personnel du décideur, qui réside en France ; une société marocaine ne peut pas y vendre.
 - Un développeur qui agit dans un but commercial est « trader » au sens du DSA, même avant la vente du Pass : les stores affichent une adresse, un téléphone et un e-mail. Sur l'App Store, ceux de la SARL ; sur Google Play, l'adresse personnelle du décideur, son choix.
 - Le compte personnel Google impose un test fermé de 12 testeurs pendant 14 jours, lancé au plus tard le 26 décembre.
-- Deux éditeurs selon la plateforme : la politique de confidentialité et les mentions légales nomment le bon responsable sur chacune. Pour la SARL, la loi marocaine 09-08 (autorisation de la CNDP pour les données sensibles, transfert vers le serveur de Paris) et sans doute un représentant dans l'Union (RGPD, art. 27). **[Relecture : juriste]**
+- Deux éditeurs selon la plateforme : la politique de confidentialité et les mentions légales nomment le bon responsable sur chacune, et disent qui est responsable du serveur du cercle. Pour la SARL s'ajoutent la loi marocaine 09-08 (autorisation de la CNDP pour les données sensibles, transfert vers le serveur de Paris) et sans doute la désignation d'un représentant dans l'Union (RGPD, art. 27). **[Relecture : juriste]**
 
 **Matrice par pays.**
 
@@ -1077,7 +1077,7 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 **Analyse d'impact (AIPD).**
 - Une AIPD courte (outil PIA de la CNIL) est faite **avant l'ouverture des cercles**.
 - Le registre des traitements est tenu dès que le serveur existe.
-- Si l'AIPD n'est pas prête avant la première soumission iOS (P4, entre le 4 et le 8 janvier), les cercles sortent dans une mise à jour. **[D-10]**
+- Si l'AIPD n'est pas prête avant la première soumission iOS (P4, entre le 4 et le 8 janvier), ou si la SARL est responsable du cercle sans avoir l'autorisation de la CNDP (D-2), les cercles sortent dans une mise à jour. **[D-10]**
 
 **Frontière avec le dispositif médical.**
 - La destination revendiquée est le **bien-être, les habitudes et la spiritualité**.

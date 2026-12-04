@@ -203,7 +203,7 @@ La grille complète des termes interdits, contrôlée en CI, est dans le cahier 
 | `14-choix-habitudes.png` | accueil 3 sur 6, habitudes |
 | `15-reglages-verrou.png` | réglages du verrou |
 | `16-securite-alcool.png` | sécurité alcool |
-| `17-choix-motif.png` | réglages, motif du carreau (à valider, D-16) |
-| `18-motifs.png` | les quatre motifs comparés : tailles, états, mosaïques, carte de l'Aïd (à valider, D-16) |
+| `17-choix-motif.png` | réglages, motif du carreau (en attente de l'accord du décideur) |
+| `18-motifs.png` | les quatre motifs comparés : tailles, états, mosaïques, carte de l'Aïd (en attente de l'accord du décideur) |
 
 Captures au double de la résolution : 780 × 1688 pixels pour les écrans, 780 × 1386 pour la carte de l'Aïd, 2560 × 2784 pour la charte, 2560 × 2716 pour la planche des motifs. Le dossier ne contient que des planches validées par le décideur, sauf les planches 17 et 18 qui attendent son accord ; une planche refusée en sort.

@@ -3,11 +3,11 @@
 Rapport de recherche pour le cahier des charges, rédigé le 4 décembre 2026.
 
 > **Statut.**
-> - Demande du 4 décembre 2026 : le temps d'écran entre dans le suivi de Mahla, avec des objectifs de réduction, en V1. Le principe est tranché ; les valeurs restent ouvertes jusqu'au 18 décembre (**D-17**).
+> - Demande du 4 décembre 2026 : le temps d'écran entre dans le suivi de Mahla, avec des objectifs de réduction, en V1. Le principe est tranché ; les valeurs restaient ouvertes (**D-17**) : voir la mise à jour ci-dessous.
 > - **Mise à jour, même jour** : D-17 est tranchée. Suggestion à − 20 %, rangs 11 et 12, et journée du budget **de Maghrib à Maghrib** (repli à minuit), et non de Fajr à Fajr comme le supposent les passages ci-dessous. Les remarques sur un planning qui ne commence pas à une heure ronde valent de la même façon pour Maghrib.
 > - La conception est déjà écrite au dossier : cahier 7.8 (et lignes de 6.8, 16.2, 19, 20, 22), architecture 3.2, 3.3 et 4.2, registre RM-BUD-01 à 09 et RM-KS-05, risques R1, R2 et R7.
 > - Ce rapport donne les preuves, leurs limites et leurs sources. Il ne modifie aucun autre fichier. La section 8 relève les points où la recherche et le dossier divergent.
-> - Une action ne dépend pas de D-17 : créer cette semaine l'identifiant `.Report` et déposer sa demande Family Controls (Distribution), avec les autres identifiants (R1).
+> - Une action ne dépend pas de D-17 : créer l'identifiant `.Report` dès l'ouverture du compte Apple (D-2 : compte de la SARL dès son D-U-N-S, ou compte individuel de secours le 11 décembre), au plus tard le 18 décembre, et déposer sa demande Family Controls (Distribution), avec les autres identifiants (R1).
 > - Le flou de la nudité n'est pas traité ici (D-18, `recherche/flou-nudite.md`).
 
 **Méthode.** Deux lots de recherche : « temps-ecran-tech » (TE-01 à TE-24) et « objectifs-science » (OBJ, FB, REL, RAM, PLT, NUD). Chaque constat a ensuite été contrôlé par un vérificateur contradictoire : confirmé, corrigé ou invérifiable. Quand il est corrigé, ce rapport donne la version corrigée. Aucun constat n'a été réfuté en entier ; les affirmations retirées à l'intérieur d'un constat sont signalées. Les constats PLT du second lot recoupent souvent ceux du premier : ils sont fusionnés (par exemple « TE-12 et PLT-3 »). Un contre-examen des options a aussi été fait ; ses objections sont reprises en section 8.

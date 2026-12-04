@@ -6,7 +6,7 @@ Ce dossier contient les livrables des étapes 0 à 3 du framework « De l'idée 
 
 ## Par où commencer
 
-1. **`decisions.md`** : les dix-sept questions à trancher, dont cinq d'ici le 11 décembre, plus les identifiants de D-4 cette semaine.
+1. **`decisions.md`** : quatorze questions encore ouvertes, dont quatre d'ici le 11 décembre (D-1, D-5, D-8, D-13) ; D-2, D-16, D-17 et D-18 sont tranchées.
 2. **`risques.md`** : ce qui peut empêcher un lancement avant le Ramadan, et les démarches de la semaine.
 3. **`lancement.md`** : le plan semaine par semaine jusqu'à l'Aïd, avec ses portes.
 4. **`design/`** : les écrans.
@@ -23,10 +23,10 @@ Ce dossier contient les livrables des étapes 0 à 3 du framework « De l'idée 
 | `architecture.md` | 2 | Stack, moteur de blocage iOS et Android, cercle chiffré, stockage, achats, coûts. |
 | `AGENTS.md` | 2 | Consignes permanentes pour l'agent qui écrira le code. |
 | `charte.md` | 3 | Le carreau de zellige, couleurs, typographie, composants, mouvement, vocabulaire. |
-| `design/` | 3 | 19 planches au double de la résolution : charte, accueil, Stop, après un écart, bouclier, mosaïque, carte de l'Aïd, cercle, leçon, réglages, sécurité alcool, choix du motif et comparaison des quatre motifs (ces deux dernières à valider). `motifs.json` porte la géométrie des motifs pour le code. Leur source est dans `design/source/`, et un canevas en ligne les rassemble : [Mahla, écrans](https://claude.ai/artifact/5JMQneaxX7PS6PGvdXm4pb) (privé, à partager depuis sa page). |
+| `design/` | 3 | 19 planches au double de la résolution : charte, accueil, Stop, après un écart, bouclier, mosaïque, carte de l'Aïd, cercle, leçon, réglages, sécurité alcool, choix du motif et comparaison des quatre motifs (ces deux dernières en attente de l'accord du décideur). `motifs.json` porte la géométrie des motifs pour le code. Leur source est dans `design/source/`, et un canevas en ligne les rassemble : [Mahla, écrans](https://claude.ai/artifact/5JMQneaxX7PS6PGvdXm4pb) (privé, à partager depuis sa page). |
 | `lancement.md` | 8 et 9, préparées | Positionnement, portes, calendrier, mesure sans kit, créateurs, presse. |
 | `decisions.md` | — | Questions ouvertes, recommandations, échéances, journal. |
-| `recherche/` | — | Les dix rapports de recherche d'où viennent les constats, avec leurs sources. |
+| `recherche/` | — | Les douze rapports de recherche d'où viennent les constats, avec leurs sources. |
 
 ## Les rapports de recherche
 

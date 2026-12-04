@@ -30,7 +30,7 @@
 
 - **Constat.** Apple exige une autorisation de distribution pour l'app **et pour chaque extension** (Monitor, ShieldConfiguration, ShieldAction, Report). Aucun délai n'est publié. Les forums rapportent de 1 jour à plus d'un mois, et des extensions restées bloquées alors que l'app était approuvée. Sans elle, il n'y a ni TestFlight ni App Store : seulement des builds installés depuis Xcode. ([Apple](https://developer.apple.com/documentation/familycontrols/requesting-the-family-controls-entitlement), [forum 827181](https://developer.apple.com/forums/thread/827181), [forum 774455](https://developer.apple.com/forums/thread/774455))
 - **Parade.**
-  1. Créer **cette semaine** tous les identifiants définitifs (app, Monitor, ShieldConfiguration, ShieldAction, Report, widget) et l'App Group. Un identifiant changé plus tard relance la procédure. **Piège** : la bibliothèque `react-native-device-activity` impose ses propres suffixes aux extensions (par exemple `.ActivityMonitorExtension`). Lancer `expo prebuild` une fois et relever les `PRODUCT_BUNDLE_IDENTIFIER` générés avant de créer les identifiants (`architecture.md`, section 3.2).
+  1. Créer, dès l'ouverture du compte Apple (D-2 : compte de la SARL dès son D-U-N-S, ou compte individuel de secours le 11 décembre), au plus tard le 18 décembre, tous les identifiants définitifs (app, Monitor, ShieldConfiguration, ShieldAction, Report, widget) et l'App Group. Un identifiant changé plus tard relance la procédure. **Piège** : la bibliothèque `react-native-device-activity` impose ses propres suffixes aux extensions (par exemple `.ActivityMonitorExtension`). Lancer `expo prebuild` une fois et relever les `PRODUCT_BUNDLE_IDENTIFIER` générés avant de créer les identifiants (`architecture.md`, section 3.2).
   2. Déposer une demande par identifiant, avec une description détaillée qui présente Mahla d'abord comme un outil pour gérer son propre usage du téléphone (objet principal exigé par le contrat d'Apple, clause 3.3.3(P)) : usage individuel et volontaire, verrou à l'heure des prières, budget du jour, captures des planches de `design/`.
   3. Sans réponse au bout de 10 jours : ticket au support technique d'Apple avec l'identifiant de l'équipe.
   4. **Plan B « iOS doux »** : si l'autorisation n'est pas là le 8 janvier, l'app iOS sort sans bouclier. Elle garde les fenêtres, la mosaïque, Stop (qui ouvre l'app sur le protocole), les rappels de prière, le programme et le cercle. Le verrou complet arrive par une mise à jour pendant le Ramadan. Android porte le verrou complet dès le départ.
@@ -81,12 +81,13 @@
   - Sur Google Play, un compte personnel récent doit faire tourner un test fermé de 12 testeurs pendant 14 jours avant de demander l'accès à la production.
   - ([Apple, inscription](https://developer.apple.com/programs/enroll/), [Apple, DSA](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements), [Google, test fermé](https://support.google.com/googleplay/android-developer/answer/14151465))
 - **Décision du 4 décembre 2026 (D-2).** Apple : compte organisation de la SARL marocaine du décideur, dès que son D-U-N-S arrive ; sans D-U-N-S le 11 décembre, compte Apple individuel en secours. Google : compte personnel du décideur, en France, car une société marocaine ne peut pas vendre sur Google Play. La SASU n'est plus nécessaire pour le lancement. Adresse publique : celle de la SARL sur l'App Store, l'adresse personnelle du décideur sur Google Play (son choix). Points ouverts : D-U-N-S au Maroc peut-être plus lent ou payant ; versements d'Apple vers une banque marocaine ; exigence d'un compte organisation pour les apps de santé sur Google ; deux éditeurs différents selon la plateforme ; autorisation de la CNDP (loi 09-08) et représentant dans l'Union (RGPD, art. 27) ; imposition en France d'une société dirigée depuis la France (`decisions.md`, D-2). **[Relecture : juriste et expert-comptable]**
+- **Parade après la décision.** Test fermé Google lancé au plus tard le 26 décembre, avec 20 à 25 testeurs. Statut « trader » déclaré avant le 4 janvier. Mentions légales côté Google Play avec le domicile et le téléphone du décideur, éditeur personne physique ([LCEN, art. 1-1](https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000801164)). Identifiants et demandes Family Controls dès l'ouverture du compte Apple (D-2 : compte de la SARL dès son D-U-N-S, ou compte individuel de secours le 11 décembre), au plus tard le 18 décembre (R1).
 - **Parade d'origine** (avant la décision) : deux voies en parallèle.
   - **Voie rapide**, recommandée pour tenir l'échéance : utiliser tout de suite un compte Apple existant du décideur, ou en ouvrir un individuel, pour créer les identifiants et demander l'autorisation de R1. Sur Google, ouvrir un compte et lancer le test fermé au plus tard le 26 décembre, avec 20 à 25 testeurs pour garder une marge sur les 12 exigés.
   - **Voie société**, lancée en même temps : création de la SASU, domiciliation, D-U-N-S, domaine, compte organisation. L'app est transférée vers ce compte après le Ramadan.
   - **Point non vérifié** : la possibilité de transférer une app qui utilise Family Controls, et ce qu'il advient alors de l'autorisation. À demander au support d'Apple dès l'ouverture du compte (D-14).
   - **Adresse publique** : Apple demande le statut « trader » dès la première soumission, en janvier. Le Pass n'est pas le seul critère : la promotion de l'app et l'activité professionnelle comptent aussi. Un éditeur personne physique doit aussi donner son domicile et son téléphone dans les mentions légales ([LCEN, art. 1-1](https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000801164)). L'adresse publique se règle donc avec le juriste : boîte postale ou domiciliation pour Apple, avec un justificatif, avant le 4 janvier ; société domiciliée pour le site, avant la mise en ligne des mentions légales le 8 janvier. Le transfert de l'app attend la réponse de D-14. **[Relecture : juriste]**
-- **Signal d'alerte.** Aucun compte Apple utilisable au 11 décembre.
+- **Signal d'alerte.** Ni D-U-N-S ni compte individuel de secours au 11 décembre ; aucun compte Apple utilisable au 18 décembre.
 - **Responsable.** Décideur.
 
 ### R6. Android : services tués et refus de Google Play
@@ -121,7 +122,7 @@
 | 7 | Cercle chiffré et widget | mise à jour si l'AIPD n'est pas prête (D-10) |
 | 8 | Carte de l'Aïd | doit être livrée avant J25 |
 | 9 | Pass, programme Chawwal | doit être livré avant J28 |
-| 10 | Motifs au choix (écran 17) | le motif par défaut seul au lancement (Grenade si D-16 le confirme) ; les trois autres arrivent avec la carte de l'Aïd, avant J25 |
+| 10 | Motifs au choix (écran 17) | le motif par défaut seul au lancement (Grenade, D-16) ; les trois autres arrivent avec la carte de l'Aïd, avant J25 |
 | 11 | Budget du jour et ligne de base (cahier 7.8) | mise à jour pendant le Ramadan ; la friction et l'invitation tunnel restent |
 | 12 | « Mon temps d'écran » (extension Report sur iOS, écran sur Android) | mise à jour soumise vers le 25 janvier, sans garantie d'être en ligne avant J1 ; en attendant, le guide vers Réglages, Temps d'écran |
 
@@ -217,8 +218,9 @@ Estimations à confirmer : ce ne sont pas des devis.
 |---|---|---|
 | Apple Developer | 99 USD par an | |
 | Google Play | 25 USD une fois | |
-| D-U-N-S de la SARL marocaine | gratuit chez D&B, ou jusqu'à 500 $ par un représentant au Maroc selon une source non officielle ; la SASU n'est plus prévue (D-2) | non vérifié |
-| Domaine, site, adresse professionnelle | 20 à 100 € par an | |
+| D-U-N-S de la SARL marocaine | gratuit par l'outil d'Apple, ou payant par un représentant de D&B au Maroc selon une source non officielle ; la SASU n'est plus prévue (D-2) | non vérifié |
+| Représentant dans l'Union (RGPD, art. 27), expert-comptable | à chiffrer avec le juriste (D-2) | non vérifié |
+| Domaine, site et e-mail professionnel (exigés pour le compte organisation Apple) | 20 à 100 € par an | |
 | Mac | si le décideur n'en a pas | indispensable pour iOS |
 | Téléphones de test d'occasion | environ 1 500 à 2 500 € pour 3 iPhone et 4 Android | une partie peut venir de proches |
 | Relectures (addictologue, référent, juriste) | à négocier au forfait | le poste le plus incertain |

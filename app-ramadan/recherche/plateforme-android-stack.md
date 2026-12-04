@@ -2,6 +2,8 @@
 
 *Rapport de recherche, 4 décembre 2026. Domaine : Android, politiques Google Play, stack, backend, coûts.*
 
+> **Mise à jour (D-2, 4 décembre 2026).** Sur les comptes et l'éditeur, ce rapport est dépassé : la SARL marocaine du décideur publie sur l'App Store (compte individuel en secours), le décideur en personne sur Google Play ; la SASU n'est plus prévue ; test fermé Google au plus tard le 26 décembre. Voir `decisions.md`, D-2.
+
 **Méthode et limites.** J'ai fait 19 recherches web, puis lu directement une quarantaine de pages : documentation Android, aide Play Console, pages de prix, StatCounter, GitHub. Après la 19e recherche, le budget de recherche partagé entre agents était épuisé. J'ai alors vérifié le reste en lisant directement des pages officielles dont je connaissais l'adresse. Plusieurs pages ont été lues à travers un outil qui résume le contenu ; leurs citations sont fidèles au sens, mais pas toujours mot pour mot. Les mentions « (de mémoire) » signalent ce que je sais sans l'avoir relu ici. Les mentions **NON VÉRIFIÉ** signalent ce que je n'ai pas pu confirmer.
 
 ---

@@ -3,6 +3,8 @@
 Projet : « Junna » (nom provisoire). Application mobile grand public pour musulmans, lancement visé avant le Ramadan 2027 (début attendu vers le 8 février 2027).
 Date du rapport : 4 décembre 2026.
 
+> **Mise à jour (D-2, 4 décembre 2026).** Sur les comptes et l'éditeur, ce rapport est dépassé : la SARL marocaine du décideur publie sur l'App Store (compte individuel en secours), le décideur en personne sur Google Play ; la SASU n'est plus prévue ; test fermé Google au plus tard le 26 décembre. Voir `decisions.md`, D-2.
+
 **Méthode.** 16 recherches web distinctes, puis lecture directe d'une trentaine de pages ou PDF officiels : textes CNIL, MDCG, Apple, Google, Légifrance, service-public.gouv.fr, sante.fr, AI Act. Le budget de recherche web partagé s'est épuisé en cours de mission. Les points que je n'ai pas pu relire en ligne sont donc marqués **« de mémoire »** ou **« NON VÉRIFIÉ »**. Les citations entre guillemets ont été lues dans la source indiquée.
 
 **Échelle de confiance.**

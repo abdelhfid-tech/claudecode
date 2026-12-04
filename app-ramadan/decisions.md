@@ -10,7 +10,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | ID | Question | Recommandation | Qui tranche | Échéance | Statut |
 |---|---|---|---|---|---|
 | D-2 | Comptes des stores et statut de l'éditeur | Apple : compte organisation de la SARL marocaine, compte individuel en secours le 11 décembre sans D-U-N-S ; Google : compte personnel du décideur | décideur | **11 décembre** | **tranchée le 4 décembre** |
-| D-4 | Nom de l'app | garder « Mahla » comme nom de travail, identifiants techniques neutres, recherche de marque avant toute campagne | décideur | **identifiants : cette semaine ; nom public : 18 décembre** | ouverte |
+| D-4 | Nom de l'app | garder « Mahla » comme nom de travail, identifiants techniques neutres, recherche de marque avant toute campagne | décideur | **identifiants : dès l'ouverture du compte Apple ; nom public : 18 décembre** | ouverte |
 | D-1 | Plateformes pour le Ramadan 2027 | iOS et Android | décideur | 11 décembre | ouverte |
 | D-8 | Stack | React Native avec Expo ; repli SwiftUI si le prototype du jour 1 échoue | décideur, après le prototype | 11 décembre | ouverte |
 | D-5 | Durées de la pause Stop | 10 minutes par défaut, ou 5, 20, 30 ; passer à 15, 20, 30 si le prototype montre une gêne | décideur, après le prototype | 11 décembre | ouverte |
@@ -54,7 +54,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   - Google exige un compte organisation pour certaines apps de santé (cahier, section 20). Si le support de Google répond que la déclaration de Mahla l'impose, le repli est un compte organisation de la SARL sur Google Play, sans vente du Pass sur Android.
   - Deux éditeurs : la SARL sur iOS, le décideur en personne sur Android. La politique de confidentialité et les mentions légales doivent nommer le bon responsable sur chaque plateforme, et dire qui est responsable du serveur du cercle.
   - Loi marocaine 09-08 : un traitement de données sensibles (santé, religion) par une société marocaine demande une autorisation préalable de la CNDP, et l'hébergement à Paris est un transfert vers l'étranger ([résumé CMS](https://cms.law/fr/mar/legal-updates/flash-info-maroc-etat-des-lieux-de-la-protection-des-donnees-a-caractere-personnel-au-maroc-loi-n-09-08)). Le RGPD s'applique aussi aux utilisateurs en France, et une société sans établissement dans l'Union doit sans doute désigner un représentant dans l'Union (RGPD, art. 27).
-  - Une société marocaine dirigée depuis la France peut être imposable en France : à vérifier avec un expert-comptable. Non vérifié.
+  - Une société marocaine dirigée depuis la France peut être imposable en France : à vérifier avec un expert-comptable.
 
 **Analyse avant la décision.**
 
@@ -78,7 +78,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 
 ### D-4. Nom de l'app
 
-- **4 décembre 2026.** Le décideur reporte le choix du nom. Les identifiants techniques restent neutres ; aucun contenu ni compte ne montre le nom avant la décision.
+- **4 décembre 2026.** Le décideur reporte le choix du nom. L'échéance du 18 décembre (P2) reste la date limite : le nom doit être tranché avant toute vidéo, tout compte ou toute nomination qui le montre. Les identifiants techniques restent neutres ; aucun contenu ni compte ne montre le nom avant la décision.
 - **Constat.**
   - « **Junna** » est abandonné. GMBR Ltd (Londres) annonce sur getjunna.com une app iPhone « Junna » de verrou de prière, avec le même hadith (« le jeûne est une protection »). En France, junna.fr est déjà utilisé par un logiciel pour PME.
   - « **Mahla** » (مَهْلاً, « doucement, attends ») est le nom de travail : c'est exactement le sens du bouton Stop.
@@ -90,7 +90,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   - Choisir un autre nom dans la liste du rapport (Wiqaya, Lahza, Niyya…) : tous les mots arabes courts sont déjà pris en .com, la plupart en .app.
   - Un nom français descriptif, plus facile à protéger comme marque complexe.
 - **Recommandation.**
-  1. **Cette semaine, ne pas attendre le nom** : les identifiants techniques (identifiant de l'app, des extensions, App Group) sont neutres et ne contiennent pas le nom, pour que la demande d'autorisation d'Apple parte tout de suite. Un identifiant changé plus tard relance la procédure.
+  1. **Ne pas attendre le nom** : les identifiants techniques, créés dès l'ouverture du compte Apple (D-2 : compte de la SARL dès son D-U-N-S, ou compte individuel de secours le 11 décembre), au plus tard le 18 décembre, (identifiant de l'app, des extensions, App Group) sont neutres et ne contiennent pas le nom, pour que la demande d'autorisation d'Apple parte tout de suite. Un identifiant changé plus tard relance la procédure.
   2. **Avant le 18 décembre** : recherche de marque en classes 9 et 42 (et 41, 44 selon le contenu), par un conseil en propriété industrielle ou sur les bases publiques ; vérification sur les deux stores.
   3. Nom public tranché le 18 décembre, avant toute vidéo ou tout compte qui montre le nom de l'app, et avant toute nomination auprès d'Apple. Le compte du fondateur peut ouvrir avant, sans le nom.
 - **Fichiers.** `cahier-des-charges.md` en-tête, `profil-du-projet.md`, `charte.md`, `risques.md` section 3.
@@ -137,7 +137,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 ### D-10. Cercle au lancement ou en mise à jour
 
 - **Constat.** Le cercle est la seule fonction qui envoie des données (chiffrées) à un serveur. Il exige une analyse d'impact (AIPD) et un registre des traitements. Si le juriste juge que le noyau local relève aussi du RGPD, l'AIPD couvre toute l'app (cahier, section 16.1).
-- **Recommandation.** Si l'AIPD et la relecture du juriste sont prêtes avant la première soumission iOS (P4, entre le 4 et le 8 janvier), le cercle sort avec la première version. Sinon, il sort dans une mise à jour, sans retarder le reste.
+- **Recommandation.** Si l'AIPD et la relecture du juriste sont prêtes avant la première soumission iOS (P4, entre le 4 et le 8 janvier), le cercle sort avec la première version, à condition aussi, si la SARL est responsable du cercle, d'avoir l'autorisation de la CNDP (D-2). Sinon, il sort dans une mise à jour, sans retarder le reste.
 - **Fichiers.** `cahier-des-charges.md` section 20, `risques.md` R7 rang 7.
 
 ### D-11. Repérage de sécurité alcool
@@ -162,7 +162,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 - **Non vérifié.** Ni la documentation lue ni les forums ne le disent clairement.
 - **Recommandation.** Poser la question au support d'Apple dès l'ouverture du compte. Si la réponse est non ou incertaine, choisir entre :
   - publier sous le compte individuel et y rester au moins jusqu'à J90 ;
-  - accélérer la voie société et redemander l'autorisation sous le nouveau compte, au risque de R1.
+  - ouvrir le compte organisation de la SARL dès son D-U-N-S et y redemander l'autorisation, au risque de R1.
 - **Échéance.** 18 décembre.
 
 ### D-15. Étude volontaire après le Ramadan
@@ -190,18 +190,20 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 
 - **Décision du 4 décembre 2026.**
   - Suggestion à − 20 % de la ligne de base (RM-BUD-02).
-  - Journée du budget **de Maghrib à Maghrib**, comme le jour du calendrier hégirien : le budget repart à l'iftar. Si le prototype (jour 2) ne valide pas sur iOS le réarmement quotidien à Maghrib, de minuit à minuit (RM-BUD-08).
+  - Journée du budget **de Maghrib à Maghrib**, comme le jour du calendrier hégirien : le budget repart au Maghrib, l'heure de l'iftar pendant le Ramadan. Si le prototype (jour 2) ne valide pas sur iOS le réarmement quotidien à Maghrib, de minuit à minuit sur les deux plateformes, pour garder une seule règle (RM-BUD-08).
   - Rangs 11 et 12 de l'ordre de coupe.
   - La question technique (génération de l'extension Report) reste à l'agent : recommandation ci-dessous.
-- **Contexte.** Le 4 décembre 2026, le décideur a demandé que le temps d'écran entre dans le suivi de l'app, avec des objectifs de réduction. C'est tranché ; restent les valeurs et la place dans le calendrier.
+**Analyse avant la décision.**
+
+- **Contexte.** Le 4 décembre 2026, le décideur a demandé que le temps d'écran entre dans le suivi de l'app, avec des objectifs de réduction. Le principe était tranché ; restaient les valeurs et la place dans le calendrier.
 - **Question.** Quelles valeurs de départ pour le budget du jour, et que coupe-t-on en premier si le temps manque ?
 - **Options.**
   - Suggestion à − 20 % de la ligne de base (proposée), ou − 10 % pour un départ plus doux, ou aucune suggestion.
-  - Journée de Fajr à Fajr, comme la Pause (proposée si le prototype la valide), ou de minuit à minuit, plus simple et plus fiable sur iOS.
+  - Journée de Fajr à Fajr, comme la Pause (proposée si le prototype la valide ; non retenue : Maghrib à Maghrib décidé), ou de minuit à minuit, plus simple et plus fiable sur iOS.
   - Rangs 11 et 12 de l'ordre de coupe (proposés : ce sont les derniers ajouts et le Report coûte 6 à 8 jours de travail), ou plus haut, au détriment des motifs ou de la carte de l'Aïd.
 - **Recommandation.** Les valeurs proposées du registre (RM-BUD-01 à 10), et les rangs 11 et 12. Le meilleur essai connu sur des limites d'apps quotidiennes (Allcott et al., 2022) mesure environ 16 % de temps en moins sur les apps visées, dont une partie se reporte sur d'autres apps. Mais ses limites fermaient l'app et se levaient mal sur le moment ; le budget de Mahla se prolonge après 2 minutes d'attente. L'effet attendu est donc plus faible, et incertain.
 - **Question technique liée.** Comment générer l'extension Report : plugin maison à partir du code d'`expo-screen-time` (licence MIT), recommandé, ou second plugin de cibles (`architecture.md`, section 3.2).
-- **Conséquence.** Le budget et la vue détaillée peuvent arriver en mise à jour pendant le Ramadan. Une extension de plus (Report) demande son identifiant et son autorisation Family Controls dès cette semaine.
+- **Conséquence.** Le budget et la vue détaillée peuvent arriver en mise à jour pendant le Ramadan. Une extension de plus (Report) demande son identifiant et son autorisation Family Controls, dès l'ouverture du compte Apple (D-2 : compte de la SARL dès son D-U-N-S, ou compte individuel de secours le 11 décembre), au plus tard le 18 décembre.
 - **Fichiers.** `cahier-des-charges.md` section 7.8, `architecture.md` sections 3.2 et 4.2, `registre-des-modeles.md` (RM-BUD, RM-KS-05), `risques.md` R1 et R7, `recherche/temps-ecran-objectifs.md`.
 - **Échéance.** 18 décembre.
 
@@ -219,6 +221,6 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | 2026-12-04 | — | Motifs au choix : l'utilisateur choisit le dessin de ses carreaux ; le motif change la forme, jamais le sens. Le défaut reste à trancher (D-16). | décideur | cahier 4.10, `charte.md` 2.1, planches 17 et 18 |
 | 2026-12-04 | D-17 | Le temps d'écran entre dans le suivi, avec des objectifs de réduction, en V1. Les valeurs restent à trancher. | décideur | cahier 7.8, architecture, registre (RM-BUD), risques R1 et R7 |
 | 2026-12-04 | D-18 | Flou de la nudité reporté ; filtre de contenu adulte maintenu. | décideur | cahier 22, `recherche/flou-nudite.md` |
-| 2026-12-04 | D-2 | Apple : compte organisation de la SARL marocaine ; compte individuel en secours le 11 décembre sans D-U-N-S. Google : compte personnel du décideur, en France. Adresse publique sur Google : adresse personnelle. | décideur | risques R5, cahier 20, `lancement.md` S0 et S1 |
-| 2026-12-04 | D-16 | Motif par défaut : Grenade. | décideur | cahier 4.10, `charte.md` 2.1, `design/motifs.json` |
-| 2026-12-04 | D-17 | Budget suggéré à − 20 % ; journée de Maghrib à Maghrib, repli à minuit si le prototype échoue ; rangs 11 et 12 de l'ordre de coupe. | décideur | cahier 7.8, registre (RM-BUD-02, RM-BUD-08), architecture 4.2, risques section 4 |
+| 2026-12-04 | D-2 | Apple : compte organisation de la SARL marocaine ; compte individuel en secours le 11 décembre sans D-U-N-S. Google : compte personnel du décideur, en France. Adresse publique sur Google : adresse personnelle. | décideur | risques R5 et section 5, cahier 20, D-14, `lancement.md` S0 à S4 |
+| 2026-12-04 | D-16 | Motif par défaut : Grenade. | décideur | cahier 4.10, `charte.md` 2.1, planche 18 et `design/source/screens5.js` (la valeur `defaut` de `design/motifs.json` était déjà Grenade) |
+| 2026-12-04 | D-17 | Budget suggéré à − 20 % ; journée de Maghrib à Maghrib, repli à minuit si le prototype échoue ; rangs 11 et 12 de l'ordre de coupe. | décideur | cahier 7.8, registre (RM-BUD-02, RM-BUD-08), architecture 4.2, risques section 4, note de statut de `recherche/temps-ecran-objectifs.md` |

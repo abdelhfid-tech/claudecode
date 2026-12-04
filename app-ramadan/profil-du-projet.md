@@ -32,7 +32,7 @@ Le Ramadan fait déjà ce que la science du changement d'habitude recommande : i
 
 | Élément | Réponse | À confirmer |
 |---|---|---|
-| Commanditaire | Porteur de projet indépendant ou jeune entreprise. | Forme juridique de l'éditeur (personne physique, micro-entreprise, société) : elle conditionne le type de compte développeur Apple et le délai d'ouverture. Voir `decisions.md`. |
+| Commanditaire | Porteur de projet indépendant ou jeune entreprise. | Tranché le 4 décembre 2026 (D-2) : la SARL marocaine du décideur publie sur l'App Store (compte individuel en secours), le décideur en personne sur Google Play. Points juridiques et fiscaux ouverts : `decisions.md`, D-2. |
 | Équipe et niveau technique | Le décideur, travaillant avec des agents d'IA. | Y a-t-il un développeur iOS confirmé ? La stack recommandée est React Native avec Expo pour les deux plateformes ; le repli est SwiftUI natif pour iOS (voir `architecture.md` et D-8). |
 | Budgets | Temps : **neuf semaines** avant le Ramadan, dont cinq au plus pour construire si l'on veut une soumission à l'App Store début janvier. Budget financier non communiqué. | Budget pour les comptes, trois iPhone et quatre Android de test, les relectures expertes (addictologue, référent religieux, juriste) et un éventuel petit budget de lancement. Estimation dans `risques.md`, section 5. |
 | Existant et contraintes imposées | Aucun code existant. Un Mac est indispensable pour iOS. Données des utilisateurs hébergées dans l'Union européenne, et de préférence sur leur appareil. | |
@@ -72,7 +72,7 @@ Ce profil est plus exigeant que celui de l'exemple A du framework (2, 2, 1, 1, 2
 
 Ils sont détaillés dans `risques.md`.
 
-1. **L'autorisation Family Controls d'Apple**, une demande par cible, avec des délais observés d'un jour à plus d'un mois. Sans elle, ni TestFlight ni App Store. À demander cette semaine, ce qui suppose un compte Apple ouvert tout de suite (risque R5 : statut de l'éditeur, D-U-N-S, test fermé de Google Play).
+1. **L'autorisation Family Controls d'Apple**, une demande par cible, avec des délais observés d'un jour à plus d'un mois. Sans elle, ni TestFlight ni App Store. À demander dès l'ouverture du compte Apple (D-2 : compte de la SARL dès son D-U-N-S, ou compte individuel de secours le 11 décembre), au plus tard le 18 décembre (risque R5 : statut de l'éditeur, D-U-N-S, test fermé de Google Play).
 2. **Le délai de revue de l'App Store** en janvier 2027 : d'une à sept semaines signalées fin 2026. Première soumission entre le 4 et le 8 janvier, le 20 janvier au plus tard.
 3. **La confiance** : un fichier de musulmans pratiquants avec leurs habitudes intimes serait un actif toxique. La réponse est d'architecture : tout reste sur l'appareil, sans compte obligatoire ni traceur.
 
