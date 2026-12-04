@@ -32,7 +32,7 @@ La vue d'ensemble
   rules        contrôle des règles par pays (validité, échéances)
   incitations  aides et freins : douane, fiscalité, aides, règles (Maroc, France)
   initiatives  classement des modèles d'activité (--scenario profil_ia par défaut du plan)
-  scores       alignement, rentabilité et faisabilité sur 100 : modèles d'activité, produits, assortiment
+  scores       notes sur 100 : modèles (note du classement ; ses parts : rentabilité, faisabilité, atouts), produits, assortiment
 
 Tableau de bord et envoi
   export       jeux de données du tableau de bord dans un dossier (et instantané de la semaine)
@@ -557,7 +557,7 @@ def cmd_incitations(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps(chosen, ensure_ascii=False, indent=1, default=str))
         return 0
-    print(incitations.render(chosen, detail=detail, a_rechercher=incitations.a_rechercher(usages)))
+    print(incitations.render(chosen, detail=detail, a_rechercher=incitations.a_rechercher(usages), usages=usages))
     return 0
 
 
@@ -711,7 +711,7 @@ def build_parser() -> argparse.ArgumentParser:
     sm.add_argument("--dry-run", action="store_true", help="ne rien écrire ni envoyer")
     sm.add_argument("--json", action="store_true")
     sm.set_defaults(func=cmd_semaine)
-    sc = sub.add_parser("scores", help="alignement, rentabilité et faisabilité sur 100")
+    sc = sub.add_parser("scores", help="notes sur 100 : modèles (note du classement et ses parts), produits, assortiment")
     sc.add_argument("quoi", nargs="?", default="modeles", choices=["modeles", "produits", "assortiment"])
     sc.add_argument("--scenario", default=SCENARIO_DEFAUT,
                     help=f"scénario des modèles ({SCENARIO_DEFAUT} par défaut : vos limites, avec l'IA ; voir initiatives --scenarios)")

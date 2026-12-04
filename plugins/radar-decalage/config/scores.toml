@@ -1,8 +1,10 @@
-# Réglages des trois scores (alignement, rentabilité, faisabilité), sur 100. Voir radar/scores.py.
+# Réglages des notes sur 100. Voir radar/scores.py.
+# Modèles d'activité : la note est celle du classement des initiatives, et ses parts (rentabilité,
+# faisabilité, atouts) viennent de ses formules (radar/initiatives.py). Seul l'alignement se règle ici.
+# Produits et assortiment : alignement, rentabilité, faisabilité.
 
 [modeles]
 chance_pleine = 0.35          # [H] une chance de décoller en 12 mois de 35 % ou plus vaut 100 d'alignement
-heure_pleine = 1.0            # [H] rentabilité 100 = le gain médian par heure atteint 1 fois votre coût horaire ; 0 = perd de l'argent
 
 [produits]
 # Marge supposée selon le risque repéré : hypothèse à remplacer par le vrai prix d'achat.

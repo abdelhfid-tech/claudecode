@@ -336,7 +336,7 @@ def aides() -> list[dict[str, Any]]:
     for i in incitations.select(incitations.load()):
         rows.append({"id": i["id"], "pays": i["pays"], "sens": i["sens"], "categorie": i["categorie"],
                      "usages": ",".join(i.get("s_applique_a", [])), "titre": i["titre"], "resume": i["resume"],
-                     "pour_vous": i.get("pour_fes") or i.get("pour_projet") or "", "preuve": i["preuve"],
+                     "pour_vous": incitations.pour_vous(i), "preuve": i["preuve"],
                      "date_regle": str(i.get("date_regle", "")), "source": i["source"], "verifie_le": str(i["as_of"])})
     return rows
 
