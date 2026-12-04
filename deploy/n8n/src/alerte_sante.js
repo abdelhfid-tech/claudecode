@@ -18,7 +18,7 @@ function sante(rows) {
     return rows.filter((r) => r.en_retard).map((r) => ({
       cle: r.source,
       texte: r.dernier_ok
-        ? `${nom(r)} : pas de relevé complet depuis ${r.jours_sans_releve} jours (dernier : ${r.dernier_ok})`
+        ? `${nom(r)} : pas de relevé complet depuis ${r.jours_sans_releve ?? "?"} jours (dernier : ${r.dernier_ok})`
         : `${nom(r)} : aucun relevé complet sur la période`,
     }));
   }

@@ -17,7 +17,7 @@ function etatReleve() {
   if (Array.isArray(p.sante) && p.sante.some((r) => "en_retard" in r)) {
     const retard = p.sante.filter((r) => r.en_retard);
     return retard.length
-      ? bloc("État du relevé :", retard.map((r) => `• ${nomSource(r.source)} : pas de relevé complet depuis ${r.jours_sans_releve} jours`))
+      ? bloc("État du relevé :", retard.map((r) => `• ${nomSource(r.source)} : pas de relevé complet depuis ${r.jours_sans_releve ?? "?"} jours`))
       : "État du relevé : tout est à jour.";
   }
   return "";
