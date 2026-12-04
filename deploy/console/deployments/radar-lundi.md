@@ -5,6 +5,9 @@ agent: ../agents/radar-decalage.md
 environment_id: ../environments/radar-decalage.yaml
 resources:
   - ../memory_stores/radar-historique.yaml   # mémoire d'un lundi à l'autre, en lecture et écriture
+  # Dépôt privé : la ressource « GitHub repository » (dépôt, jeton en lecture seule, branche,
+  # montage /workspace/claudecode) s'ajoute dans la Console, sur cette planification.
+  # Jamais ici : le jeton n'entre dans aucun fichier du dépôt (deploy/console/README.md, « Si le dépôt est privé »).
 schedule:
   type: cron
   expression: "41 5 * * 1"

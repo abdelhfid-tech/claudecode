@@ -6,7 +6,7 @@ Le paquet Python `radar` vit dans ce plugin. Il n'utilise que la bibliothèque s
 
 ## Installer
 
-- **Depuis la marketplace du dépôt** (Claude Code 2.1.275 ou plus) : `/plugin install radar-decalage --marketplace abdelhfid-tech/claudecode`. La marketplace n'est sur `main` qu'après la fusion de la branche de travail.
+- **Depuis la marketplace du dépôt** (Claude Code 2.1.275 ou plus) : `/plugin install radar-decalage --marketplace abdelhfid-tech/claudecode`. La marketplace n'est sur `main` qu'après la fusion de la branche de travail. Si le dépôt est privé, la machine qui installe le plugin doit avoir accès au dépôt (identifiants git : clé SSH, jeton, ou `gh auth login`). Les sessions Claude Code sur le web rattachées au dépôt y ont déjà accès.
 - **Pour un essai local**, depuis la racine du dépôt : `claude --plugin-dir plugins/radar-decalage`.
 - **Sans Claude Code** : `cd plugins/radar-decalage && python3 -m radar --help`.
 
@@ -138,7 +138,7 @@ Mettre en service une source coupée par défaut, sur le serveur : `sudo radar-r
 
 ## Où sont mes données
 
-L'espace de travail est `RADAR_WORKSPACE`, sinon `./workspace`. Il n'est jamais dans le dépôt, qui est public :
+L'espace de travail est `RADAR_WORKSPACE`, sinon `./workspace`. Il n'est jamais dans le dépôt, que celui-ci soit public ou privé :
 
 - **sur votre serveur** : `/var/lib/radar-decalage`, rempli par le cron ;
 - **avec l'agent Console** : un conteneur qui repart vide, et la mémoire `radar-historique` d'un lundi à l'autre ;

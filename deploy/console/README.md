@@ -49,7 +49,7 @@ Tout se passe dans le menu **Managed Agents** de la Console. Les intitulés peuv
 - **Facultatif :**
   - `assortiment.toml` : tes familles de produits, sur le modèle de `plugins/radar-decalage/config/assortiment.toml` (moins de 100 Ko) ;
   - `branche.txt` : une ligne avec la branche du dépôt à suivre, par exemple `main` après la fusion.
-- Ton profil, ton commerce et ton assortiment ne vont jamais dans ce dépôt public.
+- Ton profil, ton commerce et ton assortiment ne vont jamais dans ce dépôt, qu'il soit public ou privé.
 
 ### 3. L'agent (menu Agents, puis New)
 - **Nom :** `Radar Décalage`. **Modèle :** `claude-opus-5-5`, ou `claude-sonnet-5-5` pour payer moins.
@@ -58,6 +58,7 @@ Tout se passe dans le menu **Managed Agents** de la Console. Les intitulés peuv
 
 ### 4. Un essai (menu Sessions, puis New session)
 - Choisis l'agent `Radar Décalage`, l'environnement `radar-decalage` et la mémoire `radar-historique` en lecture et écriture. Fixe un budget de 5 $.
+- Dépôt privé : ajoute aussi la ressource « GitHub repository » (voir « Si le dépôt est privé », plus bas).
 - Envoie : « Lance le radar de la semaine. »
 - Compte 45 à 60 minutes. À la fin :
   - le résumé s'affiche dans la session ;
@@ -67,6 +68,7 @@ Tout se passe dans le menu **Managed Agents** de la Console. Les intitulés peuv
 - **Nom :** `Radar du lundi`. Même agent, même environnement, même mémoire.
 - **Planification :** cron `41 5 * * 1`, fuseau `Africa/Casablanca`.
 - **Message de départ :** la dernière ligne de `deployments/radar-lundi.md`. **Budget :** 5 $.
+- Dépôt privé : ajoute aussi la ressource « GitHub repository » (voir « Si le dépôt est privé », plus bas).
 - Le bouton **Run** lance tout de suite une exécution d'essai.
 
 Ensuite, chaque lundi : menu Sessions, puis la dernière session pour lire le résumé et télécharger le rapport.
@@ -90,6 +92,30 @@ ant apply deploy/console/agents/radar-decalage.md deploy/console/environments/ra
 ```
 
 Nomme toujours les fichiers. Ne lance jamais `ant apply .` : le dépôt contient un plugin Claude Code dont les fichiers `agents/*.md` seraient pris pour des agents. Garde `claude-lock.json`. N'utilise qu'une seule méthode, la Console ou `ant apply` : une ressource créée dans la Console ne peut pas être reprise par `ant apply`.
+
+## Si le dépôt est privé
+
+Le dépôt peut être public ou privé. La règle reste la même : ton profil, ton commerce et tes données n'y entrent jamais.
+
+S'il est privé, l'agent ne peut plus le cloner seul. Tu donnes une fois à la Console un accès en lecture :
+
+1. **Un jeton GitHub pour ce seul dépôt.** Sur github.com : Settings, Developer settings, Personal access tokens, Fine-grained tokens, puis Generate new token.
+   - **Repository access :** Only select repositories, puis `abdelhfid-tech/claudecode` seul.
+   - **Permissions :** Contents en lecture seule (Read-only), rien d'autre. GitHub ajoute Metadata en lecture : c'est normal.
+   - **Expiration :** choisis une date, par exemple dans 90 jours. Mets un rappel dans ton agenda une semaine avant : un jeton expiré bloque le radar du lundi. Pour le renouveler : Regenerate token, puis remplace-le dans la Console (point 2).
+   - Si le dépôt appartient à une organisation, elle doit peut-être approuver le jeton.
+2. **La ressource « GitHub repository »**, à ajouter à la planification (menu Deployments, `Radar du lundi`, Edit) et à la session d'essai (New session) :
+   - **Dépôt :** `https://github.com/abdelhfid-tech/claudecode` ;
+   - **Jeton :** celui du point 1 ;
+   - **Branche :** celle de `branche.txt`, sinon `claude/social-trends-europe-francophonie-qqsste` ;
+   - **Chemin de montage :** `/workspace/claudecode`.
+
+   Si les écrans de la Console diffèrent, cherche « GitHub » ou « Repositories » dans le formulaire de la planification ou de la session.
+3. **Rien d'autre à changer.** L'agent trouve le dépôt déjà monté et passe sur la branche de `branche.txt` par le proxy git de la Console. Le jeton reste chez Anthropic : la Console l'injecte hors du conteneur. L'agent ne le voit jamais, et il n'apparaît dans aucune commande.
+
+Sans cette ressource, l'agent essaie de cloner le dépôt public. Si le clone échoue, il s'arrête proprement : aucune collecte, mémoire inchangée, et le résumé commence par « Radar non lancé : le dépôt abdelhfid-tech/claudecode n'a pas pu être cloné ».
+
+**Avec `ant apply` :** n'écris jamais le jeton dans un fichier du dépôt, ni dans `deployments/radar-lundi.md` ni ailleurs. Lance `ant apply` comme plus haut, puis ajoute la ressource « GitHub repository » dans la Console, sur la planification. Limite : cette ressource n'est pas dans les fichiers, donc `ant apply` ne la connaît pas. Après chaque nouveau `ant apply` de la planification, vérifie dans la Console qu'elle est toujours là, et remets-la si besoin.
 
 ## À savoir
 

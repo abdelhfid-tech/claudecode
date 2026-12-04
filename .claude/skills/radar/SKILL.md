@@ -39,5 +39,5 @@ sh plugins/radar-decalage/scripts/radar.sh semaine --dry-run
 ## À savoir
 
 - L'espace de travail est `./workspace`, à la racine. Il est exclu de git. Dans une session cloud, il part vide : les vrais relevés sont sur le serveur (`/var/lib/radar-decalage`) ou dans la mémoire de l'agent Console. Ne conclus rien sur un espace vide : dis « pas de relevé récent ici » et demande le plan du serveur ou de la Console (étape 0 de `radar-review`).
-- Rien de l'espace de travail ne va dans le dépôt : il est public.
+- Rien de l'espace de travail ne va dans le dépôt, qu'il soit public ou privé.
 - La liste de toutes les commandes, avec un exemple chacune, est dans `plugins/radar-decalage/README.md`.

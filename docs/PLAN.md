@@ -28,7 +28,7 @@ Version 2, validée sur le principe le 28 novembre 2026.
 - Lecture de la page officielle de PayPal pour le Maroc : 9 modèles d'activité en dépendent.
 
 **Abandonné**
-- La collecte sur GitHub : le dépôt est public, la collecte tourne sur votre serveur.
+- La collecte sur GitHub : les données n'entrent pas dans le dépôt, la collecte tourne sur votre serveur.
 - Les classements Google Play, Google News, Bluesky et Mastodon, les vues Wikipedia par article, Product Hunt, la recherche GitHub (section 5).
 
 **Signaux du relevé du 3 décembre**
@@ -332,8 +332,8 @@ Le nom `radar-decalage` remplace `trend-radar`, qui existe déjà ailleurs. Le c
 
 - **Un seul écrivain par fichier**, données en texte, en ajout seul.
 - **Pas de base de données** : le code relit les fichiers à chaque commande.
-- **Les données restent sur votre serveur** (`/var/lib/radar-decalage`), écrites par le seul collecteur. Le dépôt étant public, rien n'est publié sur GitHub.
-- **Les propositions de Claude** (termes à suivre, variantes en darija) ne sont interrogées qu'après votre accord : Claude les ajoute alors dans `workspace/config/terms.toml` avec le statut « validé ». Pas de demande de fusion : vos termes ne vont pas dans le dépôt public.
+- **Les données restent sur votre serveur** (`/var/lib/radar-decalage`), écrites par le seul collecteur. Le dépôt, public ou privé, ne reçoit aucune donnée : rien n'est publié sur GitHub.
+- **Les propositions de Claude** (termes à suivre, variantes en darija) ne sont interrogées qu'après votre accord : Claude les ajoute alors dans `workspace/config/terms.toml` avec le statut « validé ». Pas de demande de fusion : vos termes ne vont pas dans le dépôt.
 
 ### 8.3 Exécution
 
@@ -452,7 +452,7 @@ Les commandes qui publient ou dépensent ne se déclenchent jamais seules.
 **Licences**
 - Usage interne en V1. Chaque source porte un champ « publiable » ; Product Hunt, Pinterest et les points d'accès Google ne le sont pas.
 - Tout ce qui sera publié un jour, prédictions publiques comprises, ne repose que sur des sources publiables : Wikimedia, recherche App Store, pages officielles.
-- **Le dépôt reste public (votre décision) : il ne reçoit aucune donnée brute.** La collecte et les données sont sur votre serveur ; GitHub ne fait que les tests.
+- **Le dépôt, public (votre décision) ou privé plus tard, ne reçoit aucune donnée brute.** La collecte et les données sont sur votre serveur ; GitHub ne fait que les tests.
 
 **Budget**
 - 0 € : aucun adaptateur payant n'est écrit. Chacun vous sera soumis avec son prix vérifié ; sa clé irait dans `/etc/radar-decalage.env` sur le serveur.
@@ -499,7 +499,7 @@ La collecte passe en premier, parce qu'une arrivée non capturée ne se date plu
 **Prises le 28 novembre 2026**
 1. **Plan** : validé dans son principe.
 2. **Profil** : résident en France et au Maroc, darija maîtrisée, aucun canal ni audience existants. Une société existante de l'utilisateur, sans lien avec le projet, n'entre pas dans le profil.
-3. **Dépôt** : reste public. Conséquence : aucune donnée collectée n'y entre ; la collecte tourne sur votre serveur Hostinger.
+3. **Dépôt** : reste public. Conséquence : aucune donnée collectée n'y entre ; la collecte tourne sur votre serveur Hostinger. S'il passe en privé, la règle ne change pas ; le README à la racine dit quoi régler (serveur, agent Console, marketplace).
 4. **Contenu réactif** : niveau A, brouillons validés par vous avant toute publication (section 3).
 5. **Structure juridique** : à définir. À vérifier avec un expert-comptable avant le premier encaissement : micro-entreprise en France, auto-entrepreneur au Maroc, ou facturation par une société existante si son objet le permet. Les portes acheteur et vendeur du radar (module C) en dépendent.
 6. **Identifiant envoyé aux sites** : générique. Wikimedia demande un moyen de joindre l'opérateur d'un robot ; un identifiant générique est accepté. Un contact peut être ajouté plus tard par le réglage `RADAR_CONTACT`, sur votre seul accord.

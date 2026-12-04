@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Installe (ou met à jour) le radar sur un serveur Ubuntu ou Debian, par exemple un VPS Hostinger.
-#   - code dans /opt/radar-decalage (copie du dépôt public, mise à jour en relançant ce script) ;
-#   - données dans /var/lib/radar-decalage, jamais sur GitHub (dépôt public) ;
+#   - code dans /opt/radar-decalage (copie du dépôt, mise à jour en relançant ce script) ;
+#   - données dans /var/lib/radar-decalage, jamais sur GitHub (dépôt public ou privé) ;
 #   - collecte par cron sous un utilisateur système dédié « radar », sans droits d'administration.
 # Usage : sudo bash install.sh        (relancer le même script pour mettre à jour)
+# Dépôt privé : clé de déploiement en lecture seule, REPO_URL=git@github.com:… et GIT_SSH_COMMAND
+# (deploy/README.md, « Si le dépôt est privé »).
 set -euo pipefail
 
 REPO_URL="${REPO_URL:-https://github.com/abdelhfid-tech/claudecode.git}"
@@ -46,16 +48,24 @@ if [ "$rc" = 2 ] && [ "$BRANCH" != main ]; then
   echo "La branche « $BRANCH » n'existe plus sur GitHub (fusionnée ?) : installation depuis « main »." >&2
   BRANCH=main
 elif [ "$rc" != 0 ]; then
-  echo "GitHub injoignable ou branche « $BRANCH » introuvable : vérifiez la connexion, puis relancez." >&2
+  echo "GitHub injoignable, branche « $BRANCH » introuvable, ou accès refusé à $REPO_URL : vérifiez la connexion, puis relancez." >&2
+  echo "Si le dépôt est privé : clé de déploiement, REPO_URL=git@github.com:… et GIT_SSH_COMMAND (deploy/README.md, « Si le dépôt est privé »)." >&2
   exit 1
 fi
 
 if [ -d "$APP_DIR/.git" ]; then
-  git -C "$APP_DIR" fetch -q --depth 1 origin "$BRANCH"
+  git -C "$APP_DIR" fetch -q --depth 1 origin "$BRANCH" || {
+    echo "Mise à jour impossible : GitHub refuse ou ne répond pas pour $(git -C "$APP_DIR" remote get-url origin)." >&2
+    echo "Si le dépôt est devenu privé : sudo git -C $APP_DIR remote set-url origin <adresse git@github.com:…>, puis la clé de déploiement (deploy/README.md, « Si le dépôt est privé »)." >&2
+    exit 1
+  }
   git -C "$APP_DIR" checkout -q --force FETCH_HEAD
   echo "Code mis à jour ($BRANCH) : $(git -C "$APP_DIR" log -1 --format='%h %s')"
 else
-  git clone -q --depth 1 --branch "$BRANCH" "$REPO_URL" "$APP_DIR"
+  git clone -q --depth 1 --branch "$BRANCH" "$REPO_URL" "$APP_DIR" || {
+    echo "Clone impossible depuis $REPO_URL. Si le dépôt est privé : clé de déploiement (deploy/README.md, « Si le dépôt est privé »)." >&2
+    exit 1
+  }
   echo "Code installé ($BRANCH) : $(git -C "$APP_DIR" log -1 --format='%h %s')"
 fi
 git -C "$APP_DIR" config radar.branche "$BRANCH"

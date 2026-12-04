@@ -23,10 +23,12 @@ TELEPHONE_INTL = re.compile(r"(?<![\w+])(?:\+|00)(?:212|33)[ .]?(?:\(0\)[ .]?)?[
 TELEPHONE_LOCAL = re.compile(r"(?<![\w+.,/-])0[5-7](?:[ .]?\d){8}(?!\d)")
 COURRIEL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 
-# Adresses publiques déjà présentes, vérifiées une par une : l'attribution des commits, et deux contacts
-# publics cités par l'étude des sources (docs/etude/sources-open.md).
+# Adresses publiques déjà présentes, vérifiées une par une : l'attribution des commits, deux contacts
+# publics cités par l'étude des sources (docs/etude/sources-open.md), et l'utilisateur SSH de GitHub
+# (git@github.com:…, clone d'un dépôt privé par clé de déploiement : deploy/README.md), qui n'est pas un courriel.
 COURRIELS_PERMIS = {
     "noreply@anthropic.com",
+    "git@github.com",
     "hello@producthunt.com",
     "radar@cloudflare.com",
 }

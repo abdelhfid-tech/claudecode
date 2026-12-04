@@ -56,7 +56,7 @@ Demandez à Claude Code de republier l'artifact du tableau de bord :
 - les jeux privés déjà publiés restent en place.
 
 L'adresse de l'artifact se note dans votre mémoire privée (la mémoire de l'agent de la
-Console, ou vos notes). **Elle ne va jamais dans le dépôt**, qui est public. Il en va de même
+Console, ou vos notes). **Elle ne va jamais dans le dépôt**, qu'il soit public ou privé. Il en va de même
 pour les adresses des autres documents privés.
 
 ## 3. Les jeux privés

@@ -2,7 +2,7 @@
 
 Deux éléments, sur le même serveur :
 
-1. **Le radar** (Python, sans dépendance) collecte chaque jour, calcule le plan du lundi et prépare les candidats du contenu réactif. Ses données restent sur le serveur, jamais sur GitHub : le dépôt est public.
+1. **Le radar** (Python, sans dépendance) collecte chaque jour, calcule le plan du lundi et prépare les candidats du contenu réactif. Ses données restent sur le serveur, jamais sur GitHub, que le dépôt soit public ou privé.
 2. **Trois flux n8n** :
    - « Radar : contenu réactif » reçoit les candidats, demande à Claude d'en choisir un et de rédiger un brouillon, vous l'envoie sur Telegram, puis attend votre décision. Rien n'est publié sans vous (niveau A) ;
    - « Radar : plan de la semaine » envoie chaque lundi le plan du magasin et ses brouillons ;
@@ -43,6 +43,8 @@ sudo BRANCH="$BRANCHE" bash install-radar.sh
 
 Le script retient la branche installée. Si elle disparaît de GitHub après une fusion, la mise à jour passe d'elle-même à `main`.
 
+Dépôt privé : `curl` ne peut plus lire le script. Suivez « Si le dépôt est privé », juste après la liste ci-dessous.
+
 Le script :
 - vérifie Python 3.11 ou plus, git et cron, et les installe s'il le faut (Ubuntu 22.04 ou 24.04, Debian 12) ;
 - installe le code dans `/opt/radar-decalage` et crée l'utilisateur système `radar`, sans droits d'administration ;
@@ -50,6 +52,39 @@ Le script :
 - programme le radar (fichier `/etc/cron.d/radar-decalage`) : la collecte chaque jour, suivie du rattrapage, les tendances toutes les 2 heures, la reprise du plan que n8n n'a pas reçu, et le radar complet du lundi (voir plus bas).
 
 `radar-run` tourne toujours sous l'utilisateur `radar`, même lancé en administrateur : `sudo radar-run …` suffit.
+
+### Si le dépôt est privé
+
+Le serveur lit alors le dépôt avec une **clé de déploiement** : une clé SSH qui n'ouvre que ce dépôt, en lecture seule.
+
+1. Créez la clé, pour l'utilisateur `radar` (une seule fois) :
+
+   ```bash
+   id -u radar >/dev/null 2>&1 || sudo useradd --system --home-dir /var/lib/radar-decalage --shell /usr/sbin/nologin radar
+   sudo install -d -m 700 -o radar -g radar /var/lib/radar-decalage/.ssh
+   sudo -u radar ssh-keygen -t ed25519 -N "" -C "serveur radar, lecture seule" -f /var/lib/radar-decalage/.ssh/id_ed25519
+   sudo cat /var/lib/radar-decalage/.ssh/id_ed25519.pub     # la clé publique, à copier
+   ```
+
+2. Sur GitHub, dans le dépôt : **Settings > Deploy keys > Add deploy key**. Titre : `serveur radar`. Collez la clé publique. Laissez **« Allow write access » décoché** : le serveur lit le dépôt, il n'y écrit jamais.
+
+3. Installez, ou mettez à jour, par l'adresse SSH du dépôt :
+
+   ```bash
+   BRANCHE=claude/social-trends-europe-francophonie-qqsste   # « main » une fois cette branche fusionnée
+   DEPOT=git@github.com:abdelhfid-tech/claudecode.git
+   CLE="ssh -i /var/lib/radar-decalage/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+   [ -d /opt/radar-decalage/.git ] || sudo GIT_SSH_COMMAND="$CLE" git clone -q --depth 1 --branch "$BRANCHE" "$DEPOT" /opt/radar-decalage
+   sudo git -C /opt/radar-decalage remote set-url origin "$DEPOT"   # utile si le radar était installé avant le passage en privé
+   sudo GIT_SSH_COMMAND="$CLE" git -C /opt/radar-decalage fetch -q --depth 1 origin "$BRANCHE"
+   sudo git -C /opt/radar-decalage show FETCH_HEAD:deploy/hostinger/install.sh > install-radar.sh
+   less install-radar.sh            # relisez le script avant de le lancer (q pour quitter)
+   sudo REPO_URL="$DEPOT" GIT_SSH_COMMAND="$CLE" BRANCH="$BRANCHE" bash install-radar.sh
+   ```
+
+   Gardez ces lignes : chaque mise à jour les relance (sans l'étape 1). La première connexion enregistre la clé de GitHub sur le serveur (`accept-new`).
+
+Si GitHub refuse l'accès (clé absente des Deploy keys, adresse en `https://` au lieu de `git@github.com:`), le script le dit et s'arrête sans rien changer.
 
 Premier relevé, tout de suite :
 
@@ -69,11 +104,11 @@ sudo radar-run incitations --pays MA --pour produit_importe      # aides et frei
 
 Toutes les commandes, avec un exemple chacune : [plugins/radar-decalage/README.md](../plugins/radar-decalage/README.md).
 
-**Mise à jour** : relancez `sudo bash install-radar.sh`, puis réimportez les flux n8n s'ils ont changé (voir l'étape 4). Vos données, votre profil et vos réglages ne sont pas touchés.
+**Mise à jour** : relancez `sudo bash install-radar.sh` (dépôt privé : les lignes de l'étape 3 de « Si le dépôt est privé »), puis réimportez les flux n8n s'ils ont changé (voir l'étape 4). Vos données, votre profil et vos réglages ne sont pas touchés.
 
 **Profil** : `sudo -u radar nano /var/lib/radar-decalage/profile.toml` (pays vendeurs, langues, heures). Il reste sur le serveur.
 
-**Votre assortiment** : copiez `config/assortiment.toml` dans `/var/lib/radar-decalage/config/assortiment.toml` (le dossier existe déjà) et remplacez les familles par les vôtres. Il reste sur le serveur, hors du dépôt public.
+**Votre assortiment** : copiez `config/assortiment.toml` dans `/var/lib/radar-decalage/config/assortiment.toml` (le dossier existe déjà) et remplacez les familles par les vôtres. Il reste sur le serveur, hors du dépôt.
 
 **Vos coûts d'achat** (pour la commande de saison) : copiez `config/couts.example.toml` dans `/var/lib/radar-decalage/config/couts.toml` et remplissez-le : `sudo -u radar nano /var/lib/radar-decalage/config/couts.toml`. Puis `sudo radar-run commande --saison ramadan --budget 15000`.
 
@@ -104,7 +139,7 @@ Le flux appelle l'API Claude une fois par jour, et une fois par tendance que vou
 
 Les trois flux sont dans [`n8n/`](n8n/) : contenu réactif, plan de la semaine, alerte d'erreur. Commencez par le premier.
 
-1. Téléchargez [`n8n/radar-contenu-reactif.json`](n8n/radar-contenu-reactif.json) (bouton « Download raw file » sur GitHub).
+1. Téléchargez [`n8n/radar-contenu-reactif.json`](n8n/radar-contenu-reactif.json) (bouton « Download raw file » sur GitHub, connecté à votre compte si le dépôt est privé).
 2. Dans n8n : Workflows, puis « Import from File ».
 3. Créez les identifiants (menu Credentials), puis choisissez-les sur chaque nœud :
 
@@ -139,7 +174,7 @@ Chaque lundi vers 06:00 (heure du serveur), après la détection et les règles,
 - puis les brouillons de Claude : 3 statuts WhatsApp, une publication Instagram, un message aux pros, une idée de contenu, une initiative à tester, et la liste « À vérifier ».
 
 1. Importez [`n8n/radar-plan-semaine.json`](n8n/radar-plan-semaine.json), choisissez les mêmes identifiants que pour le premier flux (Header Auth « X-Radar-Token », clé Anthropic, Telegram).
-2. Dans son nœud **Réglages**, remplissez `telegram_chat_id` et décrivez votre commerce en une phrase (`commerce`). Cette phrase reste dans votre n8n, jamais dans le dépôt public.
+2. Dans son nœud **Réglages**, remplissez `telegram_chat_id` et décrivez votre commerce en une phrase (`commerce`). Cette phrase reste dans votre n8n, jamais dans le dépôt.
 3. Activez le flux, copiez l'adresse de production du nœud **Plan du radar** (elle se termine par `/webhook/radar-semaine`).
 4. Sur le serveur, ajoutez `RADAR_N8N_SEMAINE_WEBHOOK=<cette adresse>` dans `/etc/radar-decalage.env`, puis testez : `sudo radar-run liaison --semaine`, et `sudo radar-run semaine --post`.
 
