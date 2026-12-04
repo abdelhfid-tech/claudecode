@@ -217,7 +217,7 @@ def test_content_of_the_main_datasets(tmp_path, configs):
     demande = read(out, "demande")["rows"]
     assert [(r["suggestion"], r["nouvelle"]) for r in demande] == [("labubu fès", "oui"), ("labubu prix maroc", "non")]
     sante = {r["source"]: r for r in read(out, "sante")["rows"]}
-    assert sante["wikimedia_country"]["active"] == "non" and "coupée" in sante["wikimedia_country"]["note"]
+    assert "wikimedia_country" not in sante                     # une source coupée n'encombre plus l'état du relevé
     assert sante["apple_charts"]["libelle"] == "Classements App Store" and sante["apple_charts"]["verdict"]
     assert sante["autocomplete_assortiment"]["dernier_passage"].startswith(DAY2.isoformat())
     lib = read(out, "libelles")["rows"]
