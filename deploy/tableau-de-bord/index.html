@@ -497,11 +497,11 @@
       <circle class="blip" cx="138" cy="66" r="4"></circle><circle class="blip" cx="62" cy="128" r="3"></circle>
     </svg>
     <div class="rd-kicker">
-      <span class="rd-chip-date" data-draw="releve" data-source="etat">Relevé en cours de chargement</span>
+      <span class="rd-chip-date" data-draw="releve" data-source="etat">—</span>
     </div>
     <h1 class="rd-title">Radar Décalage</h1>
     <p class="rd-lede"><b data-draw="nb-apps" data-source="nb_apps" class="dash-skeleton">—</b> apps qui marchent dans un pays d'origine suivi manquent en France ou au Maroc, <b data-draw="nb-demande" data-source="nb_demande" class="dash-skeleton">—</b> recherches faites au Maroc montrent une demande locale, et <b data-draw="nb-saisir" data-source="nb_tendances_a_saisir" class="dash-skeleton">—</b> tendances sont installées à Casablanca mais pas encore à Fès.</p>
-    <p class="rd-note" data-draw="note-releve" data-source="etat">Les montants sont des estimations du modèle : la chance de décoller, ce que l'activité rapporte si elle décolle, et la moyenne entre échecs et réussites.</p>
+    <p class="rd-note" data-draw="note-releve" data-source="etat">—</p>
   </header>
 
   <nav class="rd-tabs" role="tablist" aria-label="Rubriques">
@@ -577,7 +577,7 @@
       <div class="rd-head">
         <span class="rd-eyebrow">Ce qui bouge</span>
         <h2 class="rd-h2">Depuis la semaine dernière</h2>
-        <p class="rd-sub" data-draw="changements-depuis" data-source="changements">Chaque export garde un instantané de la semaine, et le compare au précédent.</p>
+        <p class="rd-sub" data-draw="changements-depuis" data-source="changements">—</p>
       </div>
       <div class="rd-sumrow dash-skeleton" data-draw="changements-resume" data-source="changements_par_sens"></div>
       <div class="rd-grid dash-skeleton" data-draw="changements" data-source="changements changements_par_jeu etat"></div>
@@ -683,7 +683,7 @@
     <section class="rd-sec" id="a-saisir">
       <div class="rd-head">
         <span class="rd-eyebrow">Le décalage</span>
-        <h2 class="rd-h2" data-draw="titre-a-saisir" data-source="etat">À saisir à Fès</h2>
+        <h2 class="rd-h2" data-draw="titre-a-saisir" data-source="etat">—</h2>
         <p class="rd-sub">Ce qui est installé à Casablanca et pas encore à Fès : des tendances (suivi ville par ville) et des produits (radar produits). Chaque carte dit pourquoi, et ce qu'il faut vérifier avant de vendre.</p>
       </div>
       <div class="rd-cols">
@@ -772,7 +772,7 @@
       <div class="rd-head">
         <span class="rd-eyebrow">Apps</span>
         <h2 class="rd-h2">Apps qui marchent ailleurs et manquent ici</h2>
-        <p class="rd-sub"><span data-draw="apps-origines" data-source="libelles">Meilleur rang dans l'App Store d'un pays d'origine suivi</span>, et disponibilité en France et au Maroc. Les apps des grands groupes ne se copient pas : seules celles de petits éditeurs sont des occasions.</p>
+        <p class="rd-sub"><span data-draw="apps-origines" data-source="libelles">—</span>, et disponibilité en France et au Maroc. Les apps des grands groupes ne se copient pas : seules celles de petits éditeurs sont des occasions.</p>
       </div>
       <div class="rd-chips" role="group" aria-label="Filtrer par éditeur">
         <button type="button" class="rd-chip" id="apps-toutes" aria-pressed="true">Toutes</button>
@@ -1325,9 +1325,9 @@
 
   dash.draw('titre-a-saisir', (el) => {
     const s = window.rd.ready(el, ['etat']);
-    if (s !== 'ok') return;
-    const row = dash.data('etat').data.find((r) => r.jeu === 'a_saisir');
-    if (row && row.titre) el.textContent = row.titre;
+    if (s === 'loading') return;
+    const row = s === 'ok' ? dash.data('etat').data.find((r) => r.jeu === 'a_saisir') : null;
+    el.textContent = (row && row.titre) || 'À saisir';
   });
 </script>
 
@@ -1562,7 +1562,8 @@
   dash.draw('changements-depuis', (el) => {
     const R = window.rd;
     const s = R.ready(el, ['changements']);
-    if (s !== 'ok') return;
+    if (s === 'loading') return;
+    if (s !== 'ok') { el.textContent = 'Chaque export garde un instantané de la semaine, et le compare au précédent.'; return; }
     const rows = dash.data('changements').data;
     if (!rows.length) { el.textContent = "Pas encore de comparaison : les changements apparaissent dès qu'il existe un instantané d'une semaine précédente."; return; }
     el.textContent = `Comparé à la semaine du ${R.frDate(rows[0].depuis)} : un produit qui arrive à Fès, une app qui apparaît, une recherche nouvelle.`;
@@ -2177,9 +2178,9 @@
 
   dash.draw('apps-origines', (el) => {
     const s = window.rd.ready(el, ['libelles']);
-    if (s !== 'ok') return;
-    const names = dash.data('libelles').data.filter((r) => r.genre === 'origine').map((r) => r.libelle);
-    if (names.length) el.textContent = `Meilleur rang dans l'App Store d'un pays d'origine suivi (${names.join(', ')})`;
+    if (s === 'loading') return;
+    const names = s === 'ok' ? dash.data('libelles').data.filter((r) => r.genre === 'origine').map((r) => r.libelle) : [];
+    el.textContent = `Meilleur rang dans l'App Store d'un pays d'origine suivi${names.length ? ` (${names.join(', ')})` : ''}`;
   });
 
   for (const [id, value] of [['#apps-toutes', false], ['#apps-petits', true]]) {
