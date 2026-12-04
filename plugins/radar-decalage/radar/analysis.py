@@ -17,8 +17,10 @@ from .storage import RawStore
 # Marchés d'origine des tendances : USA et pays sentinelles, Golfe (Dubaï, Riyad) et Chine (App Store seulement).
 ORIGIN_ZONES = ("US", "GB", "CA", "AU", "DE", "JP", "MX", "AE", "SA", "CN")
 TARGET_ZONES = ("FR", "BE", "CH", "MA", "DZ", "TN", "SN", "CI")
-# Vitrines ouvertes en 2020 : la date de sortie y est tronquée à l'ouverture (avril 2020).
-TRUNCATED_STOREFRONTS = {"MA", "CI", "SN", "DZ", "TN"}
+# Vitrines dont la date de sortie est tronquée à l'ouverture (avril 2020). Relevé du 3 décembre
+# 2026 : aucune date antérieure à avril 2020 au Maroc ni en Côte d'Ivoire, alors que le Sénégal,
+# l'Algérie et la Tunisie en ont chacun près de 200. Seules MA et CI sont donc tronquées.
+TRUNCATED_STOREFRONTS = {"MA", "CI"}
 REWARD_APP = re.compile(r"reward|cashback|coupon|\bearn\b|points|gagne|récompense|bons? plans?", re.I)
 
 
@@ -68,8 +70,8 @@ def chart_ranks(records: Iterable[dict[str, Any]], chart: str = "top-free",
 def age_days(meta: dict[str, Any], today: date) -> int | None:
     """Ancienneté d'après la date de sortie, seulement si elle vient d'une vitrine fiable.
 
-    La date est tronquée à l'ouverture des vitrines ouvertes en 2020 (Maroc, Côte
-    d'Ivoire, Sénégal, Algérie, Tunisie) : elle n'est pas utilisée quand elle en vient.
+    La date est tronquée à l'ouverture de la vitrine au Maroc et en Côte d'Ivoire
+    (avril 2020) : elle n'est pas utilisée quand elle en vient.
     """
     if meta.get("meta_zone") in TRUNCATED_STOREFRONTS or not meta.get("release_date"):
         return None
@@ -109,13 +111,21 @@ def is_independent(publisher: str, patterns: list[re.Pattern[str]]) -> bool | No
 
 def gaps(store: RawStore, day: date | None = None, max_origin_rank: int = 50,
          targets: tuple[str, ...] = ("FR", "MA"), include_established: bool = False,
-         independent_only: bool = False) -> list[dict[str, Any]]:
+         independent_only: bool = False, relay_origins: tuple[str, ...] = ()) -> list[dict[str, Any]]:
     """Apps fortes dans un marché d'origine, indisponibles dans au moins une cible.
 
     Par défaut, seules les apps de moins de trois ans (ou d'âge inconnu) sont des
     tendances candidates ; `include_established` ajoute les absences structurelles
     (apps établies), utiles pour les clones localisés. Les services nationaux établis
     ne sont jamais retenus.
+
+    `relay_origins` (par exemple ("FR",) pour la cible MA) : une app classée dans une
+    vitrine relais, et disponible là, compte aussi, sans filtre d'âge (couloir France
+    vers Maroc). Sa ligne porte alors le champ `relais` ({vitrine: rang}).
+
+    Chaque ligne porte aussi `adopte` ({cible: rang} quand l'app est classée dans la
+    cible) et `en_avance` (cibles où l'app est disponible alors qu'elle ne l'est pas
+    aux États-Unis).
     """
     d_lookup = latest_day(store, "apple_lookup", day)
     d_charts = latest_day(store, "apple_charts", day)
@@ -132,16 +142,18 @@ def gaps(store: RawStore, day: date | None = None, max_origin_rank: int = 50,
     for app, zone_avail in avail.items():
         app_ranks = ranks.get(app, {})
         origin = {z: r for z, r in app_ranks.items() if z in ORIGIN_ZONES and r <= max_origin_rank}
-        if not origin:
+        relay = {z: r for z, r in app_ranks.items()
+                 if z in relay_origins and r <= max_origin_rank and zone_avail.get(z) == 1}
+        if not origin and not relay:
             continue
         missing = [t for t in targets if zone_avail.get(t) == 0]
         if not missing:
             continue
         age = age_days(meta.get(app, {}), today)
         cls = classify(zone_avail, n_store, age)
-        if cls == "nationale établie" or (cls == "établie" and not include_established):
+        if cls == "nationale établie" or (cls == "établie" and not include_established and not relay):
             continue
-        best_zone, best_rank = min(origin.items(), key=lambda kv: kv[1])
+        best_zone, best_rank = min((origin or relay).items(), key=lambda kv: kv[1])
         name = info.get(app, {}).get("name") or meta.get(app, {}).get("name", "")
         flags = []
         unconfirmed = [t for t in missing if prev_avail.get(app, {}).get(t) != 0]
@@ -149,8 +161,12 @@ def gaps(store: RawStore, day: date | None = None, max_origin_rank: int = 50,
             flags.append(f"absence non confirmée ({', '.join(unconfirmed)}) : un seul relevé négatif")
         if sum(zone_avail.values()) == 1:
             flags.append("une seule vitrine : service national ou lancement en cours ?")
-        if REWARD_APP.search(name):
+        reward = bool(REWARD_APP.search(name))
+        if reward:
             flags.append("app à récompenses : rang faussé")
+        if relay:
+            flags.append("classée en " + ", ".join(f"{z} (n°{r})" for z, r in sorted(relay.items()))
+                         + " : couloir relais")
         publisher = info.get(app, {}).get("artist", "")
         independent = is_independent(publisher, patterns)
         if independent_only and not independent:
@@ -165,6 +181,9 @@ def gaps(store: RawStore, day: date | None = None, max_origin_rank: int = 50,
             "target_status": {t: ("disponible" if zone_avail.get(t) else "indisponible") for t in TARGET_ZONES
                               if t in zone_avail},
             "age_days": age, "class": cls,
+            "adopte": {t: app_ranks[t] for t in TARGET_ZONES if t in app_ranks and zone_avail.get(t)},
+            "en_avance": [t for t in TARGET_ZONES if zone_avail.get(t) == 1 and zone_avail.get("US") == 0],
+            "relais": relay, "recompenses": reward, "une_seule_vitrine": sum(zone_avail.values()) == 1,
         })
     rows.sort(key=lambda r: (r["best_rank"], r["app"]))
     return rows
@@ -177,10 +196,25 @@ def arrivals(store: RawStore, source: str = "apple_lookup", confirm: int = 2) ->
     vide ou un incident d'un jour ne fabrique pas de fausse « arrivée ». Une app disponible
     dès le premier relevé n'a pas de date d'arrivée (elle est arrivée avant la collecte).
     """
+    return {(s["key"], s["zone"]): s["date"] for s in switches(store, source, confirm)["confirmees"]}
+
+
+def switches(store: RawStore, source: str = "apple_lookup", confirm: int = 2,
+             until: date | None = None) -> dict[str, list[dict[str, Any]]]:
+    """Bascules de « indisponible » à « disponible », par (app, vitrine).
+
+    « confirmees » : après `confirm` relevés négatifs de suite (vraies arrivées datées) ;
+    « a_verifier » : après moins de relevés négatifs (incident possible), jamais comptées
+    comme arrivées. Les jours où la vitrine n'a pas été relevée ne coupent pas la série.
+    """
     streak: dict[tuple[str, str], int] = {}
+    last_neg: dict[tuple[str, str], str] = {}
     confirmed_absent: set[tuple[str, str]] = set()
-    first_present: dict[tuple[str, str], str] = {}
+    confirmed: dict[tuple[str, str], dict[str, Any]] = {}
+    unconfirmed: dict[tuple[str, str], dict[str, Any]] = {}
     for d in store.days(source):
+        if until is not None and d > until:
+            break
         day_values: dict[tuple[str, str], int] = {}
         for r in store.read(source, d):
             if r.get("kind") == "availability":
@@ -188,13 +222,47 @@ def arrivals(store: RawStore, source: str = "apple_lookup", confirm: int = 2) ->
         for k, v in day_values.items():
             if v == 0:
                 streak[k] = streak.get(k, 0) + 1
+                last_neg[k] = d.isoformat()
                 if streak[k] >= confirm:
                     confirmed_absent.add(k)
-            else:
-                if k in confirmed_absent and k not in first_present:
-                    first_present[k] = d.isoformat()
-                streak[k] = 0
-    return first_present
+                continue
+            if k in confirmed_absent and k not in confirmed:
+                confirmed[k] = {"key": k[0], "zone": k[1], "date": d.isoformat(),
+                                "absences_avant": streak.get(k, 0), "derniere_absence": last_neg.get(k)}
+            elif streak.get(k, 0) and k not in confirmed:
+                unconfirmed[k] = {"key": k[0], "zone": k[1], "date": d.isoformat(),
+                                  "absences_avant": streak[k], "derniere_absence": last_neg.get(k)}
+            confirmed_absent.discard(k)
+            streak[k] = 0
+    order = lambda x: (x["date"], x["key"], x["zone"])  # noqa: E731
+    return {"confirmees": sorted(confirmed.values(), key=order),
+            "a_verifier": sorted((u for k, u in unconfirmed.items() if k not in confirmed), key=order)}
+
+
+def ranked_without_availability(store: RawStore, day: date | None = None,
+                                max_rank: int = 50) -> list[dict[str, Any]]:
+    """Apps classées dans un pays d'origine sans aucun relevé de disponibilité au dernier jour.
+
+    La liste de suivi est plafonnée : ces apps échappent à `gaps` sans bruit. On les compte.
+    """
+    d_lookup = latest_day(store, "apple_lookup", day)
+    d_charts = latest_day(store, "apple_charts", day)
+    if not d_charts:
+        return []
+    checked = set()
+    if d_lookup:
+        checked = {r["key"][4:] for r in store.read("apple_lookup", d_lookup)
+                   if r.get("kind") == "availability" and r["key"].startswith("ios:")}
+    ranks, info = chart_ranks(store.read("apple_charts", d_charts))
+    out = []
+    for app, zr in ranks.items():
+        origin = {z: r for z, r in zr.items() if z in ORIGIN_ZONES and r <= max_rank}
+        if not origin or app in checked:
+            continue
+        z, r = min(origin.items(), key=lambda kv: kv[1])
+        out.append({"app": app, "name": info.get(app, {}).get("name", ""), "best_origin": f"{z} n°{r}",
+                    "best_rank": r})
+    return sorted(out, key=lambda x: (x["best_rank"], x["app"]))
 
 
 def render_gaps(rows: list[dict[str, Any]], limit: int = 30) -> str:

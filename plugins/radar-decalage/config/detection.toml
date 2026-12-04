@@ -1,0 +1,91 @@
+# Seuils de la commande « detecter » (radar/detection.py).
+#
+# Ce fichier et config/priors.toml forment la VERSION DU MODÈLE : leur empreinte SHA-256
+# (après fusion avec <espace>/config/) est écrite dans chaque prédiction du journal.
+# Changer un seuil change la version. Une prédiction n'est jamais écrite deux fois pour la
+# même app, la même vitrine et la même version.
+#
+# [H] = hypothèse de départ, à remplacer par une mesure.
+
+[seuil]
+rang_max_origine = 30        # rang maximal dans un pays d'origine (top gratuit App Store)
+jours_classee_min = 2        # jours de relevé distincts à ce rang ou mieux, sur la fenêtre
+fenetre_jours = 14
+cibles = ["FR", "MA"]
+exclure_recompenses = true   # apps à récompenses : rang acheté, pas une tendance
+exclure_une_seule_vitrine = true  # service national ou lancement en cours : pas un décalage
+
+[couloir]
+# France vers Maroc : la France sert de pays relais pour le Maghreb (plan, section 6.2 B).
+# Pas de filtre d'âge ; les services nationaux établis restent écartés.
+relais = ["FR"]
+cible = "MA"
+rang_max = 30
+
+[force]
+# Sous ce nombre de relevés dans la fenêtre, la force est « provisoire » : niveau et
+# mouvement de rang seulement, sans note sur 100 ni stade (Mann-Kendall : 6 points au minimum).
+releves_min = 6
+fenetre_jours = 10
+familles_min = 2             # sous 2 familles de sources : « données insuffisantes (une seule source) »
+
+[prediction]
+horizon_jours = 90
+classe_par_defaut = "B"      # [H] app sans verrou connu (produit ou application sans verrou)
+# La probabilité écrite vient de la loi a priori (config/priors.toml), conditionnée à
+# l'ancienneté de l'app. Dès que le radar a daté lui-même assez d'arrivées (deux relevés
+# négatifs, puis un positif), elle est remplacée par la fréquence observée.
+recalage_min_cas = 30
+
+[resolution]
+releves_negatifs = 2         # « non arrivée » : les deux derniers relevés avant l'horizon sont négatifs
+grace_jours = 14             # sans relevé assez proche de l'horizon : annulée après ce délai
+
+[fes]
+avance = "casablanca"
+retard = "fes"
+semaines = 13                # suivi d'un sujet installé à Casablanca : 13 semaines
+releves_min = 12             # relevés hebdomadaires nécessaires avant d'afficher une fréquence
+semaines_de_suite = 2        # « en train d'arriver » à Fès deux relevés de suite
+
+[marqueurs]
+# Mots qui situent une suggestion d'autocomplétion dans un pays (« whatnot maroc »).
+MA = ["maroc", "morocco", "المغرب", "casablanca", "casa", "rabat", "marrakech", "tanger", "agadir", "fes"]
+FR = ["france", "paris", "lyon", "marseille"]
+
+# Termes reliés à des apps : identifiants publics de l'App Store. La classe de friction
+# reste une hypothèse [H] tant qu'elle n'est pas validée.
+[[lien]]
+terme = "whatnot"
+ios = ["1488269261"]
+classe = "B"
+
+[[lien]]
+terme = "vinted"
+ios = ["632064380"]
+classe = "B"
+
+[[lien]]
+terme = "temu"
+ios = ["1641486558"]
+classe = "B"
+
+[[lien]]
+terme = "tiktok-shop"
+ios = ["6801139069"]
+classe = "C"
+
+[[lien]]
+terme = "chatgpt"
+ios = ["6448311069"]
+classe = "B"
+
+[[lien]]
+terme = "claude-ai"
+ios = ["6473753684"]
+classe = "B"
+
+[[lien]]
+terme = "micro-drama"
+ios = ["1636235979", "6445905219", "6670430706", "6504849169", "6448176203"]
+classe = "B"

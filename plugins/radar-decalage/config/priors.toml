@@ -7,6 +7,13 @@
 # hypothèses [H] marquées comme telles.
 # p90 = 0 signifie « pas de borne haute connue » (∞ dans le dossier) : P90 pris à 10 ans.
 # blocked = true : bloqué tant que la porte de paiement est fermée (classe F au Maghreb).
+#
+# Utilisation par « detecter » : la loi est CONDITIONNÉE à l'ancienneté de l'app
+# (DelayPrior.conditional) ; une app encore absente sept ans après sa sortie n'a presque
+# plus de chance d'arriver. Ces chiffres ne sont pas recalés sur les dates de sortie
+# d'Apple (elles ne datent pas une ouverture tardive) : dès 30 arrivées datées par le radar
+# lui-même, la fréquence observée remplace la loi (config/detection.toml, recalage_min_cas).
+# Aucune probabilité de cette loi n'est affichée tant que le backtest ne l'a pas validée.
 
 as_of = 2026-11-28
 source = "docs/etude/diffusion-scoring.md, section 7.2 ; contre-vérification"

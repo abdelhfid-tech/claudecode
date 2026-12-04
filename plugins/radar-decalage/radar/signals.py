@@ -141,7 +141,12 @@ def half_life_after_peak(y: Sequence[float]) -> int | None:
 
 @dataclass
 class FamilySeries:
-    """Série d'une famille de sources pour une entité (stores, search, attention…)."""
+    """Série d'une famille de sources pour une entité (stores, search, attention…).
+
+    Les valeurs sont posées sur le calendrier, un point par période, sans trou : les pentes
+    se calculent par indice. radar/series.py fabrique ces séries (strength_values) et refuse
+    celles où trop de jours manquent.
+    """
     family: str
     values: list[float]                  # plus grand = plus fort (rangs à convertir avant)
     level: float = 0.0                   # niveau actuel déjà ramené à [0 ; 1] par une ancre propre à la source
@@ -186,6 +191,9 @@ def _clip(x: float) -> float:
 
 def strength(series: list[FamilySeries]) -> Strength:
     """Score de force à partir des séries de plusieurs familles de sources."""
+    for fs in series:
+        if any(v is None for v in fs.values):
+            raise ValueError(f"série {fs.family} avec des jours sans relevé : passez par series.strength_values")
     v_ref = math.log(2) / DOUBLING_PERIODS
     flags: list[str] = []
     rising, vel, acc, persist, burst, level = [], [], [], [], [], []

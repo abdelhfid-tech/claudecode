@@ -133,6 +133,38 @@ class DelayPrior:
         sigma = self.sigma_low if z < 0 else self.sigma_high
         return math.exp(self.mu + z * sigma)
 
+    def conditional(self, elapsed_days: float, horizon_days: float) -> float:
+        """P(arrivée dans les `horizon_days` jours qui viennent | rien après `elapsed_days` jours).
+
+        (cdf(a + h) − cdf(a)) / (1 − cdf(a)). Une app encore absente longtemps après sa
+        sortie n'a plus la même chance d'arriver qu'au premier jour : la masse déjà passée
+        (arrivées simultanées ou rapides) est retirée.
+        """
+        if horizon_days <= 0:
+            return 0.0
+        a = max(0.0, float(elapsed_days))
+        before = self.cdf(a)
+        rest = 1.0 - before
+        if rest <= 1e-12:
+            return 0.0
+        return max(0.0, min(1.0, (self.cdf(a + horizon_days) - before) / rest))
+
+    def conditional_quantile(self, elapsed_days: float, q: float) -> float | None:
+        """Jours restants d tels que conditional(elapsed, d) = q ; None si q n'est jamais atteint."""
+        if self.blocked or not 0 < q < 1:
+            return None
+        far = 100 * 365.0
+        if self.conditional(elapsed_days, far) <= q:
+            return None
+        lo, hi = 0.0, far
+        for _ in range(80):
+            mid = (lo + hi) / 2
+            if self.conditional(elapsed_days, mid) < q:
+                lo = mid
+            else:
+                hi = mid
+        return hi
+
     def updated_by_sentinel(self, observed_lag: float, prior_lag: float, rho: float = 0.5) -> "DelayPrior":
         """m' = m × exp(ρ [ln(ℓ_obs + 1) − ln(ℓ_prior + 1)]), appliqué aussi aux quantiles.
 

@@ -62,3 +62,27 @@ def test_gap_and_opportunity():
     assert opportunity_index(0.6, 0.0) == pytest.approx(0.6)
     assert opportunity_index(0.6, 0.6) == 0.0
     assert opportunity_index(0.0, 0.0) == 0.0
+
+
+def test_conditional_probability_removes_the_mass_already_passed(priors):
+    b = priors.get("B", "FR")
+    # Sans délai écoulé et sans masse simultanée, la loi conditionnelle est la loi elle-même.
+    assert b.conditional(0, 90) == pytest.approx(b.cdf(90))
+    # Une app toujours absente 7 ans après sa sortie n'a presque plus de chance d'arriver sous 90 jours.
+    assert b.conditional(2555, 90) < 0.02 < b.cdf(90)
+    expected = (b.cdf(180 + 90) - b.cdf(180)) / (1 - b.cdf(180))
+    assert b.conditional(180, 90) == pytest.approx(expected)
+    a = priors.get("A", "FR")  # masse simultanée de 10 % : retirée dès qu'on sait que rien n'est arrivé au jour 0
+    assert a.conditional(0, 30) == pytest.approx((a.cdf(30) - a.cdf(0)) / (1 - a.cdf(0)))
+    assert b.conditional(30, 0) == 0.0 and b.conditional(-5, 90) == b.conditional(0, 90)
+    assert priors.get("F", "MA").conditional(0, 365) == 0.0
+
+
+def test_conditional_quantile_inverts_the_conditional_probability(priors):
+    b = priors.get("B", "MA")
+    for elapsed in (0, 90, 400):
+        d = b.conditional_quantile(elapsed, 0.1)
+        assert b.conditional(elapsed, d) == pytest.approx(0.1, abs=1e-6)
+    # Après 7 ans d'absence, la part « jamais » domine : pas de P90 conditionnel.
+    assert b.conditional_quantile(2555, 0.9) is None
+    assert priors.get("F", "MA").conditional_quantile(0, 0.5) is None

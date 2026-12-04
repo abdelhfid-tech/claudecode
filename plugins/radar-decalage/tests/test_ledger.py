@@ -3,7 +3,8 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
-from radar.ledger import Ledger, LedgerError, brier, brier_skill, interval_score, scoreboard
+from radar.ledger import (Ledger, LedgerBusy, LedgerError, brier, brier_skill, date_fr, interval_score, render_board,
+                          scoreboard)
 
 T0 = datetime(2026, 11, 28, 12, 0, tzinfo=timezone.utc)
 EVENT = {"type": "ios_available", "app": "6760173601", "rule": "disponible dans la vitrine FR sur 3 relevés sur 7"}
@@ -146,3 +147,67 @@ def test_anchor(tmp_path):
     predict(led)
     entry = led.anchor(tmp_path / "anchors.jsonl", T0)
     assert entry["head"] == led.head() and entry["lines"] == 1
+
+
+def test_one_open_prediction_per_entity_zone_and_model_version(tmp_path):
+    clock = Clock(T0)
+    led = ledger(tmp_path, clock)
+    p = predict(led, 0.3, horizon=date(2027, 3, 1))
+    with pytest.raises(LedgerError, match="déjà ouverte"):
+        predict(led, 0.4, horizon=date(2027, 4, 1))  # même app, même vitrine, même version
+    assert led.open_keys() == {("ios:6760173601", "FR", "ios_available", "0.1.0")}
+    led.predict(entity="ios:6760173601", zone="MA", question="?", event=EVENT, horizon=date(2027, 3, 1),
+                probability=0.2, model_version="0.1.0")  # autre vitrine : permis
+    led.predict(entity="ios:6760173601", zone="FR", question="?", event=EVENT, horizon=date(2027, 3, 1),
+                probability=0.2, model_version="0.2.0")  # autre version du modèle : permis
+    clock.t = datetime(2027, 3, 2, tzinfo=timezone.utc)
+    led.resolve(p["id"], outcome=0, evidence={})
+    predict(led, 0.1, horizon=date(2027, 6, 1))  # la première est résolue : une nouvelle peut s'ouvrir
+
+
+def test_interval_without_upper_bound_is_counted_apart(tmp_path):
+    clock = Clock(T0)
+    led = ledger(tmp_path, clock)
+    a = predict(led, 0.3, entity="ios:a", interval={"p10": 20, "p50": 140, "p90": None})
+    b = predict(led, 0.1, entity="ios:b", interval={"p10": None, "p50": None, "p90": None})
+    with pytest.raises(LedgerError, match="incohérent"):
+        predict(led, 0.2, entity="ios:c", interval={"p10": 50, "p50": None, "p90": 10})
+    led.resolve(a["id"], outcome=1, evidence={}, observed_delay_days=40)
+    clock.t = datetime(2027, 7, 1, tzinfo=timezone.utc)
+    led.resolve(b["id"], outcome=0, evidence={})
+    board = scoreboard(led)
+    assert board["intervals_unbounded"] == 2 and board["mean_interval_score"] is None
+
+
+def test_lock_keeps_a_single_writer(tmp_path):
+    first = ledger(tmp_path)
+    second = Ledger(tmp_path / "ledger.jsonl", clock=Clock(T0), lock_timeout=0)
+    with first.lock():
+        predict(first, 0.3, entity="ios:a")  # le verrou est réentrant pour son détenteur
+        with pytest.raises(LedgerBusy):
+            predict(second, 0.4, entity="ios:b")
+        with pytest.raises(LedgerBusy):
+            second.anchor(tmp_path / "anchors.jsonl", T0)
+    predict(second, 0.4, entity="ios:b")
+    assert first.verify() == [] and len(first.predictions()) == 2
+
+
+def test_board_in_plain_french(tmp_path):
+    led = ledger(tmp_path)
+    board = scoreboard(led)
+    assert render_board(board, []).splitlines() == ["Journal intact.", "0 prévision ouverte, 0 résolue, 0 annulée.",
+                                                  "Pas encore de score : aucune prévision écrite."]
+    predict(led, 0.3, horizon=date(2027, 3, 3))
+    text = render_board(scoreboard(led), [])
+    assert "1 prévision ouverte" in text and "Premier bilan le 3 mars 2027." in text
+    assert render_board(scoreboard(led), ["ligne 2 : maillon précédent inattendu"]).startswith("Journal abîmé")
+    assert date_fr("2027-03-03") == "3 mars 2027"
+
+
+def test_ledger_command_speaks_french_and_keeps_json(workspace, capsys):
+    from radar import cli
+
+    assert cli.main(["ledger"]) == 0
+    assert "Journal intact." in capsys.readouterr().out
+    assert cli.main(["ledger", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["chain_ok"] is True

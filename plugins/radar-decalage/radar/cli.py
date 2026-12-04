@@ -242,13 +242,26 @@ def cmd_watchlist(args: argparse.Namespace) -> int:
 def cmd_gaps(args: argparse.Namespace) -> int:
     from . import analysis
 
+    store = RawStore(paths.data_dir())
     targets = tuple(t.strip() for t in args.targets.split(","))
-    rows = analysis.gaps(RawStore(paths.data_dir()), max_origin_rank=args.max_rank, targets=targets,
+    rows = analysis.gaps(store, max_origin_rank=args.max_rank, targets=targets,
                          include_established=args.established, independent_only=args.independants)
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=1))
-    else:
-        print(analysis.render_gaps(rows, args.limit))
+        return 0
+    print(analysis.render_gaps(rows, args.limit))
+    if "MA" in targets:
+        # Couloir France vers Maroc : classées en France, absentes au Maroc, sans filtre d'âge.
+        relay = [r for r in analysis.gaps(store, max_origin_rank=args.max_rank, targets=("MA",), relay_origins=("FR",),
+                                          independent_only=args.independants) if r["relais"]]
+        if relay:
+            print("\nClassées en France, absentes au Maroc (la France sert de relais vers le Maroc) :")
+            print(analysis.render_gaps(relay, args.limit))
+    unchecked = analysis.ranked_without_availability(store, max_rank=args.max_rank)
+    if unchecked:
+        examples = ", ".join(u["name"][:24] for u in unchecked[:4])
+        print(f"\n{len(unchecked)} app{'s' if len(unchecked) > 1 else ''} classée{'s' if len(unchecked) > 1 else ''} "
+              f"au rang {args.max_rank} ou mieux sans relevé de disponibilité (liste de suivi pleine) : {examples}.")
     return 0
 
 
@@ -430,18 +443,26 @@ def cmd_incitations(args: argparse.Namespace) -> int:
 
 
 def cmd_ledger(args: argparse.Namespace) -> int:
-    from .ledger import Ledger, scoreboard
+    from .ledger import Ledger, LedgerBusy, render_board, scoreboard
 
     folder = paths.workspace() / "ledger"
     led = Ledger(folder / "predictions.jsonl")
     anchors = folder / "anchors.jsonl"
     if args.anchor:
-        entry = led.anchor(anchors, datetime.now(timezone.utc))
-        print(f"empreinte de tête à publier hors du dépôt : {entry['head']} ({entry['lines']} lignes, {entry['at']})")
+        try:
+            entry = led.anchor(anchors, datetime.now(timezone.utc))
+        except LedgerBusy:
+            print("Empreinte non notée : le journal est utilisé par une autre commande. Réessayez dans une minute.",
+                  file=sys.stderr)
+            return 3
+        print(f"Empreinte à publier hors du dépôt : {entry['head']} ({entry['lines']} lignes, {entry['at']})")
         return 0
     problems = led.verify(anchors)
     board = scoreboard(led)
-    print(json.dumps({"chain_ok": not problems, "problems": problems, **board}, ensure_ascii=False, indent=1))
+    if getattr(args, "json", False):
+        print(json.dumps({"chain_ok": not problems, "problems": problems, **board}, ensure_ascii=False, indent=1))
+    else:
+        print(render_board(board, problems))
     return 1 if problems else 0
 
 

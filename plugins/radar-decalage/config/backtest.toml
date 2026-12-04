@@ -1,0 +1,43 @@
+# Backtest pré-enregistré (plan, section 7 ; étude diffusion-scoring, section 8).
+#
+# Ce fichier et config/backtest_cases.toml sont FIGÉS : ils sont commités avant toute
+# exécution. Leur empreinte SHA-256, avec celle de config/priors.toml, nomme la version du
+# backtest et son journal (<espace>/ledger/backtest-<version>.jsonl). Changer une seule
+# ligne change la version : l'ancien journal reste, le nouveau s'écrit à côté.
+#
+# Pas de réseau : les cas viennent de l'étude (section 8.1), datés à la main.
+
+gel = 2026-12-04
+zones = ["FR", "MA"]
+horizons = [30, 90, 365]
+quantiles = [0.1, 0.5, 0.9]   # intervalle à 80 % : du P10 au P90
+
+[references]
+taux_de_base = "part des couples cas-pays arrivés à chaque horizon, apprise sur les cas d'ajustement (B0)"
+delai_constant_jours = 90     # B1 : « toujours 3 mois »
+table_de_classes = "config/priors.toml sans mise à jour par pays relais (B2) : c'est le modèle testé ici"
+
+[criteres]
+# Plan, section 7, point 4, et étude, section 8.2, point 7. Évalués sur les cas de test seulement.
+bss_min = 0.0                 # Brier relatif au taux de base : strictement mieux que B0...
+horizons_bss = [90, 365]      # ...à 90 et à 365 jours
+couverture_min = 0.65         # part des délais réels dans l'intervalle à 80 % (bornes connues)
+couverture_max = 0.95
+couples_test_min = 8          # en dessous : « trop peu de cas pour conclure »
+sentinelle = "sans objet : la mise à jour par pays relais n'est pas branchée, le modèle est la table seule"
+echec = "radar en mode « veille et statut », sans probabilités affichées ; nouvel essai à 6 mois avec le journal"
+
+[regles]
+arrivee = "date tirée de l'étude, section 8.1 : attention mesurée, lancement officiel ou disponibilité"
+avant_origine = "une arrivée avant le pays d'origine compte comme une arrivée au jour 0 (statut « en avance »)"
+absent = "absent à une date connue : non arrivé à tout horizon antérieur ; un horizon postérieur n'est pas noté"
+sans_borne = "un intervalle sans borne haute (part « jamais » trop grande) est compté à part, jamais noté"
+approximation = "une date connue au mois ou à l'année reste notée ; sa précision est écrite dans le cas"
+
+[annexe]
+# Cohorte descriptive tirée des dates de sortie par vitrine (relevé apple_lookup) : HORS CRITÈRES.
+# La date de sortie d'une vitrine ne date pas une ouverture tardive : les arrivées tardives
+# y sont sous-estimées. Les parts « arrivée tardive » sont donc des planchers.
+depuis = 2020-05-01           # après l'ouverture des vitrines du Maroc et de Côte d'Ivoire
+anciennetes = [30, 90, 180]   # apps encore absentes après a jours...
+suivi_jours = 90              # ...arrivées dans les 90 jours suivants ?

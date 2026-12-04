@@ -1,0 +1,237 @@
+# Vingt cas datés du backtest, transcrits de docs/etude/diffusion-scoring.md, section 8.1.
+# Figé avec config/backtest.toml : voir l'en-tête de ce fichier.
+#
+# Par cas : classe de friction, pays et date d'origine (t0), jeu (ajustement ou test), et
+# par pays cible (FR, MA) l'un de :
+#   delai = jours après t0 (négatif : arrivé avant l'origine) ;
+#   arrivee = date d'arrivée ;
+#   absent_au = date où le pays n'avait toujours rien (observation censurée).
+# « precision » dit si une date n'est connue qu'au mois ou à l'année.
+#
+# Choix de transcription :
+# - « fr » (édition française de Wikipedia) sert pour la France ; « ar » (édition arabe)
+#   ne sert PAS pour le Maroc : elle couvre tout le monde arabophone ;
+# - « sous le seuil » (Wikimedia) n'est pas une absence : le pays n'est pas noté ;
+# - un cas sans date pour la France ni le Maroc reste dans la liste, sans être noté.
+#
+# Honnêteté : la table de classes (config/priors.toml) a été calée sur une douzaine de ces
+# cas, sans dire lesquels. Même le jeu de test n'est donc pas indépendant : un succès ici
+# n'est pas une validation, un échec est une vraie alerte.
+
+[[cas]]
+id = "pokemon-go"
+nom = "Pokémon Go"
+classe = "C"
+origine = "US"
+t0 = 2016-07-06
+jeu = "ajustement"
+issue = "traversée"
+FR = { delai = 18 }
+MA = { delai = 90 }
+
+[[cas]]
+id = "fidget-spinner"
+nom = "Fidget spinner"
+classe = "B"
+origine = "US"
+t0 = 2017-05-01
+precision = "mois"
+jeu = "test"
+issue = "traversée"
+FR = { delai = 6, note = "attention, Wikipedia en français" }
+
+[[cas]]
+id = "squid-game"
+nom = "Squid Game"
+classe = "A"
+origine = "KR"
+t0 = 2021-09-01
+precision = "mois"
+jeu = "ajustement"
+issue = "simultanée"
+FR = { delai = 0, note = "de -3 à +7 jours selon la langue" }
+
+[[cas]]
+id = "clubhouse"
+nom = "Clubhouse"
+classe = "B"
+origine = "US"
+t0 = 2021-01-01
+precision = "mois"
+jeu = "ajustement"
+issue = "traversée puis reflux"
+FR = { delai = 15 }
+
+[[cas]]
+id = "wordle"
+nom = "Wordle"
+classe = "A"
+origine = "US"
+t0 = 2022-01-01
+precision = "mois"
+jeu = "test"
+issue = "traversée"
+FR = { delai = -4, note = "avant l'origine : en avance" }
+
+[[cas]]
+id = "chatgpt"
+nom = "ChatGPT"
+classe = "A"
+classe_etude = "A/B"
+origine = "US"
+t0 = 2022-11-30
+jeu = "ajustement"
+issue = "simultanée"
+FR = { delai = 0, note = "même rythme qu'aux États-Unis" }
+
+[[cas]]
+id = "quiet-quitting"
+nom = "Quiet quitting"
+classe = "A"
+origine = "US"
+t0 = 2022-08-01
+precision = "mois"
+jeu = "test"
+issue = "traversée (concept)"
+non_note = "pas de date pour la France ni pour le Maroc (seulement de et es)"
+
+[[cas]]
+id = "bereal"
+nom = "BeReal"
+classe = "B"
+origine = "FR"
+t0 = 2020-01-01
+precision = "année"
+jeu = "test"
+issue = "traversée inverse puis chute"
+non_note = "flux inverse : la France est le pays d'origine"
+
+[[cas]]
+id = "threads"
+nom = "Threads"
+classe = "C"
+origine = "US"
+t0 = 2023-07-05
+jeu = "ajustement"
+issue = "retard réglementaire"
+FR = { arrivee = 2023-12-14 }
+
+[[cas]]
+id = "skibidi-toilet"
+nom = "Skibidi Toilet"
+classe = "A"
+origine = "US"
+t0 = 2023-01-01
+precision = "année"
+jeu = "test"
+issue = "traversée"
+FR = { delai = 8 }
+
+[[cas]]
+id = "chocolat-dubai"
+nom = "Chocolat de Dubaï"
+classe = "B"
+origine = "DE"
+t0 = 2024-11-07
+jeu = "ajustement"
+issue = "relais européen avant les États-Unis"
+FR = { delai = 29 }
+
+[[cas]]
+id = "labubu"
+nom = "Labubu"
+classe = "B"
+origine = "US"
+t0 = 2024-12-06
+jeu = "ajustement"
+issue = "traversée"
+FR = { delai = 159 }
+MA = { delai = 187 }
+
+[[cas]]
+id = "italian-brainrot"
+nom = "Italian brainrot"
+classe = "A"
+origine = "IT"
+t0 = 2025-05-08
+jeu = "test"
+issue = "simultanée"
+FR = { delai = 0 }
+
+[[cas]]
+id = "apple-pay"
+nom = "Apple Pay"
+classe = "C"
+origine = "US"
+t0 = 2014-10-20
+jeu = "ajustement"
+issue = "traversée lente"
+FR = { delai = 638 }
+MA = { delai = 3193 }
+
+[[cas]]
+id = "netflix"
+nom = "Netflix"
+classe = "C"
+classe_etude = "C/F"
+origine = "US"
+t0 = 2007-01-16
+jeu = "test"
+issue = "traversée lente"
+FR = { arrivee = 2014-09-15, precision = "mois" }
+MA = { arrivee = 2016-01-06, precision = "mois", note = "« monde entier janv. 2016 »" }
+
+[[cas]]
+id = "tiktok-shop"
+nom = "TikTok Shop"
+classe = "C"
+origine = "US"
+t0 = 2023-09-12
+jeu = "test"
+issue = "partielle"
+FR = { arrivee = 2025-03-31 }
+MA = { absent_au = 2026-11-28 }
+
+[[cas]]
+id = "commerce-ultra-rapide"
+nom = "Commerce ultra-rapide"
+classe = "F"
+origine = "US"
+t0 = 2013-01-01
+precision = "année"
+jeu = "test"
+issue = "échec"
+non_note = "origine et arrivées ambiguës (goPuff, Getir, Gorillas), puis retraits"
+
+[[cas]]
+id = "hard-seltzer"
+nom = "Hard seltzer"
+classe = "D"
+origine = "US"
+t0 = 2019-06-01
+precision = "année"
+jeu = "ajustement"
+issue = "non-traversée"
+FR = { delai = 550, precision = "année", note = "arrivée en 2020-2021, puis retraits" }
+
+[[cas]]
+id = "pickleball"
+nom = "Pickleball"
+classe = "E"
+origine = "US"
+t0 = 2021-01-01
+precision = "année"
+jeu = "test"
+issue = "traversée mineure"
+FR = { delai = 852, precision = "mois", note = "+28 mois, amplitude 20 fois plus faible" }
+
+[[cas]]
+id = "hyrox"
+nom = "Hyrox"
+classe = "E"
+origine = "DE"
+t0 = 2017-01-01
+precision = "année"
+jeu = "ajustement"
+issue = "flux de l'Europe vers les États-Unis"
+FR = { arrivee = 2023-11-01, precision = "mois" }
