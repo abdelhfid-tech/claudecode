@@ -162,7 +162,8 @@ def _cle_requete(m: dict[str, Any]) -> tuple[str, str, str]:
 
 
 def _existants(store: RawStore, cles: set[tuple[str, str, str]], today: date) -> dict[tuple, tuple[date, str, dict]]:
-    """Réponses déjà gardées pour ces requêtes : dernier relevé du lundi, puis fiches des 7 derniers jours.
+    """Réponses déjà gardées pour ces requêtes : relevés du lundi des 14 derniers jours (comme
+    l'assortiment, qui reprend une requête perdue du relevé d'avant), puis fiches des 7 derniers jours.
     Pour chaque requête, la réponse la plus récente l'emporte."""
     found: dict[tuple, tuple[date, str, dict]] = {}
 
@@ -173,9 +174,11 @@ def _existants(store: RawStore, cles: set[tuple[str, str, str]], today: date) ->
             if m.get("kind") == "concept" and k in cles and (k not in found or found[k][0] <= d):
                 found[k] = (d, source, rec)
 
-    d = assortiment.latest_day(store, today)
-    if d:
-        take(assortiment.SOURCE, d)
+    last = assortiment.latest_day(store, today)
+    if last:
+        for d in store.days(assortiment.SOURCE):
+            if last - timedelta(days=assortiment.REPRISE_JOURS) <= d <= last:
+                take(assortiment.SOURCE, d)
     for d in store.days(SOURCE):
         if today - timedelta(days=JOURS_GARDES - 1) <= d <= today:
             take(SOURCE, d)
@@ -389,13 +392,12 @@ def construire(store: RawStore, terme: str, *, ar: str | None = None, famille: s
 
 
 def non_releves(store: RawStore, cfg: dict[str, Any] | None = None, day: date | None = None) -> dict[str, Any]:
-    """Produits de la liste assortiment absents du dernier relevé (ajoutés depuis, ou requêtes perdues)."""
+    """Produits de la liste assortiment sans aucune réponse au dernier relevé ni aux reprises des 14 jours
+    d'avant (ajoutés depuis, ou requêtes perdues), comme l'assortiment les lit."""
     cfg = cfg if cfg is not None else assortiment.load_config()
-    d = assortiment.latest_day(store, day)
-    seen = set()
-    if d:
-        seen = {r.get("meta", {}).get("concept") for r in store.read(assortiment.SOURCE, d)
-                if r.get("meta", {}).get("kind") == "concept"}
+    rel = assortiment.releve_state(store, day, cfg)
+    d = rel.jour
+    seen = {e["concept"] for e in assortiment.concept_entries(cfg) if e["query"] in rel.seen}
     missing = [{"concept": assortiment.concept_id(c), "terme": c["fr"], "famille": fam["id"],
                 "famille_label": fam.get("label", fam["id"])}
                for fam in cfg.get("famille", []) for c in fam.get("concepts", [])

@@ -240,3 +240,23 @@ def test_cli_fiche(workspace, monkeypatch, capsys):
     assert "Fès : en train d'arriver" in out and "Verdict" in out and len(fake.calls) <= fiche.MAX_REQUETES
     assert cli.main(["fiche", "pistache", "--json", "--hors-ligne"]) == 0
     assert json.loads(capsys.readouterr().out)["niveau_fes"] == 2
+
+
+# ---- revue de la chaîne du magasin (R1)
+
+def test_la_fiche_reprend_le_releve_d_avant_comme_l_assortiment(workspace):
+    store = RawStore(workspace / "data")
+    plaid = {"plaid fès": ["plaid fès", "plaid fes prix"], "plaid casablanca": ["plaid casablanca"],
+             "plaid maroc": ["plaid maroc prix", "plaid maroc polaire"]}
+    monday_releve(store, {**plaid, "theiere fès": ["theiere fès"]}, day=MONDAY - timedelta(days=7))
+    monday_releve(store, {"theiere fès": ["theiere fès"]})                   # relevé coupé avant le plaid
+    client = google({})
+    f = fiche.construire(store, "plaid", now=NOW, client=client, cfg=CFG)
+    assert client.calls == [] and f["sources"] == ["relevé assortiment du 2026-11-23"]
+    assert f["niveau_fes"] == 2 and not any("pas encore" in a for a in f["avertissements"])
+    m = fiche.non_releves(store, CFG)
+    assert [c["terme"] for c in m["concepts"]] == ["matcha"]                # le plaid a sa réponse du 23
+    # Le relevé le plus récent l'emporte, requête par requête.
+    monday_releve(store, {"plaid fès": []})
+    f = fiche.construire(store, "plaid", now=NOW, client=google({}), cfg=CFG, hors_ligne=True)
+    assert f["niveau_fes"] == 0 and "relevé assortiment du 2026-11-30" in f["sources"]
