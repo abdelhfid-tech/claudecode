@@ -641,3 +641,26 @@ def test_r2_9_subjects_cut_by_the_city_cap_reach_health(workspace, monkeypatch, 
     rows = health.report(list(RunLog(workspace / "data").entries()), datetime.now(UTC),
                          cadences={"autocomplete_villes": "weekly"})
     assert any("22 requêtes non envoyées" in a for a in health.alertes(rows, datetime.now(UTC).date()))
+
+
+# ---------------------------------------------------------------- R2-12 : repérages suivis et plafond
+
+
+def test_r2_12_followed_spottings_pass_before_the_seeds_under_the_cap(workspace):
+    from radar import saisie, settings
+    from radar.collectors.autocomplete import plan
+    from radar.watchlist import load_terms
+
+    items = [saisie.spotted(f"tendance tiktok {i}", "tiktok", "MA",
+                            termes={"en": f"tiktok trend {i}", "ary": f"trend {i} f lmghrib"}) for i in range(10, 30)]
+    saisie.follow(items, date(2026, 12, 4), workspace)
+    (workspace / "config").mkdir(exist_ok=True)
+    (workspace / "config" / "terms.toml").write_text('[[term]]\nid = "kunafa-maison"\nfr = ["kunafa"]\n',
+                                                     encoding="utf-8")
+    ids = [t["id"] for t in load_terms()]
+    first_seed = next(i for i, t in enumerate(ids) if t != "kunafa-maison" and not t.startswith("reperage-"))
+    assert ids[0] == "kunafa-maison"                                       # vos termes d'abord
+    assert all(t.startswith("reperage-") for t in ids[1:first_seed]) and first_seed == 21   # puis les 20 suivis
+    cfg = settings.load("sources")["source"]["autocomplete"]
+    _, over = plan(load_terms(), cfg["pairs"], int(cfg["max_queries"]))
+    assert over and not any(o["term"].startswith("reperage-") for o in over)   # le plafond coupe des graines
