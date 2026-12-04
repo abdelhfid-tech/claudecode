@@ -44,14 +44,11 @@ from .storage import RawStore, RunLog, atomic_write
 CELLULES = {"FR-MA": "Clients en France, facturés depuis le Maroc", "FR-FR": "Clients en France, facturés depuis la France",
             "MA-MA": "Clients au Maroc"}
 SCENARIO_DEFAUT, CELLULE_DEFAUT = initiatives.SCENARIO_DEFAUT, "FR-MA"   # le scénario du plan du lundi
-SOURCES_LIBELLES = {
-    "apple_charts": "Classements App Store", "apple_lookup": "Disponibilité des apps",
-    "google_play": "Classements Google Play", "gtrends_daily": "Tendances du jour Google",
-    "autocomplete": "Suggestions Google et YouTube, pays par pays", "autocomplete_villes": "Suggestions Google, ville par ville",
-    "autocomplete_produits": "Radar produits (Maroc, Dubaï)", "autocomplete_assortiment": "Relevé assortiment du magasin",
-    "wikimedia_country": "Wikipedia, pages vues par pays", "veille_verrous": "Veille des règles des plateformes",
-    "rss_medias": "Presse métier", "autocomplete_fiche": "Fiches produits (à la demande)",
-}
+def _source_libelle(source: str) -> str:
+    """Le nom d'une source : la même table que le plan de la semaine et « radar sante » (health.LIBELLES)."""
+    return health.LIBELLES.get(source) or _lisible(source)
+
+
 STATUTS = {"non_verifie": "non vérifié", "partiel": "partiel", "restreint": "restreint", "non": "non", "inconnu": "inconnu",
            "interdit": "interdit", "ferme": "fermé", "en_cours": "en cours"}
 ROLES = {"magasin": "En rayon", "saison": "Saison", "en_ligne": "En ligne d'abord", "pros": "Professionnels", "vision": "Hors rayon"}
@@ -230,7 +227,7 @@ def libelles(scenarios: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     rows += [{"genre": "cellule", "id": k, "libelle": v, "defaut": OUI_NON[k == CELLULE_DEFAUT]} for k, v in CELLULES.items()]
     rows += [{"genre": "origine", "id": z, "libelle": zones.get(z, z), "defaut": "non"} for z in analysis.ORIGIN_ZONES]
     rows += [{"genre": "source", "id": c.name, "defaut": "non",
-              "libelle": sources_cfg.get(c.name, {}).get("label") or SOURCES_LIBELLES.get(c.name) or _lisible(c.name)}
+              "libelle": sources_cfg.get(c.name, {}).get("label") or _source_libelle(c.name)}
              for c in REGISTRY]
     return rows
 
@@ -380,7 +377,7 @@ def sante(entries: list[dict[str, Any]], today: date, days: int = 14) -> list[di
             notes.append("robots.txt injoignable lors d'un passage : le radar s'est abstenu")
         late = r.get("en_retard")
         out.append({
-            "source": src, "libelle": c.get("label") or SOURCES_LIBELLES.get(src) or _lisible(src),
+            "source": src, "libelle": c.get("label") or _source_libelle(src),
             "active": OUI_NON[bool(c.get("enabled", True))],
             "cadence": r.get("cadence") or c.get("cadence") or getattr(BY_NAME.get(src), "cadence", ""),
             "jours_observes": r.get("days_observed", 0), "jours_bons": r.get("days_good", 0),

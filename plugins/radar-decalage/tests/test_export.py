@@ -358,6 +358,20 @@ def test_contract_fields_of_health_are_read_with_defaults(monkeypatch):
     assert old["cadence"] in ("hourly", "daily", "weekly")                  # repli : réglages de la source, puis collecteur
 
 
+def test_source_names_are_the_same_on_the_page_and_in_the_weekly_plan(monkeypatch):
+    """Le tableau de bord (sante, libelles) et le plan de la semaine (health) nomment les sources pareil."""
+    from radar.collectors import REGISTRY
+
+    sources = [c.name for c in REGISTRY]
+    monkeypatch.setattr(health, "report", lambda entries, today, days=14: [{"source": s, "verdict": "pilote en cours"} for s in sources])
+    for row in export.sante([], TODAY):
+        assert row["libelle"] == health.libelle(row["source"]), row["source"]
+    named = {r["id"]: r["libelle"] for r in export.libelles() if r["genre"] == "source"}
+    assert set(named) == set(sources)
+    for source, name in named.items():
+        assert name == health.LIBELLES.get(source, export._lisible(source)), source
+
+
 def test_archetype_label_comes_from_the_config_with_a_fallback():
     from radar import initiatives
 
