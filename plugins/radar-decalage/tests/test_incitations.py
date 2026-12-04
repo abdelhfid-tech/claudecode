@@ -99,6 +99,46 @@ def test_brakes_for_the_weekly_plan():
     assert 0 < len(goods) <= 3 and all(shipped[b["id"]]["pays"] == "MA" for b in goods)
 
 
+def _both(id_, usages, sens="freine"):
+    """Fiche marocaine de test qui porte les deux phrases (aucun texte ajouté à la configuration)."""
+    return {"id": id_, "pays": "MA", "sens": sens, "categorie": "reglementation", "s_applique_a": usages,
+            "titre": f"Fiche {id_}", "resume": "Résumé.", "as_of": date(2026, 11, 28), "source": "https://x",
+            "preuve": "F", "pour_fes": f"Pour Fès ({id_}).", "pour_projet": f"Pour le projet ({id_})."}
+
+
+def test_moroccan_card_speaks_to_a_digital_project():
+    """Fiche marocaine : la phrase « pour le projet » quand le modèle est numérique et qu'elle existe ;
+    « pour Fès » pour le magasin et les produits, ou quand seule elle existe."""
+    items = [_both("donnees", ["service_numerique", "produit_importe"]), _both("magasin", ["produit_importe", "commerce_local"])]
+    digital = incitations.freins(items, "ia_verticale_tpe", "MA", "MA")
+    assert digital == [{"id": "donnees", "titre": "Fiche donnees", "phrase": "Pour le projet (donnees)."}]
+    shop = incitations.freins_usages(items, ["produit_importe", "commerce_local"])
+    assert [b["phrase"] for b in shop] == ["Pour Fès (donnees).", "Pour Fès (magasin)."]
+    only_fes = {**items[0], "pour_projet": None}
+    assert incitations.freins([only_fes], "ia_verticale_tpe", "MA", "MA")[0]["phrase"] == "Pour Fès (donnees)."
+    assert incitations.numerique(incitations.usages_for("micro_saas"))   # usage « concept » : un logiciel
+    assert not incitations.numerique(incitations.usages_for("ecommerce_local_cod"))
+
+
+def test_card_list_uses_the_project_usages_or_the_card_itself():
+    digital_only, mixed = _both("num", ["service_numerique"]), _both("mixte", ["service_numerique", "commerce_local"])
+    text = incitations.render([digital_only, mixed])
+    assert "Pour le projet (num)." in text and "Pour Fès (mixte)." in text
+    text = incitations.render([digital_only, mixed], usages=["service_numerique"])
+    assert "Pour le projet (num)." in text and "Pour le projet (mixte)." in text
+    text = incitations.render([digital_only, mixed], usages=["produit_importe", "commerce_local"])
+    assert "Pour Fès (num)." in text and "Pour Fès (mixte)." in text
+
+
+def test_useful_sentence_for_exports_never_falls_back_to_the_summary():
+    assert incitations.pour_vous(_both("num", ["service_numerique"])) == "Pour le projet (num)."
+    assert incitations.pour_vous(_both("num", ["service_numerique"]), ["commerce_local"]) == "Pour Fès (num)."
+    bare = {k: v for k, v in _both("nu", ["service_numerique"]).items() if not k.startswith("pour_")}
+    assert incitations.pour_vous(bare) == ""
+    french = {**bare, "pays": "FR", "pour_projet": "Pour le projet (fr)."}
+    assert incitations.pour_vous(french, ["commerce_local"]) == "Pour le projet (fr)."
+
+
 def test_deadlines_and_flags_are_checked():
     item = {**ITEMS[0], "id": "bientot", "revoir_le": date(2026, 12, 10)}
     found = incitations.constats([item, {**ITEMS[1], "ouvert": "non"}], date(2026, 12, 1))

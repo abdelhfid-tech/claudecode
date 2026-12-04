@@ -6,7 +6,9 @@ avec un niveau de preuve (F : source officielle lue ; F2 : presse citant la sour
 H : non confirmé). Ce module les charge, les contrôle et les sélectionne pour une initiative.
 
 Affichage court par défaut, lisible sur téléphone : le signe, le titre, puis la phrase utile
-(« pour Fès » ou « pour le projet »). Les dispositifs clos ou hors de portée sont rangés à part.
+(« pour Fès » ou « pour le projet »). Une fiche marocaine parle « pour Fès » (le magasin, les produits),
+sauf pour un projet numérique : sa phrase « pour le projet » d'abord, quand elle existe.
+Les dispositifs clos ou hors de portée sont rangés à part.
 """
 
 from __future__ import annotations
@@ -146,6 +148,30 @@ def disponible(item: dict[str, Any]) -> bool:
     return item.get("ouvert", True) is not False and item.get("a_portee", True) is not False
 
 
+PHYSIQUE = {"produit_importe", "colis_ecommerce", "commerce_local", "artisanat"}   # usages du magasin et des produits
+
+
+def numerique(usages: list[str] | None) -> bool:
+    """Vrai pour un projet numérique : un service numérique, sans produit, colis ni commerce sur place."""
+    found = set(usages or [])
+    return "service_numerique" in found and not found & PHYSIQUE
+
+
+def _prefer(item: dict[str, Any], usages: list[str] | None = None) -> str:
+    """Phrase à montrer d'abord. Fiche marocaine : « pour le projet » pour un projet numérique, « pour Fès »
+    sinon ; sans usages connus, ceux de la fiche décident. Autres fiches : « pour le projet »."""
+    if item.get("pays") != "MA":
+        return "pour_projet"
+    return "pour_projet" if numerique(item.get("s_applique_a") if usages is None else usages) else "pour_fes"
+
+
+def pour_vous(item: dict[str, Any], usages: list[str] | None = None) -> str:
+    """La phrase utile d'une fiche pour ces usages (voir _prefer), sinon l'autre ; "" s'il n'y en a aucune.
+    Pour un export ou une page : pas de repli sur le résumé."""
+    first = _prefer(item, usages)
+    return item.get(first) or item.get("pour_fes" if first == "pour_projet" else "pour_projet") or ""
+
+
 def phrase(item: dict[str, Any], prefer: str = "pour_fes") -> str:
     """La phrase utile : « pour Fès » d'abord (ou « pour le projet »), sinon la première phrase du résumé."""
     other = "pour_projet" if prefer == "pour_fes" else "pour_fes"
@@ -155,23 +181,23 @@ def phrase(item: dict[str, Any], prefer: str = "pour_fes") -> str:
     return text
 
 
-def _brief(chosen: list[dict[str, Any]], buyer_zone: str, seller_zone: str, n: int) -> list[dict[str, str]]:
-    prefer = "pour_fes" if "MA" in (buyer_zone, seller_zone) else "pour_projet"
+def _brief(chosen: list[dict[str, Any]], usages: list[str], n: int) -> list[dict[str, str]]:
     kept = [i for i in chosen if i.get("sens") == "freine" and disponible(i)]
-    return [{"id": i["id"], "titre": i["titre"], "phrase": phrase(i, prefer)} for i in kept[:n]]
+    return [{"id": i["id"], "titre": i["titre"], "phrase": phrase(i, _prefer(i, usages))} for i in kept[:n]]
 
 
 def freins(items: list[dict[str, Any]], archetype: str, buyer_zone: str, seller_zone: str, n: int = 3,
            cfg: dict[str, Any] | None = None) -> list[dict[str, str]]:
     """Au plus n freins utiles pour une initiative, pour le plan de la semaine : {"id", "titre", "phrase"}."""
-    return _brief(for_initiative(items, archetype, buyer_zone, seller_zone, cfg=cfg), buyer_zone, seller_zone, n)
+    usages = usages_for(archetype, cfg=cfg)
+    return _brief(for_usages(items, usages, buyer_zone, seller_zone), usages, n)
 
 
 def freins_usages(items: list[dict[str, Any]], usages: list[str], buyer_zone: str = "MA", seller_zone: str = "MA",
                   n: int = 3) -> list[dict[str, str]]:
     """Au plus n freins pour des usages donnés, par exemple un produit du radar produits vendu à Fès :
     freins_usages(items, ["produit_importe", "commerce_local"]). Même forme que freins()."""
-    return _brief(for_usages(items, usages, buyer_zone, seller_zone), buyer_zone, seller_zone, n)
+    return _brief(for_usages(items, usages, buyer_zone, seller_zone), usages, n)
 
 
 def _wrap(text: str, indent: str, more: str | None = None) -> list[str]:
@@ -189,8 +215,10 @@ def _status(item: dict[str, Any]) -> str:
     return ""
 
 
-def render(items: list[dict[str, Any]], detail: bool = False, a_rechercher: list[str] | None = None) -> str:
-    """Deux lignes ou plus par dispositif : signe, pays et titre, puis la phrase utile.
+def render(items: list[dict[str, Any]], detail: bool = False, a_rechercher: list[str] | None = None,
+           usages: list[str] | None = None) -> str:
+    """Deux lignes ou plus par dispositif : signe, pays et titre, puis la phrase utile (voir _prefer :
+    usages du projet s'ils sont donnés, sinon ceux de chaque fiche).
     detail=True ajoute le résumé, la date de la règle, la preuve et la source."""
     if not items and not a_rechercher:
         return "Aucun dispositif pour ce choix."
@@ -201,7 +229,7 @@ def render(items: list[dict[str, Any]], detail: bool = False, a_rechercher: list
         state = _status(i)
         head = f"{mark.get(i['sens'], '?')} [{i['pays']}] {i['titre']}" + (f" ({state})" if state else "")
         lines.extend(_wrap(head, "", "  "))
-        lines.extend(_wrap(phrase(i, "pour_fes" if i.get("pays") == "MA" else "pour_projet"), "    "))
+        lines.extend(_wrap(phrase(i, _prefer(i, usages)), "    "))
         if detail:
             lines.extend(_wrap(str(i.get("resume", "")), "    "))
             lines.extend(_wrap(f"Règle : {i.get('date_regle', '?')} · preuve {i['preuve']} · vu le {i.get('as_of')}", "    "))
