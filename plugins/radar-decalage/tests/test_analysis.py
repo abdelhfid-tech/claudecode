@@ -51,7 +51,11 @@ def test_release_date_only_trusted_from_us_storefront():
     assert analysis.age_days({"meta_zone": "MA", "release_date": "2020-04-09"}, date(2026, 11, 28)) is None
     assert analysis.age_days({"meta_zone": "US", "release_date": "2026-09-08"}, date(2026, 11, 28)) == 81
     assert analysis.age_days({"meta_zone": "DE", "release_date": "2026-09-08"}, date(2026, 11, 28)) == 81
-    assert analysis.age_days({"meta_zone": "SN", "release_date": "2020-04-09"}, date(2026, 11, 28)) is None
+    # Seules les vitrines du Maroc et de Côte d'Ivoire ont des dates tronquées à avril 2020 ;
+    # le Sénégal, l'Algérie et la Tunisie ont des dates plus anciennes, donc fiables.
+    assert analysis.age_days({"meta_zone": "CI", "release_date": "2020-04-09"}, date(2026, 11, 28)) is None
+    assert analysis.age_days({"meta_zone": "SN", "release_date": "2018-04-23"}, date(2026, 11, 28)) == 3141
+    assert analysis.TRUNCATED_STOREFRONTS == {"MA", "CI"}
 
 
 def test_reward_apps_and_single_storefront_are_flagged(tmp_path):
@@ -90,3 +94,66 @@ def test_single_negative_snapshot_is_flagged_as_unconfirmed(tmp_path):
 def test_no_data_means_no_gap(tmp_path):
     assert analysis.gaps(RawStore(tmp_path)) == []
     assert "Aucun écart" in analysis.render_gaps([])
+
+
+def test_france_to_morocco_corridor_needs_relay_and_has_no_age_filter(tmp_path):
+    store = RawStore(tmp_path)
+    for d in (date(2026, 11, 29), date(2026, 12, 3)):
+        put(store, d, "apple_lookup",
+            lookup_recs("wero", {"FR", "BE", "DE"}, "2026-09-05")
+            + lookup_recs("vinted", {"FR", "BE", "DE", "GB", "US"}, "2012-10-01")
+            + lookup_recs("laposte", {"FR"}, "2012-01-01"))
+        put(store, d, "apple_charts", [rank_rec("wero", "FR", 12, "Wero"), rank_rec("vinted", "FR", 2, "Vinted"),
+                                       rank_rec("laposte", "FR", 20, "La Poste")])
+    d = date(2026, 12, 3)
+    # Par défaut, rien : aucune de ces apps n'est classée dans un pays d'origine.
+    assert analysis.gaps(store, d) == []
+    rows = analysis.gaps(store, d, max_origin_rank=30, targets=("MA",), relay_origins=("FR",))
+    by = {r["name"]: r for r in rows}
+    # Vinted est établie (plus de 3 ans) mais passe par le couloir ; La Poste est un service national.
+    assert set(by) == {"Wero", "Vinted"}
+    assert by["Vinted"]["relais"] == {"FR": 2} and by["Vinted"]["missing_targets"] == ["MA"]
+    assert any("couloir relais" in f for f in by["Vinted"]["flags"])
+    assert by["Vinted"]["adopte"] == {"FR": 2}
+    # Disponible en France et en Belgique, pas aux États-Unis : en avance sur l'origine.
+    assert by["Wero"]["en_avance"] == ["FR", "BE"]
+
+
+def test_switches_separate_confirmed_arrivals_from_single_negative(tmp_path):
+    store = RawStore(tmp_path)
+    put(store, date(2026, 11, 28), "apple_lookup", lookup_recs("didi", {"US", "MA"}) + lookup_recs("muse", {"US"}))
+    put(store, date(2026, 11, 29), "apple_lookup", lookup_recs("muse", {"US"}))  # didi non relevée ce jour-là
+    put(store, date(2026, 12, 3), "apple_lookup", lookup_recs("didi", {"US", "MA", "FR"})
+        + lookup_recs("muse", {"US", "FR"}))
+    out = analysis.switches(store)
+    assert [(s["key"], s["zone"], s["date"]) for s in out["confirmees"]] == [("ios:muse", "FR", "2026-12-03")]
+    unconfirmed = {(s["key"], s["zone"]) for s in out["a_verifier"]}
+    # didi : un seul relevé négatif en France avant la bascule : à vérifier, pas une arrivée.
+    assert ("ios:didi", "FR") in unconfirmed and ("ios:muse", "FR") not in unconfirmed
+    assert analysis.arrivals(store) == {("ios:muse", "FR"): "2026-12-03"}
+    assert analysis.switches(store, until=date(2026, 11, 29)) == {"confirmees": [], "a_verifier": []}
+
+
+def test_ranked_apps_without_availability_are_counted(tmp_path):
+    store = RawStore(tmp_path)
+    d = date(2026, 12, 3)
+    put(store, d, "apple_lookup", lookup_recs("muse", {"US"}))
+    put(store, d, "apple_charts", [rank_rec("muse", "US", 3, "Muse"), rank_rec("cash", "US", 8, "Cash App"),
+                                   rank_rec("far", "US", 90, "Far"), rank_rec("fr", "FR", 1, "Locale")])
+    rows = analysis.ranked_without_availability(store, d, max_rank=50)
+    assert [r["name"] for r in rows] == ["Cash App"]
+
+
+def test_gaps_command_shows_the_corridor_and_unchecked_apps(workspace, capsys):
+    from radar import cli
+
+    store = RawStore(workspace / "data")
+    for d in (date(2026, 11, 29), date(2026, 12, 3)):
+        put(store, d, "apple_lookup", lookup_recs("vinted", {"FR", "BE", "DE", "GB", "US"}, "2012-10-01"))
+        put(store, d, "apple_charts", [rank_rec("vinted", "FR", 2, "Vinted"), rank_rec("cash", "US", 8, "Cash App")])
+    assert cli.main(["gaps"]) == 0
+    out = capsys.readouterr().out
+    assert "Classées en France, absentes au Maroc" in out and "Vinted" in out
+    assert "1 app classée au rang 50 ou mieux sans relevé de disponibilité" in out and "Cash App" in out
+    assert cli.main(["gaps", "--json"]) == 0
+    assert capsys.readouterr().out.strip() == "[]"  # le JSON reste la liste des écarts, sans le couloir

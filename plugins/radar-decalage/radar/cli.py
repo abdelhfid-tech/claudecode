@@ -186,13 +186,26 @@ def cmd_watchlist(args: argparse.Namespace) -> int:
 def cmd_gaps(args: argparse.Namespace) -> int:
     from . import analysis
 
+    store = RawStore(paths.data_dir())
     targets = tuple(t.strip() for t in args.targets.split(","))
-    rows = analysis.gaps(RawStore(paths.data_dir()), max_origin_rank=args.max_rank, targets=targets,
+    rows = analysis.gaps(store, max_origin_rank=args.max_rank, targets=targets,
                          include_established=args.established, independent_only=args.independants)
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=1))
-    else:
-        print(analysis.render_gaps(rows, args.limit))
+        return 0
+    print(analysis.render_gaps(rows, args.limit))
+    if "MA" in targets:
+        # Couloir France vers Maroc : classées en France, absentes au Maroc, sans filtre d'âge.
+        relay = [r for r in analysis.gaps(store, max_origin_rank=args.max_rank, targets=("MA",), relay_origins=("FR",),
+                                          independent_only=args.independants) if r["relais"]]
+        if relay:
+            print("\nClassées en France, absentes au Maroc (la France sert de relais vers le Maroc) :")
+            print(analysis.render_gaps(relay, args.limit))
+    unchecked = analysis.ranked_without_availability(store, max_rank=args.max_rank)
+    if unchecked:
+        examples = ", ".join(u["name"][:24] for u in unchecked[:4])
+        print(f"\n{len(unchecked)} app{'s' if len(unchecked) > 1 else ''} classée{'s' if len(unchecked) > 1 else ''} "
+              f"au rang {args.max_rank} ou mieux sans relevé de disponibilité (liste de suivi pleine) : {examples}.")
     return 0
 
 
