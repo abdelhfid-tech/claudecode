@@ -451,16 +451,18 @@ def cmd_semaine(args: argparse.Namespace) -> int:
                       token=os.environ.get("RADAR_N8N_TOKEN", "").strip() or None, dry_run=args.dry_run)
     status = out["post_status"]
     failed = status is not None and not 200 <= status < 300
+    # Plan, instantané ou état de l'envoi non écrit : le plan est parti quand même, la commande échoue.
+    failed = failed or bool(out.get("erreurs_ecriture"))
     # Sur la sortie d'erreur : visible dans le journal du cron, même avec --json.
     for err in out["plan"].get("erreurs_techniques", []):
         print(f"partie du plan en erreur : {err}", file=sys.stderr)
-    if failed:
+    if status is not None and not 200 <= status < 300:
         print(f"envoi au flux n8n impossible : {out.get('post_error') or f'statut {status}'}", file=sys.stderr)
     if args.json:
         print(json.dumps(out, ensure_ascii=False, indent=1, default=str))
         return 1 if failed else 0
     print(semaine.render(out["plan"]))
-    if status is not None and not failed:
+    if status is not None and 200 <= status < 300:
         print(f"\nEnvoyé au flux n8n (HTTP {status}).")
     return 1 if failed else 0
 

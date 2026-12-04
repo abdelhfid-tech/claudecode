@@ -102,7 +102,8 @@ def en_attente(folder: Path | None, today: date) -> dict[str, Any] | None:
 
 def avertissement(today: date, folder: Path | None = None) -> list[str]:
     """Pour le contenu réactif (« Alerte santé ») : le plan du lundi que n8n n'a pas reçu, ou []."""
-    from .semaine import deploiement, jour
+    from .health import RELANCE_CONSOLE, deploiement
+    from .semaine import jour
 
     pending = en_attente(folder, today)
     if pending is None:
@@ -111,7 +112,7 @@ def avertissement(today: date, folder: Path | None = None) -> list[str]:
     raison = etat.get("post_error") or "envoi raté"
     quand = jour(_jour_du_plan(etat["plan"]))
     if deploiement() == "console":
-        suite = "relancez l'agent Radar Décalage depuis la Claude Console"
+        suite = RELANCE_CONSOLE
     else:
         suite = "nouvel essai automatique ; à la main : radar-run envoyer-plan --en-attente"
     return [f"plan du lundi non envoyé (plan du {quand}) : {raison}. {suite[0].upper()}{suite[1:]}"]

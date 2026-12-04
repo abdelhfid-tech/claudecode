@@ -85,3 +85,32 @@ def test_5_the_dashboard_sorts_the_models_by_the_ranking_note():
     detail = html[html.index("dash.draw('modeles-scores-detail'"):]
     detail = detail[:detail.index("</script>")]
     assert "'atouts'" in detail and "trois notes" not in detail
+
+
+# ---------------------------------------------------------------- 6. santé : consignes de la Console
+
+def test_6_in_the_console_health_says_to_rerun_the_agent(monkeypatch):
+    monkeypatch.setenv("RADAR_DEPLOIEMENT", "console")
+    lines = health.pour_le_plan([], date(2026, 12, 7), en_cours=False)["alertes"]
+    assert lines and "relancez l'agent Radar Décalage depuis la Claude Console" in lines[0]
+    assert "radar-run" not in lines[0] and "serveur" not in lines[0]
+    monkeypatch.setenv("RADAR_DEPLOIEMENT", "serveur")
+    assert "radar-run collect" in health.pour_le_plan([], date(2026, 12, 7), en_cours=False)["alertes"][0]
+
+
+def test_6_the_plan_no_longer_rewrites_the_health_alerts():
+    assert not hasattr(semaine, "_pour_la_console")
+
+
+# ---------------------------------------------------------------- 7. code de sortie de « semaine »
+
+def test_7_the_semaine_command_itself_fails_when_a_file_is_not_written(workspace, monkeypatch, capsys):
+    out = {"plan": {"erreurs_techniques": ["écriture du plan : x non écrit (disque plein)"]},
+           "post_status": None, "post_error": None, "erreurs_ecriture": ["écriture du plan : x non écrit (disque plein)"]}
+    monkeypatch.setattr(semaine, "run", lambda *a, **k: out)
+    monkeypatch.setattr(semaine, "render", lambda plan: "plan")
+    args = argparse.Namespace(post_if_set=False, post=False, url=None, dry_run=False, json=False)
+    assert cli.cmd_semaine(args) == 1
+    assert cli.cmd_semaine(argparse.Namespace(**{**vars(args), "json": True})) == 1
+    assert "disque plein" in capsys.readouterr().err
+    assert not hasattr(semaine, "_DERNIERE")

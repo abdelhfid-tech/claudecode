@@ -37,6 +37,7 @@ alertes(rows, today) en tire des phrases courtes en français, pour le télépho
 
 from __future__ import annotations
 
+import os
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Any, Iterable
@@ -67,6 +68,17 @@ LIBELLES = {
 }
 # Sources lancées à la demande (« radar fiche ») : pas de passage attendu, donc jamais « en retard ».
 A_LA_DEMANDE = frozenset({"autocomplete_fiche"})
+
+
+# Où le radar tourne (variable RADAR_DEPLOIEMENT, posée par l'agent de la Claude Console) : les consignes
+# disent quoi relancer, et où. Le plan de la semaine et l'envoi lisent la même variable.
+RELANCE_CONSOLE = "relancez l'agent Radar Décalage depuis la Claude Console"
+
+
+def deploiement() -> str:
+    """« console » quand l'agent de la Claude Console fait tourner le radar (RADAR_DEPLOIEMENT=console),
+    sinon « serveur » (le cron, ou une session qui donne les commandes du serveur)."""
+    return "console" if os.environ.get("RADAR_DEPLOIEMENT", "").strip().lower() == "console" else "serveur"
 
 
 def libelle(source: str) -> str:
@@ -418,7 +430,8 @@ def pour_le_plan(entries: list[dict[str, Any]], today: date | datetime, cadences
     day = instant(today).date()
     lines = alertes(rows, day)
     if not rows:            # aucune collecte enregistrée : rien n'est à jour
-        lines = ["Aucune collecte enregistrée pour l'instant : lancez « radar-run collect » sur le serveur."]
+        relance = RELANCE_CONSOLE if deploiement() == "console" else "lancez « radar-run collect » sur le serveur"
+        lines = [f"Aucune collecte enregistrée pour l'instant : {relance}."]
     if en_cours:
         lines.insert(0, "Une collecte tournait encore pendant le calcul : les relevés de ce matin peuvent manquer.")
     return {"a_jour": bool(rows) and not lines, "alertes": lines,
