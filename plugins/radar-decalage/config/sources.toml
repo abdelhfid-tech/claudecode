@@ -160,6 +160,13 @@ max_retry_after = 60.0
 # ---- Ajouts du lot F ----
 # Sources construites le 4 décembre 2026, coupées par défaut tant qu'elles n'ont pas tourné sur le
 # serveur. Pour en activer une, mettez enabled = true dans <espace>/config/sources.toml (hors dépôt).
+#
+# Contact pour un seul site : un site qui exige un contact dans l'identifiant (Jumia, l'API REST
+# de Wikimedia) le reçoit par un réglage propre à cet hôte, jamais par RADAR_CONTACT (qui l'enverrait
+# à tous les sites). Sur le serveur seulement, dans <espace>/config/sources.toml :
+#   [host."www.exemple.ma"]
+#   user_agent = "radar-decalage/0.1.0 (+adresse de contact)"
+# Ce réglage ne va jamais dans le dépôt public.
 
 [source.veille_verrous]
 # Listes officielles de pays des rails de paiement et des plateformes (config/veille.toml).
@@ -181,3 +188,85 @@ tos = "flux RSS publics des éditeurs, robots.txt favorable ; titres et liens se
 
 [host."www.modernretail.co"]
 min_interval = 5.0
+
+# Sources prévues et non construites : affichées par « radar sources », sans collecteur.
+[prevue.jumia_categories]
+# robots.txt de www.jumia.ma : pages de catégorie à un niveau permises, recherche et tri interdits ;
+# l'en-tête exige un contact dans l'identifiant. Essai : une seule requête depuis le serveur vers une
+# page de catégorie, avec [host."www.jumia.ma"] user_agent = "…(+contact)" et min_interval = 5 dans
+# <espace>/config/sources.toml. Réponse 403 ou page « Just a moment » : abandon, sans contournement.
+# Page lisible : collecteur hebdomadaire de 10 à 15 catégories, coupé par défaut, non publiable ; le
+# prix médian en ligne s'affiche à côté du panier moyen de l'assortiment, sans le remplacer.
+enabled = false
+etat = "à essayer depuis le serveur"
+raison = "robots.txt permissif, mais 403 et page anti-robot le 28 novembre 2026 depuis un conteneur ; un seul essai, sans contournement"
+
+[prevue.google_play_fiches]
+enabled = false
+etat = "à essayer depuis le serveur"
+# Essai : deux fiches avec gl=MA, une app disponible et une indisponible au Maroc, pour voir si la
+# réponse les distingue. Si oui : disponibilité Android au Maroc et en France, chaque semaine.
+raison = "robots.txt permet les fiches d'app, pas le point d'accès des classements ; disponibilité au Maroc à vérifier"
+
+[prevue.hacker_news]
+enabled = false
+etat = "non construite"
+raison = "faisable, mais 1 projet utile sur 17 en une semaine ; à revoir si la presse métier ne couvre pas les outils d'automatisation"
+
+[prevue.product_hunt]
+enabled = false
+etat = "abandonnée"
+raison = "usage commercial restreint, et le flux ne donne pas les votes"
+
+[prevue.recherche_github]
+enabled = false
+etat = "abandonnée"
+raison = "étoiles gonflées en tête des résultats ; peu de lien avec un commerce"
+
+[prevue.bluesky_mastodon]
+enabled = false
+etat = "abandonnée"
+raison = "tendances sans lien avec un produit, la France ou le Maroc (essai du 4 décembre 2026)"
+
+[prevue.wikipedia_par_article]
+enabled = false
+etat = "abandonnée"
+raison = "vues par langue, pas par pays (fr.wikipedia mélange la France, le Maroc et la Belgique)"
+
+[prevue.google_news]
+enabled = false
+etat = "abandonnée"
+raison = "robots.txt interdit les flux RSS (/rss) à tout robot"
+
+# Ce que le radar ne voit pas : affiché par « radar sources ».
+[[angle_mort]]
+sujet = "TikTok et Instagram"
+raison = "aucune source gratuite sans connexion ; seuls vos repérages notés avec « radar saisie » y entrent"
+
+[[angle_mort]]
+sujet = "Ventes et volumes"
+raison = "l'autocomplétion dit qu'on cherche un produit, pas combien on en achète"
+
+[[angle_mort]]
+sujet = "WhatsApp et bouche-à-oreille"
+raison = "invisibles, alors qu'une grande part du commerce local y passe"
+
+[[angle_mort]]
+sujet = "Prix en ligne au Maroc"
+raison = "Jumia et Avito ne sont pas relevés (Jumia : essai à faire depuis le serveur)"
+
+[[angle_mort]]
+sujet = "Android"
+raison = "pas de classement Google Play, car robots.txt interdit le point d'accès"
+
+[[angle_mort]]
+sujet = "Presse marocaine du métier"
+raison = "aucun flux vérifié, donc la presse ne date aucune arrivée au Maroc"
+
+[[angle_mort]]
+sujet = "Chine"
+raison = "pas de Google Trends ; seulement l'App Store et ce que la presse en dit"
+
+[[angle_mort]]
+sujet = "Verrous sans liste de pays"
+raison = "WhatsApp Business, TikTok Shop et les pages de tarifs se relisent à la main (« radar verrous » les rappelle)"

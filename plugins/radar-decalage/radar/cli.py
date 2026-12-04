@@ -166,12 +166,24 @@ def cmd_health(args: argparse.Namespace) -> int:
 
 
 def cmd_sources(args: argparse.Namespace) -> int:
-    cfg = settings.load("sources").get("source", {})
+    raw = settings.load("sources")
+    cfg = raw.get("source", {})
     for cls in REGISTRY:
         c = cfg.get(cls.name, {})
         print(f"{cls.name:20} famille={c.get('family', cls.family):10} cadence={c.get('cadence', cls.cadence):7} "
               f"active={'oui' if c.get('enabled', True) else 'non':3} publiable={'oui' if c.get('publishable') else 'non':3} "
               f"cgu={c.get('tos', '?')}")
+    # Sources prévues sans collecteur, puis angles morts : ce que le radar ne voit pas.
+    planned = {k: v for k, v in raw.get("prevue", {}).items() if isinstance(v, dict)}
+    if planned:
+        print("\nPrévues, à essayer ou abandonnées (sans collecteur) :")
+        for name, p in planned.items():
+            print(f"  {name:22} {p.get('etat', '?')} : {p.get('raison', '')}")
+    blind = [a for a in raw.get("angle_mort", []) if isinstance(a, dict)]
+    if blind:
+        print("\nCe que le radar ne voit pas :")
+        for a in blind:
+            print(f"  - {a.get('sujet', '?')} : {a.get('raison', '')}")
     return 0
 
 
