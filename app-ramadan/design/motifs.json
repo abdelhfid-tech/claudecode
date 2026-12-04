@@ -1,0 +1,123 @@
+{
+ "version": 1,
+ "repere": "carré unité [0,1]², y vers le bas",
+ "ordre_des_pieces": [
+  "Fajr à Dhuhr (haut gauche)",
+  "Dhuhr à Asr (haut droit)",
+  "Asr à Maghrib (bas droit)",
+  "Maghrib à Isha (bas gauche)",
+  "Isha à Fajr (centre)"
+ ],
+ "joint": {
+  "fraction_du_cote": 0.035,
+  "minimum_points": 1.2
+ },
+ "defaut": "fes",
+ "motifs": [
+  {
+   "cle": "fes",
+   "nom": "Fès",
+   "origine": "Octogone et petits carrés, le pavage le plus courant du zellige marocain.",
+   "joint": 1,
+   "aires": [
+    0.0648,
+    0.0648,
+    0.0648,
+    0.0648,
+    0.7408
+   ],
+   "pieces": [
+    [
+     [
+      0,
+      0
+     ],
+     [
+      0.36,
+      0
+     ],
+     [
+      0,
+      0.36
+     ]
+    ],
+    [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0.36
+     ],
+     [
+      0.64,
+      0
+     ]
+    ],
+    [
+     [
+      1,
+      1
+     ],
+     [
+      0.64,
+      1
+     ],
+     [
+      1,
+      0.64
+     ]
+    ],
+    [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0.64
+     ],
+     [
+      0.36,
+      1
+     ]
+    ],
+    [
+     [
+      0.36,
+      0
+     ],
+     [
+      0.64,
+      0
+     ],
+     [
+      1,
+      0.36
+     ],
+     [
+      1,
+      0.64
+     ],
+     [
+      0.64,
+      1
+     ],
+     [
+      0.36,
+      1
+     ],
+     [
+      0,
+      0.64
+     ],
+     [
+      0,
+      0.36
+     ]
+    ]
+   ]
+  }
+ ]
+}

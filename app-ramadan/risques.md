@@ -116,6 +116,7 @@
 | 7 | Cercle chiffré et widget | mise à jour si l'AIPD n'est pas prête (D-10) |
 | 8 | Carte de l'Aïd | doit être livrée avant J25 |
 | 9 | Pass, programme Chawwal | doit être livré avant J28 |
+| 10 | Motifs au choix (écran 17) | Fès seul au lancement ; les autres motifs arrivent avec la carte de l'Aïd, avant J25 |
 
 - **Responsable.** Décideur.
 

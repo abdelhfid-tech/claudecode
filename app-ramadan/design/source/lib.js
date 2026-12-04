@@ -42,30 +42,28 @@ function s(o) {
 }
 const px = (n) => n + 'px';
 
-// ---------- Carreau de zellige : 4 coins + 1 octogone ----------
+// ---------- Carreau de zellige : 5 pièces, un motif au choix ----------
+// Ordre des pièces : coin haut-gauche (Fajr à Dhuhr), haut-droit (Dhuhr à Asr), bas-droit
+// (Asr à Maghrib), bas-gauche (Maghrib à Isha), centre (Isha à Fajr). Le motif change la forme
+// des pièces, jamais leur sens. Les motifs sont dans motifs/ ; « fes » est le motif par défaut.
 // états : tenue | reprise | terre | dispense | encours | avenir
-function tilePieces(c, cutFrac, gap) {
-  const k = (cutFrac || 0.36) * c;
-  const h = gap / 2;
-  const tri = [
-    [[h, h], [k - h * 1.4, h], [h, k - h * 1.4]],
-    [[c - h, h], [c - k + h * 1.4, h], [c - h, k - h * 1.4]],
-    [[c - h, c - h], [c - k + h * 1.4, c - h], [c - h, c - k + h * 1.4]],
-    [[h, c - h], [k - h * 1.4, c - h], [h, c - k + h * 1.4]],
-  ];
-  const o = h;
-  const oct = [
-    [k + o * 0.4, o], [c - k - o * 0.4, o], [c - o, k + o * 0.4], [c - o, c - k - o * 0.4],
-    [c - k - o * 0.4, c - o], [k + o * 0.4, c - o], [o, c - k - o * 0.4], [o, k + o * 0.4],
-  ];
-  return tri.concat([oct]);
+const MOTIFS = require('./motifs');
+let motifDefaut = 'fes';
+function setMotifDefaut(k) { motifDefaut = k; }
+
+function tilePieces(c, gap, motif) {
+  const key = motif || motifDefaut;
+  const unit = MOTIFS.unitPieces(key);
+  const h = (gap * ((MOTIFS.MOTIFS[key] && MOTIFS.MOTIFS[key].joint) || 1)) / 2; // un motif peut élargir son joint
+  return unit.map((pts) => MOTIFS.geom.inset(pts.map(([x, y]) => [x * c, y * c]), h));
 }
+let clipSeq = 0;
 
 function tileSvgInner(x, y, c, states, opt) {
   opt = opt || {};
   const dark = !!opt.dark;
   const gap = opt.gap == null ? Math.max(1.2, c * 0.035) : opt.gap;
-  const shapes = tilePieces(c, opt.cut, gap);
+  const shapes = tilePieces(c, gap, opt.motif);
   const P = (pts) => pts.map((p) => (x + p[0]).toFixed(2) + ',' + (y + p[1]).toFixed(2)).join(' ');
   const sw = Math.max(1, c * 0.014);
   // Motifs qui distinguent les états sans la couleur (EX-ACC-02) :
@@ -89,10 +87,11 @@ function tileSvgInner(x, y, c, states, opt) {
     if (st === 'tenue') {
       out += `<polygon points="${P(pts)}" fill="${col}"/>`;
       if (opt.glaze !== false && c >= 24) {
-        const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
-        const cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+        // reflet de la glaçure : la pièce réduite et décalée vers le haut-gauche, découpée par la pièce
+        const [cx, cy] = MOTIFS.geom.centroid(pts);
         const sp = pts.map((p) => [cx + (p[0] - cx) * 0.6 - c * 0.025, cy + (p[1] - cy) * 0.6 - c * 0.025]);
-        out += `<polygon points="${P(sp)}" fill="#FFFFFF" fill-opacity="0.12"/>`;
+        const id = 'gz' + (++clipSeq);
+        out += `<clipPath id="${id}"><polygon points="${P(pts)}"/></clipPath><polygon points="${P(sp)}" fill="#FFFFFF" fill-opacity="0.12" clip-path="url(#${id})"/>`;
       }
     } else if (st === 'reprise') {
       out += `<polygon points="${P(pts)}" fill="${C.terre}"/><polygon points="${P(pts)}" fill="url(#${idT})" stroke="${C.or}" stroke-width="${(sw * 1.7).toFixed(2)}" stroke-linejoin="round"/>`;
@@ -253,4 +252,4 @@ function p(text, opt) {
   return `<p style="${s({ margin: opt.margin || '0', fontSize: px(opt.size || 16), lineHeight: opt.lh || '1.5', color: opt.color, fontWeight: opt.weight, maxWidth: opt.max })}">${text}</p>`;
 }
 
-module.exports = { APP, C, WIN, WIN_NOMS, F, s, px, tile, mosaic, octagon, octPoints, tileSvgInner, moisSimule, compte, icon, tabBar, btn, screen, h1, p, rng };
+module.exports = { APP, C, WIN, WIN_NOMS, F, s, px, MOTIFS, setMotifDefaut, tilePieces, tile, mosaic, octagon, octPoints, tileSvgInner, moisSimule, compte, icon, tabBar, btn, screen, h1, p, rng };

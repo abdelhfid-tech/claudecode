@@ -76,6 +76,7 @@ Les commandes sont à créer à l'initialisation du dépôt avec ces noms. Le si
 ### 4.5 Interface
 
 - Couleurs, typographies, rayons et espacements viennent de `charte.md`. Aucun nouveau composant sans accord.
+- Le carreau se dessine à partir de `design/motifs.json` : cinq polygones par motif dans le carré unité, toujours dans l'ordre Fajr, Dhuhr, Asr, Maghrib, nuit. Le joint s'obtient en décalant chaque pièce vers l'intérieur, comme `inset` dans `design/source/motifs/geom.js`. Ne redessine aucun motif à la main et n'en ajoute aucun sans accord (cahier, section 4.10).
 - Accessibilité : contrastes AA, tailles de texte dynamiques jusqu'à AX3, libellés VoiceOver et TalkBack (« Fenêtre Asr à Maghrib, tenue »), zones tactiles de 44 points, et une alternative en texte à toute animation continue.
 - L'arabe s'affiche avec une police qui le prend en charge, en `dir="rtl"`, isolé du texte français.
 - Heures au format français : « 18 h 17 ».

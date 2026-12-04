@@ -137,7 +137,7 @@ function charte() {
     ['tenue', 'Tenue', 'Émaillée, à sa couleur.'],
     ['reprise', 'Reprise', 'Manquée, puis rattrapée : filet d’or.'],
     ['terre', 'En terre', 'Manquée. Terre cuite, jamais rouge.'],
-    ['dispense', 'Dispense', 'Pause discrète, sans motif.'],
+    ['dispense', 'Dispense', 'Pause discrète, sans raison à donner.'],
     ['encours', 'En cours', 'Fenêtre ouverte maintenant.'],
     ['avenir', 'À venir', 'Contour seul.'],
   ];
@@ -193,7 +193,7 @@ function charte() {
           <span style="${s({ color: C.w5, fontWeight: '600' })}">Centre : Isha à Fajr</span>
         </div>
       </div>
-      ${p('Les coins suivent la course du soleil ; la nuit occupe le cœur. Un jour, un carreau. Trente carreaux posés côte à côte font apparaître l’étoile.', { size: 14.5, color: C.encre2, margin: '16px 0 22px' })}
+      ${p('Les coins suivent la course du soleil ; la nuit occupe le cœur. Un jour, un carreau ; trente carreaux font la mosaïque du mois. Le motif se choisit (planche 18), le sens ne change pas.', { size: 14.5, color: C.encre2, margin: '16px 0 22px' })}
       <div style="${s({ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px 18px' })}">${etatsHtml}</div>
     </section>
 
