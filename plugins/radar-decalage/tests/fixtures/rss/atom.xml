@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en-US">
+  <id>tag:shop.example.com,2005:/feed</id>
+  <link rel="alternate" type="text/html" href="https://shop.example.com"/>
+  <link rel="self" type="application/atom+xml" href="https://shop.example.com/feed"/>
+  <title>Example Launches</title>
+  <updated>2026-12-03T10:00:00-08:00</updated>
+  <entry>
+    <id>tag:shop.example.com,2005:Post/42</id>
+    <published>2026-12-03T09:30:00-08:00</published>
+    <updated>2026-12-03T10:00:00-08:00</updated>
+    <link rel="self" href="https://shop.example.com/api/posts/42"/>
+    <link rel="alternate" type="text/html" href="https://shop.example.com/posts/skincare-subscription?utm_medium=atom"/>
+    <title type="html">Skincare &amp;amp; beauty subscription box goes &lt;b&gt;local&lt;/b&gt;</title>
+    <category term="beauty" label="Beauty"/>
+    <author><name>Someone</name></author>
+  </entry>
+  <entry>
+    <id>tag:shop.example.com,2005:Post/43</id>
+    <updated>2026-12-02T08:00:00Z</updated>
+    <link href="https://shop.example.com/posts/gift-cards"/>
+    <title type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml">Gift cards for <em>small shops</em></div></title>
+  </entry>
+</feed>

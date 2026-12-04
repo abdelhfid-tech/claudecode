@@ -1,0 +1,38 @@
+﻿
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/">
+<channel>
+	<title>Example Retail News</title>
+	<atom:link href="https://news.example.com/feed/" rel="self" type="application/rss+xml" />
+	<link>https://news.example.com/</link>
+	<description>Retail, brands and commerce</description>
+	<lastBuildDate>Fri, 04 Dec 2026 02:04:42 +0000</lastBuildDate>
+	<sy:updatePeriod>hourly</sy:updatePeriod>
+	<item>
+		<title>Brands lean on TikTok Shop for holiday gifting</title>
+		<link>https://news.example.com/marketing/tiktok-shop-holiday-gifting/?utm_campaign=rss&#038;utm_medium=rss&#038;utm_source=general-rss</link>
+		<dc:creator><![CDATA[A. Writer]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 05:00:00 +0000</pubDate>
+		<category><![CDATA[Marketing]]></category>
+		<category><![CDATA[Holiday]]></category>
+		<guid isPermaLink="false">https://news.example.com/?p=1001</guid>
+		<description><![CDATA[<p>Short summary that the radar does not keep.</p>]]></description>
+		<content:encoded><![CDATA[<p>Full text that the radar does not keep.</p>]]></content:encoded>
+	</item>
+	<item>
+		<title>Why retailers are betting on pick-up in store &#8211; and what it costs</title>
+		<link>https://news.example.com/operations/pickup-in-store/?id=7&amp;utm_source=general-rss</link>
+		<pubDate>Thu, 03 Dec 2026 17:55:46 +0000</pubDate>
+		<category><![CDATA[Operations]]></category>
+		<guid isPermaLink="false">https://news.example.com/?p=1002</guid>
+	</item>
+	<item>
+		<title>Quarterly earnings: a sports league signs a new streaming deal</title>
+		<link>https://news.example.com/media/streaming-deal/</link>
+		<pubDate>not a date</pubDate>
+	</item>
+</channel>
+</rss>

@@ -169,3 +169,15 @@ cadence = "weekly"
 enabled = false
 publishable = false
 tos = "pages publiques d'aide et de documentation, robots.txt favorable (vérifié le 4 décembre 2026) ; texte gardé sous forme d'empreinte et de mots trouvés"
+
+[source.rss_medias]
+# Presse métier (config/medias.toml) : titre, lien et date des articles nouveaux, rien d'autre.
+# La source tourne avec les relevés de chaque heure ; chaque flux a sa propre cadence.
+family = "presse"
+cadence = "hourly"
+enabled = false
+publishable = false
+tos = "flux RSS publics des éditeurs, robots.txt favorable ; titres et liens seulement, usage interne"
+
+[host."www.modernretail.co"]
+min_interval = 5.0
