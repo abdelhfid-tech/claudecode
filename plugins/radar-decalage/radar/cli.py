@@ -352,18 +352,26 @@ def cmd_incitations(args: argparse.Namespace) -> int:
 
 
 def cmd_ledger(args: argparse.Namespace) -> int:
-    from .ledger import Ledger, scoreboard
+    from .ledger import Ledger, LedgerBusy, render_board, scoreboard
 
     folder = paths.workspace() / "ledger"
     led = Ledger(folder / "predictions.jsonl")
     anchors = folder / "anchors.jsonl"
     if args.anchor:
-        entry = led.anchor(anchors, datetime.now(timezone.utc))
-        print(f"empreinte de tête à publier hors du dépôt : {entry['head']} ({entry['lines']} lignes, {entry['at']})")
+        try:
+            entry = led.anchor(anchors, datetime.now(timezone.utc))
+        except LedgerBusy:
+            print("Empreinte non notée : le journal est utilisé par une autre commande. Réessayez dans une minute.",
+                  file=sys.stderr)
+            return 3
+        print(f"Empreinte à publier hors du dépôt : {entry['head']} ({entry['lines']} lignes, {entry['at']})")
         return 0
     problems = led.verify(anchors)
     board = scoreboard(led)
-    print(json.dumps({"chain_ok": not problems, "problems": problems, **board}, ensure_ascii=False, indent=1))
+    if getattr(args, "json", False):
+        print(json.dumps({"chain_ok": not problems, "problems": problems, **board}, ensure_ascii=False, indent=1))
+    else:
+        print(render_board(board, problems))
     return 1 if problems else 0
 
 

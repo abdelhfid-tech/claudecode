@@ -1,5 +1,9 @@
 """Journal de prédictions : ajout seul, un seul écrivain, lignes chaînées par SHA-256.
 
+Un seul écrivain : un verrou (fichier voisin « .<journal>.lock ») protège chaque écriture.
+Deux commandes qui écriraient en même temps casseraient la chaîne pour toujours.
+Une seule prédiction ouverte par entité, zone, type d'événement et version du modèle.
+
 Une prédiction est un événement binaire proche, avec une règle de résolution écrite
 d'avance. La résolution est une nouvelle ligne, jamais une réécriture. L'empreinte de
 tête se publie chaque semaine hors du dépôt (ancrage) : une chaîne gardée dans un
@@ -11,9 +15,13 @@ Les avis de plusieurs agents nourris des mêmes données ne sont jamais extrémi
 
 from __future__ import annotations
 
+import argparse
+import fcntl
 import hashlib
 import json
-from dataclasses import dataclass
+import time
+from contextlib import contextmanager
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable, Iterator
@@ -35,6 +43,26 @@ class LedgerError(ValueError):
     pass
 
 
+class LedgerBusy(LedgerError):
+    """Le verrou du journal est pris par une autre commande."""
+
+
+MONTHS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
+          "novembre", "décembre")
+
+
+def date_fr(d: date | str) -> str:
+    """« 3 mars 2027 »."""
+    d = date.fromisoformat(d) if isinstance(d, str) else d
+    return f"{d.day} {MONTHS[d.month - 1]} {d.year}"
+
+
+def open_key(pred: dict[str, Any]) -> tuple[str, str, str, str]:
+    """Clé d'unicité d'une prédiction ouverte : entité, zone, type d'événement, version du modèle."""
+    return (pred.get("entity", ""), pred.get("zone", ""), (pred.get("event") or {}).get("type", ""),
+            pred.get("model_version", ""))
+
+
 @dataclass
 class Ledger:
     """`clock` donne l'heure courante (remplaçable dans les tests). `allow_backdate` n'est
@@ -42,6 +70,45 @@ class Ledger:
     path: Path
     clock: Any = None
     allow_backdate: bool = False
+    lock_timeout: float = 10.0
+    _lock_depth: int = field(default=0, init=False, repr=False, compare=False)
+
+    @property
+    def lock_path(self) -> Path:
+        return self.path.parent / f".{self.path.name}.lock"
+
+    @contextmanager
+    def lock(self, timeout: float | None = None):
+        """Verrou exclusif d'écriture, réentrant pour un même objet.
+
+        Attend au plus `timeout` secondes (par défaut `lock_timeout`), puis lève LedgerBusy.
+        """
+        if self._lock_depth:
+            self._lock_depth += 1
+            try:
+                yield
+            finally:
+                self._lock_depth -= 1
+            return
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        fh = self.lock_path.open("a")
+        deadline = time.monotonic() + (self.lock_timeout if timeout is None else timeout)
+        while True:
+            try:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    fh.close()
+                    raise LedgerBusy("le journal est déjà utilisé par une autre commande") from None
+                time.sleep(0.1)
+        self._lock_depth = 1
+        try:
+            yield
+        finally:
+            self._lock_depth = 0
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+            fh.close()
 
     def _now(self) -> datetime:
         return (self.clock or (lambda: datetime.now(timezone.utc)))()
@@ -90,13 +157,15 @@ class Ledger:
         return last
 
     def _append(self, body: dict[str, Any]) -> dict[str, Any]:
-        prev = self.head()
-        rec = {**body, "prev": prev}
-        rec["hash"] = chain_hash(prev, {k: v for k, v in rec.items() if k != "hash"})
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self.path.open("a", encoding="utf-8") as fh:
-            fh.write(canonical(rec) + "\n")
-        return rec
+        with self.lock():
+            prev = self.head()
+            rec = {**body, "prev": prev}
+            rec["hash"] = chain_hash(prev, {k: v for k, v in rec.items() if k != "hash"})
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with self.path.open("a", encoding="utf-8") as fh:
+                fh.write(canonical(rec) + "\n")
+                fh.flush()
+            return rec
 
     def predictions(self) -> dict[str, dict[str, Any]]:
         out = {}
@@ -112,10 +181,29 @@ class Ledger:
                 out[rec["prediction_id"]] = rec
         return out
 
+    def open_predictions(self) -> dict[str, dict[str, Any]]:
+        res = self.resolutions()
+        return {pid: p for pid, p in self.predictions().items() if pid not in res}
+
+    def open_keys(self) -> set[tuple[str, str, str, str]]:
+        """(entité, zone, type d'événement, version du modèle) des prédictions non résolues."""
+        return {open_key(p) for p in self.open_predictions().values()}
+
     def predict(self, *, entity: str, zone: str, question: str, event: dict[str, Any], horizon: date,
                 probability: float, model_version: str, created: datetime | None = None,
                 friction_class: str | None = None, justification: str = "",
-                interval_days: dict[str, float] | None = None, inputs: dict[str, Any] | None = None) -> dict[str, Any]:
+                interval_days: dict[str, float | None] | None = None,
+                inputs: dict[str, Any] | None = None) -> dict[str, Any]:
+        """`interval_days` : P10, P50, P90 du délai ; une borne vaut None quand la loi n'en a pas
+        (part « n'arrive jamais » trop grande). Elle n'est alors jamais notée par le score d'intervalle."""
+        with self.lock():
+            return self._predict(entity=entity, zone=zone, question=question, event=event, horizon=horizon,
+                                 probability=probability, model_version=model_version, created=created,
+                                 friction_class=friction_class, justification=justification,
+                                 interval_days=interval_days, inputs=inputs)
+
+    def _predict(self, *, entity, zone, question, event, horizon, probability, model_version, created,
+                 friction_class, justification, interval_days, inputs) -> dict[str, Any]:
         created = self._check_time(created, "created")
         if not 0.0 <= probability <= 1.0:
             raise LedgerError("probabilité hors de [0 ; 1]")
@@ -125,8 +213,11 @@ class Ledger:
             raise LedgerError("règle de résolution manquante : elle doit être écrite avant la prédiction")
         if horizon <= created.date():
             raise LedgerError("l'horizon doit être postérieur à la date de la prédiction")
-        if interval_days and not (interval_days["p10"] <= interval_days["p50"] <= interval_days["p90"]):
-            raise LedgerError("intervalle incohérent (p10 ≤ p50 ≤ p90 attendu)")
+        if interval_days:
+            known = [interval_days.get(k) for k in ("p10", "p50", "p90")]
+            known = [v for v in known if v is not None]
+            if known != sorted(known) or any(v < 0 for v in known):
+                raise LedgerError("intervalle incohérent (p10 ≤ p50 ≤ p90 attendu)")
         body = {"type": "prediction", "created": created.astimezone(timezone.utc).isoformat(),
                 "entity": entity, "zone": zone, "question": question, "event": event,
                 "horizon": horizon.isoformat(), "probability": round(probability, 4),
@@ -135,11 +226,19 @@ class Ledger:
         body["id"] = hashlib.sha256(canonical(body).encode("utf-8")).hexdigest()[:16]
         if body["id"] in self.predictions():
             raise LedgerError("prédiction déjà enregistrée")
+        if open_key(body) in self.open_keys():
+            raise LedgerError("une prédiction est déjà ouverte pour cette entité, cette zone et cette version du modèle")
         return self._append(body)
 
     def resolve(self, prediction_id: str, *, outcome: int | None, evidence: dict[str, Any],
                 resolved: datetime | None = None, observed_delay_days: float | None = None) -> dict[str, Any]:
         """outcome : 1 arrivé, 0 non arrivé à l'horizon, None annulée (données manquantes)."""
+        with self.lock():
+            return self._resolve(prediction_id, outcome=outcome, evidence=evidence, resolved=resolved,
+                                 observed_delay_days=observed_delay_days)
+
+    def _resolve(self, prediction_id: str, *, outcome: int | None, evidence: dict[str, Any],
+                 resolved: datetime | None, observed_delay_days: float | None) -> dict[str, Any]:
         resolved = self._check_time(resolved, "resolved")
         preds = self.predictions()
         if prediction_id not in preds:
@@ -188,12 +287,13 @@ class Ledger:
 
     def anchor(self, anchors_path: Path, when: datetime) -> dict[str, Any]:
         """Note l'empreinte de tête, à publier hors du dépôt (horodatage externe)."""
-        entry = {"at": when.astimezone(timezone.utc).isoformat(), "head": self.head(),
-                 "lines": sum(1 for _ in self.lines())}
-        anchors_path.parent.mkdir(parents=True, exist_ok=True)
-        with anchors_path.open("a", encoding="utf-8") as fh:
-            fh.write(canonical(entry) + "\n")
-        return entry
+        with self.lock():
+            entry = {"at": when.astimezone(timezone.utc).isoformat(), "head": self.head(),
+                     "lines": sum(1 for _ in self.lines())}
+            anchors_path.parent.mkdir(parents=True, exist_ok=True)
+            with anchors_path.open("a", encoding="utf-8") as fh:
+                fh.write(canonical(entry) + "\n")
+            return entry
 
 
 # ---------------------------------------------------------------- scores
@@ -237,9 +337,13 @@ def scoreboard(ledger: Ledger, min_per_class: int = 50) -> dict[str, Any]:
     for p, r in resolved:
         by_class.setdefault(p.get("friction_class") or "?", []).append((p["probability"], r["outcome"]))
     intervals = []
+    unbounded = 0
     for p, r in resolved:
         iv = p.get("interval_days")
         if not iv:
+            continue
+        if iv.get("p10") is None or iv.get("p90") is None:
+            unbounded += 1  # pas de borne haute : jamais noté, compté à part
             continue
         observed = r.get("observed_delay_days")
         if observed is None and r["outcome"] == 0:
@@ -253,6 +357,42 @@ def scoreboard(ledger: Ledger, min_per_class: int = 50) -> dict[str, Any]:
         "open": len(preds) - len(res),
         "brier": brier(pairs), "brier_skill": brier_skill(pairs),
         "mean_interval_score": sum(intervals) / len(intervals) if intervals else None,
+        "intervals_unbounded": unbounded,
+        "next_horizon": min((p["horizon"] for pid, p in preds.items() if pid not in res), default=None),
         "by_class": {k: {"n": len(v), "brier": brier(v)} for k, v in by_class.items() if len(v) >= min_per_class},
         "by_class_note": f"détail par classe affiché à partir de {min_per_class} prédictions résolues",
     }
+
+
+def render_board(board: dict[str, Any], problems: list[str]) -> str:
+    """Bilan du journal en français simple, pour le téléphone."""
+    lines = ["Journal intact." if not problems else
+             f"Journal abîmé ({len(problems)} problème{'s' if len(problems) > 1 else ''}) : " + " ; ".join(problems[:3])]
+    lines.append(f"{board['open']} prévision{'s' if board['open'] > 1 else ''} ouverte{'s' if board['open'] > 1 else ''}, "
+                 f"{board['resolved']} résolue{'s' if board['resolved'] > 1 else ''}, "
+                 f"{board['cancelled']} annulée{'s' if board['cancelled'] > 1 else ''}.")
+    if board["resolved"] == 0:
+        if board.get("next_horizon"):
+            lines.append(f"Pas encore de score. Premier bilan le {date_fr(board['next_horizon'])}.")
+        else:
+            lines.append("Pas encore de score : aucune prévision écrite.")
+        return "\n".join(lines)
+    lines.append(f"Score de Brier : {board['brier']:.3f} (0 = parfait, 0,25 = pile ou face).".replace(".", ",", 1)
+                 if board["brier"] is not None else "Score de Brier : aucun.")
+    skill = board.get("brier_skill")
+    if skill is not None:
+        lines.append("Mieux que le simple taux de base." if skill > 0 else "Pas mieux que le simple taux de base.")
+    if board.get("intervals_unbounded"):
+        lines.append(f"{board['intervals_unbounded']} délai(s) sans borne haute, non notés.")
+    return "\n".join(lines)
+
+
+def register(sub) -> None:
+    """Ajoute --json à la commande « ledger » du CLI : la sortie est en français par défaut."""
+    parser = sub.choices.get("ledger")
+    if parser is None:
+        return
+    try:
+        parser.add_argument("--json", action="store_true", help="détail en JSON (clés techniques)")
+    except argparse.ArgumentError:
+        pass  # option déjà déclarée ailleurs
