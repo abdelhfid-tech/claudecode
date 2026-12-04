@@ -21,8 +21,8 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | D-12 | Indicateurs d'usage | aucun indicateur envoyé par l'app | décideur | 18 décembre | ouverte |
 | D-14 | Transfert de l'app vers le compte de la société | demander à Apple avant de choisir le compte de publication | décideur | 18 décembre | ouverte |
 | D-17 | Budget du jour : valeurs et rang dans l'ordre de coupe | suggestion à − 20 % de la ligne de base ; journée de Fajr à Fajr si le prototype la valide ; rangs 11 et 12 de l'ordre de coupe | décideur | 18 décembre | ouverte |
+| D-10 | Cercle au lancement ou en mise à jour | au lancement si l'AIPD est prête avant la première soumission iOS, sinon en mise à jour | décideur, juriste | 4 janvier | ouverte |
 | D-16 | Motif du carreau par défaut | Fès, le motif du logo, en attendant l'avis du jury des motifs | décideur | 8 janvier | ouverte |
-| D-10 | Cercle au lancement ou en mise à jour | au lancement si l'AIPD est prête le 10 janvier, sinon en mise à jour | décideur, juriste | 10 janvier | ouverte |
 | D-9 | Formule payante | Pass de 60 jours, « paie ce que tu peux » | décideur | 25 janvier | ouverte |
 | D-7 | Partenariat Mawaqit | prendre contact, sans en dépendre | décideur | sans échéance bloquante | ouverte |
 | D-15 | Étude volontaire après le Ramadan | oui, avec une équipe universitaire | décideur | 25 janvier pour la prise de contact | ouverte |
@@ -37,14 +37,14 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   - iOS et Android.
   - iOS seul : moins de travail, mais un public francophone et maghrébin où Android pèse lourd est laissé de côté.
   - Android seul : aucune dépendance à l'autorisation d'Apple, mais la presse et les créateurs sont surtout sur iPhone.
-- **Recommandation : les deux.** Android est l'endroit où la concurrence est la plus faible (`recherche/concurrence-nom.md`), et il porte le verrou complet si l'autorisation d'Apple tarde (plan B de R1).
+- **Recommandation : les deux.** Android a aussi des verrous de prière (Prayr y dépasse 50 000 téléchargements). Il porte le verrou complet si l'autorisation d'Apple tarde (plan B de R1).
 - **Conséquence.** Deux moteurs de blocage à tester ; le test fermé de Google Play doit démarrer au plus tard le 26 décembre.
 - **Fichiers.** `architecture.md` section 1, `cahier-des-charges.md` section 6.8.
 
 ### D-2. Comptes des stores et statut de l'éditeur
 
 - **Question.** Sous quel compte publier, et quand créer la société ?
-- **Constat.** Un compte Apple « organisation » exige une société, un numéro D-U-N-S et un domaine : début janvier au plus tôt, trop tard pour demander l'autorisation Family Controls (R1). Un compte individuel s'ouvre en quelques jours, mais il affiche le nom du fondateur sur les stores, et son adresse si l'app devient payante dans l'UE (statut « trader » du DSA). Un compte Google personnel récent doit passer un test fermé de 12 testeurs pendant 14 jours.
+- **Constat.** Un compte Apple « organisation » exige une société, un numéro D-U-N-S et un domaine : début janvier au plus tôt, trop tard pour demander l'autorisation Family Controls (R1). Un compte individuel s'ouvre en quelques jours, mais il affiche le nom du fondateur sur les stores. Un développeur qui agit dans un but commercial est « trader » au sens du DSA, même avant la vente du Pass. Apple affiche alors aussi une adresse ou une boîte postale, un téléphone et un e-mail ([page d'Apple sur le DSA](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements)). Un compte Google personnel récent doit passer un test fermé de 12 testeurs pendant 14 jours.
 - **Recommandation : deux voies en parallèle** (`risques.md`, R5).
   - **Voie rapide, cette semaine** : un compte Apple existant ou individuel pour créer les identifiants et demander l'autorisation ; un compte Google et un test fermé lancé au plus tard le 26 décembre, avec 20 à 25 testeurs.
   - **Voie société, en même temps** : SASU, domiciliation, D-U-N-S, domaine, comptes organisation. L'app est transférée après le Ramadan, si D-14 le permet.
@@ -55,18 +55,18 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 
 - **Question.** À partir de quel âge l'app est-elle ouverte, et peut-on imposer le verrou à un enfant ?
 - **Recommandation.**
-  - **16 ans et plus**, avec une porte d'âge déclarative et une classification 16+ sur les deux stores. En France, un mineur de moins de 15 ans a besoin du consentement d'un parent ; 16 ans évite ce cas sans exclure les lycéens.
+  - **16 ans et plus**, avec une porte d'âge déclarative et une classification 16+ sur l'App Store. Sur Google Play, la classification vient du questionnaire IARC et ne se choisit pas : le public cible est réglé sur 16 ans et plus. En France, un mineur de moins de 15 ans a besoin du consentement d'un parent ; 16 ans évite ce cas sans exclure les lycéens.
   - Modules **Alcool** et **Garder mon regard** réservés aux 18 ans et plus.
   - **Aucun mode parental** : le verrou est toujours choisi par la personne qui l'utilise. C'est aussi la meilleure réponse à l'accusation d'« outil de pression communautaire » (R10).
-- **À vérifier.** Si le questionnaire de classification d'Apple donne une note plus élevée, elle prime.
-- **Fichiers.** `cahier-des-charges.md` section 2, `registre-des-modeles.md` RM-REG.
+- **À vérifier.** Si le questionnaire de classification d'Apple donne une note plus élevée, elle prime. Le [barème d'Apple](https://developer.apple.com/help/app-store-connect/reference/age-ratings-values-and-definitions) classe 18+ les références fréquentes à l'alcool, au tabac ou aux drogues. [Smoke Free](https://apps.apple.com/us/app/smoke-free-quit-smoking-now/id577767592), une app d'arrêt du tabac, est classée 18+. Remplir le questionnaire en décembre, avant la soumission et avant d'annoncer 16 ans et plus.
+- **Fichiers.** `cahier-des-charges.md` section 2, `registre-des-modeles.md` RM-REG-04 et RM-ALC-08.
 
 ### D-4. Nom de l'app
 
 - **Constat.**
   - « **Junna** » est abandonné. GMBR Ltd (Londres) annonce sur getjunna.com une app iPhone « Junna » de verrou de prière, avec le même hadith (« le jeûne est une protection »). En France, junna.fr est déjà utilisé par un logiciel pour PME.
   - « **Mahla** » (مَهْلاً, « doucement, attends ») est le nom de travail : c'est exactement le sens du bouton Stop.
-  - **Mais il a un quasi-homonyme.** Une app de bien-être « **Mahlan: One Minute a Day** » (مهلًا, le même mot arabe) est sortie sur l'App Store le 11 novembre 2026, en catégorie Santé et forme, avec des exercices de respiration. Ses notes sont encore à zéro. Sur l'App Store français, « Mahla » renvoie aussi deux apps dont les éditeurs portent ce prénom. Sur Google Play, rien d'approchant n'apparaît dans la recherche.
+  - **Mais il a des quasi-homonymes.** Une app de bien-être « **Mahlan: One Minute a Day** » (مهلًا, le même mot arabe) est sortie sur l'App Store le 11 novembre 2026, en catégorie Santé et forme, avec des exercices de respiration. Ses notes sont encore à zéro. Sur l'App Store français, « Mahla » renvoie aussi deux apps dont les éditeurs portent ce prénom. Sur Google Play, une app « [Mahlan: Short Screen Breaks](https://play.google.com/store/apps/details?id=com.markapp.reset&hl=en&gl=FR) » (Markapp Media Ltd) propose des pauses d'écran guidées de 1 à 10 minutes, avec de la respiration. Son nom vient du même mot arabe. Elle a été mise à jour le 27 novembre 2026 et a très peu de téléchargements. C'est le créneau du bouton Stop.
   - mahla.com, mahla.app et mahla.fr sont pris ; mahlan.fr était libre le 4 décembre.
   - **Non fait** : la recherche de marque (INPI, EUIPO, OMPI). L'agent de recherche n'a pas pu l'effectuer, ni interroger systématiquement les moteurs des stores pour les autres noms candidats.
 - **Options.**
@@ -76,7 +76,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 - **Recommandation.**
   1. **Cette semaine, ne pas attendre le nom** : les identifiants techniques (identifiant de l'app, des extensions, App Group) sont neutres et ne contiennent pas le nom, pour que la demande d'autorisation d'Apple parte tout de suite. Un identifiant changé plus tard relance la procédure.
   2. **Avant le 18 décembre** : recherche de marque en classes 9 et 42 (et 41, 44 selon le contenu), par un conseil en propriété industrielle ou sur les bases publiques ; vérification sur les deux stores.
-  3. Nom public tranché le 18 décembre, avant toute vidéo, tout compte social ou toute nomination auprès d'Apple.
+  3. Nom public tranché le 18 décembre, avant toute vidéo ou tout compte qui montre le nom de l'app, et avant toute nomination auprès d'Apple. Le compte du fondateur peut ouvrir avant, sans le nom.
 - **Fichiers.** `cahier-des-charges.md` en-tête, `profil-du-projet.md`, `charte.md`, `risques.md` section 3.
 
 ### D-5. Durées de la pause Stop
@@ -121,7 +121,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 ### D-10. Cercle au lancement ou en mise à jour
 
 - **Constat.** Le cercle est la seule fonction qui envoie des données (chiffrées) à un serveur. Il exige une analyse d'impact (AIPD) et un registre des traitements.
-- **Recommandation.** Si l'AIPD et la relecture du juriste sont prêtes le 10 janvier, le cercle sort avec la première version. Sinon, il sort dans une mise à jour, sans retarder le reste.
+- **Recommandation.** Si l'AIPD et la relecture du juriste sont prêtes avant la première soumission iOS (P4, entre le 4 et le 8 janvier), le cercle sort avec la première version. Sinon, il sort dans une mise à jour, sans retarder le reste.
 - **Fichiers.** `cahier-des-charges.md` section 20, `risques.md` R7 rang 7.
 
 ### D-11. Repérage de sécurité alcool
@@ -137,7 +137,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 
 ### D-13. Versions minimales
 
-- **Recommandation : iOS 18 ; Android 8.0 (API 26)**, compilé pour l'API 36.
+- **Recommandation : iOS 18 ; Android 8.0 (API 26)**, API cible 36 (targetSdkVersion), [exigée par Google Play](https://support.google.com/googleplay/android-developer/answer/11926878) depuis le 31 août 2026.
 - **Raison.** iOS 18 apporte les contrôles du Centre de contrôle, qui portent Stop. Le public visé garde des téléphones Android anciens.
 
 ### D-14. Transfert de l'app vers le compte de la société

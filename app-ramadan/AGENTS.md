@@ -26,7 +26,7 @@ Le produit agit sur des personnes : il bloque des apps et oriente vers un médec
 
 - **App** : React Native avec Expo (client de développement, prebuild), TypeScript strict.
 - **iOS** : extensions Swift dans `targets/ios/`, ajoutées par plugin de configuration (`react-native-device-activity`). Version minimale : iOS 18.
-- **Android** : module Expo en Kotlin dans `modules/verrou-android/`. API minimale 26, compilé pour l'API 36.
+- **Android** : module Expo en Kotlin dans `modules/verrou-android/`. API minimale 26, API cible 36 (`targetSdkVersion`), [exigée par Google Play](https://support.google.com/googleplay/android-developer/answer/11926878) depuis le 31 août 2026.
 - **Logique pure** : `core/`, sans dépendance à React Native.
 - **Serveur du cercle** : `serveur/` (migrations SQL, fonctions HTTP), Supabase région Paris.
 

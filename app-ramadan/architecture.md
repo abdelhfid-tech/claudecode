@@ -14,9 +14,9 @@
 | Plateformes | iOS et Android pour le Ramadan 2027 **[D-1]**. | Public francophone et maghrébin où Android pèse lourd ; peu de concurrents sérieux sur Android. |
 | Stack **[D-8]** | **React Native avec Expo** (client de développement, prebuild, plugins de configuration), en TypeScript. Le blocage est natif : Swift pour les extensions iOS, Kotlin pour le service Android. | Une seule interface pour deux plateformes en cinq semaines ; `react-native-device-activity` emballe déjà les extensions Temps d'écran ; `adhan-js` est la bibliothèque officielle de calcul des horaires. |
 | Repli | iOS en **SwiftUI natif** si le prototype du jour 1 échoue, ou si un développeur iOS confirmé rejoint le projet. | Accès direct aux API, sans couche intermédiaire. Coût : une seconde interface, donc Android en périmètre réduit ou en mise à jour. |
-| Version minimale **[D-13]** | **iOS 18** ; **Android 8.0 (API 26)**, compilé pour l'API 36. | iOS 18 apporte les contrôles du Centre de contrôle, qui portent Stop ; AlarmKit (iOS 26) et l'ouverture de l'app depuis le bouclier (iOS 26.5) sont conditionnels. Le public visé garde des téléphones Android anciens. |
+| Version minimale **[D-13]** | **iOS 18** ; **Android 8.0 (API 26)**, API cible 36 (`targetSdkVersion`), exigée par Google Play depuis le 31 août 2026 ([Google Play](https://support.google.com/googleplay/android-developer/answer/11926878)). | iOS 18 apporte les contrôles du Centre de contrôle, qui portent Stop ; AlarmKit (iOS 26) et l'ouverture de l'app depuis le bouclier (iOS 26.5) sont conditionnels. Le public visé garde des téléphones Android anciens. |
 | Serveur | **Supabase**, région **Paris (`eu-west-3`)**, pour le cercle seulement. | Postgres standard, remplaçable (section 6.6). La région « Europe » générique peut tomber hors de l'UE. ([Supabase](https://supabase.com/docs/guides/platform/regions)) |
-| Kits tiers | **Aucun** kit d'analyse, de publicité, d'attribution ni de rapport de plantage. **Pas de RevenueCat ni de mise à jour à distance du code (EAS Update) en V1.** | Ces services reçoivent des identifiants d'installation ou des historiques d'achat, ce qui contredit l'étiquette visée. Les achats passent directement par StoreKit 2 et Google Play Billing (section 9). |
+| Kits tiers | **Aucun** kit d'analyse, de publicité, d'attribution ni de rapport de plantage. **Pas de RevenueCat ni de mise à jour à distance du code (EAS Update) en V1.** | Ces services reçoivent des identifiants d'installation ou des historiques d'achat, ce qui contredit l'étiquette visée. Les achats passent directement par StoreKit 2 et Google Play Billing (section 10.2). |
 
 ## 2. Schéma d'ensemble
 
@@ -117,14 +117,14 @@ Un seul dépôt, créé sur un compte du décideur.
 |---|---|
 | Service de premier plan, type `specialUse` | Une boucle toutes les 0,75 seconde lit `UsageStatsManager` pour connaître l'app au premier plan. Elle compare l'heure à la table partagée et pose l'écran superposé si une règle s'applique. Elle mesure le temps cumulé des apps à risque pour l'invitation tunnel et le budget du jour, et l'additionne elle-même : `queryEvents` ne garde que quelques jours d'événements. |
 | Écran superposé (`SYSTEM_ALERT_WINDOW`) | Les équivalents des boucliers, avec les mêmes textes que sur iOS. |
-| Notification permanente | Exigée par le service. Elle annonce la prochaine prière et porte l'action Stop. |
+| Notification permanente | Exigée par le service. Elle annonce la prochaine prière et porte l'action Stop. Depuis Android 14, l'utilisateur peut la balayer, téléphone déverrouillé. Le service continue, mais l'action Stop disparaît : la tuile reste le chemin sûr ([changements de comportement d'Android 14](https://developer.android.com/about/versions/14/behavior-changes-all)). |
 | Tuile des réglages rapides | Stop. |
 | Récepteur de démarrage | Relance le service après un redémarrage. La compatibilité du type `specialUse` avec un lancement au démarrage sur Android 15 est **à vérifier**. |
 | Battement de cœur | Le service écrit l'heure de son dernier passage. Si elle date de plus de 2 minutes quand l'app s'ouvre, l'accueil affiche « Verrou inactif : réparer » (EX-AND-03). |
 
 | Relevé du temps d'écran | Totaux par app et par fenêtre de prière, à la minute, dans la base chiffrée, exclus de la sauvegarde, gardés 40 jours (cahier, section 7.8). Sur Android 8 et 8.1, le système ne donne pas les événements d'écran éteint : le service écoute `ACTION_SCREEN_OFF`. La ligne de base vient de `queryUsageStats`, sur les jours disponibles. |
 
-**Téléphones à faible mémoire.** Depuis Android 10, `SYSTEM_ALERT_WINDOW` ne peut pas être accordée sur les téléphones Android Go et à faible mémoire : `canDrawOverlays()` y reste faux ([changements de comportement d'Android 10](https://developer.android.com/about/versions/10/behavior-changes-all)). L'app le détecte avec `ActivityManager.isLowRamDevice()` et le dit à l'accueil (EX-AND-05). Le comportement des versions Go 11 à 16 et du Tecno de test reste à vérifier (`risques.md`, R6).
+**Téléphones à faible mémoire.** Depuis Android 10, `SYSTEM_ALERT_WINDOW` ne peut pas être accordée sur les téléphones Android Go et à faible mémoire : `canDrawOverlays()` y reste faux ([changements de comportement d'Android 10](https://developer.android.com/about/versions/10/behavior-changes-all)). L'app le détecte avec `ActivityManager.isLowRamDevice()` et le dit à l'accueil (EX-AND-05). Sur ces téléphones, l'accueil ne propose pas « Verrou inactif : réparer » (EX-AND-03) : aucune réparation n'existe. Le comportement des versions Go 11 à 16 et du Tecno de test reste à vérifier (`risques.md`, R6).
 
 **Pas de service d'accessibilité ni de VPN en V1** (EX-AND-04). Le moteur JavaScript n'est jamais sur le chemin du blocage : la configuration passe par la table partagée (SharedPreferences), et le service est autonome.
 
@@ -135,7 +135,7 @@ C'est le composant le plus risqué (risque R4). Il est isolé, testé seul, puis
 ### 4.1 La table partagée
 
 - L'app calcule les horaires avec `adhan-js` pour les **30 jours à venir**, à chaque ouverture, à chaque changement de lieu, de méthode ou de fuseau, et une fois par jour en tâche de fond quand le système le permet.
-- Elle écrit une table compacte dans l'App Group (iOS) ou les SharedPreferences (Android) : pour chaque jour, les instants Fajr, lever du soleil, Dhuhr, Asr, Maghrib, Isha et milieu de la nuit, en secondes UTC, plus le fuseau. Elle y ajoute les réglages du verrou (niveau, prières actives, iqama, vendredi) et les jetons opaques des apps à mettre en pause.
+- Elle écrit une table compacte dans l'App Group (iOS) ou les SharedPreferences (Android) : pour chaque jour, les instants Fajr, lever du soleil, Dhuhr, Asr, Maghrib, Isha et milieu de la nuit, en secondes UTC, plus le fuseau. Elle y ajoute les réglages du verrou (niveau, prières actives, iqama, vendredi) et les jetons opaques des apps à mettre en pause. Depuis iOS 26.5, ces jetons peuvent expirer. L'app écoute `TokenExpiryMessage`, rafraîchit les jetons avec `refresh` et réécrit la table ([Apple](https://developer.apple.com/documentation/managedsettings/managedsettingsstore/tokenexpirymessage)).
 - **Les extensions et le service ne calculent jamais d'horaires.** Ils lisent la table. Il n'existe donc qu'une implémentation du calcul.
 - **La table ne contient aucune donnée sensible** : ni habitude, ni espace discret, ni écart. Elle est lisible tant que l'appareil a été déverrouillé une fois depuis le démarrage (`completeUntilFirstUserAuthentication`), car l'extension doit pouvoir poser un bouclier à Fajr, téléphone verrouillé. L'état du verrou du jour y figure et s'efface au Fajr suivant (EX-REL-03).
 - Si l'app n'a pas été ouverte depuis 30 jours, la table est épuisée : le verrou s'arrête (ouverture en cas de panne) et une notification invite à ouvrir l'app.
@@ -143,7 +143,7 @@ C'est le composant le plus risqué (risque R4). Il est isolé, testé seul, puis
 ### 4.2 Planification sur iOS
 
 - **Une activité par pause de prière et par jour**, nommée avec la date (`pause-asr-20270219`), non répétitive. Début : adhan plus le délai du niveau, ou l'iqama. Fin : fin du temps de la prière (registre RM-VER-06).
-- **La pause d'Isha traverse minuit** (fin vers 0 h 30 à Paris en février) : elle est découpée en deux activités.
+- **La pause d'Isha traverse minuit** (fin vers 0 h 30 à Paris en février) : elle est découpée en deux activités. Chaque activité doit durer au moins 15 minutes, sinon iOS la refuse ([Apple](https://developer.apple.com/documentation/deviceactivity/deviceactivitycenter/monitoringerror/intervaltooshort)). Or la fin tombe vers 0 h 08 à Strasbourg en février (12°). Si la partie après minuit dure moins de 15 minutes, la pause se lève à minuit. Le prototype du jour 2 teste ce cas.
 - **Fenêtres surveillées pour l'invitation tunnel** : seulement la fenêtre en cours et la suivante, réarmées à chaque début de fenêtre.
 - **Budget d'activités**, dans la limite de 20 imposée par iOS :
 
@@ -179,7 +179,7 @@ Le principe vaut sur les deux plateformes : **en cas de doute, le blocage s'ouvr
 
 - La boucle du service lit la table à chaque passage. Elle n'a pas besoin d'alarme exacte pour le verrou.
 - Les alarmes exactes servent seulement à l'alarme de Fajr et du suhoor, avec l'autorisation « Alarmes et rappels » demandée à l'utilisateur. `USE_EXACT_ALARM` est réservée aux apps de réveil et n'est pas utilisée.
-- L'heure du système est comparée à l'heure du réseau : une heure manifestement modifiée est ignorée (cahier, section 6.8).
+- Sur Android 13 et plus, l'heure du système est comparée à l'heure du réseau (`SystemClock.currentNetworkTimeClock`) : une heure manifestement modifiée est ignorée (cahier, section 6.8). Avant Android 13, l'app vérifie seulement que l'heure automatique est activée ([SystemClock](https://developer.android.com/reference/android/os/SystemClock)).
 
 ### 4.5 Tests du moteur
 
@@ -207,11 +207,12 @@ Le principe vaut sur les deux plateformes : **en cas de doute, le blocage s'ouvr
 
 ### 5.3 Durée de la pause
 
-- iOS impose un intervalle de surveillance d'au moins 15 minutes. Une pause Stop de 5 ou 10 minutes est donc levée par l'un de ces trois moyens, au premier qui survient :
+- iOS impose un intervalle de surveillance d'au moins 15 minutes. Une pause Stop de 5 ou 10 minutes est donc levée par l'un de ces quatre moyens, au premier qui survient :
   - l'app, si elle est au premier plan à l'heure de fin ;
   - le bouclier lui-même : passé l'heure de fin, son bouton principal devient « Rouvrir » et ShieldAction lève le magasin `stop` ;
-  - une activité de garde de 15 minutes, dont la fin lève tout bouclier expiré.
-- **Conséquence** : sans action de l'utilisateur, une pause de 10 minutes peut durer jusqu'à 15 minutes. Si le prototype montre que c'est gênant, les durées proposées deviennent 15, 20 et 30 minutes. Le décideur tranche, puis le registre (RM-STP-01) est mis à jour.
+  - une activité de garde de 15 minutes, dont la fin lève tout bouclier expiré ;
+  - à tester au jour 3, avant de trancher D-5 : une activité de garde de 15 minutes avec un `warningTime` de 5 ou 10 minutes. L'extension reçoit `intervalWillEndWarning` 10 ou 5 minutes après le début et lève le magasin `stop` ([Apple](https://developer.apple.com/documentation/deviceactivity/deviceactivityschedule/warningtime)).
+- **Conséquence** : si le quatrième moyen échoue et que l'utilisateur n'agit pas, une pause de 10 minutes peut durer jusqu'à 15 minutes. Si le prototype montre que c'est gênant, les durées proposées deviennent 15, 20 et 30 minutes. Le décideur tranche, puis le registre (RM-STP-01) est mis à jour.
 
 ## 6. Le cercle chiffré de bout en bout
 
@@ -234,7 +235,7 @@ Conception de l'auteur, à faire relire par un spécialiste de sécurité avant 
 
 - **Les réponses ne portent aucun identifiant de membre.** Ni le serveur ni les autres membres ne peuvent relier une réponse à une fiche.
 - Le serveur refuse plus de réponses par jour qu'il n'y a de fiches dans le cercle.
-- Les téléphones téléchargent les messages des 7 derniers jours, les déchiffrent et comptent. Le total ne s'affiche que s'il y a **au moins 5 réponses** pour la nuit (EX-CER-01, registre RM-CER-01).
+- Les téléphones téléchargent les messages des 7 derniers jours, les déchiffrent et comptent. Le total ne s'affiche que si le cercle compte **au moins 5 membres** (EX-CER-01, registre RM-CER-01) et si **au moins 5 ont répondu** pour la nuit. Ce second seuil n'est ni dans le registre ni dans le cahier : il y entre après accord du décideur.
 - **Quitter** : le téléphone envoie les jetons de suppression de tous ses messages, gardés localement. Le serveur les efface sous 24 heures (EX-CER-05). Un téléphone perdu ne peut pas le faire : ses messages partent avec la purge de fin de cercle.
 - **Purge** : une tâche quotidienne (`pg_cron`) efface les cercles 30 jours après la fin de Chawwal (RM-CER-03).
 
@@ -292,7 +293,8 @@ Le serveur n'utilise que du Postgres standard et trois fonctions HTTP sans dépe
 | Réglages ordinaires | stockage clé-valeur | exclus de la sauvegarde |
 
 - **Bibliothèques** : `expo-sqlite` avec SQLCipher, et `expo-secure-store` pour la clé. La prise en charge de SQLCipher par `expo-sqlite` est **à vérifier** au démarrage du projet. Sinon, une bibliothèque équivalente sera proposée au décideur.
-- **Sauvegarde** : exclusion de la sauvegarde iCloud et de la sauvegarde Android (`dataExtractionRules`).
+- **Clé sur Android** : la restriction « appareil déverrouillé » (`setUnlockedDeviceRequired`) n'existe qu'à partir d'Android 9. Google signale des bogues jusqu'à Android 14, et `expo-secure-store` ne l'expose pas. Module natif ou autre protection à proposer au décideur ([KeyGenParameterSpec.Builder](https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec.Builder)).
+- **Sauvegarde** : exclusion de la sauvegarde iCloud et de la sauvegarde Android (`dataExtractionRules` pour Android 12 et plus, `fullBackupContent` pour Android 8 à 11 ; [Android](https://developer.android.com/identity/data/autobackup)).
 - **Export** : un fichier chiffré par une phrase choisie (dérivation Argon2id, chiffrement XChaCha20-Poly1305), partagé par la feuille de partage du système.
 - **Tout effacer** : supprime la base et la clé, vide la table partagée et les magasins de réglages, quitte les cercles (EX-DON-04).
 
@@ -309,7 +311,7 @@ Le serveur n'utilise que du Postgres standard et trois fonctions HTTP sans dépe
 
 - **StoreKit 2** et **Google Play Billing**, appelés par une bibliothèque libre sans serveur (`expo-iap` ou `react-native-iap`, à choisir avec le décideur).
 - Vérification des achats sur l'appareil. Aucune vérification serveur n'est nécessaire : « Je ne peux pas payer » débloque le Pass sans condition (EX-VAL-03), une fraude n'a donc pas d'enjeu.
-- **Produits** : trois achats non renouvelables (Pass 60 jours à 4,99 €, 9,99 € et 14,99 €), et des codes d'offre pour « Offrir un Pass ». La prise en charge des codes d'offre pour ce type d'achat est **à vérifier** sur les deux stores.
+- **Produits** : trois achats non renouvelables (Pass 60 jours à 4,99 €, 9,99 € et 14,99 €), et des codes d'offre pour « Offrir un Pass ». Côté Apple, les codes d'offre couvrent ces achats depuis iOS 16.3. Mais c'est l'éditeur qui crée les codes dans App Store Connect : un utilisateur ne peut pas en acheter un ([Apple](https://developer.apple.com/documentation/storekit/supporting-offer-codes-in-your-app)). Le chemin qui remet un code à celui qui offre est **à décrire** avec D-9. Côté Google, **à vérifier**.
 
 ## 11. Chaque flux du cahier a un chemin
 
@@ -320,7 +322,7 @@ Le serveur n'utilise que du Postgres standard et trois fonctions HTTP sans dépe
 | J'ai prié, téléphone posé, secours (5.4, 5.5) | ShieldAction ou écran superposé → app → table partagée ; capteur d'orientation app ouverte |
 | Stop (6.1 à 6.4) | section 5 |
 | Invitation tunnel (6.5) | `DeviceActivityEvent` dans Monitor (iOS), temps cumulé du service (Android) → notification locale urgente |
-| Friction (6.6) | magasin `friction` → bouclier → ShieldAction → séance de 10 min (activité de garde) |
+| Friction (6.6) | magasin `friction` → bouclier → ShieldAction → séance de 10 min (activité de garde ; sans action, jusqu'à 15 min, comme Stop, section 5.3). Une activité de garde dure au moins 15 minutes. Pour reposer le bouclier à 10 minutes, tester une activité de 15 minutes avec un `warningTime` de 5 minutes (`intervalWillEndWarning`). Sinon, la séance dure 15 minutes et le cahier (6.6) le dit. |
 | Budget du jour (7.8) | `DeviceActivityEvent` dans Monitor → magasin `budget` → bouclier → ShieldAction → app : attente de 2 min, puis garde de 15 min (iOS) ; temps cumulé du service → écran superposé (Android) |
 | Mon temps d'écran (7.8) | extension Report (iOS) ; base locale chiffrée (Android) ; aucune sortie |
 | Habitudes, espace discret (7) | base locale chiffrée |

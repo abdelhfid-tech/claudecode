@@ -23,7 +23,7 @@ C'est le seul élément fort de l'interface. Le reste est calme : fonds de chaux
 | pièce centrale | Isha à Fajr | cobalt | `#2743B8` |
 
 **Géométrie.**
-- La forme des pièces dépend du motif choisi par l'utilisateur (section 2.1). Dans le motif Fès, les coins sont des triangles dont le côté vaut 36 % du côté du carreau, et l'octogone central occupe le reste.
+- La forme des pièces dépend du motif choisi par l'utilisateur (`design/motifs.json`). Dans le motif Fès, les coins sont des triangles dont le côté vaut 36 % du côté du carreau, et l'octogone central occupe le reste.
 - Les pièces sont séparées par un joint de 3,5 % du côté, au moins 1,2 point, multiplié par le facteur de joint du motif. Chaque pièce est décalée vers l'intérieur de la moitié du joint.
 - Un léger émail s'ajoute aux pièces tenues dès 24 points de côté : un dégradé blanc, d'opacité 0,30 au coin haut-gauche de la pièce, qui s'éteint avant son milieu. Il ne redessine jamais la forme de la pièce à l'intérieur d'elle-même.
 
@@ -35,7 +35,7 @@ C'est le seul élément fort de l'interface. Le reste est calme : fonds de chaux
 | En terre | terre cuite `#C8A98C`, semis de points `#8F6F52` (opacité 0,8 sous 60 points de côté, 0,55 au-delà) | un écart a été déclaré ; jamais de rouge |
 | Reprise | terre cuite avec un filet d'or `#D9A93A`, doublé à l'intérieur d'un trait d'or sombre `#7A5A16` | la fenêtre suivante a été tenue |
 | En cours | couleur de la fenêtre à 30 % d'opacité, contour de la couleur pleine | la fenêtre ouverte maintenant |
-| À venir | contour seul `#CBD3D0` | pas encore commencée |
+| À venir | contour seul `#808B88` | pas encore commencée |
 | Dispense | presque blanc `#FBFCFC`, hachures fines | journée en Pause, aucune raison demandée |
 
 **Sur les images partagées**, seules deux apparences existent : tenue ou non tenue (EX-PAR-01).

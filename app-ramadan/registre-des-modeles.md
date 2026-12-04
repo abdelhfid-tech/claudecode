@@ -17,13 +17,14 @@ Module M2 du framework (« Maîtrise des modèles et équité »). La V1 ne cont
 
 | ID | Élément | Valeur | Source | Propriétaire | Validateur | Statut |
 |---|---|---|---|---|---|---|
-| RM-ALC-01 | Questions de repérage | Q1 « Bois-tu tous les jours ? » ; Q2 « T'arrive-t-il de boire le matin pour te sentir mieux ? » ; Q3 « As-tu déjà eu des tremblements ou des sueurs en arrêtant ? » ; Q4 « As-tu déjà fait une crise convulsive ou un delirium en arrêtant ? » | Signes du syndrome de sevrage alcoolique sévère (rapport `sci-substances`) ; choix D-11 | décideur | addictologue | Proposé, *sécurité* |
+| RM-ALC-01 | Questions de repérage | Q1 « Bois-tu tous les jours ? » ; Q2 « T'arrive-t-il de boire le matin pour te sentir mieux ? » ; Q3 « As-tu déjà eu des tremblements ou des sueurs en arrêtant ? » ; Q4 « As-tu déjà fait une crise convulsive ou un delirium en arrêtant ? » | Indices de dépendance et antécédents de sevrage ; liste proposée par le rapport `sci-substances` (C4), non validée comme outil ; choix D-11. Q1 à soumettre à l'addictologue sous la forme « Bois-tu tous les jours ou presque ? » | décideur | addictologue | Proposé, *sécurité* |
 | RM-ALC-02 | Règle de décision | **Une seule réponse « oui » suffit** pour afficher l'écran 16 et passer en mode accompagné. Aucune pondération, aucun score. | Principe de précaution ; MDCG 2019-11 rev. 1 | décideur | addictologue et juriste | Proposé, *sécurité* |
 | RM-ALC-03 | Réponse « Je ne sais pas » | Traitée comme un « oui ». | Principe de précaution | décideur | addictologue | Proposé, *sécurité* |
-| RM-ALC-04 | Mode accompagné | Objectif proposé : « parler à un médecin avant J1 ». Aucun objectif d'arrêt brutal. Carte d'urgence permanente. | Cahier, section 7.4 | décideur | addictologue | Proposé, *sécurité* |
+| RM-ALC-04 | Mode accompagné | Objectif proposé : « parler à un médecin avant J1 ». Si le module est activé après J1, l'objectif proposé est « parler à un médecin avant d'arrêter ». Aucun objectif d'arrêt brutal. Carte d'urgence permanente. | Cahier, section 7.4 | décideur | addictologue | Proposé, *sécurité* |
 | RM-ALC-05 | Avertissement réduit (toutes réponses négatives) | « Si tu bois beaucoup ou souvent, n'arrête pas d'un coup sans avis médical. » | Cahier, section 7.4 | décideur | addictologue | Proposé, *sécurité* |
 | RM-ALC-06 | Conservation | Seuls « au moins une réponse positive : oui ou non » et la date sont conservés. | Minimisation (RGPD art. 5) | décideur | juriste | Proposé |
 | RM-ALC-07 | Nouveau repérage | Proposé à chaque réactivation du module, et à J30 si le module est actif. | Jugement | décideur | addictologue | Proposé |
+| RM-ALC-08 | Âge minimal | 18 ans déclarés. | Choix D-3 | décideur | juriste | Proposé, *sécurité* |
 
 ## 2. Module Regard : questions d'orientation
 
@@ -39,7 +40,7 @@ Module M2 du framework (« Maîtrise des modèles et équité »). La V1 ne cont
 | ID | Palier | Déclencheur | Réponse | Validateur | Statut |
 |---|---|---|---|---|---|
 | RM-ORI-01 | Urgence | « Très mal » après un écart ; bouton « Besoin d'aide maintenant » ; « Toujours là » deux fois de suite dans le même Stop. | Écran « Besoin d'aide maintenant », sans authentification. | addictologue | Proposé, *sécurité* |
-| RM-ORI-02 | Orienter vite | Case cochée par l'utilisateur dans le module Regard : « Ce que je regarde pourrait être illégal ou impliquer des mineurs », ou « J'ai peur de faire du mal à quelqu'un ». | Message d'orientation vers une prise en charge spécialisée, numéro adapté au pays. Aucun contenu du programme ne s'affiche avant que l'utilisateur ait vu ce message. | addictologue et juriste | Proposé, *sécurité* |
+| RM-ORI-02 | Orienter vite | Case cochée par l'utilisateur dans le module Regard : « Ce que je regarde pourrait être illégal ou impliquer des mineurs », ou « J'ai peur de faire du mal à quelqu'un ». | Message d'orientation vers une prise en charge spécialisée, numéro adapté au pays. Aucun contenu du programme ne s'affiche avant que l'utilisateur ait vu ce message. La case n'est jamais conservée. Elle affiche le message, puis s'efface. | addictologue et juriste | Proposé, *sécurité* |
 | RM-ORI-03 | Recommander | Parcours B du module Regard ; mode accompagné alcool ; 3 « Lourd » ou plus en 7 jours après un écart. | Proposition de consulter, avec l'annuaire. Une fois par semaine au plus. | addictologue | Proposé |
 | RM-ORI-04 | Repérer les scrupules | L'utilisateur coche au moins 2 des 3 signaux : « Je vérifie mes ablutions ou ma prière plusieurs fois » ; « Je fais des rituels de pénitence pour me sentir propre » ; « Je doute en permanence que mes actes d'adoration soient acceptés ». Question proposée dans le bilan hebdomadaire du module Regard et après chaque écart déclaré dans ce module. | Suspension du compte du module (il reste visible, il ne compte plus), proposition d'un psychologue, et d'un référent religieux si l'utilisateur le souhaite. Réactivation par l'utilisateur à tout moment. | addictologue et référent religieux | Proposé |
 
@@ -91,7 +92,7 @@ Module M2 du framework (« Maîtrise des modèles et équité »). La V1 ne cont
 
 | ID | Élément | Valeur | Statut |
 |---|---|---|---|
-| RM-FEN-01 | Objectif quotidien | 4 fenêtres sur 5 ; 3 sur 5 de J31 à J37. | Proposé |
+| RM-FEN-01 | Objectif quotidien | 5 fenêtres sur 5, avec une fenêtre de réserve ; deux fenêtres de réserve du jour de l'Aïd à six jours après. | Proposé |
 | RM-FEN-02 | Écart rétroactif | Sur les 2 dernières fenêtres achevées. | Proposé |
 | RM-FEN-03 | Rendez-vous de nuit | Après tarawih : Isha + 75 min ; suhoor : Fajr − 45 min ; coucher : choix de l'utilisateur. | Proposé |
 | RM-FEN-04 | Conservation des états de fenêtres | 120 jours, puis agrégés par mois. | Proposé |
@@ -149,3 +150,8 @@ Le framework demande de vérifier qu'un composant décisionnel ne traite pas dif
 |---|---|---|---|---|---|
 | 2026-12-04 | toutes | — | création | décideur (via l'assistant) | en attente |
 | 2026-12-04 | RM-BUD-01 à 09, RM-KS-05, RM-NOT-01 | — ; RM-NOT-01 sans le budget | création du budget du jour ; budget ajouté à l'ordre de priorité des notifications (D-17) | décideur (via l'assistant) | en attente |
+| 2026-12-04 | RM-ALC-01 | source : signes du syndrome de sevrage alcoolique sévère | source : indices de dépendance et antécédents de sevrage, liste non validée comme outil ; forme de Q1 « Bois-tu tous les jours ou presque ? » à soumettre à l'addictologue | décideur (via l'assistant) | en attente |
+| 2026-12-04 | RM-ALC-04 | objectif « parler à un médecin avant J1 » seulement | ajout : si le module est activé après J1, objectif « parler à un médecin avant d'arrêter » | décideur (via l'assistant) | en attente |
+| 2026-12-04 | RM-ALC-08 | — | création : âge minimal du module Alcool, 18 ans déclarés (D-3) | décideur (via l'assistant) | en attente |
+| 2026-12-04 | RM-ORI-02 | conservation de la case non précisée | la case n'est jamais conservée : elle affiche le message, puis s'efface | décideur (via l'assistant) | en attente |
+| 2026-12-04 | RM-FEN-01 | 4 fenêtres sur 5 ; 3 sur 5 de J31 à J37 | 5 fenêtres sur 5, avec une fenêtre de réserve ; deux fenêtres de réserve du jour de l'Aïd à six jours après (cahier 4.4) | décideur (via l'assistant) | en attente |

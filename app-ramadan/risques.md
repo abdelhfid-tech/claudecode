@@ -76,15 +76,15 @@
 ### R5. Le statut de l'éditeur et les comptes des stores retardent tout
 
 - **Constat.**
-  - Un compte Apple « organisation » exige une société, un numéro D-U-N-S et un site sur un domaine propre. En partant de zéro : création de la SASU en 1 à 3 semaines, D-U-N-S en environ 5 jours ouvrés, inscription chez Apple en quelques jours. Ce chemin mène **début janvier au plus tôt** pour le compte Apple, donc trop tard pour l'autorisation de R1.
-  - Un compte individuel, ou celui d'une micro-entreprise, s'ouvre vite, mais affiche le nom du fondateur sur les stores. Pour une app payante dans l'UE (statut « trader » du DSA), il peut aussi afficher son adresse et son téléphone.
+  - Un compte Apple « organisation » exige une société, un numéro D-U-N-S et un site sur un domaine propre. En partant de zéro : création de la SASU en 1 à 3 semaines, D-U-N-S en 5 jours ouvrés au plus chez D&B, puis 2 jours ouvrés au plus avant qu'Apple le reçoive, inscription chez Apple en quelques jours à 2 semaines (délais de la SASU et d'Apple non vérifiés). Ce chemin mène **début janvier au plus tôt** pour le compte Apple, donc trop tard pour l'autorisation de R1.
+  - Un compte individuel, ou celui d'une micro-entreprise, s'ouvre vite, mais affiche le nom du fondateur sur les stores. Un développeur qui agit dans un but commercial est « trader » au sens du DSA, même avant la vente du Pass. Apple affiche alors aussi une adresse ou une boîte postale, un téléphone et un e-mail.
   - Sur Google Play, un compte personnel récent doit faire tourner un test fermé de 12 testeurs pendant 14 jours avant de demander l'accès à la production.
   - ([Apple, inscription](https://developer.apple.com/programs/enroll/), [Apple, DSA](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements), [Google, test fermé](https://support.google.com/googleplay/android-developer/answer/14151465))
 - **Parade : deux voies en parallèle, à trancher cette semaine (décision D-2).**
   - **Voie rapide**, recommandée pour tenir l'échéance : utiliser tout de suite un compte Apple existant du décideur, ou en ouvrir un individuel, pour créer les identifiants et demander l'autorisation de R1. Sur Google, ouvrir un compte et lancer le test fermé au plus tard le 26 décembre, avec 20 à 25 testeurs pour garder une marge sur les 12 exigés.
   - **Voie société**, lancée en même temps : création de la SASU, domiciliation, D-U-N-S, domaine, compte organisation. L'app est transférée vers ce compte après le Ramadan.
   - **Point non vérifié** : la possibilité de transférer une app qui utilise Family Controls, et ce qu'il advient alors de l'autorisation. À demander au support d'Apple dès l'ouverture du compte (D-14).
-  - Le Pass payant n'est proposé qu'à la veille de l'Aïd : la question de l'adresse publique peut être réglée d'ici là (domiciliation, ou transfert fait avant).
+  - **Adresse publique** : Apple demande le statut « trader » dès la première soumission, en janvier. Le Pass n'est pas le seul critère : la promotion de l'app et l'activité professionnelle comptent aussi. Un éditeur personne physique doit aussi donner son domicile et son téléphone dans les mentions légales ([LCEN, art. 1-1](https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000801164)). L'adresse publique se règle donc avec le juriste : boîte postale ou domiciliation pour Apple, avec un justificatif, avant le 4 janvier ; société domiciliée pour le site, avant la mise en ligne des mentions légales le 8 janvier. Le transfert de l'app attend la réponse de D-14. [Relecture : juriste]
 - **Signal d'alerte.** Aucun compte Apple utilisable au 11 décembre.
 - **Responsable.** Décideur.
 
@@ -132,18 +132,18 @@
 - **Parade.**
   - Contacter les trois **cette semaine**, avec un périmètre écrit et borné : la liste des passages marqués **[Relecture]** du cahier et les entrées « sécurité » du registre.
   - Pour l'addictologue : un CSAPA, ou un médecin du réseau d'Addict'Aide. Pour le référent : deux personnes d'écoles différentes plutôt qu'une, ce qui protège aussi de R10. Pour le juriste : un avocat en droit du numérique, pour une revue forfaitaire.
-  - **Si un validateur manque**, la partie qui dépend de lui ne sort pas : le module Alcool et Regard sans l'addictologue ; les citations sans le référent ; le cercle sans le juriste. Le socle (rangs 1 à 5 de R7) ne contient aucun texte sensible non relu.
+  - **Si un validateur manque**, la partie qui dépend de lui ne sort pas : le module Alcool et Regard sans l'addictologue ; les citations sans le référent ; le cercle sans le juriste. Le socle (rangs 1 à 5 de R7) contient lui aussi des passages **[Relecture]** : étape 1 du Stop pendant le jeûne, textes du verrou, fin d'Isha, mode voyage, annuaire d'aide, contenus religieux des leçons J1 à J10. Leur relecture passe en premier.
 - **Responsable.** Décideur.
 
 ### R9. Perte de confiance
 
 - **Constat.**
-  - En 2020, Muslim Pro a vu des données de localisation revendues à des courtiers liés à l'armée américaine. En 2025, l'app Quittr a exposé les habitudes intimes de centaines de milliers d'utilisateurs.
+  - En 2020, Muslim Pro a vu des données de localisation revendues à des courtiers liés à l'armée américaine. En 2026, l'app Quittr a exposé les habitudes intimes de centaines de milliers d'utilisateurs.
   - Un fichier de musulmans pratiquants avec leurs habitudes intimes serait un actif toxique.
   - ([Vice](https://www.vice.com/en/article/muslim-pro-location-data-military-xmode), [404 Media](https://404media.co/viral-quittr-porn-addiction-app-exposed-the-masturbation-habits-of-hundreds-of-thousands-of-users))
 - **Parade.** Elle est dans l'architecture :
   - tout reste sur l'appareil, sans compte obligatoire, sans kit tiers ni indicateur d'usage ;
-  - le cercle est chiffré de bout en bout, et le serveur ne voit que des jetons anonymes ;
+  - le cercle est chiffré de bout en bout. Le serveur voit des jetons aléatoires, l'adresse IP des requêtes et le nombre de messages, jamais leur contenu ;
   - l'objectif est l'étiquette « Données non collectées », vérifiée par une capture réseau avant chaque soumission ;
   - une page publique « Ce que nous ne faisons pas » ;
   - un audit de sécurité externe du cercle avant son ouverture, si le budget le permet.
@@ -172,12 +172,12 @@ Ils ne menacent pas le calendrier, mais une erreur aurait un coût humain ou jur
 |---|---|---|
 | Arrêt brutal de l'alcool chez une personne dépendante (convulsions, delirium) | Repérage de quatre questions, une seule réponse positive suffit, écran 16, mode accompagné, communication 3 à 4 semaines avant le Ramadan | cahier 7.4, registre RM-ALC |
 | Basculer dans le dispositif médical | Grille de vocabulaire contrôlée en CI, aucun score interprété, relecture du juriste | cahier 15 et 20 |
-| Personne en détresse sans recours | Écran « Besoin d'aide maintenant » en deux gestes depuis partout, annuaire vérifié tous les trimestres | cahier 17 |
+| Personne en détresse sans recours | Écran « Besoin d'aide maintenant » en deux gestes depuis partout, annuaire vérifié au moins tous les 60 jours | cahier 17 |
 | Seuils fantômes d'iOS 26 | L'invitation tunnel ne sanctionne jamais ; garde-fous ; le budget utilisé n'est jamais un écart et « Ce chiffre me semble faux » le lève ; interrupteurs par version | cahier 6.5 et 7.8, registre RM-TUN, RM-KS-05 |
 | Partage de données d'usage, interdit par le contrat d'Apple (DPLA, 3.3.3(P)) | Le budget et « Mon temps d'écran » restent sur l'appareil ; rien n'est envoyé, même au cercle | cahier 7.8, EX-BUD-04 |
 | Rejet pour la règle 4.10 (blocage payant) | Tout ce qui utilise Temps d'écran est gratuit ; le Pass porte sur le programme après l'Aïd | cahier 19 |
-| Classification d'âge plus élevée que 16+ | Questionnaire rempli honnêtement avant le 12 janvier 2027 ; la note calculée prime | cahier 20 |
-| Nom déjà pris ou contesté. « Junna » est abandonné : GMBR Ltd l'annonce sur getjunna.com pour une app de verrou de prière, avec le même hadith. | Nom de travail « Mahla » ; mais une app de bien-être « Mahlan: One Minute a Day » (مهلًا, même mot arabe) est sortie sur l'App Store le 11 novembre 2026. Recherche de marque (INPI, EUIPO) et vérification des stores avant toute campagne (D-4) | `decisions.md` |
+| Classification d'âge plus élevée que 16+ | Questionnaire rempli honnêtement avant la première soumission, le 4 janvier 2027 ; la note calculée prime | cahier 20 |
+| Nom déjà pris ou contesté. « Junna » est abandonné : GMBR Ltd l'annonce sur getjunna.com pour une app de verrou de prière, avec le même hadith. | Nom de travail « Mahla » ; mais une app de bien-être « Mahlan: One Minute a Day » (مهلًا, même mot arabe) est sortie sur l'App Store le 11 novembre 2026. Sur Google Play, « Mahlan: Short Screen Breaks » (pauses d'écran guidées) porte aussi ce nom. Recherche de marque (INPI, EUIPO) et vérification des stores avant toute campagne (D-4) | `decisions.md` |
 | Un géant du marché (Muslim Pro, Mawaqit) ajoute un verrou pour le Ramadan 2027 | Ne pas vendre le verrou, devenu banal (plus de 20 apps) : vendre Stop, les fenêtres, le cercle anonyme, le français, Android et la confidentialité vérifiable | `lancement.md` |
 | Numéros d'aide erronés | Chaque numéro appelé avant la soumission ; date de vérification en CI | cahier 17, EX-SEC-02 |
 | Scrupules religieux aggravés par le suivi | Signal « scrupules » qui suspend le compte du module | registre RM-ORI-04 |
@@ -192,7 +192,7 @@ Ils ne menacent pas le calendrier, mais une erreur aurait un coût humain ou jur
 |---|---|---|---|
 | 1 | Peut-on autoriser, choisir des apps, poser un bouclier à heure fixe et le lever, depuis un client de développement Expo avec `react-native-device-activity` ? | Bouclier posé à la minute près et levé par l'app, sur les trois iPhone. | **Stack** : Expo confirmé, ou repli sur SwiftUI natif (D-8). |
 | 2 | Le moteur de planification tient-il ? 10 activités sur 48 heures, passage de minuit, app tuée, téléphone redémarré, `intervalDidEnd` parasite. Un seuil de budget quotidien réarmé à Fajr. | Aucun bouclier coincé en 48 heures ; chaque bouclier de prière posé et levé à l'heure prévue. Seuil du budget déclenché à 5 minutes près, deux jours de suite, sans ouvrir l'app. | Architecture du moteur (section 4 de `architecture.md`) ; journée du budget de Fajr à Fajr ou de minuit à minuit (RM-BUD-08). |
-| 3 | Stop agit-il sans ouvrir l'app ? Contrôle avec `LiveActivityIntent` qui écrit dans `ManagedSettingsStore`, comparé à `OpenIntent`. | Bouclier visible dans Instagram en moins de 3 secondes après le toucher. | R3 ; Stop sur l'Apple Watch en V1.1 ou jamais. |
+| 3 | Stop agit-il sans ouvrir l'app ? Contrôle avec `LiveActivityIntent` qui écrit dans `ManagedSettingsStore`, comparé à `OpenIntent`. | Bouclier visible dans Instagram en moins de 3 secondes après le toucher. Pause de 10 minutes levée par « Rouvrir » à l'heure prévue, et au plus tard à 15 minutes sans action. | R3 ; Stop sur l'Apple Watch en V1.1 ou jamais ; durée par défaut de la pause (D-5). |
 | 4 | Le verrou Android survit-il ? Service de premier plan, `UsageStatsManager`, écran superposé, tuile des réglages rapides. Que se passe-t-il sur un téléphone Go ou à faible mémoire ? | Écran posé en moins d'une seconde ; service vivant après 24 heures écran éteint sur les quatre appareils. Sur un téléphone Go, l'app détecte l'absence d'écran superposé et le dit. | R6 ; liste des marques à aider dans l'accueil ; sort des téléphones Go. |
 | 5 | Les signaux secondaires sont-ils fiables ? Seuil de 15 minutes avec les garde-fous, alarme AlarmKit avec un son d'adhan, détection « écran vers le bas » app ouverte. | Moins d'un déclenchement fantôme sur 10 après garde-fous ; alarme sonore en mode silencieux ; détection fiable. | Seuils du registre ; option alarme en V1 ou non. |
 
