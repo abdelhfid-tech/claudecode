@@ -12,9 +12,13 @@ d'une pièce en DH, facultatif) ; canal (magasin, en ligne, pro ; facultatif) ; 
 pièces restantes ce jour-là). Séparateur virgule ou point-virgule, dates AAAA-MM-JJ ou JJ/MM/AAAA,
 virgule décimale acceptée. Une ligne avec quantite 0 et un stock note seulement le stock.
 
-Une importation remplace les ventes déjà enregistrées pour les mêmes jours et le même canal :
-réimporter un fichier corrigé, ou un export qui chevauche le précédent, ne compte rien deux fois.
-Le fichier d'origine est gardé dans <espace>/ventes/imports/.
+Une importation remplace les lignes déjà enregistrées pour le même jour, le même canal et le même
+produit : réimporter un fichier corrigé, ou un export qui chevauche le précédent, ne compte rien deux
+fois. Une note de stock (quantite 0) ne remplace que la note de stock du même produit : un inventaire
+n'efface pas les ventes du jour. Pour effacer une vente enregistrée par erreur, importez la même
+ligne avec quantite 0. Le fichier d'origine est gardé dans <espace>/ventes/imports/.
+
+Stock : le dernier stock noté, moins les ventes des jours suivants.
 
 « Cherché » : le relevé assortiment voit le produit cherché à Fès ou au Maroc (niveau 2 ou 3).
 Un produit hors du relevé compte comme peu cherché. « Vendu » : au moins 4 pièces en 4 semaines.
@@ -220,8 +224,20 @@ def ecrire(dossier: Path, lignes: list[dict[str, Any]]) -> Path:
     return path
 
 
+def _note_de_stock(l: dict[str, Any]) -> bool:
+    return not l["quantite"] and l["stock"] is not None
+
+
+def _place(l: dict[str, Any]) -> tuple[date, str, str, bool]:
+    """Ce qu'une ligne importée remplace : même jour, même canal, même produit (ou famille), et
+    même sorte (vente ou note de stock)."""
+    produit = cle(l["produit"]) if l["produit"] else "famille:" + cle(l["famille"])
+    return l["date"], l["canal"], produit, _note_de_stock(l)
+
+
 def importer(chemin: Path, dossier: Path | None = None, now: datetime | None = None) -> dict[str, Any]:
-    """Ajoute un fichier de ventes. Les jours et canaux du fichier remplacent ceux déjà enregistrés."""
+    """Ajoute un fichier de ventes. Chaque ligne remplace celles du même jour, canal et produit déjà
+    enregistrées ; une note de stock ne remplace qu'une note de stock."""
     dossier = dossier or dossier_ventes()
     now = now or maintenant()
     chemin = Path(chemin)
@@ -237,12 +253,12 @@ def importer(chemin: Path, dossier: Path | None = None, now: datetime | None = N
         nom = f"{now.strftime('%Y%m%dT%H%M%S')}-{n}-{chemin.name}"
     for l in lignes:
         l["fichier"] = nom
-    couverts = {(l["date"], l["canal"]) for l in lignes}
+    couverts = {_place(l) for l in lignes}
     existantes = charger(dossier)
-    gardees = [l for l in existantes if (l["date"], l["canal"]) not in couverts]
+    gardees = [l for l in existantes if _place(l) not in couverts]
     ecrire(dossier, gardees + lignes)
     atomic_write(dossier / "imports" / nom, chemin.read_bytes())
-    out.update({"remplacees": len(existantes) - len(gardees), "jours": len({d for d, _ in couverts}),
+    out.update({"remplacees": len(existantes) - len(gardees), "jours": len({k[0] for k in couverts}),
                 "du": min(l["date"] for l in lignes).isoformat(), "au": max(l["date"] for l in lignes).isoformat()})
     return out
 
@@ -265,8 +281,17 @@ def _identite(l: dict[str, Any], cfg: dict[str, Any], fams: dict[str, dict[str, 
     return "famille:" + cle(l["famille"]), l["famille"], None, None
 
 
+def niveau_demande(r: dict[str, Any]) -> int:
+    """Demande d'achat à Fès : 0 pour un produit que Fès fabrique (on y cherche les ateliers, pas un magasin)."""
+    return r.get("niveau_demande_fes", r["niveau_fes"])
+
+
+def provenance(r: dict[str, Any]) -> bool:
+    return r.get("verdict") == assortiment.VERDICTS[6]
+
+
 def _cherche(r: dict[str, Any]) -> bool:
-    return r["niveau_fes"] >= 2 or r["niveau_maroc"] >= 2
+    return niveau_demande(r) >= 2 or r["niveau_maroc"] >= 2
 
 
 def _demande(fam: Any, concept: Any, rows: list[dict[str, Any]]) -> tuple[str, bool]:
@@ -275,10 +300,12 @@ def _demande(fam: Any, concept: Any, rows: list[dict[str, Any]]) -> tuple[str, b
         r = next((x for x in rows if x["concept"] == assortiment.concept_id(concept)), None)
         if r is None:
             return "pas dans le relevé", False
-        if r["niveau_fes"] >= 2:
+        if niveau_demande(r) >= 2:
             return f"cherché à Fès ({r['fes']})", True
         if r["niveau_maroc"] >= 2:
             return f"cherché au Maroc ({r['maroc']})", True
+        if provenance(r):
+            return "fabriqué à Fès (provenance) : on y cherche les ateliers, pas un magasin", False
         return "peu cherché sur Google", False
     if fam:
         mine = [x for x in rows if x["famille"] == fam["id"]]
@@ -338,7 +365,11 @@ def analyser(ventes: list[dict[str, Any]], today: date, releve: list[dict[str, A
         vendues = [l["date"] for l in lignes if l["quantite"] > 0]
         derniere = max(vendues) if vendues else None
         stocks = [l for l in lignes if l["stock"] is not None]
-        stock = stocks[-1]["stock"] if stocks else None
+        note = stocks[-1] if stocks else None
+        stock = None
+        if note is not None:            # le stock noté, moins ce qui s'est vendu depuis
+            depuis = sum(l["quantite"] for l in lignes if l["date"] > note["date"])
+            stock = max(0.0, note["stock"] - depuis)
         ref = derniere or lignes[0]["date"]
         a_sortir = (today - ref).days >= SIX_SEMAINES
         phrase, cherche = _demande(g["fam"], g["concept_cfg"], releve)
@@ -347,9 +378,13 @@ def analyser(ventes: list[dict[str, Any]], today: date, releve: list[dict[str, A
             classe = "à sortir"
             conseil = ("rien vendu depuis 6 semaines : à sortir (promotion, lot, retour au fournisseur)"
                        + (" ; il est cherché sur Google : essayez d'abord un autre prix ou une autre place" if cherche else ""))
+        elif total >= seuil and cherche and stock is not None and stock >= total:
+            classe = "à surveiller"
+            conseil = (f"cherché et vendu, stock suffisant ({_fmt(stock)} pièces pour {_fmt(total)} vendues "
+                       "en 4 semaines) : pas de réassort pour l'instant")
         elif total >= seuil and cherche:
             classe = "réassortir"
-            reassort = max(0, math.ceil(total - (stock or 0)))
+            reassort = max(1, math.ceil(total - (stock or 0)))
             conseil = (f"réassortir {reassort} pièces (4 semaines de ventes"
                        + (", stock déduit)" if stock is not None else ")"))
         elif total >= seuil:
@@ -366,6 +401,9 @@ def analyser(ventes: list[dict[str, Any]], today: date, releve: list[dict[str, A
             "canaux": canaux, "derniere_vente": derniere.isoformat() if derniere else None,
             "stock": stock, "semaines_de_stock": round(stock / (total / semaines), 1) if stock is not None and total > 0 else None,
             "recherche": phrase, "cherche": cherche, "classe": classe, "conseil": conseil, "reassort_pieces": reassort,
+            # Champs ajoutés : stock tel que noté et sa date, vendu (au moins le seuil en 4 semaines).
+            "stock_note": note["stock"] if note else None, "stock_date": note["date"].isoformat() if note else None,
+            "vendu": total >= seuil,
         })
     produits.sort(key=lambda p: (CLASSES.index(p["classe"]), -p["pieces_4s"], p["produit"]))
     avert = []
@@ -474,7 +512,7 @@ def render_import(r: dict[str, Any]) -> str:
     else:
         lines = [f"{r['importees']} ligne(s) importée(s), du {r['du']} au {r['au']} ({r['jours']} jour(s))."]
         if r["remplacees"]:
-            lines.append(f"Elles remplacent {r['remplacees']} ligne(s) déjà enregistrée(s) pour les mêmes jours et le même canal.")
+            lines.append(f"Elles remplacent {r['remplacees']} ligne(s) déjà enregistrée(s) pour les mêmes jours, canal et produit.")
         lines.append(f"Ventes gardées dans {r['fichier']}")
     if r["rejets"]:
         lines.append(f"{len(r['rejets'])} ligne(s) refusée(s) :")

@@ -288,15 +288,22 @@ def repartir(lignes: list[dict[str, Any]], budget: float) -> None:
         l["pieces_pour_rembourser"] = math.ceil(round(l["montant_dh"] / l["prix_conseille_dh"], 6)) if l["pieces"] else 0
 
 
+def _demande_fes(r: dict[str, Any]) -> int:
+    """Demande d'achat à Fès : 0 pour un produit que Fès fabrique (ateliers et tourisme, pas un magasin)."""
+    return r.get("niveau_demande_fes", r["niveau_fes"])
+
+
 def _recherche(r: dict[str, Any] | None) -> str:
     if r is None:
         return "pas dans le relevé"
-    if r["niveau_fes"] >= 2:
+    if _demande_fes(r) >= 2:
         return f"cherché à Fès ({r['fes']})"
     if r["niveau_maroc"] >= 2:
         return f"cherché au Maroc ({r['maroc']})"
     if r["niveau_casablanca"] >= 2:
         return f"cherché à Casablanca ({r['casablanca']}), pas encore à Fès"
+    if r.get("verdict") == assortiment.VERDICTS[6]:
+        return "fabriqué à Fès (provenance) : on y cherche les ateliers, pas un magasin"
     return "peu cherché sur Google"
 
 
@@ -358,8 +365,8 @@ def preparer(store: RawStore, today: date, saison: str, budget: float | None = N
             continue
         r = by_concept.get(p["concept"]) if p["concept"] else None
         v = ventes.get(p["cle"])
-        vend = bool(v and v.get("classe") in ("réassortir", "impulsion à garder"))
-        cherche = bool(r and r["niveau_fes"] >= 2)
+        vend = bool(v and (v.get("vendu") or v.get("classe") in ("réassortir", "impulsion à garder")))
+        cherche = bool(r and _demande_fes(r) >= 2)
         out["lignes"].append({
             "terme": p["terme"], "concept": p["concept"], "famille": p["famille_label"],
             "alignement": r["alignement"] if r else None, "niveau_fes": r["niveau_fes"] if r else None,

@@ -243,3 +243,13 @@ def test_un_cout_saisi_en_arabe_ou_par_sa_saison_reste_rattache_au_produit_de_la
     c = commande.preparer(store, TODAY, "ramadan", 10000, cfg, deux)
     assert [l["terme"] for l in c["lignes"]].count("theiere") == 1
     assert any("براد" in a and "theiere" in a for a in c["avertissements"])
+
+
+def test_fabrique_a_fes_ne_recoit_pas_la_part_d_un_produit_cherche(workspace):
+    rows = [{"concept": "theiere", "famille": "cuisine", "niveau_fes": 3, "niveau_demande_fes": 0, "niveau_maroc": 1,
+             "niveau_casablanca": 1, "fes": "installé", "maroc": "à peine", "casablanca": "à peine",
+             "verdict": assortiment.VERDICTS[6], "alignement": 30}]
+    c = commande.preparer(RawStore(workspace / "data"), TODAY, "ramadan", 10000, CFG, commande.valider(COUTS),
+                          ventes={}, rows=rows)
+    theiere = next(l for l in c["lignes"] if l["terme"] == "theiere")
+    assert theiere["part_max"] == 0.10 and theiere["recherche"].startswith("fabriqué à Fès (provenance)")
