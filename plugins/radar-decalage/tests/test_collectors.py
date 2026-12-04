@@ -264,3 +264,175 @@ def test_wikimedia_unreadable_file_is_a_failure(now, tmp_path):
     client = FakeClient({day: (200, "<html>maintenance</html>\n<p>oops</p>")})
     res = wikimedia.WikimediaCountry().collect(wiki_ctx(client, now, state, tmp_path))
     assert res.units_ok == 0 and res.records == [] and day not in state["wikimedia_done_days"]
+
+
+# ---------- Autocomplétion : doublons et plafond ----------
+
+def test_identical_queries_are_sent_once_and_attached_to_both_languages(now, tmp_path):
+    terms = [{"id": "padel", "fr": ["padel"], "ary": ["Padel"]}]
+    pairs = [{"engine": "google", "zone": "MA", "lang": "fr", "hl": "fr", "gl": "ma"},
+             {"engine": "google", "zone": "MA", "lang": "ary", "hl": "fr", "gl": "ma"}]
+    queries, overflow = autocomplete.plan(terms, pairs, 10)
+    assert len(queries) == 1 and overflow == [] and queries[0]["also"] == [{"term": "padel", "lang": "ary", "zone": "MA"}]
+    client = FakeClient({"suggestqueries": (200, json.dumps(["padel", ["padel fes"]]))})
+    res = autocomplete.Autocomplete().collect(ctx_for(client, now, {"pairs": pairs}, terms=terms, tmp_path=tmp_path))
+    assert len(client.calls) == 1 and res.units_total == res.units_ok == 1
+    assert sorted(r["meta"]["lang"] for r in res.records) == ["ary", "fr"]
+    assert all(r["value"] == ["padel fes"] and r["key"] == "term:padel" for r in res.records)
+
+
+def test_autocomplete_cap_is_reported_never_silent(now, tmp_path):
+    client = FakeClient({"suggestqueries": (200, json.dumps(["x", []]))})
+    pairs = PAIRS[:2]
+    res = autocomplete.Autocomplete().collect(
+        ctx_for(client, now, {"pairs": pairs, "max_queries": 2}, terms=TERMS, tmp_path=tmp_path))
+    assert res.units_total == 2 and len(client.calls) == 2
+    # Les requêtes au-delà du plafond ne sont pas un échec, mais elles sont comptées et nommées.
+    assert res.non_envoyees == {"nombre": 1, "sujets": ["matcha"]} and res.errors == []
+
+
+def test_shipped_seeds_fit_under_the_daily_cap(workspace):
+    from radar import settings
+    from radar.watchlist import load_terms
+
+    cfg = settings.load("sources")["source"]["autocomplete"]
+    queries, overflow = autocomplete.plan(load_terms(), cfg["pairs"], 100_000)
+    assert len(queries) <= cfg["max_queries"], "ajouter des graines demande de relever max_queries"
+
+
+def test_seeds_have_an_origin_and_no_invented_arabic():
+    import re
+    import tomllib
+
+    from radar import paths
+
+    seeds = tomllib.loads((paths.CONFIG_DIR / "seeds.toml").read_text(encoding="utf-8"))["term"]
+    allowed = {"US", "Golfe", "Chine", "Corée", "Japon", "Europe"}
+    assert all(t.get("origine") in allowed for t in seeds), [t["id"] for t in seeds if t.get("origine") not in allowed]
+    by_origin = {o: sum(1 for t in seeds if t["origine"] == o) for o in allowed}
+    assert by_origin["Golfe"] >= 3 and by_origin["Chine"] >= 3 and by_origin["Corée"] >= 2
+    arabic = re.compile(r"[؀-ۿ]")
+    for t in seeds:
+        assert "ar" not in t, f"{t['id']} : pas de variante arabe dans le dépôt (terms.toml de l'espace)"
+        assert not any(arabic.search(v) for lang in ("en", "fr", "ary") for v in t.get(lang, [])), t["id"]
+        assert t.get("en") and t.get("fr"), t["id"]
+
+
+# ---------- App Store : ordre des vitrines, second passage, report ----------
+
+ZONES3 = Zones({"zone": [
+    {"code": "IT", "apple": "it"},          # vitrine « test » : ni origine ni cible
+    {"code": "US", "apple": "us"},
+    {"code": "MA", "apple": "ma"},
+]})
+
+
+def test_charts_start_with_origin_and_targets_and_retry_a_lost_storefront(now, tmp_path):
+    attempts = {"us": 0}
+
+    def us(url, data):
+        attempts["us"] += 1
+        return (502, "") if attempts["us"] == 1 else (200, json.dumps(V2))
+
+    client = FakeClient({"api/v2/us": us, "api/v2/ma": (200, json.dumps(V2)), "api/v2/it": (200, json.dumps(V2))})
+    c = ctx_for(client, now, tmp_path=tmp_path)
+    c.zones = ZONES3
+    res = apple.AppleCharts().collect(c)
+    assert [u.split("/")[5] for u in client.calls] == ["us", "ma", "it", "us"]  # US perdu, repris en fin de source
+    assert res.units_total == res.units_ok == 3 and res.errors == []
+    assert {r["zone"] for r in res.records} == {"US", "MA", "IT"}
+
+
+def test_charts_second_failure_is_reported_once(now, tmp_path):
+    client = FakeClient({"api/v2/us": (502, ""), "api/v2/ma": (200, json.dumps(V2))})
+    res = apple.AppleCharts().collect(ctx_for(client, now, tmp_path=tmp_path))
+    assert res.units_total == 2 and res.units_ok == 1
+    assert res.errors == ["US top-free : 502 (après un second essai)"]
+
+
+def _lookup_answer(available):
+    """Réponse lookup : `available` = {(vitrine, app)} disponibles."""
+    from urllib.parse import parse_qs, urlparse
+
+    def answer(url, data):
+        q = parse_qs(urlparse(url).query)
+        cc = q["country"][0].upper()
+        found = [{"trackId": int(i), "trackName": f"App {i}", "version": "1.0",
+                  "currentVersionReleaseDate": "2026-11-01T00:00:00Z", "releaseDate": "2025-06-01T00:00:00Z"}
+                 for i in q["id"][0].split(",") if (cc, i) in available]
+        return 200, json.dumps({"results": found})
+    return answer
+
+
+def _lookup_store(tmp_path, day, available, apps, zones=("US", "MA")):
+    from radar.storage import RawStore, make_record
+
+    store = RawStore(tmp_path / "data")
+    meta = {"version": "1.0", "current_version_date": "2026-11-01", "release_date": "2025-06-01"}
+    store.append("apple_lookup", [make_record("apple_lookup", z, "availability", f"ios:{a}",
+                                              1 if (z, a) in available else 0,
+                                              meta if (z, a) in available else {})
+                                  for z in zones for a in apps], day)
+    return store
+
+
+def test_lookup_carries_recent_available_pairs_outside_target_storefronts(tmp_path):
+    from datetime import date, datetime, timezone
+
+    apps = ["111", "222", "999"]
+    available = {("US", "111"), ("US", "222"), ("MA", "111")}
+    store = _lookup_store(tmp_path, date(2026, 12, 7), available, apps)
+    watch = Watchlist(tmp_path / "w.json")
+    watch.observe_ranks([{"kind": "rank", "key": f"ios:{a}", "value": i + 1, "zone": "US", "meta": {}}
+                         for i, a in enumerate(apps)], date(2026, 12, 7))
+    cfg = {"report_disponibles": True, "jour_complet": 0}
+    tuesday = datetime(2026, 12, 8, 5, tzinfo=timezone.utc)
+    client = FakeClient({"lookup": _lookup_answer(available)})
+    c = ctx_for(client, tuesday, cfg, watch=watch, tmp_path=tmp_path)
+    c.store = store
+    res = apple.AppleLookup().collect(c)
+    us_call = [u for u in client.calls if "country=us" in u][0]
+    # Aux USA, seule l'app indisponible est revérifiée, avec une app disponible comme témoin.
+    assert "id=999,222&" in us_call
+    assert [u for u in client.calls if "country=ma" in u][0].startswith("https://itunes.apple.com/lookup?id=111,222,999")
+    carried = [r for r in res.records if "reporte" in r["meta"]]
+    assert [(r["zone"], r["key"], r["value"]) for r in carried] == [("US", "ios:111", 1)]
+    assert carried[0]["meta"] == {"version": "1.0", "current_version_date": "2026-11-01", "release_date": "2025-06-01",
+                                  "reporte": "2026-12-07"}
+    assert len(res.records) == 6 and res.units_ok == res.units_total == 2
+    # Le lundi, tout est revérifié.
+    monday = FakeClient({"lookup": _lookup_answer(available)})
+    c2 = ctx_for(monday, datetime(2026, 12, 14, 5, tzinfo=timezone.utc), cfg, watch=watch, tmp_path=tmp_path)
+    c2.store = store
+    res2 = apple.AppleLookup().collect(c2)
+    assert not any("reporte" in r["meta"] for r in res2.records)
+    assert "id=111,222,999&" in [u for u in monday.calls if "country=us" in u][0]
+
+
+def test_lookup_carry_over_gives_the_same_gaps(tmp_path):
+    from datetime import date, datetime, timezone
+
+    from radar import analysis
+    from radar.storage import RawStore, make_record
+
+    apps = [str(100 + i) for i in range(12)]
+    available = {("US", a) for a in apps} | {("MA", a) for a in apps[::3]}  # chaque lot mêle les deux cas
+    tuesday = date(2026, 12, 8)
+    results = []
+    for carry in (False, True):
+        base = tmp_path / ("avec" if carry else "sans")
+        store = _lookup_store(base, date(2026, 12, 7), available, apps)
+        store.append("apple_charts", [make_record("apple_charts", "US", "rank", f"ios:{a}", i + 1,
+                                                  {"chart": "top-free", "name": f"App {a}"})
+                                      for i, a in enumerate(apps)], tuesday)
+        watch = Watchlist(base / "w.json")
+        watch.observe_ranks(list(store.read("apple_charts", tuesday)), tuesday)
+        client = FakeClient({"lookup": _lookup_answer(available)})
+        c = ctx_for(client, datetime(2026, 12, 8, 5, tzinfo=timezone.utc),
+                    {"report_disponibles": carry, "batch_size": 6}, watch=watch, tmp_path=base)
+        c.store = store
+        res = apple.AppleLookup().collect(c)
+        store.append("apple_lookup", res.records, tuesday)
+        results.append((len(client.calls), analysis.gaps(store, tuesday, targets=("MA",))))
+    (calls_full, gaps_full), (calls_carry, gaps_carry) = results
+    assert calls_carry < calls_full and gaps_carry == gaps_full and len(gaps_full) == 8

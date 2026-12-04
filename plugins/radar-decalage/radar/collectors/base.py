@@ -20,6 +20,7 @@ class Context:
     state: dict[str, Any] = field(default_factory=dict)
     zone_filter: set[str] | None = None   # --zones : restreint toutes les sources, pas seulement les vitrines
     work_dir: Any = None                  # répertoire de travail temporaire (téléchargements)
+    store: Any = None                     # relevés déjà écrits (RawStore), en lecture seule ; None en test
 
     @property
     def day(self) -> date:
@@ -37,6 +38,9 @@ class Result:
     units_total: int = 0
     units_ok: int = 0
     errors: list[str] = field(default_factory=list)
+    # Requêtes prévues mais non envoyées faute de place sous le plafond : {"nombre": n, "sujets": [...]}.
+    # Ce n'est pas un échec de la source, mais le journal, « health » et « collect » le montrent.
+    non_envoyees: dict[str, Any] | None = None
 
     def unit(self, ok: bool, error: str | None = None) -> None:
         self.units_total += 1
@@ -44,6 +48,11 @@ class Result:
             self.units_ok += 1
         elif error:
             self.errors.append(error)
+
+    def noter_non_envoyees(self, nombre: int, sujets: list[str]) -> None:
+        """Plafond atteint : `nombre` requêtes laissées de côté, pour ces sujets (termes, villes…)."""
+        if nombre > 0:
+            self.non_envoyees = {"nombre": int(nombre), "sujets": sorted(set(sujets))}
 
 
 class Collector:

@@ -1,14 +1,36 @@
-# Termes de départ, tirés de l'étude préalable (tendances US dont le statut en France
+# Termes de départ, tirés de l'étude préalable (tendances dont le statut en France
 # ou au Maroc reste à mesurer). Variantes par langue : en, fr, ar (arabe), ary (darija).
 #
 # Aucune variante en darija ou en arabe n'est inventée ici : seules figurent les marques
 # et emprunts écrits tels quels. Les vraies variantes (« ... f lmghrib », graphie arabe)
 # arrivent comme propositions et ne sont interrogées qu'une fois validées par vous,
 # dans workspace/config/terms.toml (même format, status = "validated").
+# Vos termes validés passent avant ces graines. Pour ne plus interroger une graine :
+# une entrée { id = "...", status = "retired" } dans workspace/config/terms.toml.
+#
+# origine : marché d'où vient la tendance (US, Golfe, Chine, Corée, Japon, Europe). Un test
+# l'exige. niche : code de la taxonomie de l'étude (N01 beauté…), sa famille dans [familles].
+# Coût : un terme en anglais et en français fait 7 requêtes d'autocomplétion par jour et
+# 7 requêtes ville par ville le lundi.
+
+[familles]
+# Famille lisible de chaque niche (taxonomie de l'étude, docs/etude/segmentation-taxonomie.md).
+N01 = "soin"
+N02 = "mode"
+N03 = "sport"
+N05 = "alimentation"
+N06 = "soin"
+N07 = "enfants"
+N08 = "alimentation"
+N09 = "maison"
+N14 = "commerce"
+N15 = "ia"
+N21 = "divertissement"
 
 [[term]]
 id = "labubu"
 niche = "N21"
+origine = "Chine"
 en = ["labubu"]
 fr = ["labubu"]
 ary = ["labubu"]
@@ -17,6 +39,7 @@ status = "seed"
 [[term]]
 id = "chocolat-dubai"
 niche = "N08"
+origine = "Golfe"
 en = ["dubai chocolate"]
 fr = ["chocolat dubai"]
 status = "seed"
@@ -24,6 +47,7 @@ status = "seed"
 [[term]]
 id = "matcha"
 niche = "N08"
+origine = "Japon"
 en = ["matcha"]
 fr = ["matcha"]
 ary = ["matcha"]
@@ -32,6 +56,7 @@ status = "seed"
 [[term]]
 id = "padel"
 niche = "N03"
+origine = "Europe"
 en = ["padel"]
 fr = ["padel"]
 ary = ["padel"]
@@ -40,6 +65,7 @@ status = "seed"
 [[term]]
 id = "pickleball"
 niche = "N03"
+origine = "US"
 en = ["pickleball"]
 fr = ["pickleball"]
 status = "seed"
@@ -47,6 +73,7 @@ status = "seed"
 [[term]]
 id = "hyrox"
 niche = "N03"
+origine = "Europe"
 en = ["hyrox"]
 fr = ["hyrox"]
 ary = ["hyrox"]
@@ -55,6 +82,7 @@ status = "seed"
 [[term]]
 id = "run-club"
 niche = "N03"
+origine = "US"
 en = ["run club"]
 fr = ["run club"]
 status = "seed"
@@ -62,6 +90,7 @@ status = "seed"
 [[term]]
 id = "pilates-reformer"
 niche = "N03"
+origine = "US"
 en = ["pilates reformer"]
 fr = ["pilates reformer"]
 status = "seed"
@@ -69,6 +98,7 @@ status = "seed"
 [[term]]
 id = "creatine"
 niche = "N05"
+origine = "US"
 en = ["creatine"]
 fr = ["créatine"]
 status = "seed"
@@ -76,6 +106,7 @@ status = "seed"
 [[term]]
 id = "micro-drama"
 niche = "N21"
+origine = "Chine"
 en = ["short drama app"]
 fr = ["mini série drama"]
 status = "seed"
@@ -83,6 +114,7 @@ status = "seed"
 [[term]]
 id = "whatnot"
 niche = "N14"
+origine = "US"
 en = ["whatnot"]
 fr = ["whatnot"]
 status = "seed"
@@ -90,6 +122,7 @@ status = "seed"
 [[term]]
 id = "tiktok-shop"
 niche = "N14"
+origine = "Chine"
 en = ["tiktok shop"]
 fr = ["tiktok shop"]
 ary = ["tiktok shop"]
@@ -98,6 +131,7 @@ status = "seed"
 [[term]]
 id = "vinted"
 niche = "N02"
+origine = "Europe"
 en = ["vinted"]
 fr = ["vinted"]
 status = "seed"
@@ -105,6 +139,7 @@ status = "seed"
 [[term]]
 id = "temu"
 niche = "N14"
+origine = "Chine"
 en = ["temu"]
 fr = ["temu"]
 ary = ["temu"]
@@ -113,6 +148,7 @@ status = "seed"
 [[term]]
 id = "chatgpt"
 niche = "N15"
+origine = "US"
 en = ["chatgpt"]
 fr = ["chatgpt"]
 ary = ["chatgpt"]
@@ -121,6 +157,7 @@ status = "seed"
 [[term]]
 id = "claude-ai"
 niche = "N15"
+origine = "US"
 en = ["claude ai"]
 fr = ["claude ia"]
 status = "seed"
@@ -128,6 +165,7 @@ status = "seed"
 [[term]]
 id = "agent-ia"
 niche = "N15"
+origine = "US"
 en = ["ai agent"]
 fr = ["agent ia"]
 status = "seed"
@@ -135,6 +173,7 @@ status = "seed"
 [[term]]
 id = "vibe-coding"
 niche = "N15"
+origine = "US"
 en = ["vibe coding"]
 fr = ["vibe coding"]
 status = "seed"
@@ -142,6 +181,7 @@ status = "seed"
 [[term]]
 id = "skool"
 niche = "N14"
+origine = "US"
 en = ["skool community"]
 fr = ["skool"]
 status = "seed"
@@ -149,6 +189,7 @@ status = "seed"
 [[term]]
 id = "glp1"
 niche = "N05"
+origine = "US"
 en = ["glp-1"]
 fr = ["glp-1"]
 status = "seed"
@@ -156,6 +197,7 @@ status = "seed"
 [[term]]
 id = "mocktail"
 niche = "N08"
+origine = "US"
 en = ["mocktail"]
 fr = ["mocktail"]
 status = "seed"
@@ -163,6 +205,7 @@ status = "seed"
 [[term]]
 id = "sauna-social"
 niche = "N06"
+origine = "Europe"
 en = ["social sauna"]
 fr = ["sauna social"]
 status = "seed"
@@ -170,6 +213,7 @@ status = "seed"
 [[term]]
 id = "stanley"
 niche = "N02"
+origine = "US"
 en = ["stanley cup tumbler"]
 fr = ["gourde stanley"]
 status = "seed"
@@ -177,6 +221,7 @@ status = "seed"
 [[term]]
 id = "dupe"
 niche = "N01"
+origine = "US"
 en = ["dupe perfume"]
 fr = ["dupe parfum"]
 status = "seed"
@@ -184,6 +229,7 @@ status = "seed"
 [[term]]
 id = "kbeauty"
 niche = "N01"
+origine = "Corée"
 en = ["korean skincare"]
 fr = ["skincare coréenne"]
 status = "seed"
@@ -191,6 +237,7 @@ status = "seed"
 [[term]]
 id = "n8n"
 niche = "N15"
+origine = "Europe"
 en = ["n8n"]
 fr = ["n8n"]
 ary = ["n8n"]
@@ -199,6 +246,7 @@ status = "seed"
 [[term]]
 id = "automatisation-ia"
 niche = "N15"
+origine = "US"
 en = ["ai automation agency"]
 fr = ["automatisation ia"]
 status = "seed"
@@ -206,6 +254,105 @@ status = "seed"
 [[term]]
 id = "blotato"
 niche = "N15"
+origine = "US"
 en = ["blotato"]
 fr = ["blotato"]
+status = "seed"
+
+# ---- Tendances d'origine : Golfe, Chine, Corée, USA (anglais et français seulement) ----
+
+[[term]]
+id = "chocolat-kunafa"
+niche = "N08"
+origine = "Golfe"
+en = ["kunafa chocolate"]
+fr = ["chocolat kunafa"]
+status = "seed"
+
+[[term]]
+id = "creme-pistache"
+niche = "N08"
+origine = "Golfe"
+en = ["pistachio cream"]
+fr = ["crème de pistache"]
+status = "seed"
+
+[[term]]
+id = "karak"
+niche = "N08"
+origine = "Golfe"
+en = ["karak chai"]
+fr = ["thé karak"]
+status = "seed"
+
+[[term]]
+id = "lattafa"
+niche = "N01"
+origine = "Golfe"
+en = ["lattafa perfume"]
+fr = ["parfum lattafa"]
+status = "seed"
+
+[[term]]
+id = "bakhoor"
+niche = "N09"
+origine = "Golfe"
+en = ["bakhoor burner"]
+fr = ["brûleur bakhour"]
+status = "seed"
+
+[[term]]
+id = "pop-mart"
+niche = "N21"
+origine = "Chine"
+en = ["pop mart"]
+fr = ["pop mart"]
+status = "seed"
+
+[[term]]
+id = "miniso"
+niche = "N09"
+origine = "Chine"
+en = ["miniso"]
+fr = ["miniso"]
+status = "seed"
+
+[[term]]
+id = "deepseek"
+niche = "N15"
+origine = "Chine"
+en = ["deepseek"]
+fr = ["deepseek"]
+status = "seed"
+
+[[term]]
+id = "corn-dog-coreen"
+niche = "N08"
+origine = "Corée"
+en = ["korean corn dog"]
+fr = ["corn dog coréen"]
+status = "seed"
+
+[[term]]
+id = "creme-solaire-coreenne"
+niche = "N01"
+origine = "Corée"
+en = ["korean sunscreen"]
+fr = ["crème solaire coréenne"]
+status = "seed"
+
+[[term]]
+id = "masque-led"
+niche = "N01"
+origine = "US"
+en = ["led face mask"]
+fr = ["masque led visage"]
+status = "seed"
+
+[[term]]
+id = "butter-squishy"
+niche = "N07"
+origine = "US"
+en = ["butter squishy"]
+fr = ["squishy butter"]
 status = "seed"

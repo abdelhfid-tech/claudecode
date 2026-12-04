@@ -2,7 +2,12 @@
 
 Seul capteur fin de présence locale au Maroc (« labubu prix maroc ») : il n'a
 pas d'historique, il est donc historisé dès le premier jour. Les requêtes sont
-plafonnées par exécution.
+plafonnées par exécution ; celles qui dépassent le plafond ne sont pas envoyées,
+mais leur nombre et leurs termes sont notés dans le journal (« non_envoyees »).
+
+Une même requête (moteur, langue d'affichage, pays, texte) n'est envoyée qu'une
+fois : quand deux variantes sont identiques (darija et français, par exemple),
+la réponse est rattachée aux deux.
 
 robots.txt : suggestqueries.google.com n'en publie pas (404, donc autorisé) ;
 completion.amazon.* interdit tout (« Disallow: / ») : aucun couple Amazon n'est
@@ -40,20 +45,45 @@ def parse_amazon(payload: Any) -> list[str]:
     raise ValueError("format inattendu")
 
 
-def plan_queries(terms: list[dict[str, Any]], pairs: list[dict[str, Any]], max_queries: int) -> list[dict[str, Any]]:
-    """Croise termes et couples (moteur, pays, langue), dans l'ordre des termes, sans dépasser le plafond.
+def _query_key(pair: dict[str, Any], variant: str) -> tuple:
+    return (pair["engine"], pair.get("hl"), pair.get("gl"), pair.get("amazon"), " ".join(variant.lower().split()))
 
-    Un terme sans variante dans la langue demandée est ignoré pour ce couple :
-    pas de traduction implicite (les variantes en darija sont validées par un humain).
+
+def plan(terms: list[dict[str, Any]], pairs: list[dict[str, Any]],
+         max_queries: int) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Croise termes et couples (moteur, pays, langue), dans l'ordre des termes.
+
+    Renvoie (requêtes à envoyer, requêtes laissées de côté par le plafond). Un terme sans
+    variante dans la langue demandée est ignoré pour ce couple : pas de traduction implicite
+    (les variantes en darija sont validées par un humain). Une requête identique à une
+    requête déjà prévue n'est pas répétée : elle est rattachée à celle-ci (champ « also »).
     """
-    queries = []
+    queries: list[dict[str, Any]] = []
+    overflow: list[dict[str, Any]] = []
+    planned: dict[tuple, dict[str, Any]] = {}
+    left_out: set[tuple] = set()
     for term in terms:
         for pair in pairs:
             for variant in term.get(pair["lang"], []) or []:
-                queries.append({"term": term["id"], "query": variant, **pair})
+                key = _query_key(pair, variant)
+                if key in planned:
+                    planned[key].setdefault("also", []).append(
+                        {"term": term["id"], "lang": pair["lang"], "zone": pair["zone"]})
+                    continue
+                q = {"term": term["id"], "query": variant, **pair}
                 if len(queries) >= max_queries:
-                    return queries
-    return queries
+                    if key not in left_out:
+                        left_out.add(key)
+                        overflow.append(q)
+                    continue
+                planned[key] = q
+                queries.append(q)
+    return queries, overflow
+
+
+def plan_queries(terms: list[dict[str, Any]], pairs: list[dict[str, Any]], max_queries: int) -> list[dict[str, Any]]:
+    """Requêtes à envoyer, sans dépasser le plafond (voir plan)."""
+    return plan(terms, pairs, max_queries)[0]
 
 
 class Autocomplete(Collector):
@@ -64,7 +94,8 @@ class Autocomplete(Collector):
         res = Result()
         cfg = ctx.source_config
         pairs = [p for p in cfg.get("pairs", []) if ctx.zone_ok(p["zone"])]
-        queries = plan_queries(ctx.terms, pairs, int(cfg.get("max_queries", 300)))
+        queries, overflow = plan(ctx.terms, pairs, int(cfg.get("max_queries", 300)))
+        res.noter_non_envoyees(len(overflow), [q["term"] for q in overflow])
         for q in queries:
             engine = q["engine"]
             if engine == "amazon":
@@ -87,8 +118,9 @@ class Autocomplete(Collector):
                 res.unit(False, f"{label}: illisible ({exc})")
                 continue
             res.unit(True)
-            res.records.append(make_record(
-                self.name, q["zone"], "suggest", f"term:{q['term']}", suggestions,
-                {"engine": engine, "lang": q["lang"], "query": q["query"], "hl": q.get("hl"), "gl": q.get("gl")},
-                ts=ctx.now))
+            for target in [{"term": q["term"], "lang": q["lang"], "zone": q["zone"]}, *q.get("also", [])]:
+                res.records.append(make_record(
+                    self.name, target["zone"], "suggest", f"term:{target['term']}", suggestions,
+                    {"engine": engine, "lang": target["lang"], "query": q["query"], "hl": q.get("hl"),
+                     "gl": q.get("gl")}, ts=ctx.now))
         return res
