@@ -19,7 +19,9 @@ city = "fes"
 leader = "casablanca"
 national = { fr = "maroc", ar = "المغرب", match = "\\b(maroc|morocco)\\b|المغرب" }
 city_ar = { fes = "فاس", casablanca = "الدار البيضاء" }
-city_ar_match = { fes = "فاس", casablanca = "الدار البيضاء|كازا" }
+# Mot entier seulement (préfixes و ب ل admis) : « فاسي » (style fassi), « فاسوخ » (une résine)
+# et « فاست » (fast, fast-food) ne sont pas des recherches faites à Fès.
+city_ar_match = { fes = "(?<!\\w)[وبل]?فاس(?!\\w)", casablanca = "(?<!\\w)[وبل]?(?:الدار البيضاء|كازا(?:بلانكا)?)(?!\\w)" }
 
 # Comment on cherche à acheter : précisions repérées dans les suggestions.
 [intents]

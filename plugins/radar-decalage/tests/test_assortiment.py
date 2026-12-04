@@ -99,3 +99,14 @@ def test_family_demanded_elsewhere_is_tested_and_pushed_online():
     assert assortiment.families(rows, cfg)[0]["direction"] == "Tester en magasin, pousser en ligne"
     weak = [{**r, "verdict": "Peu cherché sur Google"} for r in rows]
     assert assortiment.families(weak, cfg)[0]["direction"] == "Réduire : peu de demande visible"
+
+
+def test_real_config_matches_fes_in_arabic_as_a_whole_word_only():
+    import re
+    from radar import settings
+    cfg = settings.load("assortiment")
+    fes = re.compile(cfg["city_ar_match"]["fes"])
+    for s in ("اواني ريان فاس", "محلات الديكور بفاس", "زليج فاس"):
+        assert fes.search(s), s
+    for s in ("بخور فاسي", "صينية فاسية", "بخور فاسوخ", "ديكور فاست فود", "عطر فاسيو", "فانوس فاستر"):
+        assert not fes.search(s), s

@@ -5,7 +5,9 @@
 top_products = 45          # produits vérifiés ville par ville (2 recherches chacun)
 cities = ["casablanca", "fes"]            # identifiants de [source.autocomplete_villes].cities
 city_ar = { casablanca = "الدار البيضاء", fes = "فاس" }
-city_ar_match = { casablanca = "الدار البيضاء|كازا", fes = "فاس" }
+# Mot entier seulement (préfixes و ب ل admis) : « فاسي » (style fassi), « فاسوخ » (une résine)
+# et « فاست » (fast, fast-food) ne sont pas des recherches faites à Fès.
+city_ar_match = { casablanca = "(?<!\\w)[وبل]?(?:الدار البيضاء|كازا(?:بلانكا)?)(?!\\w)", fes = "(?<!\\w)[وبل]?فاس(?!\\w)" }
 
 # Découverte : un préfixe d'intention d'achat, suivi de chaque lettre.
 [[discovery]]
