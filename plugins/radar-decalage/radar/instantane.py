@@ -1,16 +1,18 @@
 """Instantané hebdomadaire du tableau de bord, et ce qui a changé d'une semaine à l'autre.
 
-Chaque export garde un instantané compact des jeux de données : par produit du magasin, les
-niveaux à Fès, à Casablanca et au Maroc ; par tendance et par ville, le statut ; par produit
-du radar e-commerce, Casablanca et Fès ; par app, la disponibilité en France et au Maroc ; les
-recherches au Maroc. Il est écrit dans <espace>/instantanes/instantane-AAAA-MM-JJ.json, au nom
-du lundi de la semaine : un seul par semaine, le dernier export de la semaine l'emporte.
+Chaque export, et le plan du lundi (« radar semaine »), garde un instantané compact des jeux de
+données : par produit du magasin, les niveaux à Fès, à Casablanca et au Maroc ; par tendance et par
+ville, le statut ; par produit du radar e-commerce, Casablanca et Fès ; par app, la disponibilité en
+France et au Maroc ; les recherches au Maroc. Il est écrit dans
+<espace>/instantanes/instantane-AAAA-MM-JJ.json, au nom du lundi de la semaine : un seul par semaine,
+celui du jour le plus récent l'emporte (un export d'un jour passé ne remplace pas un instantané plus récent).
 
 `comparer` donne ce qui a changé entre deux instantanés : nouveau, disparu, monte, baisse.
 
-Sur le serveur, l'historique brut (data/raw) est durable et suffit à tout recalculer.
-L'instantané sert surtout dans les espaces éphémères (une session Claude, la Console) : il
-voyage alors avec le tableau de bord publié, et revient par l'option --precedent.
+Sur le serveur, les instantanés s'accumulent chaque lundi. Dans les espaces éphémères (une session
+Claude, la Console), l'instantané voyage avec le tableau de bord publié ou dans la mémoire de l'agent,
+et revient par l'option --precedent ou dans <espace>/instantanes. `fusionner` garde en mémoire
+un instantané jamais moins complet que le précédent.
 
 Un instantané a la forme d'un jeu de données ({rows, meta}) : il se publie comme les autres.
 """
@@ -45,6 +47,11 @@ SENS = ("monte", "nouveau", "baisse", "disparu", "change")
 
 def lundi(day: date) -> date:
     return day - timedelta(days=day.weekday())
+
+
+def chemin(dossier: Path, jour: date) -> Path:
+    """Le fichier de l'instantané de la semaine de `jour`."""
+    return Path(dossier) / f"{PREFIXE}{lundi(jour).isoformat()}.json"
 
 
 def _libelle(jeu: str, row: dict[str, Any], champ: str) -> str:
@@ -95,12 +102,13 @@ def comparer(ancien: dict[str, Any] | None, nouveau: dict[str, Any]) -> list[dic
     """
     if not ancien:
         return []
-    depuis = ancien.get("semaine", "")
+    repris = ancien.get("repris") or {}           # jeux gardés d'un instantané plus ancien (fusionner)
     old, new = _index(ancien), _index(nouveau)
     out = []
     for jeu in SUIVI:
         if jeu not in old or jeu not in new:
             continue
+        depuis = repris.get(jeu) or ancien.get("semaine", "")
         before, now = old[jeu], new[jeu]
         for cle, r in now.items():
             b = before.get(cle)
@@ -172,10 +180,22 @@ def precedent(dossier: Path, jour: date) -> tuple[dict[str, Any] | None, str | N
     return None, "pas encore d'instantané d'une semaine précédente : les changements apparaîtront à l'export de la semaine prochaine"
 
 
+def plus_recent(dossier: Path, inst: dict[str, Any]) -> dict[str, Any] | None:
+    """L'instantané déjà écrit pour la même semaine, s'il vient d'un jour plus récent que `inst`."""
+    old, _ = lire(Path(dossier) / f"{PREFIXE}{inst['semaine']}.json")
+    return old if old is not None and str(old.get("jour", "")) > str(inst.get("jour", "")) else None
+
+
 def ecrire(dossier: Path, inst: dict[str, Any], garder: int = GARDER) -> Path:
-    """Écrit l'instantané de la semaine (écriture atomique) et ne garde que les `garder` plus récents."""
+    """Écrit l'instantané de la semaine (écriture atomique) et ne garde que les `garder` plus récents.
+
+    Un instantané de la même semaine pris un jour plus récent est gardé tel quel (export --jour d'un
+    jour passé) : le chemin rendu est alors le sien.
+    """
     dossier = Path(dossier)
     path = dossier / f"{PREFIXE}{inst['semaine']}.json"
+    if plus_recent(dossier, inst) is not None:
+        return path
     atomic_write(path, json.dumps(inst, ensure_ascii=False, sort_keys=True).encode("utf-8"))
     files = sorted(dossier.glob(f"{PREFIXE}*.json"))
     for old in files[: max(0, len(files) - garder)]:
@@ -183,17 +203,53 @@ def ecrire(dossier: Path, inst: dict[str, Any], garder: int = GARDER) -> Path:
     return path
 
 
-def pour_le_plan(dossier: Path, today: date, limite: int = 8) -> dict[str, Any]:
+def pour_le_plan(dossier: Path, today: date, limite: int = 8, actuel: dict[str, Any] | None = None) -> dict[str, Any]:
     """Pour le plan de la semaine : les changements entre les deux derniers instantanés jusqu'à `today`.
 
+    `actuel` : l'instantané de la semaine déjà calculé (pas encore écrit, ou plus frais que le fichier) ;
+    il est comparé au dernier instantané d'une semaine précédente.
     Renvoie {"depuis": semaine de l'instantané précédent ou None, "changements": [phrases],
     "total": nombre de changements}. Rien ne plante si le dossier est vide.
     """
     dossier = Path(dossier)
-    fin = f"{PREFIXE}{lundi(today).isoformat()}.json"
-    files = sorted(p for p in dossier.glob(f"{PREFIXE}*.json") if p.name <= fin) if dossier.is_dir() else []
-    snaps = [s for s in (lire(p)[0] for p in files[-2:]) if s is not None]
+    if actuel is not None:
+        snaps = [s for s in (precedent(dossier, today)[0], actuel) if s is not None]
+    else:
+        fin = f"{PREFIXE}{lundi(today).isoformat()}.json"
+        files = sorted(p for p in dossier.glob(f"{PREFIXE}*.json") if p.name <= fin) if dossier.is_dir() else []
+        snaps = [s for s in (lire(p)[0] for p in files[-2:]) if s is not None]
     if len(snaps) < 2:
         return {"depuis": None, "changements": [], "total": 0}
     ch = comparer(snaps[0], snaps[1])
     return {"depuis": snaps[0]["semaine"], "changements": [phrase(c) for c in ch[:limite]], "total": len(ch)}
+
+
+def fusionner(ancien: dict[str, Any] | None, nouveau: dict[str, Any] | None) -> dict[str, Any] | None:
+    """L'instantané à garder en mémoire d'une semaine à l'autre : jamais vide ni moins complet que l'ancien.
+
+    Un nouvel instantané vide, ou d'une semaine antérieure, laisse l'ancien. Un jeu présent dans l'ancien et
+    absent du nouveau (source en panne cette semaine) est repris de l'ancien, avec sa semaine d'origine
+    dans « repris » : la comparaison suivante dit alors depuis quand ce jeu a changé.
+    """
+    if not nouveau or not nouveau.get("rows"):
+        return ancien
+    if not ancien or not ancien.get("rows"):
+        return nouveau
+    if str(nouveau.get("semaine", "")) < str(ancien.get("semaine", "")):
+        return ancien
+    manquants = sorted(set(ancien.get("jeux") or []) - set(nouveau.get("jeux") or []))
+    if not manquants:
+        return nouveau
+    out = dict(nouveau)
+    out["rows"] = list(nouveau["rows"]) + [r for r in ancien["rows"] if r.get("jeu") in manquants]
+    out["jeux"] = sorted(set(nouveau.get("jeux") or []) | set(manquants))
+    out["releves"] = {**{j: d for j, d in (ancien.get("releves") or {}).items() if j in manquants},
+                      **(nouveau.get("releves") or {})}
+    repris = dict(nouveau.get("repris") or {})
+    for jeu in manquants:
+        repris[jeu] = (ancien.get("repris") or {}).get(jeu) or ancien.get("semaine", "")
+    out["repris"] = repris
+    out["meta"] = [{"label": "Instantané de la semaine du", "value": out.get("semaine", "")},
+                   {"label": "Jeux", "value": ", ".join(out["jeux"])},
+                   {"label": "Repris d'une semaine précédente", "value": ", ".join(f"{j} ({d})" for j, d in repris.items())}]
+    return out

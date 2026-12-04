@@ -81,7 +81,7 @@ def test_terms_table_tells_where_each_term_is_searched(tmp_path):
     assert rows["rien"]["statut"] == "à réexaminer"
     plan = termes.pour_le_plan(store_with_two_days(tmp_path), date(2026, 12, 2), TERMS)
     assert plan == {"jour": "2026-12-01", "ancien": False,
-                    "lignes": ["chocolat kunafa (Golfe) : cherché à Dubaï et USA, pas encore de précision au Maroc"]}
+                    "lignes": ["chocolat kunafa (Golfe) : cherché à Dubaï et USA, sans précision locale au Maroc (prix, ville, « maroc »)"]}
     assert termes.pour_le_plan(store_with_two_days(tmp_path), date(2026, 12, 9), TERMS)["ancien"]
 
 

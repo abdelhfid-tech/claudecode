@@ -9,6 +9,15 @@ et le compare au relevé de la semaine.
     python3 historique.py instantane > cette-semaine.json     # lit RADAR_WORKSPACE ; sans relevé, n'écrit
                                                               # rien et rend le code 1
     python3 historique.py compare ancien.json nouveau.json    # écrit l'évolution en Markdown
+
+L'instantané du tableau de bord (radar/instantane.py, une ligne par produit, sujet, app…) fait le
+même voyage, pour la partie « Changements d'une semaine à l'autre » du plan :
+
+    python3 historique.py remet-instantane MEMOIRE/instantane.json
+        # avant « radar semaine » : le remet dans RADAR_WORKSPACE/instantanes, à son nom de semaine
+    python3 historique.py garde-instantane MEMOIRE/instantane.json
+        # après : garde en mémoire le dernier instantané de RADAR_WORKSPACE/instantanes, jamais vide
+        # ni moins complet que l'ancien (un jeu sans relevé cette semaine est repris de l'ancien)
 """
 
 from __future__ import annotations
@@ -126,6 +135,42 @@ def compare(ancien: dict | None, nouveau: dict | None, seuil_notes: int = 15) ->
     return "\n".join(lignes)
 
 
+def remet_instantane(chemin: str) -> str:
+    """Remet l'instantané gardé en mémoire dans <espace>/instantanes : « radar semaine » et « radar export »
+    comparent alors la semaine à celle-là. Un instantané plus récent déjà là est gardé."""
+    from radar import instantane as inst
+    from radar import paths
+
+    snap, note = inst.lire(Path(chemin))
+    if snap is None or not snap.get("rows"):
+        return f"rien à remettre ({note or 'instantané vide'})"
+    path = inst.ecrire(paths.workspace() / "instantanes", snap)
+    return f"instantané de la semaine du {snap['semaine']} remis : {path}"
+
+
+def garde_instantane(chemin: str) -> str:
+    """Écrit dans la mémoire (`chemin`) le dernier instantané de <espace>/instantanes, fusionné avec l'ancien :
+    jamais vide, jamais d'une semaine antérieure, jamais moins complet (radar/instantane.py, fusionner)."""
+    from radar import instantane as inst
+    from radar import paths
+    from radar.storage import atomic_write
+
+    dossier = paths.workspace() / "instantanes"
+    files = sorted(dossier.glob(f"{inst.PREFIXE}*.json")) if dossier.is_dir() else []
+    nouveau = inst.lire(files[-1])[0] if files else None
+    ancien = inst.lire(Path(chemin))[0] if Path(chemin).exists() else None
+    garde = inst.fusionner(ancien, nouveau)
+    if garde is None:
+        return "aucun instantané cette semaine, ni en mémoire : rien à garder"
+    if garde is ancien:
+        return (f"instantané de cette semaine vide ou plus ancien : mémoire de la semaine du {ancien['semaine']} gardée")
+    atomic_write(Path(chemin), json.dumps(garde, ensure_ascii=False, sort_keys=True).encode("utf-8"))
+    repris = garde.get("repris") or {}
+    extra = ("; repris d'une semaine précédente (sans relevé cette semaine) : "
+             + ", ".join(f"{j} ({d})" for j, d in sorted(repris.items()))) if repris else ""
+    return f"instantané de la semaine du {garde['semaine']} gardé en mémoire{extra}"
+
+
 def _lire(chemin: str) -> dict | None:
     """Un instantané lu sur disque, ou None s'il est absent, vide ou illisible."""
     try:
@@ -146,6 +191,12 @@ def main(argv: list[str]) -> int:
         return 0
     if argv[:1] == ["compare"] and len(argv) == 3:
         print(compare(_lire(argv[1]), _lire(argv[2])))
+        return 0
+    if argv[:1] == ["remet-instantane"] and len(argv) == 2:
+        print(remet_instantane(argv[1]))
+        return 0
+    if argv[:1] == ["garde-instantane"] and len(argv) == 2:
+        print(garde_instantane(argv[1]))
         return 0
     if argv[:1] == ["restaure"] and len(argv) == 2:
         n = restaure(_lire(argv[1]) or {}, datetime.now(timezone.utc).date())

@@ -348,7 +348,9 @@ def run(now: datetime, post_url: str | None = None, token: str | None = None, op
     today = now.date()
     candidates = build(store, today, sent=sent)
     rows = health.report(list(RunLog(paths.data_dir()).entries()), today, 14)
-    warnings = avertissements(store, today)
+    from .envoi import avertissement as plan_non_envoye   # plan du lundi que n8n n'a pas reçu
+
+    warnings = avertissements(store, today) + plan_non_envoye(today)
     body = payload(candidates, rows, now, warnings)
     status, error = None, None
     if not dry_run:

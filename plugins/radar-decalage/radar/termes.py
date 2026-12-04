@@ -95,7 +95,7 @@ def pour_le_plan(store, today: date, terms: list[dict[str, Any]] | None = None) 
     """Pour la vue d'ensemble du plan de la semaine.
 
     {"jour": date du relevé ou None, "ancien": bool,
-     "lignes": ["chocolat kunafa (Golfe) : cherché à Dubaï, pas encore de précision au Maroc", ...]}
+     "lignes": ["chocolat kunafa (Golfe) : cherché à Dubaï, sans précision locale au Maroc (prix, ville, « maroc »)", ...]}
     """
     data = table(store, today, terms)
     lines = []
@@ -104,7 +104,7 @@ def pour_le_plan(store, today: date, terms: list[dict[str, Any]] | None = None) 
             continue
         where = " et ".join(ZONE_FR[z] for z in r["cherche_a"])
         origin = f" ({r['origine']})" if r["origine"] else ""
-        lines.append(f"{r['terme']}{origin} : cherché à {where}, pas encore de précision au Maroc")
+        lines.append(f"{r['terme']}{origin} : cherché à {where}, sans précision locale au Maroc (prix, ville, « maroc »)")
     stale = bool(data["jour"]) and (today - date.fromisoformat(data["jour"])).days > STALE_DAYS
     return {"jour": data["jour"], "ancien": stale, "lignes": lines}
 
