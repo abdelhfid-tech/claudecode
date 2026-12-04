@@ -620,3 +620,24 @@ def test_r2_1_an_anti_robot_page_is_a_refusal_written_to_the_run_log():
     assert res.units_ok == 0 and "anti-robot" in res.errors[0]
     assert calls == ["https://www.example.org/page1"]          # la seconde page du même site n'est pas demandée
     assert "anti-robot" in client.refused["www.example.org"]
+
+
+def test_r2_9_subjects_cut_by_the_city_cap_reach_health(workspace, monkeypatch, capsys):
+    """Plafond ville par ville : les sujets coupés se voient dans « health », comme pour l'autocomplétion."""
+    from radar.collectors.villes import AutocompleteVilles
+
+    def fake_collect(self, ctx):
+        from radar.collectors.base import Result
+
+        res = Result()
+        res.unit(True)
+        res.noter_non_envoyees(22, ["padel", "matcha"])
+        return res
+
+    monkeypatch.setattr(AutocompleteVilles, "collect", fake_collect)
+    assert cli.main(["collect", "--only", "autocomplete_villes"]) == 0
+    line = [e for e in RunLog(workspace / "data").entries() if e["source"] == "autocomplete_villes"][-1]
+    assert line["non_envoyees"]["nombre"] == 22 and not line["errors"]
+    rows = health.report(list(RunLog(workspace / "data").entries()), datetime.now(UTC),
+                         cadences={"autocomplete_villes": "weekly"})
+    assert any("22 requêtes non envoyées" in a for a in health.alertes(rows, datetime.now(UTC).date()))
