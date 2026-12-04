@@ -49,6 +49,21 @@ def _nth_weekday(year: int, rule: dict[str, Any]) -> date:
 
 
 def occurrences(season: dict[str, Any], around: date) -> list[tuple[date, date, bool]]:
+    """Dates (début, fin, approximative) d'une saison autour d'une date (voir _occurrences).
+
+    Une date mal écrite dans les réglages donne un message court en français, jamais une trace Python."""
+    try:
+        return _occurrences(season, around)
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+        from .settings import ErreurConfig
+
+        name = season.get("label") or season.get("id") or "?"
+        raise ErreurConfig(f"Réglages illisibles : assortiment.toml, saison « {name} » : date ou règle mal écrite "
+                           f"({exc}). Formats acceptés : debut = \"2027-01-15\", debut = \"12-01\" (chaque année), "
+                           "hijri = \"09-01\", nieme = { mois = 5, jour = \"dimanche\", rang = -1 }.") from None
+
+
+def _occurrences(season: dict[str, Any], around: date) -> list[tuple[date, date, bool]]:
     """Dates (début, fin, approximative) d'une saison autour d'une date.
 
     Quatre façons de dater une saison dans config/assortiment.toml :

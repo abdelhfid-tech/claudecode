@@ -1,16 +1,43 @@
-"""Interface en ligne de commande : python -m radar <commande>.
+"""Interface en ligne de commande : python -m radar <commande>. Aide d'une commande : radar <commande> -h.
 
-  collect   relève les sources (toutes, ou --only, ou --cadence hourly/weekly)
-  health    taux de succès par source sur les N derniers jours (pilote)
-  sources   registre des sources et leur statut
-  watchlist état de la liste de suivi
-  villes    tendances et métiers locaux, ville par ville
-  produits  produits recherchés au Maroc : installés à Casablanca, pas encore à Fès
+Relevés et santé
+  collect      relève les sources (sans option : la collecte quotidienne ; --cadence hourly ou weekly, --only)
+  rattrapage   reprend les relevés de la semaine en retard (lancé chaque jour par le cron)
+  health       santé des relevés : dernier relevé complet, retards, alertes
+  sources      registre des sources, sources prévues et angles morts
+  watchlist    liste de suivi des apps et termes interrogés
+  termes       termes suivis : cherchés à Dubaï ou aux USA, installés au Maroc, à réexaminer
+  saisie       noter un repérage fait à la main (TikTok, Instagram, boutique), le suivre chaque lundi
+
+Le magasin
+  semaine      plan de la semaine : actions datées, magasin, vue d'ensemble, état du relevé (et envoi au flux n8n)
   assortiment  familles d'un commerce de Fès : à mettre en avant, tester, vendre en ligne ou réduire
-  semaine   plan de la semaine : magasin de Fès et vue d'ensemble pour le digital (et envoi au flux n8n)
-  scores    alignement, rentabilité et faisabilité sur 100 : modèles d'activité, produits, assortiment
-  incitations aides et freins : douane, fiscalité, aides, règles (Maroc, France)
-  initiatives classement des modèles d'activité (--scenario solo, petit_ia, agence)
+  commande     commande d'une saison : prix conseillés, répartition du budget, pièces à vendre
+  ventes       ventes du magasin : importer un fichier, puis réassortir, revoir, garder ou sortir
+  fiche        fiche d'un produit à la demande : Fès, Casablanca, Maroc et les trois notes
+  pros         professionnels de Fès à appeler cette semaine ; noter un appel
+  idee         noter une idée de produit, vérifiée le lundi suivant
+  precisions   suggestions retenues ou écartées pour un concept de l'assortiment
+
+La vue d'ensemble
+  gaps         apps fortes à l'origine, indisponibles en France ou au Maroc
+  detecter     statuts par pays, arrivées, prévisions écrites au journal
+  ledger       journal des prévisions : chaîne, ancres, scores (--anchor : noter l'empreinte)
+  backtest     backtest pré-enregistré de la table de délais, sans réseau
+  villes       tendances et métiers locaux, ville par ville (--decalage casablanca:fes)
+  produits     produits recherchés au Maroc : installés à Casablanca, pas encore à Fès
+  demande      ce que les gens cherchent au Maroc : prix, lieux, apprendre, gagner de l'argent
+  reactive     candidats du jour pour le contenu réactif (et envoi au flux n8n)
+  verrous      pages officielles des plateformes et des paiements : ouvertures et fermetures à relire
+  rules        contrôle des règles par pays (validité, échéances)
+  incitations  aides et freins : douane, fiscalité, aides, règles (Maroc, France)
+  initiatives  classement des modèles d'activité (--scenario profil_ia par défaut du plan)
+  scores       alignement, rentabilité et faisabilité sur 100 : modèles d'activité, produits, assortiment
+
+Tableau de bord et envoi
+  export       jeux de données du tableau de bord dans un dossier (et instantané de la semaine)
+  envoyer-plan envoyer au flux n8n un plan déjà calculé par « semaine --json »
+  liaison      tester la liaison avec n8n (« Liaison OK » sur Telegram)
 """
 
 from __future__ import annotations
@@ -25,6 +52,7 @@ from typing import Any
 
 from . import __version__, health, paths, settings
 from .collectors import BY_NAME, REGISTRY
+from .initiatives import SCENARIO_DEFAUT
 from .collectors.base import Context
 from .net import HttpClient
 from .storage import AlreadyRunning, RawStore, RunLog, iso, load_json, run_lock, save_json
@@ -315,7 +343,15 @@ def cmd_villes(args: argparse.Namespace) -> int:
         if ":" not in args.decalage:
             print("Écrivez deux villes séparées par deux-points, par exemple : --decalage casablanca:fes", file=sys.stderr)
             return 2
-        leader, follower = args.decalage.split(":", 1)
+        cities = settings.load("sources").get("source", {}).get("autocomplete_villes", {}).get("cities", [])
+        known = {villes.norm(str(c.get(k, ""))): c["id"] for c in cities for k in ("id", "label", "query") if c.get(k)}
+        pair = [known.get(villes.norm(x)) for x in args.decalage.split(":", 1)]
+        if None in pair:
+            bad = [x for x, cid in zip(args.decalage.split(":", 1), pair) if cid is None]
+            print(f"Ville inconnue : {', '.join(bad)}. Villes du relevé : "
+                  f"{', '.join(c['id'] for c in cities) or 'aucune'}.", file=sys.stderr)
+            return 2
+        leader, follower = pair
         out = villes.lags(rows, leader, follower)
         if args.json:
             print(json.dumps(out, ensure_ascii=False, indent=1))
@@ -373,14 +409,20 @@ def cmd_semaine(args: argparse.Namespace) -> int:
         return 2
     out = semaine.run(datetime.now(timezone.utc), post_url=url or None,
                       token=os.environ.get("RADAR_N8N_TOKEN", "").strip() or None, dry_run=args.dry_run)
+    status = out["post_status"]
+    failed = status is not None and not 200 <= status < 300
+    # Sur la sortie d'erreur : visible dans le journal du cron, même avec --json.
+    for err in out["plan"].get("erreurs_techniques", []):
+        print(f"partie du plan en erreur : {err}", file=sys.stderr)
+    if failed:
+        print(f"envoi au flux n8n impossible : {out.get('post_error') or f'statut {status}'}", file=sys.stderr)
     if args.json:
-        print(json.dumps(out, ensure_ascii=False, indent=1))
-        return 0
+        print(json.dumps(out, ensure_ascii=False, indent=1, default=str))
+        return 1 if failed else 0
     print(semaine.render(out["plan"]))
-    if out["post_status"] is not None:
-        print(f"\nEnvoyé au flux n8n : statut {out['post_status']}")
-        return 0 if 200 <= out["post_status"] < 300 else 1
-    return 0
+    if status is not None and not failed:
+        print(f"\nEnvoyé au flux n8n (HTTP {status}).")
+    return 1 if failed else 0
 
 
 def cmd_scores(args: argparse.Namespace) -> int:
@@ -414,7 +456,8 @@ def cmd_scores(args: argparse.Namespace) -> int:
         rows = [{**r, "concept": r["terme"] or r["terme_ar"]} for r in assortiment.table(RawStore(paths.data_dir()))]
         name = "concept"
     if args.quoi != "modeles":
-        rows.sort(key=lambda r: -(r["alignement"] + r["rentabilite"] + r["faisabilite"]))
+        # Ce qui sert le magasin d'abord, puis ce qui rapporte ; la faisabilité départage.
+        rows.sort(key=lambda r: (-r["alignement"], -r["rentabilite"], -r["faisabilite"]))
     rows = rows[: args.limit]
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=1, default=str))
@@ -430,7 +473,7 @@ def cmd_produits(args: argparse.Namespace) -> int:
     snap = produits.snapshot(store, None, cfg)
     rows = produits.table(store, cfg=cfg, snap=snap)
     if args.fes:
-        rows = [r for r in rows if r["verdict"] == produits.V_CASA]
+        rows = [r for r in rows if r.get("a_saisir_fes")]
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=1))
         return 0
@@ -495,7 +538,7 @@ def cmd_ledger(args: argparse.Namespace) -> int:
         return 0
     problems = led.verify(anchors)
     board = scoreboard(led)
-    if getattr(args, "json", False):
+    if args.json:
         print(json.dumps({"chain_ok": not problems, "problems": problems, **board}, ensure_ascii=False, indent=1))
     else:
         print(render_board(board, problems))
@@ -553,7 +596,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="command", required=True)
     c = sub.add_parser("collect", help="relever les sources")
     c.add_argument("--only", help="sources à relever, séparées par des virgules")
-    c.add_argument("--cadence", choices=["hourly", "daily", "weekly"], default="daily")
+    c.add_argument("--cadence", choices=["hourly", "daily", "weekly"], default="daily",
+                   help="hourly : toutes les 2 heures ; weekly : relevés du lundi ; sans option : la collecte quotidienne")
     c.add_argument("--zones", help="restreindre toutes les sources aux zones données (codes séparés par des virgules)")
     c.add_argument("--dry-run", action="store_true", help="interroger sans rien écrire")
     c.set_defaults(func=cmd_collect)
@@ -577,12 +621,13 @@ def build_parser() -> argparse.ArgumentParser:
     i.add_argument("--strength", type=float, help="force de la tendance (0-100)")
     i.add_argument("--window", type=float, help="fenêtre restante en jours")
     i.add_argument("--regulatory", help="catégories réglementées touchées (identifiants de regulatory.toml)")
-    i.add_argument("--scenario", help="scénario de profil (voir --scenarios) : solo, petit_ia, petit_ia_fort, agence")
+    i.add_argument("--scenario", help="scénario de profil (voir --scenarios) : profil_ia, solo, petit_ia, petit_ia_fort, agence")
     i.add_argument("--scenarios", action="store_true", help="lister les scénarios")
     i.add_argument("--json", action="store_true")
     i.set_defaults(func=cmd_initiatives)
     lg = sub.add_parser("ledger", help="vérifier le journal de prédictions (chaîne et ancres) et afficher les scores")
     lg.add_argument("--anchor", action="store_true", help="noter l'empreinte de tête, à publier hors du dépôt")
+    lg.add_argument("--json", action="store_true", help="détail en JSON (clés techniques)")
     lg.set_defaults(func=cmd_ledger)
     sub.add_parser("rules", help="contrôler les règles par pays (validité, péremption)").set_defaults(func=cmd_rules)
     v = sub.add_parser("villes", help="tendances et métiers locaux, ville par ville (relevé hebdomadaire)")
@@ -607,7 +652,8 @@ def build_parser() -> argparse.ArgumentParser:
     sm.set_defaults(func=cmd_semaine)
     sc = sub.add_parser("scores", help="alignement, rentabilité et faisabilité sur 100")
     sc.add_argument("quoi", nargs="?", default="modeles", choices=["modeles", "produits", "assortiment"])
-    sc.add_argument("--scenario", default="petit_ia", help="scénario des modèles (petit_ia par défaut)")
+    sc.add_argument("--scenario", default=SCENARIO_DEFAUT,
+                    help=f"scénario des modèles ({SCENARIO_DEFAUT} par défaut : vos limites, avec l'IA ; voir initiatives --scenarios)")
     sc.add_argument("--buyer", default="FR")
     sc.add_argument("--seller", default="MA")
     sc.add_argument("--limit", type=int, default=40)

@@ -15,7 +15,6 @@ Les avis de plusieurs agents nourris des mêmes données ne sont jamais extrémi
 
 from __future__ import annotations
 
-import argparse
 import fcntl
 import hashlib
 import json
@@ -385,14 +384,3 @@ def render_board(board: dict[str, Any], problems: list[str]) -> str:
     if board.get("intervals_unbounded"):
         lines.append(f"{board['intervals_unbounded']} délai(s) sans borne haute, non notés.")
     return "\n".join(lines)
-
-
-def register(sub) -> None:
-    """Ajoute --json à la commande « ledger » du CLI : la sortie est en français par défaut."""
-    parser = sub.choices.get("ledger")
-    if parser is None:
-        return
-    try:
-        parser.add_argument("--json", action="store_true", help="détail en JSON (clés techniques)")
-    except argparse.ArgumentError:
-        pass  # option déjà déclarée ailleurs

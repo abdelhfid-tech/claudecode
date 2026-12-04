@@ -67,7 +67,12 @@ def test_scores_follow_the_initiative_ranking_and_limit_applies_to_json(workspac
     expected = [e.archetype for e in initiatives.rank("MA", "MA", profile)][:4]
     assert [r["modele"] for r in rows] == expected and [r["rang"] for r in rows] == [1, 2, 3, 4]
     assert all(r["libelle"] and "_" not in r["libelle"] for r in rows)
+    # Sans --scenario : le défaut du plan de la semaine (vos limites, avec l'IA).
     assert cli.main(["scores", "modeles", "--buyer", "MA", "--seller", "MA", "--limit", "3"]) == 0
+    text = " ".join(capsys.readouterr().out.split())
+    assert initiatives.SCENARIO_DEFAUT == "profil_ia"
+    assert "Scénario : Vos limites (profil), avec l'IA" in text and "au-delà de vos limites" not in text
+    assert cli.main(["scores", "modeles", "--buyer", "MA", "--seller", "MA", "--limit", "3", "--scenario", "petit_ia"]) == 0
     text = " ".join(capsys.readouterr().out.split())
     assert "au-delà de vos limites (10 h par semaine, 1 000 €)" in text   # petit_ia : 15 h et 2 000 €
 
