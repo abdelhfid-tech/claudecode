@@ -1,0 +1,13 @@
+date;produit;quantite;prix;canal;stock
+2026-11-02;theiere;2;120;magasin;
+2026-11-02;bonbons;15;5;magasin;
+2026-11-06;plaid;1;180;en ligne;
+2026-11-09;theiere;3;120;magasin;
+2026-11-09;bonbons;12;5;magasin;
+2026-11-13;verres a the;6;15;pro;
+2026-11-16;theiere;4;120;magasin;
+2026-11-16;bonbons;14;5;magasin;
+2026-11-23;theiere;5;120;magasin;8
+2026-11-23;bonbons;10;5;magasin;
+2026-11-27;plaid;0;;magasin;6
+2026-11-30;theiere;4;120;en ligne;
