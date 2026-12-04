@@ -36,7 +36,7 @@
 | Personnes qui ne font pas encore les cinq prières | Bienvenues. Les heures de prière servent de repères horaires. Le verrou est facultatif. Aucun message ne suppose une pratique. |
 | Femmes en période de menstrues ou de lochies, voyageurs, malades | Mode **Pause** neutre, sans motif demandé (section 4.8). |
 | Chiites (ja'farites) | Option ja'farite : trois moments de verrou et Maghrib plus tardif (section 5.8). |
-| Mineurs | L'app est **réservée aux 16 ans et plus**, avec une porte d'âge déclarative à l'accueil et une classification 16+ sur les deux stores. En France, le consentement d'un mineur de moins de 15 ans exige celui d'un parent (art. 45 de la loi Informatique et Libertés). Le seuil de 16 ans évite ce cas sans exclure les lycéens. Les modules Alcool et Regard sont réservés aux 18 ans et plus. **Aucun mode parental** ne permet d'imposer le verrou à un enfant. **[D-3]** |
+| Mineurs | L'app est **réservée aux 16 ans et plus**, avec une porte d'âge déclarative à l'accueil et une classification 16+ sur l'App Store. Sur Google Play, la classification vient du questionnaire IARC et ne se choisit pas : le public cible est réglé sur 16 ans et plus. En France, le consentement d'un mineur de moins de 15 ans exige celui d'un parent (art. 45 de la loi Informatique et Libertés). Le seuil de 16 ans évite ce cas sans exclure les lycéens. Les modules Alcool et Regard sont réservés aux 18 ans et plus. **Aucun mode parental** ne permet d'imposer le verrou à un enfant. **[D-3]** |
 | Personnes dépendantes à l'alcool | Orientées vers un médecin **avant** tout arrêt (section 7.4). L'app ne les accompagne pas seule dans un sevrage. |
 | Personnes en crise suicidaire | Écran d'aide immédiate (section 17). L'app ne prend pas en charge la crise. |
 
@@ -63,7 +63,7 @@ Ces mots sont les seuls autorisés dans l'interface pour ces notions. Le nom de 
 | bouclier | `Shield` | L'écran système qui s'affiche à la place d'une app en pause. |
 | Stop | `Stop` | Le bouton et le protocole. |
 | tunnel | `Tunnel` | L'état où l'on continue sans l'avoir décidé. |
-| cercle | `Circle` | Groupe de 4 à 12 proches qui tiennent un engagement commun. |
+| cercle | `Circle` | Groupe de 5 à 12 proches qui tiennent un engagement commun. |
 | binôme | `Buddy` | Une personne de confiance choisie par l'utilisateur, hors de l'app. |
 | gardien | `Guardian` | Proche à qui l'on confie le code Temps d'écran. |
 | espace discret | `PrivateSpace` | Partie de l'app verrouillée par Face ID, pour l'alcool et le regard. |
@@ -104,7 +104,7 @@ Aucun signal technique ne peut marquer un écart à la place de l'utilisateur. L
 
 ### 4.4 Objectif du jour
 
-L'objectif quotidien est de **4 fenêtres sur 5** : la cinquième est une réserve. Pendant la semaine de l'Aïd (J31 à J37), il passe à 3 sur 5. Le bilan hebdomadaire compte les jours où l'objectif est atteint. Aucune série de jours n'est affichée nulle part.
+L'objectif quotidien est de **5 fenêtres sur 5, avec une fenêtre de réserve** pour les urgences : si elle sert, l'objectif reste atteint. La réserve se présente comme une exception, pas comme un droit. Pendant la semaine de l'Aïd (du jour de l'Aïd confirmé par l'utilisateur à six jours après), la réserve passe à deux fenêtres. Le bilan hebdomadaire compte les jours où l'objectif est atteint. Aucune série de jours n'est affichée nulle part.
 
 ### 4.5 Compteur cumulatif et remise à zéro asymétrique
 
@@ -154,7 +154,7 @@ Ces rendez-vous servent aux engagements du cercle, aux notifications et aux prop
 
 ### 4.10 Le motif du carreau
 
-L'utilisateur choisit le dessin de ses carreaux parmi les motifs de `charte.md` (section 2.1), dans Réglages, « Motif du carreau » (écran 17). Le choix s'applique tout de suite, à tous les carreaux, jours passés compris. Le motif par défaut est une décision ouverte (`decisions.md`, D-16).
+L'utilisateur choisit le dessin de ses carreaux parmi les motifs de `design/motifs.json`, dans Réglages, « Motif du carreau » (écran 17). Le choix s'applique tout de suite, à tous les carreaux, jours passés compris. Le motif par défaut est une décision ouverte (`decisions.md`, D-16).
 
 - Le motif ne change que la forme des pièces. Le nombre de pièces, leur place, leurs couleurs, les six états et leurs textures sont les mêmes dans tous les motifs.
 - Il s'applique au carreau du jour, à la mosaïque, au widget, au bouclier et à la carte de l'Aïd. L'icône de l'app, le logo, l'icône neutre et le bouton Stop ne changent pas.
@@ -219,7 +219,7 @@ Fins retenues pour le point 4 :
 
 **[Relecture : référent religieux]** pour la fin d'Isha au milieu de la nuit.
 
-Quand le temps est écoulé sans « J'ai prié », la pause se lève en silence. L'utilisateur peut recevoir, s'il l'a activé, un rappel neutre de rattrapage : « Le temps de Dhuhr est passé. Tu peux encore la rattraper. » Aucune pièce de la mosaïque ne change.
+Quand le temps est écoulé sans « J'ai prié », la pause se lève en silence. L'utilisateur peut recevoir, s'il l'a activé, un rappel neutre : « Le temps de Dhuhr est passé. Tes apps sont rouvertes. » Aucune pièce de la mosaïque ne change.
 
 ### 5.5 Le téléphone posé
 
@@ -236,6 +236,7 @@ Quand le temps est écoulé sans « J'ai prié », la pause se lève en silence.
 ### 5.7 Apps toujours ouvertes
 
 - Téléphone, Messages, Plans et Réglages ne sont jamais mis en pause. Cette app non plus, car elle contient le Coran et les invocations du corpus.
+  - Sur iOS, Apple ne documente que l'exemption de cette app. Pour Messages et Plans, l'accueil demande de les choisir comme apps toujours ouvertes, sauf si le prototype montre qu'iOS ne les bloque jamais. Téléphone et Réglages : à vérifier au prototype.
 - L'utilisateur peut ajouter jusqu'à 10 apps à la liste : banque, transports, santé, messagerie professionnelle.
 - Le bouclier rappelle : « Les appels et l'urgence restent disponibles. »
 
@@ -306,7 +307,7 @@ Quand le temps est écoulé sans « J'ai prié », la pause se lève en silence.
 
 ### 5.10 Mode Gardien
 
-Option des réglages. L'utilisateur crée un code Temps d'écran dans les Réglages d'iOS et le confie à un proche. Depuis iOS 26.4, ce code protège la révocation de l'accès de l'app. L'app explique la démarche pas à pas. **Elle ne connaît jamais le code et ne contacte jamais le gardien.**
+Option des réglages. L'utilisateur crée un code Temps d'écran dans les Réglages d'iOS et le confie à un proche. Selon une source tierce ([Tech Lockdown, avril 2026](https://www.techlockdown.com/articles/ios26-update-screen-time-protected-app-permissions)), depuis iOS 26.4, ce code protège la révocation de l'accès de l'app, si les restrictions « Contenu et confidentialité » sont activées. Apple ne le documente pas : à vérifier au prototype avant de rédiger la démarche. L'app explique la démarche pas à pas. **Elle ne connaît jamais le code et ne contacte jamais le gardien.**
 
 ### 5.11 Exigences
 
@@ -319,7 +320,7 @@ Option des réglages. L'utilisateur crée un code Temps d'écran dans les Régla
 | EX-VER-05 | Téléphone, Messages, Plans, Réglages et cette app ne sont jamais mis en pause. | Option « tout sauf l'essentiel » : ces apps s'ouvrent normalement. |
 | EX-VER-06 | L'heure automatique de l'appareil est exigée pendant une pause de prière. | Pendant une pause, le réglage de l'heure manuelle est indisponible. |
 | EX-VER-07 | Les horaires calculés correspondent à adhan pour la méthode choisie. | Paris, 12°, 19/02/2027 : 06 h 43, 13 h 04, 15 h 48, 18 h 17, 19 h 26. Asr hanafite : 16 h 30. |
-| EX-VER-08 | La méthode et l'école d'Asr sont affichées partout où une heure de prière l'est, dans la même vue. | Revue de chaque écran qui affiche une heure. |
+| EX-VER-08 | La méthode et l'école d'Asr sont affichées à côté de toute liste des horaires de prière, dans la même vue. | Revue de l'écran 15 et de l'accueil 2/6. |
 | EX-VER-09 | Le contenu suit le jour n du Ramadan de l'utilisateur. | Décaler le début d'un jour : la leçon 1 s'affiche le jour confirmé par l'utilisateur. |
 | EX-VER-10 | Une journée en Pause ne pose aucun bouclier de prière. | Activer la Pause à 10 h : aucun bouclier à Dhuhr ni aux prières suivantes de la journée. |
 | EX-VER-11 | Le comptage du téléphone posé s'interrompt sans repartir à zéro quand on reprend le téléphone. | Poser 4 min, reprendre, reposer 2 min : les apps se rouvrent. |
@@ -351,14 +352,14 @@ L'accueil (étape 6 de l'intégration) propose : « Choisis ton geste Stop ». I
 
 ### 6.3 Le protocole
 
-Quatre étapes, de 3 à 5 minutes au total. Chaque étape se passe d'un geste (« Passer »), sauf la pause des apps, qui continue.
+Quatre étapes, de 4 min 30 à 8 min 30 au total si on les suit toutes. Chaque étape se passe d'un geste (« Passer »), sauf la pause des apps, qui continue.
 
 | Étape | Durée | Contenu | Niveau de preuve |
 |---|---|---|---|
 | 1. Respirer (écran 02) | 60 s, prolongeable | Inspire par le nez, puis encore un peu ; expire longuement par la bouche. Animation lente ; décompte en texte si « Réduire les animations » est actif. Pendant les heures de jeûne : « إني صائم. Je jeûne. », inspiré de Bukhari 1894. **[Relecture : référent religieux]** | Apaisement de l'humeur, pas d'effet démontré sur l'envie. |
-| 2. Observer | 60 à 120 s | Nommer : « J'ai une envie de… » (un mot à choisir). Situer : poitrine, ventre, mains, tête. Observer la vague monter puis redescendre. Option : formule de refuge (isti'adha). Phrase fixe : « Tu n'as pas à la faire disparaître, seulement à ne pas lui obéir pendant qu'elle passe. » | Surf de l'envie : preuve moyenne et effet modeste. |
+| 2. Observer | 60 à 120 s | Nommer : « J'ai une envie de… » (un mot à choisir). Situer : poitrine, ventre, mains, tête. Observer la vague monter puis redescendre. Option : formule de refuge (isti'adha). Phrase fixe : « Tu n'as pas à la faire disparaître, seulement à ne pas lui obéir pendant qu'elle passe. » | Surf de l'envie : preuve faible et effet modeste. |
 | 3. Changer de geste (écran 03) | 2 à 5 min | Au choix : **tracer le motif** (étoile à repasser du doigt, 3 minutes au plus, ni score ni niveau) ; **marcher 5 minutes** ; **faire ses ablutions** ; **changer de posture ou de pièce**, inspiré d'Abu Dawud 4782. La nuit et dans le module Regard, le texte devient : « Lève-toi, sors de la pièce, allume la lumière. » | Tâche visuo-spatiale : effet de laboratoire, partiel. Mouvement : forte preuve immédiate pour le tabac. Ablutions et changement de lieu : sens pour l'utilisateur, sans preuve. |
-| 4. Prévoir | 30 s | Un plan en une ligne : « La prochaine fois que [déclencheur], je [action]. » Suggestions selon l'habitude. Facultatif. | Plans « si… alors » : effet réel, petit à moyen. |
+| 4. Prévoir | 30 s | Un plan en une ligne : « La prochaine fois que [déclencheur], je [action]. » Suggestions selon l'habitude. Facultatif. | Plans « si… alors » : effet réel mais petit sur le comportement. |
 
 **Sortie.** La question « C'est passé ? » propose deux réponses :
 
@@ -405,7 +406,7 @@ Elle est active par défaut pour l'habitude Défilement et désactivable.
 | EX-STP-05 | L'invitation tunnel ne met aucune app en pause et ne change l'état d'aucune fenêtre. | Déclencher le seuil : aucun bouclier, fenêtre toujours en cours. |
 | EX-STP-06 | Une seule invitation tunnel par fenêtre au plus. | Dépasser deux fois le seuil dans la même fenêtre : une seule notification. |
 | EX-STP-07 | « Continuer » sur l'écran d'intention n'est actif qu'après 5 secondes. | Toucher à 2 s : sans effet ; à 5 s : séance ouverte. |
-| EX-STP-08 | La sélection d'apps à risque est plafonnée à 50 apps. | Le sélecteur refuse la 51e, avec un message. |
+| EX-STP-08 | Les sélections d'apps sont plafonnées à 50 apps en tout. Le sélecteur d'iOS ne peut pas refuser une app. Après le choix, l'app compte les apps de toutes ses sélections (Stop, verrou, friction). Au-delà de 50, elle affiche un message et demande d'en retirer. | Choisir 51 apps en tout, réparties entre les sélections : le message apparaît et demande d'en retirer. |
 
 ### 6.8 Équivalences sur Android
 
@@ -433,7 +434,7 @@ Les deux plateformes sont visées pour le Ramadan 2027 **[D-1]**. Les fonctions 
 | ID | Exigence | Test |
 |---|---|---|
 | EX-AND-01 | Le bouclier apparaît en moins d'une seconde après l'ouverture d'une app à risque. | Mesure sur un Samsung, un Xiaomi, un Tecno et un Pixel. |
-| EX-AND-02 | Le verrou survit 24 heures sans ouverture de l'app, écran éteint et en charge. | Test d'endurance sur les quatre appareils. |
+| EX-AND-02 | Le verrou survit 24 heures sans ouverture de l'app, écran éteint, sur batterie et téléphone immobile. | Test d'endurance sur les quatre appareils, complété par `adb shell dumpsys deviceidle force-idle`. |
 | EX-AND-03 | Quand une autorisation manque ou que le service est arrêté, l'accueil affiche « Verrou inactif : réparer » à la prochaine ouverture. | Retirer chaque autorisation, puis forcer l'arrêt de l'app. |
 | EX-AND-04 | Aucun service d'accessibilité ni VPN dans la V1. | Revue du manifeste. |
 | EX-AND-05 | Sur un téléphone qui refuse l'affichage par-dessus les autres apps, l'accueil le dit avant toute demande d'autorisation, sans promettre de bouclier. | Téléphone Android Go, ou émulateur à faible mémoire. |
@@ -475,6 +476,8 @@ C'est l'habitude la plus encadrée.
 3. « As-tu déjà eu des tremblements ou des sueurs en arrêtant ? »
 4. « As-tu déjà fait une crise convulsive ou un delirium en arrêtant ? »
 
+Chaque question se répond par oui, non ou « Je ne sais pas ». « Je ne sais pas » compte comme un oui.
+
 **Résultat.**
 - **Une seule réponse positive** suffit à afficher l'écran 16 : « Avant d'arrêter l'alcool d'un coup, parles-en à un médecin. »
 - Après « J'ai compris, continuer », le module fonctionne en **mode accompagné** :
@@ -483,7 +486,7 @@ C'est l'habitude la plus encadrée.
   - la carte d'urgence reste visible en permanence dans le module.
 - Si toutes les réponses sont négatives, le même avertissement reste affiché en tête du module, en plus petit : « Si tu bois beaucoup ou souvent, n'arrête pas d'un coup sans avis médical. »
 
-**Pourquoi pas de questionnaire AUDIT.** Le guide européen MDCG 2019-11 (révision de juin 2025) range parmi les dispositifs médicaux les logiciels qui interprètent un score pour orienter une prise en charge. Un AUDIT noté et interprété rapprocherait l'app de ce cas. Le repérage reste donc une précaution de sécurité, que l'addictologue et le juriste valident ensemble. **[D-11]**
+**Pourquoi pas de questionnaire AUDIT.** Le guide européen MDCG 2019-11 (révision de juin 2025) fait dépendre la qualification de la destination annoncée par l'éditeur. Il range parmi les dispositifs médicaux un logiciel qui calcule un score pour déclencher une prise en charge. Il y range aussi, sans score, une app destinée à prendre en charge la dépression, qui choisit des exercices selon les réponses. Un AUDIT noté rapprocherait l'app du premier cas. L'absence de score ne suffit donc pas : la destination reste le bien-être et les habitudes (section 20). Le repérage reste une précaution de sécurité, que l'addictologue et le juriste valident ensemble. **[D-11]**
 
 **Données.** Seuls le fait qu'une réponse ait été positive et la date sont conservés. Les réponses question par question ne le sont pas.
 
@@ -495,8 +498,8 @@ C'est l'habitude la plus encadrée.
 **Calendrier.** La communication sur l'alcool commence 3 à 4 semaines avant le Ramadan, pour laisser le temps de consulter (voir `lancement.md`).
 
 **Aide.**
-- Alcool Info Service : 0 980 980 930, 7 jours sur 7, de 8 h à 2 h, anonyme et non surtaxé.
-- Urgence : 15 ou 112.
+- Alcool Info Service : 0 980 980 930, 7 jours sur 7, de 8 h à 23 h, anonyme et non surtaxé. Horaires à confirmer par un appel avant la soumission : le site indique 8 h à 23 h dans son texte, 8 h à 2 h dans le texte de son logo.
+- Urgence : numéros de l'annuaire selon la région (15 ou 112 en France, 112 en Belgique, 144 en Suisse).
 
 **[Relecture : addictologue]** sur tous les textes et tous les seuils de ce module.
 
@@ -545,10 +548,10 @@ C'est l'habitude la plus encadrée.
 | ID | Exigence | Test |
 |---|---|---|
 | EX-HAB-01 | Le module Alcool ne s'ouvre qu'après le repérage. | Choisir l'alcool : le premier écran est la question 1 du repérage. |
-| EX-HAB-02 | Une seule réponse positive affiche l'écran 16, quelle que soit la combinaison. | Tester les 16 combinaisons : l'écran 16 apparaît dans 15 cas, l'avertissement réduit dans 1 cas. |
+| EX-HAB-02 | Une seule réponse positive affiche l'écran 16, quelle que soit la combinaison. | Tester les 81 combinaisons (oui, non, je ne sais pas) : l'écran 16 apparaît dans 80 cas, l'avertissement réduit dans 1 cas. |
 | EX-HAB-03 | Les réponses question par question ne sont pas conservées. | Inspection du stockage après le repérage : seuls « positif ou non » et la date sont présents. |
 | EX-HAB-08 | Aucun score, aucun niveau de dépendance n'est calculé ni affiché nulle part dans l'app. | Revue du code et des écrans. |
-| EX-HAB-04 | Ni le mot « alcool » ni le nom du module Regard n'apparaissent hors de l'espace discret. | Revue des notifications, widgets, accueil, carte de l'Aïd, cercle. |
+| EX-HAB-04 | Ni le mot « alcool » ni le nom du module Regard n'apparaissent hors de l'espace discret, du choix des habitudes (écran 14) et du repérage alcool (écran 16 compris). | Revue des notifications, widgets, écran 01, carte de l'Aïd, cercle. |
 | EX-HAB-05 | L'espace discret exige Face ID, Touch ID ou le code de l'appareil à chaque ouverture, et se reverrouille après 60 secondes en arrière-plan. | Ouvrir l'espace, passer 61 s dans une autre app, revenir : authentification demandée. |
 | EX-HAB-06 | Le module Regard est fermé à qui a déclaré moins de 18 ans. | Déclarer 17 ans : l'option n'apparaît pas à l'écran 14. |
 | EX-HAB-07 | Le module Regard ne propose aucun suivi de la masturbation. | Revue des écrans et du modèle de données. |
@@ -632,7 +635,7 @@ La séquence dure moins d'une minute :
 | 1. Stabiliser | J1 à J10 | Rendre le geste automatique. | Leçons 1 à 10. Stop à froid les jours 1 à 3. |
 | 2. Traverser le creux | J11 à J20 | Tenir quand la nouveauté s'use et que la fatigue monte. | Leçons plus courtes, notifications réduites, effort sur la nuit, révision des plans, deuxième WOOP à J14. |
 | 3. Ancrer | J21 à J30 | Préparer l'après pendant que la motivation est forte. | Plan Chawwal, plan « si ça repart », réglage des blocages de l'après-Aïd **avant** l'Aïd, bilan cumulé. |
-| Semaine de l'Aïd | J31 à J37 | Fêter sans tout lâcher. | Objectif de 3 fenêtres sur 5, verrou maintenu, une notification par jour au plus. Le lendemain de l'Aïd est présenté comme le jour 1 de la suite. |
+| Semaine de l'Aïd | du jour de l'Aïd à six jours après (J31 à J37 si le Ramadan compte 30 jours, J30 à J36 s'il en compte 29) | Fêter sans tout lâcher. | Objectif de 5 fenêtres sur 5 avec deux fenêtres de réserve, verrou maintenu, une notification par jour au plus. Le lendemain de l'Aïd est présenté comme le jour 1 de la suite. |
 | Chawwal | J32 à J60 | Installer. | Une leçon par semaine, un bilan et un WOOP hebdomadaires, rappels des leçons à J+3, J+7, J+14 et J+30 après l'Aïd. Les six jours de jeûne de Chawwal sont proposés comme repère, pour qui les pratique. |
 | Consolidation | J61 à J90 | Maintenir. | Bilan toutes les deux semaines, auto-évaluation de l'automaticité (« je le fais sans y penser », de 1 à 5). À J90, choix entre un entretien léger (verrou et bilan mensuel) et un nouveau cycle. |
 
@@ -662,8 +665,10 @@ Les leçons sont rédigées par l'équipe, relues, et figées avant la soumissio
 | 9 | Remplacer plutôt que supprimer | 19 | Enseigner pour retenir | 29 | Ce que disent tes fenêtres |
 | 10 | Bilan des dix premiers jours | 20 | Révision | 30 | Jour 1 de la suite |
 
+Si le Ramadan compte 29 jours, le jour où s'affiche la leçon 30 reste à fixer par le décideur.
+
 **Ce que les leçons peuvent dire.**
-- « Fondé sur des techniques testées : plans si-alors, auto-suivi, friction, rappel espacé. »
+- « Fondé sur des techniques étudiées : friction avec option de renoncer, plans si-alors, auto-suivi, rappel espacé. »
 - « Les effets attendus sont modestes et dépendent de la régularité. »
 - « Un écart ne remet pas tout à zéro. »
 - « Le Ramadan lance le changement ; les deux mois suivants l'installent. »
@@ -711,7 +716,7 @@ Les leçons sont rédigées par l'équipe, relues, et figées avant la soumissio
   - Jamais qui.
   - Jamais ce que chacun combat par ailleurs.
 - **Encourager** envoie à tous un message fixe, choisi dans une liste : « Courage pour ce soir », « On tient ensemble ». La V1 n'a ni discussion libre ni photo.
-- **Quitter le cercle** efface l'appartenance tout de suite.
+- **Quitter le cercle** efface l'appartenance sur le téléphone tout de suite, et sur le serveur sous 24 heures.
 - **Fin du cercle.** Il s'efface 30 jours après la fin de Chawwal, ou plus tôt si le dernier membre le quitte.
 
 ### 10.2 Le binôme
@@ -760,7 +765,7 @@ Les planches validées sont dans `design/`, en 390 × 844 points. Les textes ci-
 | 02 | Stop, étape 1 | Respiration, décompte, rappel des apps en pause et de la durée, bouton « Étape suivante ». | 6.3 |
 | 03 | Stop, étape 3 | Quatre gestes au choix, motif à tracer, minuterie, « Toujours là » et « C'est passé ». | 6.3 |
 | 04 | Après un écart | Carreau avec la pièce en terre et la fenêtre en cours, message fixe, question « Comment te sens-tu, là ? », « Préparer la fenêtre de Maghrib », « Plus tard ». | 8 |
-| 05 | Bouclier de prière | « C'est l'heure de Maghrib. Instagram est en pause jusqu'à ta prière. Pose le téléphone, il t'attendra. » Boutons « Fermer Instagram » et « J'ai prié ». Sous-menu dès iOS 26.4 : J'ai prié, Poser le téléphone, Sortie de secours. | 5 |
+| 05 | Bouclier de prière | « C'est l'heure de Maghrib. Instagram est en pause jusqu'à ta prière. Pose le téléphone, il t'attendra. Les appels et l'urgence restent disponibles. » Boutons « Fermer Instagram » et « J'ai prié ». Sous-menu dès iOS 26.4 : J'ai prié, Poser le téléphone, Sortie de secours. | 5 |
 | 06 | Téléphone posé | Compte de 6 minutes, rappel « Il n'y a rien à prouver », sortie de secours. | 5.5 |
 | 07 | Intention | Quatre intentions, « Je n'y vais pas », « Continuer » après 5 secondes. | 6.6 |
 | 08 | Écran verrouillé | Widget : fenêtre en cours, prochaine prière ou iftar, contrôle Stop. Notification neutre de début de fenêtre. | 6.1, 13 |
@@ -797,16 +802,16 @@ L'agent codeur les construit avec les composants des planches existantes. Aucun 
 | Mon temps d'écran | Voir section 7.8. Ouvert depuis la carte Défilement et le bilan du vendredi. |
 | Ajouter une limite du téléphone | Pas-à-pas en texte et en captures, pour iOS et pour Android. Section 7.8. |
 | Réglages | Verrou, apps à risque, apps toujours ouvertes, seuil tunnel, budget du jour, heures calmes, notifications, alarmes, mode voyage, option ja'farite, vendredi, gardien, motif du carreau, langue, données. |
-| Tout débloquer | Accessible depuis Réglages et depuis la FAQ. Lève tous les boucliers et arrête toutes les surveillances. Confirmation en un geste. |
+| « Mes apps restent bloquées » | Accessible depuis Réglages et depuis la FAQ. Lève tous les boucliers et arrête toutes les surveillances. Confirmation en un geste. |
 | Mes données | Exporter (fichier chiffré par une phrase choisie), Tout effacer (confirmation), tableau exact de ce qui quitte le téléphone (cercle seulement). Aucun indicateur d'usage n'est envoyé (section 18). |
-| Ce que nous ne faisons pas | Page publique, aussi dans l'app : pas de compte obligatoire, pas de publicité, pas de traceur, pas de vente de données, pas de localisation envoyée, pas de vérification de la prière. Rappel factuel des affaires Muslim Pro / X-Mode (2020) et Salaat First / Predicio (2021), sans nommer de concurrent actuel. **[Relecture : juriste]** |
+| Ce que nous ne faisons pas | Page publique, aussi dans l'app : pas de compte obligatoire, pas de publicité, pas de traceur, pas de vente de données, pas de localisation envoyée, pas de vérification de la prière. Rappel factuel des affaires de revente de données de localisation par des apps musulmanes (2020 et 2021), sans nommer d'app ni d'éditeur. **[Relecture : juriste]** |
 | Abonnement | Voir section 19. |
 
 ## 13. Notifications et alarmes
 
 | Notification | Niveau | Par défaut | Texte type |
 |---|---|---|---|
-| Pause de prière imminente | urgente | si le verrou est actif | « Maghrib dans 5 minutes. Tes apps vont se mettre en pause. » |
+| Pause de prière imminente | urgente | si le verrou est actif | « Tes apps se mettent en pause dans 5 minutes, pour Maghrib. » |
 | Début de fenêtre | passive | désactivée | « Ta fenêtre de Maghrib commence à 18 h 17. » |
 | Nouvelle fenêtre après un écart | passive | activée | « Nouvelle fenêtre, nouveau départ. » |
 | Invitation tunnel | urgente | activée | Section 6.5. |
@@ -840,6 +845,7 @@ L'agent codeur les construit avec les composants des planches existantes. Aucun 
 | Muslim 612 | Temps de la prière : section 5.1. | lu |
 | Coran 24:30-31 | Baisser le regard : module Regard. | à relire |
 | Coran 39:53, Coran 7:201 | Espoir ; le rappel qui rend clairvoyant. | de mémoire, à vérifier |
+| Parole attribuée à 'Umar sur la muhasaba | Muhasaba du soir, présentée comme parole de 'Umar, pas comme hadith | à vérifier |
 
 - **Textes interdits comme authentiques** :
   - colère et ablutions (Abu Dawud 4784) ;
@@ -885,8 +891,8 @@ La table complète des « on dit / on évite » est dans `charte.md`.
 ### 16.1 Principes
 
 - **Tout reste sur l'appareil**, sauf le cercle, facultatif et chiffré de bout en bout.
-- **Objectif : l'étiquette « Données non collectées »** sur l'App Store, et une déclaration équivalente sur Google Play. Selon Apple, les données traitées seulement sur l'appareil ne sont pas « collectées ». Selon la CNIL, une app dont les données restent uniquement locales, sans connexion extérieure, ne relève pas du RGPD pour ce noyau. Dès qu'un échange avec le serveur existe, en revanche, l'éditeur devient responsable de traitement : c'est le cas du cercle. **[Relecture : juriste]**
-- **Pas de compte obligatoire.** Pas de publicité. Aucun kit tiers d'analyse, d'attribution, de publicité ou de rapport de plantage : seuls ceux d'Apple sont utilisés.
+- **Objectif : l'étiquette « Données non collectées »** sur l'App Store, et une déclaration équivalente sur Google Play. Selon Apple, les données traitées seulement sur l'appareil ne sont pas « collectées ». Selon la CNIL, le RGPD ne s'applique pas au logiciel d'une app qui garde les données sur l'appareil, sans connexion extérieure ni service à distance ([recommandation « applications mobiles »](https://www.cnil.fr/sites/cnil/files/2024-09/recommandation-applications-mobiles.pdf), section 3.3). Mahla a un cercle : ce cas ne s'applique pas tel quel. Le juriste dit si le noyau local en relève. Sinon, l'AIPD couvre toute l'app. **[Relecture : juriste]**
+- **Pas de compte obligatoire.** Pas de publicité. Aucun kit tiers d'analyse, d'attribution, de publicité ou de rapport de plantage : seuls ceux d'Apple et de Google sont utilisés.
 - **Chiffrement.**
   - Les données sensibles sont chiffrées, avec la protection de fichier complète d'iOS.
   - Elles sont **exclues de la sauvegarde iCloud**.
@@ -913,8 +919,8 @@ La table complète des « on dit / on évite » est dans `charte.md`.
 | Temps d'écran détaillé, iOS | usage de l'appareil | système iOS ; affiché par l'extension Report, jamais lu par l'app | selon iOS | non |
 | Minutes d'usage par app et par fenêtre, Android | usage de l'appareil | appareil, exclu de la sauvegarde | 40 jours | non |
 | Cercle : identifiant du cercle, jeton aléatoire du membre, messages chiffrés (pseudonyme, réponse à l'engagement) | illisible par l'éditeur | serveur dans l'UE | 30 jours après la fin de Chawwal, ou 24 heures après le départ du membre | oui, chiffré de bout en bout |
-| Fichier de configuration public (dates du Ramadan, annuaire, interrupteurs de sécurité) | aucune donnée personnelle | téléchargé depuis un hébergement statique sans journal d'accès conservé | — | requête sans donnée personnelle |
-| Achats | financière | Apple | selon Apple | chez Apple seulement |
+| Fichier de configuration public (dates du Ramadan, annuaire, interrupteurs de sécurité) | aucune donnée personnelle | téléchargé depuis un hébergement statique, sans journal d'accès conservé par l'éditeur ; journaux de l'hébergeur à vérifier | — | requête sans donnée personnelle |
+| Achats | financière | Apple ou Google | selon le store | chez Apple ou Google seulement |
 
 - **Base légale** : le consentement explicite. Il est recueilli à l'accueil, en clair, pour chaque catégorie.
 - L'analyse d'impact (AIPD), la matrice par pays et la frontière avec le dispositif médical sont traitées à la section 20. **[Relecture : juriste]**
@@ -951,12 +957,14 @@ Son contenu :
 | Ligne | Numéro | Statut |
 |---|---|---|
 | Prévention du suicide (France) | 3114 | vérifié (sante.fr) |
-| Alcool Info Service | 0 980 980 930 | deux sources donnent 0 980 980 940 : à trancher par un appel |
+| Alcool Info Service | 0 980 980 930 | vérifié (alcool-info-service.fr) ; le 0 980 980 940 serait celui d'Écoute Cannabis (rapport `recherche/sci-substances.md`) ; horaires à confirmer par un appel |
 | Tabac Info Service | 39 89 | vérifié |
 | Drogues Info Service | 0 800 23 13 13 | vérifié |
 | Joueurs Info Service | 09 74 75 13 13 | vérifié |
 | Centre de prévention du suicide (Belgique) | 0800 32 123 | horaires à vérifier |
 | La Main Tendue (Suisse) | 143 | vérifié |
+| S.T.O.P. (France), attirance sexuelle envers des mineurs | 0 806 23 10 63 | numéro lu sur ffcriavs.org ; public et horaires à vérifier par un appel |
+| Palier « Orienter vite » : Belgique, Suisse, et peur de faire du mal à quelqu'un | à trouver | à trouver avant la publication |
 
 **Paliers d'orientation.** Ils sont détaillés dans `registre-des-modeles.md` :
 
@@ -967,7 +975,7 @@ Son contenu :
 | Recommander | Proposition de consulter, avec l'annuaire. |
 | Repérer les scrupules | Suspension du compte du module concerné et orientation. |
 
-**Avant la publication.** Chaque numéro est appelé, et la date de vérification est inscrite dans le fichier. La vérification est ensuite refaite chaque trimestre. **[Relecture : addictologue]**
+**Avant la publication.** Chaque numéro est appelé, et la date de vérification est inscrite dans le fichier. La vérification est ensuite refaite au moins tous les 60 jours. **[Relecture : addictologue]**
 
 | ID | Exigence | Test |
 |---|---|---|
@@ -989,7 +997,7 @@ La surveillance repose sur quatre sources :
 | Indicateur | Source | Destinataire | Seuil d'alerte | Action |
 |---|---|---|---|---|
 | Blocage resté actif | signalements, avis, bêta | décideur | Un cas reproductible | Correctif prioritaire ; si nécessaire, désactivation à distance du verrou. |
-| Fausses alertes tunnel | bêta (le bouton « Je n'étais pas sur mon téléphone » est compté localement, et seuls les testeurs en voient le total) | décideur | Plus de 20 % sur une version du système | Relever le seuil ou désactiver l'invitation pour cette version, à distance. |
+| Fausses alertes tunnel | bêta (le bouton « Je n'étais pas sur mon téléphone » est compté localement, et seuls les testeurs en voient le total) | décideur | Plus de 20 % sur une version du système | Désactiver l'invitation pour cette version, à distance (RM-KS-02). Le seuil se relève dans la version suivante. |
 | Textes de sécurité (alcool, aide immédiate) | support, avis, retours de bêta | addictologue | Revue hebdomadaire pendant le Ramadan | Ajuster les textes, vérifier l'annuaire. |
 | Plantages | consoles des stores | décideur | Moins de 99,5 % de sessions sans plantage | Correctif. |
 | Rétention à J7, J30, à l'Aïd et à J60 | consoles des stores | décideur | Comparaison avec la bêta | Ajuster le programme. |
@@ -1033,7 +1041,7 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 
 **Règles fixes :**
 - Aucune fonction de sécurité derrière un paiement.
-- Aucune relance d'achat pendant un Stop, après un écart, dans l'espace discret ou pendant les dix dernières nuits.
+- Aucune relance d'achat pendant un Stop, après un écart, dans l'espace discret ou pendant les dix dernières nuits, sauf l'offre de la veille de l'Aïd.
 - Aucun compte à rebours commercial.
 - Aucun don ni mise d'argent dans l'app en V1. Sur iOS, un don dans l'app n'est possible que pour une association approuvée.
 - Prix, durée et nature de l'achat affichés avant l'achat. Lien « Gérer mes achats » visible dans Moi.
@@ -1047,25 +1055,25 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 ## 20. Conformité (module M1)
 
 **Statut de l'éditeur.**
-- Une SASU ou une SAS domiciliée, avec un numéro D-U-N-S et des comptes développeur « organisation » sur les deux stores.
-- Avec un compte individuel ou une micro-entreprise, le nom du fondateur, voire son adresse, serait affiché publiquement sur les stores (statut « trader » du DSA pour une app payante dans l'UE).
+- Cible : une SASU ou une SAS domiciliée, avec un numéro D-U-N-S et des comptes « organisation ». Au lancement, la voie rapide de D-2 s'applique (compte existant ou individuel).
+- Avec un compte individuel ou une micro-entreprise, le nom du fondateur est affiché sur les stores. Un développeur qui agit dans un but commercial est « trader » au sens du DSA, même avant la vente du Pass. Apple affiche alors aussi une adresse ou une boîte postale, un téléphone et un e-mail.
 - Le compte organisation Google évite aussi probablement le test fermé obligatoire de 14 jours. **[D-2]**
 
 **Matrice par pays.**
 
 | Sujet | France | Belgique | Suisse | Maroc, Algérie, Tunisie |
 |---|---|---|---|---|
-| Texte applicable | RGPD et loi Informatique et Libertés | RGPD | nLPD (loi fédérale révisée de 2023) | Lois 09-08 (Maroc), 18-07 (Algérie), 2004-63 (Tunisie) : détails non vérifiés |
-| Données religieuses et de santé | catégories particulières, art. 9 | idem | données sensibles | régimes déclaratifs stricts, non vérifié |
-| Noyau local, sans échange avec l'éditeur | hors champ RGPD selon la CNIL | idem | à confirmer | à confirmer |
-| Cercle (serveur dans l'UE) | consentement explicite, AIPD, registre | idem | transfert vers l'UE admis, à confirmer | à confirmer avant ouverture du cercle dans ces pays |
+| Texte applicable | RGPD et loi Informatique et Libertés | RGPD | nLPD (loi fédérale révisée, en vigueur depuis le 1er septembre 2023) | Lois 09-08 (Maroc), 18-07 (Algérie), 2004-63 (Tunisie) : détails non vérifiés |
+| Données religieuses et de santé | catégories particulières, art. 9 | idem | données sensibles | autorisation préalable probable pour les données sensibles (Maroc ; santé en Tunisie), non vérifié |
+| Noyau local, sans échange avec l'éditeur | à trancher par le juriste | idem | à confirmer | à confirmer |
+| Cercle (serveur dans l'UE) | consentement explicite, AIPD, registre, contrat de sous-traitance avec Supabase (société hors UE), transferts possibles analysés dans l'AIPD | idem | transfert vers l'UE admis, à confirmer | à confirmer avant ouverture du cercle dans ces pays |
 | Âge de consentement seul | 15 ans | 13 ans (non vérifié) | non fixé (discernement) | non vérifié |
 | Lignes d'aide | vérifiées | partielles | vérifiées | lacunes |
 
 **Analyse d'impact (AIPD).**
 - Une AIPD courte (outil PIA de la CNIL) est faite **avant l'ouverture des cercles**.
 - Le registre des traitements est tenu dès que le serveur existe.
-- Si l'AIPD n'est pas prête au 10 janvier, les cercles sortent dans une mise à jour. **[D-10]**
+- Si l'AIPD n'est pas prête avant la première soumission iOS (P4, entre le 4 et le 8 janvier), les cercles sortent dans une mise à jour. **[D-10]**
 
 **Frontière avec le dispositif médical.**
 - La destination revendiquée est le **bien-être, les habitudes et la spiritualité**.
@@ -1084,11 +1092,11 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 | Apple, classification d'âge | Questionnaire rempli honnêtement (sujets médicaux ou de bien-être, alcool, tabac, sexualité) ; âge fixé à **16+**. Si la note calculée est plus élevée, elle prime. |
 | Apple, App Privacy | « Données non collectées » visé (section 16). |
 | Apple, Family Controls | Autorisation de distribution demandée pour l'app et chaque extension, dès l'ouverture du compte. |
-| Google, déclaration santé | Obligatoire. Catégorie choisie sans revendiquer de finalité médicale ; si Google exige « santé mentale et comportementale », un compte organisation est requis. |
+| Google, déclaration santé | Obligatoire, et doit être exacte. Google range les programmes de sortie d'addiction dans « Santé mentale et comportementale », sous Médical. Il exige un compte organisation pour les apps de santé, « comme les apps médicales ». Il ne dit pas si cocher cette case suffit. Non vérifié : poser la question au support de Google avant le 11 décembre (D-2). |
 | Google, service de premier plan | Type `specialUse`, déclaré dans la console avec sa justification. |
 | Google, accessibilité et VPN | **Non utilisés en V1.** |
 | Google, test fermé | 12 testeurs pendant 14 jours pour un compte personnel récent. |
-| Google, public cible | 16 ans et plus, hors programme Familles. |
+| Google, public cible | 16 ans et plus. Google peut compter les 16-17 ans comme des enfants dans certains pays : la politique Familles s'appliquerait alors. À vérifier pour les pays visés. |
 
 **Droit de la consommation.**
 - Prix, durée et renouvellement sont affichés avant l'achat.
@@ -1106,7 +1114,8 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 **Autres textes.**
 - **AI Act** : sans objet en V1, qui n'a pas d'assistant conversationnel.
 - **Acte européen sur l'accessibilité** : les microentreprises en sont exemptées pour les services, mais la section 21 s'applique quand même.
-- **Cyber Resilience Act** : une adresse de signalement de sécurité est publiée (`security.txt` sur le site).
+- **Cyber Resilience Act** : une adresse de signalement de sécurité est publiée (`security.txt` sur le site). Depuis le 11 septembre 2026, une vulnérabilité activement exploitée ou un incident grave se signale sous 24 heures au CSIRT national, par la plateforme unique de l'ENISA (règlement 2024/2847, art. 14).
+- **Violation de données** : une violation de données du cercle se notifie à la CNIL sous 72 heures, sauf risque improbable (RGPD, art. 33). Les deux marches à suivre, incident et violation, sont écrites avant la sortie. **[Relecture : juriste]**
 
 **Communication.** Toute collaboration avec un créateur porte la mention « Publicité » ou « Collaboration commerciale » (loi n° 2023-451). Ni faux comptes, ni avis payés.
 
