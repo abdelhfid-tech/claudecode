@@ -550,10 +550,27 @@ def cmd_rules(args: argparse.Namespace) -> int:
 
     from . import rules
 
+    from . import assortiment, verrous
+
     today = datetime.now(timezone.utc).date()
+    detail = bool(getattr(args, "detail", False))
     found = rules.all_constats(today)
-    for line in rules.regrouper(found, today, detail=bool(getattr(args, "detail", False))):
+    for line in rules.regrouper(found, today, detail=detail):
         print("\n".join(textwrap.wrap(rules.glue(line), 60, subsequent_indent="  ")) or line)
+    # Calendrier des saisons du magasin : une saison sans date à venir ou sans produit (avertissement).
+    calendar = assortiment.check(assortiment.load_config(), today)
+    if calendar:
+        print("Calendrier du magasin (config/assortiment.toml) :")
+        for line in calendar:
+            print("\n".join(textwrap.wrap(f"- {line}", 60, subsequent_indent="  ")))
+    # Verrous sans veille automatique (WhatsApp Business, TikTok Shop, versement Paddle…).
+    manual = verrous.rappels()
+    if manual and detail:
+        print("À relire à la main (aucune page suivie automatiquement) :")
+        for line in manual:
+            print("\n".join(textwrap.wrap(f"- {line}", 60, subsequent_indent="  ")))
+    elif manual:
+        print(f"{len(manual)} verrous à relire à la main : radar rules --detail, ou radar verrous.")
     # Seules les erreurs de format bloquent : une fiche à relire ne doit pas arrêter une installation.
     return 1 if any(c["niveau"] == "erreur" for c in found) else 0
 

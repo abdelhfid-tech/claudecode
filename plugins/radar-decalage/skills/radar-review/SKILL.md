@@ -25,7 +25,7 @@ sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" <commande>
    - statut par pays cible : absent, non mesurable, intérêt, disponible, adopté, bloqué, muté, en avance. « Absent » exige deux capteurs négatifs, sinon « non mesurable ».
    Écris ces propositions dans `workspace/proposals/<AAAA-MM-JJ>.toml`, avec `status = "propose"` et la source de chaque affirmation.
 6. **Un seul candidat au plus** pour un test de demande. Calcule ses initiatives :
-   `initiatives --buyer <pays> --seller <pays> --strength <F> --window <jours>`.
+   `initiatives --buyer <pays> --seller <pays> --window <jours>` (la force de la tendance est neutre tant que le backtest ne l'a pas validée).
    Retiens au plus trois initiatives compatibles avec le profil.
 7. **Décision de la semaine**, en 15 lignes au plus : lancer un test, continuer, arrêter, ou ne rien faire. « Aucune opportunité cette semaine » est une réponse valide.
 

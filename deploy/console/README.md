@@ -92,7 +92,7 @@ Nomme toujours les fichiers. Ne lance jamais `ant apply .` : le dépôt contient
 ## À savoir
 
 - **Le premier lundi n'a pas de comparaison**, puisque la mémoire est vide. Elle se remplit ensuite.
-- **Le tableau de bord sur claude.ai n'est pas mis à jour par cet agent.** Il se met à jour depuis Claude Code.
+- **Le tableau de bord sur claude.ai n'est pas publié par cet agent.** L'agent peut en préparer les jeux (`radar export`, dans les fichiers à télécharger) ; la publication se fait depuis Claude Code : voir [deploy/tableau-de-bord/README.md](../tableau-de-bord/README.md).
 - **Si Google ou Apple refusent des requêtes venant des serveurs d'Anthropic** (erreurs 403 ou 429), l'agent le signale et rédige avec ce qu'il a. Il ne contourne aucun blocage.
 - **Telegram passe par ton n8n** (étape 6) : le jeton d'un bot Telegram passe dans l'adresse de l'API et ne peut pas être gardé en sécurité dans un coffre de la Console, alors que celui de n8n voyage dans un en-tête.
 - **Si le budget de 5 $ est atteint en cours de route**, la session se met en pause sans rapport ni message. Pour en être prévenu, ajoute dans la Console un webhook sur l'événement `session.status_idled` vers ton n8n.

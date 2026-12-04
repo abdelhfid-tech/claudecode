@@ -292,7 +292,7 @@ claudecode/
 │   ├── data/                      JSONL compressé, partitionné par date et par source
 │   ├── ledger/                    journal de prédictions chaîné
 │   └── initiatives/               journal des initiatives, briefs, kits
-├── dashboard/                     une page HTML autonome générée
+├── (deploy/tableau-de-bord/)       page Dashboard générique de claude.ai, nourrie par « radar export »
 └── tests/                         sur données enregistrées : aucun appel réseau en CI
 ```
 
@@ -317,7 +317,7 @@ Le nom `radar-decalage` remplace `trend-radar`, qui existe déjà ailleurs. Le c
 
 Points à éprouver avant la planification définitive :
 - **Un « Run now » de la tâche hebdomadaire**, pour mesurer son coût en tokens et vérifier quelle branche elle peut écrire. Un clone neuf repart de la branche par défaut, et une tâche cloud pousse sur une branche `claude/…`.
-- **Un test de republication d'un Artifact** depuis la tâche. La version de référence du tableau de bord reste le fichier du dépôt, déployable sur Vercel.
+- **Un test de republication d'un Artifact** depuis la tâche. La page de référence du tableau de bord est deploy/tableau-de-bord/index.html : une page Dashboard de claude.ai, qui lit les jeux de « radar export » ; elle ne se déploie pas telle quelle sur Vercel.
 - **Le chargement du plugin dans une tâche planifiée.** Les tâches cloud ne chargent ni les plugins installés côté utilisateur ni les marketplaces déclarées dans le dépôt. La tâche s'appuie donc sur le CLI et sur un runbook versionné, pas sur les skills.
 - **L'accès de la tâche hebdomadaire aux données**, qui sont sur votre serveur et non dans le dépôt : Claude Code installé sur le serveur, ou export agrégé et publiable. À trancher après le pilote.
 

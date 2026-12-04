@@ -122,3 +122,15 @@ def test_a_broken_settings_file_names_the_file(workspace, capsys):
     with pytest.raises(SystemExit) as exc:
         cli.main(["assortiment"])
     assert "assortiment.toml" in str(exc.value) and "ligne 1" in str(exc.value)
+
+
+def test_rules_also_checks_the_shop_calendar_and_manual_locks(workspace, capsys):
+    (workspace / "config").mkdir()
+    (workspace / "config" / "assortiment.toml").write_text(
+        '[[saison]]\nid = "vieille"\nlabel = "Vieille saison"\ndebut = "2020-01-10"\nfin = "2020-01-20"\n', encoding="utf-8")
+    assert cli.main(["rules"]) in (0, 1)
+    out = " ".join(capsys.readouterr().out.split())
+    assert "Calendrier du magasin" in out and "Vieille saison" in out
+    assert "verrous à relire à la main : radar rules --detail" in out
+    cli.main(["rules", "--detail"])
+    assert "À relire à la main" in capsys.readouterr().out
