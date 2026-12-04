@@ -144,13 +144,12 @@ function apresEcart() {
   <div style="${s({ marginTop: '28px', display: 'flex', flexDirection: 'column', gap: '12px' })}">
     ${h1('La fenêtre d’Asr est passée.', { size: 28 })}
     ${p('Celle de Maghrib a commencé à 18 h 17. Les 43 fenêtres que tu as tenues ce mois-ci restent tenues : un écart n’efface rien.', { size: 16.5 })}
-    ${p('Tiens celle-ci, et la pièce d’Asr recevra un filet d’or : une reprise.', { size: 16.5, color: C.w4, weight: '500' })}
+    ${p('Tiens celle-ci, et la pièce d’Asr recevra un filet d’or.', { size: 16.5, color: C.w4, weight: '500' })}
   </div>
 
   <fieldset style="${s({ margin: '30px 0 0', padding: '0', border: 'none', display: 'flex', flexDirection: 'column', gap: '12px' })}">
     <legend style="${s({ padding: '0', marginBottom: '12px', fontWeight: '600', fontSize: '16px' })}">Comment te sens-tu, là ?</legend>
     <div style="${s({ display: 'flex', gap: '10px' })}">${pills}</div>
-    ${p('Si c’est très lourd, on te propose quelqu’un à qui parler.', { size: 14, color: C.encre2 })}
   </fieldset>
 
   <div style="${s({ marginTop: 'auto', paddingBottom: '40px', display: 'flex', flexDirection: 'column', gap: '6px' })}">

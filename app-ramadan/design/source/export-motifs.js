@@ -1,5 +1,5 @@
 // Exporte la géométrie des motifs livrés dans motifs.json, pour le code de l'app.
-// Usage : MOTIFS_LIVRES=fes,grenade,... node export-motifs.js [fichier]
+// Usage : MOTIFS_LIVRES=grenade,fes,seville,bursa MOTIF_DEFAUT=grenade node export-motifs.js [fichier]
 // Coordonnées dans le carré unité, y vers le bas ; pièces dans l'ordre : haut-gauche (Fajr à Dhuhr),
 // haut-droit (Dhuhr à Asr), bas-droit (Asr à Maghrib), bas-gauche (Maghrib à Isha), centre (Isha à Fajr).
 // Le joint n'est pas dans la géométrie : à l'affichage, chaque pièce est décalée vers l'intérieur
@@ -15,7 +15,7 @@ const out = {
   repere: 'carré unité [0,1]², y vers le bas',
   ordre_des_pieces: ['Fajr à Dhuhr (haut gauche)', 'Dhuhr à Asr (haut droit)', 'Asr à Maghrib (bas droit)', 'Maghrib à Isha (bas gauche)', 'Isha à Fajr (centre)'],
   joint: { fraction_du_cote: 0.035, minimum_points: 1.2 },
-  defaut: process.env.MOTIF_DEFAUT || 'fes',
+  defaut: process.env.MOTIF_DEFAUT || 'grenade',
   motifs: liste.map((m) => {
     const pieces = M.unitPieces(m.key);
     const chk = M.geom.check(pieces);

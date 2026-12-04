@@ -8,7 +8,7 @@ function bouclier() {
 <div style="${s({ height: '100%', boxSizing: 'border-box', padding: '0 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' })}">
   <div style="${s({ marginTop: '210px' })}">${tile(84, ['tenue', 'tenue', 'tenue', 'encours', 'avenir'], { dark: true, label: 'Icône du bouclier : carreau du jour' })}</div>
   <h1 style="${s({ margin: '28px 0 0', fontFamily: F.texte, fontWeight: '700', fontSize: '24px', lineHeight: '1.25', color: '#FFFFFF' })}">C’est l’heure de Maghrib.</h1>
-  ${p('Instagram est en pause jusqu’à ta prière. Pose le téléphone, il t’attendra.', { size: 16.5, color: C.nuitTexte, margin: '12px 0 0', max: '300px' })}
+  ${p('Instagram est en pause jusqu’à ta prière. Pose le téléphone, il t’attendra. Les appels et l’urgence restent disponibles.', { size: 16.5, color: C.nuitTexte, margin: '12px 0 0', max: '300px' })}
   <div style="${s({ marginTop: 'auto', paddingBottom: '48px', width: '100%', display: 'flex', flexDirection: 'column', gap: '8px' })}">
     ${btn('Fermer Instagram', { bg: '#FFFFFF', fg: AUB })}
     ${btn('J’ai prié', { kind: 'text', dark: true })}

@@ -120,7 +120,7 @@
 | 7 | Cercle chiffré et widget | mise à jour si l'AIPD n'est pas prête (D-10) |
 | 8 | Carte de l'Aïd | doit être livrée avant J25 |
 | 9 | Pass, programme Chawwal | doit être livré avant J28 |
-| 10 | Motifs au choix (écran 17) | Fès seul au lancement ; les autres motifs arrivent avec la carte de l'Aïd, avant J25 |
+| 10 | Motifs au choix (écran 17) | le motif par défaut seul au lancement (Grenade si D-16 le confirme) ; les trois autres arrivent avec la carte de l'Aïd, avant J25 |
 | 11 | Budget du jour et ligne de base (cahier 7.8) | mise à jour pendant le Ramadan ; la friction et l'invitation tunnel restent |
 | 12 | « Mon temps d'écran » (extension Report sur iOS, écran sur Android) | mise à jour soumise vers le 25 janvier, sans garantie d'être en ligne avant J1 ; en attendant, le guide vers Réglages, Temps d'écran |
 

@@ -23,6 +23,9 @@ const C = {
   w2Texte: '#8A5A00',
   terre: '#C8A98C',
   or: '#D9A93A',
+  orSombre: '#7A5A16', // trait intérieur de la reprise
+  orSombreNuit: '#A07A1E', // le même sur fond Nuit, plus clair pour ne pas se fondre dans le joint
+  aVenir: '#808B88', // contour des pièces à venir : 3:1 sur la chaux (WCAG 1.4.11)
   dispense: '#FBFCFC',
 };
 const WIN = ['w1', 'w2', 'w3', 'w4', 'w5'];
@@ -45,7 +48,8 @@ const px = (n) => n + 'px';
 // ---------- Carreau de zellige : 5 pièces, un motif au choix ----------
 // Ordre des pièces : coin haut-gauche (Fajr à Dhuhr), haut-droit (Dhuhr à Asr), bas-droit
 // (Asr à Maghrib), bas-gauche (Maghrib à Isha), centre (Isha à Fajr). Le motif change la forme
-// des pièces, jamais leur sens. Les motifs sont dans motifs/ ; « fes » est le motif par défaut.
+// des pièces, jamais leur sens. Les motifs sont dans motifs/. « fes » dessine les planches 01 à 16 ;
+// le motif par défaut de l'app est la valeur defaut de motifs.json (D-16).
 // états : tenue | reprise | terre | dispense | encours | avenir
 const MOTIFS = require('./motifs');
 let motifDefaut = 'fes';
@@ -58,6 +62,10 @@ function tilePieces(c, gap, motif) {
   return unit.map((pts) => MOTIFS.geom.inset(pts.map(([x, y]) => [x * c, y * c]), h));
 }
 let clipSeq = 0;
+// Émail des pièces tenues : « biais » (dégradé clair depuis le coin haut-gauche, par défaut) ou « copie »
+// (ancienne version : la pièce réduite, qui redessinait la silhouette à l'intérieur des formes complexes).
+const GLACURE = process.env.GLACURE || 'biais';
+const GLACURE_OP = +(process.env.GLACURE_OP || 0.3);
 
 function tileSvgInner(x, y, c, states, opt) {
   opt = opt || {};
@@ -69,7 +77,8 @@ function tileSvgInner(x, y, c, states, opt) {
   // Motifs qui distinguent les états sans la couleur (EX-ACC-02) :
   // en terre = points fins ; dispense = hachures. Un identifiant par taille.
   const step = Math.max(2.6, c * 0.07);
-  const kk = String(Math.round(step * 10)) + (dark ? 'd' : 'c');
+  const opT = c < 60 ? 0.8 : 0.55; // points plus marqués aux petites tailles
+  const kk = String(Math.round(step * 10)) + (dark ? 'd' : 'c') + (c < 60 ? 'p' : '');
   const idT = 'pt-terre-' + kk;
   const idD = 'pt-disp-' + kk;
   const usesT = (states || []).some((v) => v === 'terre' || v === 'reprise');
@@ -77,7 +86,7 @@ function tileSvgInner(x, y, c, states, opt) {
   let out = '';
   if (usesT || usesD) {
     out += '<defs>';
-    if (usesT) out += `<pattern id="${idT}" patternUnits="userSpaceOnUse" width="${step.toFixed(2)}" height="${step.toFixed(2)}"><circle cx="${(step / 2).toFixed(2)}" cy="${(step / 2).toFixed(2)}" r="${Math.max(0.45, step * 0.16).toFixed(2)}" fill="#8F6F52" fill-opacity="0.55"/></pattern>`;
+    if (usesT) out += `<pattern id="${idT}" patternUnits="userSpaceOnUse" width="${step.toFixed(2)}" height="${step.toFixed(2)}"><circle cx="${(step / 2).toFixed(2)}" cy="${(step / 2).toFixed(2)}" r="${Math.max(0.45, step * 0.16).toFixed(2)}" fill="#8F6F52" fill-opacity="${opT}"/></pattern>`;
     if (usesD) out += `<pattern id="${idD}" patternUnits="userSpaceOnUse" width="${step.toFixed(2)}" height="${step.toFixed(2)}" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="${step.toFixed(2)}" stroke="${dark ? '#7A86AA' : '#A9B4B0'}" stroke-width="${Math.max(0.5, step * 0.14).toFixed(2)}"/></pattern>`;
     out += '</defs>';
   }
@@ -88,13 +97,29 @@ function tileSvgInner(x, y, c, states, opt) {
       out += `<polygon points="${P(pts)}" fill="${col}"/>`;
       if (opt.glaze !== false && c >= 24) {
         // reflet de la glaçure : la pièce réduite et décalée vers le haut-gauche, découpée par la pièce
-        const [cx, cy] = MOTIFS.geom.centroid(pts);
-        const sp = pts.map((p) => [cx + (p[0] - cx) * 0.6 - c * 0.025, cy + (p[1] - cy) * 0.6 - c * 0.025]);
         const id = 'gz' + (++clipSeq);
-        out += `<clipPath id="${id}"><polygon points="${P(pts)}"/></clipPath><polygon points="${P(sp)}" fill="#FFFFFF" fill-opacity="0.12" clip-path="url(#${id})"/>`;
+        if (GLACURE === 'copie') {
+          const [cx, cy] = MOTIFS.geom.centroid(pts);
+          const sp = pts.map((p) => [cx + (p[0] - cx) * 0.6 - c * 0.025, cy + (p[1] - cy) * 0.6 - c * 0.025]);
+          out += `<clipPath id="${id}"><polygon points="${P(pts)}"/></clipPath><polygon points="${P(sp)}" fill="#FFFFFF" fill-opacity="0.12" clip-path="url(#${id})"/>`;
+        } else {
+          // reflet en biais : un dégradé clair qui part du coin haut-gauche de la pièce et s'éteint avant son milieu,
+          // le même pour toutes les formes, sans redessiner la silhouette de la pièce à l'intérieur d'elle-même
+          const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+          const x0 = x + Math.min(...xs), y0 = y + Math.min(...ys);
+          const w = Math.max(...xs) - Math.min(...xs), hh = Math.max(...ys) - Math.min(...ys);
+          const k = 0.5 * Math.min(w, hh) + 0.15 * Math.max(w, hh);
+          out += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x0.toFixed(2)}" y1="${y0.toFixed(2)}" x2="${(x0 + k).toFixed(2)}" y2="${(y0 + k).toFixed(2)}"><stop offset="0" stop-color="#FFFFFF" stop-opacity="${GLACURE_OP}"/><stop offset="0.55" stop-color="#FFFFFF" stop-opacity="${(GLACURE_OP * 0.45).toFixed(3)}"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient><polygon points="${P(pts)}" fill="url(#${id})"/>`;
+        }
       }
     } else if (st === 'reprise') {
-      out += `<polygon points="${P(pts)}" fill="${C.terre}"/><polygon points="${P(pts)}" fill="url(#${idT})" stroke="${C.or}" stroke-width="${(sw * 1.7).toFixed(2)}" stroke-linejoin="round"/>`;
+      // reprise = en terre + filet d'or ; un trait sombre juste à l'intérieur de l'or la distingue
+      // d'« en terre » sans la couleur (l'or et la terre ont presque la même luminance).
+      const id = 'rp' + (++clipSeq);
+      const dl = Math.max(0.6, sw * 0.45);
+      out += `<polygon points="${P(pts)}" fill="${C.terre}"/><polygon points="${P(pts)}" fill="url(#${idT})"/>`
+        + `<clipPath id="${id}"><polygon points="${P(pts)}"/></clipPath><polygon points="${P(pts)}" fill="none" stroke="${dark ? C.orSombreNuit : C.orSombre}" stroke-width="${(2 * (sw * 0.85 + dl)).toFixed(2)}" stroke-linejoin="round" clip-path="url(#${id})"/>`
+        + `<polygon points="${P(pts)}" fill="none" stroke="${C.or}" stroke-width="${(sw * 1.7).toFixed(2)}" stroke-linejoin="round"/>`;
     } else if (st === 'terre') {
       out += `<polygon points="${P(pts)}" fill="${C.terre}"/><polygon points="${P(pts)}" fill="url(#${idT})"/>`;
     } else if (st === 'dispense') {
@@ -102,7 +127,7 @@ function tileSvgInner(x, y, c, states, opt) {
     } else if (st === 'encours') {
       out += `<polygon points="${P(pts)}" fill="${col}" fill-opacity="0.30" stroke="${col}" stroke-width="${(sw * 2).toFixed(2)}" stroke-linejoin="round"/>`;
     } else {
-      out += `<polygon points="${P(pts)}" fill="none" stroke="${dark ? 'rgba(255,255,255,0.22)' : C.trait}" stroke-width="${sw.toFixed(2)}" stroke-linejoin="round"/>`;
+      out += `<polygon points="${P(pts)}" fill="none" stroke="${dark ? 'rgba(255,255,255,0.22)' : C.aVenir}" stroke-width="${sw.toFixed(2)}" stroke-linejoin="round"/>`;
     }
   });
   return out;
@@ -114,12 +139,15 @@ function tile(c, states, opt) {
   return `<svg width="${c}" height="${c}" viewBox="0 0 ${c} ${c}" role="img" aria-label="${label}" style="${s({ display: 'block', flexShrink: 0 })}">${tileSvgInner(0, 0, c, states, opt)}</svg>`;
 }
 
+// Gouttière : 1 px de plus que le joint entre deux carreaux, dès 30 px, pour que chaque coin reste attaché
+// à son jour (avis du jury des motifs). Pas de gouttière sur la carte de l'Aïd ni en décor : passer gouttiere: 0.
 function mosaic(days, cols, c, opt) {
   opt = opt || {};
+  const g = opt.gouttiere != null ? opt.gouttiere : (c >= 30 ? 1 : 0);
   const rows = Math.ceil(days.length / cols);
   let inner = '';
-  days.forEach((st, i) => { inner += tileSvgInner((i % cols) * c, Math.floor(i / cols) * c, c, st, opt); });
-  const w = cols * c, h = rows * c;
+  days.forEach((st, i) => { inner += tileSvgInner((i % cols) * (c + g), Math.floor(i / cols) * (c + g), c, st, opt); });
+  const w = cols * (c + g) - g, h = rows * (c + g) - g;
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${opt.label || 'Mosaïque du mois'}" style="display: block">${inner}</svg>`;
 }
 

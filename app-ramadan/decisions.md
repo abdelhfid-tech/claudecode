@@ -22,7 +22,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | D-14 | Transfert de l'app vers le compte de la société | demander à Apple avant de choisir le compte de publication | décideur | 18 décembre | ouverte |
 | D-17 | Budget du jour : valeurs et rang dans l'ordre de coupe | suggestion à − 20 % de la ligne de base ; journée de Fajr à Fajr si le prototype la valide ; rangs 11 et 12 de l'ordre de coupe | décideur | 18 décembre | ouverte |
 | D-10 | Cercle au lancement ou en mise à jour | au lancement si l'AIPD est prête avant la première soumission iOS, sinon en mise à jour | décideur, juriste | 4 janvier | ouverte |
-| D-16 | Motif du carreau par défaut | Fès, le motif du logo, en attendant l'avis du jury des motifs | décideur | 8 janvier | ouverte |
+| D-16 | Motif du carreau par défaut | Grenade, sur l'avis du jury des motifs ; Fès reste le logo et l'icône | décideur | 8 janvier | ouverte |
 | D-9 | Formule payante | Pass de 60 jours, « paie ce que tu peux » | décideur | 25 janvier | ouverte |
 | D-7 | Partenariat Mawaqit | prendre contact, sans en dépendre | décideur | sans échéance bloquante | ouverte |
 | D-15 | Étude volontaire après le Ramadan | oui, avec une équipe universitaire | décideur | 25 janvier pour la prise de contact | ouverte |
@@ -159,9 +159,13 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 ### D-16. Motif du carreau par défaut
 
 - **Question.** Quel motif voit l'utilisateur avant d'en choisir un ?
-- **Options.** Fès, le motif du logo et de l'icône ; un autre motif de la planche 18, si le jury le juge plus lisible en petit.
-- **Recommandation.** Fès, pour que le carreau de l'accueil ressemble à l'icône. À revoir avec l'avis du jury des motifs.
-- **Conséquence.** Aucune sur le code : le défaut est une valeur de `design/motifs.json`.
+- **Options.** Grenade, l'étoile à huit pointes ; Fès, le motif du logo et de l'icône ; Séville ou Bursa.
+- **Recommandation.** Grenade, avis du jury des motifs du 4 décembre 2026 :
+  - l'étoile à huit pointes est un signe de l'art islamique que le public reconnaît comme le sien, quelle que soit son origine ; Fès, présenté comme « zellige marocain », donnerait à tous un carreau marqué par un seul pays, sujet sensible pour les nombreux utilisateurs d'origine algérienne ;
+  - ses pièces sont les mieux équilibrées (quatre coins de 14,5 % et un centre de 42 %) : les fenêtres du jour se voient autant que la nuit, et les états ont la place de se lire ;
+  - elle reste nette dans le widget à 24 points et donne une belle carte de l'Aïd.
+  Le logo et l'icône restent en Fès : les deux dessins sont de la même famille.
+- **Conséquence.** Aucune sur le code : le défaut est une valeur de `design/motifs.json`, déjà réglée sur Grenade. Les planches 01 à 16 restent en Fès.
 - **Fichiers.** `cahier-des-charges.md` section 4.10, `charte.md` section 2.1, planches 17 et 18.
 - **Échéance.** 8 janvier, avec la version soumise.
 
@@ -190,6 +194,5 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 
 | Date | ID | Décision | Par | Report dans |
 |---|---|---|---|---|
-| 2026-12-04 | — | Motifs au choix : l'utilisateur choisit le dessin de ses carreaux ; le motif change la forme, jamais le sens. Le défaut reste à trancher (D-16). | décideur | cahier 4.10, `charte.md` 2.1, planches 17 et 18 |
-| 2026-12-04 | D-17 | Le temps d'écran entre dans le suivi, avec des objectifs de réduction, en V1. Les valeurs restent à trancher. | décideur | cahier 7.8, architecture, registre (RM-BUD), risques R1 et R7 |
+| 2026-12-04 | — | Motifs au choix : l'utilisateur choisit le dessin de ses carreaux ; le motif change la forme, jamais le sens. Le défaut reste à trancher (D-16). | décideur | cahier 4.10, `charte.md` 2.1, planches 17 et 18 || 2026-12-04 | D-17 | Le temps d'écran entre dans le suivi, avec des objectifs de réduction, en V1. Les valeurs restent à trancher. | décideur | cahier 7.8, architecture, registre (RM-BUD), risques R1 et R7 |
 | 2026-12-04 | D-18 | Flou de la nudité reporté ; filtre de contenu adulte maintenu. | décideur | cahier 22, `recherche/flou-nudite.md` |

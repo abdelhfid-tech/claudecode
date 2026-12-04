@@ -26,6 +26,7 @@ C'est le seul élément fort de l'interface. Le reste est calme : fonds de chaux
 - La forme des pièces dépend du motif choisi par l'utilisateur (`design/motifs.json`). Dans le motif Fès, les coins sont des triangles dont le côté vaut 36 % du côté du carreau, et l'octogone central occupe le reste.
 - Les pièces sont séparées par un joint de 3,5 % du côté, au moins 1,2 point, multiplié par le facteur de joint du motif. Chaque pièce est décalée vers l'intérieur de la moitié du joint.
 - Un léger émail s'ajoute aux pièces tenues dès 24 points de côté : un dégradé blanc, d'opacité 0,30 au coin haut-gauche de la pièce, qui s'éteint avant son milieu. Il ne redessine jamais la forme de la pièce à l'intérieur d'elle-même.
+- **Gouttière.** Dans une mosaïque dont les carreaux font 30 points ou plus, les carreaux sont séparés d'un point de plus que le joint, pour que chaque jour se lise seul. Aucune gouttière sur la carte de l'Aïd ni sur un fond décoratif : le motif y forme un pavage continu.
 
 **Les six états**, qui se distinguent aussi sans la couleur (EX-ACC-02) :
 
@@ -33,12 +34,29 @@ C'est le seul élément fort de l'interface. Le reste est calme : fonds de chaux
 |---|---|---|
 | Tenue | pleine, à sa couleur, émaillée | la fenêtre s'est terminée sans écart |
 | En terre | terre cuite `#C8A98C`, semis de points `#8F6F52` (opacité 0,8 sous 60 points de côté, 0,55 au-delà) | un écart a été déclaré ; jamais de rouge |
-| Reprise | terre cuite avec un filet d'or `#D9A93A`, doublé à l'intérieur d'un trait d'or sombre `#7A5A16` | la fenêtre suivante a été tenue |
+| Reprise | terre cuite avec un filet d'or `#D9A93A`, doublé à l'intérieur d'un trait d'or sombre `#7A5A16` (`#A07A1E` sur fond de nuit) | la fenêtre suivante a été tenue |
 | En cours | couleur de la fenêtre à 30 % d'opacité, contour de la couleur pleine | la fenêtre ouverte maintenant |
 | À venir | contour seul `#808B88` | pas encore commencée |
 | Dispense | presque blanc `#FBFCFC`, hachures fines | journée en Pause, aucune raison demandée |
 
 **Sur les images partagées**, seules deux apparences existent : tenue ou non tenue (EX-PAR-01).
+
+### 2.1 Les motifs
+
+L'utilisateur choisit le dessin de ses carreaux (cahier, section 4.10 ; écran 17). Le motif change la forme des pièces, jamais leur place, leur couleur, leurs états ni leur sens. Quatre motifs sont proposés, dans cet ordre (planche 18) :
+
+| Motif | Dessin | Texte de la carte |
+|---|---|---|
+| Grenade | étoile à huit pointes au centre | Alhambra, XIVe siècle |
+| Fès | octogone au centre, coins en triangle | Zellige de Fès |
+| Séville | sebka, arcs lobés entrecroisés | Décor almohade, XIIe siècle |
+| Bursa | treillis ogival | Soieries ottomanes |
+
+- **Motif par défaut** : Grenade, proposé par le jury des motifs, à confirmer par le décideur (D-16). La valeur `defaut` de `design/motifs.json` le porte.
+- **Fès** reste le dessin de l'icône et du logo (section 7), qui ne suivent pas le choix de l'utilisateur. Les planches 01 à 16 montrent le motif Fès ; dans l'app, chaque carreau prend le motif choisi.
+- Le champ `origine` de `design/motifs.json` donne pour chaque motif une phrase de provenance, qui ne nomme aucune mosquée. Aucun écran ne l'affiche pour l'instant.
+- **En réserve**, hors de l'app : Kairouan (trop proche de Grenade à 24 points, source non vérifiée), Tolède (son étoile à quatre pointes se lit comme une icône d'IA) et Cordoue (l'arc évoque un mihrab ou une porte de mosquée que le suivi « remplirait »). Leurs fichiers sont dans `design/source/motifs/reserve/`.
+- Un motif n'entre dans la liste qu'après le contrôle de sa géométrie (`node motif-sheet.js --check`), sa feuille d'essai (six états, 24 points, niveaux de gris, daltonismes) et l'accord du décideur.
 
 ## 3. Couleurs
 
@@ -136,7 +154,7 @@ Une seule famille de lecture pour les deux écritures ; ses chiffres réguliers 
 
 ## 7. Icône de l'app
 
-- Le carreau entier, les cinq pièces tenues, sur fond Chaux.
+- Le carreau entier, dans le motif Fès, les cinq pièces tenues, sur fond Chaux. L'icône ne change pas avec le motif choisi.
 - **Icône neutre de remplacement** (option « Verrou de l'app ») : un simple octogone Encre, sans texte, pour qui ne veut pas qu'on devine l'usage de l'app.
 
 ## 8. Langage
@@ -185,5 +203,7 @@ La grille complète des termes interdits, contrôlée en CI, est dans le cahier 
 | `14-choix-habitudes.png` | accueil 3 sur 6, habitudes |
 | `15-reglages-verrou.png` | réglages du verrou |
 | `16-securite-alcool.png` | sécurité alcool |
+| `17-choix-motif.png` | réglages, motif du carreau (à valider, D-16) |
+| `18-motifs.png` | les quatre motifs comparés : tailles, états, mosaïques, carte de l'Aïd (à valider, D-16) |
 
-Captures au double de la résolution : 780 × 1688 pixels pour les écrans, 780 × 1386 pour la carte de l'Aïd, 2560 × 2784 pour la charte. Le dossier ne contient que des planches validées par le décideur ; une planche refusée en sort.
+Captures au double de la résolution : 780 × 1688 pixels pour les écrans, 780 × 1386 pour la carte de l'Aïd, 2560 × 2784 pour la charte, 2560 × 2716 pour la planche des motifs. Le dossier ne contient que des planches validées par le décideur, sauf les planches 17 et 18 qui attendent son accord ; une planche refusée en sort.

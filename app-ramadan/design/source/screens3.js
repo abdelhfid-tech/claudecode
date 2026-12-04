@@ -57,7 +57,7 @@ function mosaique() {
   <div style="${s({ display: 'flex', gap: '14px', flexWrap: 'wrap' })}">${legende(false)}</div>
   <a href="#" style="${s({ display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 0', borderTop: '1px solid ' + C.chauxProfond, textDecoration: 'none', color: C.encre })}">
     ${icon('moon', 24, C.w5, 1.9)}
-    <span style="${s({ flex: '1', fontSize: '15px', lineHeight: '1.4' })}">La nuit est ta fenêtre la plus fragile : 6 sur 10. Le mode nuit peut t’aider.</span>
+    <span style="${s({ flex: '1', fontSize: '15px', lineHeight: '1.4' })}">La nuit est ta fenêtre la plus fragile : 6 sur 10.</span>
     ${icon('chevron', 20, C.encre2)}
   </a>
 </div>
@@ -77,7 +77,7 @@ function carteAid() {
     <span style="${s({ fontFamily: F.kufi, fontWeight: '700', fontSize: '64px', lineHeight: '1' })}">${n.tenue}</span>
     <span style="${s({ fontSize: '18px', lineHeight: '1.25', color: C.nuitTexte })}">fenêtres tenues<br>pendant le Ramadan</span>
   </div>
-  <div style="${s({ marginTop: '28px', display: 'flex', justifyContent: 'center' })}">${mosaic(days, 5, 60, { dark: true, label: 'Mosaïque complète du mois' })}</div>
+  <div style="${s({ marginTop: '28px', display: 'flex', justifyContent: 'center' })}">${mosaic(days, 5, 60, { dark: true, gouttiere: 0, label: 'Mosaïque complète du mois' })}</div>
   <div style="${s({ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: '10px' })}">
     ${tile(30, ['tenue', 'tenue', 'tenue', 'tenue', 'tenue'], { dark: true, label: 'Logo', glaze: false })}
     <span style="${s({ fontFamily: F.kufi, fontWeight: '600', fontSize: '22px' })}">${APP.name}</span>
@@ -130,7 +130,7 @@ function lecon() {
     <button type="button" aria-label="Fermer la leçon" style="${s({ width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: C.chauxProfond, border: 'none', borderRadius: '12px', cursor: 'pointer' })}">${icon('close', 20, C.encre, 2)}</button>
   </div>
   <section style="${s({ display: 'flex', flexDirection: 'column', gap: '8px' })}">
-    ${p('D’abord, la leçon d’hier : qu’est-ce qui rend un écran d’attente efficace ?', { size: 15.5, weight: '600' })}
+    ${p('D’abord, une leçon passée : qu’est-ce qui rend un écran d’attente efficace ?', { size: 15.5, weight: '600' })}
     ${rows}
   </section>
   <section style="${s({ display: 'flex', flexDirection: 'column', gap: '10px', paddingTop: '6px', borderTop: '1px solid ' + C.chauxProfond })}">

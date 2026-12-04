@@ -7,8 +7,8 @@ const K = 0.36; // coupe du coin, en fraction du côté
 module.exports = {
   key: 'fes',
   nom: 'Fès',
-  origine: 'Octogone et petits carrés, le pavage le plus courant du zellige marocain.',
-  ordre: 1,
+  origine: "Octogones et petits carrés, un pavage classique du zellige, encore taillé à la main à Fès.",
+  ordre: 2,
   pieces() {
     const tl = [[0, 0], [K, 0], [0, K]];
     const oct = [[K, 0], [1 - K, 0], [1, K], [1, 1 - K], [1 - K, 1], [K, 1], [0, 1 - K], [0, K]];

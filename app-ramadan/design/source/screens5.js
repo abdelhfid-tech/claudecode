@@ -3,9 +3,11 @@ const { APP, C, F, s, tile, mosaic, icon, screen, h1, p } = L;
 
 // Motifs du carreau : écran de choix (réglages) et planche de comparaison.
 // LIVRES fixe la liste et l'ordre des motifs proposés ; LIEUX donne l'étiquette courte de chaque carte.
-const LIVRES = (process.env.MOTIFS_LIVRES || '').split(',').filter(Boolean);
-const LIEUX = {};
-const CHOISI = process.env.MOTIF_CHOISI || '';
+// Choix du jury du 4 décembre 2026 : quatre motifs, Grenade par défaut (D-16, à confirmer).
+const LIVRES = (process.env.MOTIFS_LIVRES || 'grenade,fes,seville,bursa').split(',').filter(Boolean);
+const DEFAUT = process.env.MOTIF_DEFAUT || 'grenade';
+const LIEUX = { grenade: 'Alhambra, XIVe siècle', fes: 'Zellige de Fès', seville: 'Décor almohade, XIIe siècle', bursa: 'Soieries ottomanes' };
+const CHOISI = process.env.MOTIF_CHOISI || DEFAUT;
 
 function motifsLivres() {
   const all = L.MOTIFS.liste();
@@ -17,10 +19,10 @@ const ALL5 = (st) => [st, st, st, st, st];
 
 function choixMotif() {
   const ms = motifsLivres();
-  const choisi = CHOISI || (ms[1] || ms[0]).key;
+  const choisi = CHOISI || ms[0].key;
   const cartes = ms.map((m) => {
     const on = m.key === choisi;
-    const apercu = mosaic([ALL5('tenue'), ALL5('tenue'), ALL5('tenue'), ALL5('tenue')], 2, 46, { motif: m.key, label: 'Aperçu du motif ' + m.nom });
+    const apercu = mosaic([ALL5('tenue'), ['tenue', 'tenue', 'terre', 'tenue', 'tenue'], ['tenue', 'reprise', 'tenue', 'tenue', 'tenue'], ['tenue', 'tenue', 'encours', 'avenir', 'avenir']], 2, 46, { motif: m.key, label: 'Aperçu du motif ' + m.nom });
     return `
     <label style="${s({ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', padding: '16px 10px 14px', borderRadius: '18px', background: on ? C.blanc : 'transparent', border: on ? '2px solid ' + C.encre : '1.5px solid ' + C.trait, cursor: 'pointer', boxSizing: 'border-box' })}">
       <input type="radio" name="motif"${on ? ' checked' : ''} aria-label="${m.nom}" style="${s({ position: 'absolute', opacity: '0', width: '1px', height: '1px' })}">
@@ -60,13 +62,13 @@ function planche() {
   const rows = ms.map((m, i) => `
   <div style="${s({ display: 'grid', gridTemplateColumns: '236px 132px 96px 276px 268px', alignItems: 'center', gap: '36px', padding: '22px 0', borderTop: i ? '1px solid ' + C.chauxProfond : 'none' })}">
     <div style="${s({ display: 'flex', flexDirection: 'column', gap: '4px' })}">
-      <span style="${s({ fontFamily: F.kufi, fontWeight: '600', fontSize: '26px', lineHeight: '1.15', wordSpacing: '0.08em' })}">${m.nom}${m.key === (process.env.MOTIF_DEFAUT || 'fes') ? `<span style="${s({ marginLeft: '10px', fontFamily: F.texte, fontWeight: '500', fontSize: '13px', color: C.w3, verticalAlign: 'middle' })}">par défaut</span>` : ''}</span>
+      <span style="${s({ fontFamily: F.kufi, fontWeight: '600', fontSize: '26px', lineHeight: '1.15', wordSpacing: '0.08em' })}">${m.nom}${m.key === DEFAUT ? `<span style="${s({ marginLeft: '10px', fontFamily: F.texte, fontWeight: '500', fontSize: '13px', color: C.w3, verticalAlign: 'middle' })}">par défaut</span>` : ''}</span>
       <span style="${s({ fontSize: '14px', lineHeight: '1.45', color: C.encre2 })}">${m.origine}</span>
     </div>
     ${tile(132, ALL5('tenue'), { motif: m.key, label: m.nom + ' : carreau tenu' })}
     ${tile(96, jour, { motif: m.key, label: m.nom + ' : un jour mêlé' })}
     ${mosaic(fini.slice(0, 12), 6, 46, { motif: m.key, label: m.nom + ' : douze jours' })}
-    <div style="${s({ background: C.nuit, borderRadius: '14px', padding: '14px', display: 'flex', justifyContent: 'center' })}">${mosaic(aid.slice(0, 12), 6, 40, { motif: m.key, dark: true, label: m.nom + ' : carte de l’Aïd' })}</div>
+    <div style="${s({ background: C.nuit, borderRadius: '14px', padding: '14px', display: 'flex', justifyContent: 'center' })}">${mosaic(aid.slice(0, 12), 6, 40, { motif: m.key, dark: true, gouttiere: 0, label: m.nom + ' : carte de l’Aïd' })}</div>
   </div>`).join('');
 
   const regle = (t, d) => `<div style="${s({ display: 'flex', gap: '14px', padding: '11px 0', borderTop: '1px solid ' + C.chauxProfond })}"><span style="${s({ marginTop: '4px', flexShrink: '0' })}">${tile(18, ALL5('tenue'), { glaze: false, gap: 0.8, label: 'Règle' })}</span><div style="${s({ display: 'flex', flexDirection: 'column', gap: '2px' })}"><span style="${s({ fontWeight: '600', fontSize: '16px' })}">${t}</span><span style="${s({ fontSize: '14.5px', color: C.encre2, lineHeight: '1.45' })}">${d}</span></div></div>`;
@@ -94,8 +96,8 @@ function planche() {
     <section>
       <h2 style="${s({ margin: '0 0 8px', fontFamily: F.kufi, fontWeight: '600', fontSize: '24px', lineHeight: '1.2' })}">Où le motif s’applique</h2>
       ${regle('Partout où l’on voit ses jours.', 'Carreau du jour, mosaïque, widget, bouclier, carte de l’Aïd. Le changement vaut aussi pour les jours passés.')}
-      ${regle('Pas sur la marque.', 'L’icône, le logo et l’icône neutre restent le carreau de Fès. Le bouton Stop reste un octogone.')}
-      ${regle('Choisi dans les réglages, à tout moment.', 'Fès par défaut, à confirmer (D-16). Le choix reste sur le téléphone et n’est jamais envoyé.')}
+      ${regle('Pas sur la marque.', 'L’icône et le logo restent le carreau de Fès. L’icône neutre et le bouton Stop restent un octogone.')}
+      ${regle('Choisi dans les réglages, à tout moment.', 'Grenade par défaut, à confirmer (D-16). Le choix reste sur le téléphone et n’est jamais envoyé.')}
     </section>
   </div>
 </div>`;
@@ -104,6 +106,6 @@ function planche() {
 
 module.exports = {
   '17-choix-motif': { title: 'Choix du motif du carreau', html: choixMotif },
-  '18-motifs': { title: 'Les motifs du carreau', html: planche, w: 1280, h: 1400 },
+  '18-motifs': { title: 'Les motifs du carreau', html: planche, w: 1280, h: 650 + 177 * 4 },
 };
 module.exports._LIEUX = LIEUX;

@@ -154,7 +154,7 @@ Ces rendez-vous servent aux engagements du cercle, aux notifications et aux prop
 
 ### 4.10 Le motif du carreau
 
-L'utilisateur choisit le dessin de ses carreaux parmi les motifs de `design/motifs.json`, dans Réglages, « Motif du carreau » (écran 17). Le choix s'applique tout de suite, à tous les carreaux, jours passés compris. Le motif par défaut est une décision ouverte (`decisions.md`, D-16).
+L'utilisateur choisit le dessin de ses carreaux parmi les motifs de `design/motifs.json`, dans Réglages, « Motif du carreau » (écran 17). Le choix s'applique tout de suite, à tous les carreaux, jours passés compris. Quatre motifs sont proposés, dans cet ordre : Grenade, Fès, Séville et Bursa (`charte.md`, section 2.1). Le motif par défaut proposé est Grenade, à confirmer (`decisions.md`, D-16).
 
 - Le motif ne change que la forme des pièces. Le nombre de pièces, leur place, leurs couleurs, les six états et leurs textures sont les mêmes dans tous les motifs.
 - Il s'applique au carreau du jour, à la mosaïque, au widget, au bouclier et à la carte de l'Aïd. L'icône de l'app, le logo, l'icône neutre et le bouton Stop ne changent pas.
@@ -778,6 +778,7 @@ Les planches validées sont dans `design/`, en 390 × 844 points. Les textes ci-
 | 14 | Accueil 3/6 | Choix des habitudes. | 7.1 |
 | 15 | Réglages du verrou | Niveaux, description, règle d'assouplissement, prières, horaires avec méthode, apps toujours ouvertes. | 5 |
 | 16 | Sécurité alcool | Voir section 7.4. | 7.4 |
+| 17 | Motif du carreau | Les quatre motifs en cartes, chacune avec un aperçu de quatre carreaux (tenus, un écart, une reprise, la fenêtre en cours), son nom et son lieu ; le motif choisi est coché. Rappel : la mosaïque, le widget et la carte de l'Aïd suivent, l'icône ne change pas. Planche à valider avec la planche 18 (D-16). | 4.10 |
 
 ### 12.2 Écrans décrits, non dessinés
 
@@ -802,7 +803,6 @@ L'agent codeur les construit avec les composants des planches existantes. Aucun 
 | Mon temps d'écran | Voir section 7.8. Ouvert depuis la carte Défilement et le bilan du vendredi. |
 | Ajouter une limite du téléphone | Pas-à-pas en texte et en captures, pour iOS et pour Android. Section 7.8. |
 | Réglages | Verrou, apps à risque, apps toujours ouvertes, seuil tunnel, budget du jour, heures calmes, notifications, alarmes, mode voyage, option ja'farite, vendredi, gardien, motif du carreau, langue, données. |
-| Motif du carreau (écran 17) | Les motifs en cartes, chacune avec un aperçu de quatre carreaux, le motif choisi coché ; rappel que la mosaïque, le widget et la carte de l'Aïd suivent, et que l'icône ne change pas. Section 4.10. Il reste ici tant que les planches 17 et 18 (comparaison des motifs) ne sont pas validées. |
 | « Mes apps restent bloquées » | Accessible depuis Réglages et depuis la FAQ. Lève tous les boucliers et arrête toutes les surveillances. Confirmation en un geste. |
 | Mes données | Exporter (fichier chiffré par une phrase choisie), Tout effacer (confirmation), tableau exact de ce qui quitte le téléphone (cercle seulement). Aucun indicateur d'usage n'est envoyé (section 18). |
 | Ce que nous ne faisons pas | Page publique, aussi dans l'app : pas de compte obligatoire, pas de publicité, pas de traceur, pas de vente de données, pas de localisation envoyée, pas de vérification de la prière. Rappel factuel des affaires de revente de données de localisation par des apps musulmanes (2020 et 2021), sans nommer d'app ni d'éditeur. **[Relecture : juriste]** |

@@ -40,7 +40,7 @@ function cibles() {
     ['Le défilement sans fin', 'Réseaux, vidéos courtes, notifications', true, false],
     ['La cigarette, la chicha ou la vape', 'Avec un plan pour les heures de jeûne et les soirées', true, false],
     ['L’alcool', 'Quelques questions de sécurité d’abord', false, false],
-    ['Garder mon regard', 'Espace discret, verrouillé par Face ID, jamais partagé', false, true],
+    ['Garder mon regard', 'Espace discret, verrouillé, jamais partagé', false, true],
     ['Les paris et jeux d’argent', 'Pause des apps de paris, aide spécialisée', false, false],
   ];
   const rows = opts.map(([t, sub, on, discret]) => `
@@ -76,13 +76,13 @@ function verrouReglages() {
   const prieres = [['Fajr', '06 h 43', true], ['Dhuhr', '13 h 04', true], ['Asr', '15 h 48', true], ['Maghrib', '18 h 17', true], ['Isha', '19 h 26', true]];
   const rows = prieres.map(([n, h, on], i) => `<div style="${s({ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '52px', borderTop: i ? '1px solid ' + C.chauxProfond : 'none' })}"><span style="${s({ width: '10px', height: '10px', borderRadius: '2px', background: C[L.WIN[i]], transform: 'rotate(45deg)' })}"></span><span style="${s({ flex: '1', fontWeight: '500' })}">${n}</span><span style="${s({ color: C.encre2, fontSize: '15px', fontVariantNumeric: 'tabular-nums' })}">${h}</span>${sw(on, 'Verrou à ' + n)}</div>`).join('');
   const inner = `
-<div style="${s({ padding: '56px 24px 0', display: 'flex', flexDirection: 'column', gap: '16px' })}">
+<div style="${s({ padding: '56px 24px 0', display: 'flex', flexDirection: 'column', gap: '14px' })}">
   <div style="${s({ display: 'flex', alignItems: 'center', gap: '8px' })}">
     <button type="button" aria-label="Retour" style="${s({ width: '40px', height: '40px', marginLeft: '-8px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', cursor: 'pointer' })}">${icon('back', 22, C.encre, 2)}</button>
   </div>
   <div style="${s({ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '-8px' })}">
     ${h1('Verrou des prières', { size: 28 })}
-    ${p('À l’adhan, tes apps choisies se mettent en pause jusqu’à ce que tu aies prié.', { size: 15.5, color: C.encre2 })}
+    ${p('Après l’adhan, tes apps choisies se mettent en pause jusqu’à ta prière, au plus tard jusqu’à la fin de son temps.', { size: 15.5, color: C.encre2 })}
   </div>
   <div role="radiogroup" aria-label="Rigueur du verrou" style="${s({ display: 'flex', gap: '4px', padding: '4px', borderRadius: '14px', background: C.chauxProfond })}">${seg}</div>
   ${p('Ferme : tes apps se mettent en pause 10 minutes après l’adhan. Elles se rouvrent quand tu touches « J’ai prié » ou quand le téléphone reste posé 6 minutes.', { size: 14.5, color: C.encre, lh: '1.45', margin: '-4px 0 0' })}
@@ -90,7 +90,7 @@ function verrouReglages() {
   <div style="${s({ background: C.blanc, borderRadius: '18px', padding: '4px 16px' })}">${rows}</div>
   <div style="${s({ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '14px', lineHeight: '1.45', color: C.encre2 })}">
     <span>Méthode : 12° (Musulmans de France), Asr selon la majorité. <a href="#" style="${s({ color: C.encre, fontWeight: '500' })}">Changer de méthode ou de mosquée</a></span>
-    <span>Toujours ouverts : Téléphone, Messages, Plans, Coran.</span>
+    <span>Toujours ouverts : Téléphone, Messages, Plans, Réglages, Mahla.</span>
   </div>
 </div>`;
   return screen(inner);
@@ -102,15 +102,15 @@ function securiteAlcool() {
   <div style="${s({ display: 'flex', alignItems: 'center', gap: '10px', color: C.encre2, fontSize: '14px' })}">${icon('shield', 20, C.encre2, 2)}<span>Ta sécurité d’abord</span></div>
   <div style="${s({ marginTop: '20px', display: 'flex', flexDirection: 'column', gap: '12px' })}">
     ${h1('Avant d’arrêter l’alcool d’un coup, parles-en à un médecin.', { size: 26 })}
-    ${p('Ce que tu décris peut vouloir dire que ton corps s’est habitué à l’alcool. Un arrêt brutal peut alors provoquer tremblements, convulsions ou confusion. Arrêter avec l’aide d’un médecin évite ces risques.', { size: 16 })}
-    ${p('Ce n’est pas un échec : c’est la façon sûre de commencer.', { size: 16, color: C.encre2 })}
+    ${p('Ce que tu décris peut vouloir dire que ton corps s’est habitué à l’alcool. Un arrêt brutal peut alors provoquer tremblements, convulsions ou confusion. Arrêter avec l’aide d’un médecin réduit fortement ces risques.', { size: 16 })}
+    ${p('C’est la façon prudente de commencer.', { size: 16, color: C.encre2 })}
   </div>
   <a href="#" style="${s({ marginTop: '22px', display: 'flex', alignItems: 'center', gap: '14px', padding: '16px', borderRadius: '18px', background: C.blanc, textDecoration: 'none', color: C.encre })}">
     <span style="${s({ width: '44px', height: '44px', borderRadius: '12px', background: C.encre, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' })}">${icon('phone', 22, '#FFFFFF', 2)}</span>
     <span style="${s({ flex: '1', display: 'flex', flexDirection: 'column', gap: '1px' })}">
       <span style="${s({ fontWeight: '600', fontSize: '16px' })}">Alcool Info Service</span>
       <span style="${s({ fontSize: '15px', fontVariantNumeric: 'tabular-nums' })}">0 980 980 930</span>
-      <span style="${s({ fontSize: '13.5px', color: C.encre2 })}">7 jours sur 7, de 8 h à 2 h, anonyme</span>
+      <span style="${s({ fontSize: '13.5px', color: C.encre2 })}">7 jours sur 7, de 8 h à 23 h, anonyme</span>
     </span>
     ${icon('chevron', 20, C.encre2)}
   </a>
@@ -135,7 +135,7 @@ function charte() {
   const sec = (t) => `<h2 style="${s({ margin: '0 0 18px', fontFamily: F.kufi, fontWeight: '600', fontSize: '24px', lineHeight: '1.2', wordSpacing: '0.08em' })}">${t}</h2>`;
   const etats = [
     ['tenue', 'Tenue', 'Émaillée, à sa couleur.'],
-    ['reprise', 'Reprise', 'Manquée, puis rattrapée : filet d’or.'],
+    ['reprise', 'Reprise', 'Manquée, puis la suivante tenue : filet d’or.'],
     ['terre', 'En terre', 'Manquée. Terre cuite, jamais rouge.'],
     ['dispense', 'Dispense', 'Pause discrète, sans raison à donner.'],
     ['encours', 'En cours', 'Fenêtre ouverte maintenant.'],
