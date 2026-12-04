@@ -15,7 +15,7 @@ Avec un serveur, le cron fait le même travail : voir [deploy/README.md](../READ
 | `environments/radar-decalage.yaml` | Le conteneur et son réseau, limité à GitHub et aux sources du radar |
 | `memory_stores/radar-historique.yaml` | La mémoire gardée d'un lundi à l'autre (profil, commerce, semaine précédente, journal) |
 | `deployments/radar-lundi.md` | La planification : chaque lundi à 5 h 41, heure du Maroc, 5 $ au plus |
-| `historique.py` | L'instantané, la comparaison d'une semaine à l'autre et le rappel de la semaine passée, que l'agent lance lui-même |
+| `historique.py` | L'instantané, la comparaison d'une semaine à l'autre et le rappel de la semaine passée, que l'agent lance lui-même ; il remet aussi l'instantané du plan avant `radar semaine` et le garde ensuite, jamais vide ni moins complet |
 
 ## Avant de commencer
 

@@ -84,16 +84,19 @@ La page sait afficher trois jeux privés, s'ils existent. Sinon, leur bloc reste
 
 ## 4. L'historique d'une semaine à l'autre
 
-Chaque export garde un instantané de la semaine dans
-`<espace>/instantanes/instantane-AAAA-MM-JJ.json` (le lundi de la semaine). Il en garde 26.
+Le plan du lundi (`radar semaine`) et chaque export gardent un instantané de la semaine dans
+`<espace>/instantanes/instantane-AAAA-MM-JJ.json` (le lundi de la semaine). Il en reste 26.
+Un export d'un jour passé (`--jour`) ne remplace pas un instantané pris un jour plus récent.
 Le jeu `changements` compare avec l'instantané d'une semaine précédente : produit qui arrive
 à Fès, app qui apparaît, tendance qui s'installe dans une ville, recherche nouvelle au Maroc.
 
-- **Sur le serveur**, l'historique brut (`data/raw`) est durable et suffit : les instantanés
-  s'accumulent tout seuls.
-- **Dans un espace éphémère** (une session Claude, l'agent de la Console), l'espace repart de
-  zéro. `instantane.json` est un jeu comme les autres : publiez-le avec eux, puis relisez-le
-  avant l'export suivant et passez-le avec `--precedent`.
+- **Sur le serveur**, le cron lance `radar-run semaine` chaque lundi : il écrit l'instantané de
+  la semaine, sans attendre un export. Les instantanés s'accumulent ainsi d'un lundi à l'autre.
+- **Avec l'agent de la Console**, l'espace repart de zéro. L'agent remet l'instantané de sa
+  mémoire dans `<espace>/instantanes` avant le plan, puis garde le nouveau, jamais vide ni moins
+  complet (`deploy/console/historique.py`).
+- **Dans une autre session éphémère**, `instantane.json` est un jeu comme les autres : publiez-le
+  avec eux, puis relisez-le avant l'export suivant et passez-le avec `--precedent`.
 
 ## 5. Les jeux publics
 

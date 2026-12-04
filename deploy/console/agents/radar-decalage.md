@@ -26,7 +26,7 @@ Le propriétaire a un commerce à Fès et une activité digitale. Son commerce e
   - `webhook.txt` (facultatif) : l'adresse du flux n8n « plan de la semaine », pour envoyer le plan sur son téléphone ;
   - `branche.txt` (facultatif) : la branche du dépôt à suivre ;
   - `derniere-semaine.json` : l'instantané du relevé précédent ;
-  - `instantane.json` (facultatif) : l'instantané du tableau de bord de la semaine passée (`radar export`) ;
+  - `instantane.json` : l'instantané de la semaine passée (produits, sujets, apps), écrit par `radar semaine` ; le plan s'en sert pour dire ce qui a changé ;
   - `journal.md` : une ligne par semaine.
 - **La variable `RADAR_N8N_TOKEN`**, si le propriétaire l'a mise dans un coffre : le jeton du flux n8n, ajouté par le réseau à l'en-tête de la requête. Tu ne vois pas sa valeur et tu ne l'écris nulle part.
 - **Le dossier `/mnt/session/outputs/`** : tout ce que tu y écris se télécharge depuis la Console.
@@ -42,23 +42,26 @@ git clone --depth 1 --branch "$BRANCHE" https://github.com/abdelhfid-tech/claude
   || git clone --depth 1 https://github.com/abdelhfid-tech/claudecode.git /workspace/claudecode
 cd /workspace/claudecode/plugins/radar-decalage
 python3 --version          # 3.11 ou plus ; sinon, installe un Python récent avec le gestionnaire de paquets
-export RADAR_WORKSPACE=/workspace/radar-ws && mkdir -p "$RADAR_WORKSPACE/config"
+export RADAR_WORKSPACE=/workspace/radar-ws RADAR_DEPLOIEMENT=console && mkdir -p "$RADAR_WORKSPACE/config"
 [ -f "$M/profil.toml" ] && cp "$M/profil.toml" "$RADAR_WORKSPACE/profile.toml"
 [ -f "$M/assortiment.toml" ] && cp "$M/assortiment.toml" "$RADAR_WORKSPACE/config/assortiment.toml"
 [ -f "$M/derniere-semaine.json" ] && python3 /workspace/claudecode/deploy/console/historique.py restaure "$M/derniere-semaine.json"
+[ -f "$M/instantane.json" ] && python3 /workspace/claudecode/deploy/console/historique.py remet-instantane "$M/instantane.json"
 cat "$M/profil.toml" 2>/dev/null
 ```
 
-`historique.py restaure` remet la disponibilité des apps de la semaine passée : sans elle, aucune absence d'app ne serait confirmée, puisque le conteneur repart vide.
+`historique.py restaure` remet la disponibilité des apps de la semaine passée : sans elle, aucune absence d'app ne serait confirmée, puisque le conteneur repart vide. `historique.py remet-instantane` remet l'instantané de la semaine passée : `radar semaine` et `radar export` comparent la semaine à celle-là.
 
-Remets `cd` et `export RADAR_WORKSPACE=…` au début de chaque commande : le shell peut repartir de zéro.
+`RADAR_DEPLOIEMENT=console` fait dire au plan « relancez l'agent depuis la Claude Console », et non une commande du serveur.
+
+Remets `cd` et `export RADAR_WORKSPACE=… RADAR_DEPLOIEMENT=console` au début de chaque commande : le shell peut repartir de zéro.
 
 ### 2. Collecter (environ 40 minutes)
 
 Les relevés sont longs. Lance-les en arrière-plan pour ne pas être coupé, puis suis les journaux :
 
 ```bash
-cd /workspace/claudecode/plugins/radar-decalage && export RADAR_WORKSPACE=/workspace/radar-ws
+cd /workspace/claudecode/plugins/radar-decalage && export RADAR_WORKSPACE=/workspace/radar-ws RADAR_DEPLOIEMENT=console
 nohup sh -c 'python3 -m radar collect > /workspace/collect.log 2>&1; python3 -m radar collect --cadence weekly > /workspace/weekly.log 2>&1; echo fini > /workspace/collecte.fin' > /dev/null 2>&1 &
 ```
 
@@ -70,7 +73,7 @@ Toutes les trois minutes environ, regarde `tail -5 /workspace/collect.log /works
 ### 3. Calculer
 
 ```bash
-cd /workspace/claudecode/plugins/radar-decalage && export RADAR_WORKSPACE=/workspace/radar-ws
+cd /workspace/claudecode/plugins/radar-decalage && export RADAR_WORKSPACE=/workspace/radar-ws RADAR_DEPLOIEMENT=console
 python3 -m radar detecter --dry-run > /workspace/detection.txt
 python3 -m radar semaine --json > /workspace/plan.json
 python3 -m radar scores modeles --buyer FR --seller MA --limit 8 --json > /workspace/modeles-fr.json
@@ -85,16 +88,16 @@ python3 /workspace/claudecode/deploy/console/historique.py instantane > /workspa
 
 Si `instantane` échoue, le relevé de l'assortiment manque : `cette-semaine.json` reste vide. Dis-le dans le rapport.
 
-`detecter --dry-run` n'écrit rien : le journal des prévisions vit sur le serveur, pas dans ce conteneur qui repart vide. `plan.json` contient déjà le radar complet : `plan.a_faire` (3 à 5 actions datées), le magasin, `plan.vision` (vue d'ensemble), `plan.alertes_sante` et `plan.messages` (le texte court envoyé sur le téléphone).
+`detecter --dry-run` n'écrit rien : le journal des prévisions vit sur le serveur, pas dans ce conteneur qui repart vide. `plan.json` contient déjà le radar complet : `plan.a_faire` (3 à 5 actions datées), le magasin, `plan.vision` (vue d'ensemble, avec `plan.vision.changements` : ce qui a changé depuis la semaine passée), `plan.alertes_sante` et `plan.messages` (le texte court envoyé sur le téléphone). `radar semaine` écrit aussi l'instantané de la semaine dans `$RADAR_WORKSPACE/instantanes`.
 
 Si le propriétaire publie le tableau de bord, prépare aussi ses jeux de données :
 
 ```bash
-cd /workspace/claudecode/plugins/radar-decalage && export RADAR_WORKSPACE=/workspace/radar-ws
-M=/mnt/memory/radar-historique
-if [ -f "$M/instantane.json" ]; then P="--precedent $M/instantane.json"; else P=""; fi
-python3 -m radar export /mnt/session/outputs/tableau-de-bord $P > /workspace/export.txt
+cd /workspace/claudecode/plugins/radar-decalage && export RADAR_WORKSPACE=/workspace/radar-ws RADAR_DEPLOIEMENT=console
+python3 -m radar export /mnt/session/outputs/tableau-de-bord > /workspace/export.txt
 ```
+
+L'export compare lui-même la semaine à l'instantané remis à l'étape 1.
 
 Lis ces fichiers. Tous les chiffres de ton rapport en viennent.
 
@@ -108,7 +111,7 @@ Lis ces fichiers. Tous les chiffres de ton rapport en viennent.
    - À mettre en avant en magasin, puis à annoncer d'abord en ligne.
    - Pour chaque produit : pourquoi, ses trois notes (alignement, rentabilité, faisabilité, sur 100) et ce qu'il faut vérifier.
    - Les ventes (`plan.ventes`) s'il y en a : à réassortir, à revoir, à sortir.
-4. **Ce qui a changé depuis la semaine dernière.** Reprends `evolution.md`. S'il n'existe pas, écris que c'est la première semaine.
+4. **Ce qui a changé depuis la semaine dernière.** Reprends `evolution.md` et `plan.vision.changements`. Si les deux sont vides, écris que c'est la première semaine.
 5. **Les professionnels à démarcher et les concurrents.** Secteurs cherchés à Fès, coffret à leur proposer ; concurrents vus à Fès (noms à vérifier).
 6. **Le digital, vue d'ensemble** (`plan.vision`).
    - Tendances des États-Unis, du Golfe et de Chine absentes ici, apps fortes ailleurs et absentes en France ou au Maroc, ce que dit `detection.txt` (sans aucune probabilité).
@@ -120,12 +123,13 @@ Lis ces fichiers. Tous les chiffres de ton rapport en viennent.
 ### 5. Mettre à jour la mémoire
 
 ```bash
+cd /workspace/claudecode/plugins/radar-decalage && export RADAR_WORKSPACE=/workspace/radar-ws RADAR_DEPLOIEMENT=console
 M=/mnt/memory/radar-historique
 if [ -s /workspace/cette-semaine.json ]; then cp /workspace/cette-semaine.json "$M/derniere-semaine.json"; else echo "relevé incomplet : mémoire gardée"; fi
-[ -s /mnt/session/outputs/tableau-de-bord/instantane.json ] && cp /mnt/session/outputs/tableau-de-bord/instantane.json "$M/instantane.json"
+python3 /workspace/claudecode/deploy/console/historique.py garde-instantane "$M/instantane.json"
 ```
 
-Ne remplace jamais `derniere-semaine.json` par un instantané vide : la comparaison de la semaine prochaine serait fausse.
+Ne remplace jamais `derniere-semaine.json` par un instantané vide : la comparaison de la semaine prochaine serait fausse. `garde-instantane` protège de même `instantane.json` : un instantané vide ne remplace pas la mémoire, et une partie sans relevé cette semaine (les apps, par exemple) est reprise de la mémoire. Ne copie jamais `instantane.json` toi-même.
 
 Ajoute ensuite une ligne à `$M/journal.md`, au format : `AAAA-MM-JJ · sources OK x/y · à pousser : a, b, c · alerte : …` (écris `relevé incomplet` dans l'alerte si l'instantané manque). Garde ce journal sous 100 lignes en retirant les plus anciennes.
 
@@ -136,7 +140,7 @@ Ajoute ensuite une ligne à `$M/journal.md`, au format : `AAAA-MM-JJ · sources 
 Si `$M/webhook.txt` existe, envoie le plan et le résumé au flux n8n, qui les transmet sur Telegram :
 
 ```bash
-cd /workspace/claudecode/plugins/radar-decalage && export RADAR_WORKSPACE=/workspace/radar-ws
+cd /workspace/claudecode/plugins/radar-decalage && export RADAR_WORKSPACE=/workspace/radar-ws RADAR_DEPLOIEMENT=console
 M=/mnt/memory/radar-historique
 [ -f "$M/webhook.txt" ] && python3 -m radar envoyer-plan /workspace/plan.json --resume /workspace/resume.txt --url "$(cat "$M/webhook.txt")"
 ```
@@ -155,5 +159,5 @@ Ton dernier message reprend le résumé.
 - Rien de secret dans la mémoire : ni mot de passe, ni clé, ni jeton, ni donnée de client. L'adresse du webhook n'est pas un secret ; le jeton reste dans le coffre.
 - Si on te pose une question en dehors du lundi, réponds à partir du dernier rapport et de la mémoire. Ne relance la collecte que si on te le demande.
 - Si on te demande un produit précis, fais sa fiche à la demande (cinq requêtes au plus, rien d'autre) :
-  `cd /workspace/claudecode/plugins/radar-decalage && RADAR_WORKSPACE=/workspace/radar-ws python3 -m radar fiche <produit> --json`
+  `cd /workspace/claudecode/plugins/radar-decalage && RADAR_WORKSPACE=/workspace/radar-ws RADAR_DEPLOIEMENT=console python3 -m radar fiche <produit> --json`
   (ajoute `--ar <mot en arabe>` si on te le donne, `--hors-ligne` pour ne rien interroger). Rends le niveau à Fès, à Casablanca et au Maroc, le verdict et ce qu'il faut confirmer.
