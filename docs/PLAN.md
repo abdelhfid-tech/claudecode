@@ -32,7 +32,7 @@ Version 2, validée sur le principe le 28 novembre 2026.
 
 **Constat de la grille sous vos contraintes** : avec 10 h par semaine et 1 000 € au plus, 15 des 19 archétypes de l'étude sont écartés (exploitation au-delà de 25 h par mois, ou construction au-delà de 12 mois). Il faut des versions réduites des services rentables, avec une offre à prix fixe, et les archétypes légers des études complémentaires.
 
-**Vos réponses du 28 novembre** (détail en section 14) : dépôt public, contenu réactif au niveau A, structure juridique à définir, Basma Home sans lien avec le projet, serveur Hostinger avec n8n déjà disponible.
+**Vos réponses du 28 novembre** (détail en section 14) : dépôt public, contenu réactif au niveau A, structure juridique à définir, une société existante de l'utilisateur, sans lien avec le projet, serveur Hostinger avec n8n déjà disponible.
 
 **Prochaines étapes** : installation sur votre serveur et début du pilote de 14 jours, import du flux n8n, intégration des archétypes complémentaires et des versions réduites, backtest pré-enregistré, tableau de bord, premier brief réel.
 
@@ -459,7 +459,7 @@ La collecte passe en premier, parce qu'une arrivée non capturée ne se date plu
 
 **Prises le 28 novembre 2026**
 1. **Plan** : validé dans son principe.
-2. **Profil** : résident en France et au Maroc, darija maîtrisée, aucun canal ni audience existants. Basma Home (SARL de vente au détail à Fès) n'a aucun lien avec ce projet : elle n'entre pas dans le profil.
+2. **Profil** : résident en France et au Maroc, darija maîtrisée, aucun canal ni audience existants. Une société existante de l'utilisateur, sans lien avec le projet, n'entre pas dans le profil.
 3. **Dépôt** : reste public. Conséquence : aucune donnée collectée n'y entre ; la collecte tourne sur votre serveur Hostinger.
 4. **Contenu réactif** : niveau A, brouillons validés par vous avant toute publication (section 3).
 5. **Structure juridique** : à définir. À vérifier avec un expert-comptable avant le premier encaissement : micro-entreprise en France, auto-entrepreneur au Maroc, ou facturation par une société existante si son objet le permet. Les portes acheteur et vendeur du radar (module C) en dépendent.
