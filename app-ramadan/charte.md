@@ -8,7 +8,7 @@
 
 ## 1. L'idée visuelle
 
-**Le zellige.** Un jour est un carreau ; les cinq pièces du carreau sont les cinq fenêtres entre deux prières. Les coins suivent la course du soleil, et la nuit occupe le cœur. Trente carreaux posés côte à côte forment la mosaïque du mois, et l'étoile apparaît quand les nuits sont tenues.
+**Le zellige.** Un jour est un carreau ; les cinq pièces du carreau sont les cinq fenêtres entre deux prières. Les coins suivent la course du soleil, et la nuit occupe le cœur. Trente carreaux posés côte à côte forment la mosaïque du mois, et le dessin du zellige apparaît à mesure que les fenêtres sont tenues.
 
 C'est le seul élément fort de l'interface. Le reste est calme : fonds de chaux, encre profonde, aucune décoration qui ne porte une information.
 
@@ -20,11 +20,11 @@ C'est le seul élément fort de l'interface. Le reste est calme : fonds de chaux
 | coin haut droit | Dhuhr à Asr | miel | `#E3A72F` |
 | coin bas droit | Asr à Maghrib | émeraude | `#1F7A5A` |
 | coin bas gauche | Maghrib à Isha | aubergine | `#6B2D5C` |
-| octogone central | Isha à Fajr | cobalt | `#2743B8` |
+| pièce centrale | Isha à Fajr | cobalt | `#2743B8` |
 
 **Géométrie.**
-- Les coins sont des triangles dont le côté vaut 36 % du côté du carreau. L'octogone occupe le reste.
-- Les pièces sont séparées par un joint de 3,5 % du côté, au moins 1,2 point.
+- La forme des pièces dépend du motif choisi par l'utilisateur (section 2.1). Dans le motif Fès, les coins sont des triangles dont le côté vaut 36 % du côté du carreau, et l'octogone central occupe le reste.
+- Les pièces sont séparées par un joint de 3,5 % du côté, au moins 1,2 point, multiplié par le facteur de joint du motif. Chaque pièce est décalée vers l'intérieur de la moitié du joint.
 - Un léger émail (reflet clair décalé vers le haut et la gauche) s'ajoute aux pièces tenues dès 24 points de côté.
 
 **Les six états**, qui se distinguent aussi sans la couleur (EX-ACC-02) :
@@ -32,11 +32,11 @@ C'est le seul élément fort de l'interface. Le reste est calme : fonds de chaux
 | État | Rendu | Sens |
 |---|---|---|
 | Tenue | pleine, à sa couleur, émaillée | la fenêtre s'est terminée sans écart |
-| En terre | terre cuite `#C8A98C`, texture fine | un écart a été déclaré ; jamais de rouge |
-| Reprise | terre cuite avec un filet d'or `#D9A93A` | la fenêtre suivante a été tenue |
+| En terre | terre cuite `#C8A98C`, semis de points `#8F6F52` (opacité 0,8 sous 60 points de côté, 0,55 au-delà) | un écart a été déclaré ; jamais de rouge |
+| Reprise | terre cuite avec un filet d'or `#D9A93A`, doublé à l'intérieur d'un trait d'or sombre `#7A5A16` | la fenêtre suivante a été tenue |
 | En cours | couleur de la fenêtre à 30 % d'opacité, contour de la couleur pleine | la fenêtre ouverte maintenant |
 | À venir | contour seul `#CBD3D0` | pas encore commencée |
-| Dispense | presque blanc `#FBFCFC`, hachures fines | journée en Pause, sans motif |
+| Dispense | presque blanc `#FBFCFC`, hachures fines | journée en Pause, aucune raison demandée |
 
 **Sur les images partagées**, seules deux apparences existent : tenue ou non tenue (EX-PAR-01).
 
