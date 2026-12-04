@@ -121,7 +121,6 @@ Un seul dépôt, créé sur un compte du décideur.
 | Tuile des réglages rapides | Stop. |
 | Récepteur de démarrage | Relance le service après un redémarrage. La compatibilité du type `specialUse` avec un lancement au démarrage sur Android 15 est **à vérifier**. |
 | Battement de cœur | Le service écrit l'heure de son dernier passage. Si elle date de plus de 2 minutes quand l'app s'ouvre, l'accueil affiche « Verrou inactif : réparer » (EX-AND-03). |
-
 | Relevé du temps d'écran | Totaux par app et par fenêtre de prière, à la minute, dans la base chiffrée, exclus de la sauvegarde, gardés 40 jours (cahier, section 7.8). Sur Android 8 et 8.1, le système ne donne pas les événements d'écran éteint : le service écoute `ACTION_SCREEN_OFF`. La ligne de base vient de `queryUsageStats`, sur les jours disponibles. |
 
 **Téléphones à faible mémoire.** Depuis Android 10, `SYSTEM_ALERT_WINDOW` ne peut pas être accordée sur les téléphones Android Go et à faible mémoire : `canDrawOverlays()` y reste faux ([changements de comportement d'Android 10](https://developer.android.com/about/versions/10/behavior-changes-all)). L'app le détecte avec `ActivityManager.isLowRamDevice()` et le dit à l'accueil (EX-AND-05). Sur ces téléphones, l'accueil ne propose pas « Verrou inactif : réparer » (EX-AND-03) : aucune réparation n'existe. Le comportement des versions Go 11 à 16 et du Tecno de test reste à vérifier (`risques.md`, R6).

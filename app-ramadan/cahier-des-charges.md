@@ -387,7 +387,7 @@ Elle est active par défaut pour l'habitude Défilement et désactivable.
 **À l'ouverture.** Une app à risque ouverte hors d'une pause de prière affiche un bouclier. Celui-ci mène à l'écran d'intention : « Tu ouvres Instagram. Pour quoi faire ? »
 - Quatre intentions sont proposées : répondre à quelqu'un, publier quelque chose, chercher une information, rien de précis par réflexe.
 - « Je n'y vais pas » ferme l'écran.
-- « Continuer » devient actif après 5 secondes. Il ouvre une séance de 10 minutes d'usage, après laquelle l'app se remet en pause.
+- « Continuer » devient actif après 5 secondes. Il ouvre une séance de 10 minutes d'usage, après laquelle l'app se remet en pause. Sur iOS, la séance peut durer jusqu'à 15 minutes (`architecture.md`, section 5.3).
 
 **À la fin de la séance.** Le bouclier rappelle l'intention choisie : « Tu étais venu pour répondre à quelqu'un. C'est fait ? »
 
@@ -424,7 +424,7 @@ Les deux plateformes sont visées pour le Ramadan 2027 **[D-1]**. Les fonctions 
 | Mon temps d'écran (7.8) | Extension Report : le système dessine la vue, l'app ne voit pas les chiffres ; à l'heure près | Écran de l'app, à la minute, 40 jours gardés sur le téléphone, hors sauvegarde |
 | Téléphone posé | App ouverte, écran vers le bas | Identique |
 | Filtre de contenu adulte | Filtre du système | Pas de filtre dans l'app en V1 : un guide pas à pas pour régler un DNS privé filtrant |
-| Heure automatique imposée | Oui | Non disponible ; l'app compare l'heure du système à l'heure du réseau et ignore une heure manifestement modifiée |
+| Heure automatique imposée | Oui | Non disponible. Sur Android 13 et plus, l'app compare l'heure du système à l'heure du réseau et ignore une heure manifestement modifiée. Avant Android 13, elle vérifie seulement que l'heure automatique est activée |
 | Alarmes de Fajr et du suhoor | AlarmKit (iOS 26 et plus) | Alarme exacte, si l'utilisateur l'autorise dans « Alarmes et rappels » |
 | Protection contre la désinstallation | Non utilisée en V1 : des réglages restés coincés après désinstallation sont signalés (voir `architecture.md`, section 4.2) | Aucune |
 | Santé du verrou | — | Un écran « Verrou inactif : réparer » apparaît quand une autorisation manque ou que le système a arrêté le service |
@@ -435,7 +435,7 @@ Les deux plateformes sont visées pour le Ramadan 2027 **[D-1]**. Les fonctions 
 |---|---|---|
 | EX-AND-01 | Le bouclier apparaît en moins d'une seconde après l'ouverture d'une app à risque. | Mesure sur un Samsung, un Xiaomi, un Tecno et un Pixel. |
 | EX-AND-02 | Le verrou survit 24 heures sans ouverture de l'app, écran éteint, sur batterie et téléphone immobile. | Test d'endurance sur les quatre appareils, complété par `adb shell dumpsys deviceidle force-idle`. |
-| EX-AND-03 | Quand une autorisation manque ou que le service est arrêté, l'accueil affiche « Verrou inactif : réparer » à la prochaine ouverture. | Retirer chaque autorisation, puis forcer l'arrêt de l'app. |
+| EX-AND-03 | Quand une autorisation manque ou que le service est arrêté, l'accueil affiche « Verrou inactif : réparer » à la prochaine ouverture. Sur un téléphone visé par EX-AND-05, l'affichage par-dessus les autres apps ne déclenche pas ce message : aucune réparation n'existe. | Retirer chaque autorisation, puis forcer l'arrêt de l'app. Sur un téléphone Android Go, aucun message pour l'affichage par-dessus les autres apps. |
 | EX-AND-04 | Aucun service d'accessibilité ni VPN dans la V1. | Revue du manifeste. |
 | EX-AND-05 | Sur un téléphone qui refuse l'affichage par-dessus les autres apps, l'accueil le dit avant toute demande d'autorisation, sans promettre de bouclier. | Téléphone Android Go, ou émulateur à faible mémoire. |
 
@@ -481,7 +481,7 @@ Chaque question se répond par oui, non ou « Je ne sais pas ». « Je ne sais p
 **Résultat.**
 - **Une seule réponse positive** suffit à afficher l'écran 16 : « Avant d'arrêter l'alcool d'un coup, parles-en à un médecin. »
 - Après « J'ai compris, continuer », le module fonctionne en **mode accompagné** :
-  - l'objectif proposé est « parler à un médecin avant J1 », pas l'arrêt ;
+  - l'objectif proposé est « parler à un médecin avant J1 », pas l'arrêt. Si le module est activé après J1, l'objectif proposé est « parler à un médecin avant d'arrêter » ;
   - aucun objectif d'arrêt brutal n'est proposé ;
   - la carte d'urgence reste visible en permanence dans le module.
 - Si toutes les réponses sont négatives, le même avertissement reste affiché en tête du module, en plus petit : « Si tu bois beaucoup ou souvent, n'arrête pas d'un coup sans avis médical. »
@@ -551,6 +551,7 @@ Chaque question se répond par oui, non ou « Je ne sais pas ». « Je ne sais p
 | EX-HAB-02 | Une seule réponse positive affiche l'écran 16, quelle que soit la combinaison. | Tester les 81 combinaisons (oui, non, je ne sais pas) : l'écran 16 apparaît dans 80 cas, l'avertissement réduit dans 1 cas. |
 | EX-HAB-03 | Les réponses question par question ne sont pas conservées. | Inspection du stockage après le repérage : seuls « positif ou non » et la date sont présents. |
 | EX-HAB-08 | Aucun score, aucun niveau de dépendance n'est calculé ni affiché nulle part dans l'app. | Revue du code et des écrans. |
+| EX-HAB-09 | Le module Alcool est fermé à qui a déclaré moins de 18 ans. | Choisir « 16-17 ans » : l'option Alcool n'apparaît pas à l'écran 14. |
 | EX-HAB-04 | Ni le mot « alcool » ni le nom du module Regard n'apparaissent hors de l'espace discret, du choix des habitudes (écran 14) et du repérage alcool (écran 16 compris). | Revue des notifications, widgets, écran 01, carte de l'Aïd, cercle. |
 | EX-HAB-05 | L'espace discret exige Face ID, Touch ID ou le code de l'appareil à chaque ouverture, et se reverrouille après 60 secondes en arrière-plan. | Ouvrir l'espace, passer 61 s dans une autre app, revenir : authentification demandée. |
 | EX-HAB-06 | Le module Regard est fermé à qui a déclaré moins de 18 ans. | Déclarer 17 ans : l'option n'apparaît pas à l'écran 14. |
@@ -777,7 +778,6 @@ Les planches validées sont dans `design/`, en 390 × 844 points. Les textes ci-
 | 14 | Accueil 3/6 | Choix des habitudes. | 7.1 |
 | 15 | Réglages du verrou | Niveaux, description, règle d'assouplissement, prières, horaires avec méthode, apps toujours ouvertes. | 5 |
 | 16 | Sécurité alcool | Voir section 7.4. | 7.4 |
-| 17 | Motif du carreau | Les motifs en cartes, chacune avec un aperçu de quatre carreaux, le motif choisi coché ; rappel que la mosaïque, le widget et la carte de l'Aïd suivent, et que l'icône ne change pas. La planche 18 compare les motifs. | 4.10 |
 
 ### 12.2 Écrans décrits, non dessinés
 
@@ -802,6 +802,7 @@ L'agent codeur les construit avec les composants des planches existantes. Aucun 
 | Mon temps d'écran | Voir section 7.8. Ouvert depuis la carte Défilement et le bilan du vendredi. |
 | Ajouter une limite du téléphone | Pas-à-pas en texte et en captures, pour iOS et pour Android. Section 7.8. |
 | Réglages | Verrou, apps à risque, apps toujours ouvertes, seuil tunnel, budget du jour, heures calmes, notifications, alarmes, mode voyage, option ja'farite, vendredi, gardien, motif du carreau, langue, données. |
+| Motif du carreau (écran 17) | Les motifs en cartes, chacune avec un aperçu de quatre carreaux, le motif choisi coché ; rappel que la mosaïque, le widget et la carte de l'Aïd suivent, et que l'icône ne change pas. Section 4.10. Il reste ici tant que les planches 17 et 18 (comparaison des motifs) ne sont pas validées. |
 | « Mes apps restent bloquées » | Accessible depuis Réglages et depuis la FAQ. Lève tous les boucliers et arrête toutes les surveillances. Confirmation en un geste. |
 | Mes données | Exporter (fichier chiffré par une phrase choisie), Tout effacer (confirmation), tableau exact de ce qui quitte le téléphone (cercle seulement). Aucun indicateur d'usage n'est envoyé (section 18). |
 | Ce que nous ne faisons pas | Page publique, aussi dans l'app : pas de compte obligatoire, pas de publicité, pas de traceur, pas de vente de données, pas de localisation envoyée, pas de vérification de la prière. Rappel factuel des affaires de revente de données de localisation par des apps musulmanes (2020 et 2021), sans nommer d'app ni d'éditeur. **[Relecture : juriste]** |
@@ -911,6 +912,7 @@ La table complète des « on dit / on évite » est dans `charte.md`.
 | États des fenêtres | santé (indirect) | appareil | 120 jours, puis agrégés par mois | non, sauf l'image partagée volontairement |
 | Niveau d'orientation alcool et date | santé (art. 9) | espace discret | jusqu'à suppression | non |
 | Données du module Regard | vie sexuelle (art. 9) | espace discret | jusqu'à suppression | non |
+| Case « Orienter vite » du module Regard (RM-ORI-02) | vie sexuelle (art. 9), peut-être infraction (art. 10) | jamais conservée | aucune : elle affiche le message, puis s'efface | non |
 | Plans, phrases, scènes futures, notes vocales | potentiellement santé | appareil | jusqu'à suppression | non |
 | Âge déclaré (tranche) | donnée ordinaire | appareil | jusqu'à suppression | non |
 | Motif du carreau choisi | donnée ordinaire | appareil | jusqu'à suppression | non |
@@ -1089,7 +1091,7 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 | Apple 4.10 | Blocage, budget du jour et « Mon temps d'écran » gratuits (section 19). |
 | Apple, contrat développeur (DPLA, 3.3.3(P)) | Les données d'usage obtenues par Temps d'écran restent sur l'appareil, ne sont partagées avec personne, cercle compris, et ne servent qu'à la finalité annoncée (EX-BUD-04). |
 | Apple 1.4.1, 5.1.3 | Rappel de l'avis médical ; aucune donnée de santé dans iCloud ni à des fins publicitaires. |
-| Apple, classification d'âge | Questionnaire rempli honnêtement (sujets médicaux ou de bien-être, alcool, tabac, sexualité) ; âge fixé à **16+**. Si la note calculée est plus élevée, elle prime. |
+| Apple, classification d'âge | Questionnaire rempli honnêtement (sujets médicaux ou de bien-être, alcool, tabac, sexualité) ; âge fixé à **16+**. Si la note calculée est plus élevée, elle prime : le barème d'Apple classe 18+ les références fréquentes à l'alcool, au tabac ou aux drogues (D-3). |
 | Apple, App Privacy | « Données non collectées » visé (section 16). |
 | Apple, Family Controls | Autorisation de distribution demandée pour l'app et chaque extension, dès l'ouverture du compte. |
 | Google, déclaration santé | Obligatoire, et doit être exacte. Google range les programmes de sortie d'addiction dans « Santé mentale et comportementale », sous Médical. Il exige un compte organisation pour les apps de santé, « comme les apps médicales ». Il ne dit pas si cocher cette case suffit. Non vérifié : poser la question au support de Google avant le 11 décembre (D-2). |

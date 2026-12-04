@@ -44,7 +44,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 ### D-2. Comptes des stores et statut de l'éditeur
 
 - **Question.** Sous quel compte publier, et quand créer la société ?
-- **Constat.** Un compte Apple « organisation » exige une société, un numéro D-U-N-S et un domaine : début janvier au plus tôt, trop tard pour demander l'autorisation Family Controls (R1). Un compte individuel s'ouvre en quelques jours, mais il affiche le nom du fondateur sur les stores. Un développeur qui agit dans un but commercial est « trader » au sens du DSA, même avant la vente du Pass. Apple affiche alors aussi une adresse ou une boîte postale, un téléphone et un e-mail ([page d'Apple sur le DSA](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements)). Un compte Google personnel récent doit passer un test fermé de 12 testeurs pendant 14 jours.
+- **Constat.** Un compte Apple « organisation » exige une société, un numéro D-U-N-S et un domaine : début janvier au plus tôt, trop tard pour demander l'autorisation Family Controls (R1). Un compte individuel s'ouvre en quelques jours, mais il affiche le nom du fondateur sur les stores. Un développeur qui agit dans un but commercial est « trader » au sens du DSA, même avant la vente du Pass. Apple affiche alors aussi une adresse ou une boîte postale, un téléphone et un e-mail ([page d'Apple sur le DSA](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements)). Un compte Google personnel récent doit passer un test fermé de 12 testeurs pendant 14 jours. Sur Google Play, la déclaration santé peut imposer un compte organisation (cahier, section 20). Non vérifié.
 - **Recommandation : deux voies en parallèle** (`risques.md`, R5).
   - **Voie rapide, cette semaine** : un compte Apple existant ou individuel pour créer les identifiants et demander l'autorisation ; un compte Google et un test fermé lancé au plus tard le 26 décembre, avec 20 à 25 testeurs.
   - **Voie société, en même temps** : SASU, domiciliation, D-U-N-S, domaine, comptes organisation. L'app est transférée après le Ramadan, si D-14 le permet.
@@ -120,7 +120,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 
 ### D-10. Cercle au lancement ou en mise à jour
 
-- **Constat.** Le cercle est la seule fonction qui envoie des données (chiffrées) à un serveur. Il exige une analyse d'impact (AIPD) et un registre des traitements.
+- **Constat.** Le cercle est la seule fonction qui envoie des données (chiffrées) à un serveur. Il exige une analyse d'impact (AIPD) et un registre des traitements. Si le juriste juge que le noyau local relève aussi du RGPD, l'AIPD couvre toute l'app (cahier, section 16.1).
 - **Recommandation.** Si l'AIPD et la relecture du juriste sont prêtes avant la première soumission iOS (P4, entre le 4 et le 8 janvier), le cercle sort avec la première version. Sinon, il sort dans une mise à jour, sans retarder le reste.
 - **Fichiers.** `cahier-des-charges.md` section 20, `risques.md` R7 rang 7.
 
