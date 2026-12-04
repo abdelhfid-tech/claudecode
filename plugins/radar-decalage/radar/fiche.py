@@ -234,12 +234,15 @@ class _Memoire:
         return iter(self.records)
 
 
-def _prix(concept_cle: str, couts: dict[str, Any] | None) -> dict[str, Any] | None:
+def _prix(concept_cle: str, couts: dict[str, Any] | None, cfg: dict[str, Any] | None = None) -> dict[str, Any] | None:
+    """Prix conseillé d'après couts.toml. Avec `cfg`, un coût saisi en arabe ou sous un autre nom de la
+    liste (« براد » pour la théière) est rattaché au produit, comme dans « radar commande »."""
     if not couts:
         return None
     from . import commande
 
-    p = couts.get("produits", {}).get(concept_cle)
+    produits = commande.couts_rattaches(couts, cfg)[0] if cfg is not None else couts.get("produits", {})
+    p = produits.get(concept_cle) or couts.get("produits", {}).get(concept_cle)
     return commande.ligne_prix(p, couts["reglages"]) if p else None
 
 
@@ -332,7 +335,7 @@ def construire(store: RawStore, terme: str, *, ar: str | None = None, famille: s
         "produit": nom, "terme": "" if arabe_seul else nom, "terme_ar": concept.get("ar", "") or "", "concept": cid,
         "connu": bool(found), "famille": fam["id"], "famille_label": fam.get("label", fam["id"]),
         "requetes_prevues": len(qs), "requetes_faites": faites, "erreurs": erreurs[:5], "avertissements": avert,
-        "sources": [], "prix": _prix(cle(concept.get("fr") or terme or ar or ""), couts),
+        "sources": [], "prix": _prix(cle(concept.get("fr") or terme or ar or ""), couts, cfg),
     }
     if not trouves:
         hint = _produits_hint(store, terme or ar or "")

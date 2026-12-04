@@ -57,13 +57,16 @@ def chemin_couts(workspace: Path | None = None) -> Path:
 
 
 def nombre(v: Any) -> float:
-    """Nombre écrit à la française ou non : 55, 55.5, « 55,5 », « 1 200 DH ». ValueError sinon."""
+    """Nombre écrit à la française ou non : 55, 55.5, « 55,5 », « 1 200 DH », « 15.000 ». ValueError sinon.
+
+    Un point suivi de groupes de trois chiffres, sans virgule, sépare les milliers (« 15.000 » vaut
+    15 000, pas 15) ; « 15.5 » et « 0.500 » restent des décimales."""
     if isinstance(v, bool):
         raise ValueError(v)
     if isinstance(v, (int, float)):
         return float(v)
     t = re.sub(r"(?i)\s|dh|mad|dirhams?", "", str(v).replace("\u202f", "").replace("\u00a0", ""))
-    if "," in t and "." in t:
+    if ("," in t and "." in t) or re.fullmatch(r"[1-9]\d{0,2}(?:\.\d{3})+", t):
         t = t.replace(".", "")
     return float(t.replace(",", "."))
 
@@ -180,8 +183,35 @@ def ligne_prix(p: dict[str, Any], reglages: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def couts_rattaches(couts: dict[str, Any] | None, cfg: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    """Produits de couts.toml rattachés à la liste assortiment : (produits par clé, avertissements).
+
+    Un produit saisi en arabe (« براد ») ou sous un autre nom de la liste prend la clé du concept
+    (cle(concept["fr"])), son identifiant et sa famille : il lit sa ligne du relevé. Un produit hors
+    de la liste garde sa clé. Le même produit saisi deux fois : la première saisie compte, on le dit."""
+    from .fiche import trouver
+
+    out: dict[str, dict[str, Any]] = {}
+    notes: list[str] = []
+    for k, p in (couts or {}).get("produits", {}).items():
+        found = trouver(p["nom"], cfg)
+        ligne = dict(p)
+        if found:
+            fam, c = found
+            k = cle(c["fr"])
+            ligne.update({"concept": assortiment.concept_id(c), "terme": c["fr"],
+                          "famille_label": fam.get("label", fam["id"])})
+        if k in out:
+            notes.append(f"« {p['nom']} » et « {out[k]['nom']} » sont le même produit ({out[k].get('terme', k)}) : "
+                         f"coût de « {out[k]['nom']} » utilisé, gardez une seule saisie dans couts.toml.")
+            continue
+        out[k] = ligne
+    return out, notes
+
+
 def produits_de_saison(saison: str, cfg: dict[str, Any], couts: dict[str, Any] | None) -> list[dict[str, Any]]:
-    """Produits de la liste assortiment rattachés à la saison, puis produits de couts.toml qui la citent."""
+    """Produits de la liste assortiment rattachés à la saison, puis produits de couts.toml qui la citent
+    (un produit de la liste garde alors son concept et sa famille)."""
     out, vus = [], set()
     for fam in cfg.get("famille", []):
         for c in fam.get("concepts", []):
@@ -190,9 +220,11 @@ def produits_de_saison(saison: str, cfg: dict[str, Any], couts: dict[str, Any] |
                 vus.add(k)
                 out.append({"cle": k, "terme": c["fr"], "concept": assortiment.concept_id(c),
                             "famille_label": fam.get("label", fam["id"])})
-    for k, p in (couts or {}).get("produits", {}).items():
+    for k, p in couts_rattaches(couts, cfg)[0].items():
         if saison in p.get("saisons", []) and k not in vus:
-            out.append({"cle": k, "terme": p["nom"], "concept": None, "famille_label": "hors relevé"})
+            vus.add(k)
+            out.append({"cle": k, "terme": p.get("terme", p["nom"]), "concept": p.get("concept"),
+                        "famille_label": p.get("famille_label", "hors relevé")})
     return out
 
 
@@ -311,6 +343,8 @@ def preparer(store: RawStore, today: date, saison: str, budget: float | None = N
                           "(pièces minimum chez le fournisseur).")
         return out
     out["avertissements"] += couts.get("problemes", [])
+    rattaches, doublons = couts_rattaches(couts, cfg)
+    out["avertissements"] += doublons
     rows = rows if rows is not None else assortiment.table(store, None, cfg, today)
     by_concept = {r["concept"]: r for r in rows}
     if not rows:
@@ -318,7 +352,7 @@ def preparer(store: RawStore, today: date, saison: str, budget: float | None = N
     ventes = ventes if ventes is not None else _ventes(store, today, cfg, rows)
     reg = couts["reglages"]
     for p in produits:
-        c = couts["produits"].get(p["cle"])
+        c = rattaches.get(p["cle"])
         if not c:
             out["sans_cout"].append(p["terme"])
             continue
