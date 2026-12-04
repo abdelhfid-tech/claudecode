@@ -407,15 +407,15 @@
   <section class="rd-sec" id="modeles">
     <details class="rd-fold" open>
       <summary><h2>Les modèles d'activité, selon le scénario</h2></summary>
-      <p class="rd-sub">Score sur 100 calculé par le radar. Le trait marque le score prudent, le point le score médian. Sous chaque nom : la chance de décoller et la marge par mois si ça marche. Survolez ou touchez une ligne pour la moyenne sur 2 ans et les heures.</p>
+      <p class="rd-sub">Note sur 100 du classement. Le trait marque la note prudente, celle qui classe ; le point, la note médiane. Sous chaque nom : la chance de décoller et la marge par mois si ça marche. Survolez ou touchez une ligne pour la moyenne sur 2 ans et les heures.</p>
       <div class="rd-controls dash-skeleton" data-draw="modeles-choix" data-source="libelles"></div>
       <div class="rd-legend" data-draw="modeles-legende"></div>
-      <div class="rd-chart dash-skeleton" id="graphique-modeles" data-draw="modeles-graph" data-source="classement" role="img" aria-label="Scores des modèles d'activité retenus, du plus prudent au moins prudent"></div>
-      <h3 class="rd-h3">Les trois notes de chaque modèle retenu</h3>
-      <p class="rd-sub">Alignement : la chance de décoller en 12 mois. Rentabilité : la marge par mois si ça marche et la moyenne sur 2 ans, échecs compris. Faisabilité : vos heures, votre capital et le délai avant les premiers revenus. Touchez une ligne pour le détail.</p>
+      <div class="rd-chart dash-skeleton" id="graphique-modeles" data-draw="modeles-graph" data-source="classement" role="img" aria-label="Notes des modèles d'activité retenus, de la plus haute à la plus basse"></div>
+      <h3 class="rd-h3">La note de chaque modèle retenu, et ses parts</h3>
+      <p class="rd-sub">Note : la note prudente du classement, dans le même ordre. Elle monte avec la rentabilité (35 %), la faisabilité (30 %) et les atouts (35 %) ; la porte (paiement, plateformes, règles) la multiplie. Rentabilité : le gain sur 2 ans une fois vos heures payées (50 : vos heures payées, sans plus). Faisabilité : le délai avant les premiers revenus et le capital. Atouts : le levier de l'IA et la difficulté à être copié. Touchez une ligne pour le détail.</p>
       <div class="rd-tablewrap rd-tall">
         <table class="rd-table" id="table-modeles-scores" data-source="classement" data-row-key="scenario,cellule,archetype">
-          <thead><tr><th data-field="libelle">Modèle</th><th data-field="alignement" class="rd-num">Alignement</th><th data-field="rentabilite" class="rd-num">Rentabilité</th><th data-field="faisabilite" class="rd-num">Faisabilité</th></tr></thead>
+          <thead><tr><th data-field="libelle">Modèle</th><th data-field="note" class="rd-num">Note</th><th data-field="rentabilite" class="rd-num">Rentabilité</th><th data-field="faisabilite" class="rd-num">Faisabilité</th><th data-field="atouts" class="rd-num">Atouts</th></tr></thead>
           <tbody class="dash-skeleton" data-draw="modeles-scores"></tbody>
         </table>
       </div>
@@ -522,8 +522,8 @@
       <dd>Ce que l'activité rapporte par mois au bout d'un an quand elle décolle, après les frais de production et les impôts du statut simple.</dd>
       <dt>Moyenne sur 2 ans</dt>
       <dd>La moyenne de 400 simulations qui mêlent échecs et réussites. Elle sert à comparer les idées, pas à prévoir ce que vous gagnerez : vous toucherez soit bien moins, soit bien plus.</dd>
-      <dt>Score prudent et score médian</dt>
-      <dd>Le score combine rendement par heure, délai avant le premier revenu, part du travail faite par l'IA, difficulté à être copié et capital. Le score prudent est dépassé dans 9 simulations sur 10, le score médian dans 1 sur 2.</dd>
+      <dt>Note prudente et note médiane</dt>
+      <dd>La note du classement combine la rentabilité (gain sur 2 ans, vos heures payées), le délai avant les premiers revenus, le capital, le levier de l'IA et la difficulté à être copié ; la porte (paiement, plateformes, règles) la multiplie. La note prudente, celle qui classe, est dépassée dans 9 simulations sur 10 ; la note médiane, dans 1 sur 2.</dd>
       <dt>Scénarios</dt>
       <dd>« Vous et l'IA » suppose que l'IA fait une part des heures de construction et de suivi. C'est une hypothèse : elle se mesure sur les premiers clients.</dd>
       <dt>Plafond du statut</dt>
@@ -532,8 +532,8 @@
       <dd>Installée : au moins 3 précisions locales. En train d'arriver : 1 ou 2. À peine : seule la recherche « tendance + ville » existe. Absente : rien. Les faux amis sont écartés, comme « festival » pour Fès ou « agence immobilière » pour « agence IA ».</dd>
       <dt>Produits</dt>
       <dd>Installé : au moins 3 précisions locales (prix, magasin, quartier) quand on tape « produit + ville ». « À saisir à Fès » : installé ou en train d'arriver à Casablanca, à peine ou pas cherché à Fès.</dd>
-      <dt>Les trois notes sur 100</dt>
-      <dd>Alignement, rentabilité, faisabilité : des formules simples, écrites dans radar/scores.py, et chaque note vient avec sa raison. Pour le magasin, la marge et le panier sont des hypothèses par famille ; dès que vous aurez vos prix d'achat, ce sont eux qui compteront. Une note sert à comparer, pas à décider seule.</dd>
+      <dt>Les notes sur 100</dt>
+      <dd>Produits du magasin et radar produits : alignement, rentabilité, faisabilité, des formules simples écrites dans radar/scores.py ; chaque note vient avec sa raison. La marge et le panier sont des hypothèses par famille ; dès que vous aurez vos prix d'achat, ce sont eux qui compteront. Modèles d'activité : la note du classement, et ses parts (rentabilité, faisabilité, atouts), chacune avec sa raison. Une note sert à comparer, pas à décider seule.</dd>
       <dt>Depuis la semaine dernière</dt>
       <dd>Chaque export garde un instantané de la semaine. Les changements comparent avec l'instantané d'une semaine précédente : un produit qui arrive à Fès, une app qui apparaît, une recherche nouvelle.</dd>
       <dt>Aides et freins</dt>
@@ -1404,8 +1404,8 @@
       return s;
     };
     el.replaceChildren(
-      dot({ width: '2px', height: '12px', background: dash.colors[0] }, 'score prudent (9 cas sur 10)'),
-      dot({ width: '10px', height: '10px', borderRadius: '50%', background: dash.colors[0] }, 'score médian'),
+      dot({ width: '2px', height: '12px', background: dash.colors[0] }, 'note prudente (9 cas sur 10)'),
+      dot({ width: '10px', height: '10px', borderRadius: '50%', background: dash.colors[0] }, 'note médiane'),
       dot({ width: '18px', height: '6px', borderRadius: '3px', background: 'var(--cds-chart-muted)' }, 'freiné par un moyen de paiement ou une règle'),
     );
   });
@@ -1514,11 +1514,11 @@
     const R = window.rd;
     const s = R.ready(el, ['classement']);
     if (s === 'loading') return;
-    if (s !== 'ok') { R.message(el, "Les notes n'ont pas pu être chargées.", 4); return; }
+    if (s !== 'ok') { R.message(el, "Les notes n'ont pas pu être chargées.", 5); return; }
     if (!R.choixModele()) return;
-    const total = (r) => Number(r.alignement) + Number(r.rentabilite) + Number(r.faisabilite);
-    const rows = modelesChoisis('non').sort((a, b) => total(b) - total(a));
-    if (!rows.length) { R.message(el, 'Aucun modèle retenu pour ce choix.', 4); return; }
+    // Même ordre que le graphique et le classement : la note prudente (score_p10), pas une somme des parts.
+    const rows = modelesChoisis('non').sort((a, b) => Number(b.score_p10) - Number(a.score_p10));
+    if (!rows.length) { R.message(el, 'Aucun modèle retenu pour ce choix.', 5); return; }
     el.replaceChildren(...rows.map((r) => {
       const w = R.where({ scenario: r.scenario, cellule: r.cellule, archetype: r.archetype });
       const tr = document.createElement('tr');
@@ -1526,8 +1526,9 @@
       tr.dataset.pick = '1';
       tr.dataset.on = R.modele === r.archetype ? '1' : '0';
       tr.tabIndex = 0;
-      tr.append(R.mark(R.node('td', '', r.libelle), 'classement', 'libelle', w), R.score(r.alignement, 'classement', 'alignement', w),
-        R.score(r.rentabilite, 'classement', 'rentabilite', w), R.score(r.faisabilite, 'classement', 'faisabilite', w));
+      tr.append(R.mark(R.node('td', '', r.libelle), 'classement', 'libelle', w), R.score(r.score_p10, 'classement', 'score_p10', w),
+        R.score(r.rentabilite, 'classement', 'rentabilite', w), R.score(r.faisabilite, 'classement', 'faisabilite', w),
+        R.score(r.atouts, 'classement', 'atouts', w));
       const pick = () => { R.modele = r.archetype; dash.draw('modeles-scores-detail'); for (const o of el.querySelectorAll('tr[data-pick]')) o.dataset.on = o === tr ? '1' : '0'; };
       tr.addEventListener('click', pick);
       tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } });
@@ -1542,15 +1543,19 @@
     if (s === 'loading') return;
     if (s !== 'ok') { el.replaceChildren(); return; }
     const r = dash.data('classement').data.find((x) => x.cellule === R.cellule && x.scenario === R.scenario && x.archetype === R.modele);
-    if (!r) { el.replaceChildren(R.node('span', 'rd-muted', "Touchez un modèle du tableau pour voir d'où viennent ses trois notes.")); return; }
+    if (!r) { el.replaceChildren(R.node('span', 'rd-muted', "Touchez un modèle du tableau pour voir d'où viennent sa note et ses parts.")); return; }
     const w = R.where({ scenario: r.scenario, cellule: r.cellule, archetype: r.archetype });
     const line = (label, field) => {
       const p = R.node('div');
       p.append(R.node('strong', '', `${label} ${r[field]} : `), R.mark(R.node('span', '', r[`pourquoi_${field}`]), 'classement', `pourquoi_${field}`, w));
       return p;
     };
-    el.replaceChildren(R.mark(R.node('strong', '', r.libelle), 'classement', 'libelle', w),
-      line('Alignement', 'alignement'), line('Rentabilité', 'rentabilite'), line('Faisabilité', 'faisabilite'));
+    const note = R.node('div');
+    const porte = Number(r.porte);
+    note.append(R.node('strong', '', 'Note '), R.mark(R.node('span', '', R.nf0.format(Number(r.score_p10))), 'classement', 'score_p10', w),
+      document.createTextNode(porte > 0 && porte < 1 ? ` : la note prudente du classement, porte × ${new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(porte)} comprise.` : ' : la note prudente du classement.'));
+    el.replaceChildren(R.mark(R.node('strong', '', r.libelle), 'classement', 'libelle', w), note,
+      line('Rentabilité', 'rentabilite'), line('Faisabilité', 'faisabilite'), line('Atouts', 'atouts'));
   });
 </script>
 

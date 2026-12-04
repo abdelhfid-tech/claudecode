@@ -61,3 +61,27 @@ def test_2_the_help_of_scores_speaks_of_the_ranking_note():
 def test_3_every_model_setting_of_scores_toml_is_read():
     read = set(re.findall(r'cfg\.get\("(\w+)"', (paths.PLUGIN_ROOT / "radar" / "scores.py").read_text()))
     assert set(settings.load("scores")["modeles"]) <= read
+
+
+# ---------------------------------------------------------------- 4 et 5. la note du classement, partout
+
+def test_4_the_model_ranking_exports_the_note_and_its_parts():
+    rows = export.classement(["profil_ia"], ["FR-MA"])
+    kept = [r for r in rows if r["ecarte"] == "non"]
+    assert kept and all({"note", "atouts", "porte", "pourquoi_atouts"} <= set(r) for r in kept)
+    assert all("total" not in r for r in rows)
+    assert all(r["note"] == r["score_p10"] for r in kept)
+
+
+def test_5_the_dashboard_sorts_the_models_by_the_ranking_note():
+    html = PAGE.read_text(encoding="utf-8")
+    start = html.index("dash.draw('modeles-scores',")
+    block = html[start:html.index("dash.draw('modeles-scores-detail'", start)]
+    assert "score_p10" in block and "alignement" not in block
+    head = html[html.index('id="table-modeles-scores"'):]
+    head = head[:head.index("</thead>")]
+    fields = re.findall(r'data-field="(\w+)"', head)
+    assert fields == ["libelle", "note", "rentabilite", "faisabilite", "atouts"]
+    detail = html[html.index("dash.draw('modeles-scores-detail'"):]
+    detail = detail[:detail.index("</script>")]
+    assert "'atouts'" in detail and "trois notes" not in detail
