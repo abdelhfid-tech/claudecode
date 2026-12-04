@@ -3,9 +3,11 @@
 Règles de collecte du plan :
 - robots.txt est lu pour chaque hôte et respecté (RFC 9309 : groupe de l'agent ou « * »,
   jokers « * » et « $ », règle la plus longue gagnante, « Allow » à égalité ; fichier absent
-  en 4xx = tout autorisé). Hôte injoignable ou 5xx : la dernière copie obtenue fait foi
-  (RFC 9309, section 2.4) ; sans copie connue, tout est interdit et une nouvelle lecture
-  est tentée une minute plus tard ;
+  en 4xx = tout autorisé). Une copie lue il y a moins de 24 heures est réutilisée sans
+  nouvelle requête (RFC 9309, section 2.4) ; elle est enregistrée dès sa lecture. Hôte
+  injoignable ou 5xx : la dernière copie obtenue fait foi, quel que soit son âge ; sans
+  copie connue, on s'abstient (« robots.txt injoignable ») et une nouvelle lecture est
+  tentée une minute plus tard ;
 - un 403, ou un 429 qui persiste après les reprises, coupe l'hôte pour le reste de
   l'exécution (disjoncteur) : on ne contourne jamais un refus ;
 - seuls 429, 5xx et les erreurs réseau déclenchent une reprise ; Retry-After est
@@ -19,6 +21,7 @@ import http.client
 import json
 import os
 import re
+import statistics
 import time
 import urllib.error
 import urllib.request
@@ -35,6 +38,7 @@ RETRYABLE = {429, 500, 502, 503, 504}
 NETWORK_ERRORS = (urllib.error.URLError, TimeoutError, ConnectionError, OSError, http.client.HTTPException)
 AGENT_TOKEN = "radar-decalage"
 ROBOTS_RETRY_S = 60.0
+ROBOTS_TTL_S = 24 * 3600.0   # durée de validité d'une copie de robots.txt (RFC 9309, section 2.4)
 
 DEFAULT_POLICY = {"min_interval": 1.0, "max_retries": 2, "backoff": 2.0, "max_retry_after": 60.0, "timeout": 30.0}
 
@@ -73,10 +77,12 @@ class Response:
 class Robots:
     """Règles robots.txt d'un hôte, pour notre agent (RFC 9309)."""
 
-    def __init__(self, rules: list[tuple[bool, str]] | None = None, allow_all: bool = False, deny_all: bool = False):
+    def __init__(self, rules: list[tuple[bool, str]] | None = None, allow_all: bool = False, deny_all: bool = False,
+                 unreachable: bool = False):
         self.rules = rules or []
         self.allow_all = allow_all
         self.deny_all = deny_all
+        self.unreachable = unreachable   # refus par prudence : robots.txt n'a pas pu être lu
 
     @classmethod
     def parse(cls, text: str, agent: str = AGENT_TOKEN) -> "Robots":
@@ -145,6 +151,8 @@ class HttpClient:
         clock: Callable[[], float] = time.monotonic,
         respect_robots: bool = True,
         robots_cache_path: Path | None = None,
+        persist_robots: bool = True,
+        wall_clock: Callable[[], datetime] | None = None,
     ):
         self.host_policies = host_policies or {}
         self.user_agent = user_agent or default_user_agent()
@@ -162,8 +170,11 @@ class HttpClient:
                 self.robots_cache = json.loads(self.robots_cache_path.read_text(encoding="utf-8"))
             except (json.JSONDecodeError, OSError):
                 self.robots_cache = {}
+        self.persist_robots = persist_robots   # False pour un essai : rien n'est écrit sur disque
+        self._wall = wall_clock or (lambda: datetime.now(timezone.utc))
         self.blocked: dict[str, str] = {}
         self.stats: dict[str, dict[str, int]] = {}
+        self.timings: dict[str, list[float]] = {}   # durée de chaque tentative, par hôte (secondes)
 
     def policy(self, host: str) -> dict[str, Any]:
         merged = dict(DEFAULT_POLICY)
@@ -183,29 +194,49 @@ class HttpClient:
         key = str(status)
         bucket[key] = bucket.get(key, 0) + 1
 
+    def _time(self, host: str, started: float) -> None:
+        self.timings.setdefault(host, []).append(max(0.0, self._clock() - started))
+
+    def _fresh(self, entry: dict[str, str]) -> bool:
+        """Copie de robots.txt lue il y a moins de 24 heures."""
+        try:
+            fetched = datetime.fromisoformat(entry["fetched"])
+        except (KeyError, TypeError, ValueError):
+            return False
+        if fetched.tzinfo is None:
+            fetched = fetched.replace(tzinfo=timezone.utc)
+        age = (self._wall() - fetched).total_seconds()
+        return 0 <= age < ROBOTS_TTL_S
+
     def robots_for(self, url: str) -> Robots:
         u = urlparse(url)
         host = u.hostname or ""
         known = self.robots.get(host)
         if known is not None and not (known.deny_all and self._clock() >= self._robots_retry_at.get(host, 0)):
             return known
+        cached = self.robots_cache.get(host)
+        if known is None and cached is not None and self._fresh(cached):
+            self.robots[host] = Robots.parse(cached.get("text", ""))  # copie récente : pas de nouvelle requête
+            return self.robots[host]
         r = self._fetch(f"{u.scheme}://{host}/robots.txt", check=False)
         if r.ok:
             text = r.text()
             self.robots[host] = Robots.parse(text)
-            self.robots_cache[host] = {"text": text, "fetched": datetime.now(timezone.utc).isoformat()}
+            self.robots_cache[host] = {"text": text, "fetched": self._wall().isoformat()}
+            self.save_robots_cache()   # enregistrée tout de suite : une collecte interrompue la garde
         elif r.status is not None and 400 <= r.status < 500 and r.status != 429:
             self.robots[host] = Robots(allow_all=True)        # pas de robots.txt : tout est permis
-            self.robots_cache[host] = {"text": "", "fetched": datetime.now(timezone.utc).isoformat()}
-        elif host in self.robots_cache:
-            self.robots[host] = Robots.parse(self.robots_cache[host]["text"])  # injoignable : dernière copie
+            self.robots_cache[host] = {"text": "", "fetched": self._wall().isoformat()}
+            self.save_robots_cache()
+        elif cached is not None:
+            self.robots[host] = Robots.parse(cached.get("text", ""))  # injoignable : dernière copie
         else:
-            self.robots[host] = Robots(deny_all=True)         # injoignable, sans copie : on s'abstient
+            self.robots[host] = Robots(deny_all=True, unreachable=True)  # injoignable, sans copie : on s'abstient
             self._robots_retry_at[host] = self._clock() + ROBOTS_RETRY_S
         return self.robots[host]
 
     def save_robots_cache(self) -> None:
-        if self.robots_cache_path is None:
+        if self.robots_cache_path is None or not self.persist_robots:
             return
         self.robots_cache_path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.robots_cache_path.with_name(self.robots_cache_path.name + ".tmp")
@@ -227,9 +258,14 @@ class HttpClient:
             if host in self.blocked:
                 self._count(host, "bloqué")
                 return Response(url, None, error=f"hôte coupé pour cette exécution : {self.blocked[host]}", attempts=0)
-            if self.respect_robots and not self.robots_for(url).allowed(url):
-                self._count(host, "robots")
-                return Response(url, None, error="interdit par robots.txt", attempts=0)
+            if self.respect_robots:
+                rules = self.robots_for(url)
+                if not rules.allowed(url):
+                    if rules.unreachable:
+                        self._count(host, "robots_injoignable")
+                        return Response(url, None, error="robots.txt injoignable, nouvel essai plus tard", attempts=0)
+                    self._count(host, "robots")
+                    return Response(url, None, error="interdit par robots.txt", attempts=0)
         pol = self.policy(host)
         hdrs = {"User-Agent": pol.get("user_agent") or self.user_agent, "Accept-Encoding": "identity"}
         hdrs.update(headers or {})
@@ -242,6 +278,7 @@ class HttpClient:
             self._wait_turn(host, float(pol["min_interval"]))
             req = urllib.request.Request(url, data=data, headers=hdrs, method=method or ("POST" if data else "GET"))
             retry_after: float | None = None
+            t_attempt = self._clock()
             try:
                 with self._open(req, timeout=float(pol["timeout"])) as resp:
                     status = getattr(resp, "status", 200)
@@ -260,6 +297,7 @@ class HttpClient:
                     else:
                         body = resp.read()
                     self._count(host, status)
+                    self._time(host, t_attempt)
                     return Response(url, status, body, resp_headers, self._clock() - start, attempts, path=dest)
             except urllib.error.HTTPError as exc:
                 try:
@@ -268,6 +306,7 @@ class HttpClient:
                     body = b""
                 headers_out = _headers(exc.headers)
                 self._count(host, exc.code)
+                self._time(host, t_attempt)
                 last = Response(url, exc.code, body, headers_out, self._clock() - start, attempts, f"HTTP {exc.code}")
                 if exc.code == 403 and check:
                     self.blocked[host] = "refus 403"
@@ -280,6 +319,7 @@ class HttpClient:
                     return last  # attente demandée trop longue : on abandonne au lieu de revenir trop tôt
             except NETWORK_ERRORS as exc:
                 self._count(host, type(exc).__name__)
+                self._time(host, t_attempt)
                 last = Response(url, None, b"", {}, self._clock() - start, attempts, f"{type(exc).__name__}: {exc}")
             if attempt < max_retries:
                 delay = float(pol["backoff"]) * (2 ** attempt)
@@ -291,6 +331,24 @@ class HttpClient:
         if last.status == 429 and check:
             self.blocked[host] = "429 persistant après les reprises"
         return last
+
+
+def latency_mark(client: Any) -> dict[str, int]:
+    """Repère dans les mesures de durée du client, à prendre avant une source."""
+    return {host: len(values) for host, values in getattr(client, "timings", {}).items()}
+
+
+def latency_since(client: Any, mark: dict[str, int]) -> dict[str, dict[str, float]]:
+    """Durée médiane et maximale des tentatives faites depuis le repère, par hôte.
+
+    Sert à régler les délais d'attente sur des mesures (journal d'exécution, champ « latence »).
+    """
+    out: dict[str, dict[str, float]] = {}
+    for host, values in getattr(client, "timings", {}).items():
+        new = sorted(values[mark.get(host, 0):])
+        if new:
+            out[host] = {"n": len(new), "mediane_s": round(statistics.median(new), 2), "max_s": round(new[-1], 2)}
+    return out
 
 
 def _headers(raw: Any) -> dict[str, str]:
