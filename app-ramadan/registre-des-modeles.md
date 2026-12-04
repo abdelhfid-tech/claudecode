@@ -86,7 +86,7 @@ Module M2 du framework (« Maîtrise des modèles et équité »). La V1 ne cont
 | RM-STP-04 | Prolongation « Toujours là » | + 10 min. | Proposé |
 | RM-FRI-01 | Délai avant « Continuer » (écran 07) | 5 s. | Proposé |
 | RM-FRI-02 | Séance après « Continuer » | 10 min. | Proposé |
-| RM-FRI-03 | Plafond de la sélection d'apps | 50 (limite d'iOS). | Gelé par la plateforme |
+| RM-FRI-03 | Plafond des sélections d'apps | 50 en tout (Stop, verrou, friction), limite d'iOS. Le sélecteur ne peut pas refuser une app : l'app compte après le choix (EX-STP-08). | Gelé par la plateforme |
 
 ## 7. Fenêtres, objectifs et cercle
 
@@ -155,3 +155,4 @@ Le framework demande de vérifier qu'un composant décisionnel ne traite pas dif
 | 2026-12-04 | RM-ALC-08 | — | création : âge minimal du module Alcool, 18 ans déclarés (D-3) | décideur (via l'assistant) | en attente |
 | 2026-12-04 | RM-ORI-02 | conservation de la case non précisée | la case n'est jamais conservée : elle affiche le message, puis s'efface | décideur (via l'assistant) | en attente |
 | 2026-12-04 | RM-FEN-01 | 4 fenêtres sur 5 ; 3 sur 5 de J31 à J37 | 5 fenêtres sur 5, avec une fenêtre de réserve ; deux fenêtres de réserve du jour de l'Aïd à six jours après (cahier 4.4) | décideur (via l'assistant) | en attente |
+| 2026-12-04 | RM-FRI-03 | plafond de la sélection d'apps : 50 | plafond des sélections d'apps : 50 en tout (Stop, verrou, friction), compté après le choix (cahier EX-STP-08) | décideur (via l'assistant) | en attente |

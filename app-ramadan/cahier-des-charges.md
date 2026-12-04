@@ -358,7 +358,7 @@ Quatre étapes, de 4 min 30 à 8 min 30 au total si on les suit toutes. Chaque �
 |---|---|---|---|
 | 1. Respirer (écran 02) | 60 s, prolongeable | Inspire par le nez, puis encore un peu ; expire longuement par la bouche. Animation lente ; décompte en texte si « Réduire les animations » est actif. Pendant les heures de jeûne : « إني صائم. Je jeûne. », inspiré de Bukhari 1894. **[Relecture : référent religieux]** | Apaisement de l'humeur, pas d'effet démontré sur l'envie. |
 | 2. Observer | 60 à 120 s | Nommer : « J'ai une envie de… » (un mot à choisir). Situer : poitrine, ventre, mains, tête. Observer la vague monter puis redescendre. Option : formule de refuge (isti'adha). Phrase fixe : « Tu n'as pas à la faire disparaître, seulement à ne pas lui obéir pendant qu'elle passe. » | Surf de l'envie : preuve faible et effet modeste. |
-| 3. Changer de geste (écran 03) | 2 à 5 min | Au choix : **tracer le motif** (étoile à repasser du doigt, 3 minutes au plus, ni score ni niveau) ; **marcher 5 minutes** ; **faire ses ablutions** ; **changer de posture ou de pièce**, inspiré d'Abu Dawud 4782. La nuit et dans le module Regard, le texte devient : « Lève-toi, sors de la pièce, allume la lumière. » | Tâche visuo-spatiale : effet de laboratoire, partiel. Mouvement : forte preuve immédiate pour le tabac. Ablutions et changement de lieu : sens pour l'utilisateur, sans preuve. |
+| 3. Changer de geste (écran 03) | 2 à 5 min | Au choix : **tracer le motif** (étoile à repasser du doigt, 3 minutes au plus, ni score ni niveau) ; **marcher 5 minutes** ; **faire ses ablutions** ; **changer de posture ou de pièce**, inspiré d'Abu Dawud 4782. La nuit et dans le module Regard, le texte devient : « Lève-toi, sors de la pièce, allume la lumière. » | Tâche visuo-spatiale : preuve faible ; le motif à tracer n'a jamais été testé. Mouvement : preuve solide pour l'envie de fumer sur le moment, sans effet démontré sur l'arrêt. Ablutions et changement de lieu : sens pour l'utilisateur, sans preuve. |
 | 4. Prévoir | 30 s | Un plan en une ligne : « La prochaine fois que [déclencheur], je [action]. » Suggestions selon l'habitude. Facultatif. | Plans « si… alors » : effet réel mais petit sur le comportement. |
 
 **Sortie.** La question « C'est passé ? » propose deux réponses :
@@ -912,7 +912,7 @@ La table complète des « on dit / on évite » est dans `charte.md`.
 | États des fenêtres | santé (indirect) | appareil | 120 jours, puis agrégés par mois | non, sauf l'image partagée volontairement |
 | Niveau d'orientation alcool et date | santé (art. 9) | espace discret | jusqu'à suppression | non |
 | Données du module Regard | vie sexuelle (art. 9) | espace discret | jusqu'à suppression | non |
-| Case « Orienter vite » du module Regard (RM-ORI-02) | vie sexuelle (art. 9), peut-être infraction (art. 10) | jamais conservée | aucune : elle affiche le message, puis s'efface | non |
+| Case « Orienter vite » du module Regard (RM-ORI-02) | vie sexuelle (art. 9), peut-être relative aux infractions (art. 10) | jamais conservée | aucune : elle affiche le message, puis s'efface | non |
 | Plans, phrases, scènes futures, notes vocales | potentiellement santé | appareil | jusqu'à suppression | non |
 | Âge déclaré (tranche) | donnée ordinaire | appareil | jusqu'à suppression | non |
 | Motif du carreau choisi | donnée ordinaire | appareil | jusqu'à suppression | non |

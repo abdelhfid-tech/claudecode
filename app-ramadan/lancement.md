@@ -100,7 +100,7 @@ L'app n'envoie aucun indicateur (D-12). On mesure donc à l'extérieur :
 - **Liens de campagne des stores**, un par canal (TikTok, Instagram, Snapchat, WhatsApp, chaque créateur, chaque média) :
   - App Store : paramètres `pt` et `ct` du lien, lus dans App Analytics, rubrique Campagnes ([Apple](https://developer.apple.com/help/app-store-connect/view-app-analytics/manage-campaigns)) ;
   - Google Play : paramètres `utm_source` et `utm_campaign`, lus dans les rapports d'acquisition de la console.
-  - Sur l'App Store, Apple ne réserve qu'aux données d'usage (sessions, rétention) la limite aux personnes qui partagent leurs données d'analyse avec les développeurs. Une campagne ne s'affiche qu'après 5 premiers téléchargements. Les liens se créent une fois l'app en ligne avec ses premières données.
+  - Sur l'App Store, la limite au partage ne touche que les données d'usage (sessions, rétention) : elles ne comptent que les personnes qui partagent leurs données d'analyse avec les développeurs. Une campagne ne s'affiche qu'après 5 premiers téléchargements. Les liens se créent une fois l'app en ligne avec ses premières données.
   - Sur Google Play, l'aide de la console ne pose pas de condition de partage. Les sources qui ont trop peu de visiteurs y sont regroupées dans « Autre » : un petit lien peut ne rien afficher.
 - **Statistiques des comptes sociaux** du fondateur et des créateurs.
 - **Un modèle à hypothèses explicites** plutôt qu'un objectif inventé : installations ≈ somme des vues × taux de clic vers le store × taux de conversion de la fiche, plus les invitations acceptées. Les taux sont mesurés pendant la bêta ; les objectifs sont fixés le 25 janvier.
