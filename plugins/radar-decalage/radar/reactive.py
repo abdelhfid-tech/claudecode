@@ -261,12 +261,10 @@ def avertissements(store: RawStore, today: date, cfg: dict[str, Any] | None = No
 
 
 def payload(candidates: list[dict[str, Any]], health_rows: list[dict[str, Any]], now: datetime,
-            warnings: list[str] | None = None, alertes_sante: list[str] | None = None) -> dict[str, Any]:
-    body = {"version": 1, "generated_at": now.astimezone(timezone.utc).isoformat(), "day": now.date().isoformat(),
+            warnings: list[str] | None = None) -> dict[str, Any]:
+    """Charge du flux n8n. Le nœud « Alerte santé » lit health (contrat Santé) et avertissements."""
+    return {"version": 1, "generated_at": now.astimezone(timezone.utc).isoformat(), "day": now.date().isoformat(),
             "candidates": candidates, "health": health_rows, "avertissements": warnings or []}
-    if alertes_sante is not None:
-        body["alertes_sante"] = alertes_sante
-    return body
 
 
 def _raison(exc: BaseException) -> str:
@@ -334,17 +332,6 @@ def post(url: str, body: dict[str, Any], token: str | None, opener=urllib.reques
     return status
 
 
-def _alertes_sante(rows: list[dict[str, Any]], today: date) -> tuple[list[str] | None, str | None]:
-    """Phrases d'alerte de health.alertes() quand ce contrat existe (lot Santé), sinon None."""
-    fn = getattr(health, "alertes", None)
-    if not callable(fn):
-        return None, None
-    try:
-        return list(fn(rows, today)), None
-    except Exception as exc:  # une alerte en panne ne bloque pas le contenu du jour
-        return None, f"santé : alertes incalculables ({type(exc).__name__})"
-
-
 def run(now: datetime, post_url: str | None = None, token: str | None = None, opener=urllib.request.urlopen,
         dry_run: bool = False, sleep=time.sleep) -> dict[str, Any]:
     store = RawStore(paths.data_dir())
@@ -355,10 +342,7 @@ def run(now: datetime, post_url: str | None = None, token: str | None = None, op
     candidates = build(store, today, sent=sent)
     rows = health.report(list(RunLog(paths.data_dir()).entries()), today, 14)
     warnings = avertissements(store, today)
-    alertes, problem = _alertes_sante(rows, today)
-    if problem:
-        warnings.append(problem)
-    body = payload(candidates, rows, now, warnings, alertes)
+    body = payload(candidates, rows, now, warnings)
     status, error = None, None
     if not dry_run:
         folder.mkdir(parents=True, exist_ok=True)
