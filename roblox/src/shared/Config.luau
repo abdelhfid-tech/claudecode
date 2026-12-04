@@ -41,6 +41,34 @@ local Config = {
 		revoile = 1,
 		dissipee = 0.6,
 		attend = 0.8,
+		fuite = 0.9, -- le témoin qui fuit court se mettre à l'abri
+	} :: { [string]: number },
+	-- Celui qui fuit se retrouve à cette distance derrière sa place, hors du rayon de la rencontre :
+	-- il faut revenir vers la lumière pour que les chimères surgissent de nouveau.
+	RECUL_FUITE = 30,
+
+	-- Le son (src/client/Sons.luau) : le vent et le duff, et de petits effets. Les fichiers sont
+	-- dans sons/ ; une fois importés dans Roblox, leurs identifiants vont ici. 0 : ce son reste muet.
+	VOLUME_MUSIQUE = 0.45,
+	VOLUME_EFFETS = 0.7,
+	SONS = {
+		vent = 0, -- boucle
+		duff_marche = 0, -- boucle
+		duff_combat = 0, -- boucle
+		surgir = 0,
+		course = 0,
+		taille = 0,
+		lumiere = 0,
+		rayon = 0,
+		touche = 0,
+		faille = 0,
+		devoile = 0,
+		garde = 0,
+		attaque = 0,
+		dissipe = 0,
+		fuite = 0,
+		atoi = 0,
+		clic = 0,
 	} :: { [string]: number },
 
 	-- Rythme

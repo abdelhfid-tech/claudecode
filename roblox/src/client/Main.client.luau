@@ -1,6 +1,7 @@
 -- ISNAD sur Roblox, tranche d'essai : ce que voit et touche le joueur.
 -- Légendes en machine à écrire, éclair DÉVOILÉ, invitation d'un ami, écran d'attente pendant le
--- départ de la caravane, course (module Course), combat au tour par tour (module Bataille).
+-- départ de la caravane, course (module Course), combat au tour par tour (module Bataille), vent
+-- et duff (module Sons, avec un bouton Musique).
 -- Aucune discussion libre.
 
 local Players = game:GetService("Players")
@@ -181,6 +182,12 @@ local boutonInviter = bouton("Inviter", t("inviter"), SABLE, ecran)
 boutonInviter.AnchorPoint = Vector2.new(1, 0)
 boutonInviter.Position = UDim2.new(1, -16, 0, 64)
 boutonInviter.Size = UDim2.fromOffset(260, 44)
+
+-- Musique (le vent et le duff) : oui ou non, en haut à gauche, sous la barre de Roblox. Allumé, il
+-- est doré ; éteint, sombre. Les effets restent.
+local boutonMusique = bouton("Musique", t("bouton_musique"), OR, ecran)
+boutonMusique.Position = UDim2.fromOffset(16, 64)
+boutonMusique.Size = UDim2.fromOffset(124, 36)
 
 -- Éclair DÉVOILÉ, au centre.
 local voileBlanc = Instance.new("Frame")
@@ -367,10 +374,29 @@ local function aiderACourir()
 	task.delay(5, montrerAvis, "aide_courir")
 end
 
+local Sons = require(script.Parent:WaitForChild("Sons"))
+Sons.demarrer()
+local function majMusique()
+	local active = Sons.musiqueActive()
+	boutonMusique.BackgroundColor3 = if active then OR else NUIT
+	boutonMusique.TextColor3 = if active then NUIT else SABLE
+	boutonMusique.BackgroundTransparency = if active then 0 else 0.35
+end
+majMusique()
+boutonMusique.Activated:Connect(function()
+	Sons.musique(not Sons.musiqueActive())
+	majMusique()
+end)
+
+local phasePrecedente: any = nil
 local function appliquerPhase(phase: any)
+	local avant = phasePrecedente
+	phasePrecedente = phase
+	Sons.ambiance(if phase == "marche" then "marche" elseif phase == "rencontre" then "combat" else "calme")
 	if phase == "marche" then
 		panneauFin.Visible = false
-		raconter({ "legende_lieu", "legende_marche" })
+		-- Revenue en marche en plein combat : tous les témoins ont fui.
+		raconter(if avant == "rencontre" then { "legende_fuite", "legende_marche" } else { "legende_lieu", "legende_marche" })
 		aiderACourir()
 	elseif phase == "rencontre" then
 		raconter({ "legende_murmure" })
@@ -421,6 +447,7 @@ else
 		devoiler = devoiler,
 		raconter = raconter,
 		course = Course,
+		sons = Sons,
 		masquer = { boutonInviter },
 	})
 end

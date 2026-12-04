@@ -14,15 +14,19 @@
 --   - la frise : l'ordre des prochains tours, d'après la vitesse de chacun ;
 --   - on ne frappe jamais un homme : les coups ne visent que des chimères.
 -- Ce qui change pour l'essai : personne ne tombe. À zéro de Constance, le témoin s'assied, perd
--- son prochain tour et se relève avec 40 % de sa Constance. Il n'y a pas de défaite.
+-- son prochain tour et se relève avec 40 % de sa Constance. Il n'y a pas de défaite. Quatre
+-- commandes seulement : Frapper, Vertus (une lumière qui choisit la vertu), Garde et Fuite.
 
 local Combat = {}
 
--- Les quatre coups offerts au témoin. Frapper (le fer) pèse sur la Force ; les trois lumières
--- pèsent sur l'Esprit et frappent un peu moins fort, comme Éclairer dans le jeu web.
-Combat.COUPS = { "fer", "shajaa", "sabr", "ilm" }
+-- Les quatre commandes du témoin : Frapper (le fer), Vertus, Garde, Fuite.
+-- Vertus : le témoin invoque une lumière, et c'est elle qui choisit la vertu (Courage, Patience
+-- ou Savoir ; voir Combat.choisirVertu). Le fer pèse sur la Force ; les vertus pèsent sur l'Esprit
+-- et frappent un peu moins fort, comme Éclairer dans le jeu web.
+Combat.VERTUS = { "shajaa", "sabr", "ilm" }
+Combat.COUPS = { "fer", "shajaa", "sabr", "ilm" } -- tout ce qui peut toucher une chimère
 Combat.PUISSANCE = { fer = 1.0, shajaa = 0.9, sabr = 0.9, ilm = 0.9 } :: { [string]: number }
-Combat.ACTIONS = { "fer", "shajaa", "sabr", "ilm", "garde" }
+Combat.ACTIONS = { "fer", "vertu", "garde", "fuite" }
 
 Combat.HEROS = { constance = 100, force = 10, esprit = 10, garde = 10, vitesse = 10 }
 Combat.NIYYA_MAX = 5
@@ -471,7 +475,7 @@ function Combat.commande(etat: Etat, herosId: string, action: any, cible: any, e
 		n = math.floor(elan)
 	end
 	n = math.max(0, math.min(n, Combat.ELAN_MAX, h.niyya))
-	if action == "garde" then
+	if action == "garde" or action == "fuite" then
 		n = 0
 	end
 	return { action = action, cible = idCible, elan = n }
@@ -543,6 +547,33 @@ local function coup(etat: Etat, a: Heros, t: Chimere, element: string, rang: num
 	end
 end
 
+-- La lumière cherche la faille : une vertu déjà connue comme faille de la cible revient d'elle-même
+-- (au hasard s'il y en a plusieurs) ; sinon le hasard choisit parmi les vertus pas encore
+-- essayées sur elle ; si toutes l'ont été, parmi les trois. Un seul tirage, et seulement s'il
+-- reste un choix : c'est le premier tirage du tour, avant ceux des dégâts.
+function Combat.choisirVertu(etat: Etat, t: Chimere): string
+	local choix = {}
+	for _, v in Combat.VERTUS do
+		if t.connues[v] then
+			table.insert(choix, v)
+		end
+	end
+	if #choix == 0 then
+		for _, v in Combat.VERTUS do
+			if not t.essayees[v] then
+				table.insert(choix, v)
+			end
+		end
+	end
+	if #choix == 0 then
+		choix = table.clone(Combat.VERTUS)
+	end
+	if #choix == 1 then
+		return choix[1]
+	end
+	return choix[math.min(#choix, math.floor(etat.alea() * #choix) + 1)]
+end
+
 -- Le témoin agit, d'après une commande sortie de Combat.commande.
 function Combat.agir(etat: Etat, herosId: string, cmd: Commande): { Evenement }
 	local h = trouverHeros(etat, herosId)
@@ -556,6 +587,12 @@ function Combat.agir(etat: Etat, herosId: string, cmd: Commande): { Evenement }
 		table.insert(ev, { type = "garde", acteur = h.id, niyya = h.niyya })
 		return ev
 	end
+	if cmd.action == "fuite" then
+		-- Le témoin quitte le combat. S'il était le dernier, le combat s'arrête sans vainqueur.
+		table.insert(ev, { type = "fuite", acteur = h.id })
+		Combat.retirerHeros(etat, h.id)
+		return ev
+	end
 
 	local cible: Chimere? = nil
 	if cmd.cible then
@@ -567,13 +604,15 @@ function Combat.agir(etat: Etat, herosId: string, cmd: Commande): { Evenement }
 	if cible == nil then
 		return ev
 	end
+	local element = if cmd.action == "vertu" then Combat.choisirVertu(etat, cible) else "fer"
 	local elan = math.max(0, math.min(cmd.elan, Combat.ELAN_MAX, h.niyya))
 	h.niyya -= elan
 	table.insert(ev, {
 		type = "frappe",
 		acteur = h.id,
 		cible = cible.id,
-		element = cmd.action,
+		action = cmd.action,
+		element = element,
 		coups = 1 + elan,
 		niyya = h.niyya,
 	})
@@ -581,7 +620,7 @@ function Combat.agir(etat: Etat, herosId: string, cmd: Commande): { Evenement }
 		if cible.dissipee then
 			break
 		end
-		coup(etat, h, cible, cmd.action, rang, ev)
+		coup(etat, h, cible, element, rang, ev)
 	end
 	verifier(etat, ev)
 	return ev
@@ -600,7 +639,8 @@ function Combat.duree(evenements: { Evenement }, durees: { [string]: number }): 
 	return total
 end
 
--- Un témoin quitte la caravane en plein combat : sa chimère reste, les autres s'en chargent.
+-- Un témoin fuit ou quitte la caravane en plein combat : sa chimère reste, les autres s'en
+-- chargent. Plus personne : le combat s'arrête (sans événement « fin » : personne n'a gagné).
 function Combat.retirerHeros(etat: Etat, herosId: string)
 	for i = #etat.heros, 1, -1 do
 		if etat.heros[i].id == herosId then

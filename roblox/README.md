@@ -23,19 +23,33 @@ DÉVOILÉ avant 60 secondes, la caravane fermée de 4 places et l'invitation d'u
 3. À mi-chemin, un murmure de soif surgit pour chaque joueur présent (quatre au plus). Le combat
    commence, **au tour par tour**, avec les règles du jeu web ISNAD 2.50 : chacun prend sa place
    dans la ligne, la caméra se fixe, une frise en haut montre qui joue et dans quel ordre.
-4. À ton tour, tu choisis : **Frapper**, **Courage**, **Patience**, **Savoir** (touches 1 à 4) ou
-   **Garde** (5). Ton personnage sort l'épée de fer (lame droite, sans ornement, comme dans
-   ISNAD 2.50), court jusqu'à la chimère, taille, puis revient à sa place. La lame s'éclaire de la
-   couleur du coup choisi. L'épée disparaît à la fin du combat : elle ne sert que contre les chimères.
-   Chaque chimère cache une faille parmi les quatre premiers coups ; la trouver lui
-   ôte un voile, et au dernier voile, éclair **DÉVOILÉ** : elle perd son tour et prend plus de
-   coups. La **Niyya** monte d'un point à chaque tour ; **Élan** (Q, ou Y à la manette) la dépense
-   pour frapper jusqu'à quatre fois d'un coup. On vise une chimère en cliquant ou en la touchant.
-   Le premier DÉVOILÉ arrive dès ton premier tour si tu frappes juste.
-5. Les murmures dissipés, **le Mirage** arrive : plus solide, trois voiles, il agit en premier et
-   frappe à son tour. Il s'agit alors de jouer ensemble : la Garde, la faille partagée, l'Élan.
+4. À ton tour, quatre commandes (touches 1 à 4) :
+   - **Frapper** : ton personnage sort l'épée de fer (lame droite, sans ornement, comme dans
+     ISNAD 2.50), court jusqu'à la chimère, taille, puis revient à sa place ;
+   - **Vertus** : il reste à sa place et dresse l'épée ; une lumière naît à sa pointe et choisit
+     la vertu, **Courage**, **Patience** ou **Savoir** (son nom s'affiche), puis file en rayon
+     vers la chimère. La lumière tire au hasard parmi les vertus pas encore essayées sur cette
+     chimère, et revient d'elle-même sur une vertu qui a trouvé sa faille ;
+   - **Garde** : les coups reçus comptent moitié jusqu'à ton tour suivant, et +1 Niyya ;
+   - **Fuite** : tu quittes le combat et te retrouves loin derrière la ligne, libre ; les autres
+     continuent. Si tout le monde fuit, les chimères s'effacent : elles reviendront quand on
+     marchera de nouveau vers la lumière.
+
+   L'épée disparaît à la fin du combat : elle ne sert que contre les chimères. Chaque chimère cache
+   ses failles : le fer, ou certaines vertus. En trouver une lui ôte un voile, et au dernier voile,
+   éclair **DÉVOILÉ** : elle perd son tour et prend plus de coups. La **Niyya** monte d'un point à
+   chaque tour ; **Élan** (Q, ou Y à la manette) la dépense pour frapper jusqu'à quatre fois d'un
+   coup. On vise une chimère en cliquant ou en la touchant. Le premier DÉVOILÉ arrive dès ton
+   premier tour si tu frappes juste.
+5. Les murmures dissipés, **le Mirage** arrive : plus solide, deux voiles, il agit en premier et
+   frappe à son tour. Le fer ne suffit pas contre lui : il faut la lumière des vertus. Il s'agit
+   alors de jouer ensemble : la Garde, la faille partagée, l'Élan.
 6. Quand il se défait, une dernière légende, puis la fin de l'essai avec **Recommencer** et
    **Inviter un compagnon de route**. Le tout dure deux à trois minutes.
+
+On entend le vent, et le duff (le tambour sur cadre) : lent pendant la marche, plus vif au combat.
+C'est toute la musique : aucun autre instrument, aucune voix, aucun chant. Le bouton **Musique**,
+en haut à gauche, la coupe ; les petits effets (l'épée, la lumière, le DÉVOILÉ) restent.
 
 Personne ne tombe : à bout de Constance, on s'assied, et on se relève au tour suivant. Seul, on a
 tout le temps de choisir ; à plusieurs, au bout de 30 secondes sans choix, on se met en Garde pour ne
@@ -93,6 +107,22 @@ reprend les mêmes nombres.
 Les invitations et la caravane fermée ne marchent pas dans Studio : dans Studio, tout le monde joue
 sur place. Pour les tester, il faut publier la place (en privé), voir plus bas.
 
+## Le son (une fois)
+
+Les sons sont déjà rendus dans `sons/` (fichiers `.ogg`) ; il reste à les mettre sur Roblox :
+
+1. Dans Studio : onglet **Window** → **Asset Manager** → **Bulk Import**, et choisis les 17
+   fichiers de `sons/`. (Ou sur le Creator Hub : Creations → Development Items → Audio.) Roblox
+   limite le nombre d'imports de sons par mois : 17 fichiers, c'est peu, mais fais-le en une fois.
+2. Pour chaque son, copie son identifiant (clic droit → *Copy Asset ID*) dans
+   `src/shared/Config.luau`, tableau `SONS`, à la ligne du même nom (`vent`, `duff_marche`…).
+3. Relance `rojo serve` si besoin, puis **Play** : le vent et le duff démarrent avec la marche.
+
+Tant qu'un identifiant vaut 0, ce son reste muet : le jeu marche sans. Pour changer un son, modifie
+sa recette dans la démo (`demo/index.html`, partie « Sons »), écoute-la dans la démo, puis
+`node outils/rendre-sons.js` (il faut `npm install playwright` et ffmpeg) et importe de nouveau
+le fichier changé.
+
 ## Tests hors de Studio
 
 Dans `roblox/` :
@@ -130,8 +160,16 @@ Dans Studio :
 - [ ] Le combat : chacun est placé dans la ligne ; à son tour, il court jusqu'à la chimère avec
       l'animation de course de son avatar, l'épée en main (bien dans le poing, lame vers l'avant, en
       R15 comme en R6), taille et revient à sa place ; l'épée disparaît à la fin du combat ; la frise montre le bon ordre ;
-      les cinq boutons et l'Élan répondent, au clic comme aux touches 1 à 5 et Q ; cliquer une
+      les quatre boutons et l'Élan répondent, au clic comme aux touches 1 à 4 et Q ; cliquer une
       chimère la vise (flèche dorée au-dessus d'elle).
+- [ ] **Vertus** : le bras se tend, l'épée se dresse vers le ciel, la lumière naît à sa pointe
+      (de la couleur de la vertu), lance son rayon à chaque coup, puis s'éteint et le bras retombe.
+- [ ] **Fuite** : seul, le combat s'arrête, les chimères s'effacent, tu te retrouves derrière la
+      ligne, libre, sans épée, avec la légende « La colonne recule » ; en remarchant vers la
+      lumière, les murmures reviennent. À deux, celui qui fuit est libre et l'autre continue seul.
+- [ ] Le son, une fois les identifiants copiés : le vent et le duff lent en marchant, le duff vif
+      en combat, le vent seul à la fin ; le bouton **Musique** coupe le vent et le duff ; les effets
+      suivent les coups (épée, lumière, DÉVOILÉ).
 - [ ] À deux (Clients and Servers) : chacun a son murmure ; on voit le tour de l'autre ; le Mirage
       arrive après les murmures et frappe ; personne ne reste bloqué si l'un ne joue pas (Garde au
       bout de 30 secondes).
@@ -173,15 +211,18 @@ roblox/
 │   │   ├── CaravaneServeur.luau  serveurs réservés, téléportation, nouvelles tentatives
 │   │   ├── Monde.luau        désert, ciel, feu, lumière, murmures, Mirage
 │   │   ├── Decor.luau        le camp de bédouins, d'après Camp.luau
-│   │   ├── Rencontre.luau    phases, déroulé du combat, vérification des commandes
+│   │   ├── Rencontre.luau    phases, déroulé du combat, vérification des commandes, Fuite
 │   │   ├── Tenue.luau        apparition des joueurs (robe désactivée)
 │   │   └── Etapes.luau       entonnoir d'accueil (Analytics)
 │   └── client/
 │       ├── Main.client.luau  légendes, boutons, éclair DÉVOILÉ, invitation
 │       ├── Bataille.luau     écran de combat : frise, commandes, étiquettes, effets
 │       ├── Course.luau       courir, vue élargie, sable sous les pieds
+│       ├── Sons.luau         le vent, le duff, les effets ; le bouton Musique
 │       ├── Horizon.luau      la file de chameaux qui passe au loin
 │       └── Essais.luau       essais d'arabe, dans Studio seulement
+├── sons/                     les sons à importer dans Roblox (.ogg)
+├── outils/rendre-sons.js     rend sons/ avec les recettes de la démo
 └── tests/                    lune run tests/tout
 ```
 
@@ -189,5 +230,7 @@ roblox/
 
 - Aucun texte en arabe dans le jeu, avant l'essai de rendu et une relecture par un arabophone.
 - Pas de chapitres, pas de sauvegarde, rien à vendre.
+- Pas d'autre musique que le vent et le duff ; aucune voix, aucun chant, jamais de son sous une
+  citation (il n'y en a pas dans l'essai).
 - Aucune citation sourcée, aucun Compagnon montré, aucune parole prêtée à un Compagnon.
 - Aucune publication publique avant l'avis écrit du relecteur.

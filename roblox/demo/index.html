@@ -84,7 +84,7 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 #niyya i.mis{background:rgba(255,196,92,.55);box-shadow:0 0 0 2px var(--or) inset}
 #niyya button{margin-left:auto;min-height:34px;padding:0 10px;white-space:nowrap;background:var(--or);color:var(--encre);border:0;width:auto}
 #niyya button:disabled{opacity:.35}
-#aide-combat{position:absolute;right:16px;bottom:356px;width:min(260px,calc(100% - 32px));text-align:right;font:400 15px/1.35 Merriweather,serif;color:var(--or);text-shadow:0 1px 3px #000;opacity:0;transition:opacity .4s}
+#aide-combat{position:absolute;right:16px;bottom:300px;width:min(260px,calc(100% - 32px));text-align:right;font:400 15px/1.35 Merriweather,serif;color:var(--or);text-shadow:0 1px 3px #000;opacity:0;transition:opacity .4s}
 #aide-combat.on{opacity:1}
 #equipe{position:absolute;left:16px;bottom:16px;width:240px;display:grid;gap:6px}
 #equipe div{display:grid;grid-template-columns:32px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:4px 10px 4px 4px;border-radius:10px;background:rgba(14,16,28,.72)}
@@ -119,15 +119,16 @@ summary span{color:var(--sable)}
 #courir,#sauter{position:absolute;display:none;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border-radius:50%;background:rgba(236,222,190,.16);color:var(--sable);border:2px solid rgba(236,222,190,.45);font:700 14px/1.1 Montserrat,sans-serif}
 #sauter{right:20px;bottom:20px;width:84px;height:84px}
 #courir{right:118px;bottom:30px;width:72px;height:72px}
+#musique[aria-pressed=false]{opacity:.55;text-decoration:line-through}
 #courir[aria-pressed=true]{background:var(--or);color:var(--encre);border-color:var(--or)}
 #sauter:active{background:rgba(236,222,190,.4)}
 @media (pointer:coarse){#joy,#courir,#sauter{display:block}#aide{bottom:156px}}
 @media (pointer:coarse),(max-width:600px),(max-height:560px){
-  #commandes{grid-template-columns:repeat(3,1fr);width:min(420px,calc(100% - 24px));right:12px;bottom:12px;gap:5px}
+  #commandes{grid-template-columns:repeat(4,1fr);width:min(420px,calc(100% - 24px));right:12px;bottom:12px;gap:5px}
   #commandes button{min-height:40px;padding:0 8px;gap:6px}#commandes button span{font-size:14px}#commandes button small{display:none}
   #niyya{grid-column:1/-1;order:-1;padding:3px 3px 3px 10px}#niyya button{min-height:30px}
   #equipe{width:180px;left:12px;bottom:auto;top:62px}#equipe small{display:none}#equipe div{grid-template-rows:auto}
-  #aide-combat{bottom:150px;right:12px;font-size:13px}#bandeau{top:66px}}
+  #aide-combat{bottom:110px;right:12px;font-size:13px}#bandeau{top:66px}}
 @media (pointer:coarse) and (max-height:500px){.bar{padding-block:6px}.bar p,.long{display:none}h1{font-size:16px}button{min-height:40px}
   #joy{width:100px;height:100px;left:14px;bottom:12px}#joy b{left:23px;top:23px}
   #sauter{width:70px;height:70px;right:14px;bottom:12px}#courir{width:62px;height:62px;right:96px;bottom:16px}
@@ -154,6 +155,7 @@ summary span{color:var(--sable)}
   <div class="ctl">
     <div class="places" id="places" aria-live="polite"></div>
     <div class="seg" role="group" aria-label="Langue du joueur"><button id="lang-fr" type="button">FR</button><button id="lang-en" type="button">EN</button></div>
+    <button id="musique" class="ghost" type="button" aria-pressed="true"></button>
     <button id="reset" class="ghost" type="button">Rejouer<span class="long"> depuis le début</span></button>
   </div>
 </header>
@@ -177,10 +179,9 @@ summary span{color:var(--sable)}
     <div id="commandes" role="group" aria-label="Commandes du combat">
       <div id="niyya"><span id="niyya-nom"></span><i></i><i></i><i></i><i></i><i></i><button id="elan" type="button"></button></div>
       <button data-a="fer" type="button" style="--c:#c9ced6"><b></b><span></span><small></small></button>
-      <button data-a="shajaa" type="button" style="--c:#ff7a5c"><b></b><span></span><small></small></button>
-      <button data-a="sabr" type="button" style="--c:#7fd69a"><b></b><span></span><small></small></button>
-      <button data-a="ilm" type="button" style="--c:#c49bff"><b></b><span></span><small></small></button>
+      <button data-a="vertu" type="button" style="--c:linear-gradient(#ff7a5c,#7fd69a,#c49bff)"><b></b><span></span><small></small></button>
       <button data-a="garde" type="button" style="--c:#ecdebe"><b></b><span></span><small></small></button>
+      <button data-a="fuite" type="button" style="--c:#8a8f9c"><b></b><span></span><small></small></button>
     </div>
   </div>
   <div id="depart"></div>
@@ -200,17 +201,17 @@ if (!window.THREE) { jeu.insertAdjacentHTML('beforeend', '<p class="err">La 3D n
 
 // Textes repris tels quels de src/shared/Textes.luau
 const T = {
-  fr: { legende_lieu: "Désert de Samâwa, an 13 de l’Hégire.", legende_marche: "La colonne marche de nuit. Avance vers la lumière.", legende_murmure: "Quelque chose murmure dans le vent.", legende_mirage: "Plus loin, une eau brille. Elle recule quand on avance.", devoile: "DÉVOILÉ", legende_defait: "Le mirage se défait. La colonne reprend sa marche.", fin_essai: "Fin de l’essai. Merci d’avoir marché avec la colonne.", rejouer: "Recommencer", inviter: "Inviter un compagnon de route", caravane_preparation: "Préparation de ta caravane…", caravane_complete: "Cette caravane est complète (4 places). Une nouvelle caravane part pour toi.", caravane_echec: "La caravane n’a pas pu partir. Nouvel essai…", caravane_abandon: "La caravane n’a pas pu partir. Reviens dans un moment.", invitation_studio: "Les invitations ne marchent pas dans Studio : teste-les sur la place publiée.", nom_murmure: "Murmure de soif", bouton_courir: "Courir", aide_courir: "Maintiens Maj pour courir.", replique_murmure: "Combien de gorgées reste-t-il ?", replique_mirage: "Viens. Encore dix pas.", aide_combat: "Trouve sa faille : essaie Frapper, Courage, Patience ou Savoir.", aide_elan: "Élan : dépense ta Niyya pour frapper plusieurs fois.", aide_cible: "Touche une chimère pour la viser.", bouton_fer: "Frapper", bouton_shajaa: "Courage", bouton_sabr: "Patience", bouton_ilm: "Savoir", bouton_garde: "Garde", bouton_elan: "Élan", nom_mirage: "Le Mirage", nom_gorge: "Gorge sèche", nom_eau: "Eau trompeuse", nom_loin: "Toujours plus loin", nom_niyya: "Niyya", nom_constance: "Constance", statut_a_toi: "À toi", statut_compagnon: "Un compagnon choisit", statut_faille: "Faille !", statut_voile: "Voile ôté", statut_revoile: "Se revoile", statut_assis: "S’assied", statut_releve: "Se relève", statut_garde: "En garde", statut_retarde: "Retardé" },
-  en: { legende_lieu: "The Samawa desert, year 13 of the Hijra.", legende_marche: "The column marches by night. Walk toward the light.", legende_murmure: "Something is whispering in the wind.", legende_mirage: "Further on, water shimmers. It draws back as you walk.", devoile: "UNVEILED", legende_defait: "The mirage comes apart. The column marches on.", fin_essai: "End of the test. Thank you for walking with the column.", rejouer: "Start again", inviter: "Invite a fellow traveller", caravane_preparation: "Preparing your caravan…", caravane_complete: "This caravan is full (4 seats). A new caravan is leaving for you.", caravane_echec: "The caravan could not leave. Trying again…", caravane_abandon: "The caravan could not leave. Please come back in a moment.", invitation_studio: "Invites do not work in Studio: test them on the published place.", nom_murmure: "Whisper of thirst", bouton_courir: "Run", aide_courir: "Hold Shift to run.", replique_murmure: "How many sips are left?", replique_mirage: "Come. Ten more steps.", aide_combat: "Find its weak spot: try Strike, Courage, Patience or Knowledge.", aide_elan: "Surge: spend your Niyya to strike several times.", aide_cible: "Tap a chimera to aim at it.", bouton_fer: "Strike", bouton_shajaa: "Courage", bouton_sabr: "Patience", bouton_ilm: "Knowledge", bouton_garde: "Guard", bouton_elan: "Surge", nom_mirage: "The Mirage", nom_gorge: "Dry throat", nom_eau: "False water", nom_loin: "Ever further", nom_niyya: "Niyya", nom_constance: "Resolve", statut_a_toi: "Your turn", statut_compagnon: "A companion is choosing", statut_faille: "Weak spot!", statut_voile: "Veil removed", statut_revoile: "Veils again", statut_assis: "Sits down", statut_releve: "Gets up", statut_garde: "On guard", statut_retarde: "Delayed" }
+  fr: { legende_lieu: "Désert de Samâwa, an 13 de l’Hégire.", legende_marche: "La colonne marche de nuit. Avance vers la lumière.", legende_murmure: "Quelque chose murmure dans le vent.", legende_mirage: "Plus loin, une eau brille. Elle recule quand on avance.", devoile: "DÉVOILÉ", legende_defait: "Le mirage se défait. La colonne reprend sa marche.", legende_fuite: "La colonne recule. Les chimères attendent.", fin_essai: "Fin de l’essai. Merci d’avoir marché avec la colonne.", rejouer: "Recommencer", inviter: "Inviter un compagnon de route", caravane_preparation: "Préparation de ta caravane…", caravane_complete: "Cette caravane est complète (4 places). Une nouvelle caravane part pour toi.", caravane_echec: "La caravane n’a pas pu partir. Nouvel essai…", caravane_abandon: "La caravane n’a pas pu partir. Reviens dans un moment.", invitation_studio: "Les invitations ne marchent pas dans Studio : teste-les sur la place publiée.", nom_murmure: "Murmure de soif", bouton_courir: "Courir", aide_courir: "Maintiens Maj pour courir.", replique_murmure: "Combien de gorgées reste-t-il ?", replique_mirage: "Viens. Encore dix pas.", aide_combat: "Trouve sa faille : Frapper ou Vertus.", aide_elan: "Élan : dépense ta Niyya pour frapper plusieurs fois.", aide_cible: "Touche une chimère pour la viser.", bouton_fer: "Frapper", bouton_vertu: "Vertus", bouton_fuite: "Fuite", bouton_musique: "Musique", bouton_shajaa: "Courage", bouton_sabr: "Patience", bouton_ilm: "Savoir", bouton_garde: "Garde", bouton_elan: "Élan", nom_mirage: "Le Mirage", nom_gorge: "Gorge sèche", nom_eau: "Eau trompeuse", nom_loin: "Toujours plus loin", nom_niyya: "Niyya", nom_constance: "Constance", statut_a_toi: "À toi", statut_compagnon: "Un compagnon choisit", statut_faille: "Faille !", statut_voile: "Voile ôté", statut_revoile: "Se revoile", statut_assis: "S’assied", statut_releve: "Se relève", statut_garde: "En garde", statut_retarde: "Retardé", statut_fuite: "Se retire" },
+  en: { legende_lieu: "The Samawa desert, year 13 of the Hijra.", legende_marche: "The column marches by night. Walk toward the light.", legende_murmure: "Something is whispering in the wind.", legende_mirage: "Further on, water shimmers. It draws back as you walk.", devoile: "UNVEILED", legende_defait: "The mirage comes apart. The column marches on.", legende_fuite: "The column falls back. The chimeras wait.", fin_essai: "End of the test. Thank you for walking with the column.", rejouer: "Start again", inviter: "Invite a fellow traveller", caravane_preparation: "Preparing your caravan…", caravane_complete: "This caravan is full (4 seats). A new caravan is leaving for you.", caravane_echec: "The caravan could not leave. Trying again…", caravane_abandon: "The caravan could not leave. Please come back in a moment.", invitation_studio: "Invites do not work in Studio: test them on the published place.", nom_murmure: "Whisper of thirst", bouton_courir: "Run", aide_courir: "Hold Shift to run.", replique_murmure: "How many sips are left?", replique_mirage: "Come. Ten more steps.", aide_combat: "Find its weak spot: Strike or Virtues.", aide_elan: "Surge: spend your Niyya to strike several times.", aide_cible: "Tap a chimera to aim at it.", bouton_fer: "Strike", bouton_vertu: "Virtues", bouton_fuite: "Flee", bouton_musique: "Music", bouton_shajaa: "Courage", bouton_sabr: "Patience", bouton_ilm: "Knowledge", bouton_garde: "Guard", bouton_elan: "Surge", nom_mirage: "The Mirage", nom_gorge: "Dry throat", nom_eau: "False water", nom_loin: "Ever further", nom_niyya: "Niyya", nom_constance: "Resolve", statut_a_toi: "Your turn", statut_compagnon: "A companion is choosing", statut_faille: "Weak spot!", statut_voile: "Veil removed", statut_revoile: "Veils again", statut_assis: "Sits down", statut_releve: "Gets up", statut_garde: "On guard", statut_retarde: "Delayed", statut_fuite: "Withdraws" }
 };
 // Textes propres à la démo (ils n'existent pas dans le jeu)
 const D = {
-  fr: { rejoint: "Un compagnon de route rejoint la caravane.", pleine: "Caravane complète : 4 places sur 4.", clavier: "ZQSD ou flèches pour marcher, Maj pour courir, Espace pour sauter, glisser pour tourner la vue", combatClavier: "Combat : touches 1 à 5 pour agir, Q pour l’Élan, clic sur une chimère pour la viser", combatTactile: "Combat : touche une commande, ou une chimère pour la viser", tactile: "Joystick pour marcher, Courir et Sauter à droite, glisser pour tourner la vue", places: "Caravane", sauter: "Sauter" },
-  en: { rejoint: "A fellow traveller joins the caravan.", pleine: "Caravan full: 4 of 4 seats.", clavier: "WASD or arrows to walk, Shift to run, Space to jump, drag to turn the view", combatClavier: "Combat: keys 1 to 5 to act, Q for Surge, click a chimera to aim at it", combatTactile: "Combat: tap a command, or a chimera to aim at it", tactile: "Joystick to walk, Run and Jump on the right, drag to turn the view", places: "Caravan", sauter: "Jump" }
+  fr: { rejoint: "Un compagnon de route rejoint la caravane.", pleine: "Caravane complète : 4 places sur 4.", clavier: "ZQSD ou flèches pour marcher, Maj pour courir, Espace pour sauter, glisser pour tourner la vue", combatClavier: "Combat : touches 1 à 4 pour agir, Q pour l’Élan, clic sur une chimère pour la viser", combatTactile: "Combat : touche une commande, ou une chimère pour la viser", tactile: "Joystick pour marcher, Courir et Sauter à droite, glisser pour tourner la vue", places: "Caravane", sauter: "Sauter" },
+  en: { rejoint: "A fellow traveller joins the caravan.", pleine: "Caravan full: 4 of 4 seats.", clavier: "WASD or arrows to walk, Shift to run, Space to jump, drag to turn the view", combatClavier: "Combat: keys 1 to 4 to act, Q for Surge, click a chimera to aim at it", combatTactile: "Combat: tap a command, or a chimera to aim at it", tactile: "Joystick to walk, Run and Jump on the right, drag to turn the view", places: "Caravan", sauter: "Jump" }
 };
 // Réglages repris de src/shared/Config.luau
 const C = { RAYON: 26, PAS: 8, P_DEFAIT: 1.5, P_FIN: 5, ECRIT: 0.035, LIRE: 3.5, MARCHE: 16, COURSE: 26, POUSSIERE: 20, PAUSE_VAGUE: 2.5,
-  DUREES: { tour: 0.3, frappe: 0.5, coup: 0.55, devoile: 1.1, garde: 0.7, competence: 1.1, recul: 0.4, assis: 1, releve: 1, revoile: 1, dissipee: 0.6, attend: 0.8 } };
+  DUREES: { tour: 0.3, frappe: 0.5, coup: 0.55, devoile: 1.1, garde: 0.7, competence: 1.1, recul: 0.4, assis: 1, releve: 1, revoile: 1, dissipee: 0.6, attend: 0.8, fuite: 0.9 }, RECUL_FUITE: 30 };
 // Physique de Roblox par défaut : gravité 196,2 studs/s², saut de 7,2 studs.
 const GRAVITE = 196.2, ELAN = Math.sqrt(2 * 196.2 * 7.2), CHAMP = 60, CHAMP_COURSE = 67;
 const ETAPES = ["Arrivee", "PremierPas", "Rencontre", "PremierDevoile", "FinEssai"];
@@ -230,6 +231,141 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const horiz = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 let graine = 11;
 const rnd = () => (graine = graine * 16807 % 2147483647) / 2147483647;
+
+// ---------- Sons (src/client/Sons.luau) ----------
+// Tout est synthétisé, rien n'est chanté : le vent (un bruit filtré qui respire), le duff (le
+// tambour sur cadre) et de petits effets. Pas d'autre instrument, aucune voix. Les mêmes recettes
+// rendent les fichiers sons/*.ogg que le jeu Roblox charge (outils/rendre-sons.js, voir README).
+const Recettes = (() => {
+  const R = {}, bruits = new WeakMap();
+  // Deux secondes de bruit blanc, une fois par contexte audio.
+  function bruit(ctx) {
+    let b = bruits.get(ctx);
+    if (!b) {
+      b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const d = b.getChannelData(0); let s = 7;
+      for (let i = 0; i < d.length; i++) { s = s * 16807 % 2147483647; d[i] = s / 1073741823.5 - 1; }
+      bruits.set(ctx, b);
+    }
+    return b;
+  }
+  // Une enveloppe : montée en a secondes jusqu'à v, puis descente en d secondes.
+  function env(ctx, t, a, d, v) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+    return g;
+  }
+  function ton(ctx, out, t, f0, f1, glisse, a, d, v, forme) {
+    const o = ctx.createOscillator(); o.type = forme || 'sine';
+    o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + glisse);
+    const g = env(ctx, t, a, d, v); o.connect(g).connect(out); o.start(t); o.stop(t + a + d + .05);
+  }
+  function souffle(ctx, out, t, type, f0, f1, glisse, q, a, d, v) {
+    const n = ctx.createBufferSource(); n.buffer = bruit(ctx); n.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = type; f.Q.value = q;
+    f.frequency.setValueAtTime(f0, t); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + glisse);
+    const g = env(ctx, t, a, d, v); n.connect(f).connect(g).connect(out);
+    n.start(t, Math.random() * 1.5); n.stop(t + a + d + .05);
+  }
+
+  // Le duff : DUM au centre de la peau, tek sur le bord.
+  R.dum = (ctx, out, t, v = 1) => {
+    ton(ctx, out, t, 96, 60, .14, .004, .5, .7 * v);
+    ton(ctx, out, t, 154, 120, .08, .003, .18, .35 * v);
+    ton(ctx, out, t, 230, 200, .05, .002, .1, .15 * v);
+    souffle(ctx, out, t, 'lowpass', 700, 300, .05, .7, .002, .06, .35 * v);
+  };
+  R.tek = (ctx, out, t, v = 1) => {
+    souffle(ctx, out, t, 'bandpass', 2600, 2200, .05, 1.3, .001, .08, 2.4 * v);
+    ton(ctx, out, t, 410, 350, .06, .002, .1, .22 * v, 'triangle');
+  };
+  R.ka = (ctx, out, t, v = 1) => souffle(ctx, out, t, 'bandpass', 1800, 1600, .04, 1.1, .001, .05, 1.4 * v);
+
+  // Les motifs : 16 doubles croches par mesure. Marche : lent et clairsemé ; combat : un maqsoum vif.
+  R.MOTIFS = {
+    marche: { bpm: 76, pas: [[0, 'dum', 1], [3, 'ka', .45], [6, 'tek', .7], [8, 'dum', .75], [11, 'ka', .35], [12, 'tek', .65], [14, 'ka', .3]] },
+    combat: { bpm: 104, pas: [[0, 'dum', 1], [2, 'tek', .8], [4, 'ka', .4], [6, 'tek', .85], [7, 'ka', .35], [8, 'dum', .9], [10, 'ka', .4], [12, 'tek', .85], [14, 'ka', .45], [15, 'ka', .3]] },
+  };
+  R.mesure = (motif, ctx, out, t, v = 1, varier = Math.random) => {
+    const m = R.MOTIFS[motif], double = 60 / m.bpm / 4;
+    for (const [p, coup, force] of m.pas) R[coup](ctx, out, Math.max(0, t + p * double + (varier() - .5) * .008), force * v * (.9 + varier() * .2));
+    return 16 * double;
+  };
+
+  // Le vent : du bruit filtré dont la hauteur et le souffle ondulent lentement. Rend une fonction
+  // qui l'arrête en douceur.
+  R.vent = (ctx, out, t, v = 1) => {
+    const n = ctx.createBufferSource(); n.buffer = bruit(ctx); n.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 620; f.Q.value = .7;
+    const bas = ctx.createBiquadFilter(); bas.type = 'lowpass'; bas.frequency.value = 2200;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(.32 * v, t + 3);
+    const rafale = ctx.createGain(); rafale.gain.value = .75;
+    const lfos = [[.047, 260, f.frequency], [.113, 120, f.frequency], [.071, .25, rafale.gain]].map(([hz, prof, cible]) => {
+      const o = ctx.createOscillator(); o.frequency.value = hz; const p = ctx.createGain(); p.gain.value = prof; o.connect(p).connect(cible); o.start(t); return o;
+    });
+    n.connect(f).connect(bas).connect(rafale).connect(g).connect(out); n.start(t);
+    return (quand = ctx.currentTime) => { g.gain.cancelScheduledValues(quand); g.gain.setTargetAtTime(0.0001, quand, .6); n.stop(quand + 3); lfos.forEach(o => o.stop(quand + 3)); };
+  };
+
+  // Les effets.
+  R.taille = (ctx, out, t) => { souffle(ctx, out, t, 'bandpass', 700, 3800, .16, 2.2, .02, .2, 2.2); ton(ctx, out, t + .05, 2600, 2500, .2, .005, .28, .035); ton(ctx, out, t + .05, 3900, 3800, .2, .005, .22, .02); };
+  R.touche = (ctx, out, t, v = 1) => { ton(ctx, out, t, 150, 70, .1, .003, .2, .6 * v); souffle(ctx, out, t, 'lowpass', 1100, 500, .06, .8, .002, .09, .4 * v); };
+  R.faille = (ctx, out, t) => { R.touche(ctx, out, t, .8); ton(ctx, out, t + .02, 988, 988, 0, .004, .7, .22); ton(ctx, out, t + .06, 1480, 1480, 0, .004, .6, .15); };
+  R.devoile = (ctx, out, t) => {
+    R.dum(ctx, out, t, 1.3); souffle(ctx, out, t, 'highpass', 900, 5200, .5, .6, .35, .5, .22);
+    [1319, 1760, 2217, 2637, 3520].forEach((hz, i) => ton(ctx, out, t + .3 + i * .05, hz, hz, 0, .005, 1.3, .07));
+  };
+  R.lumiere = (ctx, out, t) => { ton(ctx, out, t, 330, 660, .45, .2, .45, .12); ton(ctx, out, t, 495, 990, .45, .25, .4, .05, 'triangle'); souffle(ctx, out, t, 'highpass', 2500, 6000, .5, .5, .3, .3, .1); };
+  R.rayon = (ctx, out, t) => { souffle(ctx, out, t, 'bandpass', 1800, 5200, .2, 1.6, .01, .2, 1.2); ton(ctx, out, t + .2, 1320, 1320, 0, .003, .35, .07); };
+  R.garde = (ctx, out, t) => { ton(ctx, out, t, 196, 185, .4, .05, .45, .3); souffle(ctx, out, t, 'lowpass', 380, 300, .3, .7, .04, .35, .25); ton(ctx, out, t + .08, 587, 587, 0, .01, .5, .05); };
+  R.attaque = (ctx, out, t) => { souffle(ctx, out, t, 'lowpass', 1300, 180, .45, 1.4, .08, .4, .6); ton(ctx, out, t, 82, 55, .4, .06, .38, .35); };
+  R.dissipe = (ctx, out, t) => { ton(ctx, out, t, 1760, 880, .8, .01, .9, .14); ton(ctx, out, t + .05, 1320, 660, .8, .01, .85, .12); souffle(ctx, out, t, 'highpass', 4000, 1500, .8, .5, .05, .8, .25); };
+  R.pas = (ctx, out, t, n = 3) => { for (let i = 0; i < n; i++) souffle(ctx, out, t + i * .11, 'lowpass', 700, 400, .05, .8, .002, .06, 1.1 * (1 - i / (n + 1))); };
+  R.fuite = (ctx, out, t) => R.pas(ctx, out, t, 5);
+  R.course = (ctx, out, t) => R.pas(ctx, out, t, 3);
+  R.atoi = (ctx, out, t) => { ton(ctx, out, t, 660, 660, 0, .006, .35, .2); ton(ctx, out, t + .12, 880, 880, 0, .006, .45, .2); };
+  R.surgir = (ctx, out, t) => { R.dum(ctx, out, t, 1.1); souffle(ctx, out, t, 'bandpass', 300, 900, 1, .9, .6, .5, .35); };
+  R.clic = (ctx, out, t) => ton(ctx, out, t, 1200, 1000, .02, .001, .03, .25);
+  return R;
+})();
+
+const Sons = (() => {
+  const S = {}, NIVEAU_MUSIQUE = .45, NIVEAU_EFFETS = .7;
+  let ctx = null, musique = null, effets = null, arreterVent = null, mode = null, motif = null, prochaine = 0, musiqueOn = true;
+  // Le navigateur n'ouvre le son qu'après un geste du joueur : on essaie à chaque geste.
+  S.reveiller = () => {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      try { ctx = new AC(); } catch (e) { return; }
+      const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(ctx.destination);
+      musique = ctx.createGain(); musique.gain.value = musiqueOn ? NIVEAU_MUSIQUE : 0; musique.connect(comp);
+      effets = ctx.createGain(); effets.gain.value = NIVEAU_EFFETS; effets.connect(comp);
+      setInterval(planifier, 80);
+      if (mode) S.ambiance(mode);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+  };
+  S.jouer = nom => { if (ctx && ctx.state === 'running' && Recettes[nom]) Recettes[nom](ctx, effets, ctx.currentTime + .01); };
+  // marche : vent et duff lent ; combat : vent et maqsoum ; calme : le vent seul ; null : silence.
+  S.ambiance = m => {
+    mode = m; if (!ctx) return;
+    if (m && !arreterVent) arreterVent = Recettes.vent(ctx, musique, ctx.currentTime);
+    if (!m && arreterVent) { arreterVent(); arreterVent = null; }
+    const suivant = m === 'marche' || m === 'combat' ? m : null;
+    if (suivant && !motif) prochaine = ctx.currentTime + .1;
+    if (suivant === 'combat' && motif !== 'combat') Recettes.dum(ctx, musique, ctx.currentTime + .02, 1.1);
+    motif = suivant;
+  };
+  S.musique = on => { musiqueOn = on; if (musique) musique.gain.setTargetAtTime(on ? NIVEAU_MUSIQUE : 0, ctx.currentTime, .25); };
+  S.musiqueActive = () => musiqueOn;
+  // Les mesures du duff sont posées un peu à l'avance, d'après l'horloge du son.
+  function planifier() {
+    if (!ctx || ctx.state !== 'running' || !motif || !musiqueOn) { if (ctx) prochaine = Math.max(prochaine, ctx.currentTime + .1); return; }
+    while (prochaine < ctx.currentTime + .4) prochaine += Recettes.mesure(motif, ctx, musique, prochaine, .8);
+  }
+  return S;
+})();
+window.IsnadRecettes = Recettes; // pour outils/rendre-sons.js
 
 // ---------- Désert, feu et lumière (src/server/Monde.luau) ----------
 const canvas = $('vue');
@@ -625,11 +761,14 @@ function marquer(w, n) {
 const Combat = (() => {
   const K = {};
 
-  // Les quatre coups offerts au témoin. Frapper (le fer) pèse sur la Force ; les trois lumières
-  // pèsent sur l'Esprit et frappent un peu moins fort, comme Éclairer dans le jeu web.
-  K.COUPS = ['fer', 'shajaa', 'sabr', 'ilm'];
+  // Les quatre commandes du témoin : Frapper (le fer), Vertus, Garde, Fuite.
+  // Vertus : le témoin invoque une lumière, et c'est elle qui choisit la vertu (Courage, Patience
+  // ou Savoir ; voir choisirVertu). Le fer pèse sur la Force ; les vertus pèsent sur l'Esprit et
+  // frappent un peu moins fort, comme Éclairer dans le jeu web.
+  K.VERTUS = ['shajaa', 'sabr', 'ilm'];
+  K.COUPS = ['fer', 'shajaa', 'sabr', 'ilm']; // tout ce qui peut toucher une chimère
   K.PUISSANCE = { fer: 1.0, shajaa: 0.9, sabr: 0.9, ilm: 0.9 };
-  K.ACTIONS = ['fer', 'shajaa', 'sabr', 'ilm', 'garde'];
+  K.ACTIONS = ['fer', 'vertu', 'garde', 'fuite'];
 
   K.HEROS = { constance: 100, force: 10, esprit: 10, garde: 10, vitesse: 10 };
   K.NIYYA_MAX = 5; // +1 au début de chaque tour, +1 en Garde
@@ -789,8 +928,20 @@ const Combat = (() => {
     }
     let n = typeof elan === 'number' && elan === elan ? Math.floor(elan) : 0;
     n = Math.max(0, Math.min(n, K.ELAN_MAX, h.niyya));
-    if (action === 'garde') n = 0;
+    if (action === 'garde' || action === 'fuite') n = 0;
     return { action, cible: c ? c.id : null, elan: n };
+  };
+
+  // La lumière cherche la faille : une vertu déjà connue comme faille de la cible revient d'elle-même
+  // (au hasard s'il y en a plusieurs) ; sinon le hasard choisit parmi les vertus pas encore
+  // essayées sur elle ; si toutes l'ont été, parmi les trois. Un seul tirage, et seulement s'il
+  // reste un choix : c'est le premier tirage du tour, avant ceux des dégâts.
+  K.choisirVertu = (e, t) => {
+    let choix = K.VERTUS.filter(v => t.connues[v]);
+    if (choix.length === 0) choix = K.VERTUS.filter(v => !t.essayees[v]);
+    if (choix.length === 0) choix = K.VERTUS.slice();
+    if (choix.length === 1) return choix[0];
+    return choix[Math.min(choix.length - 1, Math.floor(e.alea() * choix.length))];
   };
 
   K.agir = (e, herosId, cmd) => {
@@ -802,13 +953,20 @@ const Combat = (() => {
       ev.push({ type: 'garde', acteur: h.id, niyya: h.niyya });
       return ev;
     }
+    if (cmd.action === 'fuite') {
+      // Le témoin quitte le combat. S'il était le dernier, le combat s'arrête sans vainqueur.
+      ev.push({ type: 'fuite', acteur: h.id });
+      K.retirerHeros(e, h.id);
+      return ev;
+    }
     const cible = (cmd.cible && K.vivantes(e).find(x => x.id === cmd.cible)) || K.cibleParDefaut(e, h.id);
+    const element = cmd.action === 'vertu' ? K.choisirVertu(e, cible) : 'fer';
     const elan = Math.max(0, Math.min(cmd.elan, K.ELAN_MAX, h.niyya));
     h.niyya -= elan;
-    ev.push({ type: 'frappe', acteur: h.id, cible: cible.id, element: cmd.action, coups: 1 + elan, niyya: h.niyya });
+    ev.push({ type: 'frappe', acteur: h.id, cible: cible.id, action: cmd.action, element, coups: 1 + elan, niyya: h.niyya });
     for (let rang = 1; rang <= 1 + elan; rang++) {
       if (cible.dissipee) break;
-      coup(e, h, cible, cmd.action, rang, ev);
+      coup(e, h, cible, element, rang, ev);
     }
     verifier(e, ev);
     return ev;
@@ -892,7 +1050,8 @@ const Combat = (() => {
     return total;
   };
 
-  // Un témoin quitte la caravane en plein combat : sa chimère reste, les autres s'en chargent.
+  // Un témoin fuit ou quitte la caravane en plein combat : sa chimère reste, les autres s'en
+  // chargent. Plus personne : le combat s'arrête (sans événement « fin » : personne n'a gagné).
   K.retirerHeros = (e, herosId) => {
     e.heros = e.heros.filter(h => h.id !== herosId);
     for (const c of e.chimeres) if (c.vise === herosId) c.vise = null;
@@ -922,7 +1081,7 @@ const FORMATION_Z = -56, ECART_TEMOINS = 6, POS_MIRAGE = V(0, 7, -76);
 const VUE_COMBAT = { pos: V(12, 9, -40), vise: V(-1, 8.5, -68), champ: 70 };
 // Sur un écran en hauteur, les commandes couvrent le bas : on recule et on remonte la scène.
 const VUE_ETROITE = { pos: V(5, 14, -24), vise: V(-1, 2, -68), champ: 70 };
-const COULEURS = { fer: '#c9ced6', shajaa: '#ff7a5c', sabr: '#7fd69a', ilm: '#c49bff', garde: '#ecdebe' };
+const COULEURS = { fer: '#c9ced6', shajaa: '#ff7a5c', sabr: '#7fd69a', ilm: '#c49bff', garde: '#ecdebe', vertu: '#ffe29a', fuite: '#8a8f9c' };
 const hsl = (teinte, s, l) => `hsl(${teinte} ${s}% ${l}%)`;
 let phase = 'marche', cycle = 0, etat = null, vueC = null, monTour = false, elan = 0, cible = null, choixEnAttente = null, secousse = 0;
 const chimeres3d = {}, aidesVues = new Set();
@@ -1062,9 +1221,12 @@ function majCommandes() {
   if (!chimereVue(cible)) cible = cibleParDefaut();
   const c = chimereVue(cible);
   document.querySelectorAll('#commandes [data-a]').forEach((b, rang) => {
-    const a = b.dataset.a, connue = !!(c && c.failles.includes(a)), essayee = !!(c && c.essayees.includes(a));
+    // Frapper : sa faille est connue, ou le fer a manqué. Vertus : une vertu a trouvé la faille, ou
+    // les trois ont manqué. Garde et Fuite ne visent personne.
+    const a = b.dataset.a, frappe = a === 'fer' || a === 'vertu', els = a === 'vertu' ? Combat.VERTUS : [a];
+    const connue = !!(c && frappe && els.some(el => c.failles.includes(el))), essayee = !!(c && frappe && els.every(el => c.essayees.includes(el)));
     b.querySelector('span').textContent = t('bouton_' + a);
-    b.querySelector('small').textContent = a !== 'garde' && elan > 0 ? '×' + (1 + elan) : connue ? t('statut_faille') : essayee ? '×' : tactile ? '' : String(rang + 1);
+    b.querySelector('small').textContent = frappe && elan > 0 ? '×' + (1 + elan) : connue ? t('statut_faille') : essayee ? '×' : tactile ? '' : String(rang + 1);
     b.classList.toggle('faille', monTour && connue); b.classList.toggle('essayee', essayee && !connue); b.disabled = !monTour;
   });
   for (const m of Object.values(chimeres3d)) m.etiq.classList.toggle('visee', monTour && m.id === cible);
@@ -1076,34 +1238,45 @@ function appliquerVue() {
 }
 function choisir(action) {
   if (!monTour || !choixEnAttente) return;
-  const cmd = Combat.commande(etat, moiId(), action, cible, action === 'garde' ? 0 : elan);
+  const cmd = Combat.commande(etat, moiId(), action, cible, action === 'garde' || action === 'fuite' ? 0 : elan);
   if (!cmd) return;
-  monTour = false; elan = 0; $('aide-combat').classList.remove('on'); majCommandes();
+  monTour = false; elan = 0; $('aide-combat').classList.remove('on'); majCommandes(); Sons.jouer('clic');
   const r = choixEnAttente; choixEnAttente = null; r(cmd);
 }
 function cyclerElan() { const h = mien(); if (!monTour || !h || h.niyya <= 0) return; elan = (elan + 1) % (Math.min(Combat.ELAN_MAX, h.niyya) + 1); majCommandes(); }
 
-// Les compagnons simulés jouent comme un joueur attentif : ils cherchent la faille, la reprennent,
-// se gardent parfois, et donnent tout (Élan 3) sur une chimère dévoilée.
+// Les compagnons simulés jouent comme un joueur attentif : ils cherchent la faille (le fer ou la
+// lumière), reprennent ce qui l'a trouvée, se gardent parfois, et donnent tout (Élan 3) sur une
+// chimère dévoilée. Ils ne fuient jamais seuls : ils suivent le joueur.
 function choixCompagnon(id) {
   const h = etat.heros.find(x => x.id === id), c = Combat.cibleParDefaut(etat, id);
-  const connue = Combat.COUPS.find(el => c.connues[el]);
-  if (c.devoilee) return Combat.commande(etat, id, connue || 'fer', c.id, 3);
+  const action = c.connues.fer ? 'fer' : Combat.VERTUS.some(v => c.connues[v]) ? 'vertu' : null;
+  if (c.devoilee) return Combat.commande(etat, id, action || 'fer', c.id, 3);
   if (rnd() < .15) return Combat.commande(etat, id, 'garde', null, 0);
-  if (connue) return Combat.commande(etat, id, connue, c.id, h.niyya >= 4 ? 1 : 0);
-  return Combat.commande(etat, id, Combat.COUPS.find(el => !c.essayees[el]), c.id, 0);
+  if (action) return Combat.commande(etat, id, action, c.id, h.niyya >= 4 ? 1 : 0);
+  return Combat.commande(etat, id, c.essayees.fer || rnd() < .4 ? 'vertu' : 'fer', c.id, 0);
 }
 
 function jouerEvenement(ev) {
   const D0 = C.DUREES, w = temoinDe(ev.acteur);
   switch (ev.type) {
     case 'tour': vueC.actif = ev.acteur; majFrise(); break;
-    case 'frappe': if (w) { courirVers(w, ev.cible); flotter(positionDe(ev.acteur), t('bouton_' + ev.element), COULEURS[ev.element]); } break;
+    case 'frappe': if (w) {
+      // Le fer : on court jusqu'à la chimère. Les vertus : on reste à sa place, l'épée levée, et une
+      // lumière naît au-dessus du témoin ; c'est elle qui a choisi la vertu (son nom s'affiche).
+      if (ev.action === 'vertu') invoquer(w, ev.element, ev.coups); else courirVers(w, ev.cible);
+      flotter(positionDe(ev.acteur), t('bouton_' + ev.element), COULEURS[ev.element]);
+      Sons.jouer(ev.action === 'vertu' ? 'lumiere' : 'course');
+    } break;
     case 'coup': {
-      const depuis = positionDe(ev.acteur), vers = positionDe(ev.cible);
-      if (w && vers) { w.elan = { t: 0, vers }; w.lueur = 1; w.teinteLueur = new THREE.Color(COULEURS[ev.element]); }
-      if (depuis && vers) { depuis.y -= .8; trait(depuis, vers, COULEURS[ev.element], .16, .8); }
+      const depuis = positionDe(ev.acteur), vers = positionDe(ev.cible), lumiere = ev.element !== 'fer';
+      if (w) { w.lueur = 1; w.teinteLueur = new THREE.Color(COULEURS[ev.element]); }
+      if (w && vers && !lumiere) w.elan = { t: 0, vers };
+      if (lumiere && w && w.orbe && vers) { w.orbe.userData.pulse = 1; trait(w.orbe.position, vers, COULEURS[ev.element], .26, 1.5); }
+      else if (depuis && vers) { depuis.y -= .8; trait(depuis, vers, COULEURS[ev.element], .16, .8); }
+      Sons.jouer(lumiere ? 'rayon' : 'taille');
       setTimeout(() => {
+        Sons.jouer(ev.voile === 'devoile' ? 'devoile' : ev.faille ? 'faille' : 'touche');
         const m = chimeres3d[ev.cible]; if (m) m.eclat = 1;
         if (vers) flotter(vers, (ev.faille ? t('statut_faille') + ' ' : '') + ev.degats, ev.faille ? '#ffc45c' : '#ecdebe', ev.faille);
         const c = chimereVue(ev.cible); if (c) { c.constance = ev.constance; c.voiles = ev.voiles; majEtiquette(c); }
@@ -1113,21 +1286,24 @@ function jouerEvenement(ev) {
       }, 160);
       break;
     }
-    case 'dissipee': { const m = chimeres3d[ev.acteur]; if (m) { m.mort = 0; m.etiq.classList.add('fond'); } break; }
-    case 'garde': if (w) { flotter(positionDe(ev.acteur), t('statut_garde'), '#ecdebe'); w.garde = 1; } break;
+    case 'dissipee': { const m = chimeres3d[ev.acteur]; if (m) { m.mort = 0; m.etiq.classList.add('fond'); } Sons.jouer('dissipe'); break; }
+    case 'garde': if (w) { flotter(positionDe(ev.acteur), t('statut_garde'), '#ecdebe'); w.garde = 1; } Sons.jouer('garde'); break;
     case 'competence': {
       const m = chimeres3d[ev.acteur]; bandeau(t(ev.nom), m ? hsl(m.def.teinte, 90, 72) : '');
       const depuis = positionDe(ev.acteur), vers = positionDe(ev.cible);
       if (depuis && vers && m) { vers.y -= 1; trait(depuis, vers, '#' + m.couleur.getHexString(), .3, 1.4); }
-      setTimeout(() => { const c = temoinDe(ev.cible); if (c) c.touche = 1; if (vers) flotter(vers, String(ev.degats), '#ff7a5c'); if (c && c.joueur) secouer(.25); }, 300);
+      Sons.jouer('attaque');
+      setTimeout(() => { const c = temoinDe(ev.cible); if (c) c.touche = 1; if (vers) flotter(vers, String(ev.degats), '#ff7a5c'); if (c && c.joueur) secouer(.25); Sons.jouer('touche'); }, 300);
       break;
     }
     case 'recul': flotter(positionDe(ev.acteur), t('statut_retarde'), '#ecdebe'); break;
     case 'assis': if (w) { w.assis = true; flotter(positionDe(ev.acteur), t('statut_assis'), '#ff7a5c'); } break;
     case 'releve': if (w) { w.assis = false; flotter(positionDe(ev.acteur), t('statut_releve'), '#ecdebe'); } break;
     case 'revoile': { const p = positionDe(ev.acteur); if (p) flotter(p, t('statut_revoile'), '#ecdebe'); montrerVoiles(ev.acteur, ev.voiles); break; }
-    case 'vague': revenirTous(); raconter(['legende_mirage']); break;
+    case 'vague': revenirTous(); raconter(['legende_mirage']); Sons.jouer('surgir'); break;
+    case 'fuite': if (w) { fuir(w); flotter(positionDe(ev.acteur), t('statut_fuite'), '#ecdebe'); Sons.jouer('fuite'); } break;
   }
+  if (ev.suit) return sleep(120);
   return sleep(((D0[ev.type] || 0) + (ev.type === 'coup' && ev.voile === 'devoile' ? D0.devoile : 0)) * 1000);
 }
 async function jouer(evenements, c) { for (const ev of evenements) { if (cycle !== c) return; await jouerEvenement(ev); } if (cycle === c) { revenirTous(); appliquerVue(); } }
@@ -1142,7 +1318,7 @@ async function boucle(c) {
       let cmd;
       if (w && w.joueur) {
         monTour = true; cible = chimereVue(cible) ? cible : cibleParDefaut(); majCommandes();
-        bandeau(t('statut_a_toi'), '#ffc45c'); aideCombat('aide_combat'); const h = mien(); if (h && h.niyya >= 2) aideCombat('aide_elan');
+        bandeau(t('statut_a_toi'), '#ffc45c'); Sons.jouer('atoi'); aideCombat('aide_combat'); const h = mien(); if (h && h.niyya >= 2) aideCombat('aide_elan');
         cmd = await new Promise(r => { choixEnAttente = r; });
       } else {
         bandeau(t('statut_compagnon'));
@@ -1151,6 +1327,8 @@ async function boucle(c) {
       }
       if (cycle !== c) return;
       ev = Combat.agir(etat, tour.acteur, cmd);
+      // Les compagnons simulés suivent le joueur qui fuit : toute la caravane recule.
+      if (w && w.joueur && cmd.action === 'fuite') for (const h of etat.heros.slice()) { Combat.retirerHeros(etat, h.id); ev.push({ type: 'fuite', acteur: h.id, suit: true }); }
     }
     await jouer(ev, c); if (cycle !== c) return;
     if (ev.some(x => x.type === 'vague')) {
@@ -1160,18 +1338,18 @@ async function boucle(c) {
       appliquerVue();
     }
   }
-  if (etat && etat.fini && cycle === c) conclure(c);
+  if (etat && etat.fini && cycle === c) { if (etat.heros.length > 0) conclure(c); else retraite(c); }
 }
 
-function setPhase(p) { phase = p; appliquerPhase(p); }
+function setPhase(p) { phase = p; appliquerPhase(p); Sons.ambiance(p === 'marche' ? 'marche' : p === 'rencontre' ? 'combat' : 'calme'); }
 function surgir() {
   if (phase !== 'marche') return;
   setPhase('rencontre');
   const presents = temoins.slice(0, 4), n = presents.length;
-  presents.forEach((w, i) => { w.pos.set((i + 1 - (n + 1) / 2) * ECART_TEMOINS, 0, FORMATION_Z); w.cap = 0; w.y = w.vy = 0; w.vit = w.v = 0; w.combat = true; w.assis = false; w.ecart = V(0, 0, 0); w.lacet = 0; w.course = w.elan = null; w.g.userData.epee.visible = true; marquer(w, 3); });
+  presents.forEach((w, i) => { w.pos.set((i + 1 - (n + 1) / 2) * ECART_TEMOINS, 0, FORMATION_Z); w.cap = 0; w.y = w.vy = 0; w.vit = w.v = 0; w.combat = true; w.assis = false; w.ecart = V(0, 0, 0); w.lacet = 0; w.course = w.elan = w.invoque = null; w.enFuite = false; w.g.userData.epee.visible = true; marquer(w, 3); });
   etat = Combat.nouveau(presents.map(idDe), [presents.map(() => 'murmure'), ['mirage']], 1 + Math.floor(Math.random() * 2147483645));
   etat.chimeres.forEach((ch, i) => creerChimere3d(ch, i + 1, etat.chimeres.length));
-  jeu.classList.add('combat'); monTour = false; elan = 0; cible = null;
+  jeu.classList.add('combat'); monTour = false; elan = 0; cible = null; Sons.jouer('surgir');
   appliquerVue();
   setTimeout(() => { if (phase === 'rencontre') bandeau(t('replique_murmure'), '', true); }, 1200);
   if (n > 1) setTimeout(() => { if (phase === 'rencontre') aideCombat('aide_cible'); }, 5000);
@@ -1183,9 +1361,22 @@ async function conclure(c) {
   await sleep(C.P_FIN * 1000); if (cycle !== c) return; setPhase('fin');
   for (const w of temoins) marquer(w, 5);
 }
+// Tout le monde a fui : les chimères s'effacent, la caravane se retrouve derrière, hors du rayon de
+// la rencontre. Elles surgiront de nouveau si l'on revient vers la lumière.
+async function retraite(c) {
+  for (const m of Object.values(chimeres3d)) if (m.mort < 0) { m.mort = 0; m.etiq.classList.add('fond'); }
+  jeu.classList.remove('combat'); monTour = false;
+  await sleep(C.DUREES.fuite * 1000); if (cycle !== c) return;
+  for (const w of temoins) if (w.combat) { w.pos.z += C.RECUL_FUITE; w.cap = 0; }
+  quitterCombat(); phase = 'marche'; Sons.ambiance('marche'); $('aide').classList.add('off');
+  raconter(['legende_fuite', 'legende_marche']);
+}
 function quitterCombat() {
   jeu.classList.remove('combat'); monTour = false; choixEnAttente = null; etat = null; vueC = null;
-  for (const w of temoins) { w.combat = false; w.assis = false; w.ecart = w.course = w.elan = null; w.g.userData.epee.visible = false; w.garde = w.touche = 0; if (w.anneau) w.anneau.material.opacity = w.coupe.material.opacity = 0; }
+  for (const w of temoins) {
+    w.combat = false; w.assis = false; w.enFuite = false; w.ecart = w.course = w.elan = w.invoque = null; w.g.userData.epee.visible = false; w.garde = w.touche = 0;
+    if (w.anneau) w.anneau.material.opacity = w.coupe.material.opacity = 0; if (w.orbe) w.orbe.material.opacity = 0;
+  }
 }
 function replacer() { temoins.forEach((w, i) => { const p = placeDe(i); w.pos.set(p.x, 0, p.z); w.y = w.vy = w.sautDans = 0; w.combat = false; w.assis = false; }); }
 function recommencer() {
@@ -1257,7 +1448,7 @@ function majTextes() {
   $('niyya-nom').textContent = t('nom_niyya');
   for (const m of Object.values(chimeres3d)) m.etiq.querySelector('p').textContent = t(m.def.nom);
   majCommandes(); majEquipe(); majFrise();
-  majCourir(); $('sauter').textContent = D[lang].sauter;
+  majCourir(); $('sauter').textContent = D[lang].sauter; majMusique();
   majPlaces();
 }
 function inviter() {
@@ -1283,8 +1474,8 @@ addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('button') && (e.code === 'Space' || e.code === 'Enter')) return;
   touches[e.code] = true;
   if (jeu.classList.contains('combat') && !e.repeat) {
-    const n = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'].indexOf(e.code);
-    if (n < 0) { const m = ['Numpad1', 'Numpad2', 'Numpad3', 'Numpad4', 'Numpad5'].indexOf(e.code); if (m >= 0) choisir(Combat.ACTIONS[m]); }
+    const n = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code);
+    if (n < 0) { const m = ['Numpad1', 'Numpad2', 'Numpad3', 'Numpad4'].indexOf(e.code); if (m >= 0) choisir(Combat.ACTIONS[m]); }
     else choisir(Combat.ACTIONS[n]);
     if (e.code === 'KeyQ') cyclerElan();
   }
@@ -1318,6 +1509,10 @@ $('elan').addEventListener('click', cyclerElan);
 $('inviter').addEventListener('click', inviter); $('inviter-fin').addEventListener('click', inviter);
 $('rejouer').addEventListener('click', recommencer);
 $('reset').addEventListener('click', () => toutRecommencer(false));
+// Le son s'ouvre au premier geste ; le bouton Musique coupe le vent et le duff, pas les effets.
+for (const nom of ['pointerdown', 'keydown', 'touchend']) addEventListener(nom, Sons.reveiller, { passive: true });
+function majMusique() { const b = $('musique'); b.textContent = '♪ ' + t('bouton_musique'); b.setAttribute('aria-pressed', Sons.musiqueActive()); }
+$('musique').addEventListener('click', () => { Sons.reveiller(); Sons.musique(!Sons.musiqueActive()); majMusique(); });
 $('lang-fr').addEventListener('click', () => { lang = 'fr'; majTextes(); });
 $('lang-en').addEventListener('click', () => { lang = 'en'; majTextes(); });
 
@@ -1377,9 +1572,24 @@ function animerAuCombat(w, dt) {
     vers(u.jg, sn, k); vers(u.jd, -sn, k); vers(u.bg, -sn * 1.05, k); vers(u.bd, .5 + sn * .35, k);
     rebond = Math.abs(Math.sin(w.pas)) * .35; penche = -.24;
   } else if (w.assis) { vers(u.jg, 1.5, k); vers(u.jd, 1.5, k); vers(u.bg, .3, k); vers(u.bd, .3, k); }
-  else { vers(u.jg, 0, k); vers(u.jd, 0, k); vers(u.bg, 0, k); if (taille !== null) u.bd.rotation.x = taille; else vers(u.bd, .25, k); }
+  else {
+    // Pour invoquer une vertu, le bras tendu devant soi : l'épée se dresse, pointe vers le ciel.
+    vers(u.jg, 0, k); vers(u.jd, 0, k); vers(u.bg, w.invoque ? .35 : 0, k);
+    if (taille !== null) u.bd.rotation.x = taille; else vers(u.bd, w.invoque ? 1.6 : .25, k);
+  }
   u.bg.rotation.z = -.04; u.bd.rotation.z = .04;
   const x = w.pos.x + w.ecart.x, z = w.pos.z + w.ecart.z;
+  if (w.invoque && w.orbe) {
+    // La lumière naît à la pointe de l'épée, grossit, bat à chaque rayon, puis s'éteint.
+    const iv = w.invoque; iv.t += dt;
+    const montee = Math.min(1, iv.t / .35), fin = Math.max(0, Math.min(1, (iv.d - iv.t) / .3));
+    const o = w.orbe, pulse = o.userData.pulse = Math.max(0, (o.userData.pulse || 0) - dt * 4);
+    const taille2 = (2 + 5 * montee) * (1 + .6 * pulse) * (.5 + .5 * fin);
+    o.scale.set(taille2, taille2, 1); o.material.opacity = Math.min(montee, fin);
+    o.position.copy(POINTE).applyAxisAngle(AXE_Y, w.lacet); o.position.x += x; o.position.z += z;
+    w.lueur = Math.max(w.lueur, .7 * fin);
+    if (iv.t >= iv.d) { w.invoque = null; o.material.opacity = 0; }
+  }
   w.g.position.set(x + dx, (w.assis ? -1.6 : 0) + rebond + (reduit || court ? 0 : Math.sin(temps * 2 + w.id) * .03), z + dz);
   w.g.rotation.set(penche, w.lacet, 0);
   if (!w.anneau) { w.anneau = halo(0xecdebe, 7, 0); w.coupe = halo(0xff5a3c, 6, 0); scene.add(w.anneau); scene.add(w.coupe); }
@@ -1388,6 +1598,21 @@ function animerAuCombat(w, dt) {
   w.anneau.material.opacity += (((visee && visee.enGarde) ? .5 : 0) + (w.garde || 0) * .6 - w.anneau.material.opacity) * k;
   w.garde = Math.max(0, (w.garde || 0) - dt * 2);
   w.coupe.material.opacity = Math.max(0, (w.touche || 0) * .9); w.touche = Math.max(0, (w.touche || 0) - dt * 3);
+}
+// Les vertus : l'épée dressée, une lumière naît au-dessus du témoin ; à chaque coup elle lance un
+// rayon vers la chimère (voir 'coup'), puis s'éteint.
+const POINTE = V(1.5, 8.6, -1.75);
+function invoquer(w, element, coups) {
+  if (!w.orbe) { w.orbe = halo(0xffffff, 2, 0); scene.add(w.orbe); }
+  w.orbe.material.color.set(COULEURS[element]); w.orbe.userData.pulse = 0;
+  w.invoque = { t: 0, d: C.DUREES.frappe + coups * C.DUREES.coup + .25 };
+  w.lueur = 1; w.teinteLueur = new THREE.Color(COULEURS[element]);
+}
+// La Fuite : le témoin fait demi-tour et court se mettre à l'abri, loin derrière la ligne.
+function fuir(w) {
+  if (!w.ecart) { w.ecart = V(0, 0, 0); w.lacet = 0; }
+  w.enFuite = true; w.invoque = null; w.elan = null; w.face = null;
+  w.course = { de: w.ecart.clone(), vers: V(0, 0, C.RECUL_FUITE), t: 0, d: C.DUREES.fuite * .95 };
 }
 // La course vers la chimère : on s'arrête à portée de coup, devant elle (plus loin du Mirage, plus large).
 function courirVers(w, idCible) {
@@ -1400,7 +1625,7 @@ function courirVers(w, idCible) {
   w.course = { de: w.ecart.clone(), vers: V(depuis.x + dir.x / l * arret - w.pos.x, 0, depuis.z + dir.z / l * arret - w.pos.z), t: 0, d: C.DUREES.frappe * .85 };
 }
 function revenirTous() {
-  for (const w of temoins) if (w.combat && w.ecart && w.ecart.lengthSq() > .01) w.course = { de: w.ecart.clone(), vers: V(0, 0, 0), t: 0, d: .45 };
+  for (const w of temoins) if (w.combat && !w.enFuite && w.ecart && w.ecart.lengthSq() > .01) w.course = { de: w.ecart.clone(), vers: V(0, 0, 0), t: 0, d: .45 };
 }
 const vise = new THREE.Vector3(), proj = new THREE.Vector3();
 let avant = performance.now(), temps = 0;

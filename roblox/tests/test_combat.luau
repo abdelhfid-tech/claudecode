@@ -14,11 +14,11 @@ local PARTIE_A = table.concat({
 	"tour:h2 niyya:h2 frappe:h2>murmure2 coup:h2>murmure2=38 dissipee:murmure2 vague:",
 	"tour:mirage1 competence:mirage1>h1=17",
 	"tour:h1 niyya:h1 frappe:h1>mirage1 coup:h1>mirage1=18",
-	"tour:h2 niyya:h2 frappe:h2>mirage1 coup:h2>mirage1=22/ote",
+	"tour:h2 niyya:h2 frappe:h2>mirage1 coup:h2>mirage1=21/ote",
 	"tour:mirage1 competence:mirage1>h1=17",
-	"tour:h1 niyya:h1 frappe:h1>mirage1 coup:h1>mirage1=22/devoile",
-	"tour:h2 niyya:h2 frappe:h2>mirage1 coup:h2>mirage1=31 coup:h2>mirage1=31 coup:h2>mirage1=33",
-	"tour:h1 niyya:h1 frappe:h1>mirage1 coup:h1>mirage1=30 coup:h1>mirage1=30 dissipee:mirage1 fin:",
+	"tour:h1 niyya:h1 frappe:h1>mirage1 coup:h1>mirage1=20/devoile",
+	"tour:h2 niyya:h2 frappe:h2>mirage1 coup:h2>mirage1=31 coup:h2>mirage1=33 coup:h2>mirage1=30",
+	"tour:h1 niyya:h1 frappe:h1>mirage1 coup:h1>mirage1=30 coup:h1>mirage1=31 dissipee:mirage1 fin:",
 }, " ")
 
 local PARTIE_B = table.concat({
@@ -57,17 +57,9 @@ local function trace(ev: Combat.Evenement): string
 	return s
 end
 
-local function premier(liste: { string }, garder: (string) -> boolean): string?
-	for _, x in liste do
-		if garder(x) then
-			return x
-		end
-	end
-	return nil
-end
-
--- Une façon de jouer qui ne dépend que de l'état : essayer chaque coup jusqu'à trouver la faille,
--- la reprendre, et tout donner (Élan 3) sur une chimère dévoilée.
+-- Une façon de jouer qui ne dépend que de l'état : le fer d'abord, puis la lumière des vertus si
+-- le fer ne suffit pas ; reprendre ce qui a trouvé la faille, et tout donner (Élan 3) sur une
+-- chimère dévoilée.
 local function malin(etat: Combat.Etat, id: string): Combat.Commande?
 	local c = Combat.cibleParDefaut(etat, id)
 	assert(c, "une cible")
@@ -77,18 +69,19 @@ local function malin(etat: Combat.Etat, id: string): Combat.Commande?
 			h = x
 		end
 	end
-	local connue = premier(Combat.COUPS, function(el)
-		return c.connues[el] == true
-	end)
-	if c.devoilee then
-		return Combat.commande(etat, id, connue or "fer", c.id, 3)
-	elseif connue then
-		return Combat.commande(etat, id, connue, c.id, if h.niyya >= 4 then 1 else 0)
+	local vertuConnue = false
+	for _, v in Combat.VERTUS do
+		if c.connues[v] then
+			vertuConnue = true
+		end
 	end
-	local essai = premier(Combat.COUPS, function(el)
-		return not c.essayees[el]
-	end)
-	return Combat.commande(etat, id, essai, c.id, 0)
+	local action = if c.connues.fer then "fer" elseif vertuConnue then "vertu" else nil
+	if c.devoilee then
+		return Combat.commande(etat, id, action or "fer", c.id, 3)
+	elseif action then
+		return Combat.commande(etat, id, action, c.id, if h.niyya >= 4 then 1 else 0)
+	end
+	return Combat.commande(etat, id, if c.essayees.fer then "vertu" else "fer", c.id, 0)
 end
 
 local function ferSeul(etat: Combat.Etat, id: string): Combat.Commande?
@@ -174,15 +167,17 @@ test("Frapper dévoile un murmure du premier coup (premier DÉVOILÉ avant 60 s)
 end)
 
 test("un coup hors faille ne retire aucun voile et se voit sur la chimère", function()
-	local etat = Combat.nouveau({ "h1" }, { { "murmure" } }, 9)
+	local etat = Combat.nouveau({ "h1" }, { { "mirage" } }, 4)
+	Combat.debutTour(etat) -- le Mirage a l'initiative
 	Combat.debutTour(etat)
-	local ev = Combat.agir(etat, "h1", Combat.commande(etat, "h1", "sabr", nil, 0) :: any)
-	faux(ev[2].faille, "pas une faille")
+	local ev = Combat.agir(etat, "h1", Combat.commande(etat, "h1", "fer", nil, 0) :: any)
+	egal(ev[1].element, "fer")
+	faux(ev[2].faille, "le fer ne suffit pas contre le Mirage")
 	egal(ev[2].voile, nil)
-	egal(etat.chimeres[1].voiles, 1, "le voile tient")
+	egal(etat.chimeres[1].voiles, 2, "les voiles tiennent")
 	local vue = Combat.vue(etat)
-	egal(table.concat(vue.chimeres[1].essayees, ","), "sabr")
-	egal(table.concat(vue.chimeres[1].failles, ","), "?,?", "les failles restent cachées")
+	egal(table.concat(vue.chimeres[1].essayees, ","), "fer")
+	egal(table.concat(vue.chimeres[1].failles, ","), "?,?,?", "les failles restent cachées")
 end)
 
 test("une faille trouvée se montre, les autres restent cachées", function()
@@ -193,9 +188,81 @@ test("une faille trouvée se montre, les autres restent cachées", function()
 	egal(t1.acteur, "mirage1")
 	egal(t1.evenements[2].type, "competence")
 	Combat.debutTour(etat)
-	Combat.agir(etat, "h1", Combat.commande(etat, "h1", "ilm", nil, 0) :: any)
-	egal(table.concat(Combat.vue(etat).chimeres[1].failles, ","), "?,?,ilm")
+	local ev = Combat.agir(etat, "h1", Combat.commande(etat, "h1", "vertu", nil, 0) :: any)
+	egal(ev[1].action, "vertu")
+	vrai(table.find(Combat.VERTUS, ev[1].element), "la lumière a choisi une vertu")
+	local montrees = 0
+	for _, el in Combat.vue(etat).chimeres[1].failles do
+		if el ~= "?" then
+			montrees += 1
+			egal(el, ev[1].element, "la faille montrée est la vertu invoquée")
+		end
+	end
+	egal(montrees, 1, "une seule faille montrée")
 	egal(etat.chimeres[1].voiles, 1, "un voile de moins")
+end)
+
+test("la lumière des vertus cherche la faille sans répéter ce qui a manqué", function()
+	-- Une faille connue revient d'elle-même, sans tirage.
+	local etat = Combat.nouveau({ "h1" }, { { "murmure" } }, 9)
+	local c = etat.chimeres[1]
+	c.connues.shajaa = true
+	egal(Combat.choisirVertu(etat, c), "shajaa")
+	-- Deux vertus déjà essayées en vain : il ne reste que la troisième.
+	etat = Combat.nouveau({ "h1" }, { { "murmure" } }, 9)
+	c = etat.chimeres[1]
+	c.essayees.sabr = true
+	c.essayees.ilm = true
+	egal(Combat.choisirVertu(etat, c), "shajaa")
+	-- Toutes essayées en vain (une chimère sans faille de vertu) : le hasard reprend les trois.
+	c.essayees.shajaa = true
+	vrai(table.find(Combat.VERTUS, Combat.choisirVertu(etat, c)), "une des trois")
+	-- Sur un murmure (faille : Courage), la lumière trouve en trois essais au plus, quelle que soit
+	-- la graine, et ne répète jamais une vertu qui a manqué.
+	for graine = 1, 30 do
+		local e = Combat.nouveau({ "h1" }, { { "murmure" } }, graine)
+		local m = e.chimeres[1]
+		local vues = {}
+		local trouve = false
+		for _ = 1, 3 do
+			local v = Combat.choisirVertu(e, m)
+			faux(vues[v], "graine " .. graine .. " : " .. v .. " répétée")
+			vues[v] = true
+			if v == "shajaa" then
+				trouve = true
+				break
+			end
+			m.essayees[v] = true
+		end
+		vrai(trouve, "graine " .. graine .. " : Courage trouvé")
+	end
+end)
+
+test("Fuite : le témoin quitte le combat ; le dernier qui fuit l'arrête sans vainqueur", function()
+	local etat = Combat.nouveau({ "h1", "h2" }, { { "murmure", "murmure" } }, 5)
+	Combat.debutTour(etat)
+	local cmd = Combat.commande(etat, "h1", "fuite", nil, 3)
+	assert(cmd)
+	egal(cmd.elan, 0, "pas d'Élan sur une Fuite")
+	local ev = Combat.agir(etat, "h1", cmd)
+	egal(#ev, 1)
+	egal(ev[1].type, "fuite")
+	egal(#etat.heros, 1)
+	egal(etat.chimeres[1].vise, nil, "sa chimère reste aux autres")
+	faux(etat.fini)
+	local tour
+	repeat
+		tour = Combat.debutTour(etat)
+		assert(tour)
+	until tour.choix
+	egal(tour.acteur, "h2")
+	ev = Combat.agir(etat, "h2", Combat.commande(etat, "h2", "fuite", nil, 0) :: any)
+	vrai(etat.fini, "plus personne : le combat s'arrête")
+	egal(#etat.heros, 0)
+	for _, e in ev do
+		vrai(e.type ~= "fin", "pas de fin victorieuse")
+	end
+	egal(Combat.debutTour(etat), nil)
 end)
 
 test("la Garde divise les coups reçus par deux et donne de la Niyya", function()
@@ -203,9 +270,9 @@ test("la Garde divise les coups reçus par deux et donne de la Niyya", function(
 	for _, garder in { false, true } do
 		local etat = Combat.nouveau({ "h1" }, { { "murmure" } }, 11)
 		Combat.debutTour(etat)
-		local cmd = Combat.commande(etat, "h1", if garder then "garde" else "sabr", nil, 0)
-		local ev = Combat.agir(etat, "h1", cmd :: any)
+		-- Sans Garde, le témoin laisse passer son tour : le murmure le frappe avant qu'il rejoue.
 		if garder then
+			local ev = Combat.agir(etat, "h1", Combat.commande(etat, "h1", "garde", nil, 0) :: any)
 			egal(ev[1].type, "garde")
 			egal(etat.heros[1].niyya, 2, "Niyya +1 en Garde")
 		end
@@ -238,16 +305,18 @@ test("l'Élan dépense la Niyya et frappe autant de fois en plus", function()
 	etat.chimeres[1].ct = 1000 -- le Mirage attendra
 	Combat.debutTour(etat)
 	egal(etat.heros[1].niyya, 5)
-	local cmd = Combat.commande(etat, "h1", "shajaa", nil, 9)
+	local cmd = Combat.commande(etat, "h1", "vertu", nil, 9)
 	assert(cmd)
 	egal(cmd.elan, 3, "trois au plus")
 	local ev = Combat.agir(etat, "h1", cmd)
 	egal(ev[1].coups, 4)
 	egal(etat.heros[1].niyya, 2)
-	-- Deux voiles, deux coups sur la faille : DÉVOILÉ au second, puis deux coups à 150 %.
+	-- Toutes les vertus sont des failles du Mirage. Deux voiles, deux coups sur la faille :
+	-- DÉVOILÉ au second, puis deux coups à 150 %, tous de la même vertu.
 	egal(ev[2].voile, "ote")
 	egal(ev[3].voile, "devoile")
 	vrai(ev[4].degats > ev[2].degats, "plus fort sur une chimère dévoilée")
+	egal(ev[4].element, ev[1].element, "la même vertu à chaque coup")
 end)
 
 test("une commande hors de son tour ou mal formée est refusée", function()
@@ -255,6 +324,7 @@ test("une commande hors de son tour ou mal formée est refusée", function()
 	Combat.debutTour(etat)
 	egal(Combat.commande(etat, "h2", "fer", nil, 0), nil, "pas son tour")
 	egal(Combat.commande(etat, "h1", "frapper", nil, 0), nil, "action inconnue")
+	egal(Combat.commande(etat, "h1", "shajaa", nil, 0), nil, "une vertu passe par la lumière, pas par son nom")
 	egal(Combat.commande(etat, "h1", "fer", "murmure9", 0), nil, "cible absente")
 	egal(Combat.commande(etat, "h1", 42, nil, 0), nil, "action qui n'est pas un texte")
 	local cmd = Combat.commande(etat, "h1", "fer", "murmure2", 0 / 0)
@@ -270,7 +340,7 @@ test("dévoilée, la chimère perd du temps puis remet ses voiles", function()
 	local etat = Combat.nouveau({ "h1" }, { { "mirage" } }, 6)
 	etat.chimeres[1].ct = 50
 	Combat.debutTour(etat)
-	Combat.agir(etat, "h1", Combat.commande(etat, "h1", "sabr", nil, 1) :: any)
+	Combat.agir(etat, "h1", Combat.commande(etat, "h1", "vertu", nil, 1) :: any)
 	vrai(etat.chimeres[1].devoilee, "dévoilée")
 	-- Le témoin rejoue avant elle.
 	egal(Combat.frise(etat, 1)[1], "h1")
@@ -336,7 +406,8 @@ test("chaque combat se termine, personne ne tombe, quelle que soit la façon de 
 				table.insert(heros, "h" .. i)
 			end
 			local _, etat = jouer(heros, graine, function(e, id)
-				local action = Combat.ACTIONS[math.floor(hasard() * 5) + 1]
+				-- Sans la Fuite : on veut voir chaque combat aller à son terme.
+				local action = Combat.ACTIONS[math.floor(hasard() * 3) + 1]
 				return Combat.commande(e, id, action, nil, math.floor(hasard() * 4))
 			end)
 			vrai(etat.fini, n .. " témoin(s), graine " .. graine .. " : combat sans fin")

@@ -8,11 +8,15 @@
 --
 -- Phases, publiées dans l'attribut « Phase » du dossier ReplicatedStorage.IsnadReseau :
 --   marche → rencontre (murmures, puis Mirage) → defait → fin → (Recommencer) → marche
+--   Si tous les témoins fuient (ou partent), la rencontre s'arrête et la marche reprend.
+--
+-- Fuite : le témoin quitte le combat. Il retrouve sa liberté, sans épée, à Config.RECUL_FUITE
+-- studs derrière sa place, hors du rayon de la rencontre ; les autres continuent sans lui.
 --
 -- Messages « Combat » (serveur → clients) :
 --   "debut", { vue, replique }        les chimères surgissent, chaque témoin prend sa place
 --   "evenements", { evenements, vue, attente }   attente : UserId de celui qui doit choisir
---   "fin"                              le combat est fini, chacun reprend sa liberté
+--   "fin"                              le combat est fini (ou on l'a fui), chacun reprend sa liberté
 -- Message « Commande » (client → serveur) : action, cible, élan.
 
 local Players = game:GetService("Players")
@@ -66,12 +70,21 @@ local function racine(player: Player): BasePart?
 	return personnage:FindFirstChild("HumanoidRootPart") :: BasePart?
 end
 
--- Le témoin prend sa place dans la ligne, face aux chimères, et n'en bouge plus jusqu'à la fin.
-local function placer(player: Player)
+-- La place du témoin dans la ligne, au sol.
+local function placeAuSol(player: Player): Vector3?
 	local rang = table.find(ordre, idDe(player))
+	if not rang then
+		return nil
+	end
+	local x = (rang - (#ordre + 1) / 2) * Monde.ECART_TEMOINS
+	return Monde.FORMATION + Vector3.new(x, 0, 0)
+end
+
+-- Poser le personnage debout sur ce point du sol, tourné vers les chimères (-Z).
+local function poser(player: Player, sol: Vector3)
 	local personnage = player.Character
 	local pied = racine(player)
-	if not rang or not personnage or not pied then
+	if not personnage or not pied then
 		return
 	end
 	local humanoide = personnage:FindFirstChildOfClass("Humanoid") :: Humanoid
@@ -79,12 +92,40 @@ local function placer(player: Player)
 	local hauteur = if humanoide.RigType == Enum.HumanoidRigType.R15
 		then humanoide.HipHeight + pied.Size.Y / 2
 		else pied.Size.Y / 2 + 2
-	local x = (rang - (#ordre + 1) / 2) * Monde.ECART_TEMOINS
-	local sol = Monde.FORMATION + Vector3.new(x, 0, 0)
 	local position = sol + Vector3.new(0, hauteur, 0)
-	pied.Anchored = true
 	personnage:PivotTo(CFrame.lookAt(position, position + Vector3.new(0, 0, -1)))
+end
+
+-- Le témoin prend sa place dans la ligne, face aux chimères, et n'en bouge plus jusqu'à la fin.
+local function placer(player: Player)
+	local sol = placeAuSol(player)
+	local personnage = player.Character
+	local pied = racine(player)
+	if not sol or not personnage or not pied then
+		return
+	end
+	pied.Anchored = true
+	poser(player, sol)
 	Monde.armer(personnage)
+end
+
+-- Le témoin a fui : il n'est plus des nôtres pour ce combat. Il pose l'épée et se retrouve
+-- derrière la ligne, libre, là où son écran l'a fait courir.
+local function eloigner(player: Player)
+	local sol = placeAuSol(player)
+	temoins[idDe(player)] = nil
+	evCombat:FireClient(player, "fin")
+	local personnage = player.Character
+	if personnage then
+		Monde.desarmer(personnage)
+	end
+	if sol then
+		poser(player, sol + Vector3.new(0, 0, Config.RECUL_FUITE))
+	end
+	local pied = racine(player)
+	if pied then
+		pied.Anchored = false
+	end
 end
 
 local function liberer()
@@ -140,10 +181,16 @@ local function conclure(monCycle: number)
 	end
 end
 
--- Après l'animation : dissiper les chimères vaincues, marquer les DÉVOILÉ, lancer la vague suivante.
+-- Après l'animation : dissiper les chimères vaincues, marquer les DÉVOILÉ, libérer ceux qui ont
+-- fui, lancer la vague suivante.
 local function suites(evenements: { Combat.Evenement }, monCycle: number)
 	for _, ev in evenements do
-		if ev.type == "coup" and ev.voile == "devoile" then
+		if ev.type == "fuite" then
+			local player = temoins[ev.acteur]
+			if player then
+				eloigner(player)
+			end
+		elseif ev.type == "coup" and ev.voile == "devoile" then
 			local player = temoins[ev.acteur]
 			if player then
 				Etapes.marquer(player, 4)
@@ -219,11 +266,16 @@ local function boucle(monCycle: number)
 		if #etat.heros > 0 then
 			task.spawn(conclure, monCycle)
 		else
-			-- Tout le monde est parti en plein combat : on remet la marche pour les suivants.
+			-- Tout le monde a fui ou est parti en plein combat : les chimères s'effacent et la marche
+			-- reprend. Elles surgiront de nouveau quand quelqu'un reviendra vers la lumière.
 			cycle += 1
+			evCombat:FireAllClients("fin")
+			liberer()
 			Monde.viderChimeres()
 			etat = nil
 			corps = {}
+			temoins = {}
+			ordre = {}
 			changerPhase("marche")
 		end
 	end

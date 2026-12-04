@@ -4,11 +4,14 @@
 -- Le serveur fait tourner le combat (src/server/Rencontre.luau) ; ce module ne fait que montrer
 -- les événements qu'il reçoit, au rythme de Config.DUREES, et envoyer le choix du joueur.
 --
--- Commandes, toutes visibles d'un coup (une leçon du jeu web : pas de menu caché) :
---   Frapper, Courage, Patience, Savoir : un coup. Sur une faille, il retire un voile.
+-- Quatre commandes, toutes visibles d'un coup (une leçon du jeu web : pas de menu caché) :
+--   Frapper : on court jusqu'à la chimère et on frappe du fer. Sur une faille, un voile tombe.
+--   Vertus : on reste à sa place, l'épée dressée ; une lumière naît à sa pointe et choisit la
+--     vertu (Courage, Patience ou Savoir), puis file en rayon vers la chimère.
 --   Garde : coups reçus divisés par deux jusqu'au prochain tour, et +1 Niyya.
+--   Fuite : on quitte le combat ; les autres continuent.
 --   Élan : dépense 1 à 3 Niyya pour frapper autant de fois en plus.
--- Clavier : 1 à 5, et Q pour l'Élan. Manette : la sélection des boutons, et Y pour l'Élan.
+-- Clavier : 1 à 4, et Q pour l'Élan. Manette : la sélection des boutons, et Y pour l'Élan.
 -- On change de cible en touchant (ou cliquant) une chimère.
 
 local ContextActionService = game:GetService("ContextActionService")
@@ -49,6 +52,8 @@ local COULEURS: { [string]: Color3 } = {
 	sabr = Color3.fromRGB(127, 214, 154),
 	ilm = Color3.fromRGB(196, 155, 255),
 	garde = SABLE,
+	vertu = Color3.fromRGB(255, 226, 154),
+	fuite = Color3.fromRGB(138, 143, 156),
 }
 local TEINTES_TEMOINS = {
 	Color3.fromRGB(255, 196, 92),
@@ -66,6 +71,7 @@ type Options = {
 	devoiler: () -> (),
 	raconter: ({ string }) -> (),
 	course: any?,
+	sons: any?, -- le module Sons : jouer(nom)
 	masquer: { GuiObject },
 }
 
@@ -73,6 +79,12 @@ local t: (string) -> string = function(cle)
 	return cle
 end
 local options: Options
+
+local function sonner(nom: string)
+	if options and options.sons then
+		options.sons.jouer(nom)
+	end
+end
 
 ---------------------------------------------------------------------------
 -- État de l'écran
@@ -264,7 +276,7 @@ local function construireEcran()
 	panneau = cadre("Commandes", ecran, NUIT, 1)
 	panneau.AnchorPoint = Vector2.new(1, 1)
 	panneau.Position = UDim2.new(1, -20, 1, -20)
-	panneau.Size = UDim2.fromOffset(230, 6 * 52)
+	panneau.Size = UDim2.fromOffset(230, (#Combat.ACTIONS + 1) * 52)
 	local colonne = Instance.new("UIListLayout")
 	colonne.Padding = UDim.new(0, 6)
 	colonne.SortOrder = Enum.SortOrder.LayoutOrder
@@ -314,6 +326,18 @@ local function construireEcran()
 		trait.Position = UDim2.fromOffset(8, 8)
 		trait.Size = UDim2.fromOffset(8, 28)
 		arrondir(trait, UDim.new(1, 0))
+		if action == "vertu" then
+			-- Les trois vertus que la lumière peut choisir.
+			trait.BackgroundColor3 = Color3.new(1, 1, 1)
+			local degrade = Instance.new("UIGradient")
+			degrade.Rotation = 90
+			degrade.Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, COULEURS.shajaa),
+				ColorSequenceKeypoint.new(0.5, COULEURS.sabr),
+				ColorSequenceKeypoint.new(1, COULEURS.ilm),
+			})
+			degrade.Parent = trait
+		end
 		local nom = texte("Nom", b)
 		nom.Position = UDim2.fromOffset(26, 8)
 		nom.Size = UDim2.new(1, -96, 0, 28)
@@ -338,7 +362,7 @@ local function construireEcran()
 	aide = texte("Aide", ecran)
 	aide.FontFace = POLICE_RECIT
 	aide.AnchorPoint = Vector2.new(1, 1)
-	aide.Position = UDim2.new(1, -20, 1, -(20 + 6 * 52 + 8))
+	aide.Position = UDim2.new(1, -20, 1, -(20 + (#Combat.ACTIONS + 1) * 52 + 8))
 	aide.Size = UDim2.fromOffset(300, 44)
 	aide.TextWrapped = true
 	aide.TextXAlignment = Enum.TextXAlignment.Right
@@ -609,6 +633,138 @@ local function tailler(id: string, couleur: Color3)
 				lame.Material = Enum.Material.Metal
 			end
 		end)
+	end
+end
+
+-- Les vertus : le bras tendu devant soi, l'épée se dresse vers le ciel, et une lumière naît à sa
+-- pointe ; elle lancera un rayon à chaque coup (voir « coup »), puis s'éteindra (baisserTous).
+local orbes: { [string]: BasePart } = {}
+
+local function lameDe(id: string): BasePart?
+	local personnage = personnageDe(id)
+	local epee = personnage and personnage:FindFirstChild("IsnadEpee")
+	local lame = epee and epee:FindFirstChild("Lame")
+	return if lame and lame:IsA("BasePart") then lame else nil
+end
+
+local function luire(id: string, couleur: Color3, duree: number)
+	local lame = lameDe(id)
+	if not lame then
+		return
+	end
+	lame.Color = couleur
+	lame.Material = Enum.Material.Neon
+	local jeton = (lame:GetAttribute("Lueur") or 0) + 1
+	lame:SetAttribute("Lueur", jeton)
+	task.delay(duree, function()
+		if lame.Parent and lame:GetAttribute("Lueur") == jeton then
+			lame.Color = FER
+			lame.Material = Enum.Material.Metal
+		end
+	end)
+end
+
+local function invoquer(id: string, couleur: Color3, coups: number)
+	local epaule = epauleDe(id)
+	if epaule then
+		local origine = epaulesOrigine[epaule] or epaule.C0
+		epaulesOrigine[epaule] = origine
+		local dresse = CFrame.new(origine.Position) * CFrame.Angles(math.rad(90), 0, 0) * origine.Rotation
+		TweenService:Create(epaule, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { C0 = dresse }):Play()
+	end
+	local ancienne = orbes[id]
+	if ancienne then
+		ancienne:Destroy()
+	end
+	local orbe = Instance.new("Part")
+	orbe.Name = "IsnadLumiere"
+	orbe.Shape = Enum.PartType.Ball
+	orbe.Size = Vector3.new(0.3, 0.3, 0.3)
+	orbe.Material = Enum.Material.Neon
+	orbe.Color = couleur
+	orbe.Transparency = 0.15
+	orbe.CanCollide = false
+	orbe.CanQuery = false
+	orbe.CanTouch = false
+	orbe.CastShadow = false
+	orbe.Massless = true
+	local lumiere = Instance.new("PointLight")
+	lumiere.Color = couleur
+	lumiere.Range = 16
+	lumiere.Brightness = 2.5
+	lumiere.Parent = orbe
+	-- À la pointe de la lame, qui suit l'épaule ; sans épée, au-dessus de la tête.
+	local lame = lameDe(id)
+	local r = racineDe(id)
+	if lame then
+		local soudure = Instance.new("Weld")
+		soudure.Part0 = lame
+		soudure.Part1 = orbe
+		soudure.C0 = CFrame.new(0, 0, -lame.Size.Z / 2 - 0.9)
+		soudure.Parent = orbe
+		orbe.CFrame = lame.CFrame * soudure.C0
+	elseif r then
+		orbe.Anchored = true
+		orbe.Position = r.Position + Vector3.new(0, 6, 0)
+	else
+		return
+	end
+	orbe.Parent = workspace
+	orbes[id] = orbe
+	TweenService:Create(orbe, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = Vector3.new(2.2, 2.2, 2.2) }):Play()
+	luire(id, couleur, Config.DUREES.frappe + coups * Config.DUREES.coup + 0.3)
+end
+
+-- Un rayon de la lumière vers la chimère ; la lumière bat au moment où il part.
+local function rayonner(id: string, vers: Vector3, couleur: Color3)
+	local orbe = orbes[id]
+	local depart = if orbe then orbe.Position else nil
+	if not depart then
+		local p = positionDe(id)
+		depart = p and p + Vector3.new(0, 3, 0)
+	end
+	if not depart then
+		return
+	end
+	trait(depart, vers, couleur, 0.26, 1.5)
+	if orbe then
+		orbe.Size = Vector3.new(3.2, 3.2, 3.2)
+		TweenService:Create(orbe, TweenInfo.new(0.3), { Size = Vector3.new(2.2, 2.2, 2.2) }):Play()
+	end
+end
+
+-- Après les coups : les épées se baissent, les lumières s'éteignent.
+local function baisserTous()
+	for epaule, origine in epaulesOrigine do
+		if epaule.Parent and epaule.C0 ~= origine then
+			TweenService:Create(epaule, TweenInfo.new(0.25), { C0 = origine }):Play()
+		end
+	end
+	for id, orbe in orbes do
+		orbes[id] = nil
+		TweenService:Create(orbe, TweenInfo.new(0.3), { Size = Vector3.new(0.2, 0.2, 0.2), Transparency = 1 }):Play()
+		task.delay(0.35, function()
+			orbe:Destroy()
+		end)
+	end
+end
+
+-- La Fuite : le témoin fait demi-tour et court se mettre à l'abri, loin derrière la ligne. Le
+-- serveur l'y pose ensuite pour de bon (Rencontre : eloigner), au même endroit.
+local function fuir(id: string, puis: (() -> ())?)
+	local r = racineDe(id)
+	if not r then
+		if puis then
+			puis()
+		end
+		return
+	end
+	local origine = places[id] or r.CFrame
+	places[id] = nil
+	local but = origine.Position + Vector3.new(0, 0, Config.RECUL_FUITE)
+	courirJusque(id, CFrame.lookAt(but, but + Vector3.new(0, 0, 1)), Config.DUREES.fuite * 0.8, CFrame.lookAt(but, but - Vector3.new(0, 0, 1)))
+	if puis then
+		task.delay(Config.DUREES.fuite * 0.8 + 0.05, puis)
 	end
 end
 
@@ -1007,10 +1163,23 @@ local function majCommandes()
 		local note = b:FindFirstChild("Note") :: TextLabel
 		local contour = b:FindFirstChild("Faille") :: UIStroke
 		nom.Text = t("bouton_" .. action)
-		local connue = c and table.find(c.failles, action) ~= nil
-		local essayee = c and table.find(c.essayees, action) ~= nil
-		contour.Enabled = monTour and connue == true
-		note.Text = if action ~= "garde" and elan > 0
+		-- Frapper : sa faille est connue, ou le fer a manqué. Vertus : une vertu a trouvé la faille,
+		-- ou les trois ont manqué. Garde et Fuite ne visent personne.
+		local frappe = action == "fer" or action == "vertu"
+		local elements = if action == "vertu" then Combat.VERTUS else { action }
+		local connue, essayee = false, frappe and c ~= nil
+		if frappe and c then
+			for _, el in elements do
+				if table.find(c.failles, el) then
+					connue = true
+				end
+				if not table.find(c.essayees, el) then
+					essayee = false
+				end
+			end
+		end
+		contour.Enabled = monTour and connue
+		note.Text = if frappe and elan > 0
 			then "×" .. (1 + elan)
 			elseif connue then t("statut_faille")
 			elseif essayee then "×"
@@ -1053,7 +1222,8 @@ local function choisir(action: string)
 		return
 	end
 	monTour = false
-	evCommande:FireServer(action, cible, if action == "garde" then 0 else elan)
+	evCommande:FireServer(action, cible, if action == "garde" or action == "fuite" then 0 else elan)
+	sonner("clic")
 	elan = 0
 	aide.Visible = false
 	majCommandes()
@@ -1071,16 +1241,33 @@ local function jouerEvenement(ev: { [string]: any })
 			majFrise(vue :: any)
 		end
 	elseif ev.type == "frappe" then
-		courirVers(ev.acteur, ev.cible)
-		flotter(ev.acteur, t("bouton_" .. ev.element), COULEURS[ev.element] or SABLE)
+		-- Le fer : la course jusqu'à la chimère. Les vertus : la lumière, qui a choisi la vertu
+		-- (son nom s'affiche au-dessus du témoin).
+		local couleur = COULEURS[ev.element] or SABLE
+		if ev.action == "vertu" then
+			invoquer(ev.acteur, couleur, ev.coups or 1)
+			sonner("lumiere")
+		else
+			courirVers(ev.acteur, ev.cible)
+			sonner("course")
+		end
+		flotter(ev.acteur, t("bouton_" .. ev.element), couleur)
 	elseif ev.type == "coup" then
 		local depuis, vers = positionDe(ev.acteur), positionDe(ev.cible)
+		local couleur = COULEURS[ev.element] or SABLE
+		local lumiere = ev.element ~= "fer"
 		if depuis and vers then
-			elancer(ev.acteur, vers)
-			tailler(ev.acteur, COULEURS[ev.element] or SABLE)
-			trait(depuis, vers, COULEURS[ev.element] or SABLE, 0.16, 0.7)
+			if lumiere then
+				rayonner(ev.acteur, vers, couleur)
+			else
+				elancer(ev.acteur, vers)
+				tailler(ev.acteur, couleur)
+				trait(depuis, vers, couleur, 0.16, 0.7)
+			end
 		end
-		task.delay(0.16, function()
+		sonner(if lumiere then "rayon" else "taille")
+		task.delay(if lumiere then 0.26 else 0.16, function()
+			sonner(if ev.voile == "devoile" then "devoile" elseif ev.faille then "faille" else "touche")
 			eclat(ev.cible, Color3.new(1, 1, 1))
 			flotter(ev.cible, (if ev.faille then t("statut_faille") .. " " else "") .. tostring(ev.degats), if ev.faille then OR else SABLE, ev.faille)
 			local c = chimereVue(ev.cible)
@@ -1102,15 +1289,18 @@ local function jouerEvenement(ev: { [string]: any })
 			end
 		end)
 	elseif ev.type == "dissipee" then
+		sonner("dissipe")
 		local e = etiquettes[ev.acteur]
 		if e then
 			e.panneau:Destroy()
 			etiquettes[ev.acteur] = nil
 		end
 	elseif ev.type == "garde" then
+		sonner("garde")
 		flotter(ev.acteur, t("statut_garde"), SABLE)
 		eclat(ev.acteur, SABLE)
 	elseif ev.type == "competence" then
+		sonner("attaque")
 		montrerBandeau(t(ev.nom), couleurDe(ev.acteur))
 		local depuis, vers = positionDe(ev.acteur), positionDe(ev.cible)
 		if depuis and vers then
@@ -1119,6 +1309,7 @@ local function jouerEvenement(ev: { [string]: any })
 		task.delay(0.3, function()
 			eclat(ev.cible, ROUGE)
 			flotter(ev.cible, tostring(ev.degats), ROUGE)
+			sonner("touche")
 			if ev.cible == moi then
 				secouer(0.25)
 			end
@@ -1148,7 +1339,18 @@ local function jouerEvenement(ev: { [string]: any })
 		montrerVoiles(ev.acteur, ev.voiles)
 	elseif ev.type == "vague" then
 		revenirTous()
+		baisserTous()
+		sonner("surgir")
 		options.raconter({ "legende_mirage" })
+	elseif ev.type == "fuite" then
+		flotter(ev.acteur, t("statut_fuite"), SABLE)
+		sonner("fuite")
+		if ev.acteur == moi and dansLeCombat then
+			-- Mon écran me rend la main dès que j'ai couru à l'abri ; les autres continuent.
+			fuir(ev.acteur, Bataille.quitter)
+		else
+			fuir(ev.acteur)
+		end
 	end
 	task.wait((d[ev.type] or 0) + (if ev.type == "coup" and ev.voile == "devoile" then d.devoile else 0))
 end
@@ -1167,12 +1369,14 @@ local function lire()
 				jouerEvenement(ev)
 			end
 			revenirTous()
+			baisserTous()
 			appliquerVue(donnees.vue)
 			if dansLeCombat then
 				if donnees.attente == joueur.UserId then
 					monTour = true
 					cible = if chimereVue(cible) then cible else cibleParDefaut()
 					montrerBandeau(t("statut_a_toi"), OR)
+					sonner("atoi")
 					montrerAide("aide_combat")
 					local mien = mesDonnees()
 					if mien and mien.niyya >= 2 then
@@ -1259,11 +1463,10 @@ end
 
 local function lierTouches()
 	local touches = {
-		[Enum.KeyCode.One] = "fer",
-		[Enum.KeyCode.Two] = "shajaa",
-		[Enum.KeyCode.Three] = "sabr",
-		[Enum.KeyCode.Four] = "ilm",
-		[Enum.KeyCode.Five] = "garde",
+		[Enum.KeyCode.One] = Combat.ACTIONS[1],
+		[Enum.KeyCode.Two] = Combat.ACTIONS[2],
+		[Enum.KeyCode.Three] = Combat.ACTIONS[3],
+		[Enum.KeyCode.Four] = Combat.ACTIONS[4],
 	}
 	ContextActionService:BindAction("IsnadCombat", function(_, etat, entree)
 		if etat ~= Enum.UserInputState.Begin then
@@ -1278,7 +1481,7 @@ local function lierTouches()
 			end
 		end
 		return Enum.ContextActionResult.Sink
-	end, false, Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four, Enum.KeyCode.Five, Enum.KeyCode.Q, Enum.KeyCode.ButtonY)
+	end, false, Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four, Enum.KeyCode.Q, Enum.KeyCode.ButtonY)
 end
 
 function Bataille.entrer(donnees: { [string]: any })
@@ -1318,6 +1521,10 @@ function Bataille.quitter()
 	for epaule, origine in epaulesOrigine do
 		epaulesOrigine[epaule] = nil
 		epaule.C0 = origine
+	end
+	for id, orbe in orbes do
+		orbes[id] = nil
+		orbe:Destroy()
 	end
 	for id, origine in places do
 		places[id] = nil
