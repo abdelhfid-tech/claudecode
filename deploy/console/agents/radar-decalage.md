@@ -117,7 +117,7 @@ Lis ces fichiers. Tous les chiffres de ton rapport en viennent.
    - Tendances des États-Unis, du Golfe et de Chine absentes ici, apps fortes ailleurs et absentes en France ou au Maroc, ce que dit `detection.txt` (sans aucune probabilité).
    - Produits et tendances de Casablanca pas encore à Fès ; termes suivis ; ce que les gens cherchent au Maroc ; presse métier ; repérages faits à la main.
    - Règles des plateformes : fiches à relire, pages officielles qui ont changé.
-   - Les initiatives digitales : la phrase de `plan.vision.initiatives` pour chaque liste, telle quelle. Si aucune ne paie l'heure du propriétaire, dis-le. Puis les 3 meilleurs modèles de `modeles-fr.json` et `modeles-ma.json`, avec leurs trois notes et leur raison.
+   - Les initiatives digitales : la phrase de `plan.vision.initiatives` pour chaque liste, telle quelle. Si aucune ne paie l'heure du propriétaire, dis-le. Puis les 3 meilleurs modèles de `modeles-fr.json` et `modeles-ma.json` : la note du classement (`note`), puis ses parts (`rentabilite`, `faisabilite`, `atouts`), et leur raison.
 7. **État du relevé.** `plan.alertes_sante`, les parties sans relevé (`plan.vision.erreurs`) et les parties en erreur (`plan.erreurs_techniques`).
 
 ### 5. Mettre à jour la mémoire

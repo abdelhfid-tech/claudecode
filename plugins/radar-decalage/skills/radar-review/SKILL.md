@@ -12,15 +12,15 @@ Lance chaque commande depuis le répertoire du projet. L'espace de travail est `
 sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" <commande>
 ```
 
-Sur le serveur, le vrai plan du lundi est calculé par le cron à 06:07 (`radar-run semaine --post-if-set`) et part sur Telegram. Ici, tu le recalcules sans rien écrire.
+Sur le serveur, le vrai plan du lundi est calculé par le cron vers 06:00, juste après la détection et les règles (`radar-run semaine --post-if-set`), et part sur Telegram. Ici, tu le recalcules sans rien écrire.
 
 ## Étapes
 
 0. **Y a-t-il des données ici ?** Lance :
    `sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" semaine --dry-run --json`.
    Si `plan.releve` est vide, ou si `plan.age_releve_jours` dépasse 8, dis « pas de relevé récent ici ». Ne conclus jamais « aucune opportunité » sur un espace vide. Propose deux voies :
-   - l'utilisateur te donne le plan déjà calculé : `plan-AAAA-MM-JJ.json` du serveur (dossier `semaine/` de l'espace), ou `plan.json` d'une session de l'agent Console. Lis-le tel quel : le plan est sous la clé `plan`, sinon c'est l'objet entier ;
-   - ou tu lances le relevé (skill `radar-scan`) : environ 20 minutes pour le quotidien, 13 pour celui du lundi.
+   - l'utilisateur te donne le plan déjà calculé : `plan-AAAA-MM-JJ.json` du serveur (dossier `semaine/` de l'espace ; `sudo radar-run semaine --fichier` donne le chemin du dernier), ou `plan.json` d'une session de l'agent Console. Lis-le tel quel : le plan est sous la clé `plan`, sinon c'est l'objet entier ;
+   - ou tu lances le relevé (skill `radar-scan`) : environ 20 minutes pour le quotidien, 15 pour celui du lundi.
 1. **Plan** : la sortie de l'étape 0. `plan.messages` est le texte court déjà envoyé sur le téléphone. `plan.a_faire` donne les actions datées.
 2. **Santé** : `sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" health --days 14`. Signale toute source en retard. Une source en panne ne se contourne pas.
 3. **Détection** : `sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" detecter --dry-run`. N'affiche aucune probabilité : le journal des prévisions n'a encore rien tranché.

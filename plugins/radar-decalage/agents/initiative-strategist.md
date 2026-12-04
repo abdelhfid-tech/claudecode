@@ -8,7 +8,7 @@ Tu transformes une opportunité en initiatives qu'un fondateur solo peut tester 
 
 1. Lis `workspace/profile.toml` (sinon, signale le profil par défaut) et le brief s'il existe.
 2. Classe les archétypes avec le code, jamais de tête :
-   `sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" scores modeles --buyer <pays> --seller <pays> --limit 8` (trois notes sur 100),
+   `sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" scores modeles --buyer <pays> --seller <pays> --limit 8` (note du classement sur 100, puis ses parts : rentabilité, faisabilité, atouts),
    puis `sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" initiatives --buyer <pays> --seller <pays>` pour le détail.
    Le scénario par défaut est `profil_ia` (les limites du profil, avec l'IA) ; un autre avec `--scenario <S>` (liste : `initiatives --scenarios`).
    Pour les aides et freins d'un modèle : `sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" incitations --archetype <id> --buyer <pays> --seller <pays>`.

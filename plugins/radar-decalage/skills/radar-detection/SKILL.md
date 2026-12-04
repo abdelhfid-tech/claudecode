@@ -21,11 +21,11 @@ sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" <commande>
 
 ## Écrire au journal
 
-`detecter` sans `--dry-run` écrit des prévisions dans `workspace/ledger/predictions.jsonl`, et `ledger --anchor` note l'empreinte de tête. Sur le serveur, le cron le fait chaque lundi (05:57 puis 06:13). Dans une session dont l'espace repart vide (téléphone, cloud), garde `--dry-run` : un journal écrit ici serait perdu, et le vrai journal est sur le serveur.
+`detecter` sans `--dry-run` écrit des prévisions dans `workspace/ledger/predictions.jsonl`, et `ledger --anchor` note l'empreinte de tête. Sur le serveur, le cron le fait chaque lundi : `detecter` à 05:57, `ledger --anchor` à la suite, après le plan. Une seule prévision reste ouverte par app, pays et événement, quelle que soit la version du modèle : le journal refuse la deuxième. Chaque prévision garde sa règle de résolution (relevés négatifs, jours de grâce) : changer `config/detection.toml` ne la change pas. Dans une session dont l'espace repart vide (téléphone, cloud), garde `--dry-run` : un journal écrit ici serait perdu, et le vrai journal est sur le serveur.
 
 ## Rendu, 20 lignes au plus
 
-Ce qui manque ici et qui monte ailleurs, ce qui est arrivé, ce qui est à vérifier. Pas de probabilité, pas de date d'arrivée promise. « Absent » exige deux relevés négatifs, sinon « à vérifier ».
+Ce qui manque ici et qui monte ailleurs, ce qui est arrivé, ce qui est à vérifier. Pas de probabilité, pas de date d'arrivée promise. « Absent » exige deux relevés négatifs, sinon « à vérifier ». Une app déjà vue dans la vitrine, retirée puis revenue, est un « retour », pas une arrivée.
 
 ## Pièges
 

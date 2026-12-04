@@ -22,7 +22,7 @@ toutes les 2 h : tendances                            ├─ Réglages ─ Claud
                                             Blotato (comptes texte) ou « à publier vous-même »
 ```
 
-Le lundi, le radar complet tourne en plus (voir « Le lundi » plus bas) et le plan de la semaine part sur Telegram à 06:07.
+Le lundi, le radar complet tourne en plus (voir « Le lundi » plus bas) et le plan de la semaine part sur Telegram vers 06:00, après la détection et les règles.
 
 Pas de serveur ? L'agent de la Claude Console fait le travail du lundi : [console/README.md](console/README.md).
 
@@ -47,7 +47,7 @@ Le script :
 - vérifie Python 3.11 ou plus, git et cron, et les installe s'il le faut (Ubuntu 22.04 ou 24.04, Debian 12) ;
 - installe le code dans `/opt/radar-decalage` et crée l'utilisateur système `radar`, sans droits d'administration ;
 - met les données dans `/var/lib/radar-decalage` et les journaux dans `/var/log/radar-decalage` ;
-- programme le radar (fichier `/etc/cron.d/radar-decalage`) : la collecte chaque jour, les tendances toutes les 2 heures, le rattrapage chaque jour, et le radar complet du lundi (voir plus bas).
+- programme le radar (fichier `/etc/cron.d/radar-decalage`) : la collecte chaque jour, suivie du rattrapage, les tendances toutes les 2 heures, la reprise du plan que n8n n'a pas reçu, et le radar complet du lundi (voir plus bas).
 
 `radar-run` tourne toujours sous l'utilisateur `radar`, même lancé en administrateur : `sudo radar-run …` suffit.
 
@@ -57,7 +57,7 @@ Premier relevé, tout de suite :
 sudo radar-run collect                    # sans option : la collecte du jour (environ 20 minutes, 23 le lundi)
 sudo radar-run health                     # état des sources : c'est le pilote de 14 jours
 sudo radar-run gaps                       # premiers écarts de disponibilité des apps
-sudo radar-run collect --cadence weekly   # relevés du lundi : villes, produits, assortiment (environ 13 minutes)
+sudo radar-run collect --cadence weekly   # relevés du lundi : villes, produits, assortiment (environ 15 minutes)
 sudo radar-run villes --decalage casablanca:fes   # ce qui est installé à Casablanca et pas encore à Fès
 sudo radar-run produits --fes             # produits installés à Casablanca, pas encore à Fès
 sudo radar-run assortiment                # familles du magasin : demandé à Fès, en avance à Casablanca, en ligne, à réduire
@@ -134,7 +134,7 @@ sudo radar-run reactive --post   # les candidats du jour : un brouillon arrive s
 
 ### Le plan de la semaine (5 minutes de plus)
 
-Chaque lundi à 06:07 (heure du serveur), le radar envoie son plan de la semaine : le magasin de Fès (ce que la ville cherche, les saisons et leurs dates de commande, les professionnels à démarcher) et la vue d'ensemble du radar (tendances étrangères, apps absentes, produits, villes, initiatives digitales). Sur Telegram, vous recevez :
+Chaque lundi vers 06:00 (heure du serveur), après la détection et les règles, le radar envoie son plan de la semaine : le magasin de Fès (ce que la ville cherche, les saisons et leurs dates de commande, les professionnels à démarcher) et la vue d'ensemble du radar (tendances étrangères, apps absentes, produits, villes, initiatives digitales). Sur Telegram, vous recevez :
 - d'abord le plan du radar, écrit sans IA, en deux messages courts : saisons, produits à pousser, rayon, à annoncer en ligne, changements, professionnels et vue d'ensemble ;
 - puis les brouillons de Claude : 3 statuts WhatsApp, une publication Instagram, un message aux pros, une idée de contenu, une initiative à tester, et la liste « À vérifier ».
 
@@ -163,6 +163,7 @@ Quand un flux change dans le dépôt, réimportez-le dans n8n, puis :
 - **Claude ne retient aucun candidat** (un jour de sport et de célébrités) : rien n'arrive ce jour-là. Au bout de 7 jours sans brouillon, un court message le dit.
 - **Un nœud du flux échoue** (Telegram, Blotato) : le flux « alerte d'erreur » vous prévient.
 - **n8n est injoignable** : rien ne peut arriver sur Telegram. Le radar le note dans son journal : `sudo tail /var/log/radar-decalage/reactive.log`.
+- **Le plan du lundi n'est pas parti** (n8n arrêté vers 06:00) : l'échec est noté dans `/var/lib/radar-decalage/semaine/envoi.json`. Le cron renvoie le même plan toutes les 2 heures, de 06:37 à 20:37, pendant 7 jours au plus. Un plan que n8n a déjà reçu ne repart jamais. À la main : `sudo radar-run envoyer-plan --en-attente`. Le chemin du dernier plan écrit : `sudo radar-run semaine --fichier`.
 
 ---
 
@@ -187,13 +188,16 @@ Le cron enchaîne, à l'heure du serveur :
 
 | Heure | Commande | Journal |
 |---|---|---|
-| 04:23 | `radar-run collect --cadence weekly --attendre 30` : villes, produits, assortiment (environ 13 minutes) | `weekly.log` |
+| 04:23 | `radar-run collect --cadence weekly --attendre 30` : villes, produits, assortiment (environ 15 minutes) | `weekly.log` |
 | 05:17 | `radar-run collect --cadence daily --attendre 30` : la collecte du jour (environ 23 minutes le lundi, 20 les autres jours) | `collect.log` |
-| à la suite | `radar-run rattrapage` (chaque jour) : reprend un relevé de la semaine raté, une fois dans la semaine, jamais sur un site qui a refusé | `rattrapage.log` |
+| à la suite | `radar-run rattrapage` (chaque jour) : reprend un relevé de la semaine raté, une fois dans la semaine au plus, jamais sur un site qui a refusé ; une collecte du jour annulée est reprise le jour même | `rattrapage.log` |
 | 05:57 | `radar-run detecter` : statuts des apps par pays, arrivées, prévisions écrites au journal | `detecter.log` |
 | à la suite | `radar-run rules` : règles par pays à relire, échéances | `rules.log` |
-| à la suite | `radar-run semaine --post-if-set` : le plan, envoyé au flux n8n | `semaine.log` |
+| à la suite | `radar-run semaine --post-if-set` : le plan, envoyé au flux n8n vers 06:00 | `semaine.log` |
 | à la suite | `radar-run ledger --anchor` : empreinte du journal des prévisions | `ledger.log` |
+| 06:37 à 20:37 | `radar-run envoyer-plan --en-attente` (chaque jour, toutes les 2 heures) : renvoie le plan du lundi que n8n n'a pas reçu, rien sinon | `semaine.log` |
+
+`--attendre 30` : si une autre collecte tient le verrou, la collecte l'attend 30 minutes au plus au lieu de s'annuler. Les quatre commandes de 05:57 sont sur une seule ligne du cron : chacune part quand la précédente a fini. Si une collecte tourne encore, chacune l'attend 30 minutes au plus, puis part avec un avertissement.
 
 Les journaux sont dans `/var/log/radar-decalage/`. `detecter` rend le code 3 si le journal des prévisions est occupé par une autre commande : relancez-le à la main (`sudo radar-run detecter`), puis `sudo radar-run semaine --post` si le plan est déjà parti sans la détection.
 
@@ -217,9 +221,14 @@ Même chose pour `rss_medias` (`collect --only rss_medias --dry-run`, puis `[sou
 - **Quand vous voyez une tendance** (TikTok, Instagram) : remplissez le formulaire **Tendance repérée** pour un brouillon tout de suite. Pour que le radar la cherche chaque lundi à Fès, à Casablanca et au Maroc : `sudo radar-run saisie "pyjama satin" --origine tiktok --zone FR --suivre`. Une idée de produit pour le magasin : `sudo radar-run idee "bougie sculptee"`.
 - **Un produit précis** : `sudo radar-run fiche theiere` (cinq requêtes au plus).
 - **Après un appel à un professionnel** : `sudo radar-run pros --contacte clinique --nom "Clinique X" --reponse oui`.
-- **Lundi 06:07** : le plan de la semaine arrive sur Telegram, avec ses brouillons. Sans le flux, `sudo radar-run semaine` l'affiche dans le terminal.
-- **Alerte** : si une source n'a plus de relevé complet depuis plus de 2 jours (plus de 8 pour un relevé du lundi), ou si les relevés du contenu réactif ont plus de 3 jours, un message Telegram vous prévient. Il est rappelé tous les 3 jours tant que le problème dure, pas chaque matin.
-- **Bilan du pilote** : `sudo radar-run health --days 14`. Un relevé de la semaine raté est repris le lendemain par `rattrapage`.
+- **Lundi vers 06:00** : le plan de la semaine arrive sur Telegram, avec ses brouillons. Sans le flux, `sudo radar-run semaine` l'affiche dans le terminal.
+- **Alerte** : un message Telegram vous prévient quand une source est en retard, quand les relevés du contenu réactif ont plus de 3 jours, ou quand le plan du lundi n'est pas parti. Une source est en retard :
+  - chaque jour : plus de 2 jours sans relevé complet ;
+  - chaque lundi : aucun relevé complet depuis le lundi 04:23 ;
+  - toutes les 2 heures : aucun passage complet depuis 6 heures.
+
+  Le message est rappelé tous les 3 jours tant que le problème dure, pas chaque matin.
+- **Bilan du pilote** : `sudo radar-run health --days 14`. Un relevé de la semaine raté est repris par `rattrapage`, une fois dans la semaine au plus, jamais sur un site qui a refusé.
 
 ## Règles respectées
 

@@ -5,18 +5,18 @@ Version 2, validée sur le principe le 28 novembre 2026.
 ## État d'avancement (4 décembre 2026)
 
 **En chiffres**
-- 31 commandes (`python3 -m radar --help`), 12 skills et 3 agents dans le plugin, 545 tests hors ligne. La CI les lance sur Python 3.11 et 3.13, avec les trois flux n8n.
+- 31 commandes (`python3 -m radar --help`), 12 skills et 3 agents dans le plugin, 660 tests hors ligne. La CI les lance sur Python 3.11 et 3.13, avec les trois flux n8n.
 - 7 sources actives : classements et disponibilité App Store (28 vitrines), tendances du jour de Google (US, FR, MA, AE, SA), autocomplétion Google et YouTube (US, AE, FR, MA), et le lundi l'autocomplétion ville par ville, produits et assortiment du magasin. En plus, la fiche d'un produit à la demande (5 requêtes au plus).
 - 4 sources coupées : Google Play (robots.txt), le jeu Wikimedia par pays (sport et célébrités, Maroc presque invisible), et deux sources prêtes mais coupées par défaut, à mettre en service sur le serveur : la veille des pages de verrous et la presse métier.
-- Durées : la collecte du jour prend environ 20 minutes (23 le lundi), les relevés du lundi environ 13 minutes.
+- Durées : la collecte du jour prend environ 20 minutes (23 le lundi), les relevés du lundi environ 15 minutes.
 - Relevés réels de l'espace de travail, du 28 novembre au 3 décembre : 2 à 3 jours bons sur 6 attendus pour les sources quotidiennes, car ils ont été lancés à la main. Le pilote de 14 jours par le cron du serveur n'a pas encore de résultat.
 
 **Fait**
-- Collecte (section 5) : robots.txt lu et respecté, débit par site, reprises bornées, disjoncteur après un refus, un seul écrivain, rattrapage chaque jour d'un relevé du lundi raté, santé par source (dernier relevé complet, retards, alertes).
+- Collecte (section 5) : robots.txt lu et respecté, débit par site, reprises bornées, disjoncteur après un refus, un seul écrivain, rattrapage d'un relevé du lundi raté (une reprise par semaine au plus, jamais sur un site qui a refusé), santé par source (dernier relevé complet, retards, alertes).
 - Le radar complet du lundi (`radar semaine`) : 3 à 5 actions datées, dates de commande des saisons, le magasin, les professionnels à appeler, la vue d'ensemble du digital et l'état du relevé. Il part sur Telegram par n8n en deux messages courts, puis viennent les brouillons de Claude.
 - Module magasin, pour un commerce de Fès : familles de produits avec trois notes sur 100 (alignement, rentabilité, faisabilité), produits installés à Casablanca et pas encore à Fès, fiche d'un produit à la demande, commande de saison avec prix conseillés, import des ventes, professionnels à démarcher, idées de produits. Les dates des fêtes sont calculées : elles sont marquées « approchées ».
 - Vue d'ensemble du digital : écarts de disponibilité des apps, détection et journal des prévisions (section 7), termes suivis, demande au Maroc, repérages TikTok et Instagram saisis à la main, contenu réactif (section 3).
-- Initiatives : chance de décoller en 12 mois, marge par mois si ça marche, gain par heure, moyenne sur 24 mois ; scénarios (`profil_ia` par défaut) ; notes sur 100 ; 50 fiches d'aides et de freins datées au Maroc et en France ; règles par pays avec leurs échéances.
+- Initiatives : chance de décoller en 12 mois, marge par mois si ça marche, gain par heure, moyenne sur 24 mois ; scénarios (`profil_ia` par défaut, `solo` pour le profil brut) ; notes sur 100 (pour les modèles d'activité : la note du classement, puis ses parts rentabilité, faisabilité et atouts) ; 50 fiches d'aides et de freins datées au Maroc et en France ; règles par pays avec leurs échéances.
 - Déploiement : votre serveur Hostinger (cron, trois flux n8n), ou l'agent de la Claude Console sans serveur. Tableau de bord : un artifact Dashboard de claude.ai (section 8).
 - Plugin : 12 skills, 3 agents, `claude plugin validate --strict` passe. Un skill de dépôt sert les sessions ouvertes depuis le téléphone.
 
@@ -179,7 +179,7 @@ Santé de chaque source             mots-clés FR/AR/darija, niche, classe    in
 | App Store : classements, flux RSS v2 (`apple_charts`) | Rang par pays | mêmes vitrines | Quotidienne | Active | Flux v2 instable : reprises bornées, second passage. Le flux historique et le classement des revenus sont interdits par le robots.txt d'Apple |
 | Google Trends, tendances du jour (`gtrends_daily`) | Recherches qui montent | US, FR, MA, AE, SA | Toutes les 2 heures | Active | 10 éléments par flux, dominés par le sport et la politique : poids faible |
 | Autocomplétion Google et YouTube (`autocomplete`) | Présence locale d'un terme (« prix maroc », nom d'enseigne), par graphie | US, AE, FR, MA (français, arabe, darija) | Quotidienne, historisée | Active | Seul capteur de présence fin au Maroc. Belgique, Québec, Sénégal et Côte d'Ivoire retirés (aucun lecteur). Amazon exclu : robots.txt |
-| Autocomplétion ville par ville, produits, assortiment | « terme + ville », produits cherchés à l'achat, familles du magasin à Fès, Casablanca et au Maroc | Paris, Lyon, Casablanca, Rabat, Marrakech, Fès, Tanger ; Maroc et Émirats | Le lundi | Active | Environ 13 minutes en tout. La fiche d'un produit à la demande utilise le même point d'accès (5 requêtes au plus) |
+| Autocomplétion ville par ville, produits, assortiment | « terme + ville », produits cherchés à l'achat, familles du magasin à Fès, Casablanca et au Maroc | Paris, Lyon, Casablanca, Rabat, Marrakech, Fès, Tanger ; Maroc et Émirats | Le lundi | Active | Environ 15 minutes en tout. La fiche d'un produit à la demande utilise le même point d'accès (5 requêtes au plus) |
 | Veille des pages de verrous (`veille_verrous`) | Ouverture ou fermeture d'une porte | pays cibles | Le lundi, par empreinte de page | Construite, coupée par défaut | 7 pages officielles suivies. WhatsApp Business, TikTok Shop et le versement Paddle au Maroc restent à relire à la main (`radar verrous`) |
 | Presse métier, flux RSS et Atom (`rss_medias`) | Première mention dans la presse | US (un flux aujourd'hui) | Toutes les 2 heures | Construite, coupée par défaut | Flux directs seulement, robots.txt vérifié. Au Maroc, Le360 et Hespress FR sont possibles ; Medias24 et L'Economiste refusent les robots (403) : « non mesurable ». Une mention n'est qu'une date au plus tard |
 | Saisie manuelle (`radar saisie`, `radar idee`) | Tendances vues sur TikTok, Instagram ou en boutique | selon le repérage | Quand vous voulez | Active | TikTok et Instagram n'ont aucune source gratuite sans connexion : vos repérages sont la seule trace de ces formats |
@@ -269,9 +269,9 @@ Force du signal (A) ──► Statut et fenêtre par pays (B) ──► Portes (
 ## 7. Journal de prédictions et backtest
 
 **En place au 4 décembre 2026.**
-- **Journal alimenté par `radar detecter`.** Chaque lundi, le cron du serveur lance la détection : statut de chaque app forte à l'origine, en France et au Maroc. Une prévision est écrite pour chaque app absente qui franchit le seuil, retenue ou non (18 au premier essai sur les données réelles). Puis `radar ledger --anchor` note l'empreinte de tête, et la même empreinte part dans le plan envoyé sur Telegram : c'est la preuve de date hors du dépôt, en attendant OpenTimestamps. Une seule prévision ouverte par app, pays, événement et version du modèle.
+- **Journal alimenté par `radar detecter`.** Chaque lundi, le cron du serveur lance la détection : statut de chaque app forte à l'origine, en France et au Maroc. Une prévision est écrite pour chaque app absente qui franchit le seuil, retenue ou non (18 au premier essai sur les données réelles). Puis `radar ledger --anchor` note l'empreinte de tête, et la même empreinte part dans le plan envoyé sur Telegram : c'est la preuve de date hors du dépôt, en attendant OpenTimestamps. Une seule prévision ouverte par app, pays et événement, quelle que soit la version du modèle. Chaque prévision garde la règle de résolution écrite le jour où elle est faite : changer les réglages ne la change pas. Une app retirée de la vitrine puis revenue est un « retour », pas une arrivée.
 - **Probabilités cachées.** Elles sont au journal, pour être notées, mais aucun affichage ne les montre tant que le journal n'a rien tranché. Le plan montre à la place un repère tiré des dates d'Apple : parmi les apps encore absentes 3 mois après leur sortie aux USA, au moins 6 sur 34 arrivent en France dans les 3 mois suivants.
-- **Backtest pré-enregistré, sans réseau** (`radar backtest`, version gelée le 4 décembre) : 20 cas connus, dont 10 de test. Les 4 critères passent, mais la table des délais a été calée sur une partie de ces cas : ce n'est pas une validation, et la sortie le dit.
+- **Backtest pré-enregistré, sans réseau** (`radar backtest`, version gelée le 4 décembre) : 20 cas connus, dont 10 de test. Trois critères passent. Le quatrième, la couverture des intervalles à 80 %, n'est pas testable : 4 délais notés, il en faut 8. Le backtest n'est donc pas accepté, et le radar reste en mode « veille et statut », sans probabilités affichées. De plus, la table des délais a été calée sur une partie de ces cas : ce n'est pas une validation, et la sortie le dit.
 - **La cohorte non choisie devient le journal.** La cohorte prévue (classements de Wikipedia) n'est pas construite, puisque la source Wikimedia est coupée. Le journal de `detecter` joue ce rôle : il note toutes les apps qui franchissent le seuil, donc il mesurera les faux positifs au fil des semaines.
 
 **Journal.**
@@ -340,7 +340,7 @@ Le nom `radar-decalage` remplace `trend-radar`, qui existe déjà ailleurs. Le c
 | Tâche | Exécuteur | Écrit dans |
 |---|---|---|
 | Collecte quotidienne, horaire et du lundi, rattrapage | cron sur votre serveur Hostinger (code seul, sans IA) | `/var/lib/radar-decalage` |
-| Radar du lundi : détection, règles, plan de la semaine, empreinte du journal | même cron, code seul ; le plan part dans votre n8n (Telegram) | serveur, journal, votre téléphone |
+| Radar du lundi : détection, règles, plan de la semaine, empreinte du journal | même cron, code seul ; le plan part dans votre n8n (Telegram), et il est renvoyé toutes les 2 heures s'il n'est pas parti | serveur, journal, votre téléphone |
 | Candidats du contenu réactif | même cron, puis votre n8n (Claude, Telegram, Blotato facultatif) | votre téléphone, vos comptes |
 | Sans serveur : le radar du lundi | agent de la Claude Console, chaque lundi à 5 h 41 (heure du Maroc), 5 $ au plus | mémoire de l'agent, rapport à télécharger |
 | Tableau de bord | `radar export`, puis Claude Code republie l'artifact Dashboard de claude.ai | votre artifact privé |
@@ -349,7 +349,7 @@ Le nom `radar-decalage` remplace `trend-radar`, qui existe déjà ailleurs. Le c
 Ce qui a été tranché :
 - **Le tableau de bord** est un artifact Dashboard de claude.ai, privé. La page générique est `deploy/tableau-de-bord/index.html` : elle lit les jeux de `radar export` et ne se déploie pas seule sur Vercel. Mode d'emploi : `deploy/tableau-de-bord/README.md`. Son adresse ne va jamais dans le dépôt.
 - **Le chargement du plugin** : les sessions cloud ne chargent ni les plugins installés côté utilisateur ni les marketplaces déclarées dans le dépôt. Deux parades : activer la marketplace sur votre compte claude.ai, ou le skill de dépôt `.claude/skills/radar`.
-- **L'accès aux données** : elles restent sur votre serveur. Le plan calculé arrive sur Telegram ; une session sur le téléphone lit le plan qu'on lui donne (`plan-AAAA-MM-JJ.json`). L'agent Console fait sa propre collecte. Aucune donnée n'entre dans le dépôt.
+- **L'accès aux données** : elles restent sur votre serveur. Le plan calculé arrive sur Telegram ; une session sur le téléphone lit le plan qu'on lui donne (`plan-AAAA-MM-JJ.json` ; sur le serveur, `radar semaine --fichier` donne le chemin du dernier). L'agent Console fait sa propre collecte. Aucune donnée n'entre dans le dépôt.
 
 Reste à éprouver : une tâche planifiée Claude Code qui proposerait des termes chaque semaine (coût en tokens, branche qu'elle peut écrire).
 
@@ -485,11 +485,11 @@ La collecte passe en premier, parce qu'une arrivée non capturée ne se date plu
 1. **Collecteur minimal** : fait. App Store sur 28 vitrines, autocomplétion historisée, tendances du jour, et le lundi les relevés ville par ville, produits et assortiment. Wikimedia par pays a été coupé.
 2. **Pilote de 14 jours sur votre serveur** : à faire. Taux de succès par source et par jour, maintien d'une source si elle répond au moins 90 % des jours, quota par hôte. Le cron et le rattrapage sont prêts.
 3. Schéma de données, profil, règles datées, statuts, portes, initiatives, journal : fait.
-4. Backtest pré-enregistré : fait, sans réseau, sur les cas connus ; la cohorte non choisie devient le journal (section 7).
+4. Backtest pré-enregistré : fait, sans réseau, sur les cas connus. Pas accepté : la couverture des intervalles n'est pas testable avec 4 délais notés ; la cohorte non choisie devient le journal (section 7).
 5. Plugin : skills, agents, `claude plugin validate --strict` et tests de la documentation en CI : fait. Hooks et runbooks : pas faits.
 6. Tableau de bord : fait, en artifact Dashboard de claude.ai, reconstruit par `radar export`.
 7. Premier cycle réel : le plan de la semaine tourne sur les données réelles ; le premier brief et le premier kit restent à faire.
-8. Revue de code indépendante et tests : faits par lots, 545 tests.
+8. Revue de code indépendante et tests : faits par lots, 660 tests.
 9. Planification : le cron du serveur, ou l'agent de la Claude Console chaque lundi. À lancer après votre accord.
 
 ---

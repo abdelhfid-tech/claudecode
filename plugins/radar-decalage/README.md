@@ -25,13 +25,16 @@ Sur votre serveur, le cron fait tout, à l'heure du serveur ([deploy/README.md](
 
 | Heure | Commande | Ce qu'elle fait |
 |---|---|---|
-| 04:23 | `radar-run collect --cadence weekly` | relevés de la semaine : villes, produits, assortiment du magasin (environ 13 minutes) |
-| 05:17 | `radar-run collect --cadence daily` | relevé du jour : App Store, recherches par pays (environ 20 minutes, 23 le lundi) |
+| 04:23 | `radar-run collect --cadence weekly --attendre 30` | relevés de la semaine : villes, produits, assortiment du magasin (environ 15 minutes) |
+| 05:17 | `radar-run collect --cadence daily --attendre 30` | chaque jour, le relevé du jour : App Store, recherches par pays (environ 20 minutes, 23 le lundi) |
+| à la suite | `radar-run rattrapage` | chaque jour : reprend un relevé de la semaine raté, une fois dans la semaine au plus, jamais sur un site qui a refusé |
 | 05:57 | `radar-run detecter` | statuts des apps par pays, arrivées, prévisions écrites au journal |
-| 05:59 | `radar-run rules` | règles par pays à relire, échéances |
-| 06:03 | `radar-run rattrapage` | chaque jour : reprend un relevé de la semaine raté |
-| 06:07 | `radar-run semaine --post-if-set` | plan de la semaine, envoyé au flux n8n puis sur Telegram |
-| 06:13 | `radar-run ledger --anchor` | empreinte du journal des prévisions, la même que dans le plan envoyé |
+| à la suite | `radar-run rules` | règles par pays à relire, échéances |
+| à la suite | `radar-run semaine --post-if-set` | plan de la semaine, envoyé au flux n8n puis sur Telegram (vers 06:00) |
+| à la suite | `radar-run ledger --anchor` | empreinte du journal des prévisions, la même que dans le plan envoyé |
+| 06:37 à 20:37 | `radar-run envoyer-plan --en-attente` | chaque jour, toutes les 2 heures : renvoie le plan du lundi que n8n n'a pas reçu (rien sinon) |
+
+`--attendre 30` : si une autre collecte tient le verrou, la collecte l'attend 30 minutes au plus au lieu de s'annuler. Le lundi, `detecter`, `rules`, `semaine` et `ledger --anchor` sont sur une seule ligne du cron, dans cet ordre : chacune part quand la précédente a fini. Si une collecte tourne encore, chacune l'attend 30 minutes au plus, puis part avec un avertissement.
 
 Sans serveur, l'agent de la Claude Console fait le même travail chaque lundi : [deploy/console/README.md](../../deploy/console/README.md). Le tableau de bord se republie à part : [deploy/tableau-de-bord/README.md](../../deploy/tableau-de-bord/README.md).
 
@@ -61,8 +64,8 @@ Depuis `plugins/radar-decalage/` (ou `sh scripts/radar.sh <commande>` depuis vot
 **Relevés et santé**
 
 ```
-python3 -m radar collect                          sans option : la collecte quotidienne (--cadence hourly ou weekly, --only, --zones, --dry-run)
-python3 -m radar rattrapage --dry-run             relevés de la semaine en retard, à reprendre
+python3 -m radar collect                          sans option : la collecte quotidienne (--cadence hourly ou weekly, --only, --zones, --dry-run, --attendre MINUTES)
+python3 -m radar rattrapage --dry-run             relevés en retard, à reprendre (--dry-run : rien n'est interrogé)
 python3 -m radar health --days 14                 dernier relevé complet par source, retards, alertes
 python3 -m radar sources                          sources actives et coupées, sources prévues, angles morts
 python3 -m radar watchlist                        apps et termes interrogés
@@ -75,6 +78,7 @@ python3 -m radar verrous                          pages officielles des platefor
 
 ```
 python3 -m radar semaine --dry-run                plan de la semaine, sans rien écrire ni envoyer (--post, --post-if-set, --url, --json)
+python3 -m radar semaine --fichier                chemin du dernier plan écrit (<espace>/semaine/plan-AAAA-MM-JJ.json), sans rien calculer
 python3 -m radar assortiment --famille cuisine    familles du magasin : en avant, à tester, en ligne, à réduire (--ecosysteme : clients, fournisseurs, relais)
 python3 -m radar fiche theiere --hors-ligne       un produit : Fès, Casablanca, Maroc et trois notes (sans --hors-ligne : 5 requêtes au plus)
 python3 -m radar commande --saison ramadan --budget 15000   commande d'une saison : prix conseillés, budget, pièces à vendre
@@ -95,8 +99,8 @@ python3 -m radar detecter --dry-run               statuts par pays, arrivées ; 
 python3 -m radar ledger --anchor                  journal des prévisions : chaîne, ancres, scores (--anchor : noter l'empreinte)
 python3 -m radar backtest --dry-run               backtest pré-enregistré de la table de délais, sans réseau
 python3 -m radar reactive --dry-run               candidats du jour pour le contenu réactif (--post : envoi au flux n8n)
-python3 -m radar scores modeles --buyer FR --seller MA --limit 5   alignement, rentabilité, faisabilité sur 100 (modeles, produits ou assortiment)
-python3 -m radar initiatives --buyer FR --seller MA --scenario profil_ia   modèles d'activité : chance, marge, gain par heure (--scenarios pour la liste)
+python3 -m radar scores modeles --buyer FR --seller MA --limit 5   modèles : note du classement, puis rentabilité, faisabilité, atouts (produits ou assortiment : alignement, rentabilité, faisabilité sur 100)
+python3 -m radar initiatives --buyer FR --seller MA   modèles d'activité : chance, marge, gain par heure (scénario profil_ia par défaut ; --scenario solo : le profil tel quel ; --scenarios pour la liste)
 python3 -m radar incitations --pays MA --pour colis_ecommerce --sens freine   aides et freins datés (ou --archetype ID --buyer FR --seller MA)
 python3 -m radar rules --detail                   règles par pays : fiches à relire, échéances
 ```
@@ -106,6 +110,7 @@ python3 -m radar rules --detail                   règles par pays : fiches à r
 ```
 python3 -m radar export ~/export-radar            jeux de données du tableau de bord et instantané de la semaine
 python3 -m radar envoyer-plan plan.json --resume resume.txt   envoyer au flux n8n un plan déjà calculé par « semaine --json »
+python3 -m radar envoyer-plan --en-attente        renvoyer tel quel le plan du lundi que n8n n'a pas reçu (7 jours au plus ; jamais un plan déjà reçu)
 python3 -m radar liaison --semaine                tester la liaison avec n8n : « Liaison OK » sur Telegram, sans appel à Claude
 ```
 
@@ -151,10 +156,11 @@ L'espace de travail est `RADAR_WORKSPACE`, sinon `./workspace`. Il n'est jamais 
 ├── reperages.json         vos repérages suivis (privé)
 ├── idees.jsonl            vos idées de produits (privé)
 ├── pros.csv               vos appels aux professionnels : noms de commerces (privé)
-├── semaine/               plan-AAAA-MM-JJ.json, un par lundi
+├── semaine/               plan-AAAA-MM-JJ.json, un par lundi ; envoi.json : l'issue du dernier envoi du plan à n8n
 ├── ledger/                journal des prévisions chaîné
 ├── detection/             détection du lundi
-├── instantanes/           instantané de chaque export, pour comparer d'une semaine à l'autre
+├── instantanes/           instantané de la semaine, écrit chaque lundi par « radar semaine » et par chaque export,
+│                          pour comparer d'une semaine à l'autre
 ├── initiatives/           briefs, kits, journal des initiatives
 ├── watchlist.json         apps vues dans un classement (écrit par le collecteur)
 └── data/
@@ -171,6 +177,7 @@ Un fichier de `<espace>/config/` complète celui du plugin. Une liste (`[[famill
 - `RADAR_N8N_WEBHOOK` et `RADAR_N8N_TOKEN` : le flux n8n du contenu réactif, et le jeton partagé.
 - `RADAR_N8N_SEMAINE_WEBHOOK` : le flux n8n du plan de la semaine (même jeton).
 - `RADAR_CONTACT` : un contact ajouté à l'identifiant envoyé aux sites. Vide par défaut.
+- `RADAR_DEPLOIEMENT` : `console` quand l'agent de la Claude Console fait tourner le radar. Le plan dit alors de relancer l'agent, et non une commande du serveur. Vide par défaut (le serveur).
 
 Sur le serveur, elles sont dans `/etc/radar-decalage.env` (modèle : `deploy/hostinger/radar.env.example`).
 
@@ -179,6 +186,7 @@ Sur le serveur, elles sont dans `/etc/radar-decalage.env` (modèle : `deploy/hos
 - robots.txt lu et respecté pour chaque site (RFC 9309) ; site injoignable = abstention.
 - Débit limité par site (`config/sources.toml`), reprises bornées sur 429 et 5xx avec respect de `Retry-After` ; une attente demandée trop longue fait abandonner, pas revenir trop tôt.
 - Un 403, ou un 429 persistant, coupe le site pour le reste de l'exécution : aucun refus n'est contourné.
+- `rattrapage` reprend un relevé de la semaine raté une fois dans la semaine au plus, et jamais sur un site qui a refusé depuis le lundi (403, 429, page anti-robot).
 - Un seul écrivain (verrou), un fichier par exécution écrit de façon atomique, état avec copie de secours.
 - Seuls des agrégats sont stockés : aucun profil de personne.
 - Chaque source porte un champ `publishable` ; la plupart ne le sont pas.

@@ -28,6 +28,8 @@ Quand l'utilisateur dit avoir appelé :
 sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" pros --contacte <secteur> --nom "<commerce>" --reponse <oui|non|plus-tard> --note "<remarque courte>"
 ```
 
+Le secteur est reconnu sans majuscules, sans accents et au singulier comme au pluriel (« ECOLE PRIVEE » vaut « Écoles privées »). Un secteur hors de la liste est noté tel quel, avec un message : vérifie l'orthographe avec l'utilisateur.
+
 Puis `sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" pros --journal` pour les derniers appels. Un secteur appelé il y a moins de 8 semaines n'est plus proposé.
 
 ## Brouillon de message

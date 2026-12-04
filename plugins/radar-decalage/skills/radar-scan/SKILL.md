@@ -9,13 +9,13 @@ Depuis le répertoire du projet (espace de travail `./workspace`, ou `RADAR_WORK
 
 ```
 sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" collect                     # sans option : la collecte quotidienne (environ 20 minutes, 23 le lundi)
-sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" collect --cadence weekly    # relevés du lundi : villes, produits, assortiment (environ 13 minutes)
+sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" collect --cadence weekly    # relevés du lundi : villes, produits, assortiment (environ 15 minutes)
 sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" collect --cadence hourly    # tendances du jour de Google seulement (court)
 sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" collect --only apple_charts,apple_lookup --zones US,FR,MA
 sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" collect --dry-run           # interroger sans rien écrire
 ```
 
-Les relevés sont longs : lance-les en arrière-plan et suis leur sortie. Un seul relevé à la fois (un verrou l'impose).
+Les relevés sont longs : lance-les en arrière-plan et suis leur sortie. Un seul relevé à la fois (un verrou l'impose) : si un autre tourne, le tien est annulé. `--attendre 30` l'attend jusqu'à 30 minutes, comme le cron.
 
 Puis lis le résultat :
 
