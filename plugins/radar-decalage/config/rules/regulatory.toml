@@ -1,6 +1,8 @@
 # Réglementation par catégorie et par pays : elle plafonne le score (porte), elle ne le pondère pas.
 # Statuts : autorise | restreint | interdit | en_cours | inconnu
 # « inconnu » est une valeur légitime : elle déclenche une vérification, jamais une supposition.
+# buyer_zones : la règle ne vise que les clients de ces pays (ailleurs, elle est ignorée).
+# revoir_le : date où relire la fiche ; « python -m radar rules » prévient 14 jours avant.
 
 [[rule]]
 id = "marches_prediction"
@@ -27,6 +29,7 @@ category = "mode ultra-express"
 as_of = 2026-11-28
 source = "docs/etude/market-france-europe.md (contre-vérification)"
 evidence = "F2"
+revoir_le = 2027-01-01
 status = { FR = "restreint" }
 notes = { FR = "malus depuis le 01/09/2026 ; publicité interdite au 01/01/2027, influenceurs compris ; périmètre des entreprises inconnu (décrets non repérés)" }
 exclude_initiatives = true
@@ -46,6 +49,7 @@ category = "influence commerciale et liens affiliés"
 as_of = 2026-11-28
 source = "loi n° 2023-451 du 9 juin 2023 ; décret n° 2025-1137 (seuil de 1 000 € HT, à relire sur Légifrance)"
 evidence = "F2"
+buyer_zones = ["FR"]  # loi française : ne vise qu'un public français
 status = { FR = "restreint" }
 notes = { FR = "mention « Publicité » ou « Collaboration commerciale » (article 5-2 en vigueur) ; contrat écrit au-delà de 1 000 € HT depuis le 01/01/2026 ; secteurs interdits à la promotion ; mention des images retouchées ou virtuelles ; application incertaine à un site anonyme sans notoriété" }
 gate = { FR = 0.95 }  # obligation de mention et de contrat : coût de conformité, pas un verrou [H]
@@ -56,6 +60,7 @@ category = "contenus générés par IA"
 as_of = 2026-11-28
 source = "règlement (UE) 2024/1689 (AI Act), article 50"
 evidence = "F2"
+buyer_zones = ["FR", "BE", "LU"]  # AI Act : clients dans l'Union européenne (zones suivies)
 status = { FR = "restreint", BE = "restreint", LU = "restreint" }
 notes = { FR = "obligations de transparence de l'article 50 depuis août 2026 ; annexe III au 02/12/2027" }
 gate = { FR = 0.95, BE = 0.95, LU = 0.95 }  # étiquetage : coût de conformité [H]
@@ -85,6 +90,7 @@ category = "données personnelles"
 as_of = 2026-11-28
 source = "RGPD ; loi marocaine 09-08 (CNDP)"
 evidence = "F2"
+buyer_zones = ["FR", "BE", "CH", "MA"]  # zones où la règle est relevée ; ailleurs, à rechercher
 status = { FR = "restreint", BE = "restreint", CH = "restreint", MA = "restreint" }
 notes = { MA = "déclaration ou autorisation CNDP selon le traitement" }
 gate = { FR = 0.95, BE = 0.95, CH = 0.95, MA = 0.95 }  # conformité, pas un verrou [H]

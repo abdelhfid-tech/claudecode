@@ -271,10 +271,15 @@ def cmd_initiatives(args: argparse.Namespace) -> int:
     profile = initiatives.load_profile()
     if args.scenarios:
         for name, sc in initiatives.load_scenarios().items():
-            print(f"{name:16} {sc.get('label', '')}")
+            star = " (par défaut du plan)" if name == initiatives.SCENARIO_DEFAUT else ""
+            print(f"{name:16} {sc.get('label', '')}{star}")
         return 0
     if args.scenario:
-        profile = initiatives.apply_scenario(profile, args.scenario)
+        try:
+            profile = initiatives.apply_scenario(profile, args.scenario)
+        except KeyError as exc:
+            print(exc.args[0], file=sys.stderr)
+            return 2
     trend = None
     if args.strength is not None:
         trend = initiatives.TrendInput(strength=args.strength, window_days=args.window,
@@ -283,23 +288,7 @@ def cmd_initiatives(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps([e.__dict__ for e in ranked], ensure_ascii=False, indent=1, default=str))
         return 0
-    if profile.is_default:
-        print("Profil par défaut : remplissez workspace/profile.toml (modèle : config/profile.example.toml).\n")
-    print(f"Acheteur {args.buyer}, vendeur {args.seller}" + (f", tendance F={args.strength}" if trend else "")
-          + (f", scénario {args.scenario}" if args.scenario else ""))
-    print("Chance : décoller en 12 mois. Si ça marche : marge par mois au bout d'un an. Moyenne : 24 mois, échecs compris.")
-    print(f"{'archétype':32} {'P10':>5} {'chance':>7} {'si ça marche':>13} {'moyenne 24 m':>13} {'heures':>7}  remarques")
-    for e in ranked:
-        if e.excluded:
-            continue
-        note = "; ".join(e.flags + e.reasons)[:80]
-        print(f"{e.archetype:32} {e.score_p10:>5} {e.chance_12m:>7.0%} {e.net_month_success:>10,.0f} €/m "
-              f"{e.e24_eur_p50:>11,.0f} € {e.hours_24_months:>6,.0f}  {note}".replace(",", " "))
-    excluded = [e for e in ranked if e.excluded]
-    if excluded:
-        print(f"\nÉcartés ({len(excluded)}) :")
-        for e in excluded:
-            print(f"  {e.archetype:24} {'; '.join(e.reasons)[:110]}")
+    print(initiatives.render_rank(ranked, profile, args.buyer, args.seller, trend))
     return 0
 
 
@@ -386,15 +375,24 @@ def cmd_scores(args: argparse.Namespace) -> int:
     from . import scores
 
     rows: list[dict] = []
+    head = ""
     if args.quoi == "modeles":
         from . import initiatives
         profile = initiatives.load_profile()
         if args.scenario:
-            profile = initiatives.apply_scenario(profile, args.scenario)
+            try:
+                profile = initiatives.apply_scenario(profile, args.scenario)
+            except KeyError as exc:
+                print(exc.args[0], file=sys.stderr)
+                return 2
         cfg = initiatives.load_archetypes()
-        for e in initiatives.rank(args.buyer, args.seller, profile):
-            rows.append({"modele": e.archetype, "ecarte": e.excluded, **scores.archetype_scores(e, cfg["archetype"][e.archetype], profile)})
+        # Même ordre que « initiatives » : le classement fait foi, les notes l'expliquent.
+        for i, e in enumerate(initiatives.rank(args.buyer, args.seller, profile, cfg=cfg), 1):
+            rows.append({"rang": i, "modele": e.archetype, "libelle": e.libelle, "ecarte": e.excluded,
+                         "couvre_votre_heure": e.couvre_votre_heure,
+                         **scores.archetype_scores(e, cfg["archetype"][e.archetype], profile)})
         name = "modele"
+        head = f"Scénario : {initiatives.describe_scenario(profile)}."
     elif args.quoi == "produits":
         from . import produits
         rows = produits.table(RawStore(paths.data_dir()))
@@ -403,11 +401,13 @@ def cmd_scores(args: argparse.Namespace) -> int:
         from . import assortiment
         rows = [{**r, "concept": r["terme"] or r["terme_ar"]} for r in assortiment.table(RawStore(paths.data_dir()))]
         name = "concept"
-    rows.sort(key=lambda r: -(r["alignement"] + r["rentabilite"] + r["faisabilite"]))
+    if args.quoi != "modeles":
+        rows.sort(key=lambda r: -(r["alignement"] + r["rentabilite"] + r["faisabilite"]))
+    rows = rows[: args.limit]
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=1, default=str))
         return 0
-    print(scores.render(rows[: args.limit], name))
+    print(scores.render_modeles(rows, head) if args.quoi == "modeles" else scores.render(rows, name))
     return 0
 
 
@@ -429,16 +429,40 @@ def cmd_produits(args: argparse.Namespace) -> int:
 
 
 def cmd_incitations(args: argparse.Namespace) -> int:
+    import difflib
+
     from . import incitations
 
     items = incitations.load()
+    detail = bool(getattr(args, "detail", False))
     if args.archetype:
-        chosen = incitations.for_initiative(items, args.archetype, args.buyer, args.seller)
+        cfg = settings.load("archetypes")
+        known = cfg.get("archetype", {})
+        if args.archetype not in known:
+            close = difflib.get_close_matches(args.archetype, list(known), n=3)
+            hint = f" Vouliez-vous dire : {', '.join(close)} ?" if close else ""
+            print(f"Modèle inconnu : {args.archetype}.{hint} Liste : python -m radar scores modeles", file=sys.stderr)
+            return 2
+        regime = known[args.archetype].get("regime")
+        chosen = incitations.for_initiative(items, args.archetype, args.buyer, args.seller, regime, cfg)
+        usages = incitations.usages_for(args.archetype, regime, cfg)
     else:
         pays = [p.strip() for p in args.pays.split(",")] if args.pays else None
         usages = [u.strip() for u in args.pour.split(",")] if args.pour else None
+        bad_pays = sorted(set(pays or []) - incitations.PAYS)
+        bad_usages = sorted(set(usages or []) - incitations.USAGES)
+        if bad_pays or bad_usages:
+            if bad_pays:
+                print(f"Pays inconnu : {', '.join(bad_pays)}. Choix : {', '.join(sorted(incitations.PAYS))}.", file=sys.stderr)
+            if bad_usages:
+                print(f"Usage inconnu : {', '.join(bad_usages)}. Choix : {', '.join(sorted(incitations.USAGES))}.",
+                      file=sys.stderr)
+            return 2
         chosen = incitations.select(items, pays=pays, usages=usages, sens=args.sens)
-    print(json.dumps(chosen, ensure_ascii=False, indent=1, default=str) if args.json else incitations.render(chosen))
+    if args.json:
+        print(json.dumps(chosen, ensure_ascii=False, indent=1, default=str))
+        return 0
+    print(incitations.render(chosen, detail=detail, a_rechercher=incitations.a_rechercher(usages)))
     return 0
 
 
@@ -467,18 +491,16 @@ def cmd_ledger(args: argparse.Namespace) -> int:
 
 
 def cmd_rules(args: argparse.Namespace) -> int:
+    import textwrap
+
     from . import rules
 
-    from . import incitations
-
     today = datetime.now(timezone.utc).date()
-    problems = rules.check(rules.load_rules(), today) + incitations.check(incitations.load(), today)
-    if not problems:
-        print("Règles valides et à jour.")
-        return 0
-    for p in problems:
-        print(f"- {p}")
-    return 1
+    found = rules.all_constats(today)
+    for line in rules.regrouper(found, today, detail=bool(getattr(args, "detail", False))):
+        print("\n".join(textwrap.wrap(rules.glue(line), 60, subsequent_indent="  ")) or line)
+    # Seules les erreurs de format bloquent : une fiche à relire ne doit pas arrêter une installation.
+    return 1 if any(c["niveau"] == "erreur" for c in found) else 0
 
 
 def cmd_reactive(args: argparse.Namespace) -> int:

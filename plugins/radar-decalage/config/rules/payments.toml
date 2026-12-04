@@ -51,6 +51,7 @@ kind = "mor"
 as_of = 2026-11-28
 source = "https://www.lemonsqueezy.com/"
 evidence = "F"
+revoir_le = 2027-03-31  # arrêt du traitement annoncé : retirer le rail
 status = { FR = "ferme", BE = "ferme", CH = "ferme", "CA-QC" = "ferme", MA = "ferme", SN = "ferme", CI = "ferme", CM = "ferme", CD = "ferme" }
 notes = { FR = "plus d'inscriptions ; outil de migration le 2 décembre 2026 ; arrêt du traitement le 31 mars 2027" }
 

@@ -12,9 +12,11 @@ marge et le panier sont des hypothèses par famille (config/assortiment.toml) ou
 from __future__ import annotations
 
 import math
+import textwrap
 from typing import Any
 
 from . import settings
+from .rules import gate_text
 
 
 def load_config() -> dict[str, Any]:
@@ -37,37 +39,89 @@ def _pct(x: float) -> str:
 SOURCING_LABEL = {"fes": "à Fès", "maroc": "au Maroc", "casablanca": "à Casablanca", "import": "à l'import"}
 
 
-def _log_scale(value: float, top: float) -> float:
-    return _clip(math.log10(1 + max(value, 0)) / math.log10(1 + top))
-
-
 # ------------------------------------------------------------------ modèles d'activité
 
+def _eur_h(x: float) -> str:
+    """Gain par heure : « −0,5 », « 2,6 », « 12 »."""
+    text = f"{abs(x):.1f}" if abs(x) < 10 else f"{abs(x):.0f}"
+    return ("−" if x < 0 else "") + text.replace(".", ",")
+
+
 def archetype_scores(e: Any, archetype: dict[str, Any], profile: Any, cfg: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Scores d'un modèle d'activité, à partir de l'évaluation du radar (scénario et cellule compris)."""
+    """Scores d'un modèle d'activité, à partir de l'évaluation du radar (scénario et cellule compris).
+
+    - alignement : chance de décoller en 12 mois, rapportée à chance_pleine ;
+    - rentabilité : gain médian par heure rapporté à votre coût horaire (100 = votre heure payée,
+      0 = le modèle perd de l'argent). Une échelle logarithmique sur le revenu notait bien des modèles perdants ;
+    - faisabilité : temps, capital et délai, multipliés par la porte (paiement, plateformes, règles).
+    Un modèle écarté avant tout calcul n'a pas de note : 0 partout, avec la raison de l'écart.
+    """
     cfg = (cfg if cfg is not None else load_config()).get("modeles", {})
     chance_top = float(cfg.get("chance_pleine", 0.35))
-    align = _clip(e.chance_12m / chance_top)
-    net_top, e24_top = float(cfg.get("net_mois_plein", 5000)), float(cfg.get("moyenne_24_pleine", 30000))
-    renta = 0.5 * _log_scale(e.net_month_success, net_top) + 0.5 * _log_scale(e.e24_eur_p50, e24_top)
     hours_avail = max(float(getattr(profile, "hours_per_week", 10)) * 104, 1.0)
     capital_max = max(float(getattr(profile, "max_capital_eur", 1000)), 1.0)
+    reasons = list(getattr(e, "reasons", []) or [])
+    gate_why = [r for r in reasons if "score ×" in r or "bloqué" in r]
+    hard = [r for r in reasons if "score ×" not in r] or reasons
+    beyond = any("scénario élargi" in f for f in getattr(e, "flags", []) or [])
+    if e.excluded and not e.hours_24_months:   # écarté avant le calcul : pas de faux zéros
+        why = "écarté : " + (" ; ".join(hard) or "voir le classement des initiatives")
+        return {"alignement": 0, "rentabilite": 0, "faisabilite": 0, "total": 0, "au_dela_de_vos_limites": beyond,
+                "pourquoi_alignement": why, "pourquoi_rentabilite": why, "pourquoi_faisabilite": why}
+    # Coût horaire de l'évaluation (profil, sinon défaut du pays vendeur) ; 15 € si rien n'est donné.
+    hourly = float(getattr(e, "hourly_cost_eur", 0) or getattr(profile, "hourly_cost_eur", None) or 15.0)
+    full = max(float(cfg.get("heure_pleine", 1.0)) * hourly, 0.01)
+    rate = dict(getattr(e, "rate_eur_h", {}) or {})
+    p50 = float(rate.get("p50", 0.0))
+    align = _clip(e.chance_12m / chance_top)
+    renta = _clip(p50 / full)
     t1_weeks = float(archetype.get("T1", 12))
     time_fit = _clip(1 - e.hours_24_months / hours_avail)
     cap_fit = _clip(1 - float(archetype.get("C", 0)) / capital_max)
     speed = math.exp(-t1_weeks / 12)
-    feas = 0.4 * time_fit + 0.3 * cap_fit + 0.3 * speed
+    gate = getattr(e, "gate", None)
+    gate = 1.0 if gate is None else float(gate)
+    feas = (0.4 * time_fit + 0.3 * cap_fit + 0.3 * speed) * gate
     if e.excluded:
         feas = min(feas, 0.2)
-    return {
-        "alignement": round(100 * align), "rentabilite": round(100 * renta), "faisabilite": round(100 * feas),
-        "pourquoi_alignement": f"chance de décoller en 12 mois : {_pct(e.chance_12m)} (100 = {_pct(chance_top)} ou plus)",
-        "pourquoi_rentabilite": f"{_n(e.net_month_success)} €/mois si ça marche, {_n(e.e24_eur_p50)} € en moyenne sur 24 mois, échecs compris",
-        "pourquoi_faisabilite": (f"{_n(e.hours_24_months)} h sur 24 mois pour {_n(hours_avail)} h disponibles, "
-                                 f"{_n(float(archetype.get('C', 0)))} € de capital pour {_n(capital_max)} €, "
-                                 f"premiers revenus vers la semaine {t1_weeks:.0f}")
-                                + (" ; écarté dans ce scénario" if e.excluded else ""),
-    }
+    out = {"alignement": round(100 * align), "rentabilite": round(100 * renta), "faisabilite": round(100 * feas)}
+    out["total"] = out["alignement"] + out["rentabilite"] + out["faisabilite"]
+    out["au_dela_de_vos_limites"] = beyond
+    out["pourquoi_alignement"] = f"chance de décoller en 12 mois : {_pct(e.chance_12m)} (100 = {_pct(chance_top)} ou plus)"
+    out["pourquoi_rentabilite"] = (f"gain médian de {_eur_h(p50)} € par heure, pour une heure à {_eur_h(hourly)} € "
+                                   f"(100 = votre heure payée) ; {_n(e.net_month_success)} €/mois si ça marche")
+    out["pourquoi_faisabilite"] = (f"{_n(e.hours_24_months)} h sur 24 mois pour {_n(hours_avail)} h disponibles, "
+                                   f"{_n(float(archetype.get('C', 0)))} € de capital pour {_n(capital_max)} €, "
+                                   f"premiers revenus vers la semaine {t1_weeks:.0f}"
+                                   + (f" ; porte × {gate_text(gate)} : {' ; '.join(gate_why)}" if gate < 1 else "")
+                                   + (" ; écarté : " + " ; ".join(r for r in reasons if r not in gate_why)
+                                      if e.excluded else ""))
+    return out
+
+
+HEURE_COURT = {"oui": "paie votre heure", "cas favorable seulement": "paie votre heure au mieux"}
+
+
+def render_modeles(rows: list[dict[str, Any]], head: str = "") -> str:
+    """Notes des modèles, dans l'ordre du classement des initiatives : deux lignes courtes par modèle."""
+    def wrap(text: str, indent: str = "") -> list[str]:
+        return textwrap.wrap(text, 60, initial_indent=indent, subsequent_indent=indent) or [indent]
+
+    lines = wrap(head) if head else []
+    lines += wrap("Notes sur 100 : alignement · rentabilité · faisabilité. "
+                  "Rentabilité 100 = le gain médian paie votre heure.")
+    for r in rows:
+        name = r.get("libelle") or r.get("modele", "")
+        lines.append("")
+        lines += wrap(f"{r['rang']}. {name}" if r.get("rang") else name)
+        if r.get("ecarte") and not r.get("total"):
+            lines += wrap(r["pourquoi_faisabilite"], "   ")
+            continue
+        tags = [HEURE_COURT.get(r.get("couvre_votre_heure", ""), "")]
+        tags += ["au-delà de vos limites" if r.get("au_dela_de_vos_limites") else "", "écarté" if r.get("ecarte") else ""]
+        lines.append(f"   {r['alignement']} · {r['rentabilite']} · {r['faisabilite']}"
+                     + "".join(f" · {t}" for t in tags if t))
+    return "\n".join(lines)
 
 
 # ------------------------------------------------------------------ produits du magasin (assortiment)

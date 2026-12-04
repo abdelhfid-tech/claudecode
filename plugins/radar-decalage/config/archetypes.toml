@@ -6,12 +6,33 @@
 # C : capital sur 6 mois (€) ; h : heures de fondateur sur 6 mois ; L : levier de Claude Code (0-1) ;
 # D : défendabilité (0-5) ; Rp : risque de plateforme ou réglementaire ; orient : export ou local ;
 # rails : rails de paiement acceptables (config/rules/payments.toml) ; regime : statut fiscal.
+#
+# Lecture (tout le radar s'en sert, avec un défaut sur l'identifiant) :
+# libelle : nom français lisible ; en_clair : le modèle en une phrase ;
+# usage : ce que le modèle fait passer d'un pays à l'autre, pour choisir les aides et freins
+#   (digital : service ou produit numérique, vendu sur place ou à l'étranger ; ecommerce : biens vendus en ligne ;
+#   export : biens (artisanat…) vendus depuis le Maroc à l'étranger ; concept : concept repris d'un autre pays ;
+#   local : commerce local au Maroc) ;
+# test : heures et euros d'un test de demande (PLAN §3 : 20 h et 150 € au plus), hypothèses [H] à remplacer
+#   par le journal des initiatives ;
+# audience = true : le modèle suppose une audience ; sans canal déclaré dans le profil, la chance est
+#   multipliée par audience_sans_canal ;
+# remarques : avertissements affichés avec le modèle ; buyer_zones : pays des clients visés, si le modèle
+#   n'a de sens que là ; provisoire = true : chiffres à remplacer par un test réel ;
+# b2b = true : clients professionnels (au Maroc, un client professionnel retient 30 % au-delà d'un seuil).
+# Impôts : rules/fiscal.toml prime pour les statuts qu'il décrit (France, Maroc) ; [country.*].tax ne sert
+# qu'aux autres pays et régimes. impot_sur : assiette du taux (« chiffre_affaires » ou « benefice »).
 
 as_of = 2026-11-28
 source = "docs/etude/initiatives-economie.md, section 8 ; docs/etude/scripts/score_initiatives.py"
 retention_year2 = 0.85
+audience_sans_canal = 0.5   # chance multipliée sans audience déclarée [H] (initiatives-economie.md : « une communauté payante n'a de sens que si l'audience existe »)
 
 [archetype.micro_saas]
+libelle = "Petit logiciel en ligne"
+en_clair = "Un outil web simple, vendu par abonnement dans le monde entier."
+usage = "concept"
+test = { h = 20, eur = 150 }  # [H]
 p12 = 0.12
 Rs = 3000
 m = 0.85
@@ -24,10 +45,13 @@ D = 2.5
 Rp = 0.1
 orient = "export"
 regime = "bnc"
-rail_family = "b2b_export"
 rails = ["stripe", "paddle", "polar", "paypal_reception"]
 
 [archetype.clone_local]
+libelle = "Version locale d'un service américain"
+en_clair = "Reprendre pour un pays un service web qui marche aux États-Unis."
+usage = "concept"
+test = { h = 20, eur = 150 }  # [H]
 p12 = 0.1
 Rs = 3000
 m = 0.8
@@ -40,10 +64,14 @@ D = 2.0
 Rp = 0.15
 orient = "local"
 regime = "bnc"
-rail_family = "b2c_local"
 rails = ["stripe", "youcan_pay", "paiement_livraison", "wave_business"]
 
 [archetype.ia_verticale_tpe]
+libelle = "IA pour un métier précis"
+en_clair = "Un assistant IA réglé pour un seul métier (riads, salles de sport…), par abonnement."
+usage = "digital"
+b2b = true
+test = { h = 15, eur = 50 }  # [H]
 p12 = 0.2
 Rs = 4000
 m = 0.75
@@ -56,10 +84,15 @@ D = 3.0
 Rp = 0.1
 orient = "local"
 regime = "bnc"
-rail_family = "b2b_local"
 rails = ["stripe", "paypal_reception", "youcan_pay"]
+regulatory = ["donnees_personnelles"]
 
 [archetype.agent_whatsapp]
+libelle = "Agent WhatsApp avec suivi"
+en_clair = "Un agent qui répond aux clients d'un commerce sur WhatsApp, suivi chaque mois."
+usage = "digital"
+b2b = true
+test = { h = 15, eur = 50 }  # [H]
 p12 = 0.2
 Rs = 3500
 m = 0.6
@@ -72,10 +105,14 @@ D = 2.0
 Rp = 0.35
 orient = "local"
 regime = "bnc"
-rail_family = "b2b_local"
 rails = ["stripe", "paypal_reception", "youcan_pay"]
+regulatory = ["donnees_personnelles"]
 
 [archetype.seo_prog_annuaire]
+libelle = "Annuaire en ligne"
+en_clair = "Un annuaire de pages générées en série, payé par la publicité ou l'affiliation."
+usage = "digital"
+test = { h = 25, eur = 50 }  # [H]
 p12 = 0.08
 Rs = 2000
 m = 0.9
@@ -88,10 +125,14 @@ D = 1.0
 Rp = 0.45
 orient = "local"
 regime = "bnc"
-rail_family = "ads_affil"
 rails = ["paypal_reception"]
 
 [archetype.geo_visibilite]
+libelle = "Visibilité dans les réponses des IA"
+en_clair = "Faire citer un commerce dans les réponses de ChatGPT et des autres IA."
+usage = "digital"
+b2b = true
+test = { h = 15, eur = 50 }  # [H]
 p12 = 0.3
 Rs = 5000
 m = 0.7
@@ -104,10 +145,14 @@ D = 2.0
 Rp = 0.25
 orient = "local"
 regime = "bnc"
-rail_family = "b2b_local"
 rails = ["stripe", "paypal_reception", "youcan_pay"]
 
 [archetype.newsletter_media]
+libelle = "Média newsletter"
+en_clair = "Une lettre régulière sur un sujet, payée par abonnement ou par des sponsors."
+usage = "digital"
+test = { h = 20, eur = 50 }  # [H]
+audience = true
 p12 = 0.08
 Rs = 2000
 m = 0.85
@@ -120,10 +165,13 @@ D = 3.5
 Rp = 0.1
 orient = "local"
 regime = "bnc"
-rail_family = "b2c_online"
 rails = ["stripe", "paddle", "gumroad", "polar", "chariow"]
 
 [archetype.chaine_sans_visage]
+libelle = "Chaîne vidéo sans visage"
+en_clair = "Une chaîne YouTube sans présentateur, payée par la publicité."
+usage = "digital"
+test = { h = 30, eur = 50 }  # [H]
 p12 = 0.08
 Rs = 1500
 m = 0.85
@@ -136,11 +184,15 @@ D = 1.0
 Rp = 0.45
 orient = "local"
 regime = "bnc"
-rail_family = "youtube"
 rails = ["paypal_reception"]
+remarques = ["YouTube ne monétise pas les contenus génériques, répétitifs ou sur gabarit : chaque vidéo doit apporter quelque chose"]
 platforms_seller = ["youtube_partner"]
 
 [archetype.produits_numeriques]
+libelle = "Guides et kits numériques"
+en_clair = "Des guides, modèles ou kits à télécharger, vendus à l'unité."
+usage = "digital"
+test = { h = 15, eur = 50 }  # [H]
 p12 = 0.1
 Rs = 2000
 m = 0.9
@@ -153,10 +205,13 @@ D = 1.5
 Rp = 0.15
 orient = "local"
 regime = "bic_vente"
-rail_family = "b2c_online"
 rails = ["stripe", "paddle", "gumroad", "polar", "chariow"]
 
 [archetype.shopify_marque]
+libelle = "Marque sur Shopify"
+en_clair = "Une marque de produits physiques, vendue sur sa propre boutique en ligne."
+usage = "ecommerce"
+test = { h = 25, eur = 500 }  # [H]
 p12 = 0.1
 Rs = 8000
 m = 0.2
@@ -169,10 +224,14 @@ D = 2.5
 Rp = 0.2
 orient = "local"
 regime = "bic_vente"
-rail_family = "ecom_local"
 rails = ["shopify_payments", "stripe", "youcan_pay", "paiement_livraison"]
 
 [archetype.tiktok_affiliation]
+libelle = "Affiliation TikTok Shop"
+en_clair = "Des vidéos TikTok payées par une commission sur les produits vendus."
+usage = "ecommerce"
+test = { h = 20, eur = 0 }  # [H]
+audience = true
 p12 = 0.08
 Rs = 2000
 m = 0.9
@@ -185,11 +244,14 @@ D = 1.0
 Rp = 0.4
 orient = "local"
 regime = "bnc"
-rail_family = "tiktok_shop"
 rails = ["paypal_reception"]
 platforms_seller = ["tiktok_shop"]
 
 [archetype.extension_chrome]
+libelle = "Extension Chrome"
+en_clair = "Une petite extension de navigateur, gratuite puis payante."
+usage = "digital"
+test = { h = 25, eur = 20 }  # [H]
 p12 = 0.07
 Rs = 1500
 m = 0.9
@@ -202,10 +264,13 @@ D = 1.5
 Rp = 0.25
 orient = "export"
 regime = "bnc"
-rail_family = "b2b_export"
 rails = ["stripe", "paddle", "polar", "paypal_reception"]
 
 [archetype.app_mobile_virale]
+libelle = "App mobile grand public"
+en_clair = "Une application mobile simple pour le grand public."
+usage = "concept"
+test = { h = 30, eur = 150 }  # [H]
 p12 = 0.1
 Rs = 2500
 m = 0.7
@@ -218,10 +283,13 @@ D = 1.5
 Rp = 0.25
 orient = "export"
 regime = "bnc"
-rail_family = "app_store"
 rails = ["paypal_reception"]
 
 [archetype.mcp_plugins_skills]
+libelle = "Plugins et skills pour Claude"
+en_clair = "Des extensions pour Claude et les outils d'IA, vendues aux développeurs."
+usage = "digital"
+test = { h = 20, eur = 20 }  # [H]
 p12 = 0.05
 Rs = 1500
 m = 0.8
@@ -234,10 +302,14 @@ D = 1.5
 Rp = 0.3
 orient = "export"
 regime = "bnc"
-rail_family = "b2b_export"
 rails = ["stripe", "paddle", "polar", "paypal_reception"]
 
 [archetype.agence_automatisation]
+libelle = "Agence d'automatisation généraliste"
+en_clair = "Automatiser sur devis les tâches de toutes sortes d'entreprises."
+usage = "digital"
+b2b = true
+test = { h = 15, eur = 50 }  # [H]
 p12 = 0.35
 Rs = 8000
 m = 0.5
@@ -250,10 +322,14 @@ D = 2.5
 Rp = 0.1
 orient = "local"
 regime = "bnc"
-rail_family = "b2b_local"
 rails = ["stripe", "paypal_reception", "youcan_pay"]
 
 [archetype.agence_export]
+libelle = "Agence export"
+en_clair = "Des services numériques vendus depuis le Maroc à des clients en France ou en Europe."
+usage = "digital"
+b2b = true
+test = { h = 15, eur = 50 }  # [H]
 p12 = 0.25
 Rs = 6000
 m = 0.5
@@ -266,10 +342,13 @@ D = 2.0
 Rp = 0.1
 orient = "export"
 regime = "bnc"
-rail_family = "b2b_export"
 rails = ["stripe", "paddle", "polar", "paypal_reception"]
 
 [archetype.marketplace_niche]
+libelle = "Place de marché de niche"
+en_clair = "Un site qui met en relation acheteurs et vendeurs d'un petit secteur."
+usage = "ecommerce"
+test = { h = 30, eur = 150 }  # [H]
 p12 = 0.05
 Rs = 3000
 m = 0.8
@@ -282,10 +361,14 @@ D = 4.0
 Rp = 0.15
 orient = "local"
 regime = "bnc"
-rail_family = "b2c_local"
 rails = ["stripe", "youcan_pay", "paiement_livraison", "wave_business"]
 
 [archetype.communaute_payante]
+libelle = "Communauté payante"
+en_clair = "Un groupe privé payant autour d'un sujet, animé chaque semaine."
+usage = "digital"
+test = { h = 20, eur = 50 }  # [H]
+audience = true
 p12 = 0.15
 Rs = 5000
 m = 0.85
@@ -298,10 +381,13 @@ D = 3.5
 Rp = 0.15
 orient = "local"
 regime = "bnc"
-rail_family = "b2c_online"
 rails = ["stripe", "paddle", "gumroad", "polar", "chariow"]
 
 [archetype.donnees_api]
+libelle = "Données vendues par API"
+en_clair = "Des données utiles, tenues à jour et vendues par accès programmé (API)."
+usage = "digital"
+test = { h = 25, eur = 100 }  # [H]
 p12 = 0.12
 Rs = 3000
 m = 0.7
@@ -314,14 +400,18 @@ D = 3.5
 Rp = 0.3
 orient = "export"
 regime = "bnc"
-rail_family = "b2b_export"
 rails = ["stripe", "paddle", "polar", "paypal_reception"]
+regulatory = ["donnees_personnelles"]
+
+# ppp : revenu par client d'un marché local (France = 1) ; default_hourly_cost_eur : coût d'une heure quand le
+# profil n'en donne pas. Les deux sont des hypothèses [H] de score_initiatives.py, à remplacer par des données.
 
 [country."FR"]
 label = "France"
 ppp = 1.0
 default_hourly_cost_eur = 25
-tax = { bnc = 0.256, bic_vente = 0.123, bic_presta = 0.212, auteur = 0.17 }
+impot_sur = "chiffre_affaires"   # micro-entreprise : cotisations sur le chiffre d'affaires (taux dans rules/fiscal.toml)
+tax = { auteur = 0.17 }
 
 [country."BE"]
 label = "Belgique"
@@ -345,7 +435,8 @@ tax = { bnc = 0.2, bic_vente = 0.2, bic_presta = 0.2, auteur = 0.2 }
 label = "Maroc"
 ppp = 0.25
 default_hourly_cost_eur = 6
-tax = { bnc = 0.01, bic_vente = 0.005, bic_presta = 0.01, auteur = 0.1 }
+impot_sur = "chiffre_affaires"   # auto-entrepreneur : impôt sur le chiffre d'affaires (taux dans rules/fiscal.toml)
+tax = { auteur = 0.1 }
 
 [country."SN"]
 label = "UEMOA (SN, CI)"
@@ -376,6 +467,10 @@ tax = { bnc = 0.1, bic_vente = 0.1, bic_presta = 0.1, auteur = 0.15 }
 # corrigés par leurs contre-vérifications. regulatory_seller : règles évaluées dans le pays du vendeur.
 
 [archetype.kdp_fiction_fr]
+libelle = "Romans en français sur KDP"
+en_clair = "Des romans de genre publiés en français sur Amazon."
+usage = "digital"
+test = { h = 40, eur = 50 }  # [H]
 p12 = 0.04
 Rs = 1500
 m = 0.7
@@ -389,8 +484,13 @@ Rp = 0.3
 orient = "export"
 regime = "auteur"
 rails = ["kdp_payout"]
+regulatory = ["contenu_genere_ia"]
 
 [archetype.kdp_low_content]
+libelle = "Carnets et agendas sur KDP"
+en_clair = "Des carnets et agendas imprimés à la demande par Amazon."
+usage = "digital"
+test = { h = 10, eur = 0 }  # [H]
 p12 = 0.03
 Rs = 800
 m = 0.75
@@ -404,8 +504,13 @@ Rp = 0.4
 orient = "export"
 regime = "auteur"
 rails = ["kdp_payout"]
+regulatory = ["contenu_genere_ia"]
 
 [archetype.kdp_guides_pratiques]
+libelle = "Guides pratiques sur Amazon KDP"
+en_clair = "Des livres pratiques courts publiés sur Amazon."
+usage = "digital"
+test = { h = 30, eur = 50 }  # [H]
 p12 = 0.05
 Rs = 1000
 m = 0.75
@@ -419,8 +524,13 @@ Rp = 0.25
 orient = "export"
 regime = "auteur"
 rails = ["kdp_payout"]
+regulatory = ["contenu_genere_ia"]
 
 [archetype.pod_marketplaces]
+libelle = "Impression à la demande (places de marché)"
+en_clair = "Des motifs imprimés sur des objets, vendus par Redbubble ou TeePublic."
+usage = "ecommerce"
+test = { h = 10, eur = 0 }  # [H]
 p12 = 0.01
 Rs = 800
 m = 0.95
@@ -436,6 +546,10 @@ regime = "auteur"
 rails = ["pod_payout"]
 
 [archetype.pod_etsy_printify]
+libelle = "Impression à la demande sur Etsy"
+en_clair = "Une boutique Etsy de produits imprimés à la demande par un sous-traitant."
+usage = "ecommerce"
+test = { h = 15, eur = 50 }  # [H]
 # Contre-vérification : maquettes autorisées sur Etsy, la pénalité « photo réelle » est retirée (Rp 0,25 -> 0,20) [H]
 p12 = 0.05
 Rs = 1500
@@ -452,6 +566,10 @@ regime = "bic_vente"
 rails = ["etsy_payments"]
 
 [archetype.etsy_imprimables]
+libelle = "Imprimables sur Etsy"
+en_clair = "Des fichiers à imprimer (agendas, affiches) vendus sur Etsy."
+usage = "digital"
+test = { h = 10, eur = 20 }  # [H]
 p12 = 0.05
 Rs = 1200
 m = 0.75
@@ -467,6 +585,10 @@ regime = "bic_presta"
 rails = ["etsy_payments"]
 
 [archetype.modeles_notion_canva]
+libelle = "Modèles Notion et Canva"
+en_clair = "Des modèles prêts à l'emploi pour Notion ou Canva."
+usage = "digital"
+test = { h = 10, eur = 0 }  # [H]
 # Contre-vérification : l'offre française existe (253 produits « modèle notion » contre 19 745 « notion template »
 # sur Gumroad, écart d'environ 1 pour 80) : p12 abaissé de 0,06 à 0,05 [H]
 p12 = 0.05
@@ -484,6 +606,10 @@ regime = "bic_presta"
 rails = ["notion_marketplace", "gumroad", "paddle", "polar"]
 
 [archetype.cours_udemy]
+libelle = "Cours sur Udemy"
+en_clair = "Un cours en vidéo vendu sur Udemy."
+usage = "digital"
+test = { h = 30, eur = 0 }  # [H]
 p12 = 0.04
 Rs = 1000
 m = 0.9
@@ -499,6 +625,10 @@ regime = "bnc"
 rails = ["udemy_payout"]
 
 [archetype.banque_images_ia]
+libelle = "Banque d'images IA"
+en_clair = "Des images faites par IA, vendues sur les banques d'images."
+usage = "digital"
+test = { h = 10, eur = 20 }  # [H]
 p12 = 0.02
 Rs = 800
 m = 0.95
@@ -512,8 +642,14 @@ Rp = 0.45
 orient = "export"
 regime = "bnc"
 rails = ["adobe_stock_payout"]
+regulatory = ["contenu_genere_ia"]
 
 [archetype.affil_comparatif_donnees]
+libelle = "Comparatifs chiffrés (affiliation)"
+en_clair = "Un site de comparatifs chiffrés, payé par des liens affiliés."
+usage = "digital"
+test = { h = 25, eur = 50 }  # [H]
+audience = true
 p12 = 0.06
 Rs = 2200
 m = 0.85
@@ -531,6 +667,11 @@ regulatory = ["influence_commerciale"]
 regulatory_seller = ["influence_vendeur_hors_ue"]
 
 [archetype.affil_newsletter]
+libelle = "Newsletter avec affiliation"
+en_clair = "Une newsletter payée par des liens affiliés."
+usage = "digital"
+test = { h = 20, eur = 50 }  # [H]
+audience = true
 p12 = 0.05
 Rs = 2000
 m = 0.85
@@ -548,6 +689,11 @@ regulatory = ["influence_commerciale"]
 regulatory_seller = ["influence_vendeur_hors_ue"]
 
 [archetype.affil_voyage_maroc]
+libelle = "Voyage au Maroc (affiliation)"
+en_clair = "Un site de voyage sur le Maroc, payé par les réservations affiliées."
+usage = "digital"
+test = { h = 25, eur = 50 }  # [H]
+audience = true
 # Contre-vérification : Viator paie 8 % en direct (4 % via Awin) : Rs relevé de 1 800 à 2 700 € [E]
 p12 = 0.08
 Rs = 2700
@@ -566,6 +712,11 @@ regulatory = ["influence_commerciale"]
 regulatory_seller = ["influence_vendeur_hors_ue"]
 
 [archetype.affil_saas_recurrent]
+libelle = "Affiliation de logiciels"
+en_clair = "Recommander des logiciels contre une commission chaque mois."
+usage = "digital"
+test = { h = 20, eur = 50 }  # [H]
+audience = true
 p12 = 0.07
 Rs = 1800
 m = 0.9
@@ -583,6 +734,11 @@ regulatory = ["influence_commerciale"]
 regulatory_seller = ["influence_vendeur_hors_ue"]
 
 [archetype.affil_video_humaine]
+libelle = "Vidéos d'avis face caméra"
+en_clair = "Des vidéos d'avis tournées soi-même, avec des liens affiliés."
+usage = "digital"
+test = { h = 25, eur = 100 }  # [H]
+audience = true
 p12 = 0.06
 Rs = 2000
 m = 0.85
@@ -600,6 +756,11 @@ regulatory = ["influence_commerciale"]
 regulatory_seller = ["influence_vendeur_hors_ue"]
 
 [archetype.affil_outil_interactif]
+libelle = "Outil gratuit avec affiliation"
+en_clair = "Un petit outil gratuit (calculateur, simulateur) qui mène à des offres affiliées."
+usage = "digital"
+test = { h = 20, eur = 50 }  # [H]
+audience = true
 p12 = 0.06
 Rs = 1800
 m = 0.85
@@ -617,6 +778,11 @@ regulatory = ["influence_commerciale"]
 regulatory_seller = ["influence_vendeur_hors_ue"]
 
 [archetype.affil_bons_plans_local]
+libelle = "Bons plans locaux (affiliation)"
+en_clair = "Un compte de bons plans locaux, payé par des liens affiliés."
+usage = "digital"
+test = { h = 15, eur = 20 }  # [H]
+audience = true
 p12 = 0.05
 Rs = 1500
 m = 0.9
@@ -632,6 +798,11 @@ regime = "bnc"
 rails = ["local_affiliate"]
 
 [archetype.affil_avis_generique_ia]
+libelle = "Avis écrits par IA (affiliation)"
+en_clair = "Des avis de produits écrits par IA, avec des liens affiliés."
+usage = "digital"
+test = { h = 15, eur = 20 }  # [H]
+audience = true
 p12 = 0.02
 Rs = 1500
 m = 0.9
@@ -651,6 +822,11 @@ regulatory = ["influence_commerciale"]
 # déduites de l'agence d'automatisation et des produits numériques, à remplacer par le journal des initiatives.
 
 [archetype.service_automatisation_prix_fixe]
+libelle = "Automatisation à prix fixe"
+en_clair = "Une automatisation livrée à prix fixe, sans abonnement."
+usage = "digital"
+b2b = true
+test = { h = 10, eur = 30 }  # [H]
 # Une automatisation livrée à prix fixe (pas une agence) : version réduite de agence_automatisation
 p12 = 0.15
 Rs = 2000
@@ -667,6 +843,10 @@ regime = "bnc"
 rails = ["stripe", "paypal_reception", "youcan_pay", "paddle"]
 
 [archetype.modeles_n8n]
+libelle = "Modèles n8n à vendre"
+en_clair = "Des automatisations n8n prêtes à l'emploi, vendues à l'unité."
+usage = "digital"
+test = { h = 10, eur = 0 }  # [H]
 p12 = 0.05
 Rs = 900
 m = 0.88
@@ -682,6 +862,10 @@ regime = "bic_presta"
 rails = ["gumroad", "paddle", "polar", "chariow"]
 
 [archetype.atelier_n8n]
+libelle = "Atelier en ligne n8n et IA"
+en_clair = "Des ateliers en ligne payants pour apprendre n8n et l'IA."
+usage = "digital"
+test = { h = 8, eur = 30 }  # [H]
 p12 = 0.10
 Rs = 1500
 m = 0.85
@@ -695,3 +879,31 @@ Rp = 0.1
 orient = "local"
 regime = "bnc"
 rails = ["stripe", "paypal_reception", "youcan_pay"]
+
+# ---- Vente en ligne locale (PLAN §14 : « vendre en ligne à Fès les produits déjà installés à Casablanca »).
+# PROVISOIRE : aucun chiffre n'est mesuré. Le test de 4 semaines donnera la vraie marge après refus de colis.
+# Les colis refusés (20 à 40 % selon payments.toml) sont comptés dans m, et seulement là : pas de porte en plus.
+# Régime : l'auto-entrepreneur couvre la vente par Internet, pas le marchand importateur
+# (incitations.toml : ma_exclusion_importateur) ; le modèle suppose un achat chez des grossistes au Maroc.
+
+[archetype.ecommerce_local_cod]
+libelle = "Boutique en ligne locale, paiement à la livraison"
+en_clair = "Vendre en ligne à des clients au Maroc des produits achetés chez des grossistes, payés à la livraison."
+usage = "local"
+test = { h = 20, eur = 150 }  # [H] une vingtaine d'articles, une page, quelques publicités
+provisoire = true
+buyer_zones = ["MA"]
+p12 = 0.10            # [H]
+Rs = 8000             # [H] × ppp 0,25 au Maroc : environ 2 000 € (22 000 DH) de ventes livrées par mois
+m = 0.20              # [H] après achat, livraison, publicité et 30 % de colis refusés
+T1 = 3                # [H]
+C = 500               # [H] boutique, premier petit stock et premières publicités sur 6 mois
+h = 150               # [H]
+hrun = 25             # [H] confirmations par téléphone, colis, retours
+L = 0.4
+D = 1.5
+Rp = 0.25
+orient = "local"
+regime = "bic_vente"
+rails = ["paiement_livraison", "youcan_pay"]
+remarques = ["auto-entrepreneur : la vente par Internet est permise, mais pas l'import pour revendre (marchand importateur exclu)"]
