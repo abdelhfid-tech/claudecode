@@ -23,9 +23,20 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
+from .. import paths
 from ..analysis import ORIGIN_ZONES, TARGET_ZONES
 from ..storage import make_record
 from .base import Collector, Context, Result
+
+
+def apps_sous_prediction() -> list[str]:
+    """Apps sous prédiction ouverte au journal (<espace>/ledger/predictions.jsonl) : leur disponibilité
+    doit être relevée jusqu'à l'échéance, même si elles ont quitté les classements."""
+    from ..detection import apps_a_garder
+    from ..ledger import Ledger
+
+    path = paths.workspace() / "ledger" / "predictions.jsonl"
+    return apps_a_garder(Ledger(path)) if path.exists() else []
 
 V2 = "https://rss.marketingtools.apple.com/api/v2/{cc}/apps/{chart}/{limit}/apps.json"
 LOOKUP = "https://itunes.apple.com/lookup?id={ids}&country={cc}"
@@ -144,7 +155,8 @@ class AppleLookup(Collector):
         cfg = ctx.source_config
         batch = max(2, int(cfg.get("batch_size", 100)))
         ids = ctx.watchlist.apps_to_check("ios", ctx.day, int(cfg.get("max_age_days", 60)),
-                                          int(cfg.get("max_apps", 600)), int(cfg.get("origin_max_rank", 50)))
+                                          int(cfg.get("max_apps", 600)), int(cfg.get("origin_max_rank", 50)),
+                                          pinned=apps_sous_prediction())
         if not ids:
             return res
         carry = bool(cfg.get("report_disponibles", False)) and ctx.day.weekday() != int(cfg.get("jour_complet", 0))

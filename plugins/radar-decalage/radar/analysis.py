@@ -97,9 +97,24 @@ def classify(zones_available: dict[str, int], n_storefronts: int, age: int | Non
 
 
 def big_publisher_patterns() -> list[re.Pattern[str]]:
+    """Grands éditeurs et chaînes de magasins (config/editeurs.toml) : pas des « petits éditeurs »."""
     from . import settings
 
-    return [re.compile(p, re.I) for p in settings.load("editeurs").get("grands", [])]
+    cfg = settings.load("editeurs")
+    return [re.compile(p, re.I) for p in cfg.get("grands", []) + cfg.get("enseignes", [])]
+
+
+def chain_patterns() -> list[re.Pattern[str]]:
+    """Chaînes de magasins (config/editeurs.toml, « enseignes ») : leur app suit leurs magasins, pas une tendance."""
+    from . import settings
+
+    return [re.compile(p, re.I) for p in settings.load("editeurs").get("enseignes", [])]
+
+
+def is_chain(publisher: str, name: str, patterns: list[re.Pattern[str]]) -> bool:
+    """App d'une chaîne de magasins, reconnue à l'éditeur ; au nom de l'app (« Lidl Plus ») si l'éditeur manque."""
+    text = publisher or name or ""
+    return any(p.search(text) for p in patterns)
 
 
 def is_independent(publisher: str, patterns: list[re.Pattern[str]]) -> bool | None:
@@ -117,7 +132,8 @@ def gaps(store: RawStore, day: date | None = None, max_origin_rank: int = 50,
     Par défaut, seules les apps de moins de trois ans (ou d'âge inconnu) sont des
     tendances candidates ; `include_established` ajoute les absences structurelles
     (apps établies), utiles pour les clones localisés. Les services nationaux établis
-    ne sont jamais retenus.
+    et les apps des chaînes de magasins (config/editeurs.toml, « enseignes ») ne sont
+    jamais retenus.
 
     `relay_origins` (par exemple ("FR",) pour la cible MA) : une app classée dans une
     vitrine relais, et disponible là, compte aussi, sans filtre d'âge (couloir France
@@ -138,6 +154,7 @@ def gaps(store: RawStore, day: date | None = None, max_origin_rank: int = 50,
     n_store = max((len(z) for z in avail.values()), default=0)
     today = day or d_lookup
     patterns = big_publisher_patterns()
+    chains = chain_patterns()
     rows = []
     for app, zone_avail in avail.items():
         app_ranks = ranks.get(app, {})
@@ -155,6 +172,8 @@ def gaps(store: RawStore, day: date | None = None, max_origin_rank: int = 50,
             continue
         best_zone, best_rank = min((origin or relay).items(), key=lambda kv: kv[1])
         name = info.get(app, {}).get("name") or meta.get(app, {}).get("name", "")
+        if is_chain(info.get(app, {}).get("artist", ""), name, chains):
+            continue   # app d'une chaîne de magasins (Lidl Plus) : absente là où la chaîne n'est pas, rien de plus
         flags = []
         unconfirmed = [t for t in missing if prev_avail.get(app, {}).get(t) != 0]
         if unconfirmed:

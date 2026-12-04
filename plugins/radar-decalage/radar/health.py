@@ -16,8 +16,10 @@ Champs de chaque ligne de report() (les autres modules les lisent avec .get()) :
   dernier_releve, dernier_releve_bon, dernier_releve_unites : dernier jour où la source a tourné ;
   non_envoyees      requêtes laissées de côté par un plafond au dernier passage ;
   annulee           le dernier passage a été annulé (une autre collecte tournait) ;
-  verdict           en retard, pilote en cours, maintenue ou à revoir ;
+  verdict           en retard, pilote en cours, maintenue, à revoir ou à la demande ;
   last_error        dernière erreur de la fenêtre.
+Un passage 0/0 sans erreur (rien n'était dû) est neutre ; une source lancée à la demande
+(A_LA_DEMANDE : les fiches produits) n'est jamais en retard.
 alertes(rows, today) en tire des phrases courtes en français, pour le téléphone.
 """
 
@@ -29,7 +31,7 @@ from typing import Any, Iterable
 
 PERIOD_DAYS = {"hourly": 1, "daily": 1, "weekly": 7}
 LATE_AFTER_DAYS = {"hourly": 1, "daily": 2, "weekly": 8}
-CADENCE_FR = {"hourly": "toutes les 2 heures", "daily": "chaque jour", "weekly": "chaque lundi"}
+CADENCE_FR = {"hourly": "toutes les 2 heures", "daily": "chaque jour", "weekly": "chaque lundi", "demande": "à la demande"}
 MONTHS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
           "novembre", "décembre")
 LIBELLES = {
@@ -42,7 +44,12 @@ LIBELLES = {
     "autocomplete_villes": "Relevé ville par ville",
     "autocomplete_produits": "Produits recherchés au Maroc",
     "autocomplete_assortiment": "Assortiment du magasin",
+    "veille_verrous": "Veille des règles des plateformes",
+    "rss_medias": "Presse métier",
+    "autocomplete_fiche": "Fiches produits (à la demande)",
 }
+# Sources lancées à la demande (« radar fiche ») : pas de passage attendu, donc jamais « en retard ».
+A_LA_DEMANDE = frozenset({"autocomplete_fiche"})
 
 
 def libelle(source: str) -> str:
@@ -66,10 +73,18 @@ def source_settings(sources_cfg: dict[str, Any] | None = None) -> tuple[dict[str
     return active, off
 
 
+def neutre(entry: dict[str, Any]) -> bool:
+    """Passage 0/0 sans erreur : rien n'était dû (un flux de presse relevé il y a moins de 20 heures).
+    Il ne compte ni comme un bon jour ni comme un échec, et ne crée pas de « jour manquant »."""
+    return (not int(entry.get("units_total", 0) or 0) and not entry.get("errors") and not entry.get("annulee"))
+
+
 def daily_success(entries: Iterable[dict[str, Any]]) -> dict[str, dict[str, dict[str, int]]]:
-    """{source: {jour: {"total": n, "ok": m, "runs": r}}}"""
+    """{source: {jour: {"total": n, "ok": m, "runs": r}}}. Les passages neutres (0/0) sont ignorés."""
     out: dict[str, dict[str, dict[str, int]]] = defaultdict(lambda: defaultdict(lambda: {"total": 0, "ok": 0, "runs": 0}))
     for e in entries:
+        if neutre(e):
+            continue
         day = e["ts"][:10]
         cell = out[e["source"]][day]
         cell["total"] += int(e.get("units_total", 0))
@@ -121,6 +136,10 @@ def report(entries: list[dict[str, Any]], today: date, days: int = 14, day_thres
     start = today - timedelta(days=days - 1)
     start_iso = start.isoformat()
     per = daily_success(entries)
+    neutral_days: dict[str, set[str]] = defaultdict(set)
+    for e in entries:
+        if neutre(e):
+            neutral_days[e["source"]].add(e["ts"][:10])
     all_days = sorted({e["ts"][:10] for e in entries})
     origin = date.fromisoformat(all_days[0]) if all_days else None
     if origin is None:
@@ -132,21 +151,23 @@ def report(entries: list[dict[str, Any]], today: date, days: int = 14, day_thres
             last_error[e["source"]] = e["errors"][-1]
         last_entry[e["source"]] = e
     in_window = {s for s, cells in per.items() if any(d >= start_iso for d in cells)}
+    in_window |= {s for s, ds in neutral_days.items() if any(d >= start_iso for d in ds)}
     sources = sorted((set(cadences) | in_window) - set(off))
     rows = []
     for source in sources:
-        cadence = cadences.get(source, "daily")
+        cadence = "demande" if source in A_LA_DEMANDE else cadences.get(source, "daily")
         period = PERIOD_DAYS.get(cadence, 1)
         cells = per.get(source, {})
 
         def good(cell: dict[str, int]) -> bool:
             return cell["total"] > 0 and cell["ok"] / cell["total"] >= day_threshold
 
-        run_days = [date.fromisoformat(d) for d in sorted(cells)]
+        # Un jour de passages neutres compte comme un passage (pas de « jour manquant »), pas comme un relevé.
+        run_days = [date.fromisoformat(d) for d in sorted(set(cells) | neutral_days.get(source, set()))]
         window = {d: c for d, c in cells.items() if d >= start_iso}
         observed = len(window)
         n_good = sum(1 for c in window.values() if good(c))
-        missing = _missing(run_days, today, start, period, origin)
+        missing = 0 if source in A_LA_DEMANDE else _missing(run_days, today, start, period, origin)
         expected = observed + missing
         units_total = sum(c["total"] for c in window.values())
         units_ok = sum(c["ok"] for c in window.values())
@@ -157,15 +178,18 @@ def report(entries: list[dict[str, Any]], today: date, days: int = 14, day_thres
             idle = (today - date.fromisoformat(dernier_ok)).days
         else:
             idle = (today - first_day).days + 1
-        late = idle > LATE_AFTER_DAYS.get(cadence, 2)
+        on_demand = source in A_LA_DEMANDE
+        late = not on_demand and idle > LATE_AFTER_DAYS.get(cadence, 2)
         rate = n_good / expected if expected else 0.0
-        if late:
+        if on_demand:
+            verdict = "à la demande"
+        elif late:
             verdict = "en retard"
         elif first_day > start:
             verdict = "pilote en cours"
         else:
             verdict = "maintenue" if rate >= keep_threshold else "à revoir"
-        last_day = max(cells) if cells else None
+        last_day = max(cells) if cells else None   # dernier vrai relevé (un passage neutre n'en est pas un)
         last = last_entry.get(source, {})
         rows.append({
             "source": source,

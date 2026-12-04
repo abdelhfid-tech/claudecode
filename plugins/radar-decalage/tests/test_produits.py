@@ -54,7 +54,7 @@ def test_casablanca_installed_but_not_yet_in_fes(tmp_path, monkeypatch):
     assert len(rows) == 1
     r = rows[0]
     assert r["casablanca"] == "installé" and r["fes"] == "à peine"
-    assert r["verdict"] == "Installé à Casablanca, pas encore à Fès"
+    assert r["verdict"] == "Installé à Casablanca, pas encore à Fès" and r["a_saisir_fes"] is True
     assert "derb ghallef" in r["precisions_casablanca"]
     assert "Fès" in produits.render(rows)
 
@@ -117,7 +117,7 @@ def fake_cities(monkeypatch):
 def test_real_config_drops_unsellable_products_before_scoring():
     cfg = produits.load_config()
     for item in ("volvo xc60", "visite technique", "fucidine", "mebo", "ultra levure 30", "comparison", "جاك دانيال",
-                 "نقرة 925", "price tag", "gift card", "jack daniels"):
+                 "نقرة 925", "price tag", "gift card", "jack daniels", "ويسكي"):
         assert produits.excluded(produits.norm_u(item), cfg), item
     for item in ("plaid", "lattafa khamrah", "kunafa chocolate", "bougie parfumee"):
         assert not produits.excluded(produits.norm_u(item), cfg), item

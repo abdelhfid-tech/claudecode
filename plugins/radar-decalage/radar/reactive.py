@@ -3,9 +3,10 @@
 Niveau A retenu : brouillons validés par vous. Le radar ne publie rien ; il prépare une
 courte liste de candidats, le flux n8n en choisit au plus un, Claude rédige, vous validez.
 
-Deux sources de candidats, toutes déjà collectées :
+Trois sources de candidats, toutes déjà collectées :
 - tendances du jour Google aux USA et dans le Golfe, absentes des tendances françaises et marocaines ;
-- apps récentes fortes aux USA et indisponibles en France ou au Maroc.
+- apps récentes fortes aux USA et indisponibles en France ou au Maroc ;
+- titres de la presse métier des USA et du Golfe (source rss_medias, coupée par défaut : radar/medias.py).
 La source Wikipedia est coupée (elle remontait du sport et des célébrités) ; son code reste, inactif.
 
 Tri fait par le code, sans IA, avant tout appel payant :
@@ -224,9 +225,15 @@ def build(store: RawStore, today: date, cfg: dict[str, Any] | None = None,
     patterns = _compile(cfg.get("exclude_patterns", []))
     sent = sent or {}
     cutoff = (today - timedelta(days=int(cfg.get("resend_after_days", 14)))).isoformat()
+    from .medias import article_candidates
+
+    articles = [{**c, "raison": f"{c['signal']['source']} ({c['signal']['zone']})"
+                 + (f", publié le {str(c['signal']['publie'])[:10]}" if c["signal"].get("publie") else "")}
+                for c in article_candidates(store, today, patterns=patterns)]   # presse métier : rss_medias
     pool = (trend_candidates(store, cfg.get("gtrends", {}), patterns, today)
             + page_candidates(store, cfg.get("wikimedia", {}), patterns)
-            + app_candidates(store, cfg.get("apps", {}), patterns, today))
+            + app_candidates(store, cfg.get("apps", {}), patterns, today)
+            + articles)
     fresh = [c for c in pool if sent.get(c["id"], "") < cutoff]
     fresh.sort(key=lambda c: (-c["score"], c["id"]))
     return fresh[: int(cfg.get("max_candidates", 8))]

@@ -55,11 +55,15 @@ VERDICT_ORDER = [VERDICTS[i] for i in (0, 1, 5, 2, 6, 3, 4)]
 LIVE = ("commander", "trop tard pour commander", "en cours")
 REPRISE_JOURS = 14          # une requête manquante est reprise d'un relevé de moins de 14 jours
 COUVERTURE_MIN = 0.9        # sous 90 % des requêtes, le relevé est dit incomplet
+RELEVE_MAX_JOURS = 8        # au-delà, le relevé du lundi a été manqué : alerte en tête du plan
 
 
 def load_config() -> dict[str, Any]:
-    """Réglages de l'assortiment, plus les idées notées par le commerçant (famille « Vos idées »)."""
-    return with_ideas(settings.load("assortiment"))
+    """Réglages de l'assortiment, plus les idées notées par le commerçant (famille « Vos idées »)
+    et les repérages qu'il suit (famille « reperages », voir radar/saisie.py)."""
+    from .saisie import config_avec_reperages
+
+    return config_avec_reperages(with_ideas(settings.load("assortiment")))
 
 
 def concept_id(concept: dict[str, Any]) -> str:
@@ -791,8 +795,12 @@ def weekly_plan(store: RawStore, today: date, cfg: dict[str, Any] | None = None,
     det = detection(rel, cfg)
     warnings = [w for w in (rel.avertissement(), det.get("message") if det.get("faible_a_fes") else None) if w]
     warnings += check(cfg, today)
+    age = max(0, (today - date.fromisoformat(rows[0]["releve"])).days)
+    stale = (f"Relevé de l'assortiment vieux de {age} jours : la collecte du lundi n'a pas tourné."
+             if age > RELEVE_MAX_JOURS else None)
     return {
         "version": 1, "kind": "plan_semaine", "releve": rows[0]["releve"], "semaine_du": today.isoformat(),
+        "age_releve_jours": age, "alerte": stale,
         "saisons": list(seasons.values()),
         "saisons_produits": season_items,
         "a_pousser": [item(r) for r in chosen],
@@ -828,6 +836,8 @@ def render_plan(plan: dict[str, Any]) -> str:
     if not plan.get("releve"):
         return plan.get("message", "Aucun relevé.")
     out = [f"Plan de la semaine du {plan['semaine_du']} (relevé du {plan['releve']})", ""]
+    if plan.get("alerte"):
+        out += [f"Attention : {plan['alerte']}", ""]
     for w in plan.get("avertissements", []):
         out.append(f"Attention : {w}")
     if plan.get("avertissements"):

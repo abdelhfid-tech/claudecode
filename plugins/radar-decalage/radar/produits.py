@@ -268,6 +268,7 @@ def table(store: RawStore, day: date | None = None, cfg: dict[str, Any] | None =
         def label(cid: str) -> str:
             return LEVEL_NAMES[levels.get(cid, 0)] if measured.get(cid) else NON_MESURE
 
+        verdict_txt = verdict(casa, fes, measured.get("fes", False), nat, foreign)
         rows.append({
             "produit": p["produit"], "langue": {"ar": "arabe", "en": "anglais"}.get(p["lang"], "français"),
             "origine": " et ".join(sorted(p["origines"])),
@@ -276,7 +277,10 @@ def table(store: RawStore, day: date | None = None, cfg: dict[str, Any] | None =
             "fes": label("fes"), "niveau_fes": fes,
             "precisions_casablanca": " ; ".join(precisions.get("casablanca", [])[:4]),
             "precisions_fes": " ; ".join(precisions.get("fes", [])[:4]),
-            "verdict": verdict(casa, fes, measured.get("fes", False), nat, foreign),
+            "verdict": verdict_txt,
+            # À saisir à Fès : installé à Casablanca, pas encore à Fès (Fès mesuré). Lu par « produits --fes »,
+            # le plan de la semaine et l'export, au lieu de comparer le texte du verdict.
+            "a_saisir_fes": verdict_txt == V_CASA,
             "risques": " ; ".join(risks(p["produit"], cfg)), "releve": d.isoformat(),
             # Champs ajoutés : famille du magasin, mesure, écho au Maroc, reprise d'un relevé précédent.
             "famille": p["famille"], "mesure_fes": measured.get("fes", False),

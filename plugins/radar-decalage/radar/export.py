@@ -49,7 +49,8 @@ STATUTS = {"non_verifie": "non vérifié", "partiel": "partiel", "restreint": "r
            "interdit": "interdit", "ferme": "fermé", "en_cours": "en cours"}
 ROLES = {"magasin": "En rayon", "saison": "Saison", "en_ligne": "En ligne d'abord", "pros": "Professionnels", "vision": "Hors rayon"}
 INTENTIONS = {"en_ligne": "en ligne", "gros": "en gros", "personnalise": "personnalisé"}
-TYPES_CANDIDATS = {"app": "App", "tendance_recherche": "Tendance Google", "page_wikipedia": "Page Wikipedia"}
+TYPES_CANDIDATS = {"app": "App", "tendance_recherche": "Tendance Google", "page_wikipedia": "Page Wikipedia",
+                   "article_metier": "Presse métier"}
 OUI_NON = {True: "oui", False: "non"}
 A_SAISIR = produits_mod.verdict(3, 0)   # le texte du verdict vient du module produits, pas d'une copie
 
@@ -252,7 +253,7 @@ def produits(store: RawStore) -> list[dict[str, Any]]:
     days = store.days(produits_mod.SOURCE)
     before = {r["produit"] for r in produits_mod.table(store, days[-2])} if len(days) >= 2 else None
     for r in rows:
-        r["a_saisir_fes"] = OUI_NON[r["verdict"] == A_SAISIR]
+        r["a_saisir_fes"] = OUI_NON[bool(r.get("a_saisir_fes"))]
         r["nouveau"] = "" if before is None else OUI_NON[r["produit"] not in before]
         r["total"] = r["alignement"] + r["rentabilite"] + r["faisabilite"]
     return rows

@@ -55,6 +55,7 @@ BUILD_WEEKS = 26          # les heures « h » de la grille portent sur 6 mois
 RUN_MONTHS = 18           # exploitation de M7 à M24
 MAX_BUILD_STRETCH = 2.0   # construction étalée sur 12 mois au plus
 SCENARIO_DEFAUT = "profil_ia"   # vos limites, avec l'IA : défaut du plan de la semaine
+FORCE_FIABLE = False            # passe à True quand le backtest aura validé la force F (radar backtest)
 SERVICE_REGIMES = {"bnc", "bic_presta", "auteur"}
 LIMITS = ("hours_per_week", "max_capital_eur", "run_max_hours_month", "test_max_hours", "test_max_eur")
 PROVISOIRE = "chiffres provisoires, à remplacer par le test de 4 semaines"
@@ -403,7 +404,9 @@ def evaluate(name: str, buyer_zone: str, seller_zone: str, profile: Profile, tre
     if a.get("audience") and not profile.channels:
         audience = float(cfg.get("audience_sans_canal", 0.5))
         ev.flags.append(f"aucune audience déclarée dans le profil : chance multipliée par {_dec(audience)} (hypothèse)")
-    trend_mult = (0.5 + max(0.0, min(100.0, trend.strength)) / 100) if trend else 1.0
+    # La force F d'une tendance ne veut encore rien dire (quelques relevés, une seule famille de sources) :
+    # elle n'agit pas sur la chance tant que FORCE_FIABLE est faux. La tendance agit par la fenêtre (plan 6.2 D).
+    trend_mult = (0.5 + max(0.0, min(100.0, trend.strength)) / 100) if trend and FORCE_FIABLE else 1.0
     window = 1.0
     if trend and trend.window_days is not None:
         launch_days = max(1.0, a["T1"] * 7)

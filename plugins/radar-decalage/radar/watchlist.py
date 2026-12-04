@@ -93,15 +93,18 @@ class Watchlist:
         return [k for k, _ in first], [k for k, _ in rest]
 
     def apps_to_check(self, platform: str, day: date, max_age_days: int = 60, limit: int = 600,
-                      origin_max_rank: int = 50) -> list[str]:
+                      origin_max_rank: int = 50, pinned: Iterable[str] = ()) -> list[str]:
         """Apps vues récemment, plafonnées à `limit`.
 
-        D'abord les apps classées dans le top `origin_max_rank` d'une vitrine d'origine ces
-        7 derniers jours (le top 50 des USA est toujours vérifié), puis les autres, les mieux
-        classées d'abord, toutes vitrines confondues.
+        D'abord les apps `pinned` (sous prédiction ouverte au journal : detection.apps_a_garder),
+        vérifiées jusqu'à l'échéance même si elles ont quitté les classements ; puis les apps
+        classées dans le top `origin_max_rank` d'une vitrine d'origine ces 7 derniers jours (le
+        top 50 des USA est toujours vérifié), puis les autres, les mieux classées d'abord.
         """
         first, rest = self._ordered(platform, day, max_age_days, origin_max_rank)
-        return (first + rest)[:limit]
+        keep = list(dict.fromkeys(str(a) for a in pinned if a))
+        kept = set(keep)
+        return (keep + [a for a in first + rest if a not in kept])[:limit]
 
     def coverage(self, platform: str, day: date, max_age_days: int = 60, limit: int = 600,
                  origin_max_rank: int = 50) -> dict[str, Any]:
@@ -169,5 +172,10 @@ def terms_overview() -> dict[str, Any]:
 
 
 def load_terms() -> list[dict[str, Any]]:
-    """Termes à interroger : vos termes validés d'abord, puis les graines du plugin que vous n'avez pas retirées."""
-    return terms_overview()["termes"]
+    """Termes à interroger : vos termes validés d'abord, puis les graines du plugin que vous n'avez pas retirées,
+    puis vos repérages suivis qui ont leurs variantes en, fr et ary (« radar saisie --suivre »)."""
+    from .saisie import termes_suivis
+
+    terms = terms_overview()["termes"]
+    seen = {t.get("id") for t in terms}
+    return terms + [t for t in termes_suivis() if t["id"] not in seen]

@@ -58,8 +58,15 @@ def test_trend_window_reduces_expected_revenue(cfg, profile):
     assert any("fenêtre" in f for f in short.flags)
 
 
-def test_stronger_trend_raises_expected_revenue(cfg, profile):
+def test_trend_strength_is_neutral_until_the_backtest_validates_it(cfg, profile, monkeypatch):
     weak = evaluate("produits_numeriques", "FR", "FR", profile, TrendInput(strength=0), cfg=cfg)
+    strong = evaluate("produits_numeriques", "FR", "FR", profile, TrendInput(strength=100), cfg=cfg)
+    assert strong.e24_eur_p50 == weak.e24_eur_p50 and strong.chance_12m == weak.chance_12m
+    plain = [(e.archetype, e.chance_12m, e.e24_eur_p50) for e in rank("FR", "MA", profile, cfg=cfg)]
+    with_trend = [(e.archetype, e.chance_12m, e.e24_eur_p50)
+                  for e in rank("FR", "MA", profile, TrendInput(strength=26.6, window_days=None), cfg=cfg)]
+    assert with_trend == plain
+    monkeypatch.setattr(initiatives, "FORCE_FIABLE", True)     # une fois la force validée, elle compte
     strong = evaluate("produits_numeriques", "FR", "FR", profile, TrendInput(strength=100), cfg=cfg)
     assert strong.e24_eur_p50 > weak.e24_eur_p50
 

@@ -11,8 +11,18 @@ grands = [
   # grands groupes chinois et du Golfe
   "tencent", "douyin", "baidu", "meituan", "xiaomi", "huawei", "kuaishou", "netease", "trip\\.com", "ctrip", "didi",
   "pinduoduo", "careem", "noon", "talabat", "emirates", "etisalat", "\\be&\\b", "\\bstc\\b",
-  # grandes enseignes (apps de magasin ou de marque)
+  "joybuy", "\\bjd\\b", "jd\\.com",
+]
+
+# Chaînes de magasins et grandes marques : leur app sert les clients de leurs magasins (carte de fidélité,
+# catalogue). Absente là où la chaîne n'a pas de magasin, elle n'annonce aucune tendance : `radar gaps`, la
+# détection et le plan de la semaine l'écartent, même quand la date de sortie la fait passer pour « récente »
+# (app republiée). Ces éditeurs ne sont pas non plus des « petits éditeurs ».
+enseignes = [
   "\\blidl\\b", "aldi", "carrefour", "ikea", "inditex", "\\bzara\\b", "h&m", "decathlon", "sephora", "\\bnike\\b",
   "adidas", "costco", "best buy", "home depot", "debenhams", "dbz marketplace", "aritzia", "flying tiger",
-  "joybuy", "\\bjd\\b", "jd\\.com", "primark", "uniqlo", "starbucks", "mcdonald",
+  "primark", "uniqlo", "starbucks", "mcdonald", "\\botto\\b", "kaufland", "schwarz", "couche-tard", "circle k",
+  "tesco", "sainsbury", "asda", "marks (and|&) spencer", "\\bboots\\b", "argos", "kohl'?s", "macy'?s",
+  "\\bcvs\\b", "walgreens", "kroger", "dollar general", "rossmann", "\\bdm-drogerie", "\\brewe\\b", "edeka",
+  "lulu hypermarket", "\\bmajid al futtaim\\b", "landmark group", "\\bpanda retail\\b",
 ]

@@ -127,7 +127,7 @@ exclude = [
   "\\b(card|cards|voucher|vouchers|ideas?|shop|shops|store|stores|delivery|wrapping)\\b",
   # encore des voitures, motos, alcools ; produits de santé et services techniques
   "\\b(volvo|zeekr|kawasaki|ktm|royal enfield|yamaha|vespa|jawa|yezdi)\\b",
-  "\\b(jack daniels|chivas|regal|xxxx)\\b", "جاك دانيال|جاك دانييل",
+  "\\b(jack daniels|chivas|regal|xxxx)\\b", "جاك دانيال|جاك دانييل|ويسكي|ويسكى",
   "\\b(visite technique|controle technique|fucidine|mebo|levure|ultra levure|gelules?|comprimes?|sirop|pommade)\\b",
   "نقرة|شوفو",
   # animaux vivants et bétail (Aïd)
