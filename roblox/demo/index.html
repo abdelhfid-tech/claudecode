@@ -10,7 +10,7 @@
 <style>
 /* VOICE occasion, hushed: a night march in the desert, one playable screen
    IDEA the Roblox trial slice itself, played like a Studio test session with its Output window
-   PICTURE the live 3D camp at night, the lantern on the horizon, wisps of thirst to unveil
+   PICTURE the live 3D Bedouin camp at night (goat-hair tents, sadu weavings, saddled camels), the lantern on the horizon, wisps of thirst to unveil
    COLOUR night indigo ground, sand, lantern gold as the one accent
    TYPE Merriweather for the story (as in the Roblox code), Montserrat for controls
    LAYOUT slim header with caravan seats; game fills the screen; Output strip under it; phone: same stack, Output folded */
@@ -143,9 +143,7 @@ const AVATARS = [
   { peau: 0x8d5a3b, haut: 0x2f9e5b, manches: 'courtes', bas: 0x6b6f7a, pieds: 0x1d1d1d, tete: 'casquette', coiffe: 0x1f3c88 },
   { peau: 0xe7b892, haut: 0x7b3fa0, manches: 'courtes', bas: 0x1d1d22, pieds: 0xffffff, tete: 'longs', coiffe: 0x6b3e1f }
 ];
-const TENTES = [[-16, 18, 20], [15, 26, -15], [-4, 33, 80], [26, 4, 5]];
-const DUNES = [[-62, -14, 10, 24], [58, -16, -10, 26], [-55, -15, -55, 25], [66, -13, -70, 24], [-30, -20, -125, 28], [30, -19, -130, 27], [0, -18, 70, 26]];
-const CHAMEAUX = [[-25, 6, 1.1], [21, 36, -2.2]];
+const DUNES = [[-62, -14, 10, 24], [58, -16, -10, 26], [-55, -15, -55, 25], [66, -13, -70, 24], [-30, -20, -140, 28], [30, -19, -145, 27], [0, -18, 70, 26]];
 const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tactile = matchMedia('(pointer: coarse)').matches;
 let lang = (navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en';
@@ -155,7 +153,7 @@ const horiz = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 let graine = 11;
 const rnd = () => (graine = graine * 16807 % 2147483647) / 2147483647;
 
-// ---------- Décor (src/server/Monde.luau) ----------
+// ---------- Désert, feu et lumière (src/server/Monde.luau) ----------
 const canvas = $('vue');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -175,8 +173,6 @@ for (let i = 0; i < ps.count; i++) ps.setY(i, (rnd() - .5) * .25 + Math.sin(ps.g
 solGeo.computeVertexNormals();
 scene.add(new THREE.Mesh(solGeo, sable));
 for (const [x, y, z, r] of DUNES) { const d = new THREE.Mesh(new THREE.SphereGeometry(r, 40, 20), sable); d.position.set(x, y, z); scene.add(d); }
-const toile = lam(0x3a2c24);
-for (const [x, z, cap] of TENTES) { const m = new THREE.Mesh(new THREE.BoxGeometry(9, 9, 13), toile); m.position.set(x, 0, z); m.rotation.set(0, cap * Math.PI / 180, Math.PI / 4, 'YZX'); scene.add(m); }
 const bois = lam(0x5c402a);
 const feu = new THREE.Group(); feu.position.set(9, 0, 8); scene.add(feu);
 for (const a of [35, -35]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, 4, 8), bois); b.rotation.set(0, a * Math.PI / 180, Math.PI / 2, 'YZX'); b.position.y = .3; feu.add(b); }
@@ -189,21 +185,268 @@ const lanterne = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2, 1.6), new THREE.Me
 const haloBal = halo(0xffb054, 14, 1); haloBal.position.y = 10; balise.add(haloBal);
 const lumBal = new THREE.PointLight(0xffb054, 2.4, 48, 1.4); lumBal.position.y = 10; balise.add(lumBal);
 const clarte = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, 80, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xffb054, transparent: true, opacity: .14, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); clarte.position.y = 50; balise.add(clarte);
-for (const [x, z, cap] of CHAMEAUX) {
-  const c = new THREE.Group(), poil = lam(0x8a6a48), m = (g, x, y, z) => { const o = new THREE.Mesh(g, poil); o.position.set(x, y, z); c.add(o); return o; };
-  m(new THREE.SphereGeometry(1, 16, 12), 0, 1.15, 0).scale.set(1.3, .75, 2.2);
-  m(new THREE.SphereGeometry(.85, 14, 10), 0, 2, -.2);
-  m(new THREE.CylinderGeometry(.3, .4, 2.2, 8), 0, 2, -2.1).rotation.x = -.7;
-  m(new THREE.BoxGeometry(.6, .6, 1.3), 0, 2.9, -3);
-  c.position.set(x, 0, z); c.rotation.y = cap; scene.add(c);
+// ---------- Le camp de bédouins (src/server/Decor.luau, d'après le plan src/shared/Camp.luau) ----------
+// Plan repris tel quel de Camp.luau.
+const CAMP = {"FEU":{"x":9,"z":8},"TENTE":{"largeur":18,"profondeur":9,"faite":6.8,"avant":5.6,"arriere":4.2},"TENTES":[{"x":-21,"z":10},{"x":-10,"z":31},{"x":14,"z":32},{"x":31,"z":14}],"TAPIS_DU_FEU":[{"angle":-0.65,"distance":5.6,"motif":1},{"angle":0.3,"distance":5.6,"motif":2},{"angle":1.25,"distance":5.6,"motif":3}],"CHAMEAUX":[{"x":-30,"z":-6,"cap":1.9,"couche":true,"robe":1},{"x":-31,"z":24,"cap":2.9,"couche":false,"robe":2},{"x":33,"z":-6,"cap":-1.4,"couche":true,"robe":3},{"x":23,"z":-17,"cap":-0.5,"couche":false,"robe":1},{"x":-17,"z":-15,"cap":0.7,"couche":true,"robe":2}],"JARRES":[{"x":-14,"z":23},{"x":4,"z":25}],"ACACIAS":[{"x":-33,"z":-36,"taille":1},{"x":35,"z":-46,"taille":1.15},{"x":-31,"z":-94,"taille":0.9},{"x":34,"z":-84,"taille":1.05},{"x":36,"z":35,"taille":0.85}],"PIERRES":[{"x":-38,"z":-13.6,"r":0.9,"cap":1.32},{"x":19.2,"z":-29.5,"r":1.3,"cap":4.3},{"x":10.3,"z":-23.6,"r":0.8,"cap":2.35},{"x":32.2,"z":-35.9,"r":1.4,"cap":3.63},{"x":31.3,"z":-14.8,"r":1,"cap":2.11},{"x":28.7,"z":-96.4,"r":0.9,"cap":3.52},{"x":33.4,"z":-63.9,"r":1.5,"cap":1.58},{"x":-8.3,"z":-25.7,"r":1.7,"cap":0.7},{"x":24.3,"z":-94.5,"r":1.1,"cap":0.96},{"x":31,"z":-28.9,"r":0.9,"cap":0.07},{"x":-19.1,"z":-94.7,"r":0.5,"cap":3.87},{"x":-20.4,"z":-30.8,"r":1.2,"cap":4.32},{"x":-9.6,"z":-16.1,"r":0.7,"cap":3.07},{"x":32.1,"z":-100,"r":1.8,"cap":1.18},{"x":4.9,"z":-97,"r":1.6,"cap":4.4},{"x":-29.6,"z":-13.8,"r":0.7,"cap":4.32},{"x":-10.5,"z":-29.9,"r":0.5,"cap":1.88},{"x":-5.4,"z":-94.8,"r":1.6,"cap":5.17},{"x":-35.2,"z":-88.9,"r":0.6,"cap":0.68},{"x":-31.6,"z":-101.1,"r":1.3,"cap":5.94},{"x":37.5,"z":-61.4,"r":1.4,"cap":4.86},{"x":-20.5,"z":-24.5,"r":1.9,"cap":0.96},{"x":32.3,"z":-53.2,"r":0.7,"cap":1.32},{"x":-37.5,"z":-62.3,"r":0.6,"cap":1.47},{"x":36.1,"z":-67.7,"r":0.6,"cap":2.15},{"x":34.6,"z":-26.4,"r":0.8,"cap":1.5}],"BUISSONS":[{"x":4.8,"z":20.3,"r":1},{"x":-23.7,"z":-19.5,"r":1},{"x":-36.8,"z":11.7,"r":1.3},{"x":-34.6,"z":-16.1,"r":1},{"x":9.1,"z":-13.9,"r":1.5},{"x":-28.5,"z":30.8,"r":1.7},{"x":-32,"z":-52.4,"r":1.1},{"x":22.6,"z":-100.4,"r":1.7},{"x":-35.5,"z":-77.8,"r":1.5},{"x":-16.3,"z":-2.3,"r":1.1},{"x":29.7,"z":-20.8,"r":1.7},{"x":-35.8,"z":0.9,"r":1.3},{"x":8.7,"z":-5.1,"r":1.4},{"x":-31.5,"z":-59.2,"r":1.4},{"x":10.3,"z":-31.4,"r":1.3},{"x":9.7,"z":-94.6,"r":1.1},{"x":-35.8,"z":15.7,"r":0.9},{"x":-19.8,"z":-8.7,"r":1},{"x":-24.2,"z":-96.6,"r":1.7},{"x":25.5,"z":-2.9,"r":1.5},{"x":-37.3,"z":-86,"r":1.4},{"x":-7.2,"z":5.8,"r":1.4}],"CAMPS_LOINTAINS":{"tentes":[{"x":-52,"z":42,"cap":0.4},{"x":48,"z":52,"cap":-0.6},{"x":-22,"z":60,"cap":0.1},{"x":64,"z":28,"cap":-1.3},{"x":-70,"z":-30,"cap":1.4}],"feux":[{"x":-44,"z":50},{"x":40,"z":60},{"x":70,"z":18}]},"CARAVANE":{"z":-114,"xDebut":-110,"xFin":110,"nombre":7,"ecart":10,"vitesse":2.2}};
+const OBST = [{ x: 9, z: 8, r: 2.2 }, { x: 0, z: -88, r: 1 }], BOITES = [];
+const COUL = { poil: 0x261f1b, poilClair: 0x4a3d32, bois: 0x5c402a, boisSec: 0x544234, corde: 0xb09a76, terre: 0xa65c3a, cuir: 0x70482c, cuivre: 0xb0683e, pierre: 0x706254, feuillage: 0x485232, broussaille: 0x686448, rouge: 0x961e20, noir: 0x1c1818, creme: 0xe2d4b6, ocre: 0xc4802c, indigo: 0x2c3262, vert: 0x2e6048 };
+const MOTIFS = [
+  { fond: COUL.rouge, bord: COUL.noir, filet: COUL.creme, losanges: [COUL.creme, COUL.noir] },
+  { fond: COUL.indigo, bord: COUL.rouge, filet: COUL.creme, losanges: [COUL.ocre, COUL.creme] },
+  { fond: COUL.ocre, bord: COUL.noir, filet: COUL.rouge, losanges: [COUL.noir, COUL.creme] }];
+const GLANDS = [COUL.rouge, COUL.ocre, COUL.indigo, COUL.vert, COUL.creme];
+const ROBES = [0xb0885c, 0xc6a87a, 0x805e40];
+const mats = {}, mat = c => mats[c] || (mats[c] = lam(c));
+const V = (x, y, z) => new THREE.Vector3(x, y, z), AXE_Y = V(0, 1, 0), AXE_Z = V(0, 0, 1);
+const hex = c => '#' + c.toString(16).padStart(6, '0');
+const statique = new THREE.Group(); scene.add(statique);
+// Comme CFrame.lookAt de Roblox : -Z vers b, la largeur (X) à l'horizontale.
+function orienter(m, a, b) {
+  const f = V().subVectors(b, a).normalize(), up = Math.abs(f.y) > .98 ? AXE_Z : AXE_Y;
+  const r = V().crossVectors(f, up).normalize(), u = V().crossVectors(r, f);
+  m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(r, u, f.negate()));
+  m.position.copy(a).add(b).multiplyScalar(.5); m.updateMatrix(); return m;
 }
+const bloc = (par, w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); par.add(m); return m; };
+const boule = new THREE.SphereGeometry(.5, 14, 10);
+const ovale = (par, w, h, d, c, x, y, z) => { const m = new THREE.Mesh(boule, mat(c)); m.scale.set(w, h, d); m.position.set(x, y, z); par.add(m); return m; };
+const barre = (par, a, b, ep, c) => { const m = orienter(new THREE.Mesh(new THREE.BoxGeometry(ep, ep, a.distanceTo(b)), mat(c)), a, b); par.add(m); return m; };
+const pan = (par, a, b, larg, ep, c) => { const m = orienter(new THREE.Mesh(new THREE.BoxGeometry(larg, ep, a.distanceTo(b)), mat(c)), a, b); par.add(m); return m; };
+const debout = (par, x, y, z, h, d, c) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(d / 2, d / 2, h, 10), mat(c)); m.position.set(x, y + h / 2, z); par.add(m); return m; };
+const groupe = (x, z, cap) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = cap; statique.add(g); return g; };
+const versFeu = (x, z) => Math.atan2(-(CAMP.FEU.x - x), -(CAMP.FEU.z - z));
+const losange = (g, x, y, t) => { g.beginPath(); g.moveTo(x, y - t); g.lineTo(x + t, y); g.lineTo(x, y + t); g.lineTo(x - t, y); g.fill(); };
+
+// Le tissage sadu : mêmes bandes et losanges que les pièces Roblox, dessinés sur une toile.
+const textures = {};
+function tissage(numero, L, W) {
+  const cle = numero + ':' + L + ':' + W; if (textures[cle]) return textures[cle];
+  const m = MOTIFS[(numero - 1) % 3], px = 40, c = document.createElement('canvas'); c.width = L * px; c.height = W * px;
+  const g = c.getContext('2d'), bande = (z, p, col) => { g.fillStyle = hex(col); g.fillRect(0, (W / 2 + z - p / 2) * px, L * px, p * px); };
+  bande(0, W, m.fond);
+  for (const s of [-1, 1]) { bande(s * (W / 2 - .35), .4, m.bord); bande(s * (W / 2 - .85), .14, m.filet); }
+  const n = Math.max(2, Math.floor(L / 1.3)), t = Math.min(.75, W * .22) * Math.SQRT1_2;
+  for (let i = 1; i <= n; i++) { g.fillStyle = hex(m.losanges[i % 2]); losange(g, (L / 2 + (i - (n + 1) / 2) * (L - 1) / n) * px, W / 2 * px, t * px); }
+  return textures[cle] = new THREE.CanvasTexture(c);
+}
+function texRideau(L, H) {
+  const cle = 'rideau' + L + ':' + H; if (textures[cle]) return textures[cle];
+  const px = 40, c = document.createElement('canvas'); c.width = L * px; c.height = H * px; const g = c.getContext('2d');
+  g.fillStyle = hex(COUL.rouge); g.fillRect(0, 0, c.width, c.height);
+  [.6, 1.3, H - 1.1, H - .45].forEach((y, i) => { g.fillStyle = hex(i % 2 ? COUL.creme : COUL.noir); g.fillRect(0, (H - y - .14) * px, c.width, .28 * px); });
+  const n = Math.floor(L / 1.25);
+  for (let i = 1; i <= n; i++) { g.fillStyle = hex(i % 2 ? COUL.creme : COUL.ocre); losange(g, (L / 2 + (i - (n + 1) / 2) * (L - .8) / n) * px, H / 2 * px, .6 * Math.SQRT1_2 * px); }
+  return textures[cle] = new THREE.CanvasTexture(c);
+}
+function tapis(par, x, z, rot, L, W, numero) {
+  const h = new THREE.Group(); h.position.set(x, .1, z); h.rotation.y = rot; par.add(h);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(L, W), new THREE.MeshLambertMaterial({ map: tissage(numero, L, W) })); m.rotation.x = -Math.PI / 2; h.add(m);
+  return h;
+}
+
+// Tentes en poil de chèvre, ouvertes vers le feu. On peut y entrer.
+const TENTE = CAMP.TENTE, lampes = [];
+function tente(x, z, cap, complete) {
+  const g = groupe(x, z, cap), L = TENTE.largeur, P = TENTE.profondeur, av = -P / 2, ar = P / 2;
+  for (const [h, bz] of [[TENTE.avant, av], [TENTE.arriere, ar]]) {
+    const toit = pan(g, V(0, TENTE.faite, 0), V(0, h, bz), L, .2, COUL.poil);
+    for (const f of [-.25, .15]) { const le = new THREE.Mesh(new THREE.BoxGeometry(L + .05, .05, .3), mat(COUL.poilClair)); le.position.set(0, .12, f * toit.geometry.parameters.depth); toit.add(le); }
+  }
+  bloc(g, L, TENTE.arriere, .2, COUL.poil, 0, TENTE.arriere / 2, ar);
+  for (const s of [-1, 1]) bloc(g, .2, TENTE.arriere, P / 2, COUL.poil, s * L / 2, TENTE.arriere / 2, ar / 2);
+  const rabat = new THREE.Mesh(new THREE.CylinderGeometry(.275, .275, L, 10), mat(COUL.poilClair)); rabat.rotation.z = Math.PI / 2; rabat.position.set(0, TENTE.avant - .3, av - .15); g.add(rabat);
+  const devant = [-L / 2 + .5, -L / 6, L / 6, L / 2 - .5];
+  const corde = (a, x, z) => { barre(g, a, V(x, .5, z), .08, COUL.corde); debout(g, x, 0, z, .7, .22, COUL.bois); };
+  for (const px of [-L / 3, 0, L / 3]) debout(g, px, 0, 0, TENTE.faite, .35, COUL.bois);
+  for (const px of devant) { debout(g, px, 0, av, TENTE.avant, .3, COUL.bois); corde(V(px, TENTE.avant, av), px * 1.08, av - 4); }
+  for (const px of [-L / 3, L / 3]) corde(V(px, TENTE.arriere, ar), px * 1.08, ar + 3.5);
+  for (const s of [-1, 1]) corde(V(s * L / 2, TENTE.faite - .2, 0), s * (L / 2 + 4), 0);
+  const c = Math.cos(cap), sn = Math.sin(cap), monde = (lx, lz) => ({ x: x + c * lx + sn * lz, z: z - sn * lx + c * lz });
+  BOITES.push({ ...monde(0, ar), hx: L / 2, hz: .1, a: cap });
+  for (const s of [-1, 1]) BOITES.push({ ...monde(s * L / 2, ar / 2), hx: .1, hz: P / 4, a: cap });
+  for (const px of [-L / 3, 0, L / 3]) OBST.push({ ...monde(px, 0), r: 1.2 });
+  for (const px of devant) OBST.push({ ...monde(px, av), r: 1.15 });
+  if (!complete) return;
+  // Le rideau tissé qui partage la tente, le tapis, les coussins.
+  const rid = new THREE.Mesh(new THREE.PlaneGeometry(P - 1, 4), new THREE.MeshLambertMaterial({ map: texRideau(P - 1, 4), side: THREE.DoubleSide }));
+  rid.rotation.y = Math.PI / 2; rid.position.set(L / 6, 2, .5); g.add(rid);
+  tapis(g, -L / 6 - .5, .4, 0, L / 2 + .5, P - 2.6, 1);
+  [COUL.rouge, COUL.indigo, COUL.ocre].forEach((col, i) => ovale(g, 2.2, 1, 1.1, col, -L / 2 + 1.2 + (i + 1) * 2.6, .6, ar - .9));
+  // La lampe à huile en terre, suspendue à l'entrée.
+  barre(g, V(0, TENTE.avant - .55, av + .4), V(0, TENTE.avant - 1.4, av + .4), .06, COUL.corde);
+  ovale(g, .6, .4, .95, COUL.terre, 0, TENTE.avant - 1.6, av + .4);
+  const fl = new THREE.Mesh(new THREE.BoxGeometry(.22, .32, .22), new THREE.MeshBasicMaterial({ color: 0xffbe6e })); fl.position.set(0, TENTE.avant - 1.32, av - .05); g.add(fl);
+  const h = halo(0xffa858, 2.4, .8); h.position.copy(fl.position); g.add(h);
+  const l = new THREE.PointLight(0xffa858, 1.1, 13, 1.5); l.position.copy(fl.position); g.add(l);
+  lampes.push({ l, h, d: rnd() * 6 });
+}
+
+// Chameaux sellés : couverture tissée, glands de couleur, sacoches, outre, longe.
+function chameau(ch) {
+  const g = groupe(ch.x, ch.z, ch.cap), robe = ROBES[ch.robe - 1] ?? ROBES[0], m = MOTIFS[ch.robe % 3], d = ch.couche ? -2.6 : 0, t = d * .7;
+  ovale(g, 2.6, 2.6, 5.4, robe, 0, 4.6 + d, .2);
+  ovale(g, 2, 1.9, 2.6, robe, 0, 5.9 + d, .4);
+  barre(g, V(0, 4.9 + d, -2.3), V(0, 6.6 + t, -3.7), 1, robe);
+  ovale(g, .95, .95, 1.5, robe, 0, 6.95 + t, -4.15);
+  ovale(g, .75, .7, .9, robe, 0, 6.75 + t, -4.85);
+  for (const s of [-1, 1]) bloc(g, .15, .35, .15, robe, s * .35, 7.5 + t, -3.95);
+  barre(g, V(0, 4.9 + d, 2.85), V(0, 3.4 + d, 3.15), .25, robe);
+  for (const s of [-1, 1]) for (const z of (ch.couche ? [-1.6, 1.8] : [-1.8, 2])) {
+    if (ch.couche) ovale(g, .75, .7, 1.9, robe, s * 1.05, .4, z);
+    else { barre(g, V(s * .75, 4.2, z), V(s * .75, 2.1, z + .12), .55, robe); barre(g, V(s * .75, 2.1, z + .12), V(s * .75, .2, z), .4, robe); ovale(g, .6, .3, .8, robe, s * .75, .15, z - .1); }
+  }
+  for (const s of [-1, 1]) {
+    const cv = pan(g, V(0, 6.8 + d, .4), V(s * 1.55, 4.7 + d, .4), 2.8, .12, m.fond), bas = -cv.geometry.parameters.depth / 2;
+    for (const [dz, p, col] of [[bas + .25, .4, m.bord], [0, .18, m.filet]]) { const o = new THREE.Mesh(new THREE.BoxGeometry(2.85, .15, p), mat(col)); o.position.set(0, .02, dz); cv.add(o); }
+    [-1.2, 0, 1.2].forEach((w, i) => {
+      const a = V(w, 0, bas).applyMatrix4(cv.matrix), col = GLANDS[(i + 1 + ch.robe + s + 1) % 5];
+      barre(g, a, V(a.x, a.y - .85, a.z), .12, col); ovale(g, .35, .35, .35, col, a.x, a.y - .95, a.z);
+    });
+    bloc(g, .6, 1.5, 1.7, m.fond, s * 1.75, 3.9 + d, 1.9); bloc(g, .66, .25, 1.75, m.filet, s * 1.75, 4.2 + d, 1.9);
+  }
+  ovale(g, .6, .9, 1.5, COUL.cuir, 1.65, 3.8 + d, -1);
+  barre(g, V(0, 6.6 + t, -4.9), V(.5, .1, -6.2), .08, COUL.corde);
+  const c = Math.cos(ch.cap), sn = Math.sin(ch.cap);
+  for (const lz of [-1.6, 1.6]) OBST.push({ x: ch.x + sn * lz, z: ch.z + c * lz, r: 2.6 });
+}
+
+function eau(x, z) {
+  for (const [dx, dz, s] of [[0, 0, 1], [1.4, .6, .85], [-1, 1.1, .9]]) { const h = 1.9 * s; ovale(statique, 1.4 * s, h, 1.4 * s, COUL.terre, x + dx, h / 2, z + dz); debout(statique, x + dx, h - .15, z + dz, .5, .6 * s, COUL.terre); }
+  for (const [dx, dz, a] of [[.6, -1.5, .4], [-1, -1.2, -.5]]) ovale(statique, .9, .6, 1.6, COUL.cuir, x + dx, .3, z + dz).rotation.y = a;
+  debout(statique, x + 2.2, 0, z - .2, .3, 1, COUL.cuivre);
+  OBST.push({ x, z, r: 2.6 });
+}
+function acacia(x, z, s) {
+  const g = groupe(x, z, 0), f = V(.4 * s, 3.2 * s, .2 * s);
+  barre(g, V(0, -.3, 0), f, .8 * s, COUL.boisSec);
+  for (const [bx, by, bz] of [[-2.4, 6.6, .8], [2.6, 6.9, -.6], [.2, 7.2, 1.8]]) barre(g, f, V(bx * s, by * s, bz * s), .45 * s, COUL.boisSec);
+  for (const [fx, fy, fz, w, h, d] of [[-1.6, 7, .6, 7.5, 1.2, 6.5], [2.2, 7.4, -.4, 6.5, 1.1, 6], [.3, 7.9, 1.2, 5, 1, 5]]) ovale(g, w * s, h * s, d * s, COUL.feuillage, fx * s, fy * s, fz * s);
+  OBST.push({ x, z, r: 1.3 });
+}
+function pierre(p) {
+  const k = .85 + (p.cap % 1) * .3, m = new THREE.Mesh(new THREE.BoxGeometry(p.r * 1.8, p.r * 1.1, p.r * 1.5), mat(new THREE.Color(COUL.pierre).multiplyScalar(k).getHex()));
+  m.position.set(p.x, p.r * .3, p.z); m.rotation.set(.15, p.cap, .1); statique.add(m);
+  if (p.r >= .9) OBST.push({ x: p.x, z: p.z, r: p.r + .8 });
+}
+function buisson(b) { [[0, 0, 1], [.6, .4, .7], [-.5, .5, .6]].forEach(([dx, dz, k], i) => { const r = b.r * k; ovale(statique, r * 2, r * 1.2, r * 2, COUL.broussaille, b.x + dx * b.r, r * .45 + (i + 1) * .05, b.z + dz * b.r); }); }
+
+for (const t of CAMP.TENTES) tente(t.x, t.z, versFeu(t.x, t.z), true);
+{ // Autour du feu : un cercle de pierres, une marmite sur trois pierres, des tapis tournés vers le feu.
+  const F = CAMP.FEU;
+  for (let i = 1; i <= 9; i++) { const a = i / 9 * Math.PI * 2; pierre({ x: F.x + Math.cos(a) * 1.9, z: F.z + Math.sin(a) * 1.9, r: .45, cap: a }); }
+  const mx = F.x - 2.6, mz = F.z - 1.6;
+  for (let i = 1; i <= 3; i++) { const a = i / 3 * Math.PI * 2; pierre({ x: mx + Math.cos(a) * .6, z: mz + Math.sin(a) * .6, r: .35, cap: a }); }
+  debout(statique, mx, .45, mz, 1.1, 1.5, COUL.cuivre); OBST.push({ x: mx, z: mz, r: 1.8 });
+  for (const t of CAMP.TAPIS_DU_FEU) {
+    const x = F.x + Math.cos(t.angle) * t.distance, z = F.z + Math.sin(t.angle) * t.distance;
+    const g = tapis(statique, x, z, versFeu(x, z), 6, 3.4, t.motif);
+    [-1.6, 1.6].forEach((lx, i) => ovale(g, 1.6, .8, 1, i ? COUL.indigo : COUL.rouge, lx, .4, 1.2));
+  }
+}
+CAMP.CHAMEAUX.forEach(chameau);
+CAMP.JARRES.forEach(j => eau(j.x, j.z));
+CAMP.ACACIAS.forEach(a => acacia(a.x, a.z, a.taille));
+CAMP.PIERRES.forEach(pierre);
+CAMP.BUISSONS.forEach(buisson);
+// Plus loin, derrière les limites : d'autres tentes et quelques feux.
+for (const t of CAMP.CAMPS_LOINTAINS.tentes) tente(t.x, t.z, t.cap, false);
+for (const f of CAMP.CAMPS_LOINTAINS.feux) {
+  const h = halo(0xff8a3a, 6, .75); h.position.set(f.x, 1.4, f.z); scene.add(h);
+  const c = new THREE.Mesh(new THREE.ConeGeometry(.6, 1.8, 8), new THREE.MeshBasicMaterial({ color: 0xff8a2a })); c.position.set(f.x, .9, f.z); statique.add(c);
+}
+
+// Regrouper le décor immobile par matière : quelques dizaines de dessins au lieu de centaines.
+(function fusionner(racine) {
+  racine.updateMatrixWorld(true);
+  const parMat = new Map(), meshes = [];
+  racine.traverse(o => { if (o.isMesh) meshes.push(o); });
+  for (const o of meshes) {
+    const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(o.matrixWorld);
+    if (!parMat.has(o.material)) parMat.set(o.material, []); parMat.get(o.material).push(g);
+  }
+  meshes.forEach(o => o.parent.remove(o));
+  for (const [m, geos] of parMat) {
+    let n = 0; geos.forEach(g => { n += g.attributes.position.count; });
+    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2); let k = 0;
+    for (const g of geos) { pos.set(g.attributes.position.array, k * 3); nor.set(g.attributes.normal.array, k * 3); if (g.attributes.uv) uv.set(g.attributes.uv.array, k * 2); k += g.attributes.position.count; }
+    const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); bg.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); bg.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    scene.add(new THREE.Mesh(bg, m));
+  }
+})(statique);
+
+// Au loin, derrière la lumière : une file de chameaux chargés, attachés l'un à l'autre (src/client/Horizon.luau).
+const caravane = [];
+{ const P = CAMP.CARAVANE, robe = 0x60483a;
+  for (let i = 0; i < P.nombre; i++) {
+    const g = new THREE.Group(); scene.add(g);
+    ovale(g, 2.6, 2.6, 5.4, robe, 0, 4.6, .2); ovale(g, 2, 1.9, 2.6, robe, 0, 5.9, .4); bloc(g, 3.4, 1.3, 2.2, 0x463428, 0, 6.6, .4);
+    barre(g, V(0, 4.9, -2.3), V(0, 6.6, -3.7), 1, robe); ovale(g, .95, .95, 1.7, robe, 0, 6.9, -4.3);
+    const pattes = [];
+    for (const s of [-1, 1]) [-1.8, 2].forEach((z, k) => { const hanche = new THREE.Group(); hanche.position.set(s * .75, 4.2, z); g.add(hanche); bloc(hanche, .5, 4.2, .5, robe, 0, -2.1, 0); pattes.push({ hanche, sens: (s === 1) === (k === 0) ? 1 : -1 }); });
+    caravane.push({ g, pattes, corde: barre(g, V(0, 6.4, -4.9), V(0, 4.6, -P.ecart + 3), .1, 0x968264) });
+  }
+}
+function animerCaravane(t) {
+  const P = CAMP.CARAVANE, parcours = P.xFin - P.xDebut;
+  caravane.forEach((b, k) => {
+    const i = k + 1, av = (t * P.vitesse + (P.nombre - i) * P.ecart) % parcours, pas = Math.sin(t * 2.2 + i) * .35;
+    b.g.position.set(P.xDebut + av, Math.abs(Math.sin(t * 2.2 + i)) * .12, P.z); b.g.rotation.y = -Math.PI / 2;
+    b.pattes.forEach(p => { p.hanche.rotation.x = pas * p.sens; });
+    b.corde.visible = !(i === 1 || av + P.ecart > parcours);
+  });
+}
+
+// Étincelles du feu, que le vent emporte.
+const etincelles = Array.from({ length: 36 }, () => ({ p: V(CAMP.FEU.x, 1.2 + rnd() * 6, CAMP.FEU.z), v: V(0, 3, 0), vie: rnd() * 2 }));
+const geoEt = new THREE.BufferGeometry(); geoEt.setAttribute('position', new THREE.BufferAttribute(new Float32Array(36 * 3), 3));
+scene.add(new THREE.Points(geoEt, new THREE.PointsMaterial({ map: tex, color: 0xffb060, size: .3, transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false })));
+function animerEtincelles(dt) {
+  const pa = geoEt.attributes.position;
+  etincelles.forEach((e, i) => {
+    e.vie -= dt;
+    if (e.vie <= 0) { e.vie = 1 + rnd() * 1.2; e.p.set(CAMP.FEU.x + rnd() - .5, 1.2, CAMP.FEU.z + rnd() - .5); e.v.set((rnd() - .5) * 1.2, 3 + rnd() * 3, (rnd() - .5) * 1.2); }
+    e.v.x += 1.5 * dt; e.v.z += .8 * dt; e.v.y -= .5 * dt; e.p.addScaledVector(e.v, dt); pa.setXYZ(i, e.p.x, e.p.y, e.p.z);
+  });
+  pa.needsUpdate = true;
+}
+// Le sable que le vent fait courir au ras du sol, autour de toi.
+const grainsVent = Array.from({ length: 160 }, () => ({ x: (rnd() - .5) * 70, y: .3 + rnd() * 1.4, z: 14 + (rnd() - .5) * 70, ph: rnd() * 6 }));
+const geoVent = new THREE.BufferGeometry(); geoVent.setAttribute('position', new THREE.BufferAttribute(new Float32Array(160 * 3), 3));
+const ptsVent = new THREE.Points(geoVent, new THREE.PointsMaterial({ map: tex, color: 0xd6c298, size: .9, transparent: true, opacity: .3, depthWrite: false })); scene.add(ptsVent);
+ptsVent.visible = !reduit;
+function animerVent(dt, centre) {
+  const pa = geoVent.attributes.position;
+  grainsVent.forEach((g, i) => {
+    g.x += 3 * dt; g.z += 1.5 * dt;
+    if (g.x - centre.x > 35) g.x -= 70; else if (g.x - centre.x < -35) g.x += 70;
+    if (g.z - centre.z > 35) g.z -= 70; else if (g.z - centre.z < -35) g.z += 70;
+    pa.setXYZ(i, g.x, g.y + Math.sin(temps * 2 + g.ph) * .15, g.z);
+  });
+  pa.needsUpdate = true;
+}
+
 const ciel = new THREE.Group(); scene.add(ciel);
-{ const n = 900, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const th = rnd() * Math.PI * 2, ph = Math.acos(.06 + rnd() * .94), R = 600; p.set([R * Math.sin(ph) * Math.cos(th), R * Math.cos(ph), R * Math.sin(ph) * Math.sin(th)], i * 3); }
+// Beaucoup d'étoiles, quelques-unes plus vives (le ciel Roblox en compte 5 000).
+for (const [n, taille, couleur, op] of [[2600, 1.1, 0xc8ccf0, .75], [280, 2.2, 0xf2f0ff, 1]]) {
+  const p = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const th = rnd() * Math.PI * 2, ph = Math.acos(.04 + rnd() * .96), R = 600; p.set([R * Math.sin(ph) * Math.cos(th), R * Math.cos(ph), R * Math.sin(ph) * Math.sin(th)], i * 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-  ciel.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xdfe3ff, size: 1.6, sizeAttenuation: false, fog: false }))); }
+  ciel.add(new THREE.Points(g, new THREE.PointsMaterial({ color: couleur, size: taille, sizeAttenuation: false, fog: false, transparent: op < 1, opacity: op })));
+}
 { const l = new THREE.Mesh(new THREE.SphereGeometry(14, 24, 16), new THREE.MeshBasicMaterial({ color: 0xf3ecd2, fog: false })); l.position.set(-260, 230, -420); ciel.add(l); const h = halo(0xc8d0ff, 110, .35); h.position.copy(l.position); ciel.add(h); }
-const OBST = [...TENTES.map(([x, z]) => ({ x, z, r: 6.6 })), { x: 9, z: 8, r: 2.2 }, { x: 0, z: -88, r: 1 }, ...CHAMEAUX.map(([x, z]) => ({ x, z, r: 3.2 }))];
-const contraindre = p => { for (const o of OBST) { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz); if (d < o.r && d > 1e-4) { p.x = o.x + dx / d * o.r; p.z = o.z + dz / d * o.r; } } p.x = Math.max(-39, Math.min(39, p.x)); p.z = Math.max(-104, Math.min(39, p.z)); };
+const R_PERSO = 1;
+const contraindre = p => {
+  for (const o of OBST) { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz); if (d < o.r && d > 1e-4) { p.x = o.x + dx / d * o.r; p.z = o.z + dz / d * o.r; } }
+  for (const b of BOITES) {
+    const c = Math.cos(b.a), s = Math.sin(b.a), dx = p.x - b.x, dz = p.z - b.z, lx = c * dx - s * dz, lz = s * dx + c * dz, ex = b.hx + R_PERSO, ez = b.hz + R_PERSO;
+    if (Math.abs(lx) < ex && Math.abs(lz) < ez) {
+      let nx = lx, nz = lz;
+      if (ex - Math.abs(lx) < ez - Math.abs(lz)) nx = Math.sign(lx || 1) * ex; else nz = Math.sign(lz || 1) * ez;
+      p.x = b.x + c * nx + s * nz; p.z = b.z - s * nx + c * nz;
+    }
+  }
+  p.x = Math.max(-39, Math.min(39, p.x)); p.z = Math.max(-104, Math.min(39, p.z));
+};
 
 // ---------- Témoins : chacun avec son avatar Roblox (src/server/Tenue.luau, robe désactivée) ----------
 const visage = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#111';
@@ -505,6 +748,8 @@ function image(maintenant) {
   ciel.position.copy(camera.position);
   const fl = 1 + Math.sin(temps * 13) * .08 + Math.sin(temps * 7.3) * .06;
   flammes.forEach((f, i) => { f.scale.y = fl + i * .05; }); lumFeu.intensity = 1.9 * fl; haloFeu.material.opacity = .75 + (fl - 1) * 2;
+  animerEtincelles(dt); animerCaravane(temps); if (moi && !reduit) animerVent(dt, moi.pos);
+  for (const l of lampes) { const k = 1 + Math.sin(temps * 9 + l.d) * .06 + Math.sin(temps * 13.7 + l.d) * .04; l.l.intensity = 1.1 * k; l.h.material.opacity = .8 * k; }
   const W = jeu.clientWidth, H = jeu.clientHeight;
   for (const [id, m] of Object.entries(murmures)) {
     const y = 5 + (reduit ? 0 : .75 * (1 - Math.cos(Math.PI * (temps + m.decal) / 1.8)));

@@ -6,13 +6,18 @@
 --      z =  -72     ○   ○   ○   ○   les murmures (un par témoin, 12 studs entre eux)
 --      z =  -60          · point de rencontre ·
 --      z =   14          [ apparition ]   🔥 feu
---      z = 4…32      ▲ tentes ▲
+--      z = 4…32      ▲ tentes ▲   (le camp en détail : Decor.luau, d'après le plan Camp.luau)
 --      z =   40  ─────────── limite ───────────
 --               x = -40                  x = 40
+--
+-- Au-delà des limites : les tentes et les feux du reste de l'armée, et au nord, derrière la lumière,
+-- une file de chameaux qui passe lentement (src/client/Horizon.luau).
 
 local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
+
+local Decor = require(script.Parent:WaitForChild("Decor"))
 
 local Monde = {}
 
@@ -21,7 +26,6 @@ Monde.POINT_RENCONTRE = Vector3.new(0, 0, -60)
 Monde.LUMIERE = Vector3.new(0, 0, -88)
 
 local SABLE_NUIT = Color3.fromRGB(168, 142, 104)
-local TOILE = Color3.fromRGB(58, 44, 36) -- tentes en poil de chèvre
 local BOIS = Color3.fromRGB(92, 64, 42)
 local FLAMME = Color3.fromRGB(255, 176, 84)
 
@@ -33,16 +37,10 @@ local DUNES = {
 	{ centre = Vector3.new(58, -16, -10), rayon = 26 },
 	{ centre = Vector3.new(-55, -15, -55), rayon = 25 },
 	{ centre = Vector3.new(66, -13, -70), rayon = 24 },
-	{ centre = Vector3.new(-30, -20, -125), rayon = 28 },
-	{ centre = Vector3.new(30, -19, -130), rayon = 27 },
+	-- Assez loin au nord pour que la caravane de l'horizon (z = -114) passe devant elles.
+	{ centre = Vector3.new(-30, -20, -140), rayon = 28 },
+	{ centre = Vector3.new(30, -19, -145), rayon = 27 },
 	{ centre = Vector3.new(0, -18, 70), rayon = 26 },
-}
-
-local TENTES = {
-	{ position = Vector3.new(-16, 0, 18), cap = 20 },
-	{ position = Vector3.new(15, 0, 26), cap = -15 },
-	{ position = Vector3.new(-4, 0, 33), cap = 80 },
-	{ position = Vector3.new(26, 0, 4), cap = 5 },
 }
 
 local function piece(
@@ -98,6 +96,13 @@ local function eclairage()
 	atmosphere.Parent = Lighting
 
 	workspace.GlobalWind = Vector3.new(6, 0, 3)
+
+	-- Un ciel plein d'étoiles, avec la lune.
+	local ciel = Lighting:FindFirstChildOfClass("Sky") or Instance.new("Sky")
+	ciel.StarCount = 5000
+	ciel.CelestialBodiesShown = true
+	ciel.MoonAngularSize = 13
+	ciel.Parent = Lighting
 end
 
 local function sol()
@@ -107,18 +112,6 @@ local function sol()
 		terrain:FillBall(dune.centre, dune.rayon, Enum.Material.Sand)
 	end
 	terrain:SetMaterialColor(Enum.Material.Sand, SABLE_NUIT)
-end
-
--- Une tente : un bloc tourné de 45° et à moitié enfoui, dont on ne voit que le toit en triangle.
-local function tente(position: Vector3, cap: number)
-	piece(
-		"Tente",
-		Vector3.new(9, 9, 13),
-		CFrame.new(position) * CFrame.Angles(0, math.rad(cap), 0) * CFrame.Angles(0, 0, math.rad(45)),
-		TOILE,
-		Enum.Material.Fabric,
-		decor
-	)
 end
 
 local function feu(position: Vector3)
@@ -152,6 +145,27 @@ local function feu(position: Vector3)
 	lueur.Brightness = 2.5
 	lueur.Shadows = true
 	lueur.Parent = foyer
+
+	-- Des étincelles qui montent et que le vent emporte.
+	local etincelles = Instance.new("ParticleEmitter")
+	etincelles.Name = "Etincelles"
+	etincelles.Rate = 10
+	etincelles.Lifetime = NumberRange.new(1, 2.2)
+	etincelles.Speed = NumberRange.new(3, 6)
+	etincelles.SpreadAngle = Vector2.new(18, 18)
+	etincelles.EmissionDirection = Enum.NormalId.Top
+	etincelles.Acceleration = Vector3.new(1.5, -0.5, 0.8)
+	etincelles.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.14),
+		NumberSequenceKeypoint.new(1, 0.04),
+	})
+	etincelles.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	etincelles.Color = ColorSequence.new(Color3.fromRGB(255, 190, 90), Color3.fromRGB(255, 90, 30))
+	etincelles.LightEmission = 1
+	etincelles.Parent = foyer
 end
 
 -- La lumière vers laquelle marche la colonne, avec une colonne de clarté visible depuis le camp.
@@ -220,9 +234,7 @@ function Monde.construire()
 
 	eclairage()
 	sol()
-	for _, t in TENTES do
-		tente(t.position, t.cap)
-	end
+	Decor.construire(decor)
 	feu(Vector3.new(9, 0, 8))
 	balise(Monde.LUMIERE)
 	limites()

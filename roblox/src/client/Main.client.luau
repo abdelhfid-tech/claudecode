@@ -516,6 +516,9 @@ else
 	-- Courir (Maj, bouton Courir, stick gauche), la vue qui s'élargit, le sable sous les pieds.
 	local Course = require(script.Parent:WaitForChild("Course"))
 	Course.demarrer(t)
+	-- La file de chameaux qui passe au loin, derrière la lumière.
+	local Horizon = require(script.Parent:WaitForChild("Horizon"))
+	Horizon.demarrer()
 end
 
 ---------------------------------------------------------------------------

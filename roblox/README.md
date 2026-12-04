@@ -13,7 +13,7 @@ DÉVOILÉ avant 60 secondes, la caravane fermée de 4 places et l'invitation d'u
 
 ## Ce que fait l'essai
 
-1. Tu apparais au camp, la nuit, avec ton propre avatar Roblox. Pas de chat, pas de noms au-dessus
+1. Tu apparais dans un camp de bédouins, la nuit, avec ton propre avatar Roblox. Pas de chat, pas de noms au-dessus
    des têtes. (Une robe simple pour tous existe dans le code, désactivée : réglage
    `ROBE_DE_LA_COLONNE` dans `src/shared/Config.luau`.)
    On marche, on court et on saute : **Maj** pour courir au clavier, bouton **Courir** sur
@@ -27,6 +27,31 @@ DÉVOILÉ avant 60 secondes, la caravane fermée de 4 places et l'invitation d'u
 
 Personne ne tombe, il n'y a pas de minuteur, rien à acheter, aucune citation et aucune parole
 prêtée à un Compagnon. Les textes sont en français et en anglais selon la langue Roblox du joueur.
+
+## Le décor
+
+Un camp du désert de Samâwa au VIIᵉ siècle, construit par le code à partir d'un plan unique
+(`src/shared/Camp.luau`) :
+
+- quatre tentes noires en poil de chèvre, ouvertes vers le feu, où l'on peut entrer : rideau tissé,
+  tapis, coussins, lampe à huile en terre suspendue à l'entrée ;
+- autour du feu : un cercle de pierres, une marmite de cuivre, trois tapis tissés et leurs coussins,
+  des étincelles que le vent emporte ;
+- cinq chameaux, couchés ou debout, avec couverture tissée, glands de couleur, sacoches, outre et
+  longe ; des jarres d'eau et des outres ;
+- des acacias, des pierres et des buissons secs ; du sable qui court au ras du sol ;
+- plus loin, derrière les limites, les tentes et les feux du reste de l'armée ; au nord, derrière
+  la lumière, une file de chameaux chargés qui passe lentement ;
+- un ciel de 5 000 étoiles.
+
+Les motifs (rouge, noir, blanc cassé, losanges) viennent du tissage bédouin, le sadu. Tout est fait
+de pièces Roblox simples : aucune image à téléverser, aucun modèle de la boutique. Rien
+d'anachronique (ni dôme, ni minaret, ni cafetière, le café arrive des siècles plus tard), aucune
+écriture, aucun drapeau, personne dans le décor : la caravane de l'horizon n'a que des chameaux.
+
+Pour déplacer un objet, change ses nombres dans `Camp.luau`, puis lance `lune run tests/tout` : un
+test vérifie que rien ne barre le chemin vers la lumière ni la zone des murmures. La démo web
+reprend les mêmes nombres.
 
 ## Installer (une seule fois)
 
@@ -58,8 +83,9 @@ sur place. Pour les tester, il faut publier la place (en privé), voir plus bas.
 
 Dans `roblox/` :
 
-- `lune run tests/tout` : teste la caravane, les chimères et les textes (y compris : aucune
-  légende de plus de 90 signes, aucun guillemet de citation, chaque texte en français et en anglais).
+- `lune run tests/tout` : teste la caravane, les chimères, le plan du camp et les textes (y compris :
+  aucune légende de plus de 90 signes, aucun guillemet de citation, chaque texte en français et en
+  anglais, rien sur le chemin de la lumière).
 - `selene src` : relit le code à la recherche d'erreurs courantes.
 
 ## Réglages à faire à la main
@@ -85,6 +111,9 @@ Dans Studio :
 - [ ] Un joueur qui découvre le jeu obtient son premier DÉVOILÉ avant 60 secondes (ligne
       `étape 4 (PremierDevoile) après … s` dans *Output*).
 - [ ] À deux (Clients and Servers) : chacun a son murmure ; celui qui a fini peut aider l'autre.
+- [ ] Le camp : on entre dans une tente sans se cogner au toit ; rien ne flotte au-dessus du sable
+      ni ne s'y enfonce trop ; la file de chameaux passe au loin quand on approche de la lumière.
+- [ ] Sur téléphone, le camp reste fluide (sinon, dis-le-moi : on allégera les camps lointains).
 - [ ] Sur téléphone (émulateur d'appareil de Studio) : le bouton Éclairer est visible et ne
       recouvre ni le bouton de saut ni le bouton Courir ; les légendes se lisent.
 - [ ] Maj fait courir (le verrouillage de la caméra par Maj est coupé exprès), et on repasse au
@@ -109,6 +138,7 @@ roblox/
 ├── rokit.toml                versions de Rojo, Lune et Selene
 ├── src/
 │   ├── shared/               modules sans API Roblox, testés avec Lune
+│   │   ├── Camp.luau         plan du camp : tentes, chameaux, arbres, pierres
 │   │   ├── Caravane.luau     invitation, codes de caravane, décision à l'arrivée
 │   │   ├── Chimere.luau      voiles, geste Éclairer, attribution aux témoins
 │   │   ├── Config.luau       distances, durées, étapes de l'entonnoir
@@ -116,13 +146,15 @@ roblox/
 │   ├── server/
 │   │   ├── Main.server.luau  point d'entrée : jouer ici ou partir en caravane
 │   │   ├── CaravaneServeur.luau  serveurs réservés, téléportation, nouvelles tentatives
-│   │   ├── Monde.luau        désert, camp, feu, lumière, murmures
+│   │   ├── Monde.luau        désert, ciel, feu, lumière, murmures
+│   │   ├── Decor.luau        le camp de bédouins, d'après Camp.luau
 │   │   ├── Rencontre.luau    phases et vérification du geste Éclairer
 │   │   ├── Tenue.luau        apparition des joueurs (robe désactivée)
 │   │   └── Etapes.luau       entonnoir d'accueil (Analytics)
 │   └── client/
 │       ├── Main.client.luau  légendes, boutons, éclair DÉVOILÉ, invitation
 │       ├── Course.luau       courir, vue élargie, sable sous les pieds
+│       ├── Horizon.luau      la file de chameaux qui passe au loin
 │       └── Essais.luau       essais d'arabe, dans Studio seulement
 └── tests/                    lune run tests/tout
 ```
