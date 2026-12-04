@@ -151,7 +151,8 @@ def rendre(changements: list[dict[str, Any]], limite: int = 12) -> str:
     lines = [f"Depuis la semaine du {changements[0]['depuis']} ({len(changements)} changements)"]
     lines += [f"  {phrase(c)}" for c in changements[:limite]]
     if len(changements) > limite:
-        lines.append(f"  … et {len(changements) - limite} autres")
+        reste = len(changements) - limite
+        lines.append(f"  … et {reste} autre{'s' if reste > 1 else ''}")
     return "\n".join(lines)
 
 

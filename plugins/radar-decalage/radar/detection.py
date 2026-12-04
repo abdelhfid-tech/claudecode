@@ -443,7 +443,9 @@ def fes_view(store: RawStore, today: date, cfg: dict[str, Any]) -> dict[str, Any
     try:
         products = [{"produit": r["produit"], "casablanca": r["casablanca"], "fes": r["fes"],
                      "type_entite": "produit_ville"}
-                    for r in produits.table(store, today) if r["niveau_casablanca"] >= 2 and r["niveau_fes"] <= 1]
+                    for r in produits.table(store, today)
+                    # « pas encore à Fès » exige que Google réponde à Fès (comme « radar produits »).
+                    if r["niveau_casablanca"] >= 2 and r["niveau_fes"] <= 1 and r.get("mesure_fes", True)]
     except Exception as exc:
         products = [{"erreur": f"produits : {exc}"}]
     measure = city_transitions(store, today, lead, follow, int(f.get("semaines", 13)),
@@ -576,7 +578,7 @@ def lines(out: dict[str, Any]) -> list[str]:
 
     def names(rows: list[dict[str, Any]], n: int = 4) -> str:
         shown = ", ".join(f"{short_name(r['name'])} ({r['best_origin']})" for r in rows[:n])
-        return shown + (f" et {len(rows) - n} autres" if len(rows) > n else "")
+        return shown + (f" et {_plural(len(rows) - n, 'autre')}" if len(rows) > n else "")
 
     cands = out["candidats"]
     if cands:
@@ -629,7 +631,7 @@ def lines(out: dict[str, Any]) -> list[str]:
     items = [s["sujet"] for s in fes["sujets"]] + [p["produit"] for p in fes["produits"]]
     if items:
         res.append("Installés à Casablanca, pas encore à Fès : " + ", ".join(items[:6])
-                   + (f" et {len(items) - 6} autres" if len(items) > 6 else "") + f" ({measure}).")
+                   + (f" et {_plural(len(items) - 6, 'autre')}" if len(items) > 6 else "") + f" ({measure}).")
     else:
         res.append(f"Casablanca vers Fès : rien de net au dernier relevé ({measure}).")
     n = out["sans_releve_disponibilite"]
@@ -754,7 +756,7 @@ def render(out: dict[str, Any], dry_run: bool = False) -> str:
         mv = r["force"].get("mouvement") or "un seul relevé"
         text.append(f"  {short_name(r['name'], 30)} — {r['best_origin']} — {st} — force {r['force']['etat']}, {mv}")
     if len(rows) > 15:
-        text.append(f"  et {len(rows) - 15} autres (voir --json).")
+        text.append(f"  et {_plural(len(rows) - 15, 'autre')} (voir --json).")
     j = out["journal"]
     if j.get("refusees"):
         text.append(f"{len(j['refusees'])} prévision(s) refusée(s) par le journal : {j['refusees'][0]}")

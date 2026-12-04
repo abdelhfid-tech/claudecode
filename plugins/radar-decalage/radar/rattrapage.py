@@ -164,8 +164,15 @@ def cmd_rattrapage(args: argparse.Namespace) -> int:
     for source, why in held.items():
         print(f"Pas de reprise pour {source} : {why}.")
     if not due:
-        print("Rien à rattraper : les relevés de la semaine sont à jour." if not held
-              else "Rien à rattraper aujourd'hui.")
+        # Des requêtes du magasin jamais relevées : les relevés sont faits, pas « à jour » (même phrase que health).
+        magasin = cli._releve_du_magasin()
+        trou = magasin[1] if magasin and magasin[0] else None
+        if held:
+            print("Rien à rattraper aujourd'hui.")
+        else:
+            print("Rien à rattraper : les relevés de la semaine sont " + ("faits." if trou else "à jour."))
+        if trou:
+            print(f"{health.libelle('autocomplete_assortiment')} : {trou}")
         return 0
     weekly = [s for s in due if cadences.get(s) == "weekly"]
     daily = [s for s in due if cadences.get(s) != "weekly"]

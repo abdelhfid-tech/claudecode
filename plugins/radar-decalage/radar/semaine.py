@@ -516,7 +516,8 @@ def _bloc_magasin(plan: dict[str, Any]) -> list[str]:
     if pros:
         others = max(0, int(plan.get("pros_total", len(plan.get("pros", [])))) - len(pros))
         lines += _wrap(f"Professionnels de Fès : {_et([p['secteur'] for p in pros])} cette semaine"
-                       + (f" ; {others} autres secteurs les semaines suivantes." if others else "."))
+                       + (f" ; {_nb(others, 'autre secteur', 'autres secteurs')} "
+                          f"{'la semaine suivante' if others == 1 else 'les semaines suivantes'}." if others else "."))
     rivals = [c["terme"] for c in plan.get("concurrents", [])]
     if rivals:
         lines += _wrap("Concurrents vus à Fès : " + _liste(rivals, 3) + " (noms à vérifier).")

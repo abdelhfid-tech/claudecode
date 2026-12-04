@@ -331,14 +331,15 @@ def _non_releves(queries: set[str], cfg: dict[str, Any]) -> list[str]:
                     other += 1
     out = whole_fams + whole_concepts[:5]
     if len(whole_concepts) > 5:
-        out.append(f"{len(whole_concepts) - 5} autres produits")
+        rest = len(whole_concepts) - 5
+        out.append(f"{rest} autre produit" if rest == 1 else f"{rest} autres produits")
     if arabic:
         out.append(f"variantes arabes ({arabic})")
     if at_witness:
         label = _cities().get(witness, {}).get("label") or str(witness).title()
         out.append(f"ville témoin {label} ({at_witness})")
     if other:
-        out.append(f"{other} autres requêtes de produits")
+        out.append(f"{other} autre requête de produit" if other == 1 else f"{other} autres requêtes de produits")
     temoins = sum(e["query"] in queries for e in temoin_entries(cfg))
     if temoins:
         out.append(f"témoins ({temoins})")

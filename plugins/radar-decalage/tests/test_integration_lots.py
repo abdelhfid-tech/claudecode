@@ -12,7 +12,8 @@ from pathlib import Path
 
 from conftest import FakeClient
 
-from radar import assortiment, cli, detection, export, fiche, health, incitations, paths, rattrapage, semaine, settings, villes
+from radar import (analysis, assortiment, cli, detection, export, fiche, health, incitations, instantane, paths, produits,
+                   rattrapage, semaine, settings, villes)
 from radar.collectors import villes as villes_collecteur
 from radar.storage import RawStore, RunLog, load_json, make_record, save_json
 from test_fiche import CFG as CFG_FICHE
@@ -303,3 +304,67 @@ def test_12_rattrapage_still_reads_an_old_sheet_state(workspace):
     client = _google()
     fiche.construire(store, "pistache", now=NOW, client=client, cfg=CFG_FICHE)
     assert client.calls == []                       # refus du mercredi, noté à l'ancienne : toujours tenu
+
+
+# ---------------------------------------------------------------- 13. contre-essai sur les vraies données
+
+def _produit(nom, casa, fes, mesure_fes):
+    return {"produit": nom, "casablanca": "x", "fes": "y", "niveau_casablanca": casa, "niveau_fes": fes,
+            "mesure_fes": mesure_fes}
+
+
+def test_13_detection_never_says_not_yet_in_fes_when_fes_did_not_answer(monkeypatch, workspace):
+    """« radar produits » dit « Fès non mesuré » : « radar detecter » ne dit pas « pas encore à Fès »."""
+    monkeypatch.setattr(produits, "table", lambda store, today: [_produit("mesuré", 3, 1, True),
+                                                                  _produit("muet", 2, 0, False)])
+    monkeypatch.setattr(villes, "table", lambda store, today: [])
+    monkeypatch.setattr(detection, "city_transitions", lambda *a: {"releves": 0, "releves_min": 12, "mesurable": False})
+    view = detection.fes_view(RawStore(workspace / "data"), date(2026, 12, 4), {})
+    assert [p["produit"] for p in view["produits"]] == ["mesuré"]
+
+
+def _app(i):
+    return {"name": f"App {i}", "best_origin": f"FR n°{i}"}
+
+
+def test_13_one_more_is_singular():
+    """« et 1 autres » : le reste se dit au singulier quand il n'en reste qu'un."""
+    out = {"maturite": {"releves": 0}, "candidats": [_app(i) for i in range(5)],
+           "couloir_france_maroc": [_app(i) for i in range(5)], "arrivees": {"cette_semaine": [], "a_verifier": []},
+           "journal": {"bilan": None, "a_ecrire": []}, "sans_releve_disponibilite": 0,
+           "fes": {"mesure": {"mesurable": False, "releves": 1, "releves_min": 12},
+                   "sujets": [{"sujet": f"s{i}"} for i in range(7)], "produits": []}}
+    text = "\n".join(detection.lines(out))
+    assert "1 autres" not in text and text.count("et 1 autre") == 3
+    pros = semaine._bloc_magasin({"releve": "2026-11-30", "pros_semaine": [{"secteur": "clinique"}], "pros_total": 2})
+    assert "1 autre secteur la semaine suivante" in re.sub(r"\s+", " ", " ".join(pros))
+    gaps = analysis.render_gaps([{"name": f"A{i}", "available_count": 1, "target_status": {}, "age_days": None,
+                                  "class": "", "best_origin": "US n°1"} for i in range(2)], limit=1)
+    assert "1 autre écart non affiché." in gaps
+    changes = [{"depuis": "2026-11-30", "sens": "nouveau", "libelle": f"q{i}", "jeu": "apps"}
+               for i in range(2)]
+    assert instantane.rendre(changes, limite=1).endswith("… et 1 autre")
+
+
+def test_13_one_more_product_is_singular(monkeypatch):
+    concepts = [{"famille": "f", "concept": f"c{i}", "terme": f"t{i}", "query": f"q{i}", "lang": "fr", "place": "fes"}
+                for i in range(7)]
+    monkeypatch.setattr(assortiment, "concept_entries", lambda cfg: concepts)
+    monkeypatch.setattr(assortiment, "eco_entries", lambda cfg: [])
+    monkeypatch.setattr(assortiment, "temoin_entries", lambda cfg: [])
+    out = assortiment._non_releves({f"q{i}" for i in range(6)}, {"famille": [{"id": "f", "label": "F"}]})
+    assert out[-1] == "1 autre produit"
+
+
+def test_13_catch_up_does_not_say_up_to_date_when_store_queries_were_never_asked(monkeypatch, workspace, capsys):
+    """« radar rattrapage » : « à jour » contredisait « relevés faits, mais … » de « radar health »."""
+    monkeypatch.setattr(rattrapage, "plan", lambda *a, **k: ([], {}))
+    monkeypatch.setattr(cli, "_releve_du_magasin",
+                        lambda: (True, "relevés faits, mais 2 requêtes du plan jamais relevées (a · b)."))
+    assert rattrapage.cmd_rattrapage(argparse.Namespace(dry_run=True)) == 0
+    out = capsys.readouterr().out
+    assert "à jour" not in out
+    assert "Assortiment du magasin : relevés faits, mais 2 requêtes du plan jamais relevées (a · b)." in out
+    monkeypatch.setattr(cli, "_releve_du_magasin", lambda: None)
+    rattrapage.cmd_rattrapage(argparse.Namespace(dry_run=True))
+    assert "Rien à rattraper : les relevés de la semaine sont à jour." in capsys.readouterr().out
