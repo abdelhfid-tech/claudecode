@@ -40,13 +40,14 @@ def monday_releve(store, data, day=MONDAY):
 
 def google(answers, fail=(), refuse=False):
     """Faux point d'accès d'autocomplétion : réponses par requête, une erreur 500, ou un refus 403
-    (le vrai client coupe alors le site pour toute l'exécution)."""
+    (le vrai client coupe alors le site pour toute l'exécution, et note le refus à part)."""
     client = FakeClient({})
+    client.refused = {}
 
     def route(url, data):
         q = unquote(url.split("&q=")[1])
         if refuse:
-            client.blocked["suggestqueries.google.com"] = "refus 403"
+            client.blocked["suggestqueries.google.com"] = client.refused["suggestqueries.google.com"] = "refus 403"
             return 403, ""
         if q in fail:
             return 500, ""
@@ -183,14 +184,14 @@ def test_plafond_journalier_et_collecte_en_cours(workspace):
     assert len(client.calls) == 3 and tomorrow["niveau_fes"] == 0
 
 
-def test_un_refus_du_site_arrete_les_fiches_jusqu_au_lendemain(workspace):
+def test_un_refus_du_site_arrete_les_fiches_jusqu_au_relevé_de_lundi(workspace):
     store = RawStore(workspace / "data")
     refused = google({}, refuse=True)
     f = fiche.construire(store, "pistache", now=NOW, client=refused, cfg=CFG)
     assert any("refusé" in a for a in f["avertissements"]) and f["message"].startswith("Pas encore relevé")
     later = google({})
-    g = fiche.construire(store, "noix", now=NOW, client=later, cfg=CFG)
-    assert later.calls == [] and any("aucune requête avant demain" in a for a in g["avertissements"])
+    g = fiche.construire(store, "noix", now=NOW + timedelta(days=1), client=later, cfg=CFG)
+    assert later.calls == [] and any("avant le relevé de lundi" in a for a in g["avertissements"])
 
 
 def test_produit_en_arabe_seulement(workspace):

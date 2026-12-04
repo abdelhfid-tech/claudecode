@@ -11,7 +11,10 @@ Avec --hors-ligne, rien n'est interrogé.
 
 Les réponses obtenues en direct sont gardées sous une source à part (autocomplete_fiche) : elles
 ne remplacent jamais le relevé du lundi. Plafond : 20 fiches en direct par jour. Un refus du site
-(403, 429) arrête les fiches en direct jusqu'au lendemain : on n'insiste jamais. Pendant une
+(403, 429, page anti-robot) arrête les fiches en direct jusqu'au relevé du lundi suivant : on
+n'insiste jamais. L'état de refus est commun avec le rattrapage : la fiche lit le journal de collecte
+(un refus vu depuis lundi par une collecte) et note ses propres refus dans fiche_etat.json, que le
+rattrapage lit aussi. Une panne (délais dépassés, erreurs 5xx) n'est pas un refus. Pendant une
 collecte, la fiche n'interroge rien (un seul client à la fois sur le même site).
 
 Précisions vides : « matcha fes maroc » ou « fes matcha » n'ajoutent rien à « matcha fès ». La
@@ -43,7 +46,10 @@ SOURCE = "autocomplete_fiche"
 MAX_REQUETES = 6
 MAX_FICHES_PAR_JOUR = 20
 JOURS_GARDES = 7
-ETAT = "fiche_etat.json"   # dans <espace>/data : compteur du jour et refus du site
+# Dans <espace>/data : {"jour", "fiches" (compteur du jour), "refus" (refus du jour, « hôte : raison ; … »,
+# lu par le rattrapage), "refus_hotes" ({hôte : jour du refus}, gardé jusqu'au lundi suivant)}.
+ETAT = "fiche_etat.json"
+HOTES = ("suggestqueries.google.com",)    # le site que la fiche interroge (collectors/autocomplete.GOOGLE)
 FAMILLE_A_CLASSER = "a_classer"
 PLACES = ("fes", "casablanca", "maroc")   # clés des lignes de assortiment.table()
 NOMS_LIEUX = {"fes": "Fès", "casablanca": "Casablanca", "maroc": "Maroc"}
@@ -185,14 +191,37 @@ def _existants(store: RawStore, cles: set[tuple[str, str, str]], today: date) ->
     return found
 
 
-def _etat(store: RawStore, today: date) -> dict[str, Any]:
-    """Compteur du jour des fiches en direct, et refus éventuel du site (403, 429) : remis à zéro chaque jour."""
+def _etat(store: RawStore, today: date, lundi: date) -> dict[str, Any]:
+    """Compteur du jour des fiches en direct (remis à zéro chaque jour) et refus du site depuis `lundi`.
+
+    Un état écrit à l'ancienne (« refus » du jour seulement, sans « refus_hotes ») garde son refus
+    jusqu'au lundi suivant, comme le rattrapage le lit."""
     data, _ = load_json(store.root / ETAT, {})
-    if not isinstance(data, dict) or data.get("jour") != today.isoformat():
+    data = data if isinstance(data, dict) else {}
+    hosts = {h: str(d) for h, d in (data.get("refus_hotes") or {}).items() if isinstance(h, str)}
+    if data.get("refus") and isinstance(data.get("jour"), str):
+        from .rattrapage import refus_des_fiches
+
+        for host, when in refus_des_fiches(store.root).items():
+            hosts[host] = max(hosts.get(host, ""), when)
+    hosts = {h: d for h, d in hosts.items() if d >= lundi.isoformat()}
+    if data.get("jour") != today.isoformat():
         data = {"jour": today.isoformat(), "fiches": 0, "refus": None}
     data.setdefault("fiches", 0)
     data.setdefault("refus", None)
+    data["refus_hotes"] = hosts
     return data
+
+
+def _refus(store: RawStore, etat: dict[str, Any], lundi: date) -> tuple[str, str] | None:
+    """(hôte, jour) du dernier refus du site de la fiche depuis `lundi` : journal de collecte et fiches."""
+    from .storage import RunLog, refus_depuis
+
+    seen = refus_depuis(RunLog(store.root).entries(), lundi)
+    for host, when in etat.get("refus_hotes", {}).items():
+        seen[host] = max(seen.get(host, ""), when)
+    found = sorted((when, host) for host, when in seen.items() if host in HOTES)
+    return (found[-1][1], found[-1][0]) if found else None
 
 
 def _client(store: RawStore) -> HttpClient:
@@ -307,9 +336,15 @@ def construire(store: RawStore, terme: str, *, ar: str | None = None, famille: s
     elif manquantes:
         try:
             with run_lock(store.root):   # pas pendant une collecte : un seul client à la fois sur le même site
-                etat = _etat(store, today)
-                if etat["refus"]:
-                    avert.append(f"Google a refusé aujourd'hui ({etat['refus']}) : aucune requête avant demain.")
+                from .health import date_fr
+                from .rattrapage import debut_de_semaine
+
+                lundi = debut_de_semaine(now)
+                etat = _etat(store, today, lundi)
+                refus = _refus(store, etat, lundi)
+                if refus:
+                    avert.append(f"Google ({refus[0]}) a refusé {date_fr(refus[1], today)} : "
+                                 "aucune requête en direct avant le relevé de lundi.")
                 elif etat["fiches"] >= MAX_FICHES_PAR_JOUR:
                     avert.append(f"Plafond de {MAX_FICHES_PAR_JOUR} fiches en direct par jour atteint : réessayez demain.")
                 else:
@@ -320,11 +355,14 @@ def construire(store: RawStore, terme: str, *, ar: str | None = None, famille: s
                     faites = len(manquantes)
                     if hasattr(client, "save_robots_cache"):
                         client.save_robots_cache()
-                    refus = sorted(getattr(client, "blocked", {}).items())
-                    if refus:
-                        etat["refus"] = " ; ".join(f"{host} : {why}" for host, why in refus)
+                    # Un refus (403, 429, page anti-robot), pas une panne : noté pour les fiches et le rattrapage.
+                    refused = getattr(client, "refused", None)
+                    refused = sorted((refused if refused is not None else getattr(client, "blocked", {})).items())
+                    if refused:
+                        etat["refus"] = " ; ".join(f"{host} : {why}" for host, why in refused)
+                        etat["refus_hotes"].update({host: today.isoformat() for host, _ in refused})
                         save_json(store.root / ETAT, etat)
-                        avert.append(f"Google a refusé ({etat['refus']}) : aucune nouvelle requête aujourd'hui.")
+                        avert.append(f"Google a refusé ({etat['refus']}) : aucune requête en direct avant le relevé de lundi.")
                     if recs:
                         store.append(SOURCE, recs, today)
                         for rec in recs:

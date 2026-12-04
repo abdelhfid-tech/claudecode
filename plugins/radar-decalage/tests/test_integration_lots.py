@@ -235,3 +235,71 @@ def test_11_cut_subjects_are_named_in_health_the_plan_and_villes(workspace, monk
     assert cli.main(["villes"]) == 0
     out = capsys.readouterr().out
     assert "miniso" in out and "pop mart" in out and "plafond" in out
+
+
+# ---------------------------------------------------------------- 12. fiche : état de refus commun
+
+def _google(refuse=False):
+    client = FakeClient({})
+    client.refused = {}
+
+    def route(url, data):
+        if refuse:
+            client.blocked[GOOGLE] = client.refused[GOOGLE] = "refus 403"
+            return 403, ""
+        return 200, json.dumps(["q", []])
+    client.routes = {GOOGLE: route}
+    return client
+
+
+NOW = datetime(2026, 12, 4, 9, 0, tzinfo=timezone.utc)      # vendredi ; le lundi : 30 novembre
+
+
+def test_12_a_sheet_does_not_ask_a_host_that_refused_since_monday(workspace):
+    store = RawStore(workspace / "data")
+    RunLog(store.root).append({"ts": "2026-12-01T05:17:00Z", "source": "autocomplete", "units_total": 10,
+                               "units_ok": 4, "errors": [], "refus": {GOOGLE: "refus 403"}})
+    client = _google()
+    f = fiche.construire(store, "pistache", now=NOW, client=client, cfg=CFG_FICHE)
+    assert client.calls == []
+    assert any("a refusé le 1er décembre" in a for a in f["avertissements"])
+    # Un refus de la semaine passée ne compte plus.
+    later = _google()
+    fiche.construire(store, "pistache", now=NOW + timedelta(days=7), client=later, cfg=CFG_FICHE)
+    assert later.calls
+
+
+def test_12_a_refusal_seen_by_a_sheet_holds_until_monday_and_is_shared(workspace):
+    store = RawStore(workspace / "data")
+    fiche.construire(store, "pistache", now=NOW, client=_google(refuse=True), cfg=CFG_FICHE)
+    etat, _ = load_json(store.root / fiche.ETAT, {})
+    assert GOOGLE in etat["refus"] and etat["refus_hotes"] == {GOOGLE: "2026-12-04"}
+    saturday = NOW + timedelta(days=1)
+    client = _google()
+    f = fiche.construire(store, "noix", now=saturday, client=client, cfg=CFG_FICHE)
+    assert client.calls == [] and any("relevé de lundi" in a for a in f["avertissements"])
+    assert rattrapage.refus_des_fiches(store.root) == {GOOGLE: "2026-12-04"}
+    monday = _google()
+    fiche.construire(store, "noix", now=datetime(2026, 12, 7, 9, 0, tzinfo=timezone.utc), client=monday, cfg=CFG_FICHE)
+    assert monday.calls
+
+
+def test_12_an_outage_is_not_a_refusal(workspace):
+    store = RawStore(workspace / "data")
+    client = FakeClient({GOOGLE: (500, "")})
+    client.refused = {}
+    client.blocked[GOOGLE] = "panne : 4 échecs de suite"
+    fiche.construire(store, "pistache", now=NOW, client=client, cfg=CFG_FICHE)
+    assert rattrapage.refus_des_fiches(store.root) == {}
+    again = _google()
+    fiche.construire(store, "noix", now=NOW, client=again, cfg=CFG_FICHE)
+    assert again.calls
+
+
+def test_12_rattrapage_still_reads_an_old_sheet_state(workspace):
+    save_json(workspace / "data" / fiche.ETAT, {"jour": "2026-12-02", "fiches": 1, "refus": f"{GOOGLE} : refus 403"})
+    assert rattrapage.refus_des_fiches(workspace / "data") == {GOOGLE: "2026-12-02"}
+    store = RawStore(workspace / "data")
+    client = _google()
+    fiche.construire(store, "pistache", now=NOW, client=client, cfg=CFG_FICHE)
+    assert client.calls == []                       # refus du mercredi, noté à l'ancienne : toujours tenu
