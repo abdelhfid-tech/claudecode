@@ -24,7 +24,9 @@ DÉVOILÉ avant 60 secondes, la caravane fermée de 4 places et l'invitation d'u
    commence, **au tour par tour**, avec les règles du jeu web ISNAD 2.50 : chacun prend sa place
    dans la ligne, la caméra se fixe, une frise en haut montre qui joue et dans quel ordre.
 4. À ton tour, tu choisis : **Frapper**, **Courage**, **Patience**, **Savoir** (touches 1 à 4) ou
-   **Garde** (5). Ton personnage court jusqu'à la chimère, frappe, puis revient à sa place.
+   **Garde** (5). Ton personnage sort l'épée de fer (lame droite, sans ornement, comme dans
+   ISNAD 2.50), court jusqu'à la chimère, taille, puis revient à sa place. La lame s'éclaire de la
+   couleur du coup choisi. L'épée disparaît à la fin du combat : elle ne sert que contre les chimères.
    Chaque chimère cache une faille parmi les quatre premiers coups ; la trouver lui
    ôte un voile, et au dernier voile, éclair **DÉVOILÉ** : elle perd son tour et prend plus de
    coups. La **Niyya** monte d'un point à chaque tour ; **Élan** (Q, ou Y à la manette) la dépense
@@ -112,7 +114,8 @@ cherche le réglage équivalent.
 - **Pas de voix ni de caméra** : Game Settings → Communication, micro et caméra désactivés.
 - **Place privée** : rien de public avant l'avis écrit du relecteur.
 - **Questionnaire de maturité** : remplis-le et regarde le résultat en aperçu, sans l'envoyer pour
-  l'instant.
+  l'instant. Pour la violence : une épée, utilisée seulement contre des créatures imaginaires
+  (des chimères), sans sang ni personne blessée.
 - **Ton compte** : active la double authentification. La vérification d'âge par pièce d'identité
   peut être demandée pour certaines fonctions de publication.
 
@@ -125,7 +128,8 @@ Dans Studio :
 - [ ] Un joueur qui découvre le jeu obtient son premier DÉVOILÉ avant 60 secondes (ligne
       `étape 4 (PremierDevoile) après … s` dans *Output*).
 - [ ] Le combat : chacun est placé dans la ligne ; à son tour, il court jusqu'à la chimère avec
-      l'animation de course de son avatar, frappe et revient à sa place ; la frise montre le bon ordre ;
+      l'animation de course de son avatar, l'épée en main (bien dans le poing, lame vers l'avant, en
+      R15 comme en R6), taille et revient à sa place ; l'épée disparaît à la fin du combat ; la frise montre le bon ordre ;
       les cinq boutons et l'Élan répondent, au clic comme aux touches 1 à 5 et Q ; cliquer une
       chimère la vise (flèche dorée au-dessus d'elle).
 - [ ] À deux (Clients and Servers) : chacun a son murmure ; on voit le tour de l'autre ; le Mirage

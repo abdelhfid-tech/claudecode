@@ -84,10 +84,14 @@ local function placer(player: Player)
 	local position = sol + Vector3.new(0, hauteur, 0)
 	pied.Anchored = true
 	personnage:PivotTo(CFrame.lookAt(position, position + Vector3.new(0, 0, -1)))
+	Monde.armer(personnage)
 end
 
 local function liberer()
 	for _, player in Players:GetPlayers() do
+		if player.Character then
+			Monde.desarmer(player.Character)
+		end
 		local pied = racine(player)
 		if pied then
 			pied.Anchored = false

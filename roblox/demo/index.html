@@ -530,6 +530,20 @@ const contraindre = p => {
 const visage = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#111';
   for (const x of [46, 82]) { g.beginPath(); g.ellipse(x, 52, 7, 12, 0, 0, Math.PI * 2); g.fill(); }
   g.strokeStyle = '#111'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.arc(64, 66, 26, .18 * Math.PI, .82 * Math.PI); g.stroke(); return new THREE.CanvasTexture(c); })();
+// L'épée de fer d'ISNAD 2.50 : lame droite à deux tranchants, sans ornement. Un objet ordinaire de
+// l'époque, l'arme de personne en particulier. La lame va vers l'avant du poing (-Z).
+const MAT_BOIS = new THREE.MeshLambertMaterial({ color: 0x5a3a22 }), MAT_FER = new THREE.MeshLambertMaterial({ color: 0xc9ced6 });
+function epee() {
+  const e = new THREE.Group(), lame = new THREE.MeshLambertMaterial({ color: 0xc9ced6, emissive: 0x000000 });
+  const piece = (w, h, d, mat, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); b.position.z = z; e.add(b); return b; };
+  piece(.24, .24, .9, MAT_BOIS, 0);
+  const pommeau = new THREE.Mesh(new THREE.SphereGeometry(.2, 12, 8), MAT_FER); pommeau.position.z = .55; e.add(pommeau);
+  piece(1, .16, .18, MAT_FER, -.54);
+  piece(.3, .08, 3.2, lame, -2.23);
+  const pointe = new THREE.Mesh(new THREE.ConeGeometry(.15, .45, 4), lame); pointe.rotation.x = -Math.PI / 2; pointe.scale.set(1, 1, .27); pointe.position.z = -4.05; e.add(pointe);
+  e.userData.lame = lame;
+  return e;
+}
 function avatar(a) {
   const g = new THREE.Group(); g.rotation.order = 'YXZ';
   const peau = lam(a.peau), haut = lam(a.haut), bas = lam(a.bas), pieds = lam(a.pieds), coiffe = lam(a.coiffe || 0);
@@ -544,6 +558,8 @@ function avatar(a) {
     if (a.manches === 'longues') box(.98, 2, .98, haut, 0, -.9, 0, p); else { box(.98, .75, .98, haut, 0, -.28, 0, p); box(.96, 1.25, .96, peau, 0, -1.28, 0, p); }
     return p; };
   g.userData = { jg: jambe(-.5), jd: jambe(.5), bg: bras(-1.5), bd: bras(1.5) };
+  // L'épée de fer, dans le poing droit, sortie pendant le combat seulement.
+  const ep = epee(); ep.position.set(0, -1.75, 0); ep.visible = false; g.userData.bd.add(ep); g.userData.epee = ep;
   const ombre = new THREE.Mesh(new THREE.CircleGeometry(1.7, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: .35, depthWrite: false }));
   ombre.rotation.x = -Math.PI / 2; ombre.position.y = .06; g.add(ombre);
   scene.add(g); return g;
@@ -1085,7 +1101,7 @@ function jouerEvenement(ev) {
     case 'frappe': if (w) { courirVers(w, ev.cible); flotter(positionDe(ev.acteur), t('bouton_' + ev.element), COULEURS[ev.element]); } break;
     case 'coup': {
       const depuis = positionDe(ev.acteur), vers = positionDe(ev.cible);
-      if (w && vers) w.elan = { t: 0, vers };
+      if (w && vers) { w.elan = { t: 0, vers }; w.lueur = 1; w.teinteLueur = new THREE.Color(COULEURS[ev.element]); }
       if (depuis && vers) { depuis.y -= .8; trait(depuis, vers, COULEURS[ev.element], .16, .8); }
       setTimeout(() => {
         const m = chimeres3d[ev.cible]; if (m) m.eclat = 1;
@@ -1152,7 +1168,7 @@ function surgir() {
   if (phase !== 'marche') return;
   setPhase('rencontre');
   const presents = temoins.slice(0, 4), n = presents.length;
-  presents.forEach((w, i) => { w.pos.set((i + 1 - (n + 1) / 2) * ECART_TEMOINS, 0, FORMATION_Z); w.cap = 0; w.y = w.vy = 0; w.vit = w.v = 0; w.combat = true; w.assis = false; w.ecart = V(0, 0, 0); w.lacet = 0; w.course = w.elan = null; marquer(w, 3); });
+  presents.forEach((w, i) => { w.pos.set((i + 1 - (n + 1) / 2) * ECART_TEMOINS, 0, FORMATION_Z); w.cap = 0; w.y = w.vy = 0; w.vit = w.v = 0; w.combat = true; w.assis = false; w.ecart = V(0, 0, 0); w.lacet = 0; w.course = w.elan = null; w.g.userData.epee.visible = true; marquer(w, 3); });
   etat = Combat.nouveau(presents.map(idDe), [presents.map(() => 'murmure'), ['mirage']], 1 + Math.floor(Math.random() * 2147483645));
   etat.chimeres.forEach((ch, i) => creerChimere3d(ch, i + 1, etat.chimeres.length));
   jeu.classList.add('combat'); monTour = false; elan = 0; cible = null;
@@ -1169,7 +1185,7 @@ async function conclure(c) {
 }
 function quitterCombat() {
   jeu.classList.remove('combat'); monTour = false; choixEnAttente = null; etat = null; vueC = null;
-  for (const w of temoins) { w.combat = false; w.assis = false; w.ecart = w.course = w.elan = null; w.garde = w.touche = 0; if (w.anneau) w.anneau.material.opacity = w.coupe.material.opacity = 0; }
+  for (const w of temoins) { w.combat = false; w.assis = false; w.ecart = w.course = w.elan = null; w.g.userData.epee.visible = false; w.garde = w.touche = 0; if (w.anneau) w.anneau.material.opacity = w.coupe.material.opacity = 0; }
 }
 function replacer() { temoins.forEach((w, i) => { const p = placeDe(i); w.pos.set(p.x, 0, p.z); w.y = w.vy = w.sautDans = 0; w.combat = false; w.assis = false; }); }
 function recommencer() {
@@ -1343,21 +1359,25 @@ function animerAuCombat(w, dt) {
     if (f >= 1) w.course = null;
   } else if (w.ecart.lengthSq() > .25 && w.face) voulu = Math.atan2(-(w.face.x - w.pos.x - w.ecart.x), -(w.face.z - w.pos.z - w.ecart.z));
   let d = voulu - w.lacet; d = Math.atan2(Math.sin(d), Math.cos(d)); w.lacet += d * Math.min(1, dt * 16);
-  // Le coup : un pas vif vers la chimère, bras levé.
-  let dx = 0, dz = 0, leve = 0;
+  // Le coup : un pas vif vers la chimère ; l'épée monte, puis taille vers le bas.
+  let dx = 0, dz = 0, taille = null;
   if (w.elan) {
-    w.elan.t += dt; const f = Math.min(1, w.elan.t / .3), a = Math.sin(Math.PI * f) * 1.4;
+    w.elan.t += dt; const f = Math.min(1, w.elan.t / .34), a = Math.sin(Math.PI * f) * 1.4;
     const vx = w.elan.vers.x - w.pos.x - w.ecart.x, vz = w.elan.vers.z - w.pos.z - w.ecart.z, l = Math.hypot(vx, vz) || 1;
-    dx = vx / l * a; dz = vz / l * a; leve = Math.sin(Math.PI * f);
+    dx = vx / l * a; dz = vz / l * a;
+    taille = f < .35 ? .25 + 2.45 * (f / .35) : 2.7 - 2.5 * Math.min(1, (f - .35) / .3);
     if (f >= 1) w.elan = null;
   }
+  const lame = u.epee.userData.lame;
+  w.lueur = Math.max(0, (w.lueur || 0) - dt * 3);
+  lame.emissive.copy(w.teinteLueur || BLANC).multiplyScalar(w.lueur * .9);
   let rebond = 0, penche = 0;
   if (court) {
     w.pas += dt * 30; const sn = Math.sin(w.pas) * 1.15;
-    vers(u.jg, sn, k); vers(u.jd, -sn, k); vers(u.bg, -sn * 1.05, k); vers(u.bd, sn * 1.05, k);
+    vers(u.jg, sn, k); vers(u.jd, -sn, k); vers(u.bg, -sn * 1.05, k); vers(u.bd, .5 + sn * .35, k);
     rebond = Math.abs(Math.sin(w.pas)) * .35; penche = -.24;
   } else if (w.assis) { vers(u.jg, 1.5, k); vers(u.jd, 1.5, k); vers(u.bg, .3, k); vers(u.bd, .3, k); }
-  else { vers(u.jg, 0, k); vers(u.jd, 0, k); vers(u.bg, 1.4 * leve, k); vers(u.bd, -.2 + 2.6 * leve, k); }
+  else { vers(u.jg, 0, k); vers(u.jd, 0, k); vers(u.bg, 0, k); if (taille !== null) u.bd.rotation.x = taille; else vers(u.bd, .25, k); }
   u.bg.rotation.z = -.04; u.bd.rotation.z = .04;
   const x = w.pos.x + w.ecart.x, z = w.pos.z + w.ecart.z;
   w.g.position.set(x + dx, (w.assis ? -1.6 : 0) + rebond + (reduit || court ? 0 : Math.sin(temps * 2 + w.id) * .03), z + dz);

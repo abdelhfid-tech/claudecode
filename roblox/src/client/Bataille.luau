@@ -554,6 +554,64 @@ local function revenirTous()
 	end
 end
 
+-- Le coup d'épée : le bras se lève, puis taille vers la chimère, et la lame s'éclaire de la
+-- couleur du coup. L'épaule tourne autour de l'axe droite-gauche du torse, ce qui vaut pour R15
+-- comme pour R6 ; seulement à l'écran de chacun.
+local FER = Color3.fromRGB(201, 206, 214) -- comme Monde.COULEUR_FER, côté serveur
+local epaulesOrigine: { [Motor6D]: CFrame } = setmetatable({}, { __mode = "k" }) :: any
+
+local function epauleDe(id: string): Motor6D?
+	local personnage = personnageDe(id)
+	if not personnage then
+		return nil
+	end
+	local bras = personnage:FindFirstChild("RightUpperArm")
+	local epaule = bras and bras:FindFirstChild("RightShoulder")
+	if not epaule then
+		local torse = personnage:FindFirstChild("Torso")
+		epaule = torse and torse:FindFirstChild("Right Shoulder")
+	end
+	return if epaule and epaule:IsA("Motor6D") then epaule else nil
+end
+
+local function tailler(id: string, couleur: Color3)
+	local epaule = epauleDe(id)
+	if epaule then
+		local origine = epaulesOrigine[epaule] or epaule.C0
+		epaulesOrigine[epaule] = origine
+		local function leve(angle: number): CFrame
+			return CFrame.new(origine.Position) * CFrame.Angles(angle, 0, 0) * origine.Rotation
+		end
+		local monte = TweenService:Create(epaule, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { C0 = leve(2.6) })
+		monte.Completed:Connect(function(etat)
+			if etat ~= Enum.PlaybackState.Completed then
+				return
+			end
+			local descend = TweenService:Create(epaule, TweenInfo.new(0.13, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { C0 = leve(0.3) })
+			descend.Completed:Connect(function(etat2)
+				if etat2 == Enum.PlaybackState.Completed then
+					TweenService:Create(epaule, TweenInfo.new(0.2), { C0 = origine }):Play()
+				end
+			end)
+			descend:Play()
+		end)
+		monte:Play()
+	end
+	local personnage = personnageDe(id)
+	local epee = personnage and personnage:FindFirstChild("IsnadEpee")
+	local lame = epee and epee:FindFirstChild("Lame")
+	if lame and lame:IsA("BasePart") then
+		lame.Color = couleur
+		lame.Material = Enum.Material.Neon
+		task.delay(0.35, function()
+			if lame.Parent then
+				lame.Color = FER
+				lame.Material = Enum.Material.Metal
+			end
+		end)
+	end
+end
+
 -- Le coup : un pas vif vers la chimère, puis retour.
 local function elancer(id: string, vers: Vector3)
 	local r = racineDe(id)
@@ -1019,6 +1077,7 @@ local function jouerEvenement(ev: { [string]: any })
 		local depuis, vers = positionDe(ev.acteur), positionDe(ev.cible)
 		if depuis and vers then
 			elancer(ev.acteur, vers)
+			tailler(ev.acteur, COULEURS[ev.element] or SABLE)
 			trait(depuis, vers, COULEURS[ev.element] or SABLE, 0.16, 0.7)
 		end
 		task.delay(0.16, function()
@@ -1254,7 +1313,12 @@ function Bataille.quitter()
 	dansLeCombat = false
 	monTour = false
 	vue = nil
-	-- Ceux qui étaient en pleine course reprennent leur place avant d'être libérés.
+	-- Les épaules reprennent leur position, et ceux qui étaient en pleine course leur place,
+	-- avant d'être libérés.
+	for epaule, origine in epaulesOrigine do
+		epaulesOrigine[epaule] = nil
+		epaule.C0 = origine
+	end
 	for id, origine in places do
 		places[id] = nil
 		local r = racineDe(id)

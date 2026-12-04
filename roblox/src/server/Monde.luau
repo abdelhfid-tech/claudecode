@@ -404,4 +404,74 @@ function Monde.viderChimeres()
 	end
 end
 
+---------------------------------------------------------------------------
+-- L'épée de fer
+---------------------------------------------------------------------------
+
+-- Celle d'ISNAD 2.50 : lame droite à deux tranchants, sans ornement (les sabres courbes sont plus
+-- tardifs). Un objet ordinaire de l'époque, l'arme de personne en particulier. Le témoin la tient
+-- pendant le combat seulement ; ce n'est pas un outil (Tool) : elle ne touche ni ne blesse personne.
+Monde.COULEUR_FER = Color3.fromRGB(201, 206, 214)
+local COULEUR_BOIS = Color3.fromRGB(90, 58, 34)
+
+function Monde.desarmer(personnage: Model)
+	local epee = personnage:FindFirstChild("IsnadEpee")
+	if epee then
+		epee:Destroy()
+	end
+end
+
+function Monde.armer(personnage: Model)
+	Monde.desarmer(personnage)
+	local main = personnage:FindFirstChild("RightHand") or personnage:FindFirstChild("Right Arm")
+	if not main or not main:IsA("BasePart") then
+		return
+	end
+	local modele = Instance.new("Model")
+	modele.Name = "IsnadEpee"
+
+	-- Chaque pièce est soudée à la poignée ; la lame part vers l'avant du poing (-Z).
+	local poignee: Part? = nil
+	local function morceau(nom: string, taille: Vector3, z: number, couleur: Color3, materiau: Enum.Material, forme: Enum.PartType?): Part
+		local p = Instance.new("Part")
+		p.Name = nom
+		p.Shape = forme or Enum.PartType.Block
+		p.Size = taille
+		p.Color = couleur
+		p.Material = materiau
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.Massless = true
+		p.TopSurface = Enum.SurfaceType.Smooth
+		p.BottomSurface = Enum.SurfaceType.Smooth
+		p.CFrame = main.CFrame
+		if poignee then
+			local soudure = Instance.new("Weld")
+			soudure.Part0 = poignee
+			soudure.Part1 = p
+			soudure.C0 = CFrame.new(0, 0, z)
+			soudure.Parent = p
+		end
+		p.Parent = modele
+		return p
+	end
+	poignee = morceau("Poignee", Vector3.new(0.24, 0.24, 0.9), 0, COULEUR_BOIS, Enum.Material.Wood)
+	morceau("Pommeau", Vector3.new(0.4, 0.4, 0.4), 0.55, Monde.COULEUR_FER, Enum.Material.Metal, Enum.PartType.Ball)
+	morceau("Garde", Vector3.new(1, 0.16, 0.18), -0.54, Monde.COULEUR_FER, Enum.Material.Metal)
+	morceau("Lame", Vector3.new(0.3, 0.08, 3.6), -2.43, Monde.COULEUR_FER, Enum.Material.Metal)
+	modele.PrimaryPart = poignee
+
+	-- La poignée dans le poing : au point de prise des outils s'il existe (R15 comme R6).
+	local prise = main:FindFirstChild("RightGripAttachment")
+	local decalage = if prise and prise:IsA("Attachment") then prise.Position else Vector3.new(0, -main.Size.Y / 2 + 0.2, 0)
+	local tenue = Instance.new("Weld")
+	tenue.Part0 = main
+	tenue.Part1 = poignee
+	tenue.C0 = CFrame.new(decalage)
+	tenue.Parent = poignee
+	modele.Parent = personnage
+end
+
 return Monde
