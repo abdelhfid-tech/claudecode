@@ -43,6 +43,18 @@ class FakeClient:
         return Response(url, 404, b"", {}, 0.0, 1, "HTTP 404")
 
 
+@pytest.fixture(autouse=True)
+def _espace_isole(tmp_path, monkeypatch):
+    """Chaque test tourne dans un espace de travail vide, jamais dans les vraies données de la machine.
+
+    RADAR_WORKSPACE pointe vers un dossier temporaire et le répertoire courant aussi (le repli
+    ./workspace de paths.workspace() y tombe). CONFIG_DIR n'est pas touché : les tests qui lisent
+    les réglages du dépôt restent valables.
+    """
+    monkeypatch.setenv("RADAR_WORKSPACE", str(tmp_path / "workspace"))
+    monkeypatch.chdir(tmp_path)
+
+
 @pytest.fixture
 def now():
     return datetime(2026, 11, 28, 12, 0, tzinfo=timezone.utc)
