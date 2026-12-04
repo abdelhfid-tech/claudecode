@@ -350,3 +350,51 @@ def test_returns_do_not_enter_the_observed_frequency(tmp_path):
         st.append("apple_lookup", [make_record("apple_lookup", "FR", "availability", "ios:7", v)], d)
     arr = detection.arrivals(st, date(2026, 12, 4), {})
     assert arr["confirmees"] == [] and [a["app"] for a in arr["retours"]] == ["7"]
+
+
+def test_corridor_drops_apps_available_in_a_single_storefront(tmp_path):
+    """Revue R3-8 : une app disponible en France seulement (service national) n'est pas un décalage."""
+    st = RawStore(tmp_path / "data")
+    for d in (D2, D3):
+        st.append("apple_charts", [rank("201", "FR", 3, "Banque Locale"), rank("202", "FR", 4, "Appli Voyage")], d)
+        st.append("apple_lookup", lookup("201", {"FR"}) + lookup("202", {"FR", "BE", "DE", "GB"}), d)
+    table = detection.series.RankTable(st, until=TODAY)
+    _, corridor = detection.candidates(st, TODAY, cfg(), table)
+    assert [r["app"] for r in corridor] == ["202"]
+    _, everything = detection.candidates(st, TODAY, cfg(seuil={"exclure_une_seule_vitrine": False}), table)
+    assert [r["app"] for r in everything] == ["201", "202"]
+
+
+def test_days_without_data_are_counted_on_the_real_history():
+    """Revue R3-12 : 7 jours d'historique, 3 relevés : « 4 jours sans relevé sur 7 », pas « sur 14 »."""
+    m = detection.series.maturity([D1, D2, D3], TODAY)
+    assert m["etendue_jours"] == 7 and m["jours_sans_releve"] == 4 and m["fenetre_jours"] == 14
+    out = {"maturite": m, "candidats": [], "couloir_france_maroc": [], "arrivees": {"cette_semaine": [], "a_verifier": []},
+           "journal": {"bilan": None, "a_ecrire": []}, "sans_releve_disponibilite": 0,
+           "fes": {"mesure": {"mesurable": False, "releves": 0, "releves_min": 12}, "sujets": [], "produits": []}}
+    assert "4 jours sans relevé sur 7." in detection.lines(out)[0]
+    long = detection.series.maturity(sorted(TODAY - timedelta(days=k) for k in range(0, 30, 2)), TODAY)
+    assert long["etendue_jours"] == 14 and long["jours_sans_releve"] == 7
+
+
+def test_reference_line_counts_apps_per_storefront_not_per_group():
+    """Revue R3-13 : « arrivées en France » ne compte que la vitrine française, pas la Belgique."""
+    start = date(2026, 1, 1)
+    avail = {}
+
+    def cases(zone, n, arrived):
+        for i in range(n):
+            pts = [(start, 0), (start + timedelta(days=7), 0)]
+            pts.append((start + timedelta(days=50), 1) if i < arrived else (start + timedelta(days=120), 0))
+            avail[(f"ios:{zone}{i}", zone)] = pts
+
+    cases("FR", 30, 3)
+    cases("BE", 30, 30)
+    cases("MA", 30, 0)
+    cases("DZ", 30, 10)
+    by_zone = detection.observed_frequency(avail, Priors(), 90, date(2026, 6, 1), by="vitrine")
+    assert by_zone == {"FR": [3, 30], "BE": [30, 30], "MA": [0, 30], "DZ": [10, 30]}
+    text = detection.reference_line(by_zone, None, 90, 30)
+    assert "3 apps sur 30" in text and "en France" in text and "0 sur 30 au Maroc" in text
+    # La probabilité écrite au journal garde le groupe de la loi a priori (France, Belgique, Suisse…).
+    assert detection.observed_frequency(avail, Priors(), 90, date(2026, 6, 1))["UE_FR"] == [33, 60]

@@ -184,15 +184,20 @@ def movement(points: list[tuple[date, int | str | None]]) -> str | None:
 
 def maturity(days_with_data: list[date], today: date, window: int = 14, strength_window: int = 10,
              min_points: int = 6) -> dict[str, Any]:
-    """Recul de l'historique : relevés récents, trous, date où la persistance devient testable."""
+    """Recul de l'historique : relevés récents, trous, date où la persistance devient testable.
+
+    Les jours sans relevé se comptent sur l'étendue réelle : la fenêtre, ou moins quand l'historique
+    est plus court (« 4 jours sans relevé sur 7 », pas « sur 14 »).
+    """
     recent = [d for d in days_with_data if today - timedelta(days=window - 1) <= d <= today]
     in_strength = [d for d in days_with_data if today - timedelta(days=strength_window - 1) <= d <= today]
-    missing = min(window, (today - days_with_data[0]).days + 1 if days_with_data else window) - len(recent)
+    span = max(0, min(window, (today - days_with_data[0]).days + 1)) if days_with_data else window
+    missing = span - len(recent)
     testable = None
     if len(in_strength) < min_points:
         testable = (today + timedelta(days=min_points - len(in_strength))).isoformat()
     return {"releves": len(days_with_data), "releves_recents": len(recent), "fenetre_jours": window,
-            "jours_sans_releve": max(0, missing), "releves_fenetre_force": len(in_strength),
+            "etendue_jours": span, "jours_sans_releve": max(0, missing), "releves_fenetre_force": len(in_strength),
             "force_testable": testable is None, "force_testable_au_plus_tot": testable,
             "premier": days_with_data[0].isoformat() if days_with_data else None,
             "dernier": days_with_data[-1].isoformat() if days_with_data else None}

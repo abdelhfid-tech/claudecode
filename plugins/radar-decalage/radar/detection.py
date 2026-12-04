@@ -142,12 +142,14 @@ def candidates(store: RawStore, today: date, cfg: dict[str, Any], table: series.
     min_days = int(s.get("jours_classee_min", 2))
 
     def keep(r: dict[str, Any]) -> bool:
-        return not (s.get("exclure_recompenses", True) and r["recompenses"])
+        """Ni app à récompenses (rang acheté), ni app d'une seule vitrine (service national), selon [seuil]."""
+        return not ((s.get("exclure_recompenses", True) and r["recompenses"])
+                    or (s.get("exclure_une_seule_vitrine", True) and r["une_seule_vitrine"]))
 
     main = []
     max_rank = int(s.get("rang_max_origine", 30))
     for r in analysis.gaps(store, today, max_origin_rank=max_rank, targets=tuple(s.get("cibles", ["FR", "MA"]))):
-        if not keep(r) or (s.get("exclure_une_seule_vitrine", True) and r["une_seule_vitrine"]):
+        if not keep(r):
             continue
         days = table.days_ranked(r["app"], analysis.ORIGIN_ZONES, max_rank, since)
         if len(days) < min_days:
@@ -247,8 +249,11 @@ def arrivals(store: RawStore, today: date, names: dict[str, str], recent_days: i
 
 
 def observed_frequency(avail: dict, priors: Priors, horizon: int, until: date, need: int = 2,
-                       grace: int = 14) -> dict[str, list[int]]:
+                       grace: int = 14, by: str = "groupe") -> dict[str, list[int]]:
     """{groupe de pays: [arrivées, cas suivis]} : apps confirmées absentes, arrivées dans les `horizon` jours ?
+
+    by="groupe" : groupes de la loi a priori (UE_FR compte la France, la Belgique, la Suisse…), pour
+    remplacer la loi dans les prédictions ; by="vitrine" : une ligne par vitrine, un cas par app.
 
     Seuls comptent les cas dont l'issue est connue (horizon écoulé, relevé assez récent).
     Ce sont les arrivées datées par le radar lui-même, pas les dates de sortie d'Apple. Une app
@@ -256,7 +261,7 @@ def observed_frequency(avail: dict, priors: Priors, horizon: int, until: date, n
     """
     out: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     for (key, zone), pts in avail.items():
-        group = priors.group_of(zone)
+        group = priors.group_of(zone) if by == "groupe" else zone
         if group is None or not key.startswith("ios:"):
             continue
         streak, confirmed, arrival, seen = 0, None, None, False
@@ -493,7 +498,9 @@ def analyse(store: RawStore, today: date, cfg: dict[str, Any] | None = None, pri
     maturity = series.maturity(table.days, today, strength_window=int(cfg.get("force", {}).get("fenetre_jours", 10)),
                                min_points=int(cfg.get("force", {}).get("releves_min", 6)))
     h = int(cfg.get("prediction", {}).get("horizon_jours", 90))
-    freq = observed_frequency(avail, priors, h, today, need, int(cfg.get("resolution", {}).get("grace_jours", 14)))
+    grace = int(cfg.get("resolution", {}).get("grace_jours", 14))
+    freq = observed_frequency(avail, priors, h, today, need, grace)
+    freq_zone = observed_frequency(avail, priors, h, today, need, grace, by="vitrine")
     existing: set[tuple] = set()
     open_now: set[tuple] = set()
     board = None
@@ -518,8 +525,8 @@ def analyse(store: RawStore, today: date, cfg: dict[str, Any] | None = None, pri
         "sans_releve_disponibilite": len(unchecked), "sans_releve_exemples": [u["name"] for u in unchecked[:5]],
         "arrivees": arrivals(store, today, names),
         "fes": fes_view(store, today, cfg),
-        "frequence_observee": freq,
-        "repere": reference_line(freq, coh, h, int(cfg.get("prediction", {}).get("recalage_min_cas", 30)), priors),
+        "frequence_observee": freq, "frequence_par_vitrine": freq_zone,
+        "repere": reference_line(freq_zone, coh, h, int(cfg.get("prediction", {}).get("recalage_min_cas", 30))),
         "journal": {"a_ecrire": write, "deja_au_journal": already, "a_resoudre": resolve,
                     "bilan": board, "ecrites": 0, "resolues": 0},
     }
@@ -557,7 +564,7 @@ def lines(out: dict[str, Any]) -> list[str]:
     else:
         text = (f"Historique court : {_plural(m['releves'], 'jour')} de classements, du {_short_date(m['premier'])} "
                 f"au {_short_date(m['dernier'])}, et {_plural(m['jours_sans_releve'], 'jour')} sans relevé sur "
-                f"{m['fenetre_jours']}.")
+                f"{m.get('etendue_jours', m['fenetre_jours'])}.")
         if not m["force_testable"]:
             text += (f" Force du signal provisoire, sans note, jusqu'au {_short_date(m['force_testable_au_plus_tot'])}"
                      " au moins.")
@@ -628,10 +635,14 @@ def lines(out: dict[str, Any]) -> list[str]:
     return res[:MAX_LINES]
 
 
-def reference_line(freq: dict[str, list[int]], cohort: dict[str, Any] | None, horizon: int, min_cases: int,
-                   priors: Priors) -> str | None:
-    """Repère honnête sur les arrivées tardives : la mesure du radar si elle suffit, sinon le plancher Apple."""
-    own = {zone: freq.get(priors.group_of(zone) or "", [0, 0]) for zone in ("FR", "MA")}
+def reference_line(by_zone: dict[str, list[int]], cohort: dict[str, Any] | None, horizon: int,
+                   min_cases: int) -> str | None:
+    """Repère honnête sur les arrivées tardives : la mesure du radar si elle suffit, sinon le plancher Apple.
+
+    by_zone : observed_frequency(..., by="vitrine"), un cas par app dans la vitrine française ou marocaine
+    (pas le groupe de la loi a priori, qui mêlerait la Belgique à la France).
+    """
+    own = {zone: by_zone.get(zone, [0, 0]) for zone in ("FR", "MA")}
     if all(n >= min_cases for _, n in own.values()):
         return (f"Mesuré par le radar : en {horizon} jours, {own['FR'][0]} apps sur {own['FR'][1]} confirmées absentes "
                 f"sont arrivées en France, {own['MA'][0]} sur {own['MA'][1]} au Maroc.")
