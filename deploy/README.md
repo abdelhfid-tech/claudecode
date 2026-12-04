@@ -3,7 +3,10 @@
 Deux éléments, sur le même serveur :
 
 1. **Le radar** (Python, sans dépendance) collecte chaque jour et prépare les candidats du contenu réactif. Ses données restent sur le serveur, jamais sur GitHub : le dépôt est public.
-2. **Le flux n8n « Radar : contenu réactif »** reçoit ces candidats, demande à Claude d'en choisir un et de rédiger un brouillon, vous l'envoie sur Telegram, puis attend votre décision. Rien n'est publié sans vous (niveau A).
+2. **Trois flux n8n** :
+   - « Radar : contenu réactif » reçoit les candidats, demande à Claude d'en choisir un et de rédiger un brouillon, vous l'envoie sur Telegram, puis attend votre décision. Rien n'est publié sans vous (niveau A) ;
+   - « Radar : plan de la semaine » envoie chaque lundi le plan du magasin et ses brouillons ;
+   - « Radar : alerte d'erreur » vous prévient sur Telegram si l'un des deux autres échoue.
 
 ```
 cron (heure du serveur)           n8n
@@ -28,10 +31,13 @@ Durée d'installation : 30 à 45 minutes la première fois.
 Ouvrez un terminal sur le serveur : dans hPanel, VPS, puis « Terminal du navigateur », ou en SSH. Lancez :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/abdelhfid-tech/claudecode/claude/social-trends-europe-francophonie-qqsste/deploy/hostinger/install.sh -o install-radar.sh
+BRANCHE=claude/social-trends-europe-francophonie-qqsste   # « main » une fois cette branche fusionnée
+curl -fsSL "https://raw.githubusercontent.com/abdelhfid-tech/claudecode/$BRANCHE/deploy/hostinger/install.sh" -o install-radar.sh
 less install-radar.sh            # relisez le script avant de le lancer (q pour quitter)
-sudo bash install-radar.sh
+sudo BRANCH="$BRANCHE" bash install-radar.sh
 ```
+
+Le script retient la branche installée. Si elle disparaît de GitHub après une fusion, la mise à jour passe d'elle-même à `main`.
 
 Le script :
 - vérifie Python 3.11 ou plus, git et cron, et les installe s'il le faut (Ubuntu 22.04 ou 24.04, Debian 12) ;
@@ -39,26 +45,28 @@ Le script :
 - met les données dans `/var/lib/radar-decalage` et les journaux dans `/var/log/radar-decalage` ;
 - programme la collecte (fichier `/etc/cron.d/radar-decalage`) : chaque jour, toutes les 2 heures pour les tendances, et le lundi pour le relevé ville par ville (Paris, Lyon, Casablanca, Rabat, Marrakech, Fès, Tanger), le radar produits (Maroc, Dubaï) et le relevé assortiment (familles du magasin et écosystème de Fès).
 
-Premier relevé, tout de suite (environ 15 minutes) :
+`radar-run` tourne toujours sous l'utilisateur `radar`, même lancé en administrateur : `sudo radar-run …` suffit.
+
+Premier relevé, tout de suite (environ 25 minutes) :
 
 ```bash
-sudo -u radar radar-run collect
-sudo -u radar radar-run health      # état des sources : c'est le pilote de 14 jours
-sudo -u radar radar-run gaps        # premiers écarts de disponibilité des apps
-sudo -u radar radar-run collect --cadence weekly   # relevé ville par ville (environ 5 minutes)
-sudo -u radar radar-run villes --decalage casablanca:fes   # ce qui est installé à Casablanca et pas encore à Fès
-sudo -u radar radar-run produits --fes     # produits installés à Casablanca, pas encore à Fès
-sudo -u radar radar-run incitations --pays MA --pour produit_importe   # aides et freins à l'import au Maroc
-sudo -u radar radar-run assortiment        # familles du magasin : demandé à Fès, en avance à Casablanca, en ligne, à réduire
-sudo -u radar radar-run semaine            # plan de la semaine : magasin de Fès et vue d'ensemble du radar
-sudo -u radar radar-run initiatives --buyer FR --seller MA --scenario petit_ia   # vous et l'IA
+sudo radar-run collect
+sudo radar-run health      # état des sources : c'est le pilote de 14 jours
+sudo radar-run gaps        # premiers écarts de disponibilité des apps
+sudo radar-run collect --cadence weekly   # relevés du lundi : villes, produits, assortiment (environ 15 minutes)
+sudo radar-run villes --decalage casablanca:fes   # ce qui est installé à Casablanca et pas encore à Fès
+sudo radar-run produits --fes     # produits installés à Casablanca, pas encore à Fès
+sudo radar-run incitations --pays MA --pour produit_importe   # aides et freins à l'import au Maroc
+sudo radar-run assortiment        # familles du magasin : demandé à Fès, en avance à Casablanca, en ligne, à réduire
+sudo radar-run semaine            # plan de la semaine : magasin de Fès et vue d'ensemble du radar
+sudo radar-run initiatives --buyer FR --seller MA --scenario petit_ia   # vous et l'IA
 ```
 
-**Mise à jour** : relancez `sudo bash install-radar.sh`. Vos données, votre profil et vos réglages ne sont pas touchés.
+**Mise à jour** : relancez `sudo bash install-radar.sh`, puis réimportez les flux n8n s'ils ont changé. Vos données, votre profil et vos réglages ne sont pas touchés.
 
 **Profil** : `sudo -u radar nano /var/lib/radar-decalage/profile.toml` (pays vendeurs, langues, heures). Il reste sur le serveur.
 
-**Votre assortiment** : copiez `config/assortiment.toml` dans `/var/lib/radar-decalage/config/assortiment.toml` et remplacez les familles par les vôtres. Il reste sur le serveur, hors du dépôt public.
+**Votre assortiment** : copiez `config/assortiment.toml` dans `/var/lib/radar-decalage/config/assortiment.toml` (le dossier existe déjà) et remplacez les familles par les vôtres. Il reste sur le serveur, hors du dépôt public.
 
 ---
 
@@ -91,7 +99,7 @@ Le flux appelle l'API Claude une fois par jour, et une fois par tendance que vou
 | Tendance repérée | Basic Auth | un identifiant et un mot de passe de votre choix (le formulaire déclenche un appel payant) |
 | Claude : choisir et rédiger | Header Auth | Name : `x-api-key` ; Value : votre clé Anthropic |
 | Blotato : programmer | Header Auth | Name : `blotato-api-key` ; Value : votre clé Blotato (facultatif) |
-| Les 4 nœuds Telegram | Telegram API | le jeton de @BotFather |
+| Tous les nœuds Telegram | Telegram API | le jeton de @BotFather |
 
 4. Ouvrez le nœud **Réglages** et remplissez `telegram_chat_id`. Pour Blotato, voir l'étape 5.
 5. Activez (ou publiez) le flux.
@@ -103,18 +111,35 @@ Puis, sur le serveur :
 sudo nano /etc/radar-decalage.env
 # RADAR_N8N_WEBHOOK=https://<votre-n8n>/webhook/radar-reactif
 # RADAR_N8N_TOKEN=<le même jeton que dans n8n>
-sudo -u radar radar-run reactive --post      # test : vous devez recevoir un brouillon sur Telegram
+sudo radar-run liaison           # test : vous devez recevoir « Liaison OK » sur Telegram, sans appel à Claude
+sudo radar-run reactive --post   # les candidats du jour : un brouillon arrive si Claude en retient un
 ```
+
+`radar-run liaison` dit en clair ce qui ne va pas : n8n injoignable, jeton refusé (401), adresse de test au lieu de l'adresse de production (404).
 
 ### Le plan de la semaine (5 minutes de plus)
 
-Chaque lundi à 06:07 (heure du serveur), le radar envoie son plan de la semaine : le magasin de Fès (ce que la ville cherche, les saisons et leurs dates de commande, les professionnels à démarcher) et la vue d'ensemble du radar (tendances étrangères, apps absentes, produits, villes, initiatives digitales). Un second flux en tire des brouillons envoyés sur Telegram : 3 statuts WhatsApp, une publication Instagram, un message aux pros, une idée de contenu et une initiative à tester.
+Chaque lundi à 06:07 (heure du serveur), le radar envoie son plan de la semaine : le magasin de Fès (ce que la ville cherche, les saisons et leurs dates de commande, les professionnels à démarcher) et la vue d'ensemble du radar (tendances étrangères, apps absentes, produits, villes, initiatives digitales). Sur Telegram, vous recevez :
+- d'abord le plan du radar, écrit sans IA, en deux messages courts : saisons, produits à pousser, rayon, à annoncer en ligne, changements, professionnels et vue d'ensemble ;
+- puis les brouillons de Claude : 3 statuts WhatsApp, une publication Instagram, un message aux pros, une idée de contenu, une initiative à tester, et la liste « À vérifier ».
 
-1. Importez [`n8n/radar-plan-semaine.json`](n8n/radar-plan-semaine.json), choisissez les mêmes identifiants que pour le premier flux (Header Auth « X-Radar-Token », clé Anthropic, Telegram) et remplissez `telegram_chat_id` dans son nœud **Réglages**.
-2. Activez le flux, copiez l'adresse de production du nœud **Plan du radar** (elle se termine par `/webhook/radar-semaine`).
-3. Sur le serveur, ajoutez `RADAR_N8N_SEMAINE_WEBHOOK=<cette adresse>` dans `/etc/radar-decalage.env`, puis testez : `sudo -u radar radar-run semaine --post`.
+1. Importez [`n8n/radar-plan-semaine.json`](n8n/radar-plan-semaine.json), choisissez les mêmes identifiants que pour le premier flux (Header Auth « X-Radar-Token », clé Anthropic, Telegram).
+2. Dans son nœud **Réglages**, remplissez `telegram_chat_id` et décrivez votre commerce en une phrase (`commerce`). Cette phrase reste dans votre n8n, jamais dans le dépôt public.
+3. Activez le flux, copiez l'adresse de production du nœud **Plan du radar** (elle se termine par `/webhook/radar-semaine`).
+4. Sur le serveur, ajoutez `RADAR_N8N_SEMAINE_WEBHOOK=<cette adresse>` dans `/etc/radar-decalage.env`, puis testez : `sudo radar-run liaison --semaine`, et `sudo radar-run semaine --post`.
 
-Si Claude ne retient aucun candidat (par exemple un jour de sport et de célébrités), aucun message n'arrive : ce n'est pas une erreur. Pour un test sûr, utilisez le formulaire **Tendance repérée** (son adresse de production est dans le nœud).
+### L'alerte d'erreur (2 minutes de plus)
+
+1. Importez [`n8n/radar-alerte-erreur.json`](n8n/radar-alerte-erreur.json), choisissez l'identifiant Telegram et remplissez `telegram_chat_id` dans son nœud **Réglages**. Enregistrez-le (inutile de l'activer).
+2. Dans chacun des deux autres flux : menu **Settings** du flux, puis **Error workflow** : choisissez « Radar : alerte d'erreur ».
+
+### Quand quelque chose échoue
+
+- **Claude ne répond pas** (clé refusée, service saturé) : deux essais, puis un message Telegram le dit. Le lundi, le plan du radar est déjà parti : seuls les brouillons manquent.
+- **Claude refuse ou répond de façon illisible** : un message Telegram le dit.
+- **Claude ne retient aucun candidat** (un jour de sport et de célébrités) : rien n'arrive ce jour-là. Au bout de 7 jours sans brouillon, un court message le dit.
+- **Un nœud du flux échoue** (Telegram, Blotato) : le flux « alerte d'erreur » vous prévient.
+- **n8n est injoignable** : rien ne peut arriver sur Telegram. Le radar le note dans son journal : `sudo tail /var/log/radar-decalage/reactive.log`.
 
 ---
 
@@ -137,9 +162,9 @@ Le nœud n8n officiel de Blotato (`@blotato/n8n-nodes-blotato`) peut remplacer l
 
 - **06:47** (heure du serveur, UTC le plus souvent) : le radar envoie les candidats du jour. Si Claude en retient un, vous recevez le brouillon sur Telegram avec un lien vers un formulaire. Choisissez « Programmer » ou « Rejeter ». Sans réponse sous 48 heures, rien n'est publié.
 - **Quand vous voyez une tendance** (TikTok, Instagram) : remplissez le formulaire **Tendance repérée**. Environ 15 minutes par semaine.
-- **Lundi 06:07** : le plan de la semaine arrive sur Telegram, avec ses brouillons. Sans le flux, `sudo -u radar radar-run semaine` l'affiche dans le terminal.
-- **Alerte** : si une source du radar répond moins de 90 % des jours, un message Telegram vous prévient.
-- **Bilan du pilote** : `sudo -u radar radar-run health --days 14`.
+- **Lundi 06:07** : le plan de la semaine arrive sur Telegram, avec ses brouillons. Sans le flux, `sudo radar-run semaine` l'affiche dans le terminal.
+- **Alerte** : si une source n'a plus de relevé complet depuis plus de 2 jours (plus de 8 pour un relevé du lundi), ou si les relevés du contenu réactif ont plus de 3 jours, un message Telegram vous prévient. Il est rappelé tous les 3 jours tant que le problème dure, pas chaque matin.
+- **Bilan du pilote** : `sudo radar-run health --days 14`.
 
 ## Règles respectées
 

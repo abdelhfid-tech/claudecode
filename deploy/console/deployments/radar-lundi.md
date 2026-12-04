@@ -14,4 +14,4 @@ budget:
   max_list_cost: {amount: "500", currency: USD}   # 5 $ par lundi au plus ; à ajuster après le premier essai
 ---
 
-Lance le radar de la semaine : installation, collecte, calcul, rapport, mise à jour de la mémoire, puis le résumé en 15 lignes.
+Lance le radar de la semaine : installation, collecte, calcul, rapport, mise à jour de la mémoire, envoi sur Telegram si webhook.txt existe, puis le résumé en 15 lignes.
