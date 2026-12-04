@@ -100,11 +100,18 @@ def test_la_detection_des_commandes_citees():
     assert citees(texte) == {"semaine", "termes", "fiche", "collect", "health", "inconnue", "ventes"}
 
 
+def yaml_simple(valeur: str) -> bool:
+    """Une valeur YAML sans guillemets ne doit pas contenir « : » suivi d'une espace : un lecteur strict
+    y verrait une nouvelle clé et refuserait l'en-tête."""
+    return valeur.startswith(('"', "'")) or ": " not in valeur
+
+
 @pytest.mark.parametrize("chemin", SKILLS, ids=lambda p: str(p.relative_to(REPO)))
 def test_chaque_skill_a_le_nom_de_son_dossier_et_une_description(chemin):
     champs = entete(chemin)
     assert champs.get("name") == chemin.parent.name
     assert len(champs.get("description", "")) > 40
+    assert all(yaml_simple(v) for v in champs.values()), f"{chemin} : « : » dans une valeur sans guillemets"
 
 
 @pytest.mark.parametrize("chemin", AGENTS, ids=lambda p: p.name)
@@ -112,6 +119,7 @@ def test_chaque_agent_a_un_nom_et_une_description(chemin):
     champs = entete(chemin)
     assert champs.get("name") == chemin.stem
     assert len(champs.get("description", "")) > 40
+    assert all(yaml_simple(v) for v in champs.values()), f"{chemin} : « : » dans une valeur sans guillemets"
 
 
 def test_chaque_skill_du_plugin_figure_dans_son_readme():

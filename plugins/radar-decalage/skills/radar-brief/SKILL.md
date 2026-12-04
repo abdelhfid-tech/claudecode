@@ -1,6 +1,6 @@
 ---
 name: radar-brief
-description: Brief stratégique d'une opportunité du radar (une tendance, un pays acheteur, un pays vendeur) : preuves datées, statut et fenêtre, portes, trois initiatives au plus, hypothèse de demande, test de demande à 20 h et 150 € au plus, plan de canal, conformité, prédiction à journaliser. À utiliser quand l'utilisateur demande un brief ou veut instruire un candidat.
+description: Brief stratégique d'une opportunité du radar (une tendance, un pays acheteur, un pays vendeur). Il donne les preuves datées, le statut et la fenêtre, les portes, trois initiatives au plus, l'hypothèse de demande, un test de demande à 20 h et 150 € au plus, le plan de canal, la conformité et une prédiction à journaliser. À utiliser quand l'utilisateur demande un brief ou veut instruire un candidat.
 argument-hint: "<tendance ou app> <pays acheteur> [pays vendeur]"
 ---
 

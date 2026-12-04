@@ -2,7 +2,7 @@
 
 Le radar repère ce qui monte aux USA, dans le Golfe et en Chine. Il mesure si cela arrive en France, au Maroc et à Fès. Chaque lundi, il en tire le plan de la semaine d'un commerce de Fès, et des initiatives digitales réalisables avec Claude Code. Le plan complet du projet est dans [docs/PLAN.md](../../docs/PLAN.md).
 
-Le paquet Python `radar` vit dans ce plugin. Il n'utilise que la bibliothèque standard (Python 3.11 ou plus) et 31 commandes.
+Le paquet Python `radar` vit dans ce plugin. Il n'utilise que la bibliothèque standard (Python 3.11 ou plus) et compte 31 commandes.
 
 ## Installer
 
