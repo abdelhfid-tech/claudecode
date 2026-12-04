@@ -196,3 +196,39 @@ def test_a_cut_city_survey_reuses_last_week_and_warns(tmp_path):
     rows = villes.table(store, cfg={"cities": CITIES})
     assert len(rows) == 4 and sum(1 for r in rows if r["repris_du"] == "2026-11-30") == 3
     assert "incomplet" in rows[0]["avertissement"]
+
+
+# ---- revue de la chaîne du magasin (R1)
+
+def test_a_city_google_says_nothing_about_is_not_measured_not_absent(tmp_path):
+    store = RawStore(tmp_path)
+    store.append("autocomplete_villes", [
+        city_rec("tiktok shop", "fes", "tiktok shop fès", ["tiktok shop fes", "tiktok shop fes prix", "tiktok shop fes avis",
+                                                           "tiktok shop fes livraison"]),
+        city_rec("tiktok shop", "casablanca", "tiktok shop casablanca", ["tiktok shop", "tiktok shop maroc"]),
+        city_rec("padel", "casablanca", "padel casablanca", ["padel casablanca", "padel casablanca prix",
+                                                             "padel casablanca club", "padel casablanca avis"]),
+        city_rec("padel", "fes", "padel fès", ["padel tennis", "padel raquette"]),
+        city_rec("hyrox", "casablanca", "hyrox casablanca", ["hyrox casablanca prix", "hyrox casablanca 2026",
+                                                             "hyrox casablanca inscription"]),
+        city_rec("hyrox", "fes", "hyrox fès", ["fes hotel"]),
+    ], date(2026, 11, 30))
+    rows = {(r["sujet"], r["ville_id"]): r for r in villes.table(store, cfg={"cities": CITIES})}
+    assert rows[("tiktok shop", "casablanca")]["statut"] == "non mesurée" and rows[("tiktok shop", "casablanca")]["niveau"] == 0
+    assert rows[("padel", "fes")]["statut"] == "non mesurée"
+    assert rows[("hyrox", "fes")]["statut"] == "absente"          # Google répond pour Fès, pas pour hyrox
+    lst = list(rows.values())
+    assert villes.lags(lst, "fes", "casablanca") == []            # pas « absente à Casablanca »
+    assert [x["sujet"] for x in villes.lags(lst, "casablanca", "fes")] == ["hyrox"]
+    text = villes.render(lst)
+    assert "? non mesurée" in text
+    assert next(l for l in text.splitlines() if l.startswith("padel")).split()[1:] == ["●●●", "?"]
+
+
+def test_the_city_cap_covers_every_planned_subject(workspace):
+    from radar import settings
+    from radar.watchlist import load_terms
+    cfg = settings.load("sources")["source"]["autocomplete_villes"]
+    dropped = []
+    plan_city_queries(load_terms(), cfg["trades"], cfg["cities"], int(cfg["max_queries"]), cfg.get("ignorer", []), dropped)
+    assert dropped == []
