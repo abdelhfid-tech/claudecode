@@ -1,0 +1,230 @@
+{
+ "a_pousser": [
+  {
+   "alignement": 88,
+   "concept": "theiere",
+   "exemples": "theiere fès prix ; theiere fes magasin ; theiere fès medina",
+   "faisabilite": 85,
+   "famille": "Cuisine",
+   "fes": "installé",
+   "maroc": "en train d'arriver",
+   "pourquoi": "cherché à Fès (installé) ; Ramadan : commander ; recherches : prix",
+   "rentabilite": 76,
+   "risques": [],
+   "terme": "theiere"
+  },
+  {
+   "alignement": 29,
+   "concept": "pyjama-satin",
+   "exemples": "pyjama satin maroc livraison ; pyjama satin maroc prix",
+   "faisabilite": 85,
+   "famille": "Nuit",
+   "fes": "absent",
+   "maroc": "en train d'arriver",
+   "pourquoi": "cherché au Maroc sans nom de ville ; recherches : en_ligne, prix",
+   "rentabilite": 68,
+   "risques": [],
+   "terme": "pyjama satin"
+  }
+ ],
+ "alertes": [
+  "contrefaçon possible"
+ ],
+ "cadeau_entreprise": null,
+ "changements": {
+  "baisse": [],
+  "monte": [
+   {
+    "avant": "à peine",
+    "concept": "theiere",
+    "maintenant": "installé",
+    "maroc_avant": "en train d'arriver",
+    "maroc_maintenant": "en train d'arriver",
+    "terme": "theiere"
+   }
+  ],
+  "releve_precedent": "2026-11-30"
+ },
+ "en_ligne": [
+  {
+   "alignement": 26,
+   "concept": "crocs",
+   "exemples": "crocs casablanca prix ; crocs casa magasin",
+   "faisabilite": 61,
+   "famille": "Nuit",
+   "fes": "absent",
+   "maroc": "absent",
+   "pourquoi": "installé à Casablanca, pas encore à Fès ; recherches : prix",
+   "rentabilite": 68,
+   "risques": [
+    "contrefaçon possible"
+   ],
+   "terme": "crocs"
+  },
+  {
+   "alignement": 29,
+   "concept": "pyjama-satin",
+   "exemples": "pyjama satin maroc livraison ; pyjama satin maroc prix",
+   "faisabilite": 85,
+   "famille": "Nuit",
+   "fes": "absent",
+   "maroc": "en train d'arriver",
+   "pourquoi": "cherché au Maroc sans nom de ville ; recherches : en_ligne, prix",
+   "rentabilite": 68,
+   "risques": [],
+   "terme": "pyjama satin"
+  }
+ ],
+ "generated_at": "2026-12-07T06:07:00+00:00",
+ "hors_rayon": [
+  {
+   "famille": "Hygiène",
+   "fes": "en train d'arriver",
+   "intentions": [
+    "prix"
+   ],
+   "maroc": "en train d'arriver",
+   "risques": [],
+   "terme": "shampoing"
+  }
+ ],
+ "kind": "plan_semaine",
+ "magasin": [
+  {
+   "alignement": 88,
+   "concept": "theiere",
+   "exemples": "theiere fès prix ; theiere fes magasin ; theiere fès medina",
+   "faisabilite": 85,
+   "famille": "Cuisine",
+   "fes": "installé",
+   "maroc": "en train d'arriver",
+   "pourquoi": "cherché à Fès (installé) ; Ramadan : commander ; recherches : prix",
+   "rentabilite": 76,
+   "risques": [],
+   "terme": "theiere"
+  }
+ ],
+ "pros": [
+  {
+   "coffret": "Naissance",
+   "exemples": "clinique fès urgence ; clinique fes maternite ; clinique fès atlas",
+   "niveau": "installé",
+   "secteur": "clinique"
+  }
+ ],
+ "releve": "2026-12-07",
+ "saisons": [
+  {
+   "action": "commander avant le 2026-12-28 (21 jours)",
+   "approximatif": false,
+   "date_limite_commande": "2026-12-28",
+   "debut": "2027-02-08",
+   "fin": "2027-03-09",
+   "id": "ramadan",
+   "label": "Ramadan",
+   "statut": "commander"
+  }
+ ],
+ "saisons_produits": {
+  "ramadan": [
+   "theiere"
+  ]
+ },
+ "semaine_du": "2026-12-07",
+ "version": 1,
+ "vision": {
+  "apps_absentes": [],
+  "casablanca_vers_fes": [],
+  "erreurs": [
+   "villes : 'label'"
+  ],
+  "initiatives_france": [
+   {
+    "chance_12_mois": 0.1,
+    "heures_24_mois": 210,
+    "id": "atelier_n8n",
+    "initiative": "atelier n8n",
+    "moyenne_24_mois": 1873,
+    "net_par_mois_si_ca_marche": 1262
+   },
+   {
+    "chance_12_mois": 0.15,
+    "heures_24_mois": 306,
+    "id": "service_automatisation_prix_fixe",
+    "initiative": "service automatisation prix fixe",
+    "moyenne_24_mois": 3124,
+    "net_par_mois_si_ca_marche": 1584
+   },
+   {
+    "chance_12_mois": 0.2,
+    "heures_24_mois": 702,
+    "id": "ia_verticale_tpe",
+    "initiative": "ia verticale tpe",
+    "moyenne_24_mois": 8523,
+    "net_par_mois_si_ca_marche": 2970
+   },
+   {
+    "chance_12_mois": 0.12,
+    "heures_24_mois": 480,
+    "id": "donnees_api",
+    "initiative": "donnees api",
+    "moyenne_24_mois": 2611,
+    "net_par_mois_si_ca_marche": 2079
+   },
+   {
+    "chance_12_mois": 0.05,
+    "heures_24_mois": 220,
+    "id": "modeles_notion_canva",
+    "initiative": "modeles notion canva",
+    "moyenne_24_mois": 587,
+    "net_par_mois_si_ca_marche": 871
+   }
+  ],
+  "initiatives_maroc": [
+   {
+    "chance_12_mois": 0.12,
+    "heures_24_mois": 480,
+    "id": "donnees_api",
+    "initiative": "donnees api",
+    "moyenne_24_mois": 2745,
+    "net_par_mois_si_ca_marche": 2079
+   },
+   {
+    "chance_12_mois": 0.1,
+    "heures_24_mois": 210,
+    "id": "atelier_n8n",
+    "initiative": "atelier n8n",
+    "moyenne_24_mois": 442,
+    "net_par_mois_si_ca_marche": 316
+   },
+   {
+    "chance_12_mois": 0.15,
+    "heures_24_mois": 306,
+    "id": "service_automatisation_prix_fixe",
+    "initiative": "service automatisation prix fixe",
+    "moyenne_24_mois": 790,
+    "net_par_mois_si_ca_marche": 396
+   },
+   {
+    "chance_12_mois": 0.2,
+    "heures_24_mois": 702,
+    "id": "ia_verticale_tpe",
+    "initiative": "ia verticale tpe",
+    "moyenne_24_mois": 2194,
+    "net_par_mois_si_ca_marche": 742
+   },
+   {
+    "chance_12_mois": 0.05,
+    "heures_24_mois": 220,
+    "id": "modeles_notion_canva",
+    "initiative": "modeles notion canva",
+    "moyenne_24_mois": 570,
+    "net_par_mois_si_ca_marche": 871
+   }
+  ],
+  "paris_vers_casablanca": [],
+  "produits_casablanca_avant_fes": [],
+  "scenario": "petit_ia",
+  "tendances": []
+ }
+}

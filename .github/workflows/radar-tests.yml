@@ -1,4 +1,4 @@
-# Tests du radar et du flux n8n, sans aucun appel réseau. Le dépôt est public : rien n'est
+# Tests du radar et des flux n8n, sans aucun appel réseau. Le dépôt est public : rien n'est
 # collecté ni publié ici. La collecte tourne sur votre serveur (voir deploy/README.md).
 name: radar-tests
 
@@ -6,7 +6,7 @@ on:
   push:
     paths: ["plugins/**", "deploy/**", ".github/workflows/radar-tests.yml"]
   pull_request:
-    paths: ["plugins/**", "deploy/**"]
+    paths: ["plugins/**", "deploy/**", ".github/workflows/radar-tests.yml"]
 
 permissions:
   contents: read
@@ -15,25 +15,47 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # La plus ancienne et la plus récente des versions acceptées par deploy/hostinger/radar-run.
+        python-version: ["3.11", "3.13"]
+    env:
+      # Termes propres à votre commerce (nom, adresse, fournisseurs…), jamais écrits dans ce dépôt public :
+      # un secret GitHub (Settings, Secrets and variables, Actions) au format d'une expression régulière,
+      # par exemple « terme1|terme2 ». Sans ce secret, le contrôle est sauté.
+      TERMES_PRIVES: ${{ secrets.TERMES_PRIVES }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Outils de test
+        run: python -m pip install --quiet pytest ruff
+      - name: Compilation stricte (un avertissement est une erreur)
+        run: python -W error -m compileall -q plugins/radar-decalage/radar deploy/console deploy/n8n/build.py
+      - name: Erreurs de syntaxe et noms indéfinis
+        run: ruff check --no-cache --select E9,F63,F7,F82 plugins deploy
       - name: Tests du radar
-        run: |
-          python -m pip install --quiet pytest
-          cd plugins/radar-decalage && python -m pytest -q
-      - name: Nœuds du flux n8n
-        run: node deploy/n8n/test_nodes.mjs
-      - name: Le flux n8n correspond à ses sources
+        run: cd plugins/radar-decalage && python -m pytest -q
+      - name: Les flux n8n correspondent à leurs sources
         run: |
           python deploy/n8n/build.py
-          git diff --exit-code deploy/n8n/radar-contenu-reactif.json
+          git diff --exit-code deploy/n8n/
+          test -z "$(git status --porcelain deploy/n8n/)"
+      - name: Nœuds des flux n8n
+        run: node deploy/n8n/test_nodes.mjs
       - name: Scripts d'installation
         run: |
           bash -n deploy/hostinger/install.sh
           sh -n deploy/hostinger/radar-run
+      - name: Aucun terme privé dans deploy/ ni plugins/
+        if: env.TERMES_PRIVES != ''
+        run: |
+          if git grep -lqiE "$TERMES_PRIVES" -- deploy plugins; then
+            echo "Un terme du secret TERMES_PRIVES apparaît dans deploy/ ou plugins/. Cherchez-le en local avec git grep." >&2
+            exit 1
+          fi

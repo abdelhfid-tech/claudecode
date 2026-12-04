@@ -19,8 +19,14 @@ const REGLAGES = {
     // { accountId: "67890", platform: "threads", langue: "ary_latin" },
   ],
 
-  // Alerte Telegram quand une source du radar répond moins de 90 % des jours (après 3 jours observés).
+  // Alerte Telegram quand une source du radar n'a plus de relevé complet (plus de 2 jours pour une
+  // source quotidienne, plus de 8 pour une source du lundi). Une même alerte est rappelée tous les
+  // rappel_alerte_jours jours, pas chaque matin.
   alerte_sante: true,
+  rappel_alerte_jours: 3,
+
+  // Sans brouillon depuis ce nombre de jours, un court message le dit (une fois par période).
+  silence_jours: 7,
 };
 
 return $input.all().map((item) => ({ json: { ...item.json, settings: REGLAGES } }));

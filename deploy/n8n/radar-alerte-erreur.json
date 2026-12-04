@@ -1,0 +1,102 @@
+{
+  "name": "Radar : alerte d'erreur",
+  "nodes": [
+    {
+      "id": "ab4a394c-4bbe-5b94-8959-1f5067db3640",
+      "name": "Erreur dans un flux",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c5bfac74-6d2f-5ab8-9712-17b55c774eb9",
+      "name": "Réglages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Réglages du flux « Radar : alerte d'erreur ». Modifiez seulement cet objet.\n// Ce flux prévient sur Telegram quand un autre flux du radar échoue : choisissez-le comme\n// « Error workflow » dans les réglages (Settings) des flux « contenu réactif » et « plan de la semaine ».\nconst REGLAGES = {\n  // Votre identifiant de discussion Telegram (le même que pour les autres flux).\n  telegram_chat_id: \"\",\n};\n\nreturn $input.all().map((item) => ({ json: { ...item.json, settings: REGLAGES } }));\n"
+      }
+    },
+    {
+      "id": "62b2c8df-57b6-5b32-b1f8-ef3d2fd2e487",
+      "name": "Composer l'alerte",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Compose l'alerte quand un flux du radar échoue (déclencheur « Error Trigger » de n8n).\nconst e = $input.first().json;\nconst flux = (e.workflow && e.workflow.name) || \"inconnu\";\nconst ex = e.execution || {};\nconst err = ex.error || (e.trigger && e.trigger.error) || {};\nconst noeud = ex.lastNodeExecuted || (err.node && err.node.name) || \"inconnu\";\nconst lignes = [\n  `n8n : le flux « ${flux} » a échoué au nœud « ${noeud} ».`,\n  `Erreur : ${String(err.message || err.description || \"inconnue\").slice(0, 300)}`,\n];\nif (ex.url) lignes.push(`Exécution : ${ex.url}`);\nlignes.push(\"Rien n'a été publié. Relancez l'exécution depuis n8n une fois le problème réglé.\");\nreturn [{ json: { text: lignes.join(\"\\n\") } }];\n"
+      }
+    },
+    {
+      "id": "b4e521f2-ba3c-5363-949a-50be39688e80",
+      "name": "Telegram : erreur n8n",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "chatId": "={{ $('Réglages').first().json.settings.telegram_chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Erreur dans un flux": {
+      "main": [
+        [
+          {
+            "node": "Réglages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Réglages": {
+      "main": [
+        [
+          {
+            "node": "Composer l'alerte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Composer l'alerte": {
+      "main": [
+        [
+          {
+            "node": "Telegram : erreur n8n",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

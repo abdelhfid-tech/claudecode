@@ -13,3 +13,5 @@ config:
       - trends.google.com           # tendances du jour
       - itunes.apple.com            # disponibilité des apps
       - rss.marketingtools.apple.com  # classements App Store
+      # Pour recevoir le plan sur Telegram : ajoutez dans la Console l'hôte de VOTRE n8n
+      # (par exemple n8n.votre-domaine.com). Il n'est pas écrit ici : le dépôt est public.
