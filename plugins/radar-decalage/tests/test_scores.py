@@ -106,6 +106,16 @@ def test_product_absent_in_fes_only_counts_when_casablanca_searches_it():
     assert scores.product_scores(casa, cfg)["alignement"] == 65
 
 
+def test_fes_not_measured_is_not_the_widest_gap():
+    # Google ne dit rien de Fès : on ne sait pas si le produit y manque, l'écart ne compte pas.
+    cfg = scores.load_config()
+    casa = {"niveau_casablanca": 3, "niveau_fes": 0, "citations": 0, "casablanca": "installé", "fes": "non mesuré",
+            "risques": ""}
+    blind = scores.product_scores({**casa, "mesure_fes": False}, cfg)
+    assert blind["alignement"] == 40 and "Fès non mesuré" in blind["pourquoi_alignement"]
+    assert scores.product_scores({**casa, "mesure_fes": True, "fes": "absent"}, cfg)["alignement"] == 65
+
+
 def test_unknown_product_category_is_not_a_free_hundred():
     cfg = scores.load_config()
     base = {"niveau_casablanca": 3, "niveau_fes": 0, "citations": 2, "casablanca": "installé", "fes": "absent", "risques": ""}
