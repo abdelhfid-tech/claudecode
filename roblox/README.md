@@ -24,7 +24,8 @@ DÉVOILÉ avant 60 secondes, la caravane fermée de 4 places et l'invitation d'u
    commence, **au tour par tour**, avec les règles du jeu web ISNAD 2.50 : chacun prend sa place
    dans la ligne, la caméra se fixe, une frise en haut montre qui joue et dans quel ordre.
 4. À ton tour, tu choisis : **Frapper**, **Courage**, **Patience**, **Savoir** (touches 1 à 4) ou
-   **Garde** (5). Chaque chimère cache une faille parmi les quatre premiers coups ; la trouver lui
+   **Garde** (5). Ton personnage court jusqu'à la chimère, frappe, puis revient à sa place.
+   Chaque chimère cache une faille parmi les quatre premiers coups ; la trouver lui
    ôte un voile, et au dernier voile, éclair **DÉVOILÉ** : elle perd son tour et prend plus de
    coups. La **Niyya** monte d'un point à chaque tour ; **Élan** (Q, ou Y à la manette) la dépense
    pour frapper jusqu'à quatre fois d'un coup. On vise une chimère en cliquant ou en la touchant.
@@ -123,7 +124,8 @@ Dans Studio :
       voyelle seule ; ligne mixte français-arabe lisible.
 - [ ] Un joueur qui découvre le jeu obtient son premier DÉVOILÉ avant 60 secondes (ligne
       `étape 4 (PremierDevoile) après … s` dans *Output*).
-- [ ] Le combat : chacun est placé dans la ligne et ne bouge plus ; la frise montre le bon ordre ;
+- [ ] Le combat : chacun est placé dans la ligne ; à son tour, il court jusqu'à la chimère avec
+      l'animation de course de son avatar, frappe et revient à sa place ; la frise montre le bon ordre ;
       les cinq boutons et l'Élan répondent, au clic comme aux touches 1 à 5 et Q ; cliquer une
       chimère la vise (flèche dorée au-dessus d'elle).
 - [ ] À deux (Clients and Servers) : chacun a son murmure ; on voit le tour de l'autre ; le Mirage

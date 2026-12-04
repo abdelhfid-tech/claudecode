@@ -464,8 +464,97 @@ local function trait(depuis: Vector3, vers: Vector3, couleur: Color3, duree: num
 	end)
 end
 
--- Le témoin s'élance vers sa cible et revient (seulement à l'écran de chacun : le serveur le tient
--- immobile à sa place).
+-- Le témoin court jusqu'à sa cible, frappe, puis revient à sa place. Seulement à l'écran de
+-- chacun : le serveur le tient immobile dans la ligne, et chaque client joue la même course.
+local places: { [string]: CFrame } = {} -- la place dans la ligne de ceux qui en sont partis
+local pistesCourse: { [Model]: AnimationTrack } = setmetatable({}, { __mode = "k" }) :: any
+
+-- L'animation de course du personnage lui-même (son pack d'animations s'il en a un).
+local function pisteCourse(id: string): AnimationTrack?
+	local personnage = personnageDe(id)
+	if not personnage then
+		return nil
+	end
+	local deja = pistesCourse[personnage]
+	if deja then
+		return deja
+	end
+	local humanoide = personnage:FindFirstChildOfClass("Humanoid")
+	local animateur = humanoide and humanoide:FindFirstChildOfClass("Animator")
+	local animate = personnage:FindFirstChild("Animate")
+	local dossier = animate and animate:FindFirstChild("run")
+	local animation = dossier and dossier:FindFirstChildOfClass("Animation")
+	if not animateur or not animation then
+		return nil
+	end
+	local ok, piste = pcall(function()
+		return (animateur :: Animator):LoadAnimation(animation :: Animation)
+	end)
+	if not ok or not piste then
+		return nil
+	end
+	piste.Priority = Enum.AnimationPriority.Action
+	pistesCourse[personnage] = piste
+	return piste
+end
+
+local function courirJusque(id: string, but: CFrame, duree: number, final: CFrame?)
+	local r = racineDe(id)
+	if not r then
+		return
+	end
+	local piste = pisteCourse(id)
+	if piste then
+		piste:Play(0.1, 1, 1.3)
+	end
+	local course = TweenService:Create(r, TweenInfo.new(duree, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { CFrame = but })
+	course.Completed:Connect(function(etat)
+		if piste then
+			piste:Stop(0.15)
+		end
+		if final and etat == Enum.PlaybackState.Completed then
+			r.CFrame = final
+		end
+	end)
+	course:Play()
+end
+
+-- On s'arrête à portée de coup, devant la chimère (plus loin du Mirage, plus large).
+local function courirVers(id: string, idCible: string)
+	local r = racineDe(id)
+	local c = corpsDe(idCible)
+	if not r or not c then
+		return
+	end
+	local origine = places[id] or r.CFrame
+	places[id] = origine
+	local depart = r.Position
+	local direction = Vector3.new(c.Position.X - depart.X, 0, c.Position.Z - depart.Z)
+	if direction.Magnitude < 0.1 then
+		return
+	end
+	local d = definitionDe(idCible)
+	local arret = math.max(0, direction.Magnitude - (if d and not d.sbire then 6 else 4))
+	local position = Vector3.new(depart.X, origine.Y, depart.Z) + direction.Unit * arret
+	courirJusque(id, CFrame.lookAt(position, position + direction.Unit), Config.DUREES.frappe * 0.85)
+end
+
+local function revenirTous()
+	for id, origine in places do
+		places[id] = nil
+		local r = racineDe(id)
+		if r then
+			local retour = Vector3.new(origine.X - r.Position.X, 0, origine.Z - r.Position.Z)
+			if retour.Magnitude > 0.1 then
+				courirJusque(id, CFrame.lookAt(origine.Position, origine.Position + retour.Unit), 0.45, origine)
+			else
+				r.CFrame = origine
+			end
+		end
+	end
+end
+
+-- Le coup : un pas vif vers la chimère, puis retour.
 local function elancer(id: string, vers: Vector3)
 	local r = racineDe(id)
 	if not r then
@@ -476,11 +565,11 @@ local function elancer(id: string, vers: Vector3)
 	if direction.Magnitude < 0.1 then
 		return
 	end
-	local avant = origine + direction.Unit * 3
-	local aller = TweenService:Create(r, TweenInfo.new(0.14, Enum.EasingStyle.Quad), { CFrame = avant })
+	local avant = origine + direction.Unit * 1.5
+	local aller = TweenService:Create(r, TweenInfo.new(0.1, Enum.EasingStyle.Quad), { CFrame = avant })
 	aller:Play()
 	aller.Completed:Connect(function()
-		TweenService:Create(r, TweenInfo.new(0.24, Enum.EasingStyle.Quad), { CFrame = origine }):Play()
+		TweenService:Create(r, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { CFrame = origine }):Play()
 	end)
 end
 
@@ -924,14 +1013,12 @@ local function jouerEvenement(ev: { [string]: any })
 			majFrise(vue :: any)
 		end
 	elseif ev.type == "frappe" then
-		local vers = positionDe(ev.cible)
-		if vers then
-			elancer(ev.acteur, vers)
-		end
+		courirVers(ev.acteur, ev.cible)
 		flotter(ev.acteur, t("bouton_" .. ev.element), COULEURS[ev.element] or SABLE)
 	elseif ev.type == "coup" then
 		local depuis, vers = positionDe(ev.acteur), positionDe(ev.cible)
 		if depuis and vers then
+			elancer(ev.acteur, vers)
 			trait(depuis, vers, COULEURS[ev.element] or SABLE, 0.16, 0.7)
 		end
 		task.delay(0.16, function()
@@ -1001,6 +1088,7 @@ local function jouerEvenement(ev: { [string]: any })
 		flotter(ev.acteur, t("statut_revoile"), SABLE)
 		montrerVoiles(ev.acteur, ev.voiles)
 	elseif ev.type == "vague" then
+		revenirTous()
 		options.raconter({ "legende_mirage" })
 	end
 	task.wait((d[ev.type] or 0) + (if ev.type == "coup" and ev.voile == "devoile" then d.devoile else 0))
@@ -1019,6 +1107,7 @@ local function lire()
 			for _, ev in donnees.evenements do
 				jouerEvenement(ev)
 			end
+			revenirTous()
 			appliquerVue(donnees.vue)
 			if dansLeCombat then
 				if donnees.attente == joueur.UserId then
@@ -1165,6 +1254,14 @@ function Bataille.quitter()
 	dansLeCombat = false
 	monTour = false
 	vue = nil
+	-- Ceux qui étaient en pleine course reprennent leur place avant d'être libérés.
+	for id, origine in places do
+		places[id] = nil
+		local r = racineDe(id)
+		if r then
+			r.CFrame = origine
+		end
+	end
 	if marque then
 		marque:Destroy()
 		marque = nil

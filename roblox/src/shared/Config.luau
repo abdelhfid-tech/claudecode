@@ -30,7 +30,7 @@ local Config = {
 	-- Le temps de jouer chaque événement à l'écran ; le serveur attend la somme avant la suite.
 	DUREES = {
 		tour = 0.3,
-		frappe = 0.2,
+		frappe = 0.5,
 		coup = 0.55,
 		devoile = 1.1, -- en plus du coup qui dévoile
 		garde = 0.7,

@@ -210,7 +210,7 @@ const D = {
 };
 // Réglages repris de src/shared/Config.luau
 const C = { RAYON: 26, PAS: 8, P_DEFAIT: 1.5, P_FIN: 5, ECRIT: 0.035, LIRE: 3.5, MARCHE: 16, COURSE: 26, POUSSIERE: 20, PAUSE_VAGUE: 2.5,
-  DUREES: { tour: 0.3, frappe: 0.2, coup: 0.55, devoile: 1.1, garde: 0.7, competence: 1.1, recul: 0.4, assis: 1, releve: 1, revoile: 1, dissipee: 0.6, attend: 0.8 } };
+  DUREES: { tour: 0.3, frappe: 0.5, coup: 0.55, devoile: 1.1, garde: 0.7, competence: 1.1, recul: 0.4, assis: 1, releve: 1, revoile: 1, dissipee: 0.6, attend: 0.8 } };
 // Physique de Roblox par défaut : gravité 196,2 studs/s², saut de 7,2 studs.
 const GRAVITE = 196.2, ELAN = Math.sqrt(2 * 196.2 * 7.2), CHAMP = 60, CHAMP_COURSE = 67;
 const ETAPES = ["Arrivee", "PremierPas", "Rencontre", "PremierDevoile", "FinEssai"];
@@ -981,7 +981,7 @@ function flotter(position, texte, couleur, grand) {
 }
 function positionDe(id) {
   const m = chimeres3d[id]; if (m) return m.g.position.clone();
-  const w = temoinDe(id); return w ? V(w.pos.x, w.y + 3.4, w.pos.z) : null;
+  const w = temoinDe(id); return w ? V(w.pos.x + (w.ecart ? w.ecart.x : 0), w.y + 3.4, w.pos.z + (w.ecart ? w.ecart.z : 0)) : null;
 }
 let bandeauJeton = 0;
 function bandeau(texte, couleur, italique) {
@@ -1082,9 +1082,10 @@ function jouerEvenement(ev) {
   const D0 = C.DUREES, w = temoinDe(ev.acteur);
   switch (ev.type) {
     case 'tour': vueC.actif = ev.acteur; majFrise(); break;
-    case 'frappe': { const vers = positionDe(ev.cible); if (w && vers) w.elan = { t: 0, vers }; if (w) flotter(positionDe(ev.acteur), t('bouton_' + ev.element), COULEURS[ev.element]); break; }
+    case 'frappe': if (w) { courirVers(w, ev.cible); flotter(positionDe(ev.acteur), t('bouton_' + ev.element), COULEURS[ev.element]); } break;
     case 'coup': {
       const depuis = positionDe(ev.acteur), vers = positionDe(ev.cible);
+      if (w && vers) w.elan = { t: 0, vers };
       if (depuis && vers) { depuis.y -= .8; trait(depuis, vers, COULEURS[ev.element], .16, .8); }
       setTimeout(() => {
         const m = chimeres3d[ev.cible]; if (m) m.eclat = 1;
@@ -1109,11 +1110,11 @@ function jouerEvenement(ev) {
     case 'assis': if (w) { w.assis = true; flotter(positionDe(ev.acteur), t('statut_assis'), '#ff7a5c'); } break;
     case 'releve': if (w) { w.assis = false; flotter(positionDe(ev.acteur), t('statut_releve'), '#ecdebe'); } break;
     case 'revoile': { const p = positionDe(ev.acteur); if (p) flotter(p, t('statut_revoile'), '#ecdebe'); montrerVoiles(ev.acteur, ev.voiles); break; }
-    case 'vague': raconter(['legende_mirage']); break;
+    case 'vague': revenirTous(); raconter(['legende_mirage']); break;
   }
   return sleep(((D0[ev.type] || 0) + (ev.type === 'coup' && ev.voile === 'devoile' ? D0.devoile : 0)) * 1000);
 }
-async function jouer(evenements, c) { for (const ev of evenements) { if (cycle !== c) return; await jouerEvenement(ev); } if (cycle === c) appliquerVue(); }
+async function jouer(evenements, c) { for (const ev of evenements) { if (cycle !== c) return; await jouerEvenement(ev); } if (cycle === c) { revenirTous(); appliquerVue(); } }
 
 async function boucle(c) {
   while (etat && !etat.fini && cycle === c) {
@@ -1151,7 +1152,7 @@ function surgir() {
   if (phase !== 'marche') return;
   setPhase('rencontre');
   const presents = temoins.slice(0, 4), n = presents.length;
-  presents.forEach((w, i) => { w.pos.set((i + 1 - (n + 1) / 2) * ECART_TEMOINS, 0, FORMATION_Z); w.cap = 0; w.y = w.vy = 0; w.vit = w.v = 0; w.combat = true; w.assis = false; marquer(w, 3); });
+  presents.forEach((w, i) => { w.pos.set((i + 1 - (n + 1) / 2) * ECART_TEMOINS, 0, FORMATION_Z); w.cap = 0; w.y = w.vy = 0; w.vit = w.v = 0; w.combat = true; w.assis = false; w.ecart = V(0, 0, 0); w.lacet = 0; w.course = w.elan = null; marquer(w, 3); });
   etat = Combat.nouveau(presents.map(idDe), [presents.map(() => 'murmure'), ['mirage']], 1 + Math.floor(Math.random() * 2147483645));
   etat.chimeres.forEach((ch, i) => creerChimere3d(ch, i + 1, etat.chimeres.length));
   jeu.classList.add('combat'); monTour = false; elan = 0; cible = null;
@@ -1168,7 +1169,7 @@ async function conclure(c) {
 }
 function quitterCombat() {
   jeu.classList.remove('combat'); monTour = false; choixEnAttente = null; etat = null; vueC = null;
-  for (const w of temoins) { w.combat = false; w.assis = false; }
+  for (const w of temoins) { w.combat = false; w.assis = false; w.ecart = w.course = w.elan = null; w.garde = w.touche = 0; if (w.anneau) w.anneau.material.opacity = w.coupe.material.opacity = 0; }
 }
 function replacer() { temoins.forEach((w, i) => { const p = placeDe(i); w.pos.set(p.x, 0, p.z); w.y = w.vy = w.sautDans = 0; w.combat = false; w.assis = false; }); }
 function recommencer() {
@@ -1326,27 +1327,56 @@ function animer(w, dt) {
   w.g.position.set(w.pos.x, w.y + (enLair ? 0 : Math.abs(Math.sin(w.pas)) * .3 * c), w.pos.z);
   w.g.rotation.set(w.penche, w.cap, 0);
 }
-// Au combat : le témoin tient sa place, s'élance vers sa cible et revient, se garde, s'assied.
+// Au combat : le témoin court jusqu'à sa cible, frappe, revient à sa place ; il se garde, s'assied.
 function animerAuCombat(w, dt) {
   const u = w.g.userData, k = 1 - Math.exp(-14 * dt);
+  if (!w.ecart) { w.ecart = V(0, 0, 0); w.lacet = 0; }
+  let court = false, voulu = 0;
+  if (w.course) {
+    const c = w.course; c.t += dt; const f = Math.min(1, c.t / c.d);
+    w.ecart.lerpVectors(c.de, c.vers, f * f * (3 - 2 * f));
+    voulu = Math.atan2(-(c.vers.x - c.de.x), -(c.vers.z - c.de.z)); court = f < .92;
+    if (f >= 1) w.course = null;
+  } else if (w.ecart.lengthSq() > .25 && w.face) voulu = Math.atan2(-(w.face.x - w.pos.x - w.ecart.x), -(w.face.z - w.pos.z - w.ecart.z));
+  let d = voulu - w.lacet; d = Math.atan2(Math.sin(d), Math.cos(d)); w.lacet += d * Math.min(1, dt * 16);
+  // Le coup : un pas vif vers la chimère, bras levé.
   let dx = 0, dz = 0, leve = 0;
   if (w.elan) {
-    w.elan.t += dt; const f = Math.min(1, w.elan.t / .38), a = Math.sin(Math.PI * f) * 3;
-    const vx = w.elan.vers.x - w.pos.x, vz = w.elan.vers.z - w.pos.z, l = Math.hypot(vx, vz) || 1;
+    w.elan.t += dt; const f = Math.min(1, w.elan.t / .3), a = Math.sin(Math.PI * f) * 1.4;
+    const vx = w.elan.vers.x - w.pos.x - w.ecart.x, vz = w.elan.vers.z - w.pos.z - w.ecart.z, l = Math.hypot(vx, vz) || 1;
     dx = vx / l * a; dz = vz / l * a; leve = Math.sin(Math.PI * f);
     if (f >= 1) w.elan = null;
   }
-  if (w.assis) { vers(u.jg, 1.5, k); vers(u.jd, 1.5, k); vers(u.bg, .3, k); vers(u.bd, .3, k); }
+  let rebond = 0, penche = 0;
+  if (court) {
+    w.pas += dt * 30; const sn = Math.sin(w.pas) * 1.15;
+    vers(u.jg, sn, k); vers(u.jd, -sn, k); vers(u.bg, -sn * 1.05, k); vers(u.bd, sn * 1.05, k);
+    rebond = Math.abs(Math.sin(w.pas)) * .35; penche = -.24;
+  } else if (w.assis) { vers(u.jg, 1.5, k); vers(u.jd, 1.5, k); vers(u.bg, .3, k); vers(u.bd, .3, k); }
   else { vers(u.jg, 0, k); vers(u.jd, 0, k); vers(u.bg, 1.4 * leve, k); vers(u.bd, -.2 + 2.6 * leve, k); }
   u.bg.rotation.z = -.04; u.bd.rotation.z = .04;
-  w.g.position.set(w.pos.x + dx, (w.assis ? -1.6 : 0) + (reduit ? 0 : Math.sin(temps * 2 + w.id) * .03), w.pos.z + dz);
-  w.g.rotation.set(0, 0, 0);
+  const x = w.pos.x + w.ecart.x, z = w.pos.z + w.ecart.z;
+  w.g.position.set(x + dx, (w.assis ? -1.6 : 0) + rebond + (reduit || court ? 0 : Math.sin(temps * 2 + w.id) * .03), z + dz);
+  w.g.rotation.set(penche, w.lacet, 0);
   if (!w.anneau) { w.anneau = halo(0xecdebe, 7, 0); w.coupe = halo(0xff5a3c, 6, 0); scene.add(w.anneau); scene.add(w.coupe); }
-  w.anneau.position.set(w.pos.x, 2.6, w.pos.z); w.coupe.position.set(w.pos.x, 3, w.pos.z);
+  w.anneau.position.set(x, 2.6, z); w.coupe.position.set(x, 3, z);
   const visee = vueC && vueC.heros.find(h => h.id === idDe(w));
   w.anneau.material.opacity += (((visee && visee.enGarde) ? .5 : 0) + (w.garde || 0) * .6 - w.anneau.material.opacity) * k;
   w.garde = Math.max(0, (w.garde || 0) - dt * 2);
   w.coupe.material.opacity = Math.max(0, (w.touche || 0) * .9); w.touche = Math.max(0, (w.touche || 0) - dt * 3);
+}
+// La course vers la chimère : on s'arrête à portée de coup, devant elle (plus loin du Mirage, plus large).
+function courirVers(w, idCible) {
+  const m = chimeres3d[idCible]; if (!m) return;
+  if (!w.ecart) { w.ecart = V(0, 0, 0); w.lacet = 0; }
+  const c = m.g.position, depuis = V(w.pos.x + w.ecart.x, 0, w.pos.z + w.ecart.z);
+  const dir = V(c.x - depuis.x, 0, c.z - depuis.z), l = dir.length(); if (l < .1) return;
+  const arret = Math.max(0, l - (m.sbire ? 4 : 6));
+  w.face = V(c.x, 0, c.z);
+  w.course = { de: w.ecart.clone(), vers: V(depuis.x + dir.x / l * arret - w.pos.x, 0, depuis.z + dir.z / l * arret - w.pos.z), t: 0, d: C.DUREES.frappe * .85 };
+}
+function revenirTous() {
+  for (const w of temoins) if (w.combat && w.ecart && w.ecart.lengthSq() > .01) w.course = { de: w.ecart.clone(), vers: V(0, 0, 0), t: 0, d: .45 };
 }
 const vise = new THREE.Vector3(), proj = new THREE.Vector3();
 let avant = performance.now(), temps = 0;
