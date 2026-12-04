@@ -37,7 +37,7 @@ end
 function Essais.monter(ecran: ScreenGui)
 	local bouton = Instance.new("TextButton")
 	bouton.Name = "Essais"
-	bouton.Position = UDim2.fromOffset(16, 120)
+	bouton.Position = UDim2.fromOffset(16, 240)
 	bouton.Size = UDim2.fromOffset(150, 34)
 	bouton.BackgroundColor3 = NUIT
 	bouton.TextColor3 = SABLE
@@ -48,7 +48,7 @@ function Essais.monter(ecran: ScreenGui)
 
 	local panneau = Instance.new("Frame")
 	panneau.Name = "PanneauEssais"
-	panneau.Position = UDim2.fromOffset(16, 160)
+	panneau.Position = UDim2.fromOffset(16, 280)
 	panneau.Size = UDim2.fromOffset(440, 330)
 	panneau.BackgroundColor3 = NUIT
 	panneau.BackgroundTransparency = 0.1

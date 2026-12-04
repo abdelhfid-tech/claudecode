@@ -3,7 +3,7 @@
 --
 --      z = -105  ─────────── limite ───────────
 --      z =  -88            ✦ la lumière
---      z =  -72        ○  ○  ○  ○   les murmures (un par témoin)
+--      z =  -72     ○   ○   ○   ○   les murmures (un par témoin, 12 studs entre eux)
 --      z =  -60          · point de rencontre ·
 --      z =   14          [ apparition ]   🔥 feu
 --      z = 4…32      ▲ tentes ▲
@@ -232,7 +232,8 @@ end
 -- Un murmure : une boule de clarté sans visage qui flotte et laisse filer du sable.
 -- Ce n'est pas une personne : c'est ce que la soif fait dire au cœur.
 function Monde.creerChimere(id: string, rang: number, total: number, teinte: number): BasePart
-	local x = (rang - (total + 1) / 2) * 8
+	-- 12 studs d'écart : à 8, les étiquettes des murmures se chevauchaient à l'écran.
+	local x = (rang - (total + 1) / 2) * 12
 	local depart = CFrame.new(x, 5, -72)
 	local couleur = Color3.fromHSV(teinte / 360, 0.75, 1)
 

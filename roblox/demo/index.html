@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démo essai ISNAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Montserrat:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed: a night march in the desert, one playable screen
+   IDEA the Roblox trial slice itself, played like a Studio test session with its Output window
+   PICTURE the live 3D camp at night, the lantern on the horizon, wisps of thirst to unveil
+   COLOUR night indigo ground, sand, lantern gold as the one accent
+   TYPE Merriweather for the story (as in the Roblox code), Montserrat for controls
+   LAYOUT slim header with caravan seats; game fills the screen; Output strip under it; phone: same stack, Output folded */
+:root{color-scheme:dark;--nuit:#0b0d1a;--nuit2:#14172b;--sable:#ecdebe;--or:#ffc45c;--encre:#0e101c;--gris:#a6a8c0;--trait:#2a2e4a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--nuit);color:var(--sable);font:15px/1.45 Montserrat,system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px;padding:10px max(16px,2vw);background:var(--nuit2);border-bottom:1px solid var(--trait)}
+h1{font:700 20px/1.15 Merriweather,Georgia,serif;margin:0;letter-spacing:-.01em}
+.bar p{margin:3px 0 0;color:var(--gris);font-size:13px}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.places{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gris);white-space:nowrap}
+.places i{width:14px;height:14px;border-radius:50%;border:2px solid var(--or);display:inline-block}
+.places i.on{background:var(--or)}
+button{font:700 14px/1.2 Montserrat,system-ui,sans-serif;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;color:var(--encre);background:var(--sable)}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--trait);border-radius:10px;overflow:hidden}
+.seg button{border-radius:0;background:transparent;color:var(--gris);min-width:48px;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--sable);color:var(--encre)}
+.ghost{background:transparent;color:var(--sable);border:1px solid var(--trait)}
+#jeu{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;background:#0d0f22}
+#jeu canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#legende,#avis,#aide,#flash,#devoile,.nom3d{pointer-events:none}
+#legende{position:absolute;left:50%;top:72px;transform:translateX(-50%);width:min(820px,calc(100% - 32px));padding:10px 18px;border-radius:12px;background:rgba(14,16,28,.66);font:400 clamp(16px,2.2vw,24px)/1.35 Merriweather,Georgia,serif;text-align:center;opacity:0;transition:opacity .3s}
+#legende.on{opacity:1}
+#legende .cache{visibility:hidden}
+#avis{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:calc(100% - 32px);text-align:center;color:var(--or);font:400 17px/1.3 Merriweather,serif;text-shadow:0 1px 3px #000;opacity:0;transition:opacity .3s}
+#avis.on{opacity:1}
+#inviter{position:absolute;right:16px;top:16px;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+#eclairer{position:absolute;right:28px;top:60%;transform:translateY(-50%);width:clamp(110px,20vmin,170px);height:clamp(110px,20vmin,170px);border-radius:50%;background:var(--or);font:800 clamp(16px,2.6vmin,22px)/1.15 Montserrat,sans-serif;box-shadow:0 0 0 6px rgba(255,196,92,.25),0 0 40px rgba(255,196,92,.45);display:none;padding:0 12px}
+#eclairer.on{display:block}
+#eclairer:active{transform:translateY(-50%) scale(.9)}
+#eclairer small{display:block;font-size:13px;font-weight:600;opacity:.75;margin-top:4px}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#devoile{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font:700 clamp(40px,9vw,96px)/1 Merriweather,serif;color:var(--or);text-shadow:0 3px 0 #0e101c,0 0 30px rgba(255,160,60,.6);opacity:0;white-space:nowrap}
+#devoile.on{animation:dev 2s ease-out}
+@keyframes dev{0%{opacity:1;transform:translate(-50%,-50%) scale(.6)}18%{transform:translate(-50%,-50%) scale(1.06)}26%{transform:translate(-50%,-50%) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+#fin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 32px));padding:24px;border-radius:14px;background:rgba(14,16,28,.92);text-align:center;display:none;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#fin.on{display:block}
+#fin p{font:400 clamp(17px,2.4vw,22px)/1.4 Merriweather,serif;margin:0 0 18px}
+#fin div{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#fin .or{background:var(--or)}
+#depart{position:absolute;inset:0;background:var(--nuit);display:grid;place-items:center;padding:16px;text-align:center;font:400 clamp(18px,3vw,28px) Merriweather,serif;transition:opacity .6s;z-index:5}
+#depart.off{opacity:0;pointer-events:none}
+.nom3d{position:absolute;left:0;top:0;font:400 14px Merriweather,serif;color:var(--sable);text-shadow:0 1px 3px #000;white-space:nowrap}
+#aide{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);max-width:calc(100% - 32px);text-align:center;font-size:13px;color:var(--sable);background:rgba(14,16,28,.7);padding:7px 12px;border-radius:8px;transition:opacity .6s}
+#aide.off{opacity:0}
+#joy{position:absolute;left:20px;bottom:20px;width:120px;height:120px;border-radius:50%;background:rgba(236,222,190,.12);border:2px solid rgba(236,222,190,.35);display:none;touch-action:none}
+#joy b{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:rgba(236,222,190,.55)}
+.err{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;text-align:center}
+footer{background:var(--nuit2);border-top:1px solid var(--trait);padding:4px max(16px,2vw) 8px}
+summary{cursor:pointer;color:var(--gris);font-size:13px;padding:8px 0}
+summary span{color:var(--sable)}
+#log{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:86px;overflow:auto;color:#cfd2e6}
+#log .fort{color:#9be3a8}
+@media (pointer:coarse){#joy{display:block}#aide{bottom:156px}}
+@media (max-width:600px){.bar{padding-block:8px}.bar p,.long{display:none}h1{font-size:17px}.ctl{gap:8px}.places{font-size:0;gap:5px}#eclairer{right:16px}#legende{top:68px}#avis{top:140px}}
+@media (prefers-reduced-motion:reduce){#devoile.on{animation:devdoux 2s ease-out}@keyframes devdoux{0%,70%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%)}}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div>
+    <h1>ISNAD, la première minute</h1>
+    <p>Maquette web de la tranche d’essai Roblox : mêmes textes, distances et délais que le code. Le vrai jeu se lance dans Roblox Studio.</p>
+  </div>
+  <div class="ctl">
+    <div class="places" id="places" aria-live="polite"></div>
+    <div class="seg" role="group" aria-label="Langue du joueur"><button id="lang-fr" type="button">FR</button><button id="lang-en" type="button">EN</button></div>
+    <button id="reset" class="ghost" type="button">Rejouer<span class="long"> depuis le début</span></button>
+  </div>
+</header>
+<main id="jeu" tabindex="0" aria-label="Démo jouable">
+  <canvas id="vue"></canvas>
+  <div id="legende" aria-live="polite"></div>
+  <div id="avis" aria-live="polite"></div>
+  <button id="inviter" type="button"></button>
+  <button id="eclairer" type="button"></button>
+  <div id="flash"></div>
+  <div id="devoile"></div>
+  <div id="fin"><p id="fin-texte"></p><div><button id="rejouer" class="or" type="button"></button><button id="inviter-fin" type="button"></button></div></div>
+  <div id="aide"></div>
+  <div id="joy" aria-hidden="true"><b></b></div>
+  <div id="depart"></div>
+</main>
+<footer>
+  <details id="sortie" open>
+    <summary>Sortie, comme la fenêtre Output de Studio : <span>le temps du premier DÉVOILÉ s’y affiche</span></summary>
+    <div id="log"></div>
+  </details>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const jeu = $('jeu');
+if (!window.THREE) { jeu.insertAdjacentHTML('beforeend', '<p class="err">La 3D n’a pas pu se charger. Recharge la page.</p>'); return; }
+
+// Textes repris tels quels de src/shared/Textes.luau
+const T = {
+  fr: { legende_lieu: "Désert de Samâwa, an 13 de l’Hégire.", legende_marche: "La colonne marche de nuit. Avance vers la lumière.", legende_murmure: "Quelque chose murmure dans le vent.", bouton_eclairer: "Éclairer", devoile: "DÉVOILÉ", legende_defait: "Le murmure se défait. La colonne reprend sa marche.", fin_essai: "Fin de l’essai. Merci d’avoir marché avec la colonne.", rejouer: "Recommencer", inviter: "Inviter un compagnon de route", caravane_preparation: "Préparation de ta caravane…", nom_murmure: "Murmure de soif", trop_loin: "Approche-toi du murmure." },
+  en: { legende_lieu: "The Samawa desert, year 13 of the Hijra.", legende_marche: "The column marches by night. Walk toward the light.", legende_murmure: "Something is whispering in the wind.", bouton_eclairer: "Shed light", devoile: "UNVEILED", legende_defait: "The whisper comes apart. The column marches on.", fin_essai: "End of the test. Thank you for walking with the column.", rejouer: "Start again", inviter: "Invite a fellow traveller", caravane_preparation: "Preparing your caravan…", nom_murmure: "Whisper of thirst", trop_loin: "Get closer to the whisper." }
+};
+// Textes propres à la démo (ils n'existent pas dans le jeu)
+const D = {
+  fr: { rejoint: "Un compagnon de route rejoint la caravane.", pleine: "Caravane complète : 4 places sur 4.", clavier: "ZQSD ou flèches pour marcher, glisser pour tourner la vue, E pour éclairer", tactile: "Joystick pour marcher, glisser pour tourner la vue", places: "Caravane" },
+  en: { rejoint: "A fellow traveller joins the caravan.", pleine: "Caravan full: 4 of 4 seats.", clavier: "WASD or arrows to walk, drag to turn the view, E to shed light", tactile: "Joystick to walk, drag to turn the view", places: "Caravan" }
+};
+// Réglages repris de src/shared/Config.luau
+const C = { RAYON: 26, PORTEE: 45, DELAI: 0.4, PAS: 8, P_DEFAIT: 1.5, P_FIN: 5, ECRIT: 0.035, LIRE: 3.5, VITESSE: 16 };
+const ETAPES = ["Arrivee", "PremierPas", "Rencontre", "PremierDevoile", "FinEssai"];
+const ROBES = [0xd6c4a0, 0xb09670, 0xc4b296, 0x968062], PEAUX = [0xb07a52, 0x7d4f33, 0xd9a982, 0x5e3b26];
+const TENTES = [[-16, 18, 20], [15, 26, -15], [-4, 33, 80], [26, 4, 5]];
+const DUNES = [[-62, -14, 10, 24], [58, -16, -10, 26], [-55, -15, -55, 25], [66, -13, -70, 24], [-30, -20, -125, 28], [30, -19, -130, 27], [0, -18, 70, 26]];
+const CHAMEAUX = [[-25, 6, 1.1], [21, 36, -2.2]];
+const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tactile = matchMedia('(pointer: coarse)').matches;
+let lang = (navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+const t = k => T[lang][k] ?? T.fr[k] ?? k;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const horiz = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+let graine = 11;
+const rnd = () => (graine = graine * 16807 % 2147483647) / 2147483647;
+
+// ---------- Décor (src/server/Monde.luau) ----------
+const canvas = $('vue');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d0f22);
+scene.fog = new THREE.FogExp2(0x171a30, 0.0085);
+const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 900);
+scene.add(new THREE.HemisphereLight(0x6a6c98, 0x4a3420, 1));
+const lune = new THREE.DirectionalLight(0xb0bcff, 0.35); lune.position.set(-60, 90, 40); scene.add(lune);
+const lam = c => new THREE.MeshLambertMaterial({ color: c });
+const tex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.35, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const halo = (couleur, taille, op) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: couleur, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); s.scale.set(taille, taille, 1); return s; };
+const sable = lam(0x9a8160);
+const solGeo = new THREE.PlaneGeometry(700, 700, 140, 140); solGeo.rotateX(-Math.PI / 2);
+const ps = solGeo.attributes.position;
+for (let i = 0; i < ps.count; i++) ps.setY(i, (rnd() - .5) * .25 + Math.sin(ps.getX(i) * .05) * Math.cos(ps.getZ(i) * .04) * .18 - .2);
+solGeo.computeVertexNormals();
+scene.add(new THREE.Mesh(solGeo, sable));
+for (const [x, y, z, r] of DUNES) { const d = new THREE.Mesh(new THREE.SphereGeometry(r, 40, 20), sable); d.position.set(x, y, z); scene.add(d); }
+const toile = lam(0x3a2c24);
+for (const [x, z, cap] of TENTES) { const m = new THREE.Mesh(new THREE.BoxGeometry(9, 9, 13), toile); m.position.set(x, 0, z); m.rotation.set(0, cap * Math.PI / 180, Math.PI / 4, 'YZX'); scene.add(m); }
+const bois = lam(0x5c402a);
+const feu = new THREE.Group(); feu.position.set(9, 0, 8); scene.add(feu);
+for (const a of [35, -35]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, 4, 8), bois); b.rotation.set(0, a * Math.PI / 180, Math.PI / 2, 'YZX'); b.position.y = .3; feu.add(b); }
+const flammes = [[0, 0, 1], [.35, .2, .75], [-.3, -.2, .7]].map(([x, z, s]) => { const f = new THREE.Mesh(new THREE.ConeGeometry(.75 * s, 2.4 * s, 8), new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false })); f.position.set(x, 1.1 * s + .3, z); feu.add(f); return f; });
+const haloFeu = halo(0xff7a30, 9, .9); haloFeu.position.y = 1.5; feu.add(haloFeu);
+const lumFeu = new THREE.PointLight(0xff9646, 2, 34, 1.4); lumFeu.position.y = 2; feu.add(lumFeu);
+const balise = new THREE.Group(); balise.position.set(0, 0, -88); scene.add(balise);
+const hampe = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, 9, 8), bois); hampe.position.y = 4.5; balise.add(hampe);
+const lanterne = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2, 1.6), new THREE.MeshBasicMaterial({ color: 0xffc06a, fog: false })); lanterne.position.y = 10; balise.add(lanterne);
+const haloBal = halo(0xffb054, 14, 1); haloBal.position.y = 10; balise.add(haloBal);
+const lumBal = new THREE.PointLight(0xffb054, 2.4, 48, 1.4); lumBal.position.y = 10; balise.add(lumBal);
+const clarte = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, 80, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xffb054, transparent: true, opacity: .14, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); clarte.position.y = 50; balise.add(clarte);
+for (const [x, z, cap] of CHAMEAUX) {
+  const c = new THREE.Group(), poil = lam(0x8a6a48), m = (g, x, y, z) => { const o = new THREE.Mesh(g, poil); o.position.set(x, y, z); c.add(o); return o; };
+  m(new THREE.SphereGeometry(1, 16, 12), 0, 1.15, 0).scale.set(1.3, .75, 2.2);
+  m(new THREE.SphereGeometry(.85, 14, 10), 0, 2, -.2);
+  m(new THREE.CylinderGeometry(.3, .4, 2.2, 8), 0, 2, -2.1).rotation.x = -.7;
+  m(new THREE.BoxGeometry(.6, .6, 1.3), 0, 2.9, -3);
+  c.position.set(x, 0, z); c.rotation.y = cap; scene.add(c);
+}
+const ciel = new THREE.Group(); scene.add(ciel);
+{ const n = 900, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const th = rnd() * Math.PI * 2, ph = Math.acos(.06 + rnd() * .94), R = 600; p.set([R * Math.sin(ph) * Math.cos(th), R * Math.cos(ph), R * Math.sin(ph) * Math.sin(th)], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  ciel.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xdfe3ff, size: 1.6, sizeAttenuation: false, fog: false }))); }
+{ const l = new THREE.Mesh(new THREE.SphereGeometry(14, 24, 16), new THREE.MeshBasicMaterial({ color: 0xf3ecd2, fog: false })); l.position.set(-260, 230, -420); ciel.add(l); const h = halo(0xc8d0ff, 110, .35); h.position.copy(l.position); ciel.add(h); }
+const OBST = [...TENTES.map(([x, z]) => ({ x, z, r: 6.6 })), { x: 9, z: 8, r: 2.2 }, { x: 0, z: -88, r: 1 }, ...CHAMEAUX.map(([x, z]) => ({ x, z, r: 3.2 }))];
+const contraindre = p => { for (const o of OBST) { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz); if (d < o.r && d > 1e-4) { p.x = o.x + dx / d * o.r; p.z = o.z + dz / d * o.r; } } p.x = Math.max(-39, Math.min(39, p.x)); p.z = Math.max(-104, Math.min(39, p.z)); };
+
+// ---------- Témoins, en robe (src/server/Tenue.luau) ----------
+function avatar(robe, peau) {
+  const g = new THREE.Group(), mr = lam(robe), mp = lam(peau);
+  const box = (w, h, d, mat, x, y, z, par) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); b.position.set(x, y, z); (par || g).add(b); return b; };
+  box(2, 2, 1, mr, 0, 3, 0); box(1.15, 1.15, 1.15, mp, 0, 4.6, 0); box(1.25, .4, 1.25, lam(0x2a1d15), 0, 5.25, .05);
+  const robeBas = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.45, 2.3, 12), mr); robeBas.position.y = 1.85; g.add(robeBas);
+  const membre = (x, y, mat, w) => { const p = new THREE.Group(); p.position.set(x, y, 0); g.add(p); box(w, 2, w, mat, 0, -.95, 0, p); return p; };
+  g.userData = { jg: membre(-.5, 2, mr, .95), jd: membre(.5, 2, mr, .95), bg: membre(-1.48, 3.9, mp, .9), bd: membre(1.48, 3.9, mp, .9) };
+  const ombre = new THREE.Mesh(new THREE.CircleGeometry(1.7, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: .35, depthWrite: false }));
+  ombre.rotation.x = -Math.PI / 2; ombre.position.y = .06; g.add(ombre);
+  scene.add(g); return g;
+}
+const temoins = [];
+const placeDe = i => i === 0 ? { x: 0, z: 14 } : { x: (i % 2 ? 1 : -1) * 3 * Math.ceil(i / 2), z: 17 };
+function ajouterTemoin(joueur) {
+  const i = temoins.length, p = placeDe(i);
+  const w = { id: i + 1, nom: joueur ? 'Toi' : 'Témoin ' + (i + 1), joueur, g: avatar(ROBES[i], PEAUX[i]), pos: new THREE.Vector3(p.x, 0, p.z), cap: 0, pas: 0, vit: 0, depart: null, etapes: new Set(), t0: performance.now(), dernier: -9, fait: false, pret: 0, essai: 0 };
+  temoins.push(w); marquer(w, 1); majPlaces(); return w;
+}
+
+// ---------- Sortie Studio (src/server/Etapes.luau) ----------
+function log(txt, fort) { const d = document.createElement('div'); d.textContent = txt; if (fort) d.className = 'fort'; $('log').appendChild(d); $('log').scrollTop = 1e6; }
+function marquer(w, n) {
+  if (w.etapes.has(n)) return; w.etapes.add(n);
+  const s = (performance.now() - w.t0) / 1000;
+  log(`[ISNAD] ${w.nom} : étape ${n} (${ETAPES[n - 1]}) après ${s.toFixed(1)} s`, n === 4 && w.joueur);
+  if (n === 4 && w.joueur) log(s < 60 ? '→ Objectif tenu : premier DÉVOILÉ avant 60 s.' : '→ Objectif manqué : premier DÉVOILÉ après 60 s.', s < 60);
+}
+
+// ---------- Rencontre (src/shared/Chimere.luau + src/server/Rencontre.luau) ----------
+let phase = 'marche', cycle = 0, etats = [];
+const murmures = {};
+const lumMurmures = [0, 1, 2, 3].map(() => { const l = new THREE.PointLight(0xff9f40, 0, 18, 1.5); scene.add(l); return l; });
+function creerMurmure(e, rang, total) {
+  const g = new THREE.Group(); g.position.set((rang - (total + 1) / 2) * 12, 5, -72);
+  const noyau = new THREE.Mesh(new THREE.SphereGeometry(1.5, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffa24a, transparent: true, opacity: .9 })); g.add(noyau);
+  const h = halo(0xff9f40, 10, .85); g.add(h);
+  const N = 26, pp = new Float32Array(N * 3), info = [];
+  for (let i = 0; i < N; i++) info.push({ a: rnd() * 6.28, r: 1.6 + rnd() * 2.2, y: rnd() * 4 - 1.5, v: .6 + rnd() * .8 });
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: tex, color: 0xffb36b, size: 1.1, transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending })); g.add(pts);
+  scene.add(g);
+  const lum = lumMurmures[rang - 1]; lum.intensity = 1.6;
+  const etiquette = document.createElement('div'); etiquette.className = 'nom3d'; etiquette.textContent = t('nom_murmure'); jeu.insertBefore(etiquette, $('flash'));
+  murmures[e.id] = { g, noyau, h, pts, info, lum, etiquette, mort: -1, decal: rnd() * 6 };
+}
+function retirerMurmure(id) { const m = murmures[id]; if (!m) return; scene.remove(m.g); m.lum.intensity = 0; m.etiquette.remove(); delete murmures[id]; }
+function attribuer(id) {
+  return etats.find(e => e.temoin === id && !e.devoilee)
+    || (() => { const e = etats.find(e => e.temoin === null && !e.devoilee); if (e) e.temoin = id; return e; })()
+    || etats.find(e => !e.devoilee) || null;
+}
+function setPhase(p) { phase = p; appliquerPhase(p); }
+function surgir() {
+  if (phase !== 'marche') return;
+  setPhase('rencontre');
+  const total = Math.max(1, Math.min(4, temoins.length));
+  etats = [];
+  for (let r = 1; r <= total; r++) { const e = { id: 'murmure' + r, voiles: 1, devoilee: false, temoin: null }; etats.push(e); creerMurmure(e, r, total); }
+  for (const w of temoins) { marquer(w, 3); if (!w.joueur) w.pret = 1 + rnd() * 2.5; }
+}
+async function conclure(c) {
+  await sleep(C.P_DEFAIT * 1000); if (cycle !== c) return; setPhase('defait');
+  await sleep(C.P_FIN * 1000); if (cycle !== c) return; setPhase('fin');
+  for (const w of temoins) marquer(w, 5);
+}
+function eclairer(w) {
+  if (phase !== 'rencontre') return false;
+  const now = performance.now() / 1000;
+  if (now - w.dernier < C.DELAI) return false;
+  w.dernier = now;
+  const aPortee = etats.some(e => !e.devoilee && murmures[e.id] && horiz(w.pos, murmures[e.id].g.position) <= C.PORTEE);
+  if (!aPortee) { if (w.joueur) montrerAvis(t('trop_loin')); return false; }
+  const e = attribuer(w.id); if (!e) return false;
+  e.voiles = Math.max(e.voiles - 1, 0);
+  if (e.voiles === 0) {
+    e.devoilee = true; if (murmures[e.id]) murmures[e.id].mort = 0;
+    devoiler(); marquer(w, 4);
+    if (etats.every(x => x.devoilee)) conclure(cycle);
+  }
+  return true;
+}
+function replacer() { temoins.forEach((w, i) => { const p = placeDe(i); w.pos.set(p.x, 0, p.z); w.dernier = -9; w.fait = false; }); }
+function recommencer() {
+  if (phase !== 'fin') return;
+  cycle++; Object.keys(murmures).forEach(retirerMurmure); etats = []; replacer(); setPhase('marche');
+}
+setInterval(() => {
+  for (const w of temoins) {
+    if (!w.depart) w.depart = w.pos.clone(); else if (horiz(w.pos, w.depart) > C.PAS) marquer(w, 2);
+    if (phase === 'marche' && horiz(w.pos, { x: 0, z: -60 }) < C.RAYON) surgir();
+  }
+}, 250);
+
+// ---------- Interface (src/client/Main.client.luau) ----------
+let jeton = 0, jetonAvis = 0;
+async function raconter(cles) {
+  const j = ++jeton, L = $('legende');
+  for (const k of cles) {
+    if (j !== jeton) return;
+    const signes = Array.from(t(k)); L.classList.add('on');
+    for (let i = 0; i <= signes.length; i++) {
+      if (j !== jeton) return;
+      L.textContent = signes.slice(0, i).join('');
+      const reste = document.createElement('span'); reste.className = 'cache'; reste.textContent = signes.slice(i).join(''); L.appendChild(reste);
+      await sleep(C.ECRIT * 1000);
+    }
+    await sleep(C.LIRE * 1000);
+  }
+  if (j === jeton) L.classList.remove('on');
+}
+function montrerAvis(txt) { const j = ++jetonAvis, a = $('avis'); a.textContent = txt; a.classList.add('on'); setTimeout(() => { if (j === jetonAvis) a.classList.remove('on'); }, 3000); }
+function devoiler() {
+  if (!reduit) $('flash').animate([{ opacity: .55 }, { opacity: 0 }], { duration: 700, easing: 'ease-out' });
+  const d = $('devoile'); d.classList.remove('on'); void d.offsetWidth; d.classList.add('on');
+}
+function boutonEclairer(on) { $('eclairer').classList.toggle('on', on); }
+function appliquerPhase(p) {
+  if (p === 'marche') { $('fin').classList.remove('on'); boutonEclairer(false); raconter(['legende_lieu', 'legende_marche']); }
+  else if (p === 'rencontre') { raconter(['legende_murmure']); boutonEclairer(true); }
+  else if (p === 'defait') { boutonEclairer(false); raconter(['legende_defait']); }
+  else if (p === 'fin') $('fin').classList.add('on');
+}
+function majPlaces() { $('places').innerHTML = `${D[lang].places} ${temoins.length}/4 ` + [0, 1, 2, 3].map(i => `<i class="${i < temoins.length ? 'on' : ''}"></i>`).join(''); }
+function majTextes() {
+  document.documentElement.lang = lang;
+  $('lang-fr').setAttribute('aria-pressed', lang === 'fr'); $('lang-en').setAttribute('aria-pressed', lang === 'en');
+  const e = $('eclairer'); e.textContent = t('bouton_eclairer'); if (!tactile) { const s = document.createElement('small'); s.textContent = '(E)'; e.appendChild(s); }
+  $('inviter').textContent = t('inviter'); $('inviter-fin').textContent = t('inviter'); $('rejouer').textContent = t('rejouer');
+  $('fin-texte').textContent = t('fin_essai'); $('devoile').textContent = t('devoile'); $('depart').textContent = t('caravane_preparation');
+  $('aide').textContent = tactile ? D[lang].tactile : D[lang].clavier;
+  for (const m of Object.values(murmures)) m.etiquette.textContent = t('nom_murmure');
+  majPlaces();
+}
+function inviter() {
+  if (temoins.length >= 4) { montrerAvis(D[lang].pleine); return; }
+  const w = ajouterTemoin(false); w.fait = phase !== 'marche'; montrerAvis(D[lang].rejoint);
+}
+function gesteJoueur() { if (!$('eclairer').classList.contains('on')) return; eclairer(temoins[0]); }
+async function toutRecommencer(premiere) {
+  cycle++; jeton++; Object.keys(murmures).forEach(retirerMurmure); etats = []; phase = 'attente';
+  $('fin').classList.remove('on'); boutonEclairer(false); $('legende').classList.remove('on');
+  $('depart').classList.remove('off'); camYaw = 0;
+  if (!premiere) { $('log').textContent = ''; replacer(); }
+  await sleep(1400);
+  $('depart').classList.add('off');
+  for (const w of temoins) { w.etapes.clear(); w.t0 = performance.now(); w.depart = null; marquer(w, 1); }
+  if (premiere) ajouterTemoin(true);
+  setPhase('marche');
+}
+
+// ---------- Commandes ----------
+const touches = {};
+let camYaw = 0, glisse = null, jv = { x: 0, y: 0 }, jid = null, aideVue = performance.now();
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('button') && (e.code === 'Space' || e.code === 'Enter')) return;
+  touches[e.code] = true;
+  if (e.code === 'KeyE' && !e.repeat) gesteJoueur();
+  if (/^Arrow/.test(e.code)) e.preventDefault();
+});
+addEventListener('keyup', e => { touches[e.code] = false; });
+addEventListener('blur', () => { for (const k in touches) touches[k] = false; });
+canvas.addEventListener('pointerdown', e => { jeu.focus({ preventScroll: true }); glisse = { id: e.pointerId, x: e.clientX }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => { if (glisse && e.pointerId === glisse.id) { camYaw -= (e.clientX - glisse.x) * .006; glisse.x = e.clientX; } });
+const lacher = e => { if (glisse && e.pointerId === glisse.id) glisse = null; };
+canvas.addEventListener('pointerup', lacher); canvas.addEventListener('pointercancel', lacher);
+const joy = $('joy'), bouton = joy.querySelector('b');
+const majJoy = e => { const r = joy.getBoundingClientRect(); let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); const l = Math.hypot(dx, dy), m = 45; if (l > m) { dx *= m / l; dy *= m / l; } jv = { x: dx / m, y: dy / m }; bouton.style.transform = `translate(${dx}px,${dy}px)`; };
+joy.addEventListener('pointerdown', e => { jid = e.pointerId; joy.setPointerCapture(jid); majJoy(e); });
+joy.addEventListener('pointermove', e => { if (e.pointerId === jid) majJoy(e); });
+const finJoy = e => { if (e.pointerId === jid) { jid = null; jv = { x: 0, y: 0 }; bouton.style.transform = ''; } };
+joy.addEventListener('pointerup', finJoy); joy.addEventListener('pointercancel', finJoy);
+$('eclairer').addEventListener('click', gesteJoueur);
+$('inviter').addEventListener('click', inviter); $('inviter-fin').addEventListener('click', inviter);
+$('rejouer').addEventListener('click', recommencer);
+$('reset').addEventListener('click', () => toutRecommencer(false));
+$('lang-fr').addEventListener('click', () => { lang = 'fr'; majTextes(); });
+$('lang-en').addEventListener('click', () => { lang = 'en'; majTextes(); });
+
+// ---------- Boucle ----------
+const ro = new ResizeObserver(() => { const w = jeu.clientWidth, h = jeu.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); });
+ro.observe(jeu);
+function deplacer(w, mx, mz, vitesse, dt) {
+  const l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; }
+  w.vit = Math.min(1, Math.hypot(mx, mz));
+  w.pos.x += mx * vitesse * dt; w.pos.z += mz * vitesse * dt; contraindre(w.pos);
+  if (w.vit > .05) { const vise = Math.atan2(-mx, -mz); let d = vise - w.cap; d = Math.atan2(Math.sin(d), Math.cos(d)); w.cap += d * Math.min(1, dt * 12); }
+}
+function animer(w, dt) {
+  w.g.position.copy(w.pos); w.g.rotation.y = w.cap;
+  w.pas += dt * 10 * w.vit; const a = Math.sin(w.pas) * .7 * w.vit, u = w.g.userData;
+  u.jg.rotation.x = a; u.jd.rotation.x = -a; u.bg.rotation.x = -a * .8; u.bd.rotation.x = a * .8;
+}
+const vise = new THREE.Vector3(), proj = new THREE.Vector3();
+let avant = performance.now(), temps = 0;
+function image(maintenant) {
+  const dt = Math.min(.05, (maintenant - avant) / 1000); avant = maintenant; temps += dt;
+  const moi = temoins[0];
+  if (moi) {
+    const av = ((touches.KeyW || touches.ArrowUp) ? 1 : 0) - ((touches.KeyS || touches.ArrowDown) ? 1 : 0) - jv.y;
+    const dr = ((touches.KeyD || touches.ArrowRight) ? 1 : 0) - ((touches.KeyA || touches.ArrowLeft) ? 1 : 0) + jv.x;
+    deplacer(moi, -Math.sin(camYaw) * av + Math.cos(camYaw) * dr, -Math.cos(camYaw) * av - Math.sin(camYaw) * dr, C.VITESSE, dt);
+    if ((moi.vit > .05 && maintenant - aideVue > 1500) || maintenant - aideVue > 14000) $('aide').classList.add('off');
+    temoins.forEach((w, i) => {
+      if (w.joueur) return;
+      let cx, cz;
+      if (phase === 'rencontre' && !w.fait) {
+        cx = ((i % 4) - 1.5) * 7; cz = -60; w.pret -= dt; w.essai -= dt;
+        if (w.pret <= 0 && w.essai <= 0) { w.essai = .7 + rnd() * .6; if (eclairer(w)) w.fait = true; }
+      } else { const o = [[-3, 4], [3, 4], [0, 7]][(i - 1) % 3]; cx = moi.pos.x + o[0]; cz = moi.pos.z + o[1]; }
+      const dx = cx - w.pos.x, dz = cz - w.pos.z, d = Math.hypot(dx, dz);
+      if (d > 1.2) deplacer(w, dx / d, dz / d, Math.min(C.VITESSE, d * 3), dt); else w.vit = 0;
+    });
+    temoins.forEach(w => animer(w, dt));
+    const k = 1 - Math.exp(-8 * dt);
+    vise.set(moi.pos.x + Math.sin(camYaw) * 17, 8.5, moi.pos.z + Math.cos(camYaw) * 17);
+    camera.position.lerp(vise, k);
+    camera.lookAt(moi.pos.x - Math.sin(camYaw) * 6, 3, moi.pos.z - Math.cos(camYaw) * 6);
+  }
+  ciel.position.copy(camera.position);
+  const fl = 1 + Math.sin(temps * 13) * .08 + Math.sin(temps * 7.3) * .06;
+  flammes.forEach((f, i) => { f.scale.y = fl + i * .05; }); lumFeu.intensity = 1.9 * fl; haloFeu.material.opacity = .75 + (fl - 1) * 2;
+  const W = jeu.clientWidth, H = jeu.clientHeight;
+  for (const [id, m] of Object.entries(murmures)) {
+    const y = 5 + (reduit ? 0 : .75 * (1 - Math.cos(Math.PI * (temps + m.decal) / 1.8)));
+    m.g.position.y = y; m.lum.position.copy(m.g.position);
+    const pa = m.pts.geometry.attributes.position;
+    m.info.forEach((p, i) => { p.a += p.v * dt * 1.4; p.y += dt * .9; if (p.y > 2.5) p.y = -1.5; pa.setXYZ(i, Math.cos(p.a) * p.r, p.y, Math.sin(p.a) * p.r); });
+    pa.needsUpdate = true;
+    if (m.mort >= 0) {
+      m.mort += dt; const f = Math.min(1, m.mort / 1.2);
+      m.g.scale.setScalar(1 + 1.5 * f); m.noyau.material.opacity = .9 * (1 - f); m.h.material.opacity = .85 * (1 - f); m.pts.material.opacity = .7 * (1 - f); m.lum.intensity = 1.6 * (1 - f);
+      m.etiquette.style.opacity = 1 - f;
+      if (m.mort > 2) { retirerMurmure(id); continue; }
+    }
+    proj.copy(m.g.position); proj.y += 3.2 * m.g.scale.y;
+    const loin = camera.position.distanceTo(m.g.position) > 90; proj.project(camera);
+    if (loin || proj.z > 1) m.etiquette.style.display = 'none';
+    else { m.etiquette.style.display = ''; m.etiquette.style.transform = `translate(${(proj.x + 1) / 2 * W}px,${(1 - proj.y) / 2 * H}px) translate(-50%,-100%)`; }
+  }
+  renderer.render(scene, camera);
+  requestAnimationFrame(image);
+}
+
+// ---------- Démarrage ----------
+function demarrer(data) {
+  if (data && (data.lang === 'fr' || data.lang === 'en')) lang = data.lang;
+  if (matchMedia('(max-width: 600px)').matches) $('sortie').open = false;
+  majTextes();
+  window.claude?.hot?.snapshot?.(() => ({ lang, amis: Math.max(0, temoins.length - 1) }));
+  toutRecommencer(true).then(() => { for (let i = 0; i < Math.min(3, (data && data.amis) || 0); i++) inviter(); });
+  requestAnimationFrame(image);
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(demarrer) : demarrer(window.claude?.hot?.data ?? {});
+})();
+</script>
+</body>
+</html>

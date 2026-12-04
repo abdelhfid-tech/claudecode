@@ -108,11 +108,12 @@ local function bouton(nom: string, texte: string, couleur: Color3, parent: Insta
 	return b
 end
 
--- Légende : en haut de l'écran, pour ne pas gêner les commandes tactiles en bas.
+-- Légende : en haut de l'écran, pour ne pas gêner les commandes tactiles en bas,
+-- et sous le bouton Inviter (y 64 à 108) pour ne pas le recouvrir.
 local cadreLegende = Instance.new("Frame")
 cadreLegende.Name = "Legende"
 cadreLegende.AnchorPoint = Vector2.new(0.5, 0)
-cadreLegende.Position = UDim2.new(0.5, 0, 0, 72)
+cadreLegende.Position = UDim2.new(0.5, 0, 0, 120)
 cadreLegende.Size = UDim2.new(0.8, 0, 0, 64)
 cadreLegende.BackgroundColor3 = NUIT
 cadreLegende.BackgroundTransparency = 0.35
@@ -138,7 +139,7 @@ plafondTexte(legende, 28)
 local avis = Instance.new("TextLabel")
 avis.Name = "Avis"
 avis.AnchorPoint = Vector2.new(0.5, 0)
-avis.Position = UDim2.new(0.5, 0, 0, 148)
+avis.Position = UDim2.new(0.5, 0, 0, 196)
 avis.Size = UDim2.new(0.6, 0, 0, 32)
 avis.BackgroundTransparency = 1
 avis.Font = Enum.Font.Merriweather
@@ -411,7 +412,7 @@ local function etiqueter(objet: Instance)
 	end
 	local panneau = Instance.new("BillboardGui")
 	panneau.Name = "Nom"
-	panneau.Size = UDim2.fromOffset(220, 36)
+	panneau.Size = UDim2.fromOffset(170, 30)
 	panneau.StudsOffset = Vector3.new(0, 3.2, 0)
 	panneau.MaxDistance = 90
 	panneau.LightInfluence = 0
