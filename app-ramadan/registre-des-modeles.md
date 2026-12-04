@@ -100,12 +100,21 @@ Module M2 du framework (« Maîtrise des modèles et équité »). La V1 ne cont
 | RM-CER-03 | Purge | 30 jours après la fin de Chawwal ; 24 h après le départ d'un membre. | Proposé |
 | RM-HAB-01 | Nombre d'habitudes | 1 ou 2 à l'accueil, 4 au plus. | Proposé |
 | RM-HAB-02 | Reverrouillage de l'espace discret | 60 s en arrière-plan. | Proposé |
+| RM-BUD-01 | Ligne de base du budget du jour | Moyenne quotidienne des 7 derniers jours sur les apps à risque. | Proposé |
+| RM-BUD-02 | Budget suggéré | Ligne de base moins 20 %, arrondie aux 5 min inférieures, jamais sous 30 min. | Proposé |
+| RM-BUD-03 | Budget choisi | Pas de 5 min, 15 min au moins. | Proposé |
+| RM-BUD-04 | Avertissement avant la fin du budget | 5 min. | Proposé |
+| RM-BUD-05 | Attente avant la séance « Prolonger » | 2 min. | Proposé |
+| RM-BUD-06 | Séance après « Prolonger » | 15 min (minimum d'iOS pour une activité). | Gelé par la plateforme |
+| RM-BUD-07 | Paliers proposés le vendredi | Budget tenu 5 jours sur 7 ou plus : − 10 % ; 3 ou 4 jours : identique ; 2 jours ou moins : + 10 %. Aucune proposition de resserrer de J28 à J37. | Proposé |
+| RM-BUD-08 | Journée du budget | De Fajr à Fajr ; de minuit à minuit si le prototype (jour 2) ne valide pas le réarmement à Fajr sur iOS. | Proposé |
+| RM-BUD-09 | Conservation du relevé d'usage (Android) | 40 jours. | Proposé |
 
 ## 8. Notifications
 
 | ID | Élément | Valeur | Statut |
 |---|---|---|---|
-| RM-NOT-01 | Plafond quotidien | 6 notifications, alarmes non comprises. Priorité : pause de prière imminente, invitation tunnel, nouvelle fenêtre après un écart, cercle, leçon, début de fenêtre. | Proposé |
+| RM-NOT-01 | Plafond quotidien | 6 notifications, alarmes non comprises. Priorité : pause de prière imminente, invitation tunnel, nouvelle fenêtre après un écart, budget du jour bientôt utilisé, cercle, leçon, début de fenêtre. | Proposé |
 | RM-NOT-02 | Semaine de l'Aïd | 1 notification par jour au plus, hors préavis de pause. | Proposé |
 
 ## 9. Interrupteurs à distance
@@ -118,6 +127,7 @@ Ils sont lus dans le fichier de configuration public (voir `architecture.md`, se
 | RM-KS-02 | Invitation tunnel désactivée | idem | Proposé |
 | RM-KS-03 | Friction à l'ouverture désactivée | idem | Proposé |
 | RM-KS-04 | Cercles en lecture seule | global | Proposé |
+| RM-KS-05 | Budget du jour désactivé (le bouclier du budget n'est plus posé ; la vue « Mon temps d'écran » reste) | global, par plateforme, par version du système | Proposé |
 
 ## 10. Équité
 
@@ -130,9 +140,12 @@ Le framework demande de vérifier qu'un composant décisionnel ne traite pas dif
 | Téléphone posé impossible | Personnes priant assises, en situation de handicap | Minuteur simple de 6 minutes (cahier, section 5.5). |
 | Lignes d'aide absentes | Utilisateurs du Maghreb | Message par défaut vers un médecin ou un pharmacien ; numéros ajoutés seulement après vérification. |
 | Seuil tunnel trop sensible sur une version d'iOS | Utilisateurs d'iOS 26.x | Garde-fous RM-TUN-03 et 04, interrupteur RM-KS-02 par version. |
+| Budget du jour atteint trop tôt sur une version d'iOS | Utilisateurs de cette version | « Ce chiffre me semble faux » sur le bouclier ; interrupteur RM-KS-05 par version. |
+| Bouclier impossible sur les téléphones Android Go | Utilisateurs de téléphones d'entrée de gamme | Message honnête à l'accueil (EX-AND-05) ; exclusion ou mode réduit au choix du décideur (`risques.md`, R6). |
 
 ## Journal des modifications
 
 | Date | ID | Ancienne valeur | Nouvelle valeur | Demandé par | Validé par |
 |---|---|---|---|---|---|
 | 2026-12-04 | toutes | — | création | décideur (via l'assistant) | en attente |
+| 2026-12-04 | RM-BUD-01 à 09, RM-KS-05, RM-NOT-01 | — ; RM-NOT-01 sans le budget | création du budget du jour ; budget ajouté à l'ordre de priorité des notifications (D-17) | décideur (via l'assistant) | en attente |

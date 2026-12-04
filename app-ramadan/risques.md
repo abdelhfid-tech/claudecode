@@ -28,12 +28,13 @@
 
 ### R1. L'autorisation Family Controls arrive trop tard
 
-- **Constat.** Apple exige une autorisation de distribution pour l'app **et pour chaque extension** (Monitor, ShieldConfiguration, ShieldAction, Report éventuel). Aucun délai n'est publié. Les forums rapportent de 1 jour à plus d'un mois, et des extensions restées bloquées alors que l'app était approuvée. Sans elle, il n'y a ni TestFlight ni App Store : seulement des builds installés depuis Xcode. ([Apple](https://developer.apple.com/documentation/familycontrols/requesting-the-family-controls-entitlement), [forum 827181](https://developer.apple.com/forums/thread/827181), [forum 774455](https://developer.apple.com/forums/thread/774455))
+- **Constat.** Apple exige une autorisation de distribution pour l'app **et pour chaque extension** (Monitor, ShieldConfiguration, ShieldAction, Report). Aucun délai n'est publié. Les forums rapportent de 1 jour à plus d'un mois, et des extensions restées bloquées alors que l'app était approuvée. Sans elle, il n'y a ni TestFlight ni App Store : seulement des builds installés depuis Xcode. ([Apple](https://developer.apple.com/documentation/familycontrols/requesting-the-family-controls-entitlement), [forum 827181](https://developer.apple.com/forums/thread/827181), [forum 774455](https://developer.apple.com/forums/thread/774455))
 - **Parade.**
-  1. Créer **cette semaine** tous les identifiants définitifs (app, Monitor, ShieldConfiguration, ShieldAction, widget) et l'App Group. Un identifiant changé plus tard relance la procédure.
+  1. Créer **cette semaine** tous les identifiants définitifs (app, Monitor, ShieldConfiguration, ShieldAction, Report, widget) et l'App Group. Un identifiant changé plus tard relance la procédure. **Piège** : la bibliothèque `react-native-device-activity` impose ses propres suffixes aux extensions (par exemple `.ActivityMonitorExtension`). Lancer `expo prebuild` une fois et relever les `PRODUCT_BUNDLE_IDENTIFIER` générés avant de créer les identifiants (`architecture.md`, section 3.2).
   2. Déposer une demande par identifiant, avec une description détaillée : usage individuel et volontaire, verrou à l'heure des prières, bien-être, captures des planches de `design/`.
   3. Sans réponse au bout de 10 jours : ticket au support technique d'Apple avec l'identifiant de l'équipe.
   4. **Plan B « iOS doux »** : si l'autorisation n'est pas là le 8 janvier, l'app iOS sort sans bouclier. Elle garde les fenêtres, la mosaïque, Stop (qui ouvre l'app sur le protocole), les rappels de prière, le programme et le cercle. Le verrou complet arrive par une mise à jour pendant le Ramadan. Android porte le verrou complet dès le départ.
+  5. **Report seul en retard** : si l'extension Report n'est pas autorisée vers le 28 décembre, elle est retirée de la version du 8 janvier. « Mon temps d'écran » est remplacé par le guide vers Réglages, Temps d'écran, et la vue arrive par une mise à jour vers le 25 janvier. Le budget du jour, qui passe par Monitor et ShieldAction, n'en dépend pas.
 - **Signal d'alerte.** Pas de réponse au 18 décembre.
 - **Responsable.** Décideur (titulaire du compte Apple).
 
@@ -45,7 +46,8 @@
   2. Note pour l'examinateur préparée dès décembre : vidéo du parcours, autorisation individuelle, apps toujours ouvertes, gratuité de tout ce qui utilise Temps d'écran (règle 4.10), vocabulaire non médical.
   3. Demande de **revue accélérée** en citant le Ramadan comme événement daté.
   4. Prévoir **un cycle de refus**. La date limite absolue de soumission est le **20 janvier** ; au-delà, le lancement iOS avant le Ramadan devient improbable.
-  5. Après la première approbation, **sortie publique immédiate** : l'app gagne ses premières notes pendant Sha'ban. La précommande ne sert que s'il faut retenir la sortie, par exemple pour attendre Android ; elle donne alors un lien App Store pour la campagne et installe l'app le jour de la sortie.
+  5. **Rejets automatiques (règle 2.5.1)** : des apps dûment autorisées à utiliser Temps d'écran ont été rejetées pour « API non publiques » ([forum 838802](https://developer.apple.com/forums/thread/838802), [forum 858509](https://developer.apple.com/forums/thread/858509)). Avant l'envoi : vérifier les droits de chaque extension (`codesign -d --entitlements`) et l'absence de cadre privé (`otool -L`). En cas de rejet, répondre dans le centre de résolution avec ces preuves, puis demander une assistance technique (TSI) si besoin.
+  6. Après la première approbation, **sortie publique immédiate** : l'app gagne ses premières notes pendant Sha'ban. La précommande ne sert que s'il faut retenir la sortie, par exemple pour attendre Android ; elle donne alors un lien App Store pour la campagne et installe l'app le jour de la sortie.
 - **Signal d'alerte.** Aucune décision 10 jours après la soumission.
 - **Responsable.** Décideur.
 
@@ -119,6 +121,8 @@
 | 8 | Carte de l'Aïd | doit être livrée avant J25 |
 | 9 | Pass, programme Chawwal | doit être livré avant J28 |
 | 10 | Motifs au choix (écran 17) | Fès seul au lancement ; les autres motifs arrivent avec la carte de l'Aïd, avant J25 |
+| 11 | Budget du jour et ligne de base (cahier 7.8) | mise à jour pendant le Ramadan ; la friction et l'invitation tunnel restent |
+| 12 | « Mon temps d'écran » (extension Report sur iOS, écran sur Android) | mise à jour vers le 25 janvier ; à défaut, le guide vers Réglages, Temps d'écran |
 
 - **Responsable.** Décideur.
 
@@ -169,7 +173,8 @@ Ils ne menacent pas le calendrier, mais une erreur aurait un coût humain ou jur
 | Arrêt brutal de l'alcool chez une personne dépendante (convulsions, delirium) | Repérage de quatre questions, une seule réponse positive suffit, écran 16, mode accompagné, communication 3 à 4 semaines avant le Ramadan | cahier 7.4, registre RM-ALC |
 | Basculer dans le dispositif médical | Grille de vocabulaire contrôlée en CI, aucun score interprété, relecture du juriste | cahier 15 et 20 |
 | Personne en détresse sans recours | Écran « Besoin d'aide maintenant » en deux gestes depuis partout, annuaire vérifié tous les trimestres | cahier 17 |
-| Seuils fantômes d'iOS 26 | L'invitation tunnel ne sanctionne jamais ; garde-fous ; interrupteur par version | cahier 6.5, registre RM-TUN |
+| Seuils fantômes d'iOS 26 | L'invitation tunnel ne sanctionne jamais ; garde-fous ; le budget utilisé n'est jamais un écart et « Ce chiffre me semble faux » le lève ; interrupteurs par version | cahier 6.5 et 7.8, registre RM-TUN, RM-KS-05 |
+| Partage de données d'usage, interdit par le contrat d'Apple (DPLA, 3.3.3(P)) | Le budget et « Mon temps d'écran » restent sur l'appareil ; rien n'est envoyé, même au cercle | cahier 7.8, EX-BUD-04 |
 | Rejet pour la règle 4.10 (blocage payant) | Tout ce qui utilise Temps d'écran est gratuit ; le Pass porte sur le programme après l'Aïd | cahier 19 |
 | Classification d'âge plus élevée que 16+ | Questionnaire rempli honnêtement avant le 12 janvier 2027 ; la note calculée prime | cahier 20 |
 | Nom déjà pris ou contesté. « Junna » est abandonné : GMBR Ltd l'annonce sur getjunna.com pour une app de verrou de prière, avec le même hadith. | Nom de travail « Mahla » ; mais une app de bien-être « Mahlan: One Minute a Day » (مهلًا, même mot arabe) est sortie sur l'App Store le 11 novembre 2026. Recherche de marque (INPI, EUIPO) et vérification des stores avant toute campagne (D-4) | `decisions.md` |
@@ -186,7 +191,7 @@ Ils ne menacent pas le calendrier, mais une erreur aurait un coût humain ou jur
 | Jour | Question | Critère de réussite | Décision qui en dépend |
 |---|---|---|---|
 | 1 | Peut-on autoriser, choisir des apps, poser un bouclier à heure fixe et le lever, depuis un client de développement Expo avec `react-native-device-activity` ? | Bouclier posé à la minute près et levé par l'app, sur les trois iPhone. | **Stack** : Expo confirmé, ou repli sur SwiftUI natif (D-8). |
-| 2 | Le moteur de planification tient-il ? 10 activités sur 48 heures, passage de minuit, app tuée, téléphone redémarré, `intervalDidEnd` parasite. | Aucun bouclier coincé en 48 heures ; chaque bouclier de prière posé et levé à l'heure prévue. | Architecture du moteur (section 4 de `architecture.md`). |
+| 2 | Le moteur de planification tient-il ? 10 activités sur 48 heures, passage de minuit, app tuée, téléphone redémarré, `intervalDidEnd` parasite. Un seuil de budget quotidien réarmé à Fajr. | Aucun bouclier coincé en 48 heures ; chaque bouclier de prière posé et levé à l'heure prévue. Seuil du budget déclenché à 5 minutes près, deux jours de suite, sans ouvrir l'app. | Architecture du moteur (section 4 de `architecture.md`) ; journée du budget de Fajr à Fajr ou de minuit à minuit (RM-BUD-08). |
 | 3 | Stop agit-il sans ouvrir l'app ? Contrôle avec `LiveActivityIntent` qui écrit dans `ManagedSettingsStore`, comparé à `OpenIntent`. | Bouclier visible dans Instagram en moins de 3 secondes après le toucher. | R3 ; Stop sur l'Apple Watch en V1.1 ou jamais. |
 | 4 | Le verrou Android survit-il ? Service de premier plan, `UsageStatsManager`, écran superposé, tuile des réglages rapides. Que se passe-t-il sur un téléphone Go ou à faible mémoire ? | Écran posé en moins d'une seconde ; service vivant après 24 heures écran éteint sur les quatre appareils. Sur un téléphone Go, l'app détecte l'absence d'écran superposé et le dit. | R6 ; liste des marques à aider dans l'accueil ; sort des téléphones Go. |
 | 5 | Les signaux secondaires sont-ils fiables ? Seuil de 15 minutes avec les garde-fous, alarme AlarmKit avec un son d'adhan, détection « écran vers le bas » app ouverte. | Moins d'un déclenchement fantôme sur 10 après garde-fous ; alarme sonore en mode silencieux ; détection fiable. | Seuils du registre ; option alarme en V1 ou non. |

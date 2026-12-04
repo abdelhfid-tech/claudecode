@@ -20,10 +20,13 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | D-11 | Repérage de sécurité alcool | quatre questions sans score | décideur, addictologue, juriste | 18 décembre | ouverte |
 | D-12 | Indicateurs d'usage | aucun indicateur envoyé par l'app | décideur | 18 décembre | ouverte |
 | D-14 | Transfert de l'app vers le compte de la société | demander à Apple avant de choisir le compte de publication | décideur | 18 décembre | ouverte |
+| D-17 | Budget du jour : valeurs et rang dans l'ordre de coupe | suggestion à − 20 % de la ligne de base ; journée de Fajr à Fajr si le prototype la valide ; rangs 11 et 12 de l'ordre de coupe | décideur | 18 décembre | ouverte |
+| D-16 | Motif du carreau par défaut | Fès, le motif du logo, en attendant l'avis du jury des motifs | décideur | 8 janvier | ouverte |
 | D-10 | Cercle au lancement ou en mise à jour | au lancement si l'AIPD est prête le 10 janvier, sinon en mise à jour | décideur, juriste | 10 janvier | ouverte |
 | D-9 | Formule payante | Pass de 60 jours, « paie ce que tu peux » | décideur | 25 janvier | ouverte |
 | D-7 | Partenariat Mawaqit | prendre contact, sans en dépendre | décideur | sans échéance bloquante | ouverte |
 | D-15 | Étude volontaire après le Ramadan | oui, avec une équipe universitaire | décideur | 25 janvier pour la prise de contact | ouverte |
+| D-18 | Flou de la nudité | reporté après l'Aïd ; le filtre de contenu adulte reste en V1 | décideur | — | **tranchée le 4 décembre** |
 
 ## 2. Le détail
 
@@ -153,8 +156,39 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 - **Échéance.** Premier contact avec une équipe avant le 25 janvier, pour que le protocole puisse être déposé avant l'Aïd.
 - **Fichiers.** `fondements-scientifiques.md` section 4.
 
+### D-16. Motif du carreau par défaut
+
+- **Question.** Quel motif voit l'utilisateur avant d'en choisir un ?
+- **Options.** Fès, le motif du logo et de l'icône ; un autre motif de la planche 18, si le jury le juge plus lisible en petit.
+- **Recommandation.** Fès, pour que le carreau de l'accueil ressemble à l'icône. À revoir avec l'avis du jury des motifs.
+- **Conséquence.** Aucune sur le code : le défaut est une valeur de `design/motifs.json`.
+- **Fichiers.** `cahier-des-charges.md` section 4.10, `charte.md` section 2.1, planches 17 et 18.
+- **Échéance.** 8 janvier, avec la version soumise.
+
+### D-17. Budget du jour : valeurs et rang dans l'ordre de coupe
+
+- **Contexte.** Le 4 décembre 2026, le décideur a demandé que le temps d'écran entre dans le suivi de l'app, avec des objectifs de réduction. C'est tranché ; restent les valeurs et la place dans le calendrier.
+- **Question.** Quelles valeurs de départ pour le budget du jour, et que coupe-t-on en premier si le temps manque ?
+- **Options.**
+  - Suggestion à − 20 % de la ligne de base (proposée), ou − 10 % pour un départ plus doux, ou aucune suggestion.
+  - Journée de Fajr à Fajr, comme la Pause (proposée si le prototype la valide), ou de minuit à minuit, plus simple et plus fiable sur iOS.
+  - Rangs 11 et 12 de l'ordre de coupe (proposés : ce sont les derniers ajouts et le Report coûte 6 à 8 jours de travail), ou plus haut, au détriment des motifs ou de la carte de l'Aïd.
+- **Recommandation.** Les valeurs proposées du registre (RM-BUD-01 à 09), et les rangs 11 et 12. Le meilleur essai connu sur des limites d'apps quotidiennes (Allcott et al., 2022) mesure environ 16 % de temps en moins sur les apps visées, dont une partie se reporte sur d'autres apps.
+- **Conséquence.** Le budget et la vue détaillée peuvent arriver en mise à jour pendant le Ramadan. Une extension de plus (Report) demande son identifiant et son autorisation Family Controls dès cette semaine.
+- **Fichiers.** `cahier-des-charges.md` section 7.8, `architecture.md` sections 3.2 et 4.2, `registre-des-modeles.md` (RM-BUD, RM-KS-05), `risques.md` R1 et R7, `recherche/temps-ecran-objectifs.md`.
+- **Échéance.** 18 décembre.
+
+### D-18. Flou de la nudité
+
+- **Question.** L'app floute-t-elle les images de nudité dans les autres apps et le navigateur ?
+- **Décision du 4 décembre 2026.** Reporté (« une autre fois »). Le filtre de contenu adulte du module Regard reste en V1.
+- **Pourquoi.** Sur iOS, aucune app ne peut flouter le contenu d'une autre app. Une extension Safari est possible, en V2 au plus tôt. Sur Android, il faudrait le service d'accessibilité, que Google examine longuement, pour un bénéfice que rien ne démontre et deux effets indésirables possibles : la curiosité et les scrupules.
+- **Fichiers.** `recherche/flou-nudite.md`, `cahier-des-charges.md` section 22.
+
 ## 3. Journal des décisions
 
 | Date | ID | Décision | Par | Report dans |
 |---|---|---|---|---|
-| | | | | |
+| 2026-12-04 | — | Motifs au choix : l'utilisateur choisit le dessin de ses carreaux ; le motif change la forme, jamais le sens. Le défaut reste à trancher (D-16). | décideur | cahier 4.10, `charte.md` 2.1, planches 17 et 18 |
+| 2026-12-04 | D-17 | Le temps d'écran entre dans le suivi, avec des objectifs de réduction, en V1. Les valeurs restent à trancher. | décideur | cahier 7.8, architecture, registre (RM-BUD), risques R1 et R7 |
+| 2026-12-04 | D-18 | Flou de la nudité reporté ; filtre de contenu adulte maintenu. | décideur | cahier 22, `recherche/flou-nudite.md` |

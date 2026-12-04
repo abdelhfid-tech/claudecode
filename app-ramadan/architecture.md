@@ -35,6 +35,7 @@ flowchart LR
       ShC["Extension ShieldConfiguration\ntextes du bouclier"]
       ShA["Extension ShieldAction\nJ'ai prié, posé, secours"]
       Wid["Extension widgets\nécran verrouillé, cercle, contrôle Stop"]
+      Rep["Extension Report\nMon temps d'écran, lecture seule"]
       MS["ManagedSettings\nmagasins nommés"]
     end
     subgraph And["Android (Kotlin)"]
@@ -53,6 +54,7 @@ flowchart LR
   ShC --> Shared
   ShA --> MS
   Wid --> MS
+  Shared --> Rep
   Shared --> Svc --> Ovl
   Tile --> Svc
   App -- "lecture seule, sans donnée personnelle" --> Cfg
@@ -85,7 +87,7 @@ Un seul dépôt, créé sur un compte du décideur.
 |---|---|
 | `app/` | L'app Expo : écrans, navigation, état, chaînes. |
 | `core/` | La logique pure en TypeScript, sans dépendance à React Native : horaires, fenêtres, compteurs, objectif du jour, règles du verrou, plafond de notifications. Testée seule. |
-| `targets/ios/` | Le Swift des extensions (Monitor, ShieldConfiguration, ShieldAction, widgets), ajouté par plugin de configuration. |
+| `targets/ios/` | Le Swift des extensions (Monitor, ShieldConfiguration, ShieldAction, Report, widgets), ajouté par plugin de configuration. |
 | `modules/verrou-android/` | Le module Expo en Kotlin : service, écran superposé, tuile, santé du verrou. |
 | `contenus/` | `corpus.json`, les leçons, les chaînes de l'interface (`fr.json`). |
 | `config/` | `registre.json` (copie du registre, hors de portée de l'agent), le schéma du fichier de configuration public, la clé publique de signature. |
@@ -100,23 +102,29 @@ Un seul dépôt, créé sur un compte du décideur.
 | App | Interface, calcul des horaires, écriture de la table partagée, Stop au premier plan. | oui |
 | Monitor (`DeviceActivityMonitor`) | Pose et lève les boucliers de prière, recharge l'horizon de planification, reçoit les seuils tunnel. | oui |
 | ShieldConfiguration | Textes et couleurs des boucliers, lus dans la table partagée. | oui |
-| ShieldAction | Boutons du bouclier : « J'ai prié », « Poser le téléphone », « Sortie de secours », « Continuer » (friction). | oui |
+| ShieldAction | Boutons du bouclier : « J'ai prié », « Poser le téléphone », « Sortie de secours », « Continuer » (friction), « Prolonger » et « Ce chiffre me semble faux » (budget). | oui |
+| Report (`DeviceActivityReport`) | Dessine la vue « Mon temps d'écran » (cahier, section 7.8) à partir des données du système. Lit l'App Group (jetons des apps à risque, budget, fenêtres du jour) ; ne peut rien écrire, rien envoyer, et l'app ne voit pas ce qu'elle affiche. Données à l'heure près, sur un mois environ après l'autorisation. | oui |
 | Widgets (WidgetKit) | Widget d'écran verrouillé, widget du cercle, contrôle Stop (iOS 18). | non, sauf si Stop écrit lui-même dans ManagedSettings (voir 5.2) |
 
 - Un **App Group** commun porte la table partagée.
-- Les identifiants sont créés tous en semaine 1, puis l'autorisation est demandée pour chacun (risque R1).
-- L'extension Monitor a une limite de mémoire basse, de quelques mégaoctets (chiffre exact non vérifié). Elle ne lit que la table partagée, au format compact, et n'embarque aucune bibliothèque lourde.
+- Les identifiants sont créés tous en semaine 1, puis l'autorisation est demandée pour chacun (risque R1). Le Report a son propre identifiant, à créer avec les autres.
+- **Noms des identifiants** : la bibliothèque `react-native-device-activity` génère les cibles Monitor, ShieldConfiguration et ShieldAction avec des suffixes qui lui sont propres (`<base>.ActivityMonitorExtension`, `.ShieldConfiguration`, `.ShieldAction`). Avant de créer les identifiants chez Apple, lancer `expo prebuild` une fois et relever chaque `PRODUCT_BUNDLE_IDENTIFIER` dans le projet Xcode généré. Sa commande de préparation recopie aussi ses fichiers dans `targets/` : régler `copyToTargetFolder: false` pour ne pas écraser le code de Mahla.
+- L'extension Monitor a une limite de mémoire basse : 6 Mo selon un développeur, chiffre non officiel. Elle ne lit que la table partagée, au format compact, et n'embarque aucune bibliothèque lourde.
 
 ### 3.3 Le module Android
 
 | Pièce | Rôle |
 |---|---|
-| Service de premier plan, type `specialUse` | Une boucle toutes les 0,75 seconde lit `UsageStatsManager` pour connaître l'app au premier plan. Elle compare l'heure à la table partagée et pose l'écran superposé si une règle s'applique. Elle mesure le temps cumulé des apps à risque pour l'invitation tunnel. |
+| Service de premier plan, type `specialUse` | Une boucle toutes les 0,75 seconde lit `UsageStatsManager` pour connaître l'app au premier plan. Elle compare l'heure à la table partagée et pose l'écran superposé si une règle s'applique. Elle mesure le temps cumulé des apps à risque pour l'invitation tunnel et le budget du jour, et l'additionne elle-même : `queryEvents` ne garde que quelques jours d'événements. |
 | Écran superposé (`SYSTEM_ALERT_WINDOW`) | Les équivalents des boucliers, avec les mêmes textes que sur iOS. |
 | Notification permanente | Exigée par le service. Elle annonce la prochaine prière et porte l'action Stop. |
 | Tuile des réglages rapides | Stop. |
 | Récepteur de démarrage | Relance le service après un redémarrage. La compatibilité du type `specialUse` avec un lancement au démarrage sur Android 15 est **à vérifier**. |
 | Battement de cœur | Le service écrit l'heure de son dernier passage. Si elle date de plus de 2 minutes quand l'app s'ouvre, l'accueil affiche « Verrou inactif : réparer » (EX-AND-03). |
+
+| Relevé du temps d'écran | Totaux par app et par fenêtre de prière, à la minute, dans la base chiffrée, exclus de la sauvegarde, gardés 40 jours (cahier, section 7.8). Sur Android 8 et 8.1, le système ne donne pas les événements d'écran éteint : le service écoute `ACTION_SCREEN_OFF`. La ligne de base vient de `queryUsageStats`, sur les jours disponibles. |
+
+**Téléphones à faible mémoire.** Depuis Android 10, `SYSTEM_ALERT_WINDOW` ne peut pas être accordée sur les téléphones Android Go et à faible mémoire : `canDrawOverlays()` y reste faux ([changements de comportement d'Android 10](https://developer.android.com/about/versions/10/behavior-changes-all)). L'app le détecte avec `ActivityManager.isLowRamDevice()` et le dit à l'accueil (EX-AND-05). Le comportement des versions Go 11 à 16 et du Tecno de test reste à vérifier (`risques.md`, R6).
 
 **Pas de service d'accessibilité ni de VPN en V1** (EX-AND-04). Le moteur JavaScript n'est jamais sur le chemin du blocage : la configuration passe par la table partagée (SharedPreferences), et le service est autonome.
 
@@ -144,11 +152,15 @@ C'est le composant le plus risqué (risque R4). Il est isolé, testé seul, puis
 | Pauses de prière, aujourd'hui et demain | 10 au plus (12 avec le découpage d'Isha) |
 | Fenêtres surveillées (tunnel) | 2 |
 | Gardes de Stop et de friction | 2 |
-| Réserve | 4 au moins |
+| Budget du jour (seuil et avertissement à 5 minutes, sur la journée en cours) | 1, ou 2 pendant le passage à la journée suivante |
+| Réserve | 2 au moins |
 
 - **Recharge de l'horizon** par l'app à chaque ouverture, et par l'extension Monitor à chaque `intervalDidStart` et `intervalDidEnd`.
 - **Garde contre les fins parasites** : arrêter ou relancer une activité déclenche `intervalDidEnd`. L'extension ignore une fin reçue plus d'une minute avant l'heure de fin inscrite dans la table. Une activité en cours n'est jamais relancée sous le même nom.
-- **Magasins nommés** : un `ManagedSettingsStore` par motif (`priere`, `stop`, `friction`, `filtre`). Lever l'un ne touche pas aux autres.
+- **Magasins nommés** : un `ManagedSettingsStore` par motif (`priere`, `stop`, `friction`, `budget`, `filtre`). Lever l'un ne touche pas aux autres. Quand le budget est utilisé, `budget` remplace `friction` jusqu'à la fin de la journée.
+- **Budget du jour** : un `DeviceActivityEvent` sur la sélection des apps à risque, seuil égal au budget, avec `warningTime` de 5 minutes. La journée va de Fajr à Fajr si le prototype (jour 2) montre que ce réarmement quotidien tient ; sinon, une activité répétitive de minuit à minuit. « Prolonger » ouvre une garde de 15 minutes, le minimum d'iOS.
+- **Seuils peu fiables** : des développeurs signalent des seuils déclenchés trop tôt, ou à usage compté deux fois. Avec `includesPastActivity`, le comptage part de l'heure ronde précédente. D'où « Ce chiffre me semble faux », qui lève le magasin `budget` pour la journée, et l'interrupteur RM-KS-05 par version d'iOS.
+- **Lecture des minutes** : l'app iOS ne lit aucune minute d'usage en V1 (EX-BUD-06). Seule l'extension Report les affiche. L'accès aux données exactes, ouvert dans l'Union européenne depuis iOS 26.4, est en V2 (cahier, section 22).
 - **Heure automatique** : `requireAutomaticDateAndTime` n'est posé que dans le magasin `priere`, pendant une pause (EX-VER-06).
 - **Pas de `denyAppRemoval` en V1.** Des réglages restés coincés après désinstallation sont signalés sur les forums d'Apple ([forum 818905](https://developer.apple.com/forums/thread/818905)).
 
@@ -275,7 +287,8 @@ Le serveur n'utilise que du Postgres standard et trois fonctions HTTP sans dépe
 |---|---|---|
 | Habitudes, plans, scènes futures, notes vocales, états des fenêtres | base SQLite chiffrée, dans le conteneur de l'app | clé dans le trousseau (iOS) ou le Keystore (Android), accessible seulement appareil déverrouillé ; protection de fichier complète ; exclue de la sauvegarde |
 | Espace discret (Alcool, Regard) | même base, tables séparées | déchiffrées seulement après Face ID, Touch ID ou le code ; reverrouillage après 60 s en arrière-plan |
-| Table partagée | App Group, SharedPreferences | aucune donnée sensible (section 4.1) |
+| Table partagée | App Group, SharedPreferences | aucune donnée sensible (section 4.1) ; « budget utilisé aujourd'hui » y figure et s'efface au début de la journée suivante |
+| Minutes d'usage par app et par fenêtre (Android) | base SQLite chiffrée | exclues de la sauvegarde ; effacées après 40 jours |
 | Réglages ordinaires | stockage clé-valeur | exclus de la sauvegarde |
 
 - **Bibliothèques** : `expo-sqlite` avec SQLCipher, et `expo-secure-store` pour la clé. La prise en charge de SQLCipher par `expo-sqlite` est **à vérifier** au démarrage du projet. Sinon, une bibliothèque équivalente sera proposée au décideur.
@@ -308,6 +321,8 @@ Le serveur n'utilise que du Postgres standard et trois fonctions HTTP sans dépe
 | Stop (6.1 à 6.4) | section 5 |
 | Invitation tunnel (6.5) | `DeviceActivityEvent` dans Monitor (iOS), temps cumulé du service (Android) → notification locale urgente |
 | Friction (6.6) | magasin `friction` → bouclier → ShieldAction → séance de 10 min (activité de garde) |
+| Budget du jour (7.8) | `DeviceActivityEvent` dans Monitor → magasin `budget` → bouclier → ShieldAction → app : attente de 2 min, puis garde de 15 min (iOS) ; temps cumulé du service → écran superposé (Android) |
+| Mon temps d'écran (7.8) | extension Report (iOS) ; base locale chiffrée (Android) ; aucune sortie |
 | Habitudes, espace discret (7) | base locale chiffrée |
 | Après un écart (8) | app → base locale ; aucune sortie |
 | Programme et leçons (9) | contenus embarqués et paquets signés (section 8) |
