@@ -2,6 +2,8 @@
 
 Rapport de recherche pour le cahier des charges — rédigé le 4 décembre 2026.
 
+> **Mise à jour.** Certains passages sont dépassés ou à nuancer. La liste et les corrections sont dans `recherche/temps-ecran-objectifs.md`, section 8.3. En cas d'écart, ce rapport-là et le cahier des charges priment.
+
 **Convention de traçabilité.** Chaque preuve porte une étiquette :
 - **[LU]** : j'ai lu le texte de la source primaire pendant cette session (page de l'article ou PDF extrait).
 - **[RÉSUMÉ]** : je n'ai eu accès qu'au résumé de l'article ou à un extrait renvoyé par la recherche ; les chiffres sont ceux du résumé.

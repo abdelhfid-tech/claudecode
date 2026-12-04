@@ -2,6 +2,8 @@
 
 *État au 4 décembre 2026. Rapport de recherche pour le cahier des charges. Lancement visé avant le Ramadan 2027 (vers le 8 février 2027, soit environ 9 semaines).*
 
+> **Mise à jour.** Certains passages sont dépassés ou à nuancer. La liste et les corrections sont dans `recherche/temps-ecran-objectifs.md`, section 8.3. En cas d'écart, ce rapport-là et le cahier des charges priment.
+
 Conventions. **[Doc Apple]** = lu dans la documentation officielle (pages `.md` de developer.apple.com, consultées le 4/12/2026). **[Forum]** = témoignage de développeur, donc anecdotique. **[Mémoire]** = connaissance antérieure non revérifiée pendant cette recherche. **NON VÉRIFIÉ** = je n'ai trouvé aucune source fiable.
 
 ---
