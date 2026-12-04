@@ -112,7 +112,7 @@ def test_une_precision_vide_ne_fait_pas_une_demande_a_fes(workspace):
         "matcha maroc": ["matcha prix maroc"], "ماتشا فاس": [], "ماتشا المغرب": [],
     })
     plain = {r["concept"]: r for r in assortiment.table(store, cfg=CFG)}
-    assert plain["matcha"]["niveau_fes"] == 2            # le relevé brut compte la précision vide
+    assert plain["matcha"]["niveau_fes"] == 1            # le relevé lui-même ne compte plus la précision vide
     f = fiche.construire(store, "matcha", now=NOW, client=google({}), cfg=CFG)
     assert f["niveau_fes"] == 1 and f["fes"] == "à peine"
     assert f["verdict"] == "En avance à Casablanca"

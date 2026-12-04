@@ -143,7 +143,8 @@ def _config_un_produit(cfg: dict[str, Any], fam: dict[str, Any], concept: dict[s
 def requetes(one_cfg: dict[str, Any], arabe_seul: bool = False) -> list[dict[str, Any]]:
     """Les requêtes du relevé assortiment pour ce seul produit (6 au plus).
     Produit donné seulement en arabe : Fès, Casablanca et le Maroc, en arabe."""
-    qs = assortiment.plan(one_cfg)
+    # Seulement les requêtes du produit : le relevé complet ajoute des témoins et l'écosystème.
+    qs = [q for q in assortiment.plan(one_cfg) if q.get("concept")]
     if arabe_seul:
         qs = [q for q in qs if q["lang"] != "fr"]
         leader = one_cfg.get("leader", "casablanca")
@@ -339,8 +340,10 @@ def construire(store: RawStore, terme: str, *, ar: str | None = None, famille: s
         return out
     records, places, vus = [], {}, set()
     pats = assortiment.city_patterns(one)
-    for d, source, rec in trouves.values():
-        m = {**rec.get("meta", {}), "famille": fam["id"], "concept": cid}
+    for k, (d, source, rec) in trouves.items():
+        # La requête du plan fait foi : « Pistache fès » tapé aujourd'hui relit « pistache fès » gardé hier.
+        m = {**rec.get("meta", {}), "famille": fam["id"], "concept": cid,
+             "query": cles.get(k, {}).get("query", rec.get("meta", {}).get("query"))}
         value = nettoyer(rec.get("value") or [], m.get("query", ""), pats.get(m.get("place")))
         records.append({**rec, "meta": m, "value": value})
         places.setdefault(m.get("place"), []).append(len(rec.get("value") or []))
