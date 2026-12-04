@@ -860,8 +860,12 @@ def pros_of_the_week(pros: list[dict[str, Any]], live: set[str], today: date, co
                      recent: set[str] | frozenset[str] = frozenset()) -> list[dict[str, Any]]:
     """Secteurs à démarcher cette semaine : d'abord ceux dont la saison est à commander ou en cours,
     puis les autres à tour de rôle selon le numéro de la semaine (la liste change chaque lundi).
-    Un secteur appelé depuis peu (`recent`, noté avec « radar pros --contacte ») passe son tour."""
-    fresh = [p for p in pros if p["terme"] not in recent] or pros
+    Un secteur appelé depuis peu (`recent`, noté avec « radar pros --contacte ») passe son tour, quelle
+    que soit son écriture (majuscules, accents, pluriel)."""
+    from .pros import cle_secteur
+
+    called = {cle_secteur(r) for r in recent}
+    fresh = [p for p in pros if cle_secteur(p["terme"]) not in called] or pros
     seasonal = [p for p in fresh if set(p.get("saisons", [])) & live]
     rest = [p for p in fresh if p not in seasonal]
     if rest:

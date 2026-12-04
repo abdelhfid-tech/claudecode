@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from . import paths
+from .precisions import _singular, norm_u
 
 FICHIER = "pros.csv"
 COLONNES = ["date", "secteur", "nom", "reponse", "note"]
@@ -45,6 +46,22 @@ def load_contacts(path: Path | None = None) -> list[dict[str, str]]:
             continue
         out.append({k: (r.get(k) or "").strip() for k in COLONNES})
     return out
+
+
+def cle_secteur(secteur: str) -> str:
+    """Clé de comparaison d'un secteur : « Écoles privées », « ECOLE PRIVEE » et « ecole privee » se valent."""
+    return " ".join(_singular(w) for w in norm_u(secteur).split())
+
+
+def secteur_connu(saisie: str, cfg: dict[str, Any]) -> str | None:
+    """Le secteur de la liste (config/assortiment.toml, écosystème) qui correspond à la saisie, ou None."""
+    k = cle_secteur(saisie)
+    for eco in cfg.get("ecosysteme", []):
+        for t in eco.get("termes", []):
+            term = t if isinstance(t, str) else t.get("terme", "")
+            if term and cle_secteur(term) == k:
+                return term
+    return None
 
 
 def recent_sectors(contacts: list[dict[str, str]], today: date, weeks: int = PAUSE_SEMAINES) -> set[str]:
@@ -77,9 +94,13 @@ def cmd_pros(args: Any) -> int:
         if args.reponse and args.reponse not in REPONSES:
             print(f"Réponse inconnue : « {args.reponse} ». Écrivez oui, non ou plus-tard.")
             return 2
-        add_contact(args.contacte, args.nom or "", args.reponse or "", args.note or "", today=today)
-        print(f"Appel noté : {args.contacte}" + (f" ({args.nom})" if args.nom else "")
+        connu = secteur_connu(args.contacte, assortiment.load_config())
+        secteur = connu or args.contacte.strip()
+        add_contact(secteur, args.nom or "", args.reponse or "", args.note or "", today=today)
+        print(f"Appel noté : {secteur}" + (f" ({args.nom})" if args.nom else "")
               + f". Ce secteur ne sera plus proposé pendant {PAUSE_SEMAINES} semaines.")
+        if not connu:
+            print(f"« {secteur} » n'est pas un secteur de la liste : noté tel quel.")
         return 0
     contacts = load_contacts()
     if args.journal:

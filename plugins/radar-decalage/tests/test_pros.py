@@ -27,3 +27,24 @@ def test_pros_command_notes_a_call(workspace, capsys):
     assert main(["pros", "--contacte", "spa", "--reponse", "peut-etre"]) == 2
     assert main(["pros", "--journal"]) == 0 and "clinique" in capsys.readouterr().out
     assert (workspace / "pros.csv").exists()
+
+
+def test_a_sector_noted_with_capitals_accents_or_plural_is_not_proposed_again(tmp_path):
+    path = tmp_path / "pros.csv"
+    pros.add_contact("Écoles privées", path=path, today=date(2026, 12, 1))
+    pros.add_contact("CLINIQUE", path=path, today=date(2026, 12, 1))
+    recent = pros.recent_sectors(pros.load_contacts(path), date(2026, 12, 7))
+    sectors = [{"terme": t, "saisons": []} for t in ("ecole privee", "clinique", "riad", "spa", "hotel")]
+    week = assortiment.pros_of_the_week(sectors, set(), date(2026, 12, 7), recent=recent)
+    assert [p["terme"] for p in week] and {"ecole privee", "clinique"}.isdisjoint(p["terme"] for p in week)
+    assert pros.cle_secteur("Écoles privées") == pros.cle_secteur("ecole privee")
+
+
+def test_pros_command_notes_the_sector_name_of_the_list(workspace, capsys, monkeypatch):
+    from radar.cli import main
+    monkeypatch.setattr(assortiment, "load_config",
+                        lambda: {"ecosysteme": [{"role": "Clients", "termes": ["ecole privee", {"terme": "clinique"}]}]})
+    assert main(["pros", "--contacte", "École Privée", "--nom", "X"]) == 0
+    assert "Appel noté : ecole privee" in capsys.readouterr().out
+    assert main(["pros", "--contacte", "plombier"]) == 0              # hors de la liste : noté tel quel
+    assert [c["secteur"] for c in pros.load_contacts(workspace / "pros.csv")] == ["ecole privee", "plombier"]
