@@ -4,6 +4,7 @@ Rapport de recherche pour le cahier des charges, rédigé le 4 décembre 2026.
 
 > **Statut.**
 > - Demande du 4 décembre 2026 : le temps d'écran entre dans le suivi de Mahla, avec des objectifs de réduction, en V1. Le principe est tranché ; les valeurs restent ouvertes jusqu'au 18 décembre (**D-17**).
+> - **Mise à jour, même jour** : D-17 est tranchée. Suggestion à − 20 %, rangs 11 et 12, et journée du budget **de Maghrib à Maghrib** (repli à minuit), et non de Fajr à Fajr comme le supposent les passages ci-dessous. Les remarques sur un planning qui ne commence pas à une heure ronde valent de la même façon pour Maghrib.
 > - La conception est déjà écrite au dossier : cahier 7.8 (et lignes de 6.8, 16.2, 19, 20, 22), architecture 3.2, 3.3 et 4.2, registre RM-BUD-01 à 09 et RM-KS-05, risques R1, R2 et R7.
 > - Ce rapport donne les preuves, leurs limites et leurs sources. Il ne modifie aucun autre fichier. La section 8 relève les points où la recherche et le dossier divergent.
 > - Une action ne dépend pas de D-17 : créer cette semaine l'identifiant `.Report` et déposer sa demande Family Controls (Distribution), avec les autres identifiants (R1).

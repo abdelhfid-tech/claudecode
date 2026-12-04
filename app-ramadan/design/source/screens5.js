@@ -3,7 +3,7 @@ const { APP, C, F, s, tile, mosaic, icon, screen, h1, p } = L;
 
 // Motifs du carreau : écran de choix (réglages) et planche de comparaison.
 // LIVRES fixe la liste et l'ordre des motifs proposés ; LIEUX donne l'étiquette courte de chaque carte.
-// Choix du jury du 4 décembre 2026 : quatre motifs, Grenade par défaut (D-16, à confirmer).
+// Choix du jury du 4 décembre 2026 : quatre motifs, Grenade par défaut (D-16, décidé le 4 décembre).
 const LIVRES = (process.env.MOTIFS_LIVRES || 'grenade,fes,seville,bursa').split(',').filter(Boolean);
 const DEFAUT = process.env.MOTIF_DEFAUT || 'grenade';
 const LIEUX = { grenade: 'Alhambra, XIVe siècle', fes: 'Zellige de Fès', seville: 'Décor almohade, XIIe siècle', bursa: 'Soieries ottomanes' };
@@ -97,7 +97,7 @@ function planche() {
       <h2 style="${s({ margin: '0 0 8px', fontFamily: F.kufi, fontWeight: '600', fontSize: '24px', lineHeight: '1.2' })}">Où le motif s’applique</h2>
       ${regle('Partout où l’on voit ses jours.', 'Carreau du jour, mosaïque, widget, bouclier, carte de l’Aïd. Le changement vaut aussi pour les jours passés.')}
       ${regle('Pas sur la marque.', 'L’icône et le logo restent le carreau de Fès. L’icône neutre et le bouton Stop restent un octogone.')}
-      ${regle('Choisi dans les réglages, à tout moment.', 'Grenade par défaut, à confirmer (D-16). Le choix reste sur le téléphone et n’est jamais envoyé.')}
+      ${regle('Choisi dans les réglages, à tout moment.', 'Grenade par défaut (D-16). Le choix reste sur le téléphone et n’est jamais envoyé.')}
     </section>
   </div>
 </div>`;

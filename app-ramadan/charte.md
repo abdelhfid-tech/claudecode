@@ -52,7 +52,7 @@ L'utilisateur choisit le dessin de ses carreaux (cahier, section 4.10 ; écran 1
 | Séville | sebka, arcs lobés entrecroisés | Décor almohade, XIIe siècle |
 | Bursa | treillis ogival | Soieries ottomanes |
 
-- **Motif par défaut** : Grenade, proposé par le jury des motifs, à confirmer par le décideur (D-16). La valeur `defaut` de `design/motifs.json` le porte.
+- **Motif par défaut** : Grenade, sur l'avis du jury des motifs, décidé le 4 décembre 2026 (D-16). La valeur `defaut` de `design/motifs.json` le porte.
 - **Fès** reste le dessin de l'icône et du logo (section 7), qui ne suivent pas le choix de l'utilisateur. Les planches 01 à 16 montrent le motif Fès ; dans l'app, chaque carreau prend le motif choisi.
 - Le champ `origine` de `design/motifs.json` donne pour chaque motif une phrase de provenance, qui ne nomme aucune mosquée. Aucun écran ne l'affiche pour l'instant.
 - **En réserve**, hors de l'app : Kairouan (trop proche de Grenade à 24 points, source non vérifiée), Tolède (son étoile à quatre pointes se lit comme une icône d'IA) et Cordoue (l'arc évoque un mihrab ou une porte de mosquée que le suivi « remplirait »). Leurs fichiers sont dans `design/source/motifs/reserve/`.

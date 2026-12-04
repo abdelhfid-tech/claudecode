@@ -102,13 +102,13 @@ Module M2 du framework (« Maîtrise des modèles et équité »). La V1 ne cont
 | RM-HAB-01 | Nombre d'habitudes | 1 ou 2 à l'accueil, 4 au plus. | Proposé |
 | RM-HAB-02 | Reverrouillage de l'espace discret | 60 s en arrière-plan. | Proposé |
 | RM-BUD-01 | Ligne de base du budget du jour | Moyenne quotidienne des 7 derniers jours sur les apps à risque. | Proposé |
-| RM-BUD-02 | Budget suggéré | Ligne de base moins 20 %, arrondie aux 5 min inférieures, jamais sous 30 min. | Proposé |
+| RM-BUD-02 | Budget suggéré | Ligne de base moins 20 %, arrondie aux 5 min inférieures, jamais sous 30 min. | Validé (décideur, 4 décembre 2026, D-17) |
 | RM-BUD-03 | Budget choisi | Pas de 5 min, 15 min au moins. | Proposé |
 | RM-BUD-04 | Avertissement avant la fin du budget | 5 min. | Proposé |
 | RM-BUD-05 | Attente avant la séance « Prolonger » | 2 min. | Proposé |
 | RM-BUD-06 | Séance après « Prolonger » | 15 min (minimum d'iOS pour une activité). | Gelé par la plateforme |
 | RM-BUD-07 | Paliers proposés le vendredi | Budget tenu 5 jours sur 7 ou plus : − 10 % ; 3 ou 4 jours : identique ; 2 jours ou moins : + 10 %. Aucune proposition de resserrer de J28 au sixième jour après l'Aïd. | Proposé |
-| RM-BUD-08 | Journée du budget | De Fajr à Fajr ; de minuit à minuit si le prototype (jour 2) ne valide pas le réarmement à Fajr sur iOS. | Proposé |
+| RM-BUD-08 | Journée du budget | De Maghrib à Maghrib, comme le jour hégirien ; de minuit à minuit si le prototype (jour 2) ne valide pas le réarmement à Maghrib sur iOS. | Validé (décideur, 4 décembre 2026, D-17), sous réserve du prototype |
 | RM-BUD-09 | Conservation du relevé d'usage (Android) | 40 jours. | Proposé |
 | RM-BUD-10 | Seuil d'alerte M5 du budget | Plus de 20 % de « Ce chiffre me semble faux » parmi les boucliers du budget, dans la bêta, pour une version du système : désactivation à distance pour cette version (RM-KS-05). | Proposé |
 
@@ -158,3 +158,4 @@ Le framework demande de vérifier qu'un composant décisionnel ne traite pas dif
 | 2026-12-04 | RM-FEN-01 | 4 fenêtres sur 5 ; 3 sur 5 de J31 à J37 | 5 fenêtres sur 5, avec une fenêtre de réserve ; deux fenêtres de réserve du jour de l'Aïd à six jours après (cahier 4.4) | décideur (via l'assistant) | en attente |
 | 2026-12-04 | RM-FRI-03 | plafond de la sélection d'apps : 50 | plafond des sélections d'apps : 50 en tout (Stop, verrou, friction), compté après le choix (cahier EX-STP-08) | décideur (via l'assistant) | en attente |
 | 2026-12-04 | RM-BUD-07, RM-BUD-10 | RM-BUD-07 : « de J28 à J37 » ; RM-BUD-10 : — | RM-BUD-07 : « de J28 au sixième jour après l'Aïd », pour un Ramadan de 29 ou 30 jours ; RM-BUD-10 : création du seuil d'alerte (rapport `recherche/temps-ecran-objectifs.md`) | décideur (via l'assistant) | en attente |
+| 2026-12-04 | RM-BUD-02, RM-BUD-08 | RM-BUD-08 : « De Fajr à Fajr » | RM-BUD-02 inchangé ; RM-BUD-08 : « De Maghrib à Maghrib », repli à minuit (D-17) | décideur | décideur, 4 décembre 2026 |

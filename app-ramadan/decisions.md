@@ -9,7 +9,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 
 | ID | Question | Recommandation | Qui tranche | Échéance | Statut |
 |---|---|---|---|---|---|
-| D-2 | Comptes des stores et statut de l'éditeur | deux voies en parallèle : comptes rapides maintenant, société ensuite | décideur | **11 décembre** | ouverte |
+| D-2 | Comptes des stores et statut de l'éditeur | Apple : compte organisation de la SARL marocaine, compte individuel en secours le 11 décembre sans D-U-N-S ; Google : compte personnel du décideur | décideur | **11 décembre** | **tranchée le 4 décembre** |
 | D-4 | Nom de l'app | garder « Mahla » comme nom de travail, identifiants techniques neutres, recherche de marque avant toute campagne | décideur | **identifiants : cette semaine ; nom public : 18 décembre** | ouverte |
 | D-1 | Plateformes pour le Ramadan 2027 | iOS et Android | décideur | 11 décembre | ouverte |
 | D-8 | Stack | React Native avec Expo ; repli SwiftUI si le prototype du jour 1 échoue | décideur, après le prototype | 11 décembre | ouverte |
@@ -19,10 +19,10 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | D-6 | Méthode de calcul présélectionnée | aucune : la question est obligatoire | décideur, référent religieux | 18 décembre | ouverte |
 | D-11 | Repérage de sécurité alcool | quatre questions sans score | décideur, addictologue, juriste | 18 décembre | ouverte |
 | D-12 | Indicateurs d'usage | aucun indicateur envoyé par l'app | décideur | 18 décembre | ouverte |
-| D-14 | Transfert de l'app vers le compte de la société | demander à Apple avant de choisir le compte de publication | décideur | 18 décembre | ouverte |
-| D-17 | Budget du jour : valeurs et rang dans l'ordre de coupe | suggestion à − 20 % de la ligne de base ; journée de Fajr à Fajr si le prototype la valide ; rangs 11 et 12 de l'ordre de coupe | décideur | 18 décembre | ouverte |
+| D-14 | Transfert de l'app vers le compte de la société | ne se pose que si le compte Apple individuel de secours sert (D-2) : demander alors à Apple | décideur | 18 décembre | ouverte |
+| D-17 | Budget du jour : valeurs et rang dans l'ordre de coupe | suggestion à − 20 % de la ligne de base ; journée de Maghrib à Maghrib si le prototype la valide ; rangs 11 et 12 de l'ordre de coupe | décideur | 18 décembre | **tranchée le 4 décembre** |
 | D-10 | Cercle au lancement ou en mise à jour | au lancement si l'AIPD est prête avant la première soumission iOS, sinon en mise à jour | décideur, juriste | 4 janvier | ouverte |
-| D-16 | Motif du carreau par défaut | Grenade, sur l'avis du jury des motifs ; Fès reste le logo et l'icône | décideur | 8 janvier | ouverte |
+| D-16 | Motif du carreau par défaut | Grenade, sur l'avis du jury des motifs ; Fès reste le logo et l'icône | décideur | 8 janvier | **tranchée le 4 décembre** |
 | D-9 | Formule payante | Pass de 60 jours, « paie ce que tu peux » | décideur | 25 janvier | ouverte |
 | D-7 | Partenariat Mawaqit | prendre contact, sans en dépendre | décideur | sans échéance bloquante | ouverte |
 | D-15 | Étude volontaire après le Ramadan | oui, avec une équipe universitaire | décideur | 25 janvier pour la prise de contact | ouverte |
@@ -42,6 +42,21 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 - **Fichiers.** `architecture.md` section 1, `cahier-des-charges.md` section 6.8.
 
 ### D-2. Comptes des stores et statut de l'éditeur
+
+- **Décision du 4 décembre 2026.**
+  - **Apple** : compte « organisation » au nom de la SARL marocaine du décideur, qui existe mais n'a pas encore de numéro D-U-N-S. Le D-U-N-S est demandé tout de suite, par l'[outil d'Apple](https://developer.apple.com/enroll/duns-lookup/). **Secours** : si le D-U-N-S n'est pas arrivé le 11 décembre, le décideur ouvre un compte Apple individuel pour créer les identifiants et demander l'autorisation Family Controls (R1) ; le transfert vers la SARL relève alors de D-14.
+  - **Google** : compte personnel du décideur, qui réside en France. Une société marocaine peut publier sur Google Play mais pas y vendre : le Maroc n'admet pas l'inscription comme marchand ([tableau de Google](https://support.google.com/googleplay/android-developer/answer/9306917?hl=en)). Le test fermé de 12 testeurs pendant 14 jours démarre au plus tard le 26 décembre.
+  - **Adresse publique** (statut « trader » du DSA) : celle de la SARL sur l'App Store ; l'adresse personnelle du décideur sur Google Play, choix du décideur.
+  - La SASU n'est plus nécessaire pour le lancement.
+- **Conséquences et points à vérifier.** **[Relecture : juriste et expert-comptable]**
+  - Le numéro D-U-N-S pourrait passer au Maroc par un représentant de D&B, avec des frais : une source non officielle l'affirme ([source](https://intercom.help/bsport-helpcenter/en/articles/9471946-how-to-obtain-a-duns-number)). Délai à surveiller.
+  - Le versement des ventes d'Apple sur une banque marocaine n'est pas vérifié : le voir dans App Store Connect, informations bancaires, avant D-9.
+  - Google exige un compte organisation pour certaines apps de santé (cahier, section 20). Si le support de Google répond que la déclaration de Mahla l'impose, le repli est un compte organisation de la SARL sur Google Play, sans vente du Pass sur Android.
+  - Deux éditeurs : la SARL sur iOS, le décideur en personne sur Android. La politique de confidentialité et les mentions légales doivent nommer le bon responsable sur chaque plateforme, et dire qui est responsable du serveur du cercle.
+  - Loi marocaine 09-08 : un traitement de données sensibles (santé, religion) par une société marocaine demande une autorisation préalable de la CNDP, et l'hébergement à Paris est un transfert vers l'étranger ([résumé CMS](https://cms.law/fr/mar/legal-updates/flash-info-maroc-etat-des-lieux-de-la-protection-des-donnees-a-caractere-personnel-au-maroc-loi-n-09-08)). Le RGPD s'applique aussi aux utilisateurs en France, et une société sans établissement dans l'Union doit sans doute désigner un représentant dans l'Union (RGPD, art. 27).
+  - Une société marocaine dirigée depuis la France peut être imposable en France : à vérifier avec un expert-comptable. Non vérifié.
+
+**Analyse avant la décision.**
 
 - **Question.** Sous quel compte publier, et quand créer la société ?
 - **Constat.** Un compte Apple « organisation » exige une société, un numéro D-U-N-S et un domaine : début janvier au plus tôt, trop tard pour demander l'autorisation Family Controls (R1). Un compte individuel s'ouvre en quelques jours, mais il affiche le nom du fondateur sur les stores. Un développeur qui agit dans un but commercial est « trader » au sens du DSA, même avant la vente du Pass. Apple affiche alors aussi une adresse ou une boîte postale, un téléphone et un e-mail ([page d'Apple sur le DSA](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements)). Un compte Google personnel récent doit passer un test fermé de 12 testeurs pendant 14 jours. Sur Google Play, la déclaration santé peut imposer un compte organisation (cahier, section 20). Non vérifié.
@@ -63,6 +78,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 
 ### D-4. Nom de l'app
 
+- **4 décembre 2026.** Le décideur reporte le choix du nom. Les identifiants techniques restent neutres ; aucun contenu ni compte ne montre le nom avant la décision.
 - **Constat.**
   - « **Junna** » est abandonné. GMBR Ltd (Londres) annonce sur getjunna.com une app iPhone « Junna » de verrou de prière, avec le même hadith (« le jeûne est une protection »). En France, junna.fr est déjà utilisé par un logiciel pour PME.
   - « **Mahla** » (مَهْلاً, « doucement, attends ») est le nom de travail : c'est exactement le sens du bouton Stop.
@@ -142,7 +158,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 
 ### D-14. Transfert de l'app vers le compte de la société
 
-- **Question.** Si l'app est publiée sous un compte individuel (voie rapide de D-2), peut-on la transférer vers le compte de la société après le Ramadan, sans perdre l'autorisation Family Controls ?
+- **Question.** Si le compte Apple individuel de secours sert (D-2, pas de D-U-N-S le 11 décembre), peut-on transférer l'app vers le compte de la SARL après le Ramadan, sans perdre l'autorisation Family Controls ?
 - **Non vérifié.** Ni la documentation lue ni les forums ne le disent clairement.
 - **Recommandation.** Poser la question au support d'Apple dès l'ouverture du compte. Si la réponse est non ou incertaine, choisir entre :
   - publier sous le compte individuel et y rester au moins jusqu'à J90 ;
@@ -158,6 +174,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 
 ### D-16. Motif du carreau par défaut
 
+- **Décision du 4 décembre 2026.** Grenade, sur l'avis du jury des motifs. Fès reste le dessin du logo et de l'icône.
 - **Question.** Quel motif voit l'utilisateur avant d'en choisir un ?
 - **Options.** Grenade, l'étoile à huit pointes ; Fès, le motif du logo et de l'icône ; Séville ou Bursa.
 - **Recommandation.** Grenade, avis du jury des motifs du 4 décembre 2026 :
@@ -171,6 +188,11 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 
 ### D-17. Budget du jour : valeurs et rang dans l'ordre de coupe
 
+- **Décision du 4 décembre 2026.**
+  - Suggestion à − 20 % de la ligne de base (RM-BUD-02).
+  - Journée du budget **de Maghrib à Maghrib**, comme le jour du calendrier hégirien : le budget repart à l'iftar. Si le prototype (jour 2) ne valide pas sur iOS le réarmement quotidien à Maghrib, de minuit à minuit (RM-BUD-08).
+  - Rangs 11 et 12 de l'ordre de coupe.
+  - La question technique (génération de l'extension Report) reste à l'agent : recommandation ci-dessous.
 - **Contexte.** Le 4 décembre 2026, le décideur a demandé que le temps d'écran entre dans le suivi de l'app, avec des objectifs de réduction. C'est tranché ; restent les valeurs et la place dans le calendrier.
 - **Question.** Quelles valeurs de départ pour le budget du jour, et que coupe-t-on en premier si le temps manque ?
 - **Options.**
@@ -194,5 +216,9 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 
 | Date | ID | Décision | Par | Report dans |
 |---|---|---|---|---|
-| 2026-12-04 | — | Motifs au choix : l'utilisateur choisit le dessin de ses carreaux ; le motif change la forme, jamais le sens. Le défaut reste à trancher (D-16). | décideur | cahier 4.10, `charte.md` 2.1, planches 17 et 18 || 2026-12-04 | D-17 | Le temps d'écran entre dans le suivi, avec des objectifs de réduction, en V1. Les valeurs restent à trancher. | décideur | cahier 7.8, architecture, registre (RM-BUD), risques R1 et R7 |
+| 2026-12-04 | — | Motifs au choix : l'utilisateur choisit le dessin de ses carreaux ; le motif change la forme, jamais le sens. Le défaut reste à trancher (D-16). | décideur | cahier 4.10, `charte.md` 2.1, planches 17 et 18 |
+| 2026-12-04 | D-17 | Le temps d'écran entre dans le suivi, avec des objectifs de réduction, en V1. Les valeurs restent à trancher. | décideur | cahier 7.8, architecture, registre (RM-BUD), risques R1 et R7 |
 | 2026-12-04 | D-18 | Flou de la nudité reporté ; filtre de contenu adulte maintenu. | décideur | cahier 22, `recherche/flou-nudite.md` |
+| 2026-12-04 | D-2 | Apple : compte organisation de la SARL marocaine ; compte individuel en secours le 11 décembre sans D-U-N-S. Google : compte personnel du décideur, en France. Adresse publique sur Google : adresse personnelle. | décideur | risques R5, cahier 20, `lancement.md` S0 et S1 |
+| 2026-12-04 | D-16 | Motif par défaut : Grenade. | décideur | cahier 4.10, `charte.md` 2.1, `design/motifs.json` |
+| 2026-12-04 | D-17 | Budget suggéré à − 20 % ; journée de Maghrib à Maghrib, repli à minuit si le prototype échoue ; rangs 11 et 12 de l'ordre de coupe. | décideur | cahier 7.8, registre (RM-BUD-02, RM-BUD-08), architecture 4.2, risques section 4 |

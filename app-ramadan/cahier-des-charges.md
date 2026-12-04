@@ -154,7 +154,7 @@ Ces rendez-vous servent aux engagements du cercle, aux notifications et aux prop
 
 ### 4.10 Le motif du carreau
 
-L'utilisateur choisit le dessin de ses carreaux parmi les motifs de `design/motifs.json`, dans Réglages, « Motif du carreau » (écran 17). Le choix s'applique tout de suite, à tous les carreaux, jours passés compris. Quatre motifs sont proposés, dans cet ordre : Grenade, Fès, Séville et Bursa (`charte.md`, section 2.1). Le motif par défaut proposé est Grenade, à confirmer (`decisions.md`, D-16).
+L'utilisateur choisit le dessin de ses carreaux parmi les motifs de `design/motifs.json`, dans Réglages, « Motif du carreau » (écran 17). Le choix s'applique tout de suite, à tous les carreaux, jours passés compris. Quatre motifs sont proposés, dans cet ordre : Grenade, Fès, Séville et Bursa (`charte.md`, section 2.1). Le motif par défaut est Grenade (`decisions.md`, D-16).
 
 - Le motif ne change que la forme des pièces. Le nombre de pièces, leur place, leurs couleurs, les six états et leurs textures sont les mêmes dans tous les motifs.
 - Il s'applique au carreau du jour, à la mosaïque, au widget, au bouclier et à la carte de l'Aïd. L'icône de l'app, le logo, l'icône neutre et le bouton Stop ne changent pas.
@@ -568,9 +568,9 @@ Le 4 décembre 2026, le décideur a demandé que le temps d'écran entre dans le
 | Périmètre | Les apps et sites à risque déjà choisis pour la friction et l'invitation tunnel. Jamais le temps d'écran total, qui compte aussi la messagerie, le Coran, les cours et le GPS. |
 | Ligne de base | La moyenne quotidienne des 7 derniers jours sur ces apps. Android : mesurée par l'app sur les jours disponibles, modifiable. iOS : l'utilisateur la lit dans Réglages, Temps d'écran, puis la recopie, guidé par des captures ; « Mon temps d'écran » la montre aussi quand la vue est en ligne et a assez de jours. Elle n'est jamais estimée de mémoire. Facultative. |
 | Budget du jour | Le temps que l'utilisateur s'accorde chaque jour sur ces apps. Suggestion : la ligne de base moins 20 %, arrondie aux 5 minutes inférieures, jamais sous 30 minutes. Choix libre par pas de 5 minutes, à partir de 15. Sans ligne de base, rien n'est prérempli. Le budget est désactivé tant que l'utilisateur ne l'a pas choisi. |
-| Journée du budget | De Fajr à Fajr, comme la Pause, si le prototype (jour 2) valide sur iOS le réarmement quotidien à Fajr. Sinon, de minuit à minuit. |
+| Journée du budget | De Maghrib à Maghrib, comme le jour du calendrier hégirien : le budget repart à l'iftar. La journée qui commence au Maghrib du dimanche est celle du lundi. Si le prototype (jour 2) ne valide pas sur iOS le réarmement quotidien à Maghrib, de minuit à minuit. **[D-17]** |
 | Avant la fin | Une notification passive, 5 minutes avant : « Il te reste 5 minutes de ton budget du jour. » |
-| Budget utilisé | Les apps à risque affichent le bouclier de friction (écran 07) dans une variante : « Ton budget du jour est utilisé. Ce n'est pas un écart : il repart demain. » Deux choix : « Je m'arrête là » et « Prolonger ». « Prolonger » ouvre Mahla sur une attente de 2 minutes, avec Stop à portée de main, puis ouvre une séance de 15 minutes. On peut prolonger autant de fois qu'on veut. |
+| Budget utilisé | Les apps à risque affichent le bouclier de friction (écran 07) dans une variante : « Ton budget du jour est utilisé. Ce n'est pas un écart : il repart au Maghrib. » (« il repart demain » si la journée va de minuit à minuit). Deux choix : « Je m'arrête là » et « Prolonger ». « Prolonger » ouvre Mahla sur une attente de 2 minutes, avec Stop à portée de main, puis ouvre une séance de 15 minutes. On peut prolonger autant de fois qu'on veut. |
 | « Ce chiffre me semble faux » | Sur le bouclier. Lève le budget pour la journée et compte une fausse alerte, sur l'appareil. Sur iOS, le seuil peut se déclencher trop tôt, et l'usage d'un iPad ou d'un Mac relié au même compte peut compter (`architecture.md`, section 4.2). La journée est comptée comme tenue. |
 | Changer son budget | Le nouveau budget s'applique au début de la journée suivante, qu'on le resserre ou qu'on l'élargisse. Sur iOS, changer un seuil en cours de journée remet son compteur à zéro. Le premier jour, le budget compte à partir de son activation. |
 | Paliers | Le bilan du vendredi propose, sans imposer : budget tenu au moins 5 jours sur 7, 10 % de moins ; 3 ou 4 jours, le même ; 2 jours ou moins, 10 % de plus. Aucune proposition de resserrer de J28 au sixième jour après l'Aïd (section 9.1). |
@@ -582,7 +582,7 @@ Le 4 décembre 2026, le décideur a demandé que le temps d'écran entre dans le
 - **Accueil.** Si le budget est actif, la carte de l'habitude Défilement affiche une ligne fixe : « Budget du jour : 1 h 40 ». Ni consommation, ni jauge.
 - **Bilan du vendredi (9.4).** Une ligne : « Cette semaine, ton budget a tenu 5 jours. Depuis le début : 18 jours. » Puis la proposition de palier et le lien « Voir le détail ». Les jours dans le budget forment un compteur cumulatif qui ne descend jamais ; aucun jour consécutif n'est compté. Sur iOS, l'app ne peut pas vérifier le seuil : un jour compte comme tenu si le bouclier du budget n'est pas apparu, et l'utilisateur corrige la semaine d'un geste au bilan. Le réglage « Masquer les chiffres » retire cette ligne.
 - **Mon temps d'écran**, sur demande, depuis la carte Défilement et le bilan, jamais depuis l'accueil :
-  - aujourd'hui : barres par heure, fenêtres de prière en bandes de fond. Sur Android, le total exact de chaque fenêtre. Sur iOS, pas de total par fenêtre : iOS compte par heures entières, si bien qu'une fenêtre de 69 minutes serait mesurée sur 2 heures ;
+  - aujourd'hui, depuis le dernier Maghrib : barres par heure, fenêtres de prière en bandes de fond. Sur iOS, les journées de la vue commencent à l'heure entière qui contient le Maghrib, car iOS compte par heures. Sur Android, le total exact de chaque fenêtre. Sur iOS, pas de total par fenêtre : iOS compte par heures entières, si bien qu'une fenêtre de 69 minutes serait mesurée sur 2 heures ;
   - les 7 derniers jours sur les apps à risque, avec le budget en trait, et le temps d'écran total en ligne fine, car une partie du temps évité se reporte sur d'autres apps ;
   - la première semaine : « Pas encore assez de jours pour comparer. » ;
   - pied d'écran : « Données de Temps d'écran, visibles seulement ici. Mahla ne les lit pas et ne les envoie nulle part. » Sur Android : « Mahla les garde sur ton téléphone et ne les envoie nulle part. »
@@ -603,7 +603,7 @@ Le 4 décembre 2026, le décideur a demandé que le temps d'écran entre dans le
 | EX-BUD-05 | « Ce chiffre me semble faux » lève le bouclier du budget pour la journée en moins de 2 secondes. | Chronométrer sur un iPhone et un Android. |
 | EX-BUD-06 | Sur iOS, l'app ne lit aucune minute d'usage en V1 ; la vue détaillée vient de l'extension Report. | Revue du code : aucun appel à `activityData`. |
 | EX-BUD-07 | Les apps et sites du module Regard n'apparaissent pas dans « Mon temps d'écran » hors de l'espace discret. | Choisir un site dans Regard : absent de la vue ouverte depuis l'accueil. |
-| EX-BUD-08 | Le bouclier du budget se lève au début de la journée suivante, même si l'app n'a pas été ouverte. | Utiliser le budget, ne plus ouvrir l'app : apps libres après Fajr (ou minuit). |
+| EX-BUD-08 | Le bouclier du budget se lève au début de la journée suivante, même si l'app n'a pas été ouverte. | Utiliser le budget, ne plus ouvrir l'app : apps libres après Maghrib (ou minuit). |
 | EX-BUD-09 | Aucun texte ne parle de budget raté, dépassé ou d'échec. | Grille de vocabulaire en CI. |
 
 ## 8. Après un écart (écran 04)
@@ -1058,9 +1058,10 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 ## 20. Conformité (module M1)
 
 **Statut de l'éditeur.**
-- Cible : une SASU ou une SAS domiciliée, avec un numéro D-U-N-S et des comptes « organisation ». Au lancement, la voie rapide de D-2 s'applique (compte existant ou individuel).
-- Avec un compte individuel ou une micro-entreprise, le nom du fondateur est affiché sur les stores. Un développeur qui agit dans un but commercial est « trader » au sens du DSA, même avant la vente du Pass. Apple affiche alors aussi une adresse ou une boîte postale, un téléphone et un e-mail.
-- Le compte organisation Google évite aussi probablement le test fermé obligatoire de 14 jours. **[D-2]**
+- **Décision du 4 décembre 2026 (D-2).** App Store : compte « organisation » de la SARL marocaine du décideur, avec son numéro D-U-N-S ; sans D-U-N-S le 11 décembre, un compte individuel sert de secours. Google Play : compte personnel du décideur, qui réside en France ; une société marocaine ne peut pas y vendre.
+- Un développeur qui agit dans un but commercial est « trader » au sens du DSA, même avant la vente du Pass : les stores affichent une adresse, un téléphone et un e-mail. Sur l'App Store, ceux de la SARL ; sur Google Play, l'adresse personnelle du décideur, son choix.
+- Le compte personnel Google impose un test fermé de 12 testeurs pendant 14 jours, lancé au plus tard le 26 décembre.
+- Deux éditeurs selon la plateforme : la politique de confidentialité et les mentions légales nomment le bon responsable sur chacune. Pour la SARL, la loi marocaine 09-08 (autorisation de la CNDP pour les données sensibles, transfert vers le serveur de Paris) et sans doute un représentant dans l'Union (RGPD, art. 27). **[Relecture : juriste]**
 
 **Matrice par pays.**
 
@@ -1096,7 +1097,7 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 | Apple, classification d'âge | Questionnaire rempli honnêtement (sujets médicaux ou de bien-être, alcool, tabac, sexualité) ; âge fixé à **16+**. Si la note calculée est plus élevée, elle prime : le barème d'Apple classe 18+ les références fréquentes à l'alcool, au tabac ou aux drogues (D-3). |
 | Apple, App Privacy | « Données non collectées » visé (section 16). |
 | Apple, Family Controls | Autorisation de distribution demandée pour l'app et chaque extension, dès l'ouverture du compte. |
-| Google, déclaration santé | Obligatoire, et doit être exacte. Google range les programmes de sortie d'addiction dans « Santé mentale et comportementale », sous Médical. Il exige un compte organisation pour les apps de santé, « comme les apps médicales ». Il ne dit pas si cocher cette case suffit. Non vérifié : poser la question au support de Google avant le 11 décembre (D-2). |
+| Google, déclaration santé | Obligatoire, et doit être exacte. Google range les programmes de sortie d'addiction dans « Santé mentale et comportementale », sous Médical. Il exige un compte organisation pour les apps de santé, « comme les apps médicales ». Il ne dit pas si cocher cette case suffit. Non vérifié : poser la question au support de Google avant le 11 décembre. Si la réponse est oui, le compte personnel ne suffit pas : repli sur un compte organisation de la SARL, sans vente du Pass sur Android (D-2). |
 | Google, service de premier plan | Type `specialUse`, déclaré dans la console avec sa justification. |
 | Google, accessibilité et VPN | **Non utilisés en V1.** |
 | Google, test fermé | 12 testeurs pendant 14 jours pour un compte personnel récent. |
