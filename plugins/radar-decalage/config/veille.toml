@@ -1,0 +1,122 @@
+# Veille des pages de verrous : listes officielles de pays des rails de paiement et des plateformes.
+#
+# Chaque semaine (collecteur « veille_verrous »), le radar relit ces pages, garde le texte visible
+# et note, zone par zone, si un mot sentinelle y figure. « radar verrous » compare au relevé
+# précédent et à la règle liée, puis signale une ouverture ou une fermeture à relire. Le radar ne
+# modifie jamais une règle : c'est vous qui relisez la page et corrigez config/rules/.
+#
+# liste       : « inclusion » (pays acceptés), « exclusion » (pays refusés) ou « annonces »
+#               (page d'actualités : un mot nouveau est une annonce à lire).
+# regles      : règles liées, « fichier:identifiant » (config/rules/payments.toml, platforms.toml…).
+# sentinelles : mots cherchés par zone, en mot entier, sans tenir compte des accents ni de la casse.
+#               Mettez les deux langues : un site peut changer de langue selon le pays du serveur.
+# debut, fin  : repères qui délimitent la liste dans le texte (un texte ou une liste de textes) ;
+#               l'empreinte ne porte alors que sur la liste. Repère introuvable : la page a changé
+#               de forme, à relire.
+# langue      : langue demandée au site (en-tête Accept-Language), facultative.
+#
+# Seules les pages qui contiennent une vraie liste de pays sont suivies (vérifié le 4 décembre 2026 :
+# robots.txt favorable, liste présente dans la page reçue). Les autres verrous restent à relire à
+# la main : voir les tables [[a_la_main]] en bas du fichier.
+
+[[page]]
+id = "stripe"
+label = "Stripe"
+url = "https://stripe.com/global"
+liste = "inclusion"
+regles = ["payments:stripe"]
+langue = "en"
+debut = ["currently supported in the following countries", "actuellement pris en charge dans les pays"]
+fin = ["is your business outside", "votre entreprise est-elle situee"]
+sentinelles = { FR = ["France"], MA = ["Morocco", "Maroc"], SN = ["Senegal", "Sénégal"], CI = ["Côte d'Ivoire", "Ivory Coast"], CM = ["Cameroon", "Cameroun"] }
+
+[[page]]
+id = "shopify_payments"
+label = "Shopify Payments"
+url = "https://help.shopify.com/en/manual/payments/shopify-payments/supported-countries"
+liste = "inclusion"
+regles = ["payments:shopify_payments"]
+langue = "en"
+debut = "In this section"
+fin = "Leave feedback"
+sentinelles = { FR = ["France"], MA = ["Morocco"], SN = ["Senegal"], CI = ["Côte d'Ivoire", "Ivory Coast"], CM = ["Cameroon"] }
+
+[[page]]
+id = "paddle"
+label = "Paddle"
+url = "https://www.paddle.com/help/start/intro-to-paddle/which-countries-are-supported-by-paddle"
+# Liste des pays REFUSÉS : « Morocco » qui y apparaît serait une fermeture.
+# Le statut « non_verifie » de Paddle au Maroc porte sur le versement vers une banque marocaine :
+# aucune veille de page ne le lève (voir [[a_la_main]]).
+liste = "exclusion"
+regles = ["payments:paddle"]
+langue = "en"
+debut = "Unsupported Countries"
+fin = "This list is subject to change"
+sentinelles = { FR = ["France"], MA = ["Morocco"], SN = ["Senegal"], CI = ["Côte d'Ivoire", "Ivory Coast"], CM = ["Cameroon"], CD = ["Democratic Republic of Congo", "Democratic Republic of the Congo"], ML = ["Mali"] }
+
+[[page]]
+id = "polar"
+label = "Polar (versements)"
+url = "https://polar.sh/docs/merchant-of-record/supported-countries"
+# Liste des pays où Polar verse les gains (Stripe Connect Express), pas des pays acheteurs.
+liste = "inclusion"
+regles = ["payments:polar"]
+langue = "en"
+debut = "pays out through Stripe Connect Express"
+fin = "FAQ"
+sentinelles = { FR = ["France"], MA = ["Morocco"], SN = ["Senegal"], CI = ["Côte d'Ivoire", "Ivory Coast"], CM = ["Cameroon"] }
+
+[[page]]
+id = "youtube_partner"
+label = "Programme Partenaire YouTube"
+url = "https://support.google.com/youtube/answer/7101720?hl=fr"
+liste = "inclusion"
+regles = ["platforms:youtube_partner"]
+langue = "fr"
+debut = ["pays suivants", "following countries"]
+fin = ["cette page peut comporter", "ces informations vous", "was this helpful"]
+sentinelles = { FR = ["France"], MA = ["Maroc", "Morocco"], DZ = ["Algérie", "Algeria"], TN = ["Tunisie", "Tunisia"], SN = ["Sénégal", "Senegal"], CI = ["Côte d'Ivoire", "Ivory Coast"], CM = ["Cameroun", "Cameroon"] }
+
+[[page]]
+id = "tiktok_ccapi"
+label = "TikTok Commercial Content API"
+url = "https://developers.tiktok.com/doc/commercial-content-api-supported-countries"
+liste = "inclusion"
+regles = ["platforms:tiktok_commercial_content_api"]
+langue = "en"
+debut = "Last updated"
+fin = "On this page European Union"
+sentinelles = { FR = ["France"], BE = ["Belgium"], CH = ["Switzerland"], MA = ["Morocco"], SN = ["Senegal"], CI = ["Côte d'Ivoire", "Ivory Coast"] }
+
+[[page]]
+id = "office_des_changes"
+label = "Office des Changes"
+url = "https://www.oc.gov.ma/fr"
+# Page d'actualités, sans liste de pays : un mot nouveau signale une annonce à lire
+# (nouvelle instruction générale, texte sur le commerce en ligne). L'empreinte change chaque mois
+# avec les statistiques : seule l'apparition d'un mot compte.
+liste = "annonces"
+regles = ["fiscal:ma_igoc_2026"]
+sentinelles = { MA = ["Opérations de Change 2027", "IGOC 2027", "commerce électronique", "e-commerce", "paiement en ligne"] }
+
+# Verrous sans relevé automatique : à relire vous-même, au moins tous les quatre mois.
+[[a_la_main]]
+id = "whatsapp_business"
+regles = ["platforms:whatsapp_generalist_ai"]
+raison = "Meta interdit la collecte automatique sans accord écrit (en-tête de son robots.txt) : relire la page « AI Providers » et les conditions WhatsApp Business"
+
+[[a_la_main]]
+id = "tiktok_shop"
+regles = ["platforms:tiktok_shop"]
+raison = "aucune page officielle de liste des pays vendeurs vérifiée : relire le portail vendeurs TikTok Shop"
+
+[[a_la_main]]
+id = "paddle_versement_maroc"
+regles = ["payments:paddle"]
+raison = "le « non vérifié » de Paddle au Maroc porte sur le versement vers une banque marocaine : à vérifier une fois auprès du support, aucune veille de page ne le lève"
+
+[[a_la_main]]
+id = "pages_sans_liste"
+regles = ["payments:lemon_squeezy", "payments:gumroad", "payments:youcan_pay", "payments:wave_business", "payments:chariow"]
+raison = "pages d'accueil ou de tarifs sans liste de pays : leur empreinte changerait souvent pour rien"

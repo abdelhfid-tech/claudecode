@@ -156,3 +156,16 @@ min_interval = 2.0
 max_retries = 3
 timeout = 180.0
 max_retry_after = 60.0
+
+# ---- Ajouts du lot F ----
+# Sources construites le 4 décembre 2026, coupées par défaut tant qu'elles n'ont pas tourné sur le
+# serveur. Pour en activer une, mettez enabled = true dans <espace>/config/sources.toml (hors dépôt).
+
+[source.veille_verrous]
+# Listes officielles de pays des rails de paiement et des plateformes (config/veille.toml).
+# Une requête par page et par semaine ; lecture : « radar verrous ».
+family = "verrous"
+cadence = "weekly"
+enabled = false
+publishable = false
+tos = "pages publiques d'aide et de documentation, robots.txt favorable (vérifié le 4 décembre 2026) ; texte gardé sous forme d'empreinte et de mots trouvés"
