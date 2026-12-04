@@ -322,3 +322,31 @@ def test_initiatives_command_uses_the_plan_scenario_by_default(workspace, capsys
     assert cli.main(["initiatives", "--buyer", "FR", "--seller", "MA", "--scenario", "solo", "--json"]) == 0
     solo = json.loads(capsys.readouterr().out)
     assert not any("réduites de 40 % par l'IA" in f for e in solo for f in e["flags"])
+
+
+def test_initiatives_and_scores_default_to_the_plan_countries():
+    """« initiatives » prenait FR → FR par défaut, « scores modeles » et la ligne digitale du plan FR → MA."""
+    from radar import cli
+
+    p = cli.build_parser()
+    plan = initiatives.CELLULES_PLAN["initiatives_france"][:2]
+    for argv in (["initiatives"], ["scores", "modeles"]):
+        a = p.parse_args(argv)
+        assert (a.buyer, a.seller) == plan, argv
+
+
+def test_least_bad_initiative_is_the_same_in_the_plan_and_in_the_ranking(cfg, profile):
+    """« radar initiatives » et le plan du lundi nomment la même « moins mauvaise » ; au Maroc,
+    seulement parmi les modèles « local », comme le plan."""
+    from datetime import date
+
+    cher = replace(profile, hourly_cost_eur=60)          # aucune initiative ne paie une heure à 60 €
+    plan = initiatives.pour_le_plan(cher, date(2026, 12, 7), scenario=None, cfg=cfg)
+    for key, (buyer, seller, _t) in initiatives.CELLULES_PLAN.items():
+        cell = plan[key]
+        assert cell["candidat"] is None and cell["moins_mauvaise"], key
+        text = " ".join(initiatives.render_rank(rank(buyer, seller, cher, cfg=cfg), cher, buyer, seller).split())
+        assert cell["phrase"] in text, key
+    maroc = [e for e in rank("MA", "MA", cher, cfg=cfg) if not e.excluded]
+    least = initiatives.moins_mauvaise(initiatives.pour_ces_clients(maroc, "MA", "MA"))
+    assert least.orient == "local" and plan["initiatives_maroc"]["moins_mauvaise"]["id"] == least.archetype

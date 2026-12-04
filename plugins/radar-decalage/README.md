@@ -100,7 +100,7 @@ python3 -m radar ledger --anchor                  journal des prévisions : cha�
 python3 -m radar backtest --dry-run               backtest pré-enregistré de la table de délais, sans réseau
 python3 -m radar reactive --dry-run               candidats du jour pour le contenu réactif (--post : envoi au flux n8n)
 python3 -m radar scores modeles --buyer FR --seller MA --limit 5   modèles : note du classement, puis rentabilité, faisabilité, atouts (produits ou assortiment : alignement, rentabilité, faisabilité sur 100)
-python3 -m radar initiatives --buyer FR --seller MA   modèles d'activité : chance, marge, gain par heure (scénario profil_ia par défaut ; --scenario solo : le profil tel quel ; --scenarios pour la liste)
+python3 -m radar initiatives --buyer FR --seller MA   modèles d'activité : chance, marge, gain par heure (clients FR, vendeur MA et scénario profil_ia par défaut, comme le plan et « scores » ; --scenario solo : le profil tel quel ; --scenarios pour la liste)
 python3 -m radar incitations --pays MA --pour colis_ecommerce --sens freine   aides et freins datés (ou --archetype ID --buyer FR --seller MA)
 python3 -m radar rules --detail                   règles par pays : fiches à relire, échéances
 ```

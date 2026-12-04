@@ -706,8 +706,9 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--json", action="store_true")
     g.set_defaults(func=cmd_gaps)
     i = sub.add_parser("initiatives", help="classer les archétypes pour une cellule acheteur × vendeur")
-    i.add_argument("--buyer", default="FR")
-    i.add_argument("--seller", default="FR")
+    # Mêmes pays par défaut que « scores modeles » et la ligne digitale du plan : clients en France, vendeur au Maroc.
+    i.add_argument("--buyer", default="FR", help="pays des clients (FR par défaut, comme le plan)")
+    i.add_argument("--seller", default="MA", help="pays du vendeur (MA par défaut, comme le plan)")
     i.add_argument("--strength", type=float, help="force de la tendance (0-100)")
     i.add_argument("--window", type=float, help="fenêtre restante en jours")
     i.add_argument("--regulatory", help="catégories réglementées touchées (identifiants de regulatory.toml)")
@@ -746,8 +747,8 @@ def build_parser() -> argparse.ArgumentParser:
     sc.add_argument("quoi", nargs="?", default="modeles", choices=["modeles", "produits", "assortiment"])
     sc.add_argument("--scenario", default=SCENARIO_DEFAUT,
                     help=f"scénario des modèles ({SCENARIO_DEFAUT} par défaut : vos limites, avec l'IA ; voir initiatives --scenarios)")
-    sc.add_argument("--buyer", default="FR")
-    sc.add_argument("--seller", default="MA")
+    sc.add_argument("--buyer", default="FR", help="pays des clients (FR par défaut, comme le plan)")
+    sc.add_argument("--seller", default="MA", help="pays du vendeur (MA par défaut, comme le plan)")
     sc.add_argument("--limit", type=int, default=40)
     sc.add_argument("--json", action="store_true")
     sc.set_defaults(func=cmd_scores)

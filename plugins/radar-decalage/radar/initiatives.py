@@ -570,6 +570,20 @@ def blocking(e: Evaluation) -> list[str]:
     return hard or list(e.reasons)
 
 
+def pour_ces_clients(evals: list[Evaluation], buyer: str, seller: str) -> list[Evaluation]:
+    """Les modèles qui comptent pour ces clients. Clients et vendeur au Maroc : les modèles « local » seulement ;
+    les modèles d'export ont les mêmes chiffres partout et se lisent dans l'autre liste (PLAN §3).
+    Le plan du lundi et « radar initiatives » choisissent avec la même règle."""
+    if (str(buyer).upper(), str(seller).upper()) == CELLULES_PLAN["initiatives_maroc"][:2]:
+        return [e for e in evals if e.orient == "local"]
+    return list(evals)
+
+
+def moins_mauvaise(kept: list[Evaluation]) -> Evaluation | None:
+    """Le modèle qui rapporte le plus par heure en médiane, quand aucun ne paie l'heure du profil."""
+    return max(kept, key=lambda e: e.rate_eur_h.get("p50", 0.0)) if kept else None
+
+
 def render_rank(ranked: list[Evaluation], profile: Profile, buyer_zone: str, seller_zone: str,
                 trend: TrendInput | None = None) -> str:
     """Classement lisible sur téléphone : quelques lignes courtes par modèle, remarques communes en tête."""
@@ -590,9 +604,10 @@ def render_rank(ranked: list[Evaluation], profile: Profile, buyer_zone: str, sel
         lines.append("Pour tous les modèles :")
         for f in common:
             lines += _wrap(f"- {f}", "", "  ")
-    payants = [e for e in kept if e.couvre_votre_heure in ("oui", "cas favorable seulement")]
-    if kept and not payants:
-        best = max(kept, key=lambda e: e.rate_eur_h.get("p50", 0.0))
+    pool = pour_ces_clients(kept, buyer_zone, seller_zone)
+    payants = [e for e in pool if e.couvre_votre_heure in ("oui", "cas favorable seulement")]
+    best = None if payants else moins_mauvaise(pool)
+    if best:
         lines.append("")
         lines += _wrap(f"Aucune initiative ne paie votre heure ({_eur(best.hourly_cost_eur)} €) ; la moins mauvaise : "
                        f"{best.libelle} ({_eur(best.rate_eur_h.get('p50', 0))} € par heure en médiane).")
@@ -676,8 +691,7 @@ def pour_le_plan(profile: Profile, today: date, *, scenario: str | None = SCENAR
         else:
             warnings.append(f"scénario « {scenario} » introuvable : profil seul")
 
-    cells = {key: [e for e in rank(buyer, seller, profile, cfg=cfg, rules=rules, fiscal=fiscal)
-                   if key != "initiatives_maroc" or e.orient == "local"]
+    cells = {key: pour_ces_clients(rank(buyer, seller, profile, cfg=cfg, rules=rules, fiscal=fiscal), buyer, seller)
              for key, (buyer, seller, _t) in CELLULES_PLAN.items()}
     kept_all = [e for evs in cells.values() for e in evs if not e.excluded]
     common = common_flags(kept_all)
@@ -691,7 +705,7 @@ def pour_le_plan(profile: Profile, today: date, *, scenario: str | None = SCENAR
         kept = [e for e in cells[key] if not e.excluded]
         payants = [e for e in kept if e.couvre_votre_heure in ("oui", "cas favorable seulement")]
         cand = payants[0] if payants else None
-        worst = None if cand or not kept else max(kept, key=lambda e: e.rate_eur_h.get("p50", 0.0))
+        worst = None if cand else moins_mauvaise(kept)
         if cand:
             text = f"{cand.libelle} : {phrase_heure(cand)}"
         elif worst:
