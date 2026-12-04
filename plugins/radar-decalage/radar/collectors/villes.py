@@ -5,8 +5,8 @@ Une tendance arrive d'abord dans une grande ville (Paris, Casablanca), puis dans
 reformer casablanca studio »), beaucoup de gens les cherchent : la tendance est installée.
 Le même relevé porte sur des métiers locaux (riad, école privée…) pour choisir une cible.
 
-Cadence hebdomadaire (`collect --cadence weekly`) : environ 340 requêtes (48 sujets × 7 villes = 336
-au 2026-12-04), une par seconde ; plafond `max_queries` = 350 dans config/sources.toml.
+Cadence hebdomadaire (`collect --cadence weekly`) : environ 390 requêtes (55 sujets × 7 villes = 385
+au 2026-12-04), une par seconde ; plafond `max_queries` = 420 dans config/sources.toml.
 Même point d'accès que l'autocomplétion par pays (suggestqueries.google.com, sans robots.txt).
 
 Plafond (`max_queries`) : les métiers locaux passent avant les tendances, un sujet est relevé dans
@@ -73,7 +73,7 @@ class AutocompleteVilles(Collector):
         cfg = ctx.source_config
         cities = [c for c in cfg.get("cities", []) if ctx.zone_ok(c["zone"])]
         dropped: list[str] = []
-        queries = plan_city_queries(ctx.terms, cfg.get("trades", []), cities, int(cfg.get("max_queries", 350)),
+        queries = plan_city_queries(ctx.terms, cfg.get("trades", []), cities, int(cfg.get("max_queries", 420)),
                                     cfg.get("ignorer", []), dropped)
         # Plafond atteint : chaque sujet coupé l'est dans toutes les villes. Noté comme requêtes non envoyées
         # (journal, « health », plan), pas comme une erreur : ce n'est pas une requête en échec.

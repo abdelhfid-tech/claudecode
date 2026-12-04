@@ -70,11 +70,15 @@ quota = 4
 # sans famille ni risque reconnu a une faisabilité de 50 : « catégorie inconnue, à vérifier ».
 [familles]
 cadeaux = "\\b(cadeau|cadeaux|coffret|gift|gifts|box|hamper|panier cadeau)\\b|هدية|هدايا"
-soin = "\\b(parfum|parfums|perfume|perfumes|musc|musk|oud|bakhour|bukhoor|bakhoor|encens|creme|serum|skincare|lotion|argan|savon|gommage|lipstick|maquillage|makeup|mascara|blush|body mist|deodorant|shampoing|shampoo|hair oil|kayali|lattafa)\\b|عطر|عطور|بخور|عود|مسك|كريم|صابون|مكياج"
+# Cosmétiques en trois familles, comme le magasin : naturels et parfums (soin), visage, maquillage
+# et cheveux (beaute), hygiène courante (hygiene).
+soin = "\\b(parfum|parfums|perfume|perfumes|musc|musk|oud|bakhour|bukhoor|bakhoor|encens|argan|savon|gommage|ghassoul|henne|khol|eau de rose|body mist|kayali|lattafa)\\b|عطر|عطور|بخور|عود|مسك|صابون|غاسول|حناء|ماء الورد"
+beaute = "\\b(creme(?! (pistache|fraiche|chantilly|dessert|caramel|glacee|brulee))|serum|skincare|lotion|ecran solaire|sunscreen|lipstick|rouge a levres|gloss|maquillage|makeup|mascara|blush|fond de teint|foundation|hair oil|masque cheveux|cosmetique|cosmetiques)\\b|كريم|مكياج|واقي الشمس|أحمر الشفاه"
+hygiene = "\\b(deodorant|shampoing|shampoo|gel douche|dentifrice)\\b|شامبو"
 enfants = "\\b(jouet|jouets|toy|toys|peluche|plush|squishy|lego|puzzle|poupee|doll|cartable|trousse|montessori|bebe|baby|enfant|enfants|kids)\\b|العاب|لعبة|دمية|اطفال|رضيع"
 maison = "(?<!lave )\\b(decoration|deco|decor|bougie|candle|candles|vase|miroir|mirror|coussin|cushion|plaid|tapis|rug|cadre|frame|lampe|lamp|luminaire|rideau|nappe|vaisselle|theiere|plateau|tasse|mug|verres?|assiette|bocal|rangement|organizer|organisateur|diffuseur|diffuser)\\b|ديكور|شموع|شمعة|مزهرية|سجاد|زربية|مرآة|اواني|صينية|براد"
 mode = "\\b(pyjama|pyjamas|pantoufle|chaussons|slippers|chaussettes|socks|sac|bag|bags|foulard|echarpe|scarf|crocs|sabot|ugg)\\b|بيجامة|شبشب|حقيبة"
-epicerie = "\\b(chocolat|chocolate|kunafa|dattes|tea|cafe|coffee|nescafe|nutella|miel|honey|amlou|epices)\\b|شوكولاتة|تمر|شاي|قهوة|عسل"
+epicerie = "\\b(chocolat|chocolate|kunafa|pistache|dattes|tea|cafe|coffee|nescafe|nutella|miel|honey|amlou|epices)\\b|شوكولاتة|تمر|شاي|قهوة|عسل"
 
 [filters]
 # Mots retirés autour du nom du produit (expressions régulières sur le texte sans accents latins).

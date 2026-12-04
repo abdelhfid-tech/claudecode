@@ -349,6 +349,64 @@ en = ["led face mask"]
 fr = ["masque led visage"]
 status = "seed"
 
+# Cosmétiques (ajoutés le 2026-12-04) : soins, maquillage et parfums venus des États-Unis, du Golfe,
+# de Chine et de Corée, à mesurer en France et au Maroc.
+[[term]]
+id = "huile-romarin"
+niche = "N01"
+origine = "US"
+en = ["rosemary oil hair"]
+fr = ["huile de romarin cheveux"]
+status = "seed"
+
+[[term]]
+id = "pdrn"
+niche = "N01"
+origine = "Corée"
+en = ["pdrn serum"]
+fr = ["sérum pdrn"]
+status = "seed"
+
+[[term]]
+id = "lip-oil"
+niche = "N01"
+origine = "US"
+en = ["lip oil"]
+fr = ["huile à lèvres"]
+status = "seed"
+
+[[term]]
+id = "musc-tahara"
+niche = "N01"
+origine = "Golfe"
+en = ["musk tahara"]
+fr = ["musc tahara"]
+status = "seed"
+
+[[term]]
+id = "parfum-arabe"
+niche = "N01"
+origine = "Golfe"
+en = ["arabian perfume"]
+fr = ["parfum arabe"]
+status = "seed"
+
+[[term]]
+id = "maquillage-chinois"
+niche = "N01"
+origine = "Chine"
+en = ["chinese makeup"]
+fr = ["maquillage chinois"]
+status = "seed"
+
+[[term]]
+id = "patch-bouton"
+niche = "N01"
+origine = "Corée"
+en = ["pimple patch"]
+fr = ["patch bouton"]
+status = "seed"
+
 [[term]]
 id = "butter-squishy"
 niche = "N07"

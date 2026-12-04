@@ -93,8 +93,12 @@ cadeau = "\\b(cadeau|coffret|box|offrir)\\b|هدية|هدايا"
 label = "contrefaçon possible : vendre seulement sans marque"
 pattern = "\\b(crocs|labubu|stanley|dupe|replica|imitation)\\b|كروكس"
 [[risques]]
-label = "cosmétique : déclaration à l'AMMPS à vérifier"
-pattern = "\\b(shampoing|deodorant|gel douche|serum|creme|eau micellaire|brume|parfum|huile d argan|ghassoul|savon noir|diffuseur)\\b|شامبو|عطر|زيت أركان|غاسول|الصابون البلدي"
+# Cosmétique : l'enregistrement à l'AMMPS revient au fabricant ou à l'importateur. Un produit acheté
+# à un fournisseur marocain demande de vérifier son enregistrement (étiquette en arabe, numéro) ;
+# un produit importé soi-même demande la déclaration d'établissement et l'enregistrement de chaque
+# produit (voir radar/scores.py). Pas de « maquillage » seul : « organisateur maquillage » n'en est pas.
+label = "cosmétique : enregistrement à l'AMMPS"
+pattern = "\\b(shampoing|deodorant|gel douche|serum|creme|eau micellaire|brume|parfum|huile d argan|ghassoul|savon noir|diffuseur|eau de rose|huile de nigelle|henne|khol|musc|mascara|rouge a levres|fond de teint|gloss|masque visage|masque cheveux|patch bouton|huile de romarin|cosmetique)\\b|شامبو|عطر|زيت أركان|غاسول|الصابون البلدي|ماء الورد|زيت الحبة السوداء|حناء|كحل|مسك|واقي الشمس|أحمر الشفاه"
 [[risques]]
 label = "alimentaire : fournisseur autorisé par l'ONSSA, emballé"
 pattern = "\\b(bonbons|chocolat|the vert|matcha|dattes|confiserie)\\b|ماتشا"
@@ -189,6 +193,14 @@ commande_semaines = 4
 id = "mariages"
 label = "Mariages et diaspora"
 debut = "06-15"
+fin = "08-31"
+prepa_semaines = 8
+commande_semaines = 4
+[[saison]]
+id = "ete"
+label = "Été (soleil et plage)"
+note = "crème solaire, brumes : commander avant les premières chaleurs"
+debut = "06-01"
 fin = "08-31"
 prepa_semaines = 8
 commande_semaines = 4
@@ -329,7 +341,7 @@ id = "hygiene"
 marge = 0.25
 ticket = 45
 sourcing = "casablanca"
-label = "Hygiène et beauté courante"
+label = "Cosmétiques courants : hygiène"
 role = "vision"
 concepts = [
   { fr = "shampoing", ar = "شامبو" },
@@ -344,22 +356,48 @@ id = "soin"
 marge = 0.45
 ticket = 120
 sourcing = "maroc"
-label = "Soin, hammam et parfum"
+label = "Cosmétiques naturels, hammam et parfum"
 role = "magasin"
 concepts = [
   { fr = "coffret hammam", saisons = ["aid_fitr", "mariages", "fete_des_meres"] },
   { fr = "huile d'argan", ar = "زيت أركان" },
   { fr = "ghassoul", ar = "غاسول" },
   { fr = "kessa", ar = "كيس الحمام" },
-  { fr = "serum visage" },
-  { fr = "creme hydratante" },
-  { fr = "eau micellaire" },
+  { fr = "eau de rose", ar = "ماء الورد" },
+  { fr = "huile de nigelle", ar = "زيت الحبة السوداء" },
+  { fr = "henne", ar = "حناء", saisons = ["mariages", "aid_fitr"] },
+  { fr = "khol", ar = "كحل" },
+  { fr = "musc", ar = "مسك", saisons = ["ramadan", "aid_fitr"] },
   { fr = "brume parfumee", saisons = ["fete_des_meres", "huit_mars"] },
   # « parfum casablanca femme » : la marque de parfum Casablanca, pas la ville.
   { fr = "parfum femme", ar = "عطر", saisons = ["aid_fitr", "saint_valentin", "fete_des_meres"], sauf = "\\b(tunisie|catalogue|body mist|cologne|pure|classic)\\b" },
   { fr = "diffuseur parfum" },
   { fr = "trousse de toilette" },
   { fr = "organisateur maquillage" },
+]
+
+# Cosmétiques du quotidien, achetés à Casablanca (distributeurs) : surtout en ligne (boutique sur une
+# place de marché, Instagram), avec un petit rayon. Marge et panier à remplacer par la matrice réelle.
+[[famille]]
+id = "beaute"
+marge = 0.4
+ticket = 110
+sourcing = "casablanca"
+label = "Cosmétiques : visage, maquillage et cheveux"
+role = "en_ligne"
+concepts = [
+  { fr = "serum visage" },
+  { fr = "creme hydratante" },
+  { fr = "eau micellaire" },
+  { fr = "creme solaire", ar = "واقي الشمس", saisons = ["ete"] },
+  { fr = "masque visage" },
+  { fr = "patch bouton" },
+  { fr = "cosmetique coreen" },
+  { fr = "rouge a levres", ar = "أحمر الشفاه", saisons = ["saint_valentin", "mariages"] },
+  { fr = "mascara" },
+  { fr = "fond de teint" },
+  { fr = "huile de romarin" },
+  { fr = "masque cheveux" },
 ]
 
 [[famille]]

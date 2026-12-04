@@ -90,9 +90,10 @@ cadence = "weekly"
 enabled = true
 publishable = false
 tos = "autocomplétion Google « terme + ville » : même point d'accès que l'autocomplétion par pays (sans robots.txt, zone grise)"
-# Plafond de requêtes par relevé : 48 sujets × 7 villes = 336 au 2026-12-04. À relever quand la liste
-# grandit : un sujet qui dépasse n'est pas relevé (signalé au journal de collecte).
-max_queries = 350
+# Plafond de requêtes par relevé : 55 sujets × 7 villes = 385 au 2026-12-04 (7 graines cosmétiques
+# de plus). À relever quand la liste grandit : un sujet qui dépasse n'est pas relevé (signalé au
+# journal de collecte).
+max_queries = 420
 # Ville cherchée (query) et motif qui la reconnaît dans une suggestion sans accents (match) :
 # « \\bfes\\b » écarte « festival » et « fessier ».
 cities = [

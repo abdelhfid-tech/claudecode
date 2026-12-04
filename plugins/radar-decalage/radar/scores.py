@@ -160,7 +160,11 @@ def render_modeles(rows: list[dict[str, Any]], head: str = "") -> str:
 # ------------------------------------------------------------------ produits du magasin (assortiment)
 
 SOURCING = {"fes": 1.0, "maroc": 0.85, "casablanca": 0.75, "import": 0.45}
-RISK_PENALTY = {"contrefaçon": 0.6, "cosmétique": 0.35, "alimentaire": 0.35, "jouet": 0.2, "émail": 0.15}
+RISK_PENALTY = {"contrefaçon": 0.6, "cosmétique": 0.15, "alimentaire": 0.35, "jouet": 0.2, "émail": 0.15}
+# Cosmétique importé soi-même : déclaration d'établissement et enregistrement de chaque produit à
+# l'AMMPS (société au registre du commerce, local conforme). Acheté au Maroc, il suffit de vérifier
+# que le fournisseur l'a enregistré (étiquette en arabe, numéro) : d'où 0,15 au lieu de 0,6.
+RISK_PENALTY_IMPORT = {**RISK_PENALTY, "cosmétique": 0.6}
 ROLE_FIT = {"magasin": 1.0, "saison": 1.0, "pros": 1.0, "en_ligne": 0.6, "vision": 0.0}
 BUY_INTENTS = {"prix", "magasin", "en_ligne", "cadeau", "gros"}
 
@@ -185,8 +189,10 @@ def concept_scores(row: dict[str, Any], family: dict[str, Any], live_seasons: se
     volume = max(fes, nat, casa)
     renta = 0.5 * _clip(marge / 0.55) + 0.25 * _clip(ticket / 250) + 0.25 * volume
     risks = row.get("risques", [])
-    pen = _penalty(risks, RISK_PENALTY) + (0.2 if family.get("fragile") else 0)
+    imported = family.get("sourcing") == "import"
+    pen = _penalty(risks, RISK_PENALTY_IMPORT if imported else RISK_PENALTY) + (0.2 if family.get("fragile") else 0)
     feas = 0.6 * SOURCING.get(family.get("sourcing", "casablanca"), 0.7) + 0.4 * _clip(1 - pen)
+    cosmetic = any("cosmétique" in r for r in risks)
     why_a = [f"Fès {row['fes']}" + (" (fabriqué à Fès : provenance)" if row.get("niveau_demande_fes", row["niveau_fes"])
                                     < row["niveau_fes"] else ""),
              f"Maroc {row['maroc']}", f"Casablanca {row['casablanca']}"]
@@ -198,7 +204,9 @@ def concept_scores(row: dict[str, Any], family: dict[str, Any], live_seasons: se
         "pourquoi_rentabilite": f"marge visée {_pct(marge)}, panier ≈ {_n(ticket)} DH (hypothèses de la famille)",
         "pourquoi_faisabilite": (f"marchandise achetée {SOURCING_LABEL.get(family.get('sourcing', 'casablanca'), family.get('sourcing', ''))}"
                                  + (", fragile" if family.get("fragile") else "")
-                                 + (f" ; à vérifier : {', '.join(risks)}" if risks else "")),
+                                 + (f" ; à vérifier : {', '.join(risks)}" if risks else "")
+                                 + ((" (importé : déclaration et enregistrement de chaque produit)" if imported
+                                     else " (celui du fournisseur)") if cosmetic else "")),
     }
 
 

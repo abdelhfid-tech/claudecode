@@ -214,9 +214,9 @@ def test_10_an_unmeasured_city_is_not_followed_as_absent(monkeypatch):
 
 def test_11_the_city_survey_cap_holds_the_whole_list():
     cfg = settings.load("sources")["source"]["autocomplete_villes"]
-    assert int(cfg["max_queries"]) >= 48 * len(cfg["cities"])
+    assert int(cfg["max_queries"]) >= 55 * len(cfg["cities"])
     doc = villes_collecteur.__doc__
-    assert "250" not in doc and "340" in doc
+    assert "250" not in doc and "390" in doc
 
 
 def test_11_cut_subjects_are_named_in_health_the_plan_and_villes(workspace, monkeypatch, capsys):

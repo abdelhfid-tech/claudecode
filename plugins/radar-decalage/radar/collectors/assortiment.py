@@ -2,7 +2,7 @@
 
 Paramètres (familles, concepts, témoins, ville témoin, écosystème local) : config/assortiment.toml,
 ou la liste du commerçant dans <espace>/config/assortiment.toml, plus ses idées (« radar idee »).
-Environ 490 requêtes (8 minutes), une par seconde, sur le même point d'accès que l'autocomplétion
+Environ 560 requêtes (9 minutes), une par seconde, sur le même point d'accès que l'autocomplétion
 par pays. Une requête identique à deux usages n'est posée qu'une fois. Cadence hebdomadaire.
 """
 

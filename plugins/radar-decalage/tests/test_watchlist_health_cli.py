@@ -308,4 +308,4 @@ def test_health_and_watchlist_commands_speak_french(workspace, capsys):
     assert {"cadence", "dernier_ok", "jours_sans_releve", "en_retard", "verdict"} <= set(rows[0])
     assert cli.main(["watchlist"]) == 0
     out = capsys.readouterr().out
-    assert "ios : 0 apps suivies" in out and "termes interrogés : 40" in out
+    assert "ios : 0 apps suivies" in out and "termes interrogés : 47" in out

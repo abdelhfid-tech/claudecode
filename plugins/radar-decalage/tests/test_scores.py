@@ -153,6 +153,37 @@ def test_concept_scores_reward_fes_demand_season_and_penalise_risks():
     assert low["rentabilite"] < s["rentabilite"] and low["alignement"] < s["alignement"]
 
 
+def test_cosmetics_bought_in_morocco_weigh_less_than_imported_ones():
+    row = {"niveau_fes": 1, "niveau_maroc": 2, "niveau_casablanca": 2, "fes": "à peine", "maroc": "en train d'arriver",
+           "casablanca": "en train d'arriver", "intentions": [], "saisons": [], "risques": []}
+    cosm = {**row, "risques": ["cosmétique : enregistrement à l'AMMPS"]}
+    fam = {"role": "en_ligne", "marge": 0.4, "ticket": 110, "sourcing": "casablanca"}
+    plain, local = scores.concept_scores(row, fam, set()), scores.concept_scores(cosm, fam, set())
+    imported = scores.concept_scores(cosm, {**fam, "sourcing": "import"}, set())
+    plain_import = scores.concept_scores(row, {**fam, "sourcing": "import"}, set())
+    assert plain["faisabilite"] > local["faisabilite"] > imported["faisabilite"]
+    assert plain["faisabilite"] - local["faisabilite"] <= 6               # revendre : vérifier le fournisseur
+    assert plain_import["faisabilite"] - imported["faisabilite"] >= 20     # importer : tout enregistrer
+    assert "celui du fournisseur" in local["pourquoi_faisabilite"]
+    assert "enregistrement de chaque produit" in imported["pourquoi_faisabilite"]
+
+
+def test_shipped_cosmetics_are_named_and_flagged():
+    import tomllib
+
+    from radar import assortiment, paths
+
+    cfg = tomllib.loads((paths.CONFIG_DIR / "assortiment.toml").read_text(encoding="utf-8"))   # la liste livrée
+    labels = {f["id"]: f["label"] for f in cfg["famille"]}
+    assert all("Cosmétiques" in labels[f] for f in ("soin", "beaute", "hygiene"))
+    cosmetics = [c["fr"] for f in cfg["famille"] if f["id"] in ("soin", "beaute") for c in f["concepts"]]
+    assert len(cosmetics) >= 24
+    flagged = [c for f in cfg["famille"] if f["id"] in ("soin", "beaute") for c in f["concepts"]
+               if any("cosmétique" in r for r in assortiment.risks(f"{c['fr']} {c.get('ar', '')}", cfg))]
+    assert {"organisateur maquillage", "trousse de toilette"} & {c["fr"] for c in flagged} == set()
+    assert {"mascara", "eau de rose", "henne", "creme solaire", "huile de romarin"} <= {c["fr"] for c in flagged}
+
+
 def test_product_scores_penalise_electronics():
     cfg = scores.load_config()
     base = {"niveau_casablanca": 3, "niveau_fes": 0, "citations": 2, "casablanca": "installé", "fes": "absent", "risques": ""}
