@@ -396,11 +396,14 @@ def city_transitions(store: RawStore, today: date, lead: str, follow: str, weeks
     Un sujet compte une fois, au premier relevé où il est installé dans `lead` et à peine
     (ou absent) dans `follow`. Il « arrive » s'il atteint « en train d'arriver » dans `follow`
     `in_a_row` relevés de suite avant `weeks` semaines. Seuls les suivis complets comptent.
+    Une case non mesurée (Google ne dit rien de la ville : niveau 0, champ « mesure » faux) n'est pas
+    une absence : elle n'ouvre pas de suivi, et elle ne compte pas comme une arrivée.
     """
     from . import villes
 
     days = [d for d in store.days(villes.SOURCE) if d <= today]
-    levels = {d: {(r["sujet"], r["ville_id"]): r["niveau"] for r in villes.table(store, d)} for d in days}
+    levels = {d: {(r["sujet"], r["ville_id"]): r["niveau"] if r.get("mesure", True) else None
+                  for r in villes.table(store, d)} for d in days}
     followed = reached = 0
     seen: set[str] = set()
     for i, t in enumerate(days):
@@ -408,14 +411,15 @@ def city_transitions(store: RawStore, today: date, lead: str, follow: str, weeks
             break
         tab = levels[t]
         for (subject, city), lvl in tab.items():
-            if city != lead or lvl < 3 or subject in seen or tab.get((subject, follow), 0) > 1:
+            behind = tab.get((subject, follow), 0)
+            if city != lead or lvl is None or lvl < 3 or subject in seen or behind is None or behind > 1:
                 continue
             seen.add(subject)
             run, ok = 0, False
             for u in days[i + 1:]:
                 if u > t + timedelta(weeks=weeks):
                     break
-                run = run + 1 if levels[u].get((subject, follow), 0) >= 2 else 0
+                run = run + 1 if (levels[u].get((subject, follow)) or 0) >= 2 else 0
                 if run >= in_a_row:
                     ok = True
                     break
@@ -439,7 +443,9 @@ def fes_view(store: RawStore, today: date, cfg: dict[str, Any]) -> dict[str, Any
     try:
         products = [{"produit": r["produit"], "casablanca": r["casablanca"], "fes": r["fes"],
                      "type_entite": "produit_ville"}
-                    for r in produits.table(store, today) if r["niveau_casablanca"] >= 2 and r["niveau_fes"] <= 1]
+                    for r in produits.table(store, today)
+                    # « pas encore à Fès » exige que Google réponde à Fès (comme « radar produits »).
+                    if r["niveau_casablanca"] >= 2 and r["niveau_fes"] <= 1 and r.get("mesure_fes", True)]
     except Exception as exc:
         products = [{"erreur": f"produits : {exc}"}]
     measure = city_transitions(store, today, lead, follow, int(f.get("semaines", 13)),
@@ -572,7 +578,7 @@ def lines(out: dict[str, Any]) -> list[str]:
 
     def names(rows: list[dict[str, Any]], n: int = 4) -> str:
         shown = ", ".join(f"{short_name(r['name'])} ({r['best_origin']})" for r in rows[:n])
-        return shown + (f" et {len(rows) - n} autres" if len(rows) > n else "")
+        return shown + (f" et {_plural(len(rows) - n, 'autre')}" if len(rows) > n else "")
 
     cands = out["candidats"]
     if cands:
@@ -625,7 +631,7 @@ def lines(out: dict[str, Any]) -> list[str]:
     items = [s["sujet"] for s in fes["sujets"]] + [p["produit"] for p in fes["produits"]]
     if items:
         res.append("Installés à Casablanca, pas encore à Fès : " + ", ".join(items[:6])
-                   + (f" et {len(items) - 6} autres" if len(items) > 6 else "") + f" ({measure}).")
+                   + (f" et {_plural(len(items) - 6, 'autre')}" if len(items) > 6 else "") + f" ({measure}).")
     else:
         res.append(f"Casablanca vers Fès : rien de net au dernier relevé ({measure}).")
     n = out["sans_releve_disponibilite"]
@@ -750,7 +756,7 @@ def render(out: dict[str, Any], dry_run: bool = False) -> str:
         mv = r["force"].get("mouvement") or "un seul relevé"
         text.append(f"  {short_name(r['name'], 30)} — {r['best_origin']} — {st} — force {r['force']['etat']}, {mv}")
     if len(rows) > 15:
-        text.append(f"  et {len(rows) - 15} autres (voir --json).")
+        text.append(f"  et {_plural(len(rows) - 15, 'autre')} (voir --json).")
     j = out["journal"]
     if j.get("refusees"):
         text.append(f"{len(j['refusees'])} prévision(s) refusée(s) par le journal : {j['refusees'][0]}")

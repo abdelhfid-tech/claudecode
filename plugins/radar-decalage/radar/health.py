@@ -27,6 +27,7 @@ Champs de chaque ligne de report() (les autres modules les lisent avec .get()) :
   releve_du_jour_manquant  source quotidienne pas encore relevée aujourd'hui, l'heure du cron passée ;
   heures_sans_releve, passages_hier : sources toutes les 2 heures seulement (sinon None) ;
   non_envoyees      requêtes laissées de côté par un plafond au dernier passage ;
+  non_envoyees_sujets  les sujets ou termes laissés de côté (nommés dans l'alerte) ;
   annulee           le dernier passage a été annulé (une autre collecte tournait) ;
   verdict           en retard, pilote en cours, maintenue, à revoir ou à la demande ;
   last_error        dernière erreur de la fenêtre.
@@ -37,6 +38,7 @@ alertes(rows, today) en tire des phrases courtes en français, pour le télépho
 
 from __future__ import annotations
 
+import os
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Any, Iterable
@@ -67,6 +69,17 @@ LIBELLES = {
 }
 # Sources lancées à la demande (« radar fiche ») : pas de passage attendu, donc jamais « en retard ».
 A_LA_DEMANDE = frozenset({"autocomplete_fiche"})
+
+
+# Où le radar tourne (variable RADAR_DEPLOIEMENT, posée par l'agent de la Claude Console) : les consignes
+# disent quoi relancer, et où. Le plan de la semaine et l'envoi lisent la même variable.
+RELANCE_CONSOLE = "relancez l'agent Radar Décalage depuis la Claude Console"
+
+
+def deploiement() -> str:
+    """« console » quand l'agent de la Claude Console fait tourner le radar (RADAR_DEPLOIEMENT=console),
+    sinon « serveur » (le cron, ou une session qui donne les commandes du serveur)."""
+    return "console" if os.environ.get("RADAR_DEPLOIEMENT", "").strip().lower() == "console" else "serveur"
 
 
 def libelle(source: str) -> str:
@@ -340,6 +353,7 @@ def report(entries: list[dict[str, Any]], today: date | datetime, days: int = 14
             "heures_sans_releve": hours_idle,
             "passages_hier": passages_hier,
             "non_envoyees": int((last.get("non_envoyees") or {}).get("nombre", 0)),
+            "non_envoyees_sujets": list((last.get("non_envoyees") or {}).get("sujets") or []),
             "annulee": bool(last_run.get("annulee")),
             "verdict": verdict,
             "last_error": last_error.get(source, ""),
@@ -359,6 +373,12 @@ def date_fr(iso: str | None, today: date | None = None) -> str:
     if today is not None and d == today - timedelta(days=1):
         return "hier"
     return f"le {d.day}{'er' if d.day == 1 else ''} {MONTHS[d.month - 1]}"
+
+
+def sujets_coupes(sujets: list[str], n: int = 6) -> str:
+    """« squishy, slime, stickers (+8) » : les sujets laissés de côté par un plafond, en peu de place."""
+    more = f" (+{len(sujets) - n})" if len(sujets) > n else ""
+    return ", ".join(sujets[:n]) + more
 
 
 def alertes(rows: list[dict[str, Any]], today: date) -> list[str]:
@@ -398,7 +418,8 @@ def alertes(rows: list[dict[str, Any]], today: date) -> list[str]:
             out.append(f"{name} : {n} passage{'s' if n > 1 else ''} hier au lieu de {HOURLY_PER_DAY} : "
                        "la tâche des 2 heures ne tourne peut-être plus.")
         if r.get("non_envoyees"):
-            out.append(f"{name} : {r['non_envoyees']} requêtes non envoyées au dernier relevé (plafond atteint).")
+            out.append(f"{name} : {r['non_envoyees']} requêtes non envoyées au dernier relevé (plafond atteint)"
+                       + (f" : {sujets_coupes(r['non_envoyees_sujets'])}." if r.get("non_envoyees_sujets") else "."))
     return out
 
 
@@ -418,7 +439,8 @@ def pour_le_plan(entries: list[dict[str, Any]], today: date | datetime, cadences
     day = instant(today).date()
     lines = alertes(rows, day)
     if not rows:            # aucune collecte enregistrée : rien n'est à jour
-        lines = ["Aucune collecte enregistrée pour l'instant : lancez « radar-run collect » sur le serveur."]
+        relance = RELANCE_CONSOLE if deploiement() == "console" else "lancez « radar-run collect » sur le serveur"
+        lines = [f"Aucune collecte enregistrée pour l'instant : {relance}."]
     if en_cours:
         lines.insert(0, "Une collecte tournait encore pendant le calcul : les relevés de ce matin peuvent manquer.")
     return {"a_jour": bool(rows) and not lines, "alertes": lines,

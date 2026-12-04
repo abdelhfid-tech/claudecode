@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import errno
 import json
-import os
 import re
 import sys
 import textwrap
@@ -30,6 +29,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import assortiment, paths, settings
+from .health import deploiement
 from .storage import RawStore, RunLog, atomic_write
 
 LIMITE_MESSAGE = 3500          # caractères par message : la limite du flux n8n (commun.js), sous les 4 096 de Telegram
@@ -62,7 +62,6 @@ CONSIGNES = {
         "vieux_releve": "relancer l'agent Radar Décalage depuis la Claude Console : ce plan repose sur un vieux relevé",
     },
 }
-RELANCE_CONSOLE = "relancez l'agent Radar Décalage depuis la Claude Console"
 
 
 # ------------------------------------------------------------------ petites aides
@@ -149,17 +148,6 @@ def _erreur(exc: BaseException) -> str:
     frames = traceback.extract_tb(exc.__traceback__)
     where = f" ({Path(frames[-1].filename).name}:{frames[-1].lineno})" if frames else ""
     return f"{type(exc).__name__} {exc}".strip() + where
-
-
-def deploiement() -> str:
-    """« console » quand l'agent de la Claude Console fait tourner le radar (RADAR_DEPLOIEMENT=console),
-    sinon « serveur » (le cron, ou une session qui donne les commandes du serveur)."""
-    return "console" if os.environ.get("RADAR_DEPLOIEMENT", "").strip().lower() == "console" else "serveur"
-
-
-def _pour_la_console(text: str) -> str:
-    """Une consigne « lancez « radar-run … » sur le serveur » dite pour la Console."""
-    return re.sub(r"lancez « radar-run [^»]+ » sur le serveur", RELANCE_CONSOLE, text)
 
 
 def rayon_et_en_ligne(plan: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -442,14 +430,13 @@ def build(store: RawStore, today: date, cfg: dict[str, Any] | None = None, *,
         entries = part("journal d'exécution", lambda: list(RunLog(store.root).entries()), [])
     plan["sante"] = part("santé des relevés", lambda: health.report(entries, today), [])
     hp = part("santé des relevés", lambda: health.pour_le_plan(entries, today), None) or {}
-    plan["alertes_sante"] = hp.get("alertes", [])
-    if plan["deploiement"] == "console":
-        plan["alertes_sante"] = [_pour_la_console(a) for a in plan["alertes_sante"]]
+    plan["alertes_sante"] = hp.get("alertes", [])      # health lit RADAR_DEPLOIEMENT : consignes déjà dites pour la Console
     plan["releve_a_jour"] = hp.get("a_jour")
     plan["sources_en_retard"] = hp.get("en_retard", [])
     plan["vision"]["erreurs_techniques"] = list(part.erreurs)
     plan["erreurs_techniques"] = list(part.erreurs)
     bits = []
+    plan["alerte_magasin"] = plan.get("alerte")       # l'alerte du relevé du magasin seule (« État du relevé » y renvoie)
     if plan.get("alerte"):
         bits.append(plan["alerte"])
     if not plan.get("releve") and not plan.get("magasin_en_erreur"):
@@ -529,10 +516,15 @@ def _bloc_magasin(plan: dict[str, Any]) -> list[str]:
     if pros:
         others = max(0, int(plan.get("pros_total", len(plan.get("pros", [])))) - len(pros))
         lines += _wrap(f"Professionnels de Fès : {_et([p['secteur'] for p in pros])} cette semaine"
-                       + (f" ; {others} autres secteurs les semaines suivantes." if others else "."))
+                       + (f" ; {_nb(others, 'autre secteur', 'autres secteurs')} "
+                          f"{'la semaine suivante' if others == 1 else 'les semaines suivantes'}." if others else "."))
     rivals = [c["terme"] for c in plan.get("concurrents", [])]
     if rivals:
         lines += _wrap("Concurrents vus à Fès : " + _liste(rivals, 3) + " (noms à vérifier).")
+    elif plan.get("concurrents_releves") == 0 and plan.get("concurrents_attendus") == 0:
+        pass                                    # aucune recherche de concurrents dans la liste du magasin
+    elif plan.get("concurrents_releves") == 0 and plan.get("concurrents_poses"):
+        lines += _wrap("Concurrents à Fès : relevé coupé avant les concurrents, aucun nom cette semaine.")
     elif plan.get("concurrents_releves") == 0:
         lines += _wrap(f"Concurrents à Fès : {SANS_RELEVE} (au prochain relevé du lundi).")
     else:
@@ -686,10 +678,19 @@ def _bloc_etat(plan: dict[str, Any]) -> list[str]:
         lines += _wrap(a)
     if len(alerts) > 6:
         lines.append(f"• Et {_nb(len(alerts) - 6, 'autre')} (radar health).")
-    if not alerts and plan.get("releve_a_jour"):
-        lines.append("• Relevés à jour.")
     missing = [re.sub(r"\(dernier : (\d{4}-\d{2}-\d{2})\)", lambda m: f"(dernier le {jour(m.group(1))})", x)
                for x in v.get("erreurs") or []]
+    if not alerts and plan.get("releve_a_jour"):
+        # Collecte à jour, mais des requêtes du magasin sans réponse : ne pas dire « à jour ». L'alerte du
+        # relevé, déjà en tête du plan, n'est pas répétée.
+        told = bool(plan.get("alerte_magasin"))
+        trou = assortiment.manques(plan.get("releve_etat"), detail=not told)
+        if trou:
+            lines += _wrap(f"Relevés faits, mais {trou}" + (" (détail en tête du plan)." if told else "."))
+        elif told:
+            lines.append("• Relevés faits, mais le relevé du magasin est à revoir (détail en tête du plan).")
+        elif not missing:
+            lines.append("• Relevés à jour.")
     if missing:
         lines += _wrap("Sans relevé ou trop vieux : " + " ; ".join(missing) + ".")
     tech = plan.get("erreurs_techniques") or []
@@ -759,11 +760,6 @@ RAISONS_ECRITURE = {errno.ENOSPC: "disque plein", errno.EACCES: "accès refusé"
 if hasattr(errno, "EDQUOT"):
     RAISONS_ECRITURE[errno.EDQUOT] = "quota du disque atteint"
 
-# Erreurs d'écriture de la dernière exécution de run() : la commande « semaine » en tire son code de
-# sortie (cmd_semaine, dans cli.py, ne regarde que l'envoi).
-_DERNIERE: dict[str, Any] = {}
-
-
 def _ecriture(exc: OSError, path: Path) -> str:
     """« /…/plan-2026-12-07.json non écrit (disque plein) »."""
     return f"{path} non écrit ({RAISONS_ECRITURE.get(exc.errno or 0) or type(exc).__name__})"
@@ -831,16 +827,14 @@ def run(now: datetime, post_url: str | None = None, token: str | None = None, op
                 note = f"état de l'envoi : {_ecriture(exc, path.parent / livraison.ETAT)}"
                 failed.append(note)
                 plan.setdefault("erreurs_techniques", []).append(note)
-    _DERNIERE.clear()
-    _DERNIERE["erreurs_ecriture"] = list(failed)
     return {"plan": plan, "post_status": status, "post_error": error, "erreurs_ecriture": failed}
 
 
 # ------------------------------------------------------------------ commande
 
 def cmd_semaine(args, suite: Callable[[Any], int]) -> int:
-    """« radar semaine » : --fichier donne le chemin du dernier plan écrit ; sinon la commande de cli.py,
-    avec le code 1 si le plan, l'instantané ou l'état de l'envoi n'a pas pu être écrit."""
+    """« radar semaine » : --fichier donne le chemin du dernier plan écrit ; sinon la commande de cli.py
+    (code 1 si l'envoi échoue ou si le plan, l'instantané ou l'état de l'envoi n'a pas pu être écrit)."""
     if getattr(args, "fichier", False):
         path = dernier_plan()
         if path is None:
@@ -848,13 +842,11 @@ def cmd_semaine(args, suite: Callable[[Any], int]) -> int:
             return 1
         print(path)
         return 0
-    _DERNIERE.clear()
-    code = suite(args)
-    return code or (1 if _DERNIERE.get("erreurs_ecriture") else 0)
+    return suite(args)
 
 
 def register(sub) -> None:
-    """Complète « radar semaine », déclarée dans cli.py : option --fichier et code de sortie des écritures."""
+    """Complète « radar semaine », déclarée dans cli.py : option --fichier."""
     p = sub.choices.get("semaine")
     suite = p.get_default("func") if p is not None else None
     if suite is None:

@@ -32,7 +32,7 @@ La vue d'ensemble
   rules        contrôle des règles par pays (validité, échéances)
   incitations  aides et freins : douane, fiscalité, aides, règles (Maroc, France)
   initiatives  classement des modèles d'activité (--scenario profil_ia par défaut du plan)
-  scores       alignement, rentabilité et faisabilité sur 100 : modèles d'activité, produits, assortiment
+  scores       notes sur 100 : modèles (note du classement ; ses parts : rentabilité, faisabilité, atouts), produits, assortiment
 
 Tableau de bord et envoi
   export       jeux de données du tableau de bord dans un dossier (et instantané de la semaine)
@@ -259,14 +259,39 @@ def cmd_health(args: argparse.Namespace) -> int:
         if r.get("passages_hier") is not None:
             print(f"  passages hier : {r['passages_hier']} sur {health.HOURLY_PER_DAY} prévus")
         if r["non_envoyees"]:
-            print(f"  plafond : {r['non_envoyees']} requêtes non envoyées au dernier relevé")
+            print(f"  plafond : {r['non_envoyees']} requêtes non envoyées au dernier relevé"
+                  + (f" ({health.sujets_coupes(r['non_envoyees_sujets'])})" if r.get("non_envoyees_sujets") else ""))
         if r["last_error"] and not r["dernier_releve_bon"]:
             print(f"  dernière erreur : {r['last_error'][:110]}")
     lines = health.alertes(rows, today)
+    magasin = _releve_du_magasin()
+    if magasin:
+        name = health.libelle("autocomplete_assortiment")
+        # Les requêtes jamais relevées se disent toujours ; une autre alerte du magasin, si rien ne la dit déjà.
+        if magasin[0] or not any(line.startswith(f"{name} :") for line in lines):
+            lines.append(f"{name} : {magasin[1]}")
     print("\nÀ surveiller :" if lines else "\nRien à signaler : les relevés sont à jour.")
     for line in lines:
         print(f"- {line}")
     return 0
+
+
+def _releve_du_magasin() -> tuple[bool, str] | None:
+    """(requêtes jamais relevées ?, phrase) pour le relevé de l'assortiment : la collecte peut être à jour
+    alors que des requêtes du plan du magasin n'ont aucune réponse. None si rien ne manque."""
+    from . import assortiment
+
+    try:
+        rel = assortiment.releve_state(RawStore(paths.data_dir()), None, assortiment.load_config())
+    except (Exception, settings.ErreurConfig):   # réglages illisibles : « radar assortiment » le dira
+        return None
+    if not rel.jour:
+        return None
+    trou = assortiment.manques(rel.info())
+    if trou:
+        return True, f"relevés faits, mais {trou}."
+    alert = rel.alerte()
+    return (False, alert) if alert else None
 
 
 def cmd_sources(args: argparse.Namespace) -> int:
@@ -379,6 +404,10 @@ def cmd_villes(args: argparse.Namespace) -> int:
     warn = next((r["avertissement"] for r in rows if r.get("avertissement")), None)
     if warn and not args.json:
         print(f"Attention : {warn}\n")
+    cut = villes.sujets_coupes(RawStore(paths.data_dir()))
+    if cut and not args.json:
+        print(f"Attention : plafond atteint au relevé du {cut['jour']}, {len(cut['sujets'])} sujets pas relevés "
+              f"({cut['nombre']} requêtes) : {', '.join(cut['sujets'])}. Relevez max_queries dans config/sources.toml.\n")
     if args.decalage:
         if ":" not in args.decalage:
             print("Écrivez deux villes séparées par deux-points, par exemple : --decalage casablanca:fes", file=sys.stderr)
@@ -451,16 +480,18 @@ def cmd_semaine(args: argparse.Namespace) -> int:
                       token=os.environ.get("RADAR_N8N_TOKEN", "").strip() or None, dry_run=args.dry_run)
     status = out["post_status"]
     failed = status is not None and not 200 <= status < 300
+    # Plan, instantané ou état de l'envoi non écrit : le plan est parti quand même, la commande échoue.
+    failed = failed or bool(out.get("erreurs_ecriture"))
     # Sur la sortie d'erreur : visible dans le journal du cron, même avec --json.
     for err in out["plan"].get("erreurs_techniques", []):
         print(f"partie du plan en erreur : {err}", file=sys.stderr)
-    if failed:
+    if status is not None and not 200 <= status < 300:
         print(f"envoi au flux n8n impossible : {out.get('post_error') or f'statut {status}'}", file=sys.stderr)
     if args.json:
         print(json.dumps(out, ensure_ascii=False, indent=1, default=str))
         return 1 if failed else 0
     print(semaine.render(out["plan"]))
-    if status is not None and not failed:
+    if status is not None and 200 <= status < 300:
         print(f"\nEnvoyé au flux n8n (HTTP {status}).")
     return 1 if failed else 0
 
@@ -557,7 +588,7 @@ def cmd_incitations(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps(chosen, ensure_ascii=False, indent=1, default=str))
         return 0
-    print(incitations.render(chosen, detail=detail, a_rechercher=incitations.a_rechercher(usages)))
+    print(incitations.render(chosen, detail=detail, a_rechercher=incitations.a_rechercher(usages), usages=usages))
     return 0
 
 
@@ -711,7 +742,7 @@ def build_parser() -> argparse.ArgumentParser:
     sm.add_argument("--dry-run", action="store_true", help="ne rien écrire ni envoyer")
     sm.add_argument("--json", action="store_true")
     sm.set_defaults(func=cmd_semaine)
-    sc = sub.add_parser("scores", help="alignement, rentabilité et faisabilité sur 100")
+    sc = sub.add_parser("scores", help="notes sur 100 : modèles (note du classement et ses parts), produits, assortiment")
     sc.add_argument("quoi", nargs="?", default="modeles", choices=["modeles", "produits", "assortiment"])
     sc.add_argument("--scenario", default=SCENARIO_DEFAUT,
                     help=f"scénario des modèles ({SCENARIO_DEFAUT} par défaut : vos limites, avec l'IA ; voir initiatives --scenarios)")

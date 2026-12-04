@@ -22,3 +22,13 @@ def run_coverage(store: RawStore, source: str, day: date) -> float | None:
     if not total:
         return None
     return ok / total
+
+
+def run_attempts(store: RawStore, source: str, day: date) -> int | None:
+    """Le plus grand nombre de requêtes tentées par une exécution de `source` ce jour-là, ou None sans journal.
+
+    Une requête refusée en route compte comme tentée (elle n'écrit rien) : un relevé coupé par un refus
+    a tenté tout son plan. Sert à distinguer une requête posée sans réponse d'une requête ajoutée depuis."""
+    tries = [int(e.get("units_total", 0)) for e in RunLog(store.root).entries()
+             if e.get("source") == source and str(e.get("ts", ""))[:10] == day.isoformat()]
+    return max(tries) if tries else None

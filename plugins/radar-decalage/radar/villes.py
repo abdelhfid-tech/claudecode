@@ -104,6 +104,22 @@ def records(store: RawStore, day: date | None = None) -> tuple[date | None, dict
     return d, seen, warn
 
 
+def sujets_coupes(store: RawStore, day: date | None = None) -> dict[str, Any] | None:
+    """Sujets laissés de côté par le plafond au dernier relevé ville par ville (journal d'exécution) :
+    {"jour", "nombre" (requêtes), "sujets"}, ou None si rien n'a été coupé."""
+    from .storage import RunLog
+
+    last = None
+    for e in RunLog(store.root).entries():
+        when = str(e.get("ts", ""))[:10]
+        if e.get("source") == SOURCE and (day is None or when <= day.isoformat()) and not e.get("annulee"):
+            last = e
+    cut = (last or {}).get("non_envoyees") or {}
+    if not cut.get("sujets"):
+        return None
+    return {"jour": str(last.get("ts", ""))[:10], "nombre": int(cut.get("nombre", 0)), "sujets": list(cut["sujets"])}
+
+
 def table(store: RawStore, day: date | None = None, cfg: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """Une ligne par (sujet, ville), au dernier relevé."""
     cfg = cfg if cfg is not None else settings.load("sources").get("source", {}).get(SOURCE, {})

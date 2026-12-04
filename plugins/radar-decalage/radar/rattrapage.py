@@ -134,17 +134,19 @@ def sites_des_sources(entries: list[dict[str, Any]], sources_cfg: dict[str, Any]
 
 
 def refus_des_fiches(data_dir) -> dict[str, str]:
-    """{site : jour} du refus noté par les fiches en direct (fiche_etat.json), lu sans rien écrire."""
+    """{site : jour} des refus notés par les fiches en direct (fiche_etat.json), lu sans rien écrire :
+    « refus_hotes » (gardé jusqu'au lundi suivant) et « refus » du jour (état écrit à l'ancienne)."""
     from .storage import load_json
 
     etat, _ = load_json(data_dir / "fiche_etat.json", {})
-    if not isinstance(etat, dict) or not etat.get("refus") or not isinstance(etat.get("jour"), str):
+    if not isinstance(etat, dict):
         return {}
-    out: dict[str, str] = {}
-    for part in str(etat["refus"]).split(" ; "):
-        host = part.split(" : ", 1)[0].strip()
-        if host:
-            out[host] = etat["jour"]
+    out: dict[str, str] = {h: str(d) for h, d in (etat.get("refus_hotes") or {}).items() if isinstance(h, str)}
+    if etat.get("refus") and isinstance(etat.get("jour"), str):
+        for part in str(etat["refus"]).split(" ; "):
+            host = part.split(" : ", 1)[0].strip()
+            if host and etat["jour"] > out.get(host, ""):
+                out[host] = etat["jour"]
     return out
 
 
@@ -162,8 +164,15 @@ def cmd_rattrapage(args: argparse.Namespace) -> int:
     for source, why in held.items():
         print(f"Pas de reprise pour {source} : {why}.")
     if not due:
-        print("Rien à rattraper : les relevés de la semaine sont à jour." if not held
-              else "Rien à rattraper aujourd'hui.")
+        # Des requêtes du magasin jamais relevées : les relevés sont faits, pas « à jour » (même phrase que health).
+        magasin = cli._releve_du_magasin()
+        trou = magasin[1] if magasin and magasin[0] else None
+        if held:
+            print("Rien à rattraper aujourd'hui.")
+        else:
+            print("Rien à rattraper : les relevés de la semaine sont " + ("faits." if trou else "à jour."))
+        if trou:
+            print(f"{health.libelle('autocomplete_assortiment')} : {trou}")
         return 0
     weekly = [s for s in due if cadences.get(s) == "weekly"]
     daily = [s for s in due if cadences.get(s) != "weekly"]

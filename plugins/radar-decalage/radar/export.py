@@ -87,7 +87,8 @@ JEUX: dict[str, tuple[str, str, str]] = {
                "radar villes : suggestions Google « sujet + ville »"),
     "decalages": ("Décalages entre villes", "Sujets installés dans une ville et à peine ou pas cherchés dans une autre, pour chaque paire de villes.",
                   "radar villes --decalage, toutes les paires"),
-    "classement": ("Modèles d'activité", "Classement des modèles d'activité par scénario et par façon de vendre, avec trois notes sur 100.",
+    "classement": ("Modèles d'activité", "Classement des modèles d'activité par scénario et par façon de vendre, avec la note du classement sur 100 "
+                   "et ses parts (rentabilité, faisabilité, atouts).",
                    "radar initiatives et radar scores modeles, tous les scénarios et toutes les cellules"),
     "libelles": ("Libellés", "Noms lisibles des scénarios, des façons de vendre, des pays d'origine et des sources.",
                  "config/scenarios.toml, config/zones.toml, radar export"),
@@ -336,7 +337,7 @@ def aides() -> list[dict[str, Any]]:
     for i in incitations.select(incitations.load()):
         rows.append({"id": i["id"], "pays": i["pays"], "sens": i["sens"], "categorie": i["categorie"],
                      "usages": ",".join(i.get("s_applique_a", [])), "titre": i["titre"], "resume": i["resume"],
-                     "pour_vous": i.get("pour_fes") or i.get("pour_projet") or "", "preuve": i["preuve"],
+                     "pour_vous": incitations.pour_vous(i), "preuve": i["preuve"],
                      "date_regle": str(i.get("date_regle", "")), "source": i["source"], "verifie_le": str(i["as_of"])})
     return rows
 

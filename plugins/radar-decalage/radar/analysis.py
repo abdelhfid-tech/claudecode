@@ -308,5 +308,7 @@ def render_gaps(rows: list[dict[str, Any]], limit: int = 30) -> str:
                      f"{r['available_count']} | {st.get('FR', '?')} | {st.get('MA', '?')} | {st.get('BE', '?')} | "
                      f"{st.get('SN', '?')} | {age} | {r['class']} | {'; '.join(r.get('flags', []))} |")
     if len(rows) > limit:
-        lines.append(f"\n{len(rows) - limit} autres écarts non affichés.")
+        rest = len(rows) - limit
+        lines.append(f"\n{rest} autre{'s' if rest > 1 else ''} écart{'s' if rest > 1 else ''} "
+                     f"non affiché{'s' if rest > 1 else ''}.")
     return "\n".join(lines)
