@@ -436,6 +436,7 @@ def build(store: RawStore, today: date, cfg: dict[str, Any] | None = None, *,
     plan["vision"]["erreurs_techniques"] = list(part.erreurs)
     plan["erreurs_techniques"] = list(part.erreurs)
     bits = []
+    plan["alerte_magasin"] = plan.get("alerte")       # l'alerte du relevé du magasin seule (« État du relevé » y renvoie)
     if plan.get("alerte"):
         bits.append(plan["alerte"])
     if not plan.get("releve") and not plan.get("magasin_en_erreur"):
@@ -519,6 +520,10 @@ def _bloc_magasin(plan: dict[str, Any]) -> list[str]:
     rivals = [c["terme"] for c in plan.get("concurrents", [])]
     if rivals:
         lines += _wrap("Concurrents vus à Fès : " + _liste(rivals, 3) + " (noms à vérifier).")
+    elif plan.get("concurrents_releves") == 0 and plan.get("concurrents_attendus") == 0:
+        pass                                    # aucune recherche de concurrents dans la liste du magasin
+    elif plan.get("concurrents_releves") == 0 and plan.get("concurrents_poses"):
+        lines += _wrap("Concurrents à Fès : relevé coupé avant les concurrents, aucun nom cette semaine.")
     elif plan.get("concurrents_releves") == 0:
         lines += _wrap(f"Concurrents à Fès : {SANS_RELEVE} (au prochain relevé du lundi).")
     else:
@@ -672,10 +677,19 @@ def _bloc_etat(plan: dict[str, Any]) -> list[str]:
         lines += _wrap(a)
     if len(alerts) > 6:
         lines.append(f"• Et {_nb(len(alerts) - 6, 'autre')} (radar health).")
-    if not alerts and plan.get("releve_a_jour"):
-        lines.append("• Relevés à jour.")
     missing = [re.sub(r"\(dernier : (\d{4}-\d{2}-\d{2})\)", lambda m: f"(dernier le {jour(m.group(1))})", x)
                for x in v.get("erreurs") or []]
+    if not alerts and plan.get("releve_a_jour"):
+        # Collecte à jour, mais des requêtes du magasin sans réponse : ne pas dire « à jour ». L'alerte du
+        # relevé, déjà en tête du plan, n'est pas répétée.
+        told = bool(plan.get("alerte_magasin"))
+        trou = assortiment.manques(plan.get("releve_etat"), detail=not told)
+        if trou:
+            lines += _wrap(f"Relevés faits, mais {trou}" + (" (détail en tête du plan)." if told else "."))
+        elif told:
+            lines.append("• Relevés faits, mais le relevé du magasin est à revoir (détail en tête du plan).")
+        elif not missing:
+            lines.append("• Relevés à jour.")
     if missing:
         lines += _wrap("Sans relevé ou trop vieux : " + " ; ".join(missing) + ".")
     tech = plan.get("erreurs_techniques") or []

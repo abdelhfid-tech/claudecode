@@ -263,10 +263,34 @@ def cmd_health(args: argparse.Namespace) -> int:
         if r["last_error"] and not r["dernier_releve_bon"]:
             print(f"  dernière erreur : {r['last_error'][:110]}")
     lines = health.alertes(rows, today)
+    magasin = _releve_du_magasin()
+    if magasin:
+        name = health.libelle("autocomplete_assortiment")
+        # Les requêtes jamais relevées se disent toujours ; une autre alerte du magasin, si rien ne la dit déjà.
+        if magasin[0] or not any(line.startswith(f"{name} :") for line in lines):
+            lines.append(f"{name} : {magasin[1]}")
     print("\nÀ surveiller :" if lines else "\nRien à signaler : les relevés sont à jour.")
     for line in lines:
         print(f"- {line}")
     return 0
+
+
+def _releve_du_magasin() -> tuple[bool, str] | None:
+    """(requêtes jamais relevées ?, phrase) pour le relevé de l'assortiment : la collecte peut être à jour
+    alors que des requêtes du plan du magasin n'ont aucune réponse. None si rien ne manque."""
+    from . import assortiment
+
+    try:
+        rel = assortiment.releve_state(RawStore(paths.data_dir()), None, assortiment.load_config())
+    except (Exception, settings.ErreurConfig):   # réglages illisibles : « radar assortiment » le dira
+        return None
+    if not rel.jour:
+        return None
+    trou = assortiment.manques(rel.info())
+    if trou:
+        return True, f"relevés faits, mais {trou}."
+    alert = rel.alerte()
+    return (False, alert) if alert else None
 
 
 def cmd_sources(args: argparse.Namespace) -> int:

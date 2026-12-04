@@ -43,7 +43,7 @@ from . import settings
 from .idees import IDEES_FAMILLE, with_ideas
 from .precisions import (_singular, _souple, classify, compile_or_none, explain, norm_u, plier, residual,
                          subject_matcher)
-from .couverture import run_coverage
+from .couverture import run_attempts, run_coverage
 from .saisons import check, seasons_status
 from .storage import RawStore
 
@@ -231,7 +231,9 @@ class Releve:
 
     `attendues` : requêtes du plan déjà posées au moins une fois (dans n'importe quel relevé) ;
     `prevues` : toutes les requêtes du plan ; `journal` : part des requêtes réussies ce jour-là
-    d'après le journal d'exécution (None sans journal) ; `jamais` : ce qui reste sans réponse, en mots.
+    d'après le journal d'exécution (None sans journal) ; `jamais` : ce qui reste sans réponse, en mots ;
+    `posees` : requêtes sans réponse déjà posées (réponse dans un relevé plus ancien, ou tentées par le
+    relevé du jour d'après le journal : un relevé coupé avant elles).
     """
     jour: date | None
     seen: dict[str, dict[str, Any]] = field(default_factory=dict)
@@ -243,6 +245,7 @@ class Releve:
     journal: float | None = None
     jamais: list[str] = field(default_factory=list)
     jamais_posees: int = 0          # parmi les manquantes, celles qu'aucun relevé n'a jamais posées
+    posees: set[str] = field(default_factory=set)
 
     @property
     def couverture(self) -> float:
@@ -262,7 +265,7 @@ class Releve:
                 "non_mesurees": self.manquantes, "complet": self.complet,
                 # Champs ajoutés : taille du plan, couverture d'après le journal, ce qui n'a pas de réponse.
                 "prevues": self.prevues, "journal": round(self.journal, 2) if self.journal is not None else None,
-                "jamais_relevees": list(self.jamais)}
+                "jamais_relevees": list(self.jamais), "jamais_posees": self.jamais_posees}
 
     def _sans_reponse(self) -> str:
         what = "jamais relevées" if self.jamais_posees == self.manquantes else "sans réponse récente"
@@ -379,10 +382,30 @@ def releve_state(store: RawStore, day: date | None, cfg: dict[str, Any]) -> Rele
             asked_before.update(q for q in missing if q in old)
     asked = present + sum(filled.values()) + len(asked_before)
     # Un relevé en mémoire (fiche produit) n'a pas de journal d'exécution.
-    journal = run_coverage(store, SOURCE, d) if getattr(store, "root", None) is not None else None
+    journaled = getattr(store, "root", None) is not None
+    journal = run_coverage(store, SOURCE, d) if journaled else None
+    tried = run_attempts(store, SOURCE, d) if journaled else None
+    # Le relevé du jour a tenté tout le plan (journal) : ce qui manque a été posé, sans réponse (relevé coupé).
+    posed = set(missing) if tried is not None and tried >= len(expected) else set(asked_before)
     return Releve(d, seen, asked, present, filled, len(missing), prevues=len(expected),
                   journal=journal, jamais=_non_releves(set(missing), cfg),
-                  jamais_posees=len(missing) - len(asked_before))
+                  jamais_posees=len(missing) - len(asked_before), posees=posed)
+
+
+def manques(etat: dict[str, Any] | None, detail: bool = True) -> str | None:
+    """Les requêtes du plan sans réponse, en une phrase, d'après Releve.info() (le « releve_etat » du plan) :
+    « 125 requêtes du plan jamais relevées (matcha · témoins (10)) », ou None s'il n'en manque aucune.
+    detail=False : sans la liste (elle est déjà dite ailleurs, par exemple en tête du plan)."""
+    etat = etat or {}
+    n = int(etat.get("non_mesurees") or 0)
+    if not n or not etat.get("jamais_relevees"):
+        return None
+    if int(etat.get("jamais_posees", n)) == n:
+        what = "jamais relevée" if n == 1 else "jamais relevées"
+    else:
+        what = "sans réponse récente"
+    text = f"{n} requête{'s' if n > 1 else ''} du plan {what}"
+    return text + (f" ({' · '.join(etat['jamais_relevees'])})" if detail else "")
 
 
 def _racine(word: str) -> str:
@@ -919,6 +942,7 @@ def weekly_plan(store: RawStore, today: date, cfg: dict[str, Any] | None = None,
     pros = [e for e in eco if e["role"].startswith("Clients") and e["niveau"] >= 2]
     pros.sort(key=lambda e: (not (set(e["saisons"]) & live), -e["niveau"], -len(e["noms"]), -e["nb_precisions"], e["terme"]))
     rivals = [e for e in eco if e["role"].startswith("Concurrents")]
+    rival_queries = {e["query"] for e in eco_entries(cfg) if e["role"].startswith("Concurrents")}
     gift = next((r for r in rows if r["concept"] == "cadeau-entreprise"), None)
     vision = [r for r in rows if r["role"] == "vision" and max(r["niveau_fes"], r["niveau_maroc"], r["niveau_casablanca"]) >= 2]
     made_here = [r for r in rows if r["verdict"] == VERDICTS[6]]
@@ -981,8 +1005,10 @@ def weekly_plan(store: RawStore, today: date, cfg: dict[str, Any] | None = None,
         "pros_deja_appeles": sorted(recent),
         "concurrents": [{"terme": e["terme"], "statut": e["statut"], "noms": e["noms"]} for e in rivals if e["noms"]],
         "concurrents_releves": len(rivals),     # recherches de concurrents relevées (0 : pas encore au relevé)
-        # Recherches de concurrents prévues au plan : 0 relevée sur 3 prévues, c'est un relevé coupé.
-        "concurrents_attendus": sum(e["role"].startswith("Concurrents") for e in eco_entries(cfg)),
+        # Recherches de concurrents prévues au plan : 0 relevée sur 3 prévues, c'est un relevé coupé…
+        "concurrents_attendus": len(rival_queries),
+        # … si elles ont déjà été posées (relevé coupé avant elles) ; sinon, ajoutées depuis le dernier relevé.
+        "concurrents_poses": len(rival_queries & rel.posees),
         "cadeau_entreprise": (gift["fes"] if gift else None),
         "changements": changes(store, cfg, rows=rows),
         "hors_rayon": [{"terme": r["terme"] or r["terme_ar"], "famille": r["famille_label"], "fes": r["fes"], "maroc": r["maroc"],

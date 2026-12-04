@@ -114,3 +114,79 @@ def test_7_the_semaine_command_itself_fails_when_a_file_is_not_written(workspace
     assert cli.cmd_semaine(argparse.Namespace(**{**vars(args), "json": True})) == 1
     assert "disque plein" in capsys.readouterr().err
     assert not hasattr(semaine, "_DERNIERE")
+
+
+# ---------------------------------------------------------------- 8. relevé fait, mais des requêtes jamais relevées
+
+def _store_concurrents(workspace, monkeypatch):
+    fake_sources(monkeypatch)
+    monkeypatch.setattr(assortiment, "load_config", lambda: CFG_CONCURRENTS)
+    monkeypatch.delenv("RADAR_DEPLOIEMENT", raising=False)
+    store = RawStore(workspace / "data")
+    write_day(store, MONDAY, DATA)            # les requêtes de CFG seulement : « bazar fès » jamais posée
+    return store
+
+
+def test_8_the_plan_does_not_say_up_to_date_when_queries_were_never_surveyed(workspace, monkeypatch):
+    store = _store_concurrents(workspace, monkeypatch)
+    monkeypatch.setattr(health, "pour_le_plan", lambda *a, **k: SANTE_OK)
+    plan = semaine.build(store, MONDAY, entries=[])
+    assert plan["releve_etat"]["jamais_relevees"] == ["Concurrents à Fès (1)"]
+    text = txt(plan)
+    assert "Relevés à jour" not in text
+    etat = text[text.index("État du relevé"):]
+    assert "Relevés faits, mais 1 requête du plan jamais relevée (Concurrents à Fès (1))." in " ".join(etat.split())
+
+
+def test_8_no_duplicate_with_the_alert_already_at_the_top():
+    plan = {"semaine_du": "2026-12-07", "releve": "2026-12-07", "releve_a_jour": True, "alertes_sante": [],
+            "alerte": "Relevé du 2026-12-07 : 125 requêtes du plan jamais relevées (non mesuré) : témoins (10).",
+            "alerte_magasin": "Relevé du 2026-12-07 : 125 requêtes du plan jamais relevées (non mesuré) : témoins (10).",
+            "releve_etat": {"non_mesurees": 125, "jamais_posees": 125, "jamais_relevees": ["témoins (10)"]}}
+    etat = " ".join("\n".join(semaine._bloc_etat(plan)).split())
+    assert "Relevés à jour" not in etat and "témoins (10)" not in etat
+    assert "Relevés faits, mais 125 requêtes du plan jamais relevées (détail en tête du plan)." in etat
+    # Relevé incomplet du magasin (alerte en tête), sans requête jamais posée : pas « à jour » non plus.
+    plan = {**plan, "alerte_magasin": "Relevé du 2026-12-07 incomplet : 300 requêtes sur 485.",
+            "releve_etat": {"non_mesurees": 0, "jamais_relevees": []}}
+    etat = " ".join("\n".join(semaine._bloc_etat(plan)).split())
+    assert "Relevés à jour" not in etat and "détail en tête du plan" in etat
+
+
+def test_8_health_does_not_say_nothing_to_report(workspace, monkeypatch, capsys):
+    _store_concurrents(workspace, monkeypatch)
+    row = {"source": "autocomplete_assortiment", "libelle": "Assortiment du magasin", "cadence": "weekly",
+           "dernier_ok": "2026-12-07", "verdict": "maintenue", "days_good": 1, "days_expected": 1, "days_missing": 0,
+           "unit_rate": 1.0, "non_envoyees": 0, "last_error": "", "dernier_releve_bon": True}
+    monkeypatch.setattr(health, "report", lambda *a, **k: [row])
+    assert cli.main(["health"]) == 0
+    out = capsys.readouterr().out
+    assert "Rien à signaler" not in out
+    assert "relevés faits, mais 1 requête du plan jamais relevée (Concurrents à Fès (1))" in out
+
+
+# ---------------------------------------------------------------- 9. concurrents : relevé coupé
+
+def test_9_competitors_cut_off_by_the_survey_are_not_called_not_yet_surveyed(workspace, monkeypatch):
+    fake_sources(monkeypatch)
+    monkeypatch.setattr(assortiment, "load_config", lambda: CFG_CONCURRENTS)
+    store = RawStore(workspace / "data")
+    queries = assortiment.plan(CFG_CONCURRENTS)
+    kept = [q for q in queries if not q["query"].startswith("bazar")]
+    # Le relevé a tenté toutes les requêtes du plan (journal), Google a refusé avant les concurrents.
+    store.append("autocomplete_assortiment", [make_record("autocomplete_assortiment", "MA", "suggest_assortment",
+                                                          q["query"], DATA.get(q["query"], []), q) for q in kept], MONDAY)
+    RunLog(store.root).append({"ts": f"{MONDAY}T04:23:00Z", "source": "autocomplete_assortiment",
+                               "units_total": len(queries), "units_ok": len(kept), "errors": ["refus 403"]})
+    plan = assortiment.weekly_plan(store, MONDAY, CFG_CONCURRENTS)
+    assert plan["concurrents_releves"] == 0 < plan["concurrents_attendus"] and plan["concurrents_poses"] == 1
+    text = " ".join("\n".join(semaine._bloc_magasin(plan)).split())
+    assert "relevé coupé avant les concurrents" in text and "pas encore de relevé" not in text
+
+
+def test_9_competitors_never_asked_are_still_not_yet_surveyed(workspace, monkeypatch):
+    store = _store_concurrents(workspace, monkeypatch)
+    plan = assortiment.weekly_plan(store, MONDAY, CFG_CONCURRENTS)
+    assert plan["concurrents_poses"] == 0
+    text = " ".join("\n".join(semaine._bloc_magasin(plan)).split())
+    assert "Concurrents à Fès : pas encore de relevé" in text
