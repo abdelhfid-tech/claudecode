@@ -25,7 +25,7 @@ C'est le seul élément fort de l'interface. Le reste est calme : fonds de chaux
 **Géométrie.**
 - La forme des pièces dépend du motif choisi par l'utilisateur (section 2.1). Dans le motif Fès, les coins sont des triangles dont le côté vaut 36 % du côté du carreau, et l'octogone central occupe le reste.
 - Les pièces sont séparées par un joint de 3,5 % du côté, au moins 1,2 point, multiplié par le facteur de joint du motif. Chaque pièce est décalée vers l'intérieur de la moitié du joint.
-- Un léger émail (reflet clair décalé vers le haut et la gauche) s'ajoute aux pièces tenues dès 24 points de côté.
+- Un léger émail s'ajoute aux pièces tenues dès 24 points de côté : un dégradé blanc, d'opacité 0,30 au coin haut-gauche de la pièce, qui s'éteint avant son milieu. Il ne redessine jamais la forme de la pièce à l'intérieur d'elle-même.
 
 **Les six états**, qui se distinguent aussi sans la couleur (EX-ACC-02) :
 
