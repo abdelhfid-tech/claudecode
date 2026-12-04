@@ -180,11 +180,19 @@ def evaluate(cases: list[dict[str, Any]], cfg: dict[str, Any], priors: Priors) -
                        "ok": bss is not None and bss > float(crit.get("bss_min", 0.0))})
     cov = test["delais"]["couverture"]
     lo, hi = float(crit.get("couverture_min", 0.65)), float(crit.get("couverture_max", 0.95))
+    # Une couverture sur quelques délais ne dit rien : en dessous du minimum, le critère n'est pas testable.
+    scored = test["delais"]["couverts"] + test["delais"]["manques"]
+    need = int(crit.get("intervalles_min", crit.get("couples_test_min", 8)))
+    testable = scored >= need
     checks.append({"critere": f"couverture des intervalles à 80 % entre {pct(lo)} et {pct(hi)}", "valeur": cov,
-                   "ok": cov is not None and lo <= cov <= hi})
+                   "ok": testable and cov is not None and lo <= cov <= hi, "testable": testable,
+                   "intervalles": scored, "intervalles_min": need})
     passed = all(c["ok"] for c in checks)
     if not enough:
         verdict = "Trop peu de cas de test pour conclure : le radar reste en mode « veille et statut »."
+    elif not testable and all(c["ok"] for c in checks[:-1]):
+        verdict = (f"Couverture des intervalles non testable ({scored} délais notés, {need} au minimum) : pas "
+                   "d'acceptation. Le radar reste en mode « veille et statut », sans probabilités affichées.")
     elif passed:
         verdict = ("Les critères passent sur les cas de test. Mais la table a été calée sur une partie de ces cas : "
                    "ce n'est pas une validation. Les probabilités restent hors de l'affichage ; le journal tranchera.")
@@ -333,6 +341,8 @@ def render(out: dict[str, Any]) -> str:
         val = chk["valeur"]
         val = pct(val) if isinstance(val, float) and "couverture" in chk["critere"] else (
             _num(val) if isinstance(val, float) else val)
+        if chk.get("testable") is False:
+            val = f"non testable : {chk['intervalles']} délais notés, {chk['intervalles_min']} au minimum"
         lines.append(f"{'OK ' if chk['ok'] else 'NON'} {chk['critere']} : {val}")
     lines.append(f"Verdict : {out['verdict']}")
     j = out.get("journal")

@@ -23,6 +23,9 @@ bss_min = 0.0                 # Brier relatif au taux de base : strictement mieu
 horizons_bss = [90, 365]      # ...à 90 et à 365 jours
 couverture_min = 0.65         # part des délais réels dans l'intervalle à 80 % (bornes connues)
 couverture_max = 0.95
+intervalles_min = 8           # délais notés (dedans ou dehors) ; en dessous, la couverture est « non testable »
+                              # et le backtest n'est pas accepté. Ajouté le 4 décembre 2026 (revue R3-10), après
+                              # une première exécution à 4 délais notés : il rend l'acceptation plus difficile.
 couples_test_min = 8          # en dessous : « trop peu de cas pour conclure »
 sentinelle = "sans objet : la mise à jour par pays relais n'est pas branchée, le modèle est la table seule"
 echec = "radar en mode « veille et statut », sans probabilités affichées ; nouvel essai à 6 mois avec le journal"

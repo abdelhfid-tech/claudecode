@@ -54,7 +54,8 @@ def test_evaluation_scores_references_and_says_when_cases_are_too_few():
     assert test["delais"]["sans_borne"] == 1
     assert not ev["accepte"] and ev["verdict"].startswith("Trop peu de cas")
     assert ev["cas"]["non_notes"] == [{"id": "t4", "raison": "flux inverse"}]
-    loose = backtest.evaluate(CASES, config(couples_test_min=2, couverture_min=0.0, couverture_max=1.0), Priors())
+    loose = backtest.evaluate(CASES, config(couples_test_min=2, couverture_min=0.0, couverture_max=1.0,
+                                            intervalles_min=2), Priors())
     assert [c["ok"] for c in loose["criteres"]][0] is True
     assert "pas une validation" in loose["verdict"] or loose["verdict"].startswith("Échec")
 
@@ -109,3 +110,25 @@ def test_backtest_command(workspace, capsys):
     out = capsys.readouterr().out
     assert "Backtest pré-enregistré" in out and "Verdict" in out
     assert not (workspace / "ledger").exists()
+
+
+def test_coverage_is_not_testable_on_a_handful_of_intervals():
+    """Revue R3-10 : 2 délais notés (1 dedans, 1 dehors) ne valident pas une couverture de 80 %."""
+    loose = dict(couples_test_min=2, couverture_min=0.0, couverture_max=1.0)
+    ev = backtest.evaluate(CASES, config(**loose), Priors())
+    cov = next(c for c in ev["criteres"] if "couverture" in c["critere"])
+    assert ev["jeux"]["test"]["delais"]["couverts"] + ev["jeux"]["test"]["delais"]["manques"] == 2
+    assert cov["ok"] is False and cov["testable"] is False
+    assert not ev["accepte"] and "non testable" in ev["verdict"]
+    text = backtest.render({**ev, "version": "bt-x", "couples_notes": 4, "journal": None, "annexe_cohorte": None})
+    assert "non testable : 2 délais notés, 8 au minimum" in text
+    enough = backtest.evaluate(CASES, config(**loose, intervalles_min=2), Priors())
+    cov = next(c for c in enough["criteres"] if "couverture" in c["critere"])
+    assert cov["testable"] is True and cov["ok"] is True
+
+
+def test_shipped_criteria_ask_for_eight_scored_intervals():
+    assert backtest.load_config()["criteres"]["intervalles_min"] == 8
+    ev = backtest.evaluate(backtest.load_cases(), backtest.load_config(), Priors())
+    cov = next(c for c in ev["criteres"] if "couverture" in c["critere"])
+    assert cov["testable"] is False and not ev["accepte"]   # 4 délais notés au 4 décembre 2026
