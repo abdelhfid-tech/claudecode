@@ -109,3 +109,8 @@ def test_store_chain_apps_are_not_trends(tmp_path):
     assert [r["name"] for r in analysis.gaps(store, d)] == ["Muse"]
     assert analysis.is_independent("Kaufland Stiftung", analysis.big_publisher_patterns()) is False
     assert analysis.is_independent("Couche-Tard Inc.", analysis.big_publisher_patterns()) is False
+
+
+def test_without_any_run_the_survey_is_not_up_to_date():
+    plan = health.pour_le_plan([], date(2026, 12, 7), cadences={"apple_charts": "daily"})
+    assert plan["a_jour"] is False and plan["alertes"][0].startswith("Aucune collecte enregistrée")

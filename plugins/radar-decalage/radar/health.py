@@ -261,4 +261,7 @@ def pour_le_plan(entries: list[dict[str, Any]], today: date, cadences: dict[str,
     """
     rows = report(entries, today, cadences=cadences)
     lines = alertes(rows, today)
-    return {"a_jour": not lines, "alertes": lines, "en_retard": [r["libelle"] for r in rows if r["en_retard"]]}
+    if not rows:            # aucune collecte enregistrée : rien n'est à jour
+        lines = ["Aucune collecte enregistrée pour l'instant : lancez « radar-run collect » sur le serveur."]
+    return {"a_jour": bool(rows) and not lines, "alertes": lines,
+            "en_retard": [r["libelle"] for r in rows if r["en_retard"]]}

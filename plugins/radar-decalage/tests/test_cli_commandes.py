@@ -29,6 +29,7 @@ def test_semaine_json_dry_run(workspace, capsys):
     out = json.loads(capsys.readouterr().out)
     assert out["post_status"] is None and out["plan"]["releve"] is None
     assert out["plan"]["a_faire"][0]["genre"] == "relevé" and out["plan"]["messages"]
+    assert out["plan"]["releve_a_jour"] is False and "Relevés à jour" not in "\n".join(out["plan"]["messages"])
 
 
 @pytest.mark.parametrize("as_json", [False, True])

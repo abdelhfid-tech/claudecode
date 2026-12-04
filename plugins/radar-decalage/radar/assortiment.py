@@ -815,6 +815,7 @@ def weekly_plan(store: RawStore, today: date, cfg: dict[str, Any] | None = None,
         "pros_semaine": [pro(e) for e in pros_of_the_week(pros, live, today, recent=recent)],
         "pros_deja_appeles": sorted(recent),
         "concurrents": [{"terme": e["terme"], "statut": e["statut"], "noms": e["noms"]} for e in rivals if e["noms"]],
+        "concurrents_releves": len(rivals),     # recherches de concurrents relevées (0 : pas encore au relevé)
         "cadeau_entreprise": (gift["fes"] if gift else None),
         "changements": changes(store, cfg, rows=rows),
         "hors_rayon": [{"terme": r["terme"] or r["terme_ar"], "famille": r["famille_label"], "fes": r["fes"], "maroc": r["maroc"],

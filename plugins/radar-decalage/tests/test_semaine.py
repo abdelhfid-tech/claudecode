@@ -31,6 +31,11 @@ DATA = {
 }
 
 
+def txt(plan):
+    """Le texte du plan, espaces insécables remplacées (elles évitent un « : » en début de ligne)."""
+    return semaine.render(plan).replace("\u00a0", " ")
+
+
 def fake_sources(monkeypatch):
     real = assortiment.settings.load
 
@@ -87,7 +92,7 @@ def test_semaine_adds_the_big_picture_and_posts(tmp_path, monkeypatch):
     assert plan["erreurs_techniques"] == [] and plan["vision"]["erreurs_techniques"] == []
     assert plan["vision"]["initiatives_france"], plan["vision"]["erreurs"]
     assert plan["vision"]["initiatives"]["scenario"] == "profil_ia"
-    text = semaine.render(plan)
+    text = txt(plan)
     for title in ("Cette semaine", "Magasin", "Vue d'ensemble", "Initiatives digitales", "État du relevé"):
         assert title in text, title
     assert max(len(line) for line in text.splitlines()) <= semaine.LARGEUR
@@ -143,7 +148,7 @@ def test_the_plan_opens_with_three_to_five_dated_actions(tmp_path, monkeypatch):
     assert "theiere" in actions[0]["action"]
     assert all(date.fromisoformat(a["quand"]).weekday() != 6 for a in actions)      # jamais un dimanche
     assert {"rayon", "en ligne", "appeler"} <= {a["genre"] for a in actions}
-    head = semaine.render(plan).split("\n\nMagasin")[0]
+    head = txt(plan).split("\n\nMagasin")[0]
     assert "1. Avant le 28 décembre : commander pour Ramadan" in head
     assert "Mardi 8 décembre" in head
 
@@ -159,7 +164,7 @@ def test_a_crash_is_reported_as_an_error_not_as_a_missing_survey(tmp_path, monke
     assert len(errors) == 1 and errors[0].startswith("villes : KeyError 'label' (test_semaine.py:")
     assert not any("villes" in e for e in plan["vision"]["erreurs"])
     assert "Parties du plan en erreur, à signaler : villes." in plan["alerte"]
-    text = semaine.render(plan)
+    text = txt(plan)
     assert "Parties du plan en erreur, à signaler : villes : KeyError" in text
     assert plan["vision"]["initiatives_france"]          # le reste du plan est là
 
@@ -177,7 +182,7 @@ def test_parts_without_survey_say_so(tmp_path, monkeypatch):
     v = plan["vision"]
     assert "produits recherchés au Maroc : pas encore de relevé" in v["erreurs"]
     assert "relevé ville par ville : pas encore de relevé" in v["erreurs"]
-    text = semaine.render(plan)
+    text = txt(plan)
     assert "Presse métier : source pas encore activée." in text
     assert "Sans relevé ou trop vieux :" in text
 
@@ -200,7 +205,7 @@ def test_apps_list_drops_excluded_topics_and_keeps_app_names_with_a_dash(tmp_pat
     _, plan = built(tmp_path, monkeypatch)
     assert [a["app"] for a in plan["vision"]["apps_absentes"]] == ["PineDrama - Short Dramas"]
     assert [t["titre"] for t in plan["vision"]["tendances"]] == ["nikon z70"]      # les apps ont leur liste
-    assert "PineDrama (n°11 aux États-Unis, absente en France et au Maroc)" in semaine.render(plan).replace("\n  ", " ")
+    assert "PineDrama (n°11 aux États-Unis, absente en France et au Maroc)" in txt(plan).replace("\n  ", " ")
 
 
 def test_messages_fit_telegram_and_lose_nothing(tmp_path, monkeypatch):
@@ -224,7 +229,7 @@ def test_the_previous_plan_feeds_the_initiatives(tmp_path, monkeypatch, workspac
     assert semaine.plan_precedent(folder, date(2026, 12, 7))["vision"]["initiatives"]["date"] == "2026-11-30"
     _, plan = built(tmp_path / "b", monkeypatch, day=date(2026, 12, 7))
     assert plan["vision"]["initiatives"]["inchange_depuis"] == "2026-11-30"
-    assert "Choix inchangé depuis le 30 novembre." in semaine.render(plan)
+    assert "Choix inchangé depuis le 30 novembre." in txt(plan)
 
 
 def test_without_survey_the_plan_is_still_sent_with_health_and_an_alert(tmp_path, monkeypatch):

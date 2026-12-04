@@ -43,7 +43,8 @@ SOURCES_LIBELLES = {
     "google_play": "Classements Google Play", "gtrends_daily": "Tendances du jour Google",
     "autocomplete": "Suggestions Google et YouTube, pays par pays", "autocomplete_villes": "Suggestions Google, ville par ville",
     "autocomplete_produits": "Radar produits (Maroc, Dubaï)", "autocomplete_assortiment": "Relevé assortiment du magasin",
-    "wikimedia_country": "Wikipedia, pages vues par pays",
+    "wikimedia_country": "Wikipedia, pages vues par pays", "veille_verrous": "Veille des règles des plateformes",
+    "rss_medias": "Presse métier", "autocomplete_fiche": "Fiches produits (à la demande)",
 }
 STATUTS = {"non_verifie": "non vérifié", "partiel": "partiel", "restreint": "restreint", "non": "non", "inconnu": "inconnu",
            "interdit": "interdit", "ferme": "fermé", "en_cours": "en cours"}

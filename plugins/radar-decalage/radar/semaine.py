@@ -79,8 +79,9 @@ def _liste(items: list[str], n: int = 4) -> str:
 
 
 def _insecable(text: str) -> str:
-    """Pas de retour à la ligne entre un nombre et son unité (« 15 € », « 8 h », « 24 jours »)."""
-    return re.sub(r"(\d) (€|h\b|DH\b|%|jours?\b)", "\\1\u00a0\\2", text)
+    """Pas de retour à la ligne entre un nombre et son unité (« 15 € », « 24 jours »), ni avant « : » ou « ; »."""
+    text = re.sub(r"(\d) (€|h\b|DH\b|%|jours?\b)", "\\1\u00a0\\2", text)
+    return re.sub(r" ([:;»])", "\u00a0\\1", text).replace("« ", "«\u00a0")
 
 
 def _wrap(text: str, first: str = "• ", rest: str = "  ") -> list[str]:
@@ -202,8 +203,7 @@ def vision(store: RawStore, today: date, limit: int = 6, scenario: str | None = 
         journal_path = paths.workspace() / "ledger" / "predictions.jsonl"
         det["journal"]["empreinte"] = part("journal des prévisions",
                                            lambda: detection.Ledger(journal_path).head() if journal_path.exists() else None)
-        out["apps_absentes"] = [{**a, "editeur_independant": None, "remarques": []}
-                                for a in _apps(det["apps_absentes"], patterns)][:limit]
+        out["apps_absentes"] = _apps(det["apps_absentes"], patterns)[:limit]
         out["predictions"] = {k: det[k] for k in ("lignes", "maturite", "couloir_france_maroc", "arrivees",
                                                   "a_verifier", "journal", "version_modele", "casablanca_vers_fes")}
         out["predictions"]["couloir_france_maroc"] = _apps(det["couloir_france_maroc"], patterns)
@@ -297,7 +297,7 @@ def actions(plan: dict[str, Any], today: date) -> list[dict[str, Any]]:
             "commander", deadline)
     shelf = [i["terme"] for i in plan.get("magasin", [])][:3] or [i["terme"] for i in plan.get("a_pousser", [])][:2]
     if shelf:
-        add(next(workdays), f"mettre en avant {_et(shelf)} (rayon et vitrine)", "rayon")
+        add(next(workdays), f"préparer la mise en avant de {_et(shelf)} (rayon, vitrine)", "rayon")
     online = [i["terme"] for i in plan.get("en_ligne", []) if i["terme"] not in shelf][:2]
     if online:
         add(next(workdays), f"photographier et annoncer en ligne {_et(online)} (statut WhatsApp, Instagram)",
@@ -321,8 +321,12 @@ def actions(plan: dict[str, Any], today: date) -> list[dict[str, Any]]:
         else:
             out.append(fix)
     alerts = plan.get("alertes_sante") or []
-    if plan.get("releve") and alerts and len(out) < 5:
-        add(today, f"vérifier le relevé du radar : {_nb(len(alerts), 'alerte')}, voir « État du relevé »", "relevé")
+    if plan.get("releve") and int(plan.get("age_releve_jours") or 0) > assortiment.RELEVE_MAX_JOURS:
+        out.insert(0, {"quand": today.isoformat(), "echeance": today.isoformat(), "genre": "relevé",
+                       "action": "relancer le relevé du lundi sur le serveur (radar-run collect --cadence weekly) : "
+                                 "ce plan repose sur un vieux relevé"})
+    elif plan.get("releve") and alerts and len(out) < 5:
+        add(today, f"vérifier le relevé du radar ({_nb(len(alerts), 'alerte')} dans « État du relevé »)", "relevé")
     return out[:5]
 
 
@@ -417,7 +421,11 @@ def _saison(s: dict[str, Any]) -> str:
 def _bloc_magasin(plan: dict[str, Any]) -> list[str]:
     lines = ["Magasin"]
     order = {"commander": 0, "en cours": 1, "trop tard pour commander": 2, "à venir": 3}
-    for s in sorted(plan.get("saisons", []), key=lambda s: (order.get(s["statut"], 9), s.get("debut", "")))[:5]:
+    def when(s: dict[str, Any]) -> str:     # « à venir » : par date d'ouverture des commandes
+        found = re.search(r"\d{4}-\d{2}-\d{2}", s.get("action", "")) if s["statut"] == "à venir" else None
+        return found.group(0) if found else s.get("debut", "")
+
+    for s in sorted(plan.get("saisons", []), key=lambda s: (order.get(s["statut"], 9), when(s)))[:5]:
         lines += _wrap(_saison(s))
     cmd = plan.get("commande") or {}
     for c in cmd.get("saisons", []):
@@ -447,8 +455,12 @@ def _bloc_magasin(plan: dict[str, Any]) -> list[str]:
         lines += _wrap(f"Professionnels de Fès : {_et([p['secteur'] for p in pros])} cette semaine"
                        + (f" ; {others} autres secteurs les semaines suivantes." if others else "."))
     rivals = [c["terme"] for c in plan.get("concurrents", [])]
-    lines += _wrap("Concurrents vus à Fès : " + (_liste(rivals, 3) + " (noms à vérifier)" if rivals
-                                                   else "aucun nom relevé cette semaine."))
+    if rivals:
+        lines += _wrap("Concurrents vus à Fès : " + _liste(rivals, 3) + " (noms à vérifier).")
+    elif plan.get("concurrents_releves") == 0:
+        lines += _wrap(f"Concurrents à Fès : {SANS_RELEVE} (au prochain relevé du lundi).")
+    else:
+        lines += _wrap("Concurrents à Fès : aucun nom relevé cette semaine.")
     v = plan.get("ventes") or {}
     keys = (("reassortir", "à réassortir"), ("revoir_prix_ou_place", "à revoir (prix ou place)"), ("a_sortir", "à sortir"))
     sold = [f"{label} : {_liste([p['produit'] for p in v[k]], 3)}" for k, label in keys if v.get(k)]
@@ -488,7 +500,7 @@ def _bloc_vision(plan: dict[str, Any]) -> list[str]:
     corridor = pred.get("couloir_france_maroc") or []
     if corridor:
         lines += _wrap("Classées en France, absentes au Maroc : " + _liste([_court(a["app"], 20) for a in corridor], 4) + ".")
-    if pred:
+    if pred and (pred.get("maturite") or {}).get("releves"):
         mat = pred.get("maturite") or {}
         j = pred.get("journal") or {}
         bits = []
@@ -591,10 +603,11 @@ def _bloc_etat(plan: dict[str, Any]) -> list[str]:
     for a in alerts[:6]:
         lines += _wrap(a)
     if len(alerts) > 6:
-        lines.append(f"• Et {len(alerts) - 6} autres (radar health).")
+        lines.append(f"• Et {_nb(len(alerts) - 6, 'autre')} (radar health).")
     if not alerts and plan.get("releve_a_jour"):
         lines.append("• Relevés à jour.")
-    missing = v.get("erreurs") or []
+    missing = [re.sub(r"\(dernier : (\d{4}-\d{2}-\d{2})\)", lambda m: f"(dernier le {jour(m.group(1))})", x)
+               for x in v.get("erreurs") or []]
     if missing:
         lines += _wrap("Sans relevé ou trop vieux : " + " ; ".join(missing) + ".")
     tech = plan.get("erreurs_techniques") or []
