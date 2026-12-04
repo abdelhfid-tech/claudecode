@@ -4,7 +4,7 @@ import pytest
 
 from radar import cli, detection
 from radar.diffusion import Priors
-from radar.ledger import Ledger, LedgerBusy
+from radar.ledger import Ledger, LedgerBusy, render_board, scoreboard
 from radar.storage import RawStore, make_record
 
 D1, D2, D3 = date(2026, 11, 28), date(2026, 11, 29), date(2026, 12, 3)
@@ -90,7 +90,7 @@ def test_candidates_statuses_and_provisional_strength(store):
     assert "Muse from Meta (US n°3)" in lines[1] and "Whatnot (FR n°5)" in lines[2]
 
 
-def test_predictions_are_written_once_per_app_zone_and_version(store, tmp_path):
+def test_predictions_are_written_once_per_app_and_zone(store, tmp_path):
     led = Ledger(tmp_path / "ledger" / "predictions.jsonl", clock=Clock(at(TODAY)))
     out = detection.run(store, TODAY, led, out_dir=tmp_path / "detection", cfg=cfg(), priors=Priors())
     written = {(p["entity"], p["zone"]) for p in led.predictions().values()}
@@ -105,11 +105,11 @@ def test_predictions_are_written_once_per_app_zone_and_version(store, tmp_path):
     again = detection.run(store, TODAY, led, out_dir=tmp_path / "detection", cfg=cfg(), priors=Priors())
     assert again["journal"]["ecrites"] == 0 and again["journal"]["deja_au_journal"] == 4
     assert len(led.predictions()) == 4 and led.verify() == []
-    # Un autre réglage est une autre version du modèle : une prédiction de plus par couple, pas davantage.
+    # Un autre réglage est une autre version du modèle, mais la même question reste ouverte : rien de plus.
     other = cfg(prediction={"horizon_jours": 60})
     assert detection.model_version(other, Priors().raw) != out["version_modele"]
     third = detection.run(store, TODAY, led, cfg=other, priors=Priors())
-    assert third["journal"]["ecrites"] == 4 and len(led.predictions()) == 8
+    assert third["journal"]["ecrites"] == 0 and len(led.predictions()) == 4
     assert detection.apps_a_garder(led) == sorted({"101", "104", WHATNOT})
 
 
@@ -244,3 +244,93 @@ def test_detect_command(workspace, capsys):
         assert cli.main(["detecter"]) == 3
     assert "déjà utilisé" in capsys.readouterr().err
     assert cli.main(["detecter", "--json"]) == 0
+
+
+def test_resolution_follows_the_rule_frozen_in_the_prediction(store, tmp_path):
+    """Revue R3-1 : la règle de résolution est celle écrite dans la prédiction, pas le réglage du jour."""
+    clock = Clock(at(TODAY))
+    led = Ledger(tmp_path / "predictions.jsonl", clock=clock)
+    detection.run(store, TODAY, led, cfg=cfg(), priors=Priors())
+    pred = next(p for p in led.predictions().values() if p["entity"] == "ios:101" and p["zone"] == "MA")
+    assert pred["event"]["releves_negatifs"] == 2 and pred["event"]["grace_jours"] == 14
+    for d in (date(2027, 2, 25), date(2027, 3, 3)):
+        store.append("apple_lookup", lookup("101", {"US", "GB", "CA"}), d)
+    clock.t = at(date(2027, 3, 5))
+    stricter = cfg(resolution={"releves_negatifs": 3, "grace_jours": 30})
+    out = detection.run(store, date(2027, 3, 5), led, cfg=stricter, priors=Priors())
+    res = {led.predictions()[pid]["entity"] + " " + led.predictions()[pid]["zone"]: r
+           for pid, r in led.resolutions().items()}
+    assert res["ios:101 MA"]["outcome"] == 0   # deux relevés négatifs suffisent : c'est la règle écrite
+    assert out["journal"]["resolues"] >= 1
+
+
+def test_old_lines_without_the_frozen_rule_read_it_from_their_text():
+    """Une ligne écrite avant la règle figée : la règle se lit dans son texte, sinon un défaut fixe."""
+    text = detection.RULE.format(zone="MA", neg=3, grace=21)
+    assert detection.regle_figee({"type": detection.EVENT, "rule": text}) == (3, 21)
+    assert detection.regle_figee({"type": detection.EVENT, "rule": "règle libre"}) == (2, 14)
+    assert detection.regle_figee({"rule": text, "releves_negatifs": 4, "grace_jours": 7}) == (4, 7)
+
+
+def test_model_version_only_hashes_what_changes_a_prediction():
+    """Revue R3-2 : changer [fes] ou les marqueurs ne rouvre pas de prévisions en double."""
+    base = cfg()
+    v = detection.model_version(base, Priors().raw)
+    assert detection.model_version(cfg(fes={"semaines": 8}), Priors().raw) == v
+    assert detection.model_version(cfg(marqueurs={"MA": ["maroc"]}), Priors().raw) == v
+    assert detection.model_version(cfg(force={"releves_min": 8}), Priors().raw) == v
+    renamed = {**base, "lien": [{**base["lien"][0], "terme": "autre"}] + base["lien"][1:]}
+    assert detection.model_version(renamed, Priors().raw) == v
+    for changed in (cfg(prediction={"horizon_jours": 60}), cfg(resolution={"grace_jours": 7}),
+                    cfg(seuil={"rang_max_origine": 20}), cfg(couloir={"rang_max": 20}),
+                    {**base, "lien": [{**base["lien"][0], "classe": "C"}] + base["lien"][1:]}):
+        assert detection.model_version(changed, Priors().raw) != v
+    other_priors = {**Priors().raw, "sentinel_rho": 0.4}
+    assert detection.model_version(base, other_priors) != v
+
+
+def test_one_open_prediction_per_app_and_storefront_whatever_the_version(store, tmp_path):
+    """Revue R3-2 : une nouvelle version du modèle n'écrit pas une deuxième prévision ouverte."""
+    led = Ledger(tmp_path / "predictions.jsonl", clock=Clock(at(TODAY)))
+    detection.run(store, TODAY, led, cfg=cfg(), priors=Priors())
+    other = detection.run(store, TODAY, led, cfg=cfg(prediction={"horizon_jours": 60}), priors=Priors())
+    assert other["journal"]["ecrites"] == 0 and other["journal"]["deja_au_journal"] == 4
+    assert len(led.predictions()) == 4 and scoreboard(led)["open"] == 4
+
+
+def _old_duplicates(path):
+    """Journal écrit avant la correction : deux prévisions ouvertes pour la même app et la même vitrine."""
+    from radar.ledger import canonical
+    import hashlib
+
+    led = Ledger(path, clock=Clock(at(TODAY)))
+    rule = detection.RULE.format(zone="FR", neg=2, grace=14)
+    for version, prob in (("det-ancienne", 0.2), ("det-nouvelle", 0.6)):
+        body = {"type": "prediction", "created": at(TODAY).isoformat(), "entity": "ios:101", "zone": "FR",
+                "question": "?", "event": {"type": detection.EVENT, "app": "101", "zone": "FR", "rule": rule},
+                "horizon": "2027-03-04", "probability": prob, "model_version": version, "friction_class": "B",
+                "justification": "", "interval_days": None, "inputs": {}}
+        body["id"] = hashlib.sha256(canonical(body).encode("utf-8")).hexdigest()[:16]
+        led._append(body)
+    return led
+
+
+def test_a_journal_with_old_duplicates_is_read_without_new_ones(store, tmp_path):
+    clock = Clock(at(TODAY))
+    led = _old_duplicates(tmp_path / "predictions.jsonl")
+    led.clock = clock
+    assert led.verify() == []
+    board = scoreboard(led)
+    assert board["predictions"] == 2 and board["open"] == 1 and board["duplicates"] == 1
+    out = detection.run(store, TODAY, led, cfg=cfg(), priors=Priors())
+    written = [(p["entity"], p["zone"]) for p in led.predictions().values()]
+    assert written.count(("ios:101", "FR")) == 2   # aucune troisième
+    assert out["journal"]["ecrites"] == 3            # les autres couples, une seule fois chacun
+    # Muse arrive en France : les deux lignes se résolvent, l'issue ne compte qu'une fois dans le score.
+    store.append("apple_lookup", lookup("101", {"US", "GB", "CA", "FR"}), date(2026, 12, 10))
+    clock.t = at(date(2026, 12, 11))
+    detection.run(store, date(2026, 12, 11), led, cfg=cfg(), priors=Priors())
+    board = scoreboard(led)
+    assert board["resolved"] == 1 and board["brier"] == pytest.approx((0.2 - 1) ** 2)
+    assert board["by_version"]["det-nouvelle"]["brier"] == pytest.approx((0.6 - 1) ** 2)
+    assert "en double" in render_board(board, [])

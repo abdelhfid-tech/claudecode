@@ -1,9 +1,12 @@
 # Seuils de la commande « detecter » (radar/detection.py).
 #
-# Ce fichier et config/priors.toml forment la VERSION DU MODÈLE : leur empreinte SHA-256
-# (après fusion avec <espace>/config/) est écrite dans chaque prédiction du journal.
-# Changer un seuil change la version. Une prédiction n'est jamais écrite deux fois pour la
-# même app, la même vitrine et la même version.
+# VERSION DU MODÈLE : empreinte SHA-256 de ce qui change une prédiction, après fusion avec
+# <espace>/config/ : sections [seuil], [couloir], [prediction] et [resolution], classe de chaque
+# [[lien]], et config/priors.toml. Elle est écrite dans chaque prédiction du journal. [force],
+# [fes], [marqueurs] et les termes des liens n'en font pas partie.
+# Une seule prédiction reste ouverte par app et par vitrine, quelle que soit la version : une
+# nouvelle version ne pose pas deux fois la même question. La règle de résolution ([resolution])
+# est figée dans chaque prédiction ; la changer ici ne vaut que pour les suivantes.
 #
 # [H] = hypothèse de départ, à remplacer par une mesure.
 

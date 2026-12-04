@@ -10,8 +10,8 @@
      (absent du store mais cherché sur place), non mesurable ;
   4. arrivées constatées (deux relevés négatifs puis un positif) et bascules à vérifier ;
   5. force du signal, avec ses réserves : provisoire tant que l'historique est court ;
-  6. prédictions au journal (une par app, vitrine et version du modèle) et résolution
-     des prédictions échues ;
+  6. prédictions au journal (une seule ouverte par app et vitrine, quelle que soit la version
+     du modèle) et résolution des prédictions échues, selon la règle écrite dans chacune ;
   7. Casablanca vers Fès, pour le magasin : sujets et produits installés à Casablanca,
      pas encore à Fès, et la fréquence observée des passages quand l'historique suffit.
      Rien n'est écrit au journal pour les villes (plan, section 7 : au Maroc, seules la
@@ -48,6 +48,13 @@ RULE = ("disponible dans la vitrine {zone} à au moins un relevé entre la date 
         "non arrivée si les {neg} derniers relevés avant l'horizon sont négatifs, le dernier à moins de {grace} jours "
         "de l'horizon ; annulée sinon, {grace} jours après l'horizon. Délais comptés depuis la date de la prédiction.")
 MAX_LINES = 10
+# Règle des premières prédictions (config/detection.toml du 28 novembre 2026) : défaut d'une ligne
+# ancienne dont le texte de la règle ne se lit pas.
+RESOLUTION_DEFAUT = (2, 14)
+_RULE_NEG = re.compile(r"les (\d+) derniers relevés")
+_RULE_GRACE = re.compile(r"(\d+) jours après l'horizon")
+# Sections de config/detection.toml qui changent une prédiction : elles seules font la version du modèle.
+VERSION_SECTIONS = ("seuil", "couloir", "prediction", "resolution")
 
 
 # ------------------------------------------------------------------ configuration
@@ -57,9 +64,31 @@ def load_config() -> dict[str, Any]:
 
 
 def model_version(cfg: dict[str, Any], priors_raw: dict[str, Any]) -> str:
-    """Empreinte des réglages effectifs (detection.toml et priors.toml, après fusion avec l'espace)."""
-    digest = hashlib.sha256(canonical({"detection": cfg, "priors": priors_raw}).encode("utf-8")).hexdigest()
+    """Empreinte de ce qui change une prédiction, après fusion avec l'espace : seuils, couloir, prédiction,
+    règle de résolution, classe de friction de chaque [[lien]] et loi a priori (priors.toml).
+
+    Les réglages qui ne changent aucune prédiction ([force], [fes], [marqueurs], termes des liens) n'en
+    font pas partie. Une nouvelle version n'ouvre de toute façon pas de deuxième prévision pour une app et
+    une vitrine déjà suivies (voir analyse).
+    """
+    kept = {k: cfg.get(k, {}) for k in VERSION_SECTIONS}
+    kept["classes"] = {app: link.get("classe") for app, link in sorted(links(cfg).items())}
+    digest = hashlib.sha256(canonical({"detection": kept, "priors": priors_raw}).encode("utf-8")).hexdigest()
     return "det-" + digest[:12]
+
+
+def regle_figee(event: dict[str, Any] | None) -> tuple[int, int]:
+    """(relevés négatifs, jours de grâce) de la règle écrite dans une prédiction.
+
+    Une ligne écrite avant que ces deux nombres soient figés à part dans l'événement : ils se lisent
+    dans le texte de la règle, sinon RESOLUTION_DEFAUT. Le réglage du jour n'y change rien.
+    """
+    ev = event or {}
+    text = str(ev.get("rule", ""))
+    neg, grace = _RULE_NEG.search(text), _RULE_GRACE.search(text)
+    need = ev.get("releves_negatifs", int(neg.group(1)) if neg else RESOLUTION_DEFAUT[0])
+    days = ev.get("grace_jours", int(grace.group(1)) if grace else RESOLUTION_DEFAUT[1])
+    return int(need), int(days)
 
 
 def links(cfg: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -253,9 +282,17 @@ def observed_frequency(avail: dict, priors: Priors, horizon: int, until: date, n
 
 def to_predict(rows: list[dict[str, Any]], existing: set[tuple], today: date, cfg: dict[str, Any],
                priors: Priors, version: str, freq: dict[str, list[int]], links_: dict[str, dict],
-               table: series.RankTable, cohort: dict[str, Any] | None = None) -> tuple[list[dict[str, Any]], int]:
-    """Prédictions à écrire (arguments de Ledger.predict), et nombre de couples déjà au journal."""
+               table: series.RankTable, cohort: dict[str, Any] | None = None,
+               open_now: set[tuple] | None = None) -> tuple[list[dict[str, Any]], int]:
+    """Prédictions à écrire (arguments de Ledger.predict), et nombre de couples déjà au journal.
+
+    existing : (entité, zone, événement, version) de toutes les prédictions du journal ; open_now :
+    (entité, zone, événement) des prédictions ouvertes, quelle que soit leur version. Un couple déjà
+    prédit par cette version, ou encore ouvert sous une autre, n'est pas écrit une deuxième fois.
+    """
     p_cfg, r_cfg = cfg.get("prediction", {}), cfg.get("resolution", {})
+    neg, grace = int(r_cfg.get("releves_negatifs", 2)), int(r_cfg.get("grace_jours", 14))
+    open_now = open_now or set()
     h = int(p_cfg.get("horizon_jours", 90))
     horizon = today + timedelta(days=h)
     min_cases = int(p_cfg.get("recalage_min_cas", 30))
@@ -269,7 +306,7 @@ def to_predict(rows: list[dict[str, Any]], existing: set[tuple], today: date, cf
             if key in seen:
                 continue
             seen.add(key)
-            if key in existing:
+            if key in existing or key[:3] in open_now:
                 already += 1
                 continue
             cls = (links_.get(r["app"]) or {}).get("classe") or p_cfg.get("classe_par_defaut", "B")
@@ -301,8 +338,8 @@ def to_predict(rows: list[dict[str, Any]], existing: set[tuple], today: date, cf
                 "model_version": version, "friction_class": cls,
                 "question": f"{name} disponible sur l'App Store {PAYS.get(zone, zone)} avant le {date_fr(horizon)} ?",
                 "event": {"type": EVENT, "app": r["app"], "zone": zone,
-                          "rule": RULE.format(zone=zone, neg=int(r_cfg.get("releves_negatifs", 2)),
-                                              grace=int(r_cfg.get("grace_jours", 14)))},
+                          "rule": RULE.format(zone=zone, neg=neg, grace=grace),
+                          "releves_negatifs": neg, "grace_jours": grace},
                 "justification": f"{r['best_origin']} ; {st['statut']} en {PAYS.get(zone, zone)} "
                                  f"({st.get('releves_negatifs', 0)} relevés négatifs) ; couloir {r['couloir']}",
                 "interval_days": interval,
@@ -316,15 +353,15 @@ def to_predict(rows: list[dict[str, Any]], existing: set[tuple], today: date, cf
     return out, already
 
 
-def to_resolve(ledger: Ledger, avail: dict, today: date, cfg: dict[str, Any]) -> list[dict[str, Any]]:
-    """Décisions de résolution pour les prédictions ouvertes (règle écrite dans chaque prédiction)."""
-    r_cfg = cfg.get("resolution", {})
-    need = int(r_cfg.get("releves_negatifs", 2))
-    grace = timedelta(days=int(r_cfg.get("grace_jours", 14)))
+def to_resolve(ledger: Ledger, avail: dict, today: date, cfg: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """Décisions de résolution pour les prédictions ouvertes, selon la règle écrite dans chacune
+    (regle_figee) : un changement de config/detection.toml ne s'applique qu'aux nouvelles prédictions."""
     out = []
     for pid, p in ledger.open_predictions().items():
         if (p.get("event") or {}).get("type") != EVENT:
             continue
+        need, grace_days = regle_figee(p.get("event"))
+        grace = timedelta(days=grace_days)
         created = datetime.fromisoformat(p["created"]).date()
         horizon = date.fromisoformat(p["horizon"])
         pts = [(d, v) for d, v in avail.get((p["entity"], p["zone"]), []) if created <= d <= min(horizon, today)]
@@ -455,19 +492,22 @@ def analyse(store: RawStore, today: date, cfg: dict[str, Any] | None = None, pri
     h = int(cfg.get("prediction", {}).get("horizon_jours", 90))
     freq = observed_frequency(avail, priors, h, today, need, int(cfg.get("resolution", {}).get("grace_jours", 14)))
     existing: set[tuple] = set()
+    open_now: set[tuple] = set()
     board = None
     resolve: list[dict[str, Any]] = []
     if ledger is not None:
         preds = ledger.predictions()
-        existing = {(p["entity"], p["zone"], (p.get("event") or {}).get("type"), p["model_version"])
+        existing = {(p["entity"], p["zone"], (p.get("event") or {}).get("type"), p.get("model_version"))
                     for p in preds.values()}
+        open_now = ledger.open_keys()
         board = scoreboard(ledger)
-        resolve = to_resolve(ledger, avail, today, cfg)
+        resolve = to_resolve(ledger, avail, today)
     try:
         coh = apple_cohort(store, today)
     except Exception:  # noqa: BLE001 : un repère manquant ne bloque pas la détection
         coh = None
-    write, already = to_predict(main + corridor, existing, today, cfg, priors, version, freq, links_, table, coh)
+    write, already = to_predict(main + corridor, existing, today, cfg, priors, version, freq, links_, table, coh,
+                                open_now)
     unchecked = analysis.ranked_without_availability(store, today, int(cfg.get("seuil", {}).get("rang_max_origine", 30)))
     out = {
         "date": today.isoformat(), "version_modele": version, "maturite": maturity,

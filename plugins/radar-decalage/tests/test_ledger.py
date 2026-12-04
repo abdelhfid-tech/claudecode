@@ -149,17 +149,18 @@ def test_anchor(tmp_path):
     assert entry["head"] == led.head() and entry["lines"] == 1
 
 
-def test_one_open_prediction_per_entity_zone_and_model_version(tmp_path):
+def test_one_open_prediction_per_entity_zone_and_event_whatever_the_model_version(tmp_path):
     clock = Clock(T0)
     led = ledger(tmp_path, clock)
     p = predict(led, 0.3, horizon=date(2027, 3, 1))
     with pytest.raises(LedgerError, match="déjà ouverte"):
         predict(led, 0.4, horizon=date(2027, 4, 1))  # même app, même vitrine, même version
-    assert led.open_keys() == {("ios:6760173601", "FR", "ios_available", "0.1.0")}
+    assert led.open_keys() == {("ios:6760173601", "FR", "ios_available")}
     led.predict(entity="ios:6760173601", zone="MA", question="?", event=EVENT, horizon=date(2027, 3, 1),
                 probability=0.2, model_version="0.1.0")  # autre vitrine : permis
-    led.predict(entity="ios:6760173601", zone="FR", question="?", event=EVENT, horizon=date(2027, 3, 1),
-                probability=0.2, model_version="0.2.0")  # autre version du modèle : permis
+    with pytest.raises(LedgerError, match="quelle que soit la version"):
+        led.predict(entity="ios:6760173601", zone="FR", question="?", event=EVENT, horizon=date(2027, 3, 1),
+                    probability=0.2, model_version="0.2.0")  # autre version du modèle : même question, refusée
     clock.t = datetime(2027, 3, 2, tzinfo=timezone.utc)
     led.resolve(p["id"], outcome=0, evidence={})
     predict(led, 0.1, horizon=date(2027, 6, 1))  # la première est résolue : une nouvelle peut s'ouvrir

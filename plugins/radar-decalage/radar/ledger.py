@@ -2,7 +2,9 @@
 
 Un seul écrivain : un verrou (fichier voisin « .<journal>.lock ») protège chaque écriture.
 Deux commandes qui écriraient en même temps casseraient la chaîne pour toujours.
-Une seule prédiction ouverte par entité, zone, type d'événement et version du modèle.
+Une seule prédiction ouverte par entité, zone et type d'événement, quelle que soit la version du
+modèle. Un journal plus ancien peut en contenir deux : la seconde est lue, résolue, et comptée à
+part (« en double »), hors des scores d'ensemble ; chaque version garde son propre score.
 
 Une prédiction est un événement binaire proche, avec une règle de résolution écrite
 d'avance. La résolution est une nouvelle ligne, jamais une réécriture. L'empreinte de
@@ -60,10 +62,17 @@ def date_fr(d: date | str) -> str:
     return f"{d.day} {MONTHS[d.month - 1]} {d.year}"
 
 
-def open_key(pred: dict[str, Any]) -> tuple[str, str, str, str]:
-    """Clé d'unicité d'une prédiction ouverte : entité, zone, type d'événement, version du modèle."""
-    return (pred.get("entity", ""), pred.get("zone", ""), (pred.get("event") or {}).get("type", ""),
-            pred.get("model_version", ""))
+def open_key(pred: dict[str, Any]) -> tuple[str, str, str]:
+    """Clé d'unicité d'une prédiction ouverte : entité, zone et type d'événement (pas la version du modèle :
+    une nouvelle version ne pose pas une deuxième fois la même question)."""
+    return (pred.get("entity", ""), pred.get("zone", ""), (pred.get("event") or {}).get("type", ""))
+
+
+def _when(stamp: Any) -> datetime | None:
+    try:
+        return datetime.fromisoformat(stamp)
+    except (TypeError, ValueError):
+        return None
 
 
 @dataclass
@@ -193,8 +202,8 @@ class Ledger:
         res = self.resolutions()
         return {pid: p for pid, p in self.predictions().items() if pid not in res}
 
-    def open_keys(self) -> set[tuple[str, str, str, str]]:
-        """(entité, zone, type d'événement, version du modèle) des prédictions non résolues."""
+    def open_keys(self) -> set[tuple[str, str, str]]:
+        """(entité, zone, type d'événement) des prédictions non résolues."""
         return {open_key(p) for p in self.open_predictions().values()}
 
     def predict(self, *, entity: str, zone: str, question: str, event: dict[str, Any], horizon: date,
@@ -235,7 +244,8 @@ class Ledger:
         if body["id"] in self.predictions():
             raise LedgerError("prédiction déjà enregistrée")
         if open_key(body) in self.open_keys():
-            raise LedgerError("une prédiction est déjà ouverte pour cette entité, cette zone et cette version du modèle")
+            raise LedgerError("une prédiction est déjà ouverte pour cette entité, cette zone et cet événement "
+                              "(quelle que soit la version du modèle)")
         return self._append(body)
 
     def resolve(self, prediction_id: str, *, outcome: int | None, evidence: dict[str, Any],
@@ -344,9 +354,42 @@ def interval_score(lower: float, upper: float, observed: float, alpha: float = 0
     return score
 
 
+def duplicates(preds: dict[str, dict[str, Any]], res: dict[str, dict[str, Any]]) -> set[str]:
+    """Prédictions écrites alors qu'une autre était encore ouverte pour la même entité, zone et événement.
+
+    Un journal écrit avant la règle « une seule ouverte, quelle que soit la version » peut en contenir :
+    la même issue y serait comptée deux fois. Elles restent lues et résolues, hors des scores d'ensemble.
+    """
+    seen: dict[tuple, list[str]] = {}
+    out = set()
+    for pid, p in sorted(preds.items(), key=lambda kv: (_when(kv[1]["created"]) or datetime.min.replace(
+            tzinfo=timezone.utc), kv[0])):
+        created = _when(p["created"])
+        earlier = seen.setdefault(open_key(p), [])
+        for q in earlier:
+            closed = _when(res[q]["resolved"]) if q in res else None
+            if q not in res or (created is not None and closed is not None and closed > created):
+                out.add(pid)
+                break
+        earlier.append(pid)
+    return out
+
+
 def scoreboard(ledger: Ledger, min_per_class: int = 50) -> dict[str, Any]:
-    """Scores agrégés, et par classe seulement quand une classe a assez de prédictions résolues."""
-    preds, res = ledger.predictions(), ledger.resolutions()
+    """Scores agrégés, et par classe seulement quand une classe a assez de prédictions résolues.
+
+    Les prédictions en double (voir duplicates) sont comptées à part, hors des scores d'ensemble ;
+    « by_version » note chaque version du modèle sur ses propres prédictions.
+    """
+    all_preds, res = ledger.predictions(), ledger.resolutions()
+    doubles = duplicates(all_preds, res)
+    by_version: dict[str, dict[str, Any]] = {}
+    for pid, p in all_preds.items():
+        v = by_version.setdefault(str(p.get("model_version", "")), {"predictions": 0, "pairs": []})
+        v["predictions"] += 1
+        if pid in res and res[pid]["outcome"] is not None:
+            v["pairs"].append((p["probability"], res[pid]["outcome"]))
+    preds = {pid: p for pid, p in all_preds.items() if pid not in doubles}
     resolved = [(preds[pid], r) for pid, r in res.items() if r["outcome"] is not None and pid in preds]
     pairs = [(p["probability"], r["outcome"]) for p, r in resolved]
     by_class: dict[str, list[tuple[float, int]]] = {}
@@ -370,15 +413,18 @@ def scoreboard(ledger: Ledger, min_per_class: int = 50) -> dict[str, Any]:
         elif observed is not None:
             intervals.append(interval_score(iv["p10"], iv["p90"], observed))
     return {
-        "predictions": len(preds), "resolved": len(resolved),
-        "cancelled": sum(1 for r in res.values() if r["outcome"] is None),
-        "open": len(preds) - len(res),
+        "predictions": len(all_preds), "resolved": len(resolved),
+        "cancelled": sum(1 for pid, r in res.items() if r["outcome"] is None and pid in preds),
+        "open": sum(1 for pid in preds if pid not in res),
+        "duplicates": len(doubles),
         "brier": brier(pairs), "brier_skill": brier_skill(pairs),
         "mean_interval_score": sum(intervals) / len(intervals) if intervals else None,
         "intervals_unbounded": unbounded,
         "next_horizon": min((p["horizon"] for pid, p in preds.items() if pid not in res), default=None),
         "by_class": {k: {"n": len(v), "brier": brier(v)} for k, v in by_class.items() if len(v) >= min_per_class},
         "by_class_note": f"détail par classe affiché à partir de {min_per_class} prédictions résolues",
+        "by_version": {k: {"predictions": v["predictions"], "resolved": len(v["pairs"]), "brier": brier(v["pairs"])}
+                       for k, v in sorted(by_version.items())},
     }
 
 
@@ -389,6 +435,11 @@ def render_board(board: dict[str, Any], problems: list[str]) -> str:
     lines.append(f"{board['open']} prévision{'s' if board['open'] > 1 else ''} ouverte{'s' if board['open'] > 1 else ''}, "
                  f"{board['resolved']} résolue{'s' if board['resolved'] > 1 else ''}, "
                  f"{board['cancelled']} annulée{'s' if board['cancelled'] > 1 else ''}.")
+    n = board.get("duplicates", 0)
+    if n:
+        s = "s" if n > 1 else ""
+        lines.append(f"{n} prévision{s} en double, hors des scores : écrite{s} quand la même question "
+                     f"était déjà ouverte.")
     if board["resolved"] == 0:
         if board.get("next_horizon"):
             lines.append(f"Pas encore de score. Premier bilan le {date_fr(board['next_horizon'])}.")
