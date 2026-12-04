@@ -6,8 +6,11 @@ Deux temps, chaque semaine :
      (voitures, or, carburant, médicaments, immobilier, services… écartés, config/produits.toml) ;
   2. localisation : pour les produits les plus cités, « produit + casablanca » et « produit + fès ».
 
-Découverte au Maroc (français, arabe) et à Dubaï (anglais), puis localisation à Casablanca et Fès :
-environ 80 + 2 × 45 = 170 requêtes, une par seconde, sur le même point d'accès que l'autocomplétion.
+Découverte au Maroc (français, arabe) et dans le Golfe (anglais, arabe : parfum, cadeau…), puis
+localisation à Casablanca et Fès. Un produit venu de l'étranger est d'abord cherché « + maroc » : les
+villes ne sont interrogées que s'il y a un écho au Maroc (moins de requêtes vides).
+Environ 160 requêtes de découverte + 1 à 3 par produit vérifié (45 au plus), une par seconde, sur le
+même point d'accès que l'autocomplétion.
 """
 
 from __future__ import annotations
@@ -40,8 +43,17 @@ class AutocompleteProduits(Collector):
         res.unit(True)
         return out
 
+    def _check(self, ctx: Context, res: Result, p: dict[str, Any], place: str, word: str) -> list[str] | None:
+        q = f"{p['produit']} {word}"
+        sugg = self._ask(ctx, res, q, "ar" if p["lang"] == "ar" else "fr")
+        if sugg is not None:
+            res.records.append(make_record(self.name, "MA", "suggest_product_city", f"produit:{p['cle']}|{place}", sugg,
+                                           {"produit": p["produit"], "cle": p["cle"], "lang": p["lang"],
+                                            "city": place, "query": q}, ts=ctx.now))
+        return sugg
+
     def collect(self, ctx: Context) -> Result:
-        from ..produits import discover, load_config
+        from ..produits import discover, load_config, national_matcher, read, select
 
         res = Result()
         if not ctx.zone_ok("MA"):
@@ -61,15 +73,16 @@ class AutocompleteProduits(Collector):
                 res.records.append(make_record(self.name, gl.upper(), "suggest_discovery", f"q:{gl}:{q}", sugg,
                                                {"query": q, "lang": d["lang"], "hl": d["hl"], "origin": origin},
                                                ts=ctx.now))
-                found.append({"query": q, "lang": d["lang"], "origin": origin, "suggestions": sugg})
-        for p in discover(found, cfg)[: int(cfg.get("top_products", 45))]:
+                found.append({"query": q, "lang": d["lang"], "origin": origin, "gl": gl, "suggestions": sugg})
+        national = national_matcher(cfg)
+        for p in select(discover(found, cfg), cfg):
+            if "Maroc" not in p["origines"]:
+                # Venu de l'étranger : d'abord « produit + maroc » ; les villes seulement s'il y a un écho au Maroc.
+                word = cfg.get("national_ar", "المغرب") if p["lang"] == "ar" else cfg.get("national_fr", "maroc")
+                sugg = self._check(ctx, res, p, "maroc", word)
+                if sugg is None or read(p["produit"], f"{p['produit']} {word}", sugg, national).niveau == 0:
+                    continue
             for city in cfg.get("cities", []):
                 name = cfg.get("city_ar", {}).get(city) if p["lang"] == "ar" else cities.get(city, {}).get("query", city)
-                q = f"{p['produit']} {name}"
-                sugg = self._ask(ctx, res, q, "ar" if p["lang"] == "ar" else "fr")
-                if sugg is None:
-                    continue
-                res.records.append(make_record(self.name, "MA", "suggest_product_city", f"produit:{p['cle']}|{city}", sugg,
-                                               {"produit": p["produit"], "cle": p["cle"], "lang": p["lang"],
-                                                "city": city, "query": q}, ts=ctx.now))
+                self._check(ctx, res, p, city, name)
         return res

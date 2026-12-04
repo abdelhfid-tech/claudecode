@@ -83,8 +83,13 @@ def _penalty(risks: list[str], table: dict[str, float]) -> float:
 
 
 def concept_scores(row: dict[str, Any], family: dict[str, Any], live_seasons: set[str] | None = None) -> dict[str, Any]:
-    """Scores d'un produit de l'assortiment, à partir du relevé et des hypothèses de sa famille."""
-    fes, nat, casa = row["niveau_fes"] / 3, row["niveau_maroc"] / 3, row["niveau_casablanca"] / 3
+    """Scores d'un produit de l'assortiment, à partir du relevé et des hypothèses de sa famille.
+
+    La demande à Fès est `niveau_demande_fes` quand il existe : un produit que Fès fabrique (zellige,
+    poterie) est cherché pour sa provenance, ce n'est pas une demande d'acheteurs du magasin.
+    """
+    fes = row.get("niveau_demande_fes", row["niveau_fes"]) / 3
+    nat, casa = row["niveau_maroc"] / 3, row["niveau_casablanca"] / 3
     intent = 1.0 if BUY_INTENTS & set(row.get("intentions", [])) else 0.0
     role = family.get("role", "magasin")
     season = bool(live_seasons and set(row.get("saisons", [])) & live_seasons)
@@ -95,7 +100,9 @@ def concept_scores(row: dict[str, Any], family: dict[str, Any], live_seasons: se
     risks = row.get("risques", [])
     pen = _penalty(risks, RISK_PENALTY) + (0.2 if family.get("fragile") else 0)
     feas = 0.6 * SOURCING.get(family.get("sourcing", "casablanca"), 0.7) + 0.4 * _clip(1 - pen)
-    why_a = [f"Fès {row['fes']}", f"Maroc {row['maroc']}", f"Casablanca {row['casablanca']}"]
+    why_a = [f"Fès {row['fes']}" + (" (fabriqué à Fès : provenance)" if row.get("niveau_demande_fes", row["niveau_fes"])
+                                    < row["niveau_fes"] else ""),
+             f"Maroc {row['maroc']}", f"Casablanca {row['casablanca']}"]
     if season:
         why_a.append("saison en cours ou à commander")
     return {
@@ -111,22 +118,38 @@ def concept_scores(row: dict[str, Any], family: dict[str, Any], live_seasons: se
 # ------------------------------------------------------------------ produits du radar e-commerce
 
 def product_scores(row: dict[str, Any], cfg: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Scores d'un produit du radar produits, pour le vendre en ligne à Fès."""
+    """Scores d'un produit du radar produits, pour le vendre en ligne à Fès.
+
+    L'absence à Fès ne compte que si le produit est cherché à Casablanca : sans demande nulle part,
+    « pas à Fès » ne dit rien. Un produit qu'aucun motif ne reconnaît (ni famille du magasin, ni
+    risque) n'a pas 100 en faisabilité : sa catégorie est inconnue, il est à vérifier.
+    `cfg` : le contenu de config/scores.toml, à charger une fois pour tout un tableau.
+    """
     cfg = (cfg if cfg is not None else load_config()).get("produits", {})
     casa, fes = row.get("niveau_casablanca", 0) / 3, row.get("niveau_fes", 0) / 3
     cites = _clip(row.get("citations", 0) / 3)
-    align = 0.4 * casa + 0.25 * (1 - fes) + 0.35 * cites
+    gap = (1 - fes) if casa > 0 else 0.0
+    align = 0.4 * casa + 0.25 * gap + 0.35 * cites
     risks = row.get("risques", "")
     margins = cfg.get("marge_par_risque", {})
     marge = min([float(v) for k, v in margins.items() if k in risks] or [float(cfg.get("marge_defaut", 0.4))])
     renta = 0.7 * _clip(marge / 0.5) + 0.3 * cites
     penalties = {k: float(v) for k, v in cfg.get("penalite_par_risque", {}).items()}
     feas = _clip(1 - sum(v for k, v in penalties.items() if k in risks))
+    known = bool(risks) or bool(row.get("famille")) or "famille" not in row
+    if not known:
+        feas = min(feas, float(cfg.get("faisabilite_inconnue", 0.5)))
+    if risks:
+        why_f = "à vérifier : " + risks
+    elif not known:
+        why_f = "catégorie inconnue, à vérifier"
+    else:
+        why_f = "aucun risque repéré"
     return {
         "alignement": round(100 * _clip(align)), "rentabilite": round(100 * _clip(renta)), "faisabilite": round(100 * feas),
         "pourquoi_alignement": f"Casablanca {row.get('casablanca')}, Fès {row.get('fes')}, cité {row.get('citations', 0)} fois",
         "pourquoi_rentabilite": f"marge supposée {_pct(marge)} pour ce type de produit",
-        "pourquoi_faisabilite": ("à vérifier : " + risks) if risks else "aucun risque repéré",
+        "pourquoi_faisabilite": why_f,
     }
 
 

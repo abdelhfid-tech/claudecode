@@ -2,7 +2,7 @@
 # puis où le produit est déjà installé (Casablanca) et où il ne l'est pas encore (Fès).
 # Sert à repérer des produits à vendre en ligne à Fès (paiement à la livraison, réseaux sociaux, WhatsApp).
 
-top_products = 45          # produits vérifiés ville par ville (2 recherches chacun)
+top_products = 45          # produits vérifiés ville par ville (2 recherches chacun, 1 de plus s'ils viennent de l'étranger)
 cities = ["casablanca", "fes"]            # identifiants de [source.autocomplete_villes].cities
 city_ar = { casablanca = "الدار البيضاء", fes = "فاس" }
 # Mot entier seulement (préfixes و ب ل admis) : « فاسي » (style fassi), « فاسوخ » (une résine)
@@ -33,10 +33,54 @@ gl = "ae"
 lang = "en"
 origin = "Dubaï"
 
+# Golfe : parfums et cadeaux, utiles au magasin (famille du produit). « quota » : nombre de produits de
+# cette entrée vérifiés à coup sûr (« + maroc », puis les villes s'il y a un écho au Maroc), même s'ils
+# sont moins cités que les téléphones. 80 requêtes de découverte de plus par semaine.
+[[discovery]]
+prefix = "perfume "
+letters = "abcdefghijklmnopqrstuvwxyz"
+hl = "en"
+gl = "ae"
+lang = "en"
+origin = "Dubaï"
+famille = "soin"
+quota = 6
+
+[[discovery]]
+prefix = "gift "
+letters = "abcdefghijklmnopqrstuvwxyz"
+hl = "en"
+gl = "ae"
+lang = "en"
+origin = "Dubaï"
+famille = "cadeaux"
+quota = 4
+
+[[discovery]]
+prefix = "عطر "
+letters = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي"
+hl = "ar"
+gl = "sa"
+lang = "ar"
+origin = "Arabie saoudite"
+famille = "soin"
+quota = 4
+
+# Familles du magasin reconnues dans le nom d'un produit (la première qui correspond). Un produit
+# sans famille ni risque reconnu a une faisabilité de 50 : « catégorie inconnue, à vérifier ».
+[familles]
+cadeaux = "\\b(cadeau|cadeaux|coffret|gift|gifts|box|hamper|panier cadeau)\\b|هدية|هدايا"
+soin = "\\b(parfum|parfums|perfume|perfumes|musc|musk|oud|bakhour|bukhoor|bakhoor|encens|creme|serum|skincare|lotion|argan|savon|gommage|lipstick|maquillage|makeup|mascara|blush|body mist|deodorant|shampoing|shampoo|hair oil|kayali|lattafa)\\b|عطر|عطور|بخور|عود|مسك|كريم|صابون|مكياج"
+enfants = "\\b(jouet|jouets|toy|toys|peluche|plush|squishy|lego|puzzle|poupee|doll|cartable|trousse|montessori|bebe|baby|enfant|enfants|kids)\\b|العاب|لعبة|دمية|اطفال|رضيع"
+maison = "(?<!lave )\\b(decoration|deco|decor|bougie|candle|candles|vase|miroir|mirror|coussin|cushion|plaid|tapis|rug|cadre|frame|lampe|lamp|luminaire|rideau|nappe|vaisselle|theiere|plateau|tasse|mug|verres?|assiette|bocal|rangement|organizer|organisateur|diffuseur|diffuser)\\b|ديكور|شموع|شمعة|مزهرية|سجاد|زربية|مرآة|اواني|صينية|براد"
+mode = "\\b(pyjama|pyjamas|pantoufle|chaussons|slippers|chaussettes|socks|sac|bag|bags|foulard|echarpe|scarf|crocs|sabot|ugg)\\b|بيجامة|شبشب|حقيبة"
+epicerie = "\\b(chocolat|chocolate|kunafa|dattes|tea|cafe|coffee|nescafe|nutella|miel|honey|amlou|epices)\\b|شوكولاتة|تمر|شاي|قهوة|عسل"
+
 [filters]
 # Mots retirés autour du nom du produit (expressions régulières sur le texte sans accents latins).
 strip = [
-  "^prix ", "^ثمن ", "^price ", "\\b(in|at)? ?(dubai|uae|abu dhabi|sharjah)\\b", "\\bprice\\b", "\\btoday\\b", "\\b(au|en|du|a)? ?maroc\\b", "\\bmorocco\\b", "\\bmarjane\\b", "\\bjumia\\b", "\\bpas cher\\b",
+  "^prix ", "^ثمن ", "^price ", "^perfume ", "\\bperfumes?\\b",
+  "\\b(for|men|women|him|her|near me|best|cheap|online|uae|ksa|saudi)\\b", "\\b(in|at)? ?(dubai|uae|abu dhabi|sharjah)\\b", "\\bprice\\b", "\\btoday\\b", "\\b(au|en|du|a)? ?maroc\\b", "\\bmorocco\\b", "\\bmarjane\\b", "\\bjumia\\b", "\\bpas cher\\b",
   "\\ben ligne\\b", "\\bneuf\\b", "\\bneuve\\b", "\\boccasion\\b", "\\baujourd hui\\b", "\\b20[0-9]{2}\\b",
   "في المغرب", "بالمغرب", "المغرب", "اليوم", "جديدة", "جديد", "\\bفي\\b",
 ]
@@ -76,6 +120,16 @@ exclude = [
   "\\b(jack daniel|red label|black label|johnnie walker|smirnoff|absolut|vodka|gin|rhum|champagne|ricard)\\b",
   "\\b(quinte|pmu|loto|paris sportif|1xbet)\\b", "\\b(kwh|kw|watt)\\b", "\\b(omra|hajj|umrah)\\b", "عمرة|الحج",
   "\\b(elasticity|demand|index|inflation|shares|stock market|ppv)\\b",
+  # vocabulaire de l'anglais (« price tag », « price list »…) et pays sans rapport avec le Maroc
+  "\\b(action|board|before|list|tag|tracker|history|checker|comparison|ceiling|floor|discrimination|difference|quotation|quote|meaning|label|point|update|request|skimming|drop|hike|mechanism|negotiable|breakdown|waterhouse|coopers|charting|elastic|earning|ratio|lyrics|chords|png|template|sample|format|graph|spanish|forbes|kitna|hai)\\b",
+  "\\b(india|pakistan|philippines|manila|nepal|bangladesh)\\b",
+  # cartes et bons, pas des produits ; idées et magasins, pas des produits
+  "\\b(card|cards|voucher|vouchers|ideas?|shop|shops|store|stores|delivery|wrapping)\\b",
+  # encore des voitures, motos, alcools ; produits de santé et services techniques
+  "\\b(volvo|zeekr|kawasaki|ktm|royal enfield|yamaha|vespa|jawa|yezdi)\\b",
+  "\\b(jack daniels|chivas|regal|xxxx)\\b", "جاك دانيال|جاك دانييل",
+  "\\b(visite technique|controle technique|fucidine|mebo|levure|ultra levure|gelules?|comprimes?|sirop|pommade)\\b",
+  "نقرة|شوفو",
   # animaux vivants et bétail (Aïd)
   "\\b(mouton|chevre|vache|cheval|chien|chat)\\b", "خروف|الخروف|حولي|بقرة|عجل|حصان",
 ]
@@ -83,7 +137,7 @@ exclude = [
 # Risques à vérifier avant de vendre (affichés, pas éliminatoires).
 [[risks]]
 label = "contrefaçon possible : vendre seulement l'original ou un produit sans marque"
-pattern = "\\b(labubu|stanley|dupe|replica|imitation|original|nike|adidas|zara|dior|chanel|ysl|gucci|louis vuitton|lv|rolex|apple|iphone|airpods|samsung|dyson|ps5|playstation|jordan)\\b|ايفون|ابل"
+pattern = "\\b(labubu|stanley|dupe|replica|imitation|original|nike|adidas|zara|dior|chanel|ysl|gucci|louis vuitton|lv|rolex|apple|iphone|airpods|samsung|dyson|ps5|playstation|jordan|ugg|balenciaga|bvlgari|patek|cartier|hermes|prada|versace)\\b|ايفون|ابل"
 
 [[risks]]
 label = "complément alimentaire ou cosmétique : autorisation sanitaire à vérifier"
@@ -103,7 +157,8 @@ pattern = "\\b(nan|nido|guigoz|lait infantile|lait bebe|formula)\\b|حليب ا�
 
 [[risks]]
 label = "électronique : garantie, pannes et retours"
-pattern = "\\b(telephone|smartphone|iphone|samsung|galaxy|xiaomi|redmi|oppo|vivo|realme|honor|tecno|infinix|pc|ordinateur|laptop|macbook|ipad|tablette|ecouteurs|airpods|montre connectee|smartwatch|whoop|camera|gopro|dji|osmo|drone|ps5|playstation|xbox|console|ultra|fold|flip)\\b|\\bs[0-9]{2}\\b|هاتف|ايفون|حاسوب|كاميرا"
+# « ultra » seul n'est pas un téléphone (« ultra levure ») : « s26 ultra » est reconnu par « s26 ».
+pattern = "\\b(telephone|smartphone|iphone|samsung|galaxy|xiaomi|redmi|poco|oppo|vivo|realme|honor|huawei|motorola|pixel|nothing phone|tecno|infinix|pc|ordinateur|laptop|macbook|ipad|tablette|kindle|ecouteurs|airpods|jbl|montre connectee|smartwatch|whoop|camera|gopro|dji|osmo|drone|ps5|playstation|xbox|nintendo|console|fold|flip)\\b|\\bs[0-9]{2}\\b|هاتف|ايفون|حاسوب|كاميرا"
 
 [[risks]]
 label = "produit alimentaire : fournisseur autorisé par l'ONSSA, emballé"

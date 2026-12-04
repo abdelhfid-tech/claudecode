@@ -41,3 +41,29 @@ def test_product_scores_penalise_electronics():
     phone = scores.product_scores({**base, "risques": "électronique : garantie, pannes et retours"}, cfg)
     plain = scores.product_scores(base, cfg)
     assert phone["faisabilite"] < plain["faisabilite"] and phone["rentabilite"] < plain["rentabilite"]
+
+
+def test_product_absent_in_fes_only_counts_when_casablanca_searches_it():
+    cfg = scores.load_config()
+    nowhere = {"niveau_casablanca": 0, "niveau_fes": 0, "citations": 0, "casablanca": "absent", "fes": "absent", "risques": ""}
+    casa = {**nowhere, "niveau_casablanca": 3, "casablanca": "installé"}
+    assert scores.product_scores(nowhere, cfg)["alignement"] == 0
+    assert scores.product_scores(casa, cfg)["alignement"] == 65
+
+
+def test_unknown_product_category_is_not_a_free_hundred():
+    cfg = scores.load_config()
+    base = {"niveau_casablanca": 3, "niveau_fes": 0, "citations": 2, "casablanca": "installé", "fes": "absent", "risques": ""}
+    unknown = scores.product_scores({**base, "famille": ""}, cfg)
+    home = scores.product_scores({**base, "famille": "maison"}, cfg)
+    assert unknown["faisabilite"] == 50 and unknown["pourquoi_faisabilite"] == "catégorie inconnue, à vérifier"
+    assert home["faisabilite"] == 100 and home["pourquoi_faisabilite"] == "aucun risque repéré"
+
+
+def test_concept_made_in_fes_is_not_scored_as_buyer_demand():
+    row = {"niveau_fes": 3, "niveau_maroc": 1, "niveau_casablanca": 1, "fes": "installé", "maroc": "à peine",
+           "casablanca": "à peine", "intentions": [], "saisons": [], "risques": []}
+    fam = {"role": "magasin", "marge": 0.45, "ticket": 220, "sourcing": "fes"}
+    demand = scores.concept_scores(row, fam)
+    made = scores.concept_scores({**row, "niveau_demande_fes": 0}, fam)
+    assert made["alignement"] < demand["alignement"] and "provenance" in made["pourquoi_alignement"]
