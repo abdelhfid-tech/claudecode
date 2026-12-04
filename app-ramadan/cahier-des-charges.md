@@ -417,7 +417,7 @@ Les deux plateformes sont visées pour le Ramadan 2027 **[D-1]**. Les fonctions 
 | Autorisation | Temps d'écran, autorisation individuelle (Face ID) | Accès aux données d'utilisation, affichage par-dessus les autres apps, notifications : trois autorisations accordées par l'utilisateur dans les Réglages, avec un écran d'aide par marque de téléphone |
 | Bouclier (verrou, Stop, friction) | Bouclier du système, configuré par l'extension | Écran de l'app posé par-dessus l'app à risque, en moins d'une seconde, par un service de premier plan qui surveille l'app ouverte |
 | Stop depuis n'importe où | Contrôle du Centre de contrôle, écran verrouillé, bouton Action | Tuile des réglages rapides, action « Stop » de la notification permanente, bulle flottante facultative |
-| Notification permanente | Aucune | Obligatoire pour le service de premier plan. Elle annonce la prochaine prière et porte l'action Stop. Texte neutre. |
+| Notification permanente | Aucune | Obligatoire pour le service de premier plan. Elle annonce la prochaine prière et porte l'action Stop. Texte neutre. Depuis Android 14, l'utilisateur peut la balayer : la tuile reste le chemin sûr vers Stop (`architecture.md`, section 3.3). |
 | Invitation tunnel | Seuil d'usage cumulé du système | Temps cumulé mesuré par le service |
 | Budget du jour (7.8) | Seuil d'usage cumulé du système sur la journée, avec avertissement 5 minutes avant | Temps cumulé mesuré par le service, à la minute |
 | Ligne de base (7.8) | Recopiée par l'utilisateur, guidé par des captures | Mesurée par l'app, modifiable |
@@ -566,31 +566,31 @@ Le 4 décembre 2026, le décideur a demandé que le temps d'écran entre dans le
 | Élément | Contenu |
 |---|---|
 | Périmètre | Les apps et sites à risque déjà choisis pour la friction et l'invitation tunnel. Jamais le temps d'écran total, qui compte aussi la messagerie, le Coran, les cours et le GPS. |
-| Ligne de base | La moyenne quotidienne des 7 derniers jours sur ces apps. Android : mesurée par l'app sur les jours disponibles, modifiable. iOS : l'utilisateur la lit dans « Mon temps d'écran », ou dans Réglages, Temps d'écran, puis la recopie, guidé par des captures. Elle n'est jamais estimée de mémoire. Facultative. |
+| Ligne de base | La moyenne quotidienne des 7 derniers jours sur ces apps. Android : mesurée par l'app sur les jours disponibles, modifiable. iOS : l'utilisateur la lit dans Réglages, Temps d'écran, puis la recopie, guidé par des captures ; « Mon temps d'écran » la montre aussi quand la vue est en ligne et a assez de jours. Elle n'est jamais estimée de mémoire. Facultative. |
 | Budget du jour | Le temps que l'utilisateur s'accorde chaque jour sur ces apps. Suggestion : la ligne de base moins 20 %, arrondie aux 5 minutes inférieures, jamais sous 30 minutes. Choix libre par pas de 5 minutes, à partir de 15. Sans ligne de base, rien n'est prérempli. Le budget est désactivé tant que l'utilisateur ne l'a pas choisi. |
 | Journée du budget | De Fajr à Fajr, comme la Pause, si le prototype (jour 2) valide sur iOS le réarmement quotidien à Fajr. Sinon, de minuit à minuit. |
 | Avant la fin | Une notification passive, 5 minutes avant : « Il te reste 5 minutes de ton budget du jour. » |
 | Budget utilisé | Les apps à risque affichent le bouclier de friction (écran 07) dans une variante : « Ton budget du jour est utilisé. Ce n'est pas un écart : il repart demain. » Deux choix : « Je m'arrête là » et « Prolonger ». « Prolonger » ouvre Mahla sur une attente de 2 minutes, avec Stop à portée de main, puis ouvre une séance de 15 minutes. On peut prolonger autant de fois qu'on veut. |
-| « Ce chiffre me semble faux » | Sur le bouclier. Lève le budget pour la journée et compte une fausse alerte, sur l'appareil. Sur iOS, le seuil peut se déclencher trop tôt (`architecture.md`, section 4.2). |
-| Changer son budget | Le resserrer : tout de suite. L'élargir : au début de la journée suivante. C'est un choix de conception, pas un résultat d'essai. |
-| Paliers | Le bilan du vendredi propose, sans imposer : budget tenu au moins 5 jours sur 7, 10 % de moins ; 3 ou 4 jours, le même ; 2 jours ou moins, 10 % de plus. Aucune proposition de resserrer de J28 à J37. |
-| Après l'Aïd | Le budget reste actif. Les effets de ce type d'outil s'éteignent quand on le retire : le lendemain de l'Aïd, l'app propose de le garder, sans l'imposer. |
+| « Ce chiffre me semble faux » | Sur le bouclier. Lève le budget pour la journée et compte une fausse alerte, sur l'appareil. Sur iOS, le seuil peut se déclencher trop tôt, et l'usage d'un iPad ou d'un Mac relié au même compte peut compter (`architecture.md`, section 4.2). La journée est comptée comme tenue. |
+| Changer son budget | Le nouveau budget s'applique au début de la journée suivante, qu'on le resserre ou qu'on l'élargisse. Sur iOS, changer un seuil en cours de journée remet son compteur à zéro. Le premier jour, le budget compte à partir de son activation. |
+| Paliers | Le bilan du vendredi propose, sans imposer : budget tenu au moins 5 jours sur 7, 10 % de moins ; 3 ou 4 jours, le même ; 2 jours ou moins, 10 % de plus. Aucune proposition de resserrer de J28 au sixième jour après l'Aïd (section 9.1). |
+| Après l'Aïd | Le budget reste actif. Dans deux études, l'effet de ce type d'outil a disparu après son retrait : le lendemain de l'Aïd, l'app propose de le garder, sans l'imposer. |
 | Avec les autres outils | Quand le budget est utilisé, son bouclier remplace la friction jusqu'à la fin de la journée. L'invitation tunnel continue. Pendant une pause de prière, le bouclier de prière prime. Le bouclier du budget a une heure de fin dans la table partagée, comme les autres (`architecture.md`, section 4.3). |
 
 **Où le temps d'écran apparaît.**
 
 - **Accueil.** Si le budget est actif, la carte de l'habitude Défilement affiche une ligne fixe : « Budget du jour : 1 h 40 ». Ni consommation, ni jauge.
-- **Bilan du vendredi (9.4).** Une ligne : « Cette semaine, ton budget a tenu 5 jours. Depuis le début : 18 jours. » Puis la proposition de palier et le lien « Voir le détail ». Les jours dans le budget forment un compteur cumulatif qui ne descend jamais ; aucun jour consécutif n'est compté. Le réglage « Masquer les chiffres » retire cette ligne.
+- **Bilan du vendredi (9.4).** Une ligne : « Cette semaine, ton budget a tenu 5 jours. Depuis le début : 18 jours. » Puis la proposition de palier et le lien « Voir le détail ». Les jours dans le budget forment un compteur cumulatif qui ne descend jamais ; aucun jour consécutif n'est compté. Sur iOS, l'app ne peut pas vérifier le seuil : un jour compte comme tenu si le bouclier du budget n'est pas apparu, et l'utilisateur corrige la semaine d'un geste au bilan. Le réglage « Masquer les chiffres » retire cette ligne.
 - **Mon temps d'écran**, sur demande, depuis la carte Défilement et le bilan, jamais depuis l'accueil :
-  - aujourd'hui : barres par heure, fenêtres de prière en bandes de fond, total par fenêtre précédé de « ≈ » (à l'heure près sur iOS) ;
+  - aujourd'hui : barres par heure, fenêtres de prière en bandes de fond. Sur Android, le total exact de chaque fenêtre. Sur iOS, pas de total par fenêtre : iOS compte par heures entières, si bien qu'une fenêtre de 69 minutes serait mesurée sur 2 heures ;
   - les 7 derniers jours sur les apps à risque, avec le budget en trait, et le temps d'écran total en ligne fine, car une partie du temps évité se reporte sur d'autres apps ;
   - la première semaine : « Pas encore assez de jours pour comparer. » ;
   - pied d'écran : « Données de Temps d'écran, visibles seulement ici. Mahla ne les lit pas et ne les envoie nulle part. » Sur Android : « Mahla les garde sur ton téléphone et ne les envoie nulle part. »
-  - Sur iOS, la vue est rendue par l'extension Report : l'app ne voit jamais les chiffres. Le rapport ne montre que les jours qui suivent l'autorisation, sur un mois environ. Si l'extension n'est pas autorisée à temps, un guide vers Réglages, Temps d'écran la remplace (`risques.md`, R1).
+  - Sur iOS, la vue est rendue par l'extension Report : l'app ne voit jamais les chiffres. Le rapport couvre un mois environ ; il ne montre peut-être que les jours qui suivent l'autorisation (non vérifié, à tester au prototype). Si l'extension n'est pas autorisée à temps, un guide vers Réglages, Temps d'écran la remplace (`risques.md`, R1). Si les données du système sont incohérentes (jour vide, total impossible), la vue le dit au lieu d'afficher le chiffre.
   - Les apps et sites choisis dans le module Regard n'y figurent jamais hors de l'espace discret.
 - **Nulle part ailleurs** : ni mosaïque, ni widget, ni écran verrouillé, ni cercle, ni carte de partage, ni texte de notification chiffré. Le contrat d'Apple interdit de partager les données d'usage obtenues par Temps d'écran (DPLA, 3.3.3(P)) ; l'information « budget utilisé » en fait partie.
 
-**Limites du téléphone.** Un écran d'aide, « Ajouter une limite du téléphone », donne les étapes pour les limites d'apps d'iOS et le Bien-être numérique d'Android. Aucun lien direct vers ces réglages n'est public : le guide est un pas-à-pas en texte et en captures.
+**Limites du téléphone.** Un écran d'aide, « Ajouter une limite du téléphone », donne les étapes pour les limites d'apps d'iOS et le Bien-être numérique d'Android. Aucun lien direct vers ces réglages n'est public : le guide est un pas-à-pas en texte et en captures. Il dit honnêtement que, sur iOS, une limite d'app peut être ignorée d'un geste ; un code Temps d'écran gardé par un proche (mode Gardien, section 5.10) peut l'empêcher, ce qu'Apple ne documente pas clairement (à vérifier au prototype).
 
 **Gratuit.** Le budget et ses vues sont gratuits (section 19).
 
@@ -1000,11 +1000,12 @@ La surveillance repose sur quatre sources :
 |---|---|---|---|---|
 | Blocage resté actif | signalements, avis, bêta | décideur | Un cas reproductible | Correctif prioritaire ; si nécessaire, désactivation à distance du verrou. |
 | Fausses alertes tunnel | bêta (le bouton « Je n'étais pas sur mon téléphone » est compté localement, et seuls les testeurs en voient le total) | décideur | Plus de 20 % sur une version du système | Désactiver l'invitation pour cette version, à distance (RM-KS-02). Le seuil se relève dans la version suivante. |
+| Fausses alertes du budget | bêta (« Ce chiffre me semble faux » est compté localement, et seuls les testeurs en voient le total) ; avis et support | décideur | Plus de 20 % des boucliers du budget sur une version du système (RM-BUD-10) | Désactiver le budget pour cette version, à distance (RM-KS-05). |
 | Textes de sécurité (alcool, aide immédiate) | support, avis, retours de bêta | addictologue | Revue hebdomadaire pendant le Ramadan | Ajuster les textes, vérifier l'annuaire. |
 | Plantages | consoles des stores | décideur | Moins de 99,5 % de sessions sans plantage | Correctif. |
 | Rétention à J7, J30, à l'Aïd et à J60 | consoles des stores | décideur | Comparaison avec la bêta | Ajuster le programme. |
 
-**Interrupteurs de sécurité.** Le fichier de configuration public permet de **désactiver à distance** le verrou, l'invitation tunnel et la friction, globalement ou pour une version du système. C'est le principe d'ouverture en cas de panne.
+**Interrupteurs de sécurité.** Le fichier de configuration public permet de **désactiver à distance** le verrou, l'invitation tunnel, la friction et le budget du jour, globalement ou pour une version du système. C'est le principe d'ouverture en cas de panne.
 
 | ID | Exigence | Test |
 |---|---|---|
@@ -1089,7 +1090,8 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 | Règle | Conséquence |
 |---|---|
 | Apple 4.10 | Blocage, budget du jour et « Mon temps d'écran » gratuits (section 19). |
-| Apple, contrat développeur (DPLA, 3.3.3(P)) | Les données d'usage obtenues par Temps d'écran restent sur l'appareil, ne sont partagées avec personne, cercle compris, et ne servent qu'à la finalité annoncée (EX-BUD-04). |
+| Apple, contrat développeur (DPLA, 3.3.3(P)) | L'app doit avoir pour objet principal la gestion de son propre usage du téléphone : la demande d'autorisation Family Controls et la fiche de l'App Store présentent Mahla d'abord ainsi, pas d'abord comme une app de contenus religieux. Les données d'usage obtenues par Temps d'écran ou autrement, « budget utilisé » compris, restent sur l'appareil, ne sont partagées avec personne, cercle compris, et ne servent qu'à la finalité annoncée (EX-BUD-04). |
+| Apple 2.5.1 | API publiques seulement. La description de l'App Store mentionne l'intégration avec Temps d'écran. |
 | Apple 1.4.1, 5.1.3 | Rappel de l'avis médical ; aucune donnée de santé dans iCloud ni à des fins publicitaires. |
 | Apple, classification d'âge | Questionnaire rempli honnêtement (sujets médicaux ou de bien-être, alcool, tabac, sexualité) ; âge fixé à **16+**. Si la note calculée est plus élevée, elle prime : le barème d'Apple classe 18+ les références fréquentes à l'alcool, au tabac ou aux drogues (D-3). |
 | Apple, App Privacy | « Données non collectées » visé (section 16). |
@@ -1153,7 +1155,7 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 | Toute fonction d'IA générative | Risque de citations inventées et de conseils de santé non validés. | Pas avant une évaluation dédiée |
 | Discussion libre dans le cercle | Modération impossible pour une petite équipe. | À étudier |
 | Live Activity, Apple Watch | Effort moyen ; la V1 a d'abord besoin d'un Stop fiable. | V1.1 |
-| Données réelles de temps d'écran dans l'app iOS (UE, iOS 26.4 et plus) | Autorisation incertaine, délais ; une seule app par appareil peut les recevoir. | V2 |
+| Données réelles de temps d'écran dans l'app iOS (UE, iOS 26.4 et plus) | Autorisation incertaine, délais ; une seule app par appareil peut les recevoir ; appareil et compte de l'UE seulement, accès perdu hors de l'UE (Omra par exemple) ; clause 3.3.3(P) ; les domaines visités peuvent relever de l'article 9 du RGPD (AIPD). | V2 |
 | Flou de la nudité dans les apps et le navigateur | Impossible dans les autres apps sur iOS. Extension Safari ou accessibilité Android : examen des magasins long, aucun bénéfice démontré, effets indésirables possibles. Reporté le 4 décembre 2026 **[D-18]** ; `recherche/flou-nudite.md`. Le filtre de contenu adulte reste en V1. | Après l'Aïd, à réétudier |
 | Réserve d'urgence du budget du jour | Elle aide à persévérer dans un essai, mais ajoute un réglage. | V1.1, selon les retours |
 | Friction renforcée quand le budget est utilisé | Pas de preuve qu'elle fasse mieux que le bouclier simple ; risque de colère contre l'app. | Non prévu |

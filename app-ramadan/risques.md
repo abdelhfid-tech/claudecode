@@ -31,10 +31,10 @@
 - **Constat.** Apple exige une autorisation de distribution pour l'app **et pour chaque extension** (Monitor, ShieldConfiguration, ShieldAction, Report). Aucun délai n'est publié. Les forums rapportent de 1 jour à plus d'un mois, et des extensions restées bloquées alors que l'app était approuvée. Sans elle, il n'y a ni TestFlight ni App Store : seulement des builds installés depuis Xcode. ([Apple](https://developer.apple.com/documentation/familycontrols/requesting-the-family-controls-entitlement), [forum 827181](https://developer.apple.com/forums/thread/827181), [forum 774455](https://developer.apple.com/forums/thread/774455))
 - **Parade.**
   1. Créer **cette semaine** tous les identifiants définitifs (app, Monitor, ShieldConfiguration, ShieldAction, Report, widget) et l'App Group. Un identifiant changé plus tard relance la procédure. **Piège** : la bibliothèque `react-native-device-activity` impose ses propres suffixes aux extensions (par exemple `.ActivityMonitorExtension`). Lancer `expo prebuild` une fois et relever les `PRODUCT_BUNDLE_IDENTIFIER` générés avant de créer les identifiants (`architecture.md`, section 3.2).
-  2. Déposer une demande par identifiant, avec une description détaillée : usage individuel et volontaire, verrou à l'heure des prières, bien-être, captures des planches de `design/`.
+  2. Déposer une demande par identifiant, avec une description détaillée qui présente Mahla d'abord comme un outil pour gérer son propre usage du téléphone (objet principal exigé par le contrat d'Apple, clause 3.3.3(P)) : usage individuel et volontaire, verrou à l'heure des prières, budget du jour, captures des planches de `design/`.
   3. Sans réponse au bout de 10 jours : ticket au support technique d'Apple avec l'identifiant de l'équipe.
   4. **Plan B « iOS doux »** : si l'autorisation n'est pas là le 8 janvier, l'app iOS sort sans bouclier. Elle garde les fenêtres, la mosaïque, Stop (qui ouvre l'app sur le protocole), les rappels de prière, le programme et le cercle. Le verrou complet arrive par une mise à jour pendant le Ramadan. Android porte le verrou complet dès le départ.
-  5. **Report seul en retard** : si l'extension Report n'est pas autorisée vers le 28 décembre, elle est retirée de la version du 8 janvier. « Mon temps d'écran » est remplacé par le guide vers Réglages, Temps d'écran, et la vue arrive par une mise à jour vers le 25 janvier. Le budget du jour, qui passe par Monitor et ShieldAction, n'en dépend pas.
+  5. **Report seul en retard** : si l'extension Report n'est pas autorisée vers le 28 décembre, elle est retirée de la version du 8 janvier. « Mon temps d'écran » est remplacé par le guide vers Réglages, Temps d'écran, et la vue arrive par une mise à jour soumise vers le 25 janvier, qui peut ne pas être en ligne avant J1. La ligne de base se lit donc dans Réglages, Temps d'écran (cahier, section 7.8). Le budget du jour, qui passe par Monitor et ShieldAction, n'en dépend pas.
 - **Signal d'alerte.** Pas de réponse au 18 décembre.
 - **Responsable.** Décideur (titulaire du compte Apple).
 
@@ -46,7 +46,7 @@
   2. Note pour l'examinateur préparée dès décembre : vidéo du parcours, autorisation individuelle, apps toujours ouvertes, gratuité de tout ce qui utilise Temps d'écran (règle 4.10), vocabulaire non médical.
   3. Demande de **revue accélérée** en citant le Ramadan comme événement daté.
   4. Prévoir **un cycle de refus**. La date limite absolue de soumission est le **20 janvier** ; au-delà, le lancement iOS avant le Ramadan devient improbable.
-  5. **Rejets automatiques (règle 2.5.1)** : des apps dûment autorisées à utiliser Temps d'écran ont été rejetées pour « API non publiques » ([forum 838802](https://developer.apple.com/forums/thread/838802), [forum 858509](https://developer.apple.com/forums/thread/858509)). Avant l'envoi : vérifier les droits de chaque extension (`codesign -d --entitlements`) et l'absence de cadre privé (`otool -L`). En cas de rejet, répondre dans le centre de résolution avec ces preuves, puis demander une assistance technique (TSI) si besoin.
+  5. **Rejets automatiques (règle 2.5.1)** : des apps dûment autorisées à utiliser Temps d'écran ont été rejetées pour « API non publiques » ([forum 838802](https://developer.apple.com/forums/thread/838802), [forum 858509](https://developer.apple.com/forums/thread/858509)). Avant l'envoi : vérifier les droits de chaque extension (`codesign -d --entitlements`), et avec `otool -L` qu'aucun widget ni framework dynamique ne lie FamilyControls, ManagedSettings ou DeviceActivity sans l'autorisation (piste de la communauté, non vérifiée). En cas de rejet, répondre dans le centre de résolution avec ces preuves, puis demander une assistance technique (TSI) si besoin.
   6. Après la première approbation, **sortie publique immédiate** : l'app gagne ses premières notes pendant Sha'ban. La précommande ne sert que s'il faut retenir la sortie, par exemple pour attendre Android ; elle donne alors un lien App Store pour la campagne et installe l'app le jour de la sortie.
 - **Signal d'alerte.** Aucune décision 10 jours après la soumission.
 - **Responsable.** Décideur.
@@ -122,7 +122,7 @@
 | 9 | Pass, programme Chawwal | doit être livré avant J28 |
 | 10 | Motifs au choix (écran 17) | Fès seul au lancement ; les autres motifs arrivent avec la carte de l'Aïd, avant J25 |
 | 11 | Budget du jour et ligne de base (cahier 7.8) | mise à jour pendant le Ramadan ; la friction et l'invitation tunnel restent |
-| 12 | « Mon temps d'écran » (extension Report sur iOS, écran sur Android) | mise à jour vers le 25 janvier ; à défaut, le guide vers Réglages, Temps d'écran |
+| 12 | « Mon temps d'écran » (extension Report sur iOS, écran sur Android) | mise à jour soumise vers le 25 janvier, sans garantie d'être en ligne avant J1 ; en attendant, le guide vers Réglages, Temps d'écran |
 
 - **Responsable.** Décideur.
 

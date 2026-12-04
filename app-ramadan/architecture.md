@@ -103,11 +103,12 @@ Un seul dépôt, créé sur un compte du décideur.
 | Monitor (`DeviceActivityMonitor`) | Pose et lève les boucliers de prière, recharge l'horizon de planification, reçoit les seuils tunnel. | oui |
 | ShieldConfiguration | Textes et couleurs des boucliers, lus dans la table partagée. | oui |
 | ShieldAction | Boutons du bouclier : « J'ai prié », « Poser le téléphone », « Sortie de secours », « Continuer » (friction), « Prolonger » et « Ce chiffre me semble faux » (budget). | oui |
-| Report (`DeviceActivityReport`) | Dessine la vue « Mon temps d'écran » (cahier, section 7.8) à partir des données du système. Lit l'App Group (jetons des apps à risque, budget, fenêtres du jour) ; ne peut rien écrire, rien envoyer, et l'app ne voit pas ce qu'elle affiche. Données à l'heure près, sur un mois environ après l'autorisation. | oui |
+| Report (`DeviceActivityReport`) | Dessine la vue « Mon temps d'écran » (cahier, section 7.8) à partir des données du système. Lit l'App Group (jetons des apps à risque, budget, fenêtres du jour) ; ne peut rien écrire, rien envoyer, et l'app ne voit pas ce qu'elle affiche. Données à l'heure près, sur un mois environ ; peut-être seulement depuis l'autorisation (non vérifié). Filtre `users: .all` (autorisation individuelle) ; un filtre `.iPhone` garde tous les iPhone du compte. | oui |
 | Widgets (WidgetKit) | Widget d'écran verrouillé, widget du cercle, contrôle Stop (iOS 18). | non, sauf si Stop écrit lui-même dans ManagedSettings (voir 5.2) |
 
 - Un **App Group** commun porte la table partagée.
 - Les identifiants sont créés tous en semaine 1, puis l'autorisation est demandée pour chacun (risque R1). Le Report a son propre identifiant, à créer avec les autres.
+- **Génération de la cible Report** : ni `react-native-device-activity` ni son fork de cibles (`@kingstinct/expo-apple-targets`) n'ont de type Report. Proposition : un plugin de configuration maison qui reprend le code du plugin Report d'`expo-screen-time` 0.4.0 (licence MIT), en gardant l'orthographe exacte du point d'extension `com.apple.deviceactivityui.report-extension`. Ajouter un second plugin de cibles risquerait de lire deux fois `targets/` (non vérifié). Décision d'architecture à prendre au démarrage (D-17).
 - **Noms des identifiants** : la bibliothèque `react-native-device-activity` génère les cibles Monitor, ShieldConfiguration et ShieldAction avec des suffixes qui lui sont propres (`<base>.ActivityMonitorExtension`, `.ShieldConfiguration`, `.ShieldAction`). Avant de créer les identifiants chez Apple, lancer `expo prebuild` une fois et relever chaque `PRODUCT_BUNDLE_IDENTIFIER` dans le projet Xcode généré. Sa commande de préparation recopie aussi ses fichiers dans `targets/` : régler `copyToTargetFolder: false` pour ne pas écraser le code de Mahla.
 - L'extension Monitor a une limite de mémoire basse : 6 Mo selon un développeur, chiffre non officiel. Elle ne lit que la table partagée, au format compact, et n'embarque aucune bibliothèque lourde.
 
@@ -151,14 +152,14 @@ C'est le composant le plus risqué (risque R4). Il est isolé, testé seul, puis
 | Pauses de prière, aujourd'hui et demain | 10 au plus (12 avec le découpage d'Isha) |
 | Fenêtres surveillées (tunnel) | 2 |
 | Gardes de Stop et de friction | 2 |
-| Budget du jour (seuil et avertissement à 5 minutes, sur la journée en cours) | 1, ou 2 pendant le passage à la journée suivante |
+| Budget du jour (seuil et avertissement à 5 minutes, sur la journée en cours) | 1, ou 2 pendant le passage à la journée suivante. La garde de 15 minutes de « Prolonger » prend la place de la garde de friction, inutile quand le budget est utilisé. |
 | Réserve | 2 au moins |
 
 - **Recharge de l'horizon** par l'app à chaque ouverture, et par l'extension Monitor à chaque `intervalDidStart` et `intervalDidEnd`.
 - **Garde contre les fins parasites** : arrêter ou relancer une activité déclenche `intervalDidEnd`. L'extension ignore une fin reçue plus d'une minute avant l'heure de fin inscrite dans la table. Une activité en cours n'est jamais relancée sous le même nom.
 - **Magasins nommés** : un `ManagedSettingsStore` par motif (`priere`, `stop`, `friction`, `budget`, `filtre`). Lever l'un ne touche pas aux autres. Quand le budget est utilisé, `budget` remplace `friction` jusqu'à la fin de la journée.
-- **Budget du jour** : un `DeviceActivityEvent` sur la sélection des apps à risque, seuil égal au budget, avec `warningTime` de 5 minutes. La journée va de Fajr à Fajr si le prototype (jour 2) montre que ce réarmement quotidien tient ; sinon, une activité répétitive de minuit à minuit. « Prolonger » ouvre une garde de 15 minutes, le minimum d'iOS.
-- **Seuils peu fiables** : des développeurs signalent des seuils déclenchés trop tôt, ou à usage compté deux fois. Avec `includesPastActivity`, le comptage part de l'heure ronde précédente. D'où « Ce chiffre me semble faux », qui lève le magasin `budget` pour la journée, et l'interrupteur RM-KS-05 par version d'iOS.
+- **Budget du jour** : un `DeviceActivityEvent` sur la sélection des apps à risque, seuil égal au budget, avec `warningTime` de 5 minutes. La journée va de Fajr à Fajr si le prototype (jour 2) montre que ce réarmement quotidien tient ; sinon, une activité répétitive de minuit à minuit. « Prolonger » ouvre une garde de 15 minutes, le minimum d'iOS. Le seuil est posé sans `includesPastActivity` : le premier jour, il compte depuis l'activation. Un changement de budget s'applique à la journée suivante, car relancer une activité en cours est interdit (garde contre les fins parasites) et remettrait son compteur à zéro.
+- **Seuils peu fiables** : des développeurs signalent des seuils déclenchés trop tôt, ou à usage compté deux fois. Avec `includesPastActivity`, le comptage part de l'heure ronde précédente. Un iPad ou un Mac qui partage Temps d'écran avec le même compte peut faire atteindre le seuil de l'iPhone (signalé sur les forums, [fil 857674](https://developer.apple.com/forums/thread/857674)). D'où « Ce chiffre me semble faux », qui lève le magasin `budget` pour la journée, et l'interrupteur RM-KS-05 par version d'iOS.
 - **Lecture des minutes** : l'app iOS ne lit aucune minute d'usage en V1 (EX-BUD-06). Seule l'extension Report les affiche. L'accès aux données exactes, ouvert dans l'Union européenne depuis iOS 26.4, est en V2 (cahier, section 22).
 - **Heure automatique** : `requireAutomaticDateAndTime` n'est posé que dans le magasin `priere`, pendant une pause (EX-VER-06).
 - **Pas de `denyAppRemoval` en V1.** Des réglages restés coincés après désinstallation sont signalés sur les forums d'Apple ([forum 818905](https://developer.apple.com/forums/thread/818905)).
@@ -185,7 +186,7 @@ Le principe vaut sur les deux plateformes : **en cas de doute, le blocage s'ouvr
 | Niveau | Cas |
 |---|---|
 | Tests unitaires de `core/` | Paris, 12°, 19/02/2027 : 06 h 43, 13 h 04, 15 h 48, 18 h 17, 19 h 26 ; Asr hanafite 16 h 30 (EX-VER-07). Passage de minuit. Changement d'heure du 28 mars 2027. Assouplir à 14 h, durcir à 14 h (EX-VER-03). Journée en Pause (EX-VER-10). Compteur qui ne décroît jamais, en tests de propriétés (EX-FEN-03). |
-| Appareils réels | 3 iPhone (iOS 18, 26.5, 27) et 4 Android (Samsung, Xiaomi, Tecno, Pixel), 7 jours d'usage normal, sans Xcode branché : aucun bouclier coincé, chaque pause posée et levée à la minute près. |
+| Appareils réels | 3 iPhone (iOS 18, 26.5, 27) et 4 Android (Samsung, Xiaomi, Tecno, Pixel), 7 jours d'usage normal, sans Xcode branché : aucun bouclier coincé, chaque pause posée et levée à la minute près. Budget du jour : seuil atteint à 5 minutes près, deux jours de suite ; un iPhone couplé à un Mac sous macOS 27, partage entre appareils activé, pour voir si l'usage du Mac compte. |
 
 ## 5. Le bouton Stop
 

@@ -81,7 +81,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 
 ### D-5. Durées de la pause Stop
 
-- **Constat.** Sur iOS, une surveillance d'activité dure au moins 15 minutes. Une pause Stop de 10 minutes se lève à l'heure prévue si l'app est ouverte ou si l'utilisateur touche « Rouvrir » sur le bouclier ; sinon, elle peut durer jusqu'à 15 minutes (`architecture.md`, section 5.3).
+- **Constat.** Sur iOS, une surveillance d'activité dure au moins 15 minutes. Une pause Stop de 10 minutes se lève à l'heure prévue si l'app est ouverte ou si l'utilisateur touche « Rouvrir » sur le bouclier ; sinon, elle peut durer jusqu'à 15 minutes (`architecture.md`, section 5.3). Une quatrième voie sera testée au jour 3 du prototype : une garde de 15 minutes avec un `warningTime` qui lève la pause à 10 minutes. Si elle marche, l'imprécision disparaît.
 - **Options.**
   - **5, 10, 20 ou 30 minutes**, 10 par défaut, avec l'imprécision ci-dessus.
   - **15, 20 ou 30 minutes**, 15 par défaut, sans imprécision.
@@ -173,7 +173,8 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   - Suggestion à − 20 % de la ligne de base (proposée), ou − 10 % pour un départ plus doux, ou aucune suggestion.
   - Journée de Fajr à Fajr, comme la Pause (proposée si le prototype la valide), ou de minuit à minuit, plus simple et plus fiable sur iOS.
   - Rangs 11 et 12 de l'ordre de coupe (proposés : ce sont les derniers ajouts et le Report coûte 6 à 8 jours de travail), ou plus haut, au détriment des motifs ou de la carte de l'Aïd.
-- **Recommandation.** Les valeurs proposées du registre (RM-BUD-01 à 09), et les rangs 11 et 12. Le meilleur essai connu sur des limites d'apps quotidiennes (Allcott et al., 2022) mesure environ 16 % de temps en moins sur les apps visées, dont une partie se reporte sur d'autres apps.
+- **Recommandation.** Les valeurs proposées du registre (RM-BUD-01 à 10), et les rangs 11 et 12. Le meilleur essai connu sur des limites d'apps quotidiennes (Allcott et al., 2022) mesure environ 16 % de temps en moins sur les apps visées, dont une partie se reporte sur d'autres apps. Mais ses limites fermaient l'app et se levaient mal sur le moment ; le budget de Mahla se prolonge après 2 minutes d'attente. L'effet attendu est donc plus faible, et incertain.
+- **Question technique liée.** Comment générer l'extension Report : plugin maison à partir du code d'`expo-screen-time` (licence MIT), recommandé, ou second plugin de cibles (`architecture.md`, section 3.2).
 - **Conséquence.** Le budget et la vue détaillée peuvent arriver en mise à jour pendant le Ramadan. Une extension de plus (Report) demande son identifiant et son autorisation Family Controls dès cette semaine.
 - **Fichiers.** `cahier-des-charges.md` section 7.8, `architecture.md` sections 3.2 et 4.2, `registre-des-modeles.md` (RM-BUD, RM-KS-05), `risques.md` R1 et R7, `recherche/temps-ecran-objectifs.md`.
 - **Échéance.** 18 décembre.
