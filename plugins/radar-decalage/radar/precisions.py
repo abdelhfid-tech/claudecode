@@ -64,8 +64,13 @@ def residual(subject: str, text: str, normalize: Callable[[str], str] = norm_u) 
     return re.sub(r"\s+", " ", out).strip()
 
 
+def _singular(word: str) -> str:
+    return word[:-1] if word.isascii() and len(word) > 3 and word[-1] in "sx" else word
+
+
 def _same_word(a: str, b: str) -> bool:
-    return a == b or (a.rstrip("sx") == b.rstrip("sx") and a.isascii() and b.isascii())
+    """Même mot, au pluriel près (« verre » et « verres », « jeu » et « jeux »)."""
+    return a == b or _singular(a) == _singular(b)
 
 
 def is_empty(text: str, bare: str) -> bool:
