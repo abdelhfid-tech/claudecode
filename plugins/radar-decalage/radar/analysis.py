@@ -213,7 +213,8 @@ def arrivals(store: RawStore, source: str = "apple_lookup", confirm: int = 2) ->
 
     Une absence n'est retenue qu'après `confirm` relevés négatifs consécutifs : une réponse
     vide ou un incident d'un jour ne fabrique pas de fausse « arrivée ». Une app disponible
-    dès le premier relevé n'a pas de date d'arrivée (elle est arrivée avant la collecte).
+    dès le premier relevé n'a pas de date d'arrivée (elle est arrivée avant la collecte), et
+    une app déjà vue disponible qui revient après un retrait est un retour, pas une arrivée.
     """
     return {(s["key"], s["zone"]): s["date"] for s in switches(store, source, confirm)["confirmees"]}
 
@@ -224,9 +225,14 @@ def switches(store: RawStore, source: str = "apple_lookup", confirm: int = 2,
 
     « confirmees » : après `confirm` relevés négatifs de suite (vraies arrivées datées) ;
     « a_verifier » : après moins de relevés négatifs (incident possible), jamais comptées
-    comme arrivées. Les jours où la vitrine n'a pas été relevée ne coupent pas la série.
+    comme arrivées ; « retours » : l'app avait déjà été vue disponible dans cette vitrine,
+    puis absente `confirm` relevés de suite (retrait puis retour, pas une arrivée). Une app
+    déjà vue disponible, absente un seul relevé, n'est nulle part : c'est un incident.
+    Les jours où la vitrine n'a pas été relevée ne coupent pas la série.
     """
     streak: dict[tuple[str, str], int] = {}
+    seen_available: set[tuple[str, str]] = set()
+    returns: list[dict[str, Any]] = []
     last_neg: dict[tuple[str, str], str] = {}
     confirmed_absent: set[tuple[str, str]] = set()
     confirmed: dict[tuple[str, str], dict[str, Any]] = {}
@@ -245,17 +251,22 @@ def switches(store: RawStore, source: str = "apple_lookup", confirm: int = 2,
                 if streak[k] >= confirm:
                     confirmed_absent.add(k)
                 continue
-            if k in confirmed_absent and k not in confirmed:
-                confirmed[k] = {"key": k[0], "zone": k[1], "date": d.isoformat(),
-                                "absences_avant": streak.get(k, 0), "derniere_absence": last_neg.get(k)}
+            entry = {"key": k[0], "zone": k[1], "date": d.isoformat(), "absences_avant": streak.get(k, 0),
+                     "derniere_absence": last_neg.get(k)}
+            if k in seen_available:
+                if k in confirmed_absent:
+                    returns.append(entry)
+            elif k in confirmed_absent and k not in confirmed:
+                confirmed[k] = entry
             elif streak.get(k, 0) and k not in confirmed:
-                unconfirmed[k] = {"key": k[0], "zone": k[1], "date": d.isoformat(),
-                                  "absences_avant": streak[k], "derniere_absence": last_neg.get(k)}
+                unconfirmed[k] = entry
+            seen_available.add(k)
             confirmed_absent.discard(k)
             streak[k] = 0
     order = lambda x: (x["date"], x["key"], x["zone"])  # noqa: E731
     return {"confirmees": sorted(confirmed.values(), key=order),
-            "a_verifier": sorted((u for k, u in unconfirmed.items() if k not in confirmed), key=order)}
+            "a_verifier": sorted((u for k, u in unconfirmed.items() if k not in confirmed), key=order),
+            "retours": sorted(returns, key=order)}
 
 
 def ranked_without_availability(store: RawStore, day: date | None = None,

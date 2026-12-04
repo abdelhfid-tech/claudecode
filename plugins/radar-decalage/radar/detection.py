@@ -230,7 +230,8 @@ def strength(app: str, zone: str, table: series.RankTable, today: date, cfg: dic
 
 
 def arrivals(store: RawStore, today: date, names: dict[str, str], recent_days: int = 7) -> dict[str, Any]:
-    """Arrivées confirmées (deux absences puis une présence) et bascules à vérifier."""
+    """Arrivées confirmées (deux absences puis une présence), bascules à vérifier, et retours (app déjà
+    vue disponible, retirée puis revenue : pas une arrivée)."""
     sw = analysis.switches(store, until=today)
     since = (today - timedelta(days=recent_days - 1)).isoformat()
 
@@ -241,7 +242,8 @@ def arrivals(store: RawStore, today: date, names: dict[str, str], recent_days: i
 
     return {"confirmees": [label(s) for s in sw["confirmees"]],
             "cette_semaine": [label(s) for s in sw["confirmees"] if s["date"] >= since],
-            "a_verifier": [label(s) for s in sw["a_verifier"] if s["date"] >= since]}
+            "a_verifier": [label(s) for s in sw["a_verifier"] if s["date"] >= since],
+            "retours": [label(s) for s in sw["retours"]]}
 
 
 def observed_frequency(avail: dict, priors: Priors, horizon: int, until: date, need: int = 2,
@@ -249,14 +251,15 @@ def observed_frequency(avail: dict, priors: Priors, horizon: int, until: date, n
     """{groupe de pays: [arrivées, cas suivis]} : apps confirmées absentes, arrivées dans les `horizon` jours ?
 
     Seuls comptent les cas dont l'issue est connue (horizon écoulé, relevé assez récent).
-    Ce sont les arrivées datées par le radar lui-même, pas les dates de sortie d'Apple.
+    Ce sont les arrivées datées par le radar lui-même, pas les dates de sortie d'Apple. Une app
+    déjà vue disponible avant son absence (retrait, puis retour éventuel) n'est pas un cas.
     """
     out: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     for (key, zone), pts in avail.items():
         group = priors.group_of(zone)
         if group is None or not key.startswith("ios:"):
             continue
-        streak, confirmed, arrival = 0, None, None
+        streak, confirmed, arrival, seen = 0, None, None, False
         for d, v in pts:
             if v == 0:
                 streak += 1
@@ -266,8 +269,8 @@ def observed_frequency(avail: dict, priors: Priors, horizon: int, until: date, n
                 arrival = d
                 break
             else:
-                streak = 0
-        if confirmed is None:
+                streak, seen = 0, True
+        if confirmed is None or seen:
             continue
         end = confirmed + timedelta(days=horizon)
         if end > until:

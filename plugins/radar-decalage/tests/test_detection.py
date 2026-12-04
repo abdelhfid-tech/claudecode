@@ -334,3 +334,19 @@ def test_a_journal_with_old_duplicates_is_read_without_new_ones(store, tmp_path)
     assert board["resolved"] == 1 and board["brier"] == pytest.approx((0.2 - 1) ** 2)
     assert board["by_version"]["det-nouvelle"]["brier"] == pytest.approx((0.6 - 1) ** 2)
     assert "en double" in render_board(board, [])
+
+
+def test_returns_do_not_enter_the_observed_frequency(tmp_path):
+    """Revue R3-3 : une app retirée puis revenue n'est pas une arrivée datée par le radar."""
+    start = date(2026, 1, 1)
+    avail = {("ios:neuve", "FR"): [(start, 0), (start + timedelta(days=7), 0), (start + timedelta(days=50), 1)],
+             ("ios:retour", "FR"): [(start - timedelta(days=7), 1), (start, 0), (start + timedelta(days=7), 0),
+                                    (start + timedelta(days=50), 1)],
+             ("ios:retiree", "FR"): [(start - timedelta(days=7), 1), (start, 0), (start + timedelta(days=7), 0),
+                                     (start + timedelta(days=120), 0)]}
+    assert detection.observed_frequency(avail, Priors(), 90, date(2026, 6, 1)) == {"UE_FR": [1, 1]}
+    st = RawStore(tmp_path / "data")
+    for d, v in ((date(2026, 11, 28), 1), (date(2026, 11, 29), 0), (date(2026, 12, 1), 0), (date(2026, 12, 3), 1)):
+        st.append("apple_lookup", [make_record("apple_lookup", "FR", "availability", "ios:7", v)], d)
+    arr = detection.arrivals(st, date(2026, 12, 4), {})
+    assert arr["confirmees"] == [] and [a["app"] for a in arr["retours"]] == ["7"]

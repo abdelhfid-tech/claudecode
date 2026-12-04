@@ -131,7 +131,7 @@ def test_switches_separate_confirmed_arrivals_from_single_negative(tmp_path):
     # didi : un seul relevé négatif en France avant la bascule : à vérifier, pas une arrivée.
     assert ("ios:didi", "FR") in unconfirmed and ("ios:muse", "FR") not in unconfirmed
     assert analysis.arrivals(store) == {("ios:muse", "FR"): "2026-12-03"}
-    assert analysis.switches(store, until=date(2026, 11, 29)) == {"confirmees": [], "a_verifier": []}
+    assert analysis.switches(store, until=date(2026, 11, 29)) == {"confirmees": [], "a_verifier": [], "retours": []}
 
 
 def test_ranked_apps_without_availability_are_counted(tmp_path):
@@ -170,3 +170,19 @@ def test_big_groups_seen_in_the_survey_are_not_small_publishers():
     assert analysis.is_chain(chain, "マツキヨココカラ公式アプリ", analysis.chain_patterns())
     assert analysis.is_independent("Petit Studio", big) is True
     assert analysis.is_independent("Ampère Studio", big) is True   # « amp » seul ne suffit pas
+
+
+def test_an_app_coming_back_is_a_return_not_an_arrival(tmp_path):
+    """Revue R3-3 : présente, retirée deux relevés, puis revenue (1, 0, 0, 1) : un retour, pas une arrivée."""
+    store = RawStore(tmp_path)
+    days = [date(2026, 11, 28), date(2026, 11, 29), date(2026, 11, 30), date(2026, 12, 1)]
+    fr = {"retour": [1, 0, 0, 1], "incident": [1, 0, 1, 1], "neuve": [0, 0, 1, 1]}
+    for i, d in enumerate(days):
+        put(store, d, "apple_lookup", [make_record("apple_lookup", "FR", "availability", f"ios:{app}", values[i])
+                                       for app, values in fr.items()])
+    out = analysis.switches(store)
+    assert [s["key"] for s in out["confirmees"]] == ["ios:neuve"]
+    assert [(s["key"], s["date"]) for s in out["retours"]] == [("ios:retour", "2026-12-01")]
+    # Déjà présente avant un seul relevé négatif : un incident de relevé, rien à vérifier.
+    assert out["a_verifier"] == []
+    assert analysis.arrivals(store) == {("ios:neuve", "FR"): "2026-11-30"}
