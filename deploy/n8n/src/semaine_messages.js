@@ -51,15 +51,17 @@ function vueEnsemble(v) {
 const messages = [];
 if (p.resume) messages.push(...decouper("Résumé de l'agent du lundi\n\n" + p.resume));
 
-if (!p.releve) {
+if (liste(p.messages).length) {
+  // Messages déjà composés par le radar (radar complet, état du relevé et alerte compris) : envoyés tels
+  // quels, même sans relevé de l'assortiment.
+  messages.push(...p.messages.flatMap((m) => decouper(m)));
+} else if (!p.releve) {
   messages.push(...assembler([
     `Plan de la semaine${p.semaine_du ? " du " + p.semaine_du : ""} : pas de relevé de l'assortiment.`,
     p.alerte || p.message || "La collecte du lundi n'a pas tourné, ou elle a échoué.",
     "À faire sur le serveur : radar-run collect --cadence weekly, puis radar-run semaine --post.",
     etatReleve(),
   ]));
-} else if (liste(p.messages).length) {
-  messages.push(...p.messages.flatMap((m) => decouper(m))); // messages déjà composés par le radar
 } else {
   messages.push(...assembler([
     `Plan de la semaine du ${p.semaine_du} (relevé du ${p.releve})` + (p.alerte ? `\nAttention : ${p.alerte}` : ""),

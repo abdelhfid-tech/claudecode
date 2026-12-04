@@ -335,6 +335,9 @@ await test("Semaine, messages du radar : nouvelle forme (résumé, alerte, état
   assert.match(sante, /État du relevé : tout est à jour/);
   const deja = (await messages(plan({ messages: ["un", "deux"] }))).map((x) => x.text);
   assert.deepEqual(deja, ["un", "deux"]);
+  // Sans relevé de l'assortiment, les messages du radar (vue d'ensemble, santé) partent aussi.
+  const sansReleve = (await messages(plan({ releve: null, messages: ["Radar du lundi", "État du relevé"] }))).map((x) => x.text);
+  assert.deepEqual(sansReleve, ["Radar du lundi", "État du relevé"]);
 });
 
 await test("Semaine, sans relevé ou essai -> un message, pas d'appel à Claude", async () => {
@@ -352,6 +355,9 @@ const sPrep = (await node("semaine", "Préparer la demande à Claude")(plan()))[
 
 await test("Semaine, préparer : requête conforme, commerce générique", async () => {
   const r = sPrep.request;
+  assert.match(r.system, /Écarte : l'actualité, le sport/);
+  const lourd = (await node("semaine", "Préparer la demande à Claude")(plan({ messages: ["x".repeat(9000)], sante: [{ source: "y" }] })))[0];
+  assert.ok(!lourd.request.messages[0].content.includes("x".repeat(100)) && !lourd.request.messages[0].content.includes('"sante"'));
   assert.equal(r.output_config.format.type, "json_schema");
   assert.match(r.system, /pour un commerce de Fès/);
   assert.match(r.system, /250 caractères au plus/);

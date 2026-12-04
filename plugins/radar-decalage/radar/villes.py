@@ -108,7 +108,7 @@ def table(store: RawStore, day: date | None = None, cfg: dict[str, Any] | None =
     cities = cfg.get("cities", [])
     pats = city_patterns(cities)
     excl = city_exclusions(cities)
-    labels = {c["id"]: c["label"] for c in cities}
+    labels = {c["id"]: c.get("label") or c["id"].capitalize() for c in cities}
     d, seen, warn = records(store, day)
     if not d:
         return []

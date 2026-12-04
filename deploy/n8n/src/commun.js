@@ -54,6 +54,7 @@ const NOMS_SOURCES = {
   gtrends_daily: "tendances du jour Google", apple_charts: "classements App Store", apple_lookup: "disponibilité des apps",
   autocomplete: "suggestions Google", autocomplete_assortiment: "relevé de l'assortiment", autocomplete_villes: "relevé ville par ville",
   autocomplete_produits: "radar produits", autocomplete_fiche: "fiches produits", google_play: "classements Google Play",
+  wikimedia_country: "pages Wikipédia par pays", veille_verrous: "veille des règles des plateformes", rss_medias: "presse métier",
 };
 function nomSource(source) {
   return NOMS_SOURCES[source] || source;

@@ -4,6 +4,8 @@ const item = $input.first().json;
 const s = item.settings;
 const plan = item.body || {};
 if (plan.test || !plan.releve) return [];
+// Claude n'a besoin ni des messages déjà composés ni du détail de la santé du relevé.
+const { messages: _messages, sante: _sante, ...pourClaude } = plan;
 
 const texte = { type: "string" };
 const SCHEMA = {
@@ -55,6 +57,9 @@ const system = [
   "  et l'initiative digitale la plus intéressante à tester ce mois, en trois phrases.",
   "",
   "Règles :",
+  "- Écarte : l'actualité, le sport, les résultats, les célébrités, la politique, les décès et les drames,",
+  "  tout ce qui vise des mineurs, les allégations de santé, les jeux d'argent et les paris, l'alcool et la nicotine,",
+  "  le conseil financier. Une tendance ou une app de ce genre ne sert pas d'idée de contenu.",
   "- N'invente aucun prix, aucun chiffre, aucune date ni citation : ce qui doit être vérifié va dans a_verifier.",
   "- Un produit marqué d'un risque (cosmétique, alimentaire, jouet, émail) : rappelle la vérification dans a_verifier.",
   "- Jamais de marque copiée ni le nom d'une marque sur un produit sans marque.",
@@ -70,7 +75,7 @@ const request = {
   fallbacks: "default",
   output_config: { effort: s.effort, format: { type: "json_schema", schema: SCHEMA } },
   system,
-  messages: [{ role: "user", content: "Plan de la semaine :\n" + JSON.stringify(plan, null, 1).slice(0, 60000) }],
+  messages: [{ role: "user", content: "Plan de la semaine :\n" + JSON.stringify(pourClaude, null, 1).slice(0, 60000) }],
 };
 
 return [{ json: { plan, request } }];
