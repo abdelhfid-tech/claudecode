@@ -8,6 +8,8 @@ moyenne_24_pleine = 30000     # 30 000 € en moyenne sur 24 mois, échecs compr
 [produits]
 # Marge supposée selon le risque repéré : hypothèse à remplacer par le vrai prix d'achat.
 marge_defaut = 0.4
+# Faisabilité plafonnée d'un produit qu'aucune famille ni aucun risque ne reconnaît : catégorie inconnue.
+faisabilite_inconnue = 0.5
 [produits.marge_par_risque]
 "électronique" = 0.15
 "contrefaçon" = 0.0

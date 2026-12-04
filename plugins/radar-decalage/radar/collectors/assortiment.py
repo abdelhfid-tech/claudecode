@@ -1,8 +1,9 @@
 """Relevé « assortiment » : chaque concept d'un commerce de Fès cherché à Fès, à Casablanca et au Maroc.
 
-Paramètres (familles, concepts, écosystème local) : config/assortiment.toml, ou la liste du
-commerçant dans <espace>/config/assortiment.toml. Environ 400 requêtes, une par seconde, sur le
-même point d'accès que l'autocomplétion par pays. Cadence hebdomadaire.
+Paramètres (familles, concepts, témoins, ville témoin, écosystème local) : config/assortiment.toml,
+ou la liste du commerçant dans <espace>/config/assortiment.toml, plus ses idées (« radar idee »).
+Environ 490 requêtes (8 minutes), une par seconde, sur le même point d'accès que l'autocomplétion
+par pays. Une requête identique à deux usages n'est posée qu'une fois. Cadence hebdomadaire.
 """
 
 from __future__ import annotations

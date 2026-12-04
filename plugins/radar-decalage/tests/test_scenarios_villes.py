@@ -1,6 +1,7 @@
 """Scénarios (seul, petit et amplifié par l'IA, agence), lecture des revenus, plafonds de statut,
 suivi ville par ville et petits éditeurs d'apps."""
 
+import re
 from dataclasses import replace
 from datetime import date
 
@@ -90,12 +91,30 @@ CITIES = [
 ]
 
 
-def test_city_queries_cross_trends_and_trades_with_a_cap():
-    terms = [{"id": "padel", "fr": ["padel"]}, {"id": "us_only", "en": ["x"]}]
+def test_city_queries_put_trades_first_and_never_cut_a_subject_silently():
+    terms = [{"id": "padel", "fr": ["padel"]}, {"id": "us_only", "en": ["x"]}, {"id": "blotato", "fr": ["blotato"]}]
     q = plan_city_queries(terms, ["riad"], CITIES, 10)
-    assert [x["query"] for x in q] == ["padel casablanca", "padel fès", "riad casablanca", "riad fès"]
-    assert q[2]["kind"] == "metier" and q[2]["id"] == "metier-riad"
-    assert len(plan_city_queries(terms, ["riad"], CITIES, 3)) == 3
+    assert [x["query"] for x in q] == ["riad casablanca", "riad fès", "padel casablanca", "padel fès",
+                                       "blotato casablanca", "blotato fès"]
+    assert q[0]["kind"] == "metier" and q[0]["id"] == "metier-riad"
+    dropped = []
+    capped = plan_city_queries(terms, ["riad"], CITIES, 3, dropped=dropped)
+    assert [x["query"] for x in capped] == ["riad casablanca", "riad fès"]   # un sujet entier ou rien
+    assert dropped == ["padel", "blotato"]
+    assert "blotato" not in {x["label"] for x in plan_city_queries(terms, ["riad"], CITIES, 10, skip=["blotato"])}
+
+
+def test_collector_reports_what_the_cap_left_out(monkeypatch):
+    from types import SimpleNamespace
+
+    from radar.collectors.villes import AutocompleteVilles
+
+    client = SimpleNamespace(request=lambda url: SimpleNamespace(ok=True, body=b'["q",[]]', status=200, error=None))
+    ctx = SimpleNamespace(client=client, terms=[{"id": "padel", "fr": ["padel"]}], zone_ok=lambda z: True, now=None,
+                          source_config={"cities": CITIES, "trades": ["riad"], "max_queries": 2})
+    res = AutocompleteVilles().collect(ctx)
+    assert res.units_total == 2 and res.units_ok == 2
+    assert any("plafond de 2 requêtes atteint" in e and "padel" in e for e in res.errors)
 
 
 def city_rec(subject, city, query, suggestions, kind="tendance"):
@@ -113,6 +132,7 @@ def test_city_status_ignores_false_friends_and_reads_the_lag(tmp_path):
         city_rec("pilates reformer", "fes", "pilates reformer fès",
                  ["pilates reformer fes", "pilates reformer fessier", "reformer pilates festival city"]),
         city_rec("matcha", "fes", "matcha fès", ["match fès aujourd hui", "matcha fes", "matcha fes maroc"]),
+        city_rec("matcha", "casablanca", "matcha casablanca", ["matcha casablanca", "matcha casablanca prix"]),
         city_rec("agence ia", "fes", "agence ia fès", ["agence immobiliere a fes"], kind="metier"),
         city_rec("vinted", "casablanca", "vinted casablanca",
                  ["vinted casablanca", "vinted casablanca t shirt", "pull casablanca vinted"]),
@@ -121,7 +141,8 @@ def test_city_status_ignores_false_friends_and_reads_the_lag(tmp_path):
     rows = {(r["sujet"], r["ville_id"]): r for r in villes.table(store, cfg=cfg)}
     assert rows[("pilates reformer", "casablanca")]["statut"] == "installée"
     assert rows[("pilates reformer", "fes")]["statut"] == "à peine"          # « fessier », « festival » écartés
-    assert rows[("matcha", "fes")]["statut"] == "en train d'arriver"         # « match fès » écarté
+    assert rows[("matcha", "fes")]["statut"] == "à peine"                    # « match fès » écarté, « fes maroc » vide
+    assert rows[("matcha", "casablanca")]["statut"] == "en train d'arriver"
     assert rows[("agence ia", "fes")]["statut"] == "absente"                 # agence immobilière ≠ agence IA
     assert rows[("agence ia", "fes")]["type"] == "Métier local"
     assert rows[("vinted", "casablanca")]["statut"] == "à peine"            # la marque Casablanca, pas la ville
@@ -150,3 +171,27 @@ def test_gaps_mark_small_publishers(tmp_path):
     assert rows["Muse"]["publisher"] == "Meta Platforms, Inc."
     only = analysis.gaps(store, d, independent_only=True)
     assert [r["name"] for r in only] == ["Tiny Habit"]
+
+
+def test_short_words_must_be_whole_words_and_plurals_are_tolerated():
+    pat = re.compile(r"\bcasa(blanca)?\b")
+    assert villes.local_suggestions("agence ia", pat, ["agence iam casablanca", "agence ia casablanca prix"]) == \
+        ["agence ia casablanca prix"]
+    assert villes.local_suggestions("formation ia", re.compile(r"\blyon\b"), ["formation iae lyon"]) == []
+    assert villes.status("chatgpt", "chatgpt fès", ["fes chatgpt", "chatgpt fes maroc"]) == ("à peine", [])
+    from radar.precisions import classify
+    lec = classify("verres a the", "verres a the casablanca", ["verre a the casablanca", "theiere casablanca"], pat)
+    assert lec.niveau == 1 and lec.vides == ["verre a the casablanca"]       # le singulier compte, « theiere » non
+
+
+def test_a_cut_city_survey_reuses_last_week_and_warns(tmp_path):
+    from radar.storage import RunLog
+    store = RawStore(tmp_path)
+    week1 = [city_rec(s, c, f"{s} {c}", [f"{s} {c} prix", f"{s} {c} club", f"{s} {c} avis"])
+             for s in ("padel", "hyrox") for c in ("casablanca", "fes")]
+    store.append("autocomplete_villes", week1, date(2026, 11, 30))
+    store.append("autocomplete_villes", week1[:1], date(2026, 12, 7))
+    RunLog(tmp_path).append({"ts": "2026-12-07T05:00:00Z", "source": "autocomplete_villes", "units_total": 4, "units_ok": 1})
+    rows = villes.table(store, cfg={"cities": CITIES})
+    assert len(rows) == 4 and sum(1 for r in rows if r["repris_du"] == "2026-11-30") == 3
+    assert "incomplet" in rows[0]["avertissement"]

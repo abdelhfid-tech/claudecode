@@ -294,7 +294,13 @@ def cmd_villes(args: argparse.Namespace) -> int:
     from . import villes
 
     rows = villes.table(RawStore(paths.data_dir()))
+    warn = next((r["avertissement"] for r in rows if r.get("avertissement")), None)
+    if warn and not args.json:
+        print(f"Attention : {warn}\n")
     if args.decalage:
+        if ":" not in args.decalage:
+            print("Écrivez deux villes séparées par deux-points, par exemple : --decalage casablanca:fes", file=sys.stderr)
+            return 2
         leader, follower = args.decalage.split(":", 1)
         out = villes.lags(rows, leader, follower)
         if args.json:
@@ -312,22 +318,31 @@ def cmd_villes(args: argparse.Namespace) -> int:
 def cmd_assortiment(args: argparse.Namespace) -> int:
     from . import assortiment
 
-    store = RawStore(paths.data_dir())
-    rows = assortiment.table(store)
-    fams = assortiment.families(rows)
-    eco = assortiment.ecosystem(store)
+    out = assortiment.releve(RawStore(paths.data_dir()), today=datetime.now(timezone.utc).date())
+    rows, fams, eco = out["concepts"], out["familles"], out["ecosysteme"]
     if args.famille:
+        known = {f["famille"] for f in fams}
+        if args.famille not in known:
+            print(f"Famille inconnue : « {args.famille} ». Familles du relevé : {', '.join(sorted(known)) or 'aucune'}.",
+                  file=sys.stderr)
+            return 2
         rows = [r for r in rows if r["famille"] == args.famille]
     if args.json:
-        print(json.dumps({"concepts": rows, "familles": fams, "ecosysteme": eco}, ensure_ascii=False, indent=1))
+        print(json.dumps({**out, "concepts": rows}, ensure_ascii=False, indent=1))
         return 0
+    header = [f"Attention : {out['avertissement']}" if out["avertissement"] else "",
+              out["detection"].get("message", "") if out["detection"] else ""]
     if args.ecosysteme:
+        for h in header:
+            if h:
+                print(h)
         for e in eco:
-            print(f"{e['role'][:28]:28} {e['terme'][:22]:22} {e['statut']:>18}  {e['precisions'][:100]}")
+            names = f"  noms : {', '.join(e['noms'])}" if e.get("noms") else ""
+            print(f"{e['role'][:28]:28} {e['terme'][:22]:22} {e['statut']:>18}  {e['precisions'][:100]}{names}")
         if not eco:
             print("Aucun relevé de l'écosystème : lancez « collect --only autocomplete_assortiment --cadence weekly ».")
         return 0
-    print(assortiment.render(rows, fams, eco))
+    print(assortiment.render(rows, fams, eco, header))
     return 0
 
 
@@ -386,10 +401,17 @@ def cmd_scores(args: argparse.Namespace) -> int:
 def cmd_produits(args: argparse.Namespace) -> int:
     from . import produits
 
-    rows = produits.table(RawStore(paths.data_dir()))
+    store, cfg = RawStore(paths.data_dir()), produits.load_config()
+    snap = produits.snapshot(store, None, cfg)
+    rows = produits.table(store, cfg=cfg, snap=snap)
     if args.fes:
-        rows = [r for r in rows if r["verdict"] == "Installé à Casablanca, pas encore à Fès"]
-    print(json.dumps(rows, ensure_ascii=False, indent=1) if args.json else produits.render(rows))
+        rows = [r for r in rows if r["verdict"] == produits.V_CASA]
+    if args.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=1))
+        return 0
+    if snap.get("avertissement"):
+        print(f"Attention : {snap['avertissement']}\n")
+    print(produits.render(rows))
     return 0
 
 

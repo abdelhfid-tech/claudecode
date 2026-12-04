@@ -7,6 +7,10 @@ Le même relevé porte sur des métiers locaux (riad, école privée…) pour ch
 
 Cadence hebdomadaire (`collect --cadence weekly`) : environ 250 requêtes, une par seconde.
 Même point d'accès que l'autocomplétion par pays (suggestqueries.google.com, sans robots.txt).
+
+Plafond (`max_queries`) : les métiers locaux passent avant les tendances, un sujet est relevé dans
+toutes les villes ou pas du tout, et ce qui dépasse le plafond est écrit dans le journal (plus de
+coupe silencieuse). `ignorer` retire des sujets vides partout (réglage de l'espace de travail).
 """
 
 from __future__ import annotations
@@ -27,18 +31,31 @@ def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", plain).strip("-")
 
 
+def city_subjects(terms: list[dict[str, Any]], trades: list[str], skip: list[str] | tuple[str, ...] = ()) -> list[dict[str, Any]]:
+    """Métiers locaux d'abord (cibles du commerce), puis tendances suivies (variante française)."""
+    ignored = {slug(x) for x in skip}
+    subjects = [{"id": f"metier-{slug(m)}", "label": m, "kind": "metier"} for m in trades]
+    subjects += [{"id": t["id"], "label": t["fr"][0], "kind": "tendance"} for t in terms if t.get("fr")]
+    return [s for s in subjects if slug(s["label"]) not in ignored and slug(s["id"]) not in ignored]
+
+
 def plan_city_queries(terms: list[dict[str, Any]], trades: list[str], cities: list[dict[str, Any]],
-                      max_queries: int) -> list[dict[str, Any]]:
-    """Tendances suivies (variante française) puis métiers locaux, croisés avec chaque ville."""
-    subjects = [{"id": t["id"], "label": t["fr"][0], "kind": "tendance"} for t in terms if t.get("fr")]
-    subjects += [{"id": f"metier-{slug(m)}", "label": m, "kind": "metier"} for m in trades]
+                      max_queries: int, skip: list[str] | tuple[str, ...] = (),
+                      dropped: list[str] | None = None) -> list[dict[str, Any]]:
+    """Métiers puis tendances, croisés avec chaque ville, sans dépasser `max_queries`.
+
+    Un sujet est relevé dans toutes les villes ou pas du tout ; les sujets qui ne tiennent pas sous le
+    plafond sont ajoutés à `dropped` pour être signalés.
+    """
     queries = []
-    for sub in subjects:
-        for city in cities:
-            queries.append({**sub, "city": city["id"], "zone": city["zone"], "gl": city["gl"],
-                            "hl": city.get("hl", "fr"), "query": f"{sub['label']} {city['query']}"})
-            if len(queries) >= max_queries:
-                return queries
+    for sub in city_subjects(terms, trades, skip):
+        batch = [{**sub, "city": city["id"], "zone": city["zone"], "gl": city["gl"],
+                  "hl": city.get("hl", "fr"), "query": f"{sub['label']} {city['query']}"} for city in cities]
+        if len(queries) + len(batch) > max_queries:
+            if dropped is not None:
+                dropped.append(sub["label"])
+            continue
+        queries += batch
     return queries
 
 
@@ -51,7 +68,13 @@ class AutocompleteVilles(Collector):
         res = Result()
         cfg = ctx.source_config
         cities = [c for c in cfg.get("cities", []) if ctx.zone_ok(c["zone"])]
-        queries = plan_city_queries(ctx.terms, cfg.get("trades", []), cities, int(cfg.get("max_queries", 260)))
+        dropped: list[str] = []
+        queries = plan_city_queries(ctx.terms, cfg.get("trades", []), cities, int(cfg.get("max_queries", 260)),
+                                    cfg.get("ignorer", []), dropped)
+        if dropped:   # signalé dans le journal et à l'écran, sans compter comme une requête en échec
+            res.errors.append(f"plafond de {cfg.get('max_queries', 260)} requêtes atteint : {len(dropped)} sujets non relevés "
+                              f"({', '.join(dropped[:8])}{'…' if len(dropped) > 8 else ''}) ; relevez max_queries "
+                              "ou ajoutez des sujets à « ignorer »")
         for q in queries:
             r = ctx.client.request(GOOGLE.format(hl=q["hl"], gl=q["gl"], q=quote(q["query"])))
             label = f"google {q['city']} « {q['query']} »"

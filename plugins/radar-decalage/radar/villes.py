@@ -6,17 +6,24 @@ La suggestion nue (« padel fès ») montre qu'on cherche le sujet dans la ville
 
 Statuts : installée (3 précisions ou plus), en train d'arriver (1 ou 2), à peine (la seule
 recherche nue), absente (rien). Les faux amis sont écartés : « fès » ne compte pas dans
-« festival » ou « fessier », et « match fès » ne compte pas pour « matcha ».
+« festival » ou « fessier », et « match fès » ne compte pas pour « matcha ». Une précision vide
+(« matcha fes maroc », « fes chatgpt ») vaut la recherche nue ; un mot court du sujet doit être un
+mot entier (« agence iam » ne compte pas pour « agence ia ») : voir radar/precisions.py.
+
+Un relevé coupé en route est complété, ville par ville, avec le relevé précédent (champ « repris_du ») ;
+une case jamais relevée s'affiche « ? », jamais « absente ».
 """
 
 from __future__ import annotations
 
 import re
 import unicodedata
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from . import settings
+from .couverture import run_coverage
+from .precisions import classify
 from .storage import RawStore
 
 SOURCE = "autocomplete_villes"
@@ -40,36 +47,59 @@ def city_exclusions(cities: list[dict[str, Any]]) -> dict[str, re.Pattern[str] |
 
 def local_suggestions(subject: str, city_re: re.Pattern[str], suggestions: list[str],
                       exclude: re.Pattern[str] | None = None) -> list[str]:
-    """Suggestions qui citent la ville (mot entier) et chaque mot du sujet (en début de mot).
+    """Suggestions qui citent la ville (mot entier) et chaque mot du sujet.
 
     « agence immobilière à fès » ne compte pas pour « agence ia », ni « match fès » pour « matcha ».
     """
-    tokens = norm(subject).split()
-    out = []
-    for s in suggestions:
-        n = norm(s)
-        if exclude is not None and exclude.search(n):
-            continue
-        if city_re.search(n) and all(re.search(rf"\b{re.escape(t)}", n) for t in tokens):
-            out.append(s)
-    return out
+    local = set(classify(subject, subject, suggestions, city_re, exclude, normalize=norm).locales)
+    return [s for s in suggestions if s in local]
 
 
 def status(subject: str, query: str, local: list[str]) -> tuple[str, list[str]]:
-    bare = norm(query)
-    precisions = [s for s in local if norm(s) != bare]
-    if len(precisions) >= 3:
-        return "installée", precisions
-    if precisions:
-        return "en train d'arriver", precisions
-    if local:
-        return "à peine", []
-    return "absente", []
+    """Statut d'un sujet dans une ville, à partir de ses suggestions locales (précisions vides écartées)."""
+    lec = classify(subject, query, local, re.compile(r"."), normalize=norm)
+    names = {3: "installée", 2: "en train d'arriver", 1: "à peine", 0: "absente"}
+    return names[lec.niveau], lec.precisions
 
 
 def latest_day(store: RawStore, day: date | None = None) -> date | None:
     days = [d for d in store.days(SOURCE) if day is None or d <= day]
     return days[-1] if days else None
+
+
+def _read_day(store: RawStore, d: date) -> dict[tuple[str, str], dict[str, Any]]:
+    out = {}
+    for r in store.read(SOURCE, d):
+        if r.get("kind") == "suggest_city":
+            meta = r.get("meta", {})
+            out[(meta.get("subject", ""), meta.get("city"))] = {**r, "jour": d.isoformat()}
+    return out
+
+
+def records(store: RawStore, day: date | None = None) -> tuple[date | None, dict[tuple[str, str], dict[str, Any]], str | None]:
+    """Dernier relevé, complété case par case avec le relevé précédent quand il a été coupé en route
+    (moins de 90 % de requêtes réussies au journal, ou, sans journal, moins de 90 % des cases du
+    relevé d'avant). Renvoie aussi l'avertissement à afficher."""
+    d = latest_day(store, day)
+    if not d:
+        return None, {}, None
+    seen = _read_day(store, d)
+    older = [x for x in store.days(SOURCE) if d - timedelta(days=14) <= x < d]
+    if not older:
+        return d, seen, None
+    prev = _read_day(store, older[-1])
+    coverage = run_coverage(store, SOURCE, d)        # d'après le journal d'exécution, s'il existe
+    partial = coverage < 0.9 if coverage is not None else len(seen) < 0.9 * len(prev)
+    if not prev or not partial:
+        return d, seen, None
+    filled = 0
+    for k, r in prev.items():
+        if k not in seen:
+            seen[k] = r
+            filled += 1
+    warn = (f"Relevé ville par ville du {d.isoformat()} incomplet : {len(seen) - filled} cases sur {len(prev)} ; "
+            f"{filled} reprises du relevé du {older[-1].isoformat()}.")
+    return d, seen, warn
 
 
 def table(store: RawStore, day: date | None = None, cfg: dict[str, Any] | None = None) -> list[dict[str, Any]]:
@@ -79,24 +109,25 @@ def table(store: RawStore, day: date | None = None, cfg: dict[str, Any] | None =
     pats = city_patterns(cities)
     excl = city_exclusions(cities)
     labels = {c["id"]: c["label"] for c in cities}
-    d = latest_day(store, day)
+    d, seen, warn = records(store, day)
     if not d:
         return []
+    names = {3: "installée", 2: "en train d'arriver", 1: "à peine", 0: "absente"}
     rows: dict[tuple[str, str], dict[str, Any]] = {}
-    for r in store.read(SOURCE, d):
-        if r.get("kind") != "suggest_city":
-            continue
-        meta = r.get("meta", {})
-        city = meta.get("city")
+    for (subject, city), r in seen.items():
         if city not in pats:
             continue
-        local = local_suggestions(meta.get("subject", ""), pats[city], r.get("value") or [], excl.get(city))
-        st, precisions = status(meta.get("subject", ""), meta.get("query", ""), local)
-        rows[(meta.get("subject", ""), city)] = {
-            "sujet": meta.get("subject", ""), "type": "Métier local" if meta.get("kind") == "metier" else "Tendance",
+        meta = r.get("meta", {})
+        lec = classify(subject, meta.get("query", ""), r.get("value") or [], pats[city], excl.get(city), normalize=norm)
+        st = names[lec.niveau]
+        rows[(subject, city)] = {
+            "sujet": subject, "type": "Métier local" if meta.get("kind") == "metier" else "Tendance",
             "ville": labels.get(city, city), "ville_id": city, "zone": r.get("zone", ""), "statut": st,
-            "niveau": STATUS_ORDER[st], "precisions": " ; ".join(precisions[:5]), "nb_precisions": len(precisions),
+            "niveau": STATUS_ORDER[st], "precisions": " ; ".join(lec.precisions[:5]), "nb_precisions": len(lec.precisions),
             "releve": d.isoformat(),
+            # Champs ajoutés : Google a-t-il répondu, case reprise d'un relevé précédent, relevé incomplet.
+            "mesure": lec.mesuree, "repris_du": r["jour"] if r["jour"] != d.isoformat() else None,
+            "avertissement": warn,
         }
     order = {c["id"]: i for i, c in enumerate(cities)}
     return sorted(rows.values(), key=lambda x: (x["type"], x["sujet"], order.get(x["ville_id"], 99)))

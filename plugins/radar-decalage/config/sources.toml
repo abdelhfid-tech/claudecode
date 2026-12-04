@@ -96,14 +96,20 @@ max_queries = 260
 cities = [
   { id = "paris", label = "Paris", zone = "FR", gl = "fr", query = "paris", match = "\\bparis\\b" },
   { id = "lyon", label = "Lyon", zone = "FR", gl = "fr", query = "lyon", match = "\\blyon\\b" },
-  { id = "casablanca", label = "Casablanca", zone = "MA", gl = "ma", query = "casablanca", match = "\\bcasa(blanca)?\\b", exclude = "\\b(t ?shirt|shirt|pull|chemise|sweat|hoodie|casablancas|paris casablanca)\\b" },
+  # exclude : la marque de mode Casablanca, le chanteur Julian Casablancas, le déodorant indonésien
+  # « Casablanca » (hitam, biru, putih, pria, wanita), la gamme de carrelage (tile, 4x4) et un parfum.
+  { id = "casablanca", label = "Casablanca", zone = "MA", gl = "ma", query = "casablanca", match = "\\bcasa(blanca)?\\b", exclude = "\\b(t ?shirt|shirt|pull|chemise|sweat|hoodie|casablancas|paris casablanca|hitam|biru|putih|pria|wanita|tiles?|4x4|2x6|2x2|trapezoid|body mist|cologne)\\b" },
   { id = "rabat", label = "Rabat", zone = "MA", gl = "ma", query = "rabat", match = "\\brabat\\b" },
   { id = "marrakech", label = "Marrakech", zone = "MA", gl = "ma", query = "marrakech", match = "\\bmarrakec?h\\b" },
   { id = "fes", label = "Fès", zone = "MA", gl = "ma", query = "fès", match = "\\bfes\\b" },
   { id = "tanger", label = "Tanger", zone = "MA", gl = "ma", query = "tanger", match = "\\btanger\\b" },
 ]
-# Métiers locaux suivis ville par ville (cibles possibles d'une offre spécialisée).
+# Métiers locaux suivis ville par ville (cibles possibles d'une offre spécialisée). Ils passent avant
+# les tendances sous le plafond max_queries ; ce qui dépasse le plafond est signalé dans le journal.
 trades = ["riad", "école privée", "clinique", "salle de sport", "agence immobilière", "coworking", "formation ia", "agence ia"]
+# Sujets à ne plus relever ville par ville (vides partout depuis plusieurs relevés) : à remplir dans
+# <espace>/config/sources.toml, par exemple ignorer = ["blotato"].
+ignorer = []
 
 [source.autocomplete_produits]
 family = "search"
