@@ -31,7 +31,7 @@ Plan semaine par semaine, du 4 décembre 2026 à la fin du Pass (J90). Il compl�
 | **Gratuit pendant le Ramadan** | « Tout le Ramadan est gratuit. » | La plupart des concurrents vendent un abonnement, parfois obligatoire. |
 
 **Fiche des stores, à tester.**
-- Nom : « Mahla : cinq départs par jour » (29 caractères), sous réserve de D-4. Le nom composé distingue aussi l'app de « Mahlan: One Minute a Day ».
+- Nom : « Mahla : cinq départs par jour » (29 caractères), sous réserve de D-4. Le nom composé distingue aussi l'app de « Mahlan: One Minute a Day » (App Store) et de « Mahlan: Short Screen Breaks » (Google Play), voir D-4.
 - Sous-titre (App Store) : « Ramadan, prière et écrans », dès la soumission iOS de P4. Le sous-titre ne change qu'avec une nouvelle version relue par Apple.
 - Mots-clés à mesurer avec un outil d'ASO avant le 15 décembre : ramadan, prière, salat, adhan, écran, scroll, habitudes, tabac, focus. Les volumes de recherche en français ne sont pas connus.
 - Pas de vocabulaire explicite (« porno ») ni médical dans les champs visibles (`cahier-des-charges.md`, section 15).
