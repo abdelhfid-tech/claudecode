@@ -1,0 +1,160 @@
+# Décisions à prendre
+
+Les questions que seul le décideur peut trancher. L'agent propose, le décideur décide. Une décision prise est datée ici, puis reportée dans le fichier concerné (et dans le registre si elle touche un seuil).
+
+- **Date** : 4 décembre 2026.
+- **Lecture** : les décisions sont classées par échéance. Celles de la première ligne commandent le calendrier : sans elles, le lancement avant le Ramadan devient improbable.
+
+## 1. Vue d'ensemble
+
+| ID | Question | Recommandation | Qui tranche | Échéance | Statut |
+|---|---|---|---|---|---|
+| D-2 | Comptes des stores et statut de l'éditeur | deux voies en parallèle : comptes rapides maintenant, société ensuite | décideur | **11 décembre** | ouverte |
+| D-4 | Nom de l'app | garder « Mahla » comme nom de travail, identifiants techniques neutres, recherche de marque avant toute campagne | décideur | **identifiants : cette semaine ; nom public : 18 décembre** | ouverte |
+| D-1 | Plateformes pour le Ramadan 2027 | iOS et Android | décideur | 11 décembre | ouverte |
+| D-8 | Stack | React Native avec Expo ; repli SwiftUI si le prototype du jour 1 échoue | décideur, après le prototype | 11 décembre | ouverte |
+| D-5 | Durées de la pause Stop | 10 minutes par défaut, ou 5, 20, 30 ; passer à 15, 20, 30 si le prototype montre une gêne | décideur, après le prototype | 11 décembre | ouverte |
+| D-13 | Versions minimales | iOS 18, Android 8.0 (API 26) | décideur | 11 décembre | ouverte |
+| D-3 | Âge minimum et mode parental | 16 ans et plus ; Alcool et Regard à 18 ans ; aucun mode parental | décideur, juriste | 18 décembre | ouverte |
+| D-6 | Méthode de calcul présélectionnée | aucune : la question est obligatoire | décideur, référent religieux | 18 décembre | ouverte |
+| D-11 | Repérage de sécurité alcool | quatre questions sans score | décideur, addictologue, juriste | 18 décembre | ouverte |
+| D-12 | Indicateurs d'usage | aucun indicateur envoyé par l'app | décideur | 18 décembre | ouverte |
+| D-14 | Transfert de l'app vers le compte de la société | demander à Apple avant de choisir le compte de publication | décideur | 18 décembre | ouverte |
+| D-10 | Cercle au lancement ou en mise à jour | au lancement si l'AIPD est prête le 10 janvier, sinon en mise à jour | décideur, juriste | 10 janvier | ouverte |
+| D-9 | Formule payante | Pass de 60 jours, « paie ce que tu peux » | décideur | 25 janvier | ouverte |
+| D-7 | Partenariat Mawaqit | prendre contact, sans en dépendre | décideur | sans échéance bloquante | ouverte |
+| D-15 | Étude volontaire après le Ramadan | oui, avec une équipe universitaire | décideur | 25 janvier pour la prise de contact | ouverte |
+
+## 2. Le détail
+
+### D-1. Plateformes
+
+- **Question.** Sort-on sur iOS et sur Android pour le Ramadan 2027, ou sur une seule plateforme ?
+- **Options.**
+  - iOS et Android.
+  - iOS seul : moins de travail, mais un public francophone et maghrébin où Android pèse lourd est laissé de côté.
+  - Android seul : aucune dépendance à l'autorisation d'Apple, mais la presse et les créateurs sont surtout sur iPhone.
+- **Recommandation : les deux.** Android est l'endroit où la concurrence est la plus faible (`recherche/concurrence-nom.md`), et il porte le verrou complet si l'autorisation d'Apple tarde (plan B de R1).
+- **Conséquence.** Deux moteurs de blocage à tester ; le test fermé de Google Play doit démarrer au plus tard le 26 décembre.
+- **Fichiers.** `architecture.md` section 1, `cahier-des-charges.md` section 6.8.
+
+### D-2. Comptes des stores et statut de l'éditeur
+
+- **Question.** Sous quel compte publier, et quand créer la société ?
+- **Constat.** Un compte Apple « organisation » exige une société, un numéro D-U-N-S et un domaine : début janvier au plus tôt, trop tard pour demander l'autorisation Family Controls (R1). Un compte individuel s'ouvre en quelques jours, mais il affiche le nom du fondateur sur les stores, et son adresse si l'app devient payante dans l'UE (statut « trader » du DSA). Un compte Google personnel récent doit passer un test fermé de 12 testeurs pendant 14 jours.
+- **Recommandation : deux voies en parallèle** (`risques.md`, R5).
+  - **Voie rapide, cette semaine** : un compte Apple existant ou individuel pour créer les identifiants et demander l'autorisation ; un compte Google et un test fermé lancé au plus tard le 26 décembre, avec 20 à 25 testeurs.
+  - **Voie société, en même temps** : SASU, domiciliation, D-U-N-S, domaine, comptes organisation. L'app est transférée après le Ramadan, si D-14 le permet.
+- **Conséquence si rien n'est décidé au 11 décembre.** Le verrou iOS ne sera probablement pas prêt pour le 8 février.
+- **Fichiers.** `risques.md` R5, `cahier-des-charges.md` section 20, `lancement.md` semaine 1.
+
+### D-3. Âge minimum et mode parental
+
+- **Question.** À partir de quel âge l'app est-elle ouverte, et peut-on imposer le verrou à un enfant ?
+- **Recommandation.**
+  - **16 ans et plus**, avec une porte d'âge déclarative et une classification 16+ sur les deux stores. En France, un mineur de moins de 15 ans a besoin du consentement d'un parent ; 16 ans évite ce cas sans exclure les lycéens.
+  - Modules **Alcool** et **Garder mon regard** réservés aux 18 ans et plus.
+  - **Aucun mode parental** : le verrou est toujours choisi par la personne qui l'utilise. C'est aussi la meilleure réponse à l'accusation d'« outil de pression communautaire » (R10).
+- **À vérifier.** Si le questionnaire de classification d'Apple donne une note plus élevée, elle prime.
+- **Fichiers.** `cahier-des-charges.md` section 2, `registre-des-modeles.md` RM-REG.
+
+### D-4. Nom de l'app
+
+- **Constat.**
+  - « **Junna** » est abandonné. GMBR Ltd (Londres) annonce sur getjunna.com une app iPhone « Junna » de verrou de prière, avec le même hadith (« le jeûne est une protection »). En France, junna.fr est déjà utilisé par un logiciel pour PME.
+  - « **Mahla** » (مَهْلاً, « doucement, attends ») est le nom de travail : c'est exactement le sens du bouton Stop.
+  - **Mais il a un quasi-homonyme.** Une app de bien-être « **Mahlan: One Minute a Day** » (مهلًا, le même mot arabe) est sortie sur l'App Store le 11 novembre 2026, en catégorie Santé et forme, avec des exercices de respiration. Ses notes sont encore à zéro. Sur l'App Store français, « Mahla » renvoie aussi deux apps dont les éditeurs portent ce prénom. Sur Google Play, rien d'approchant n'apparaît dans la recherche.
+  - mahla.com, mahla.app et mahla.fr sont pris ; mahlan.fr était libre le 4 décembre.
+  - **Non fait** : la recherche de marque (INPI, EUIPO, OMPI). L'agent de recherche n'a pas pu l'effectuer, ni interroger systématiquement les moteurs des stores pour les autres noms candidats.
+- **Options.**
+  - Garder « Mahla », avec un nom de fiche composé (« Mahla : cinq départs par jour ») qui le distingue de « Mahlan ».
+  - Choisir un autre nom dans la liste du rapport (Wiqaya, Lahza, Niyya…) : tous les mots arabes courts sont déjà pris en .com, la plupart en .app.
+  - Un nom français descriptif, plus facile à protéger comme marque complexe.
+- **Recommandation.**
+  1. **Cette semaine, ne pas attendre le nom** : les identifiants techniques (identifiant de l'app, des extensions, App Group) sont neutres et ne contiennent pas le nom, pour que la demande d'autorisation d'Apple parte tout de suite. Un identifiant changé plus tard relance la procédure.
+  2. **Avant le 18 décembre** : recherche de marque en classes 9 et 42 (et 41, 44 selon le contenu), par un conseil en propriété industrielle ou sur les bases publiques ; vérification sur les deux stores.
+  3. Nom public tranché le 18 décembre, avant toute vidéo, tout compte social ou toute nomination auprès d'Apple.
+- **Fichiers.** `cahier-des-charges.md` en-tête, `profil-du-projet.md`, `charte.md`, `risques.md` section 3.
+
+### D-5. Durées de la pause Stop
+
+- **Constat.** Sur iOS, une surveillance d'activité dure au moins 15 minutes. Une pause Stop de 10 minutes se lève à l'heure prévue si l'app est ouverte ou si l'utilisateur touche « Rouvrir » sur le bouclier ; sinon, elle peut durer jusqu'à 15 minutes (`architecture.md`, section 5.3).
+- **Options.**
+  - **5, 10, 20 ou 30 minutes**, 10 par défaut, avec l'imprécision ci-dessus.
+  - **15, 20 ou 30 minutes**, 15 par défaut, sans imprécision.
+- **Recommandation.** Garder 10 minutes par défaut si le prototype (jour 3) montre que la levée par « Rouvrir » est fluide. Sinon, passer à 15, 20 et 30.
+- **Conséquence.** Le registre (RM-STP-01) est mis à jour par le décideur.
+
+### D-6. Méthode de calcul présélectionnée
+
+- **Question.** Si l'utilisateur passe la question « Quelle mosquée ou quelle méthode suis-tu ? », quelle méthode applique-t-on ?
+- **Constat.** En France, l'heure de Fajr varie d'environ 35 à 40 minutes selon la méthode (06 h 43 avec 12°, 06 h 07 avec 18°, à Paris le 19 février 2027). L'heure de l'imsak en dépend. Présélectionner une méthode, c'est en présenter une comme la bonne (R10).
+- **Recommandation : aucune présélection.** La question est obligatoire ; la réponse « Je ne sais pas » ouvre un court texte d'aide neutre, puis demande de choisir.
+- **Qui tranche.** Le décideur, avec le référent religieux.
+- **Fichiers.** `cahier-des-charges.md` section 5.8, `registre-des-modeles.md` RM-VER-10.
+
+### D-7. Partenariat Mawaqit
+
+- **Constat.** Mawaqit diffuse les horaires de nombreuses mosquées. Son interface de programmation est privée, et un partenariat n'est pas vérifié.
+- **Recommandation.** Écrire à l'équipe de Mawaqit pour proposer un échange (horaires des mosquées, affiche « cinq départs par jour » sur les écrans des mosquées), sans en faire une condition du lancement. L'option « Ma mosquée » (saisie manuelle ou décalages) couvre le besoin en attendant.
+
+### D-8. Stack
+
+- **Recommandation : React Native avec Expo**, extensions Swift et service Kotlin natifs.
+- **Condition.** Le prototype du jour 1 doit poser et lever un bouclier à la minute près, depuis un client de développement Expo, sur trois iPhone. Sinon, iOS passe en SwiftUI natif et Android passe en périmètre réduit.
+- **Fichiers.** `architecture.md` section 1, `risques.md` section 4.
+
+### D-9. Formule payante
+
+- **Recommandation : un Pass de 60 jours**, de J31 à J90 (du 10 mars au 8 mai 2027 si le Ramadan commence le 8 février), en achat intégré non renouvelable.
+  - Trois prix au choix, « paie ce que tu peux » : 4,99 €, 9,99 €, 14,99 €.
+  - « Offrir un Pass » par code d'offre ; « Je ne peux pas payer » donne l'accès sans question.
+  - Prix régionaux pour le Maghreb et l'Afrique de l'Ouest.
+- **Ce qui reste gratuit** : tout le Ramadan, et tout ce qui utilise les API Temps d'écran (règle 4.10 d'Apple).
+- **Hypothèse non vérifiée.** Aucune donnée publique ne mesure la disposition à payer de ce public pour un achat unique (`recherche/croissance-viralite.md`, H1). L'abonnement annuel est à tester après le Ramadan.
+- **Échéance.** Le 25 janvier, pour que les produits d'achat soient créés et relus avec une mise à jour livrée avant J28 (`risques.md`, R7, rang 9).
+- **Fichiers.** `cahier-des-charges.md` section 19.
+
+### D-10. Cercle au lancement ou en mise à jour
+
+- **Constat.** Le cercle est la seule fonction qui envoie des données (chiffrées) à un serveur. Il exige une analyse d'impact (AIPD) et un registre des traitements.
+- **Recommandation.** Si l'AIPD et la relecture du juriste sont prêtes le 10 janvier, le cercle sort avec la première version. Sinon, il sort dans une mise à jour, sans retarder le reste.
+- **Fichiers.** `cahier-des-charges.md` section 20, `risques.md` R7 rang 7.
+
+### D-11. Repérage de sécurité alcool
+
+- **Recommandation.** Quatre questions de sécurité, sans score ni diagnostic ; une seule réponse positive affiche l'écran 16 et met le module en mode accompagné. Pas de questionnaire AUDIT noté, qui rapprocherait l'app d'un dispositif médical (guide MDCG 2019-11).
+- **Qui tranche.** Le décideur, après validation par l'addictologue et le juriste. **Sans l'addictologue, le module Alcool ne sort pas.**
+- **Fichiers.** `cahier-des-charges.md` section 7.4, `registre-des-modeles.md` RM-ALC, écran `design/16-securite-alcool.png`.
+
+### D-12. Indicateurs d'usage
+
+- **Recommandation : aucun indicateur envoyé par l'app**, même anonyme. C'est le prix de l'étiquette « Données non collectées », qui est un argument de lancement face à des concurrents qui promettent la confidentialité et déclarent du pistage.
+- **Ce qu'on perd.** La mesure fine de l'usage. On mesure à la place par les consoles des stores, la bêta, les signalements volontaires et les avis (`cahier-des-charges.md`, section 18), et par les liens de campagne des consoles (`lancement.md`, section 5).
+
+### D-13. Versions minimales
+
+- **Recommandation : iOS 18 ; Android 8.0 (API 26)**, compilé pour l'API 36.
+- **Raison.** iOS 18 apporte les contrôles du Centre de contrôle, qui portent Stop. Le public visé garde des téléphones Android anciens.
+
+### D-14. Transfert de l'app vers le compte de la société
+
+- **Question.** Si l'app est publiée sous un compte individuel (voie rapide de D-2), peut-on la transférer vers le compte de la société après le Ramadan, sans perdre l'autorisation Family Controls ?
+- **Non vérifié.** Ni la documentation lue ni les forums ne le disent clairement.
+- **Recommandation.** Poser la question au support d'Apple dès l'ouverture du compte. Si la réponse est non ou incertaine, choisir entre :
+  - publier sous le compte individuel et y rester au moins jusqu'à J90 ;
+  - accélérer la voie société et redemander l'autorisation sous le nouveau compte, au risque de R1.
+- **Échéance.** 18 décembre.
+
+### D-15. Étude volontaire après le Ramadan
+
+- **Question.** Évaluer l'app sans trahir la promesse de confidentialité ?
+- **Recommandation.** Une étude **à part**, après le Ramadan : protocole préenregistré, consentement explicite et séparé, questionnaires anonymes et export volontaire des compteurs agrégés, de préférence avec une équipe universitaire. Aucune app de ce type n'a d'évaluation publiée pendant le Ramadan.
+- **Échéance.** Premier contact avec une équipe avant le 25 janvier, pour que le protocole puisse être déposé avant l'Aïd.
+- **Fichiers.** `fondements-scientifiques.md` section 4.
+
+## 3. Journal des décisions
+
+| Date | ID | Décision | Par | Report dans |
+|---|---|---|---|---|
+| | | | | |

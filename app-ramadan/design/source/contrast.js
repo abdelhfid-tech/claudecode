@@ -1,0 +1,4 @@
+function lum(h){h=h.replace('#','');const c=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4));return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]}
+function cr(a,b){const A=lum(a),B=lum(b);return ((Math.max(A,B)+0.05)/(Math.min(A,B)+0.05)).toFixed(2)}
+const pairs=[['#13203A','#F1F3F2'],['#4D586B','#F1F3F2'],['#59647A','#F1F3F2'],['#FFFFFF','#13203A'],['#FFFFFF','#1F7A5A'],['#FFFFFF','#2743B8'],['#FFFFFF','#6B2D5C'],['#13203A','#2FA7A0'],['#13203A','#E3A72F'],['#FFFFFF','#2FA7A0'],['#B9C3D6','#101C3D'],['#9AA6BF','#101C3D'],['#13203A','#C8A98C'],['#1F7A5A','#F1F3F2'],['#2743B8','#F1F3F2'],['#6B2D5C','#F1F3F2'],['#C8A98C','#F1F3F2'],['#4D586B','#FFFFFF'],['#1B6E7A','#F1F3F2'],['#8A5A00','#F1F3F2'],['#FFFFFF','#3A2350'],['#D7DCE8','#3A2350']];
+for(const [f,b] of pairs) console.log(f,'sur',b,cr(f,b));

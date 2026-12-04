@@ -1,0 +1,99 @@
+# AGENTS.md
+
+Consignes permanentes pour tout agent qui écrit le code de Mahla (nom de travail). Lis ce fichier en entier avant chaque session. Si ton outil a son propre fichier de consignes, il contient une seule ligne qui renvoie ici.
+
+## 1. Ce qui fait foi
+
+Dans cet ordre, en cas de contradiction :
+
+1. `cahier-des-charges.md` : ce que fait le produit. Chaque exigence a un identifiant (EX-…) et un test.
+2. `registre-des-modeles.md` et sa copie `config/registre.json` : tous les seuils et toutes les règles de décision.
+3. `design/` : les planches validées, en 390 × 844 points.
+4. `charte.md` : couleurs, typographie, composants, vocabulaire.
+5. `architecture.md` : comment c'est construit.
+
+**Si une question n'a pas de réponse dans ces fichiers, arrête-toi et pose-la.** N'invente ni un comportement, ni un texte, ni un seuil.
+
+## 2. Ce que tu fais, ce que tu proposes, ce que tu ne touches pas
+
+| Tu fais | Tu proposes, le décideur décide | Tu ne touches pas |
+|---|---|---|
+| Écrire, compiler, tester et versionner le code ; écrire la documentation technique ; prendre des captures ; rédiger des brouillons marqués comme tels. | L'architecture ; le choix d'une bibliothèque ; tout texte destiné aux utilisateurs qui n'est pas déjà dans le cahier ou les planches ; une couleur ou un composant hors charte ; un prix ; un seuil ; ton plan d'exécution, avant de l'exécuter. | Le registre et `config/registre.json` ; le corpus religieux (`contenus/corpus.json`), sauf pour corriger une faute de format signalée ; les textes juridiques ; les comptes Apple, Google et Supabase ; les soumissions aux stores ; les clés de signature et tout secret ; les données du serveur de production ; les prix. |
+
+Le produit agit sur des personnes : il bloque des apps et oriente vers un médecin. Tu ne travailles donc jamais sur des données de production, et tu ne publies jamais rien.
+
+## 3. Stack et commandes
+
+- **App** : React Native avec Expo (client de développement, prebuild), TypeScript strict.
+- **iOS** : extensions Swift dans `targets/ios/`, ajoutées par plugin de configuration (`react-native-device-activity`). Version minimale : iOS 18.
+- **Android** : module Expo en Kotlin dans `modules/verrou-android/`. API minimale 26, compilé pour l'API 36.
+- **Logique pure** : `core/`, sans dépendance à React Native.
+- **Serveur du cercle** : `serveur/` (migrations SQL, fonctions HTTP), Supabase région Paris.
+
+| Action | Commande |
+|---|---|
+| Installer | `npm ci` |
+| Générer les projets natifs | `npx expo prebuild --clean` |
+| Lancer sur iPhone branché | `npx expo run:ios --device` |
+| Lancer sur Android branché | `npx expo run:android --device` |
+| Tests de `core/` | `npm test` |
+| Contrôles de la CI en local | `npm run ci` |
+| Vérification des types | `npm run typecheck` |
+
+Les commandes sont à créer à l'initialisation du dépôt avec ces noms. Le simulateur iOS ne fait pas tourner les API Temps d'écran : le verrou se teste sur appareil réel, sans Xcode branché pour les tests d'endurance.
+
+## 4. Règles qui ne se discutent pas
+
+### 4.1 Blocage
+
+- **En cas de doute, le blocage s'ouvre.** Tout bouclier a une heure de fin inscrite dans la table partagée ; tout réveil d'extension, tout passage du service Android et toute ouverture de l'app lèvent les boucliers expirés (`architecture.md`, section 4.3).
+- Le bouton « Mes apps restent bloquées » fonctionne hors ligne et lève tout en moins de 2 secondes.
+- Jamais de `denyAppRemoval`, de service d'accessibilité Android ni de VPN en V1.
+- Le moteur JavaScript n'est jamais sur le chemin du blocage Android.
+- Les extensions et le service ne calculent pas d'horaires : ils lisent la table partagée.
+
+### 4.2 Données
+
+- Aucune donnée de l'inventaire du cahier (section 16.2) ne quitte l'appareil, sauf les messages chiffrés du cercle.
+- **Aucun kit tiers** d'analyse, de publicité, d'attribution, de rapport de plantage, de mise à jour à distance ou de gestion des achats. Une nouvelle dépendance qui ouvre une connexion réseau exige l'accord écrit du décideur.
+- Aucune donnée personnelle dans les journaux, même en développement : ni habitude, ni horaire de prière déclaré, ni pseudonyme, ni contenu de l'espace discret.
+- La table partagée (App Group, SharedPreferences) ne contient aucune donnée sensible.
+- Aucune clé secrète dans le code ni dans le dépôt. Les secrets vivent dans le coffre du service de build.
+
+### 4.3 Contenus religieux
+
+- **Tu n'écris jamais de citation religieuse** : ni verset, ni hadith, ni parole attribuée, ni invocation, même « pour tester ». Un texte religieux vient seulement de `contenus/corpus.json`, par son identifiant.
+- S'il manque une citation, laisse l'emplacement `[[CITATION À FOURNIR : thème]]` et signale-le.
+- Respecte la liste des textes interdits (cahier, section 14). La CI la vérifie.
+- Aucun déverrouillage conditionné à une lecture, une récitation ou une invocation. Aucun compteur, badge ou classement d'actes d'adoration. Aucun historique de prière au-delà du jour en cours.
+
+### 4.4 Langage
+
+- **Aucun texte en dur** : toutes les chaînes vont dans `contenus/fr.json`. Tu reprends mot pour mot les textes du cahier et des planches ; pour un texte manquant, tu écris un brouillon marqué `[BROUILLON]` et tu le signales.
+- **Grille de vocabulaire** (cahier, sections 15 et 20) : jamais traiter, soigner, guérir, sevrage, thérapie, thérapeutique, cliniquement, diagnostic, dépendance, rechute, addict, accro, ni série, streak, jours d'affilée, ni impossible, inviolable, incontournable à propos du verrou. La CI échoue sur ces mots.
+- Tutoiement neutre, sans genre. Pas de point d'exclamation de victoire. Pas de rouge.
+
+### 4.5 Interface
+
+- Couleurs, typographies, rayons et espacements viennent de `charte.md`. Aucun nouveau composant sans accord.
+- Accessibilité : contrastes AA, tailles de texte dynamiques jusqu'à AX3, libellés VoiceOver et TalkBack (« Fenêtre Asr à Maghrib, tenue »), zones tactiles de 44 points, et une alternative en texte à toute animation continue.
+- L'arabe s'affiche avec une police qui le prend en charge, en `dir="rtl"`, isolé du texte français.
+- Heures au format français : « 18 h 17 ».
+
+### 4.6 Achats
+
+- Rien de ce que le cahier déclare gratuit (section 19) ne passe derrière un achat.
+- Aucun écran d'achat pendant un Stop, après un écart, dans l'espace discret, ni du soir de J20 au matin de l'Aïd, sauf l'offre de la veille de l'Aïd.
+
+## 5. Méthode de travail
+
+1. **Plan d'abord.** Avant chaque lot, écris un plan court : fichiers touchés, exigences couvertes (identifiants EX-…), tests ajoutés. Attends l'accord du décideur.
+2. **Placeholders d'abord, branchement ensuite** : écrans avec données de démonstration, puis la logique réelle.
+3. **Un lot, un commit**, avec un message qui cite les identifiants d'exigences. Pousse sur la branche de travail ; jamais sur la branche principale sans accord.
+4. **Tests** : chaque exigence de `core/` a son test unitaire. Les dates de test sont celles du cahier (Paris, 12°, 19/02/2027).
+5. **Revue humaine obligatoire** pour tout changement qui touche au stockage, au chiffrement, au moteur de planification, aux boucliers et au serveur du cercle.
+6. **Ordre de construction** : celui de `risques.md`, R7. On ne commence un rang qu'une fois le précédent testé.
+
+## 6. Ce qu'on attend d'une session
+
+À la fin de chaque session, écris dans `journal-agent.md` : ce qui est fait, les exigences couvertes, ce qui reste, les questions posées au décideur, les écarts avec les planches. Ce fichier remplace la mémoire de la conversation.

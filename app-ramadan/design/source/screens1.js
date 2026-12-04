@@ -1,0 +1,169 @@
+const L = require('./lib');
+const { APP, C, F, s, px, tile, octagon, icon, tabBar, btn, screen, h1, p } = L;
+
+// Contexte simulé : vendredi 19 février 2027, Ramadan jour 12, Paris, 16 h 39.
+// Méthode 12° : Fajr 06:43, Dhuhr 13:04, Asr 15:48, Maghrib 18:17, Isha 19:26.
+
+function accueil() {
+  const today = ['tenue', 'tenue', 'encours', 'avenir', 'avenir'];
+  const inner = `
+<div style="${s({ padding: '64px 24px 0', display: 'flex', flexDirection: 'column', gap: '28px' })}">
+  <header style="${s({ display: 'flex', flexDirection: 'column', gap: '2px' })}">
+    ${h1('Ramadan, jour 12', { size: 30 })}
+    ${p('Vendredi 19 février, Paris', { size: 15, color: C.encre2 })}
+  </header>
+
+  <section aria-label="Fenêtre en cours" style="${s({ display: 'flex', gap: '20px', alignItems: 'center' })}">
+    ${tile(136, today, { label: "Carreau du jour : deux fenêtres tenues, la fenêtre d'Asr en cours" })}
+    <div style="${s({ display: 'flex', flexDirection: 'column', gap: '6px' })}">
+      <h2 style="${s({ margin: '0', fontFamily: F.kufi, fontWeight: '600', fontSize: '24px', lineHeight: '1.15', wordSpacing: '0.08em', color: C.w3 })}">Asr à Maghrib</h2>
+      ${p('Iftar à 18 h 17, dans 1 h 38', { size: 15 })}
+      <div style="${s({ display: 'flex', alignItems: 'center', gap: '6px', color: C.encre2, fontSize: '14px' })}">${icon('lock', 16, C.encre2, 2)}<span>Verrou de Maghrib, mode ferme</span></div>
+    </div>
+  </section>
+
+  ${p('2 fenêtres tenues aujourd’hui, 43 depuis le début du mois.', { size: 15, color: C.encre2, margin: '-8px 0 0' })}
+
+  <button type="button" style="${s({ display: 'flex', alignItems: 'center', gap: '18px', padding: '18px', background: C.blanc, border: 'none', borderRadius: '24px', textAlign: 'left', cursor: 'pointer', fontFamily: F.texte, color: C.encre, boxShadow: '0 1px 0 ' + C.chauxProfond })}">
+    <span style="${s({ position: 'relative', width: '104px', height: '104px', flexShrink: '0' })}">
+      ${octagon(104, C.encre)}
+      <span style="${s({ position: 'absolute', inset: '0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F.kufi, fontWeight: '700', fontSize: '28px', color: '#FFFFFF' })}">Stop</span>
+    </span>
+    <span style="${s({ display: 'flex', flexDirection: 'column', gap: '4px' })}">
+      <span style="${s({ fontFamily: F.kufi, fontWeight: '600', fontSize: '20px', lineHeight: '1.2', wordSpacing: '0.08em' })}">Tu sens que tu glisses ?</span>
+      <span style="${s({ fontSize: '14.5px', lineHeight: '1.45', color: C.encre2 })}">Quelques minutes pour reprendre la main. Tes apps à risque se mettent en pause.</span>
+    </span>
+  </button>
+
+  <div style="${s({ display: 'flex', flexDirection: 'column' })}">
+    <a href="#" style="${s({ display: 'flex', alignItems: 'center', gap: '14px', padding: '14px 0', borderTop: '1px solid ' + C.chauxProfond, textDecoration: 'none', color: C.encre })}">
+      <span style="${s({ width: '40px', height: '40px', flexShrink: '0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F.kufi, fontWeight: '600', fontSize: '18px', color: C.w3, border: '1.5px solid ' + C.w3, borderRadius: '10px' })}">12</span>
+      <span style="${s({ flex: '1', display: 'flex', flexDirection: 'column' })}"><span style="${s({ fontWeight: '600', fontSize: '16px' })}">L’envie monte, puis redescend</span><span style="${s({ fontSize: '14px', color: C.encre2 })}">Leçon du jour, 2 minutes</span></span>
+      ${icon('chevron', 20, C.encre2)}
+    </a>
+    <a href="#" style="${s({ display: 'flex', alignItems: 'center', gap: '14px', padding: '14px 0', borderTop: '1px solid ' + C.chauxProfond, borderBottom: '1px solid ' + C.chauxProfond, textDecoration: 'none', color: C.encre })}">
+      <span style="${s({ width: '40px', height: '40px', flexShrink: '0', display: 'flex', alignItems: 'center', justifyContent: 'center' })}">${icon('cercle', 26, C.w5, 1.9)}</span>
+      <span style="${s({ flex: '1', display: 'flex', flexDirection: 'column' })}"><span style="${s({ fontWeight: '600', fontSize: '16px' })}">Les cousins : 5 sur 6 ont tenu la nuit</span><span style="${s({ fontSize: '14px', color: C.encre2 })}">Engagement après tarawih</span></span>
+      ${icon('chevron', 20, C.encre2)}
+    </a>
+  </div>
+</div>
+${tabBar(0)}`;
+  return screen(inner);
+}
+
+function stopRespirer() {
+  const bg = C.encre;
+  const rings = [260, 196, 132].map((sz, i) => {
+    const off = (260 - sz) / 2;
+    const fill = i === 2 ? C.w3 : 'none';
+    const stroke = i === 2 ? 'none' : `rgba(255,255,255,${i === 0 ? 0.16 : 0.32})`;
+    return `<polygon points="${L.octPoints(130, 130, sz / 2)}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+  }).join('');
+  const seg = (n) => [0, 1, 2, 3].map((i) => `<span style="${s({ flex: '1', height: '4px', borderRadius: '2px', background: i < n ? C.w3 : 'rgba(255,255,255,0.2)' })}"></span>`).join('');
+  const inner = `
+<div style="${s({ padding: '60px 24px 0', display: 'flex', flexDirection: 'column', height: '100%', boxSizing: 'border-box' })}">
+  <div style="${s({ display: 'flex', justifyContent: 'space-between', alignItems: 'center' })}">
+    ${p('Stop, étape 1 sur 4 : respirer', { size: 14, color: C.nuitTexte2 })}
+    <button type="button" aria-label="Quitter le protocole" style="${s({ width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.08)', border: 'none', borderRadius: '12px', cursor: 'pointer' })}">${icon('close', 20, '#FFFFFF', 2)}</button>
+  </div>
+  <div role="progressbar" aria-label="Étape 1 sur 4" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" style="${s({ marginTop: '14px', display: 'flex', gap: '6px' })}">${seg(1)}</div>
+
+  <div style="${s({ marginTop: '44px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '28px' })}">
+    <div style="${s({ position: 'relative', width: '260px', height: '260px' })}">
+      <svg width="260" height="260" viewBox="0 0 260 260" aria-hidden="true" style="display: block">${rings}</svg>
+      <span style="${s({ position: 'absolute', inset: '0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F.kufi, fontWeight: '600', fontSize: '26px', color: '#FFFFFF' })}">Expire</span>
+    </div>
+    <div style="${s({ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center' })}">
+      ${h1('On s’arrête un instant.', { size: 26, color: '#FFFFFF' })}
+      ${p('Inspire par le nez, puis encore un peu. Expire longuement par la bouche, jusqu’au bout.', { size: 16, color: C.nuitTexte, max: '300px' })}
+      ${p('Encore 47 secondes', { size: 14, color: C.nuitTexte2 })}
+    </div>
+  </div>
+
+  <div style="${s({ marginTop: 'auto', paddingBottom: '40px', display: 'flex', flexDirection: 'column', gap: '14px' })}">
+    <div style="${s({ display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '14px', color: C.nuitTexte })}">${icon('lock', 18, C.nuitTexte, 2)}<span>Instagram, TikTok et YouTube sont en pause pendant 10 minutes.</span></div>
+    ${btn('Étape suivante', { kind: 'quiet', dark: true })}
+  </div>
+</div>`;
+  return screen(inner, { bg, fg: '#FFFFFF' });
+}
+
+function stopTracer() {
+  // étoile à huit branches : deux carrés superposés
+  const cx = 150, cy = 150, R = 112;
+  const sq1 = [[cx - R * 0.707, cy - R * 0.707], [cx + R * 0.707, cy - R * 0.707], [cx + R * 0.707, cy + R * 0.707], [cx - R * 0.707, cy + R * 0.707]];
+  const sq2 = [[cx, cy - R], [cx + R, cy], [cx, cy + R], [cx - R, cy]];
+  const poly = (pts) => pts.map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
+  const traced = [sq2[0], sq2[1], sq2[2], [cx - R * 0.45, cy + R * 0.55]];
+  const dots = sq1.concat(sq2).map((q) => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="6" fill="#FFFFFF" fill-opacity="0.9"/>`).join('');
+  const svg = `<svg width="300" height="300" viewBox="0 0 300 300" role="img" aria-label="Motif à repasser : étoile à huit branches, à moitié tracée" style="display: block">
+    <polygon points="${poly(sq1)}" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="10" stroke-linejoin="round"/>
+    <polygon points="${poly(sq2)}" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="10" stroke-linejoin="round"/>
+    <polyline points="${poly(traced)}" fill="none" stroke="${C.w3}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    ${dots}
+    <circle cx="${(cx - R * 0.45).toFixed(1)}" cy="${(cy + R * 0.55).toFixed(1)}" r="22" fill="#FFFFFF" fill-opacity="0.18" stroke="#FFFFFF" stroke-width="2"/>
+  </svg>`;
+  const opts = [['pen', 'Tracer le motif', true], ['walk', 'Marcher 5 min', false], ['water', 'Faire mes ablutions', false], ['door', 'Changer de pièce', false]];
+  const chips = opts.map(([ic, t, on]) => `<button type="button" aria-pressed="${on}" style="${s({ display: 'flex', alignItems: 'center', gap: '8px', height: '44px', padding: '0 14px', borderRadius: '12px', border: on ? 'none' : '1.5px solid rgba(255,255,255,0.3)', background: on ? '#FFFFFF' : 'transparent', color: on ? C.encre : '#FFFFFF', fontFamily: F.texte, fontSize: '14.5px', fontWeight: on ? '600' : '400', cursor: 'pointer' })}">${icon(ic, 18, on ? C.encre : '#FFFFFF', 2)}${t}</button>`).join('');
+  const inner = `
+<div style="${s({ padding: '60px 0 0', display: 'flex', flexDirection: 'column', height: '100%', boxSizing: 'border-box' })}">
+  <div style="${s({ padding: '0 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' })}">
+    ${p('Stop, étape 3 sur 4 : changer de geste', { size: 14, color: C.nuitTexte2 })}
+    ${p('2 min 10', { size: 14, color: C.nuitTexte2 })}
+  </div>
+  <div style="${s({ padding: '12px 24px 0', display: 'flex', flexDirection: 'column', gap: '8px' })}">
+    ${h1('Change de geste.', { size: 26, color: '#FFFFFF' })}
+    ${p('Une envie se nourrit d’images. Occupe tes yeux et tes mains, elle aura moins de prise.', { size: 15.5, color: C.nuitTexte })}
+  </div>
+  <div style="${s({ marginTop: '18px', padding: '0 24px', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '8px' })}">${chips}</div>
+  <div style="${s({ marginTop: '18px', display: 'flex', justifyContent: 'center' })}">${svg}</div>
+  ${p('Repasse l’étoile du doigt, en suivant les points.', { size: 14.5, color: C.nuitTexte2, margin: '10px 24px 0' })}
+  <div style="${s({ marginTop: 'auto', padding: '0 24px 40px', display: 'flex', gap: '10px' })}">
+    ${btn('Toujours là', { kind: 'secondary', dark: true, flex: '1', w: 'auto' })}
+    ${btn('C’est passé', { kind: 'primary', dark: true, flex: '1', w: 'auto' })}
+  </div>
+</div>`;
+  return screen(inner, { bg: C.encre, fg: '#FFFFFF' });
+}
+
+function apresEcart() {
+  const st = ['tenue', 'tenue', 'terre', 'encours', 'avenir'];
+  const feel = [['Ça va', false], ['Lourd', true], ['Très mal', false]];
+  const pills = feel.map(([t, on]) => `<button type="button" aria-pressed="${on}" style="${s({ flex: '1', height: '48px', borderRadius: '12px', border: on ? '2px solid ' + C.encre : '1.5px solid ' + C.trait, background: on ? C.blanc : 'transparent', fontFamily: F.texte, fontSize: '15.5px', fontWeight: on ? '600' : '400', color: C.encre, cursor: 'pointer' })}">${t}</button>`).join('');
+  const inner = `
+<div style="${s({ padding: '60px 24px 0', display: 'flex', flexDirection: 'column', height: '100%', boxSizing: 'border-box' })}">
+  <div style="${s({ display: 'flex', gap: '20px', alignItems: 'center' })}">
+    ${tile(120, st, { label: "Carreau du jour : la pièce d'Asr est restée en terre, la fenêtre de Maghrib est en cours" })}
+    <div style="${s({ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '14px', color: C.encre2 })}">
+      <span style="${s({ display: 'flex', alignItems: 'center', gap: '8px' })}"><span style="${s({ width: '14px', height: '14px', background: C.terre, borderRadius: '3px' })}"></span>Asr : en terre</span>
+      <span style="${s({ display: 'flex', alignItems: 'center', gap: '8px' })}"><span style="${s({ width: '14px', height: '14px', background: 'rgba(107,45,92,0.3)', border: '2px solid ' + C.w4, borderRadius: '3px', boxSizing: 'border-box' })}"></span>Maghrib : en cours</span>
+    </div>
+  </div>
+
+  <div style="${s({ marginTop: '28px', display: 'flex', flexDirection: 'column', gap: '12px' })}">
+    ${h1('La fenêtre d’Asr est passée.', { size: 28 })}
+    ${p('Celle de Maghrib a commencé à 18 h 17. Les 43 fenêtres que tu as tenues ce mois-ci restent tenues : un écart n’efface rien.', { size: 16.5 })}
+    ${p('Tiens celle-ci, et la pièce d’Asr recevra un filet d’or : une reprise.', { size: 16.5, color: C.w4, weight: '500' })}
+  </div>
+
+  <fieldset style="${s({ margin: '30px 0 0', padding: '0', border: 'none', display: 'flex', flexDirection: 'column', gap: '12px' })}">
+    <legend style="${s({ padding: '0', marginBottom: '12px', fontWeight: '600', fontSize: '16px' })}">Comment te sens-tu, là ?</legend>
+    <div style="${s({ display: 'flex', gap: '10px' })}">${pills}</div>
+    ${p('Si c’est très lourd, on te propose quelqu’un à qui parler.', { size: 14, color: C.encre2 })}
+  </fieldset>
+
+  <div style="${s({ marginTop: 'auto', paddingBottom: '40px', display: 'flex', flexDirection: 'column', gap: '6px' })}">
+    ${btn('Préparer la fenêtre de Maghrib')}
+    ${btn('Plus tard', { kind: 'text' })}
+  </div>
+</div>`;
+  return screen(inner);
+}
+
+module.exports = {
+  '01-accueil': { title: 'Accueil, fenêtre en cours', html: accueil },
+  '02-stop-respirer': { title: 'Stop, étape 1 : respirer', html: stopRespirer },
+  '03-stop-tracer': { title: 'Stop, étape 3 : changer de geste', html: stopTracer },
+  '04-apres-ecart': { title: 'Après un écart', html: apresEcart },
+};
