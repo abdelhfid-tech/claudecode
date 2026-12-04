@@ -26,6 +26,10 @@ from pathlib import Path
 from typing import Any, Iterable, Iterator
 
 GENESIS = "0" * 64
+CLOCK_TOLERANCE = timedelta(minutes=5)   # décalage d'horloge toléré, dans un sens comme dans l'autre
+# Champs sans lesquels une ligne ne se lit pas : la ligne est alors signalée par verify, et ignorée.
+PREDICTION_FIELDS = ("id", "created", "entity", "zone", "horizon", "probability", "event")
+RESOLUTION_FIELDS = ("prediction_id", "resolved", "outcome")
 EVENT_TYPES = {"ios_available", "ios_rank_top", "android_rank_top", "wikimedia_arrival", "autocomplete_contains",
                "local_offer_count", "custom"}
 
@@ -118,9 +122,9 @@ class Ledger:
         if when.tzinfo is None:
             raise LedgerError(f"{label} doit porter un fuseau horaire")
         if not self.allow_backdate:
-            if when > now + timedelta(minutes=5):
+            if when > now + CLOCK_TOLERANCE:
                 raise LedgerError(f"{label} dans le futur")
-            if when < now - timedelta(days=1):
+            if when < now - CLOCK_TOLERANCE:
                 raise LedgerError(f"{label} antidaté : le journal de production n'accepte que l'heure courante")
         last = self.last_time()
         if last is not None and when < last:
@@ -128,7 +132,8 @@ class Ledger:
         return when
 
     def lines(self) -> Iterator[dict[str, Any]]:
-        """Lignes lisibles ; une ligne illisible est rendue sous la forme {"type": "illisible"}."""
+        """Lignes lisibles ; une ligne illisible, ou qui n'est pas un objet JSON, est rendue sous la forme
+        {"type": "illisible"}."""
         if not self.path.exists():
             return
         with self.path.open(encoding="utf-8", errors="replace") as fh:
@@ -137,9 +142,10 @@ class Ledger:
                 if not line:
                     continue
                 try:
-                    yield json.loads(line)
+                    rec = json.loads(line)
                 except json.JSONDecodeError:
-                    yield {"type": "illisible", "line": n}
+                    rec = None
+                yield rec if isinstance(rec, dict) else {"type": "illisible", "line": n}
 
     def head(self) -> str:
         last = GENESIS
@@ -151,8 +157,10 @@ class Ledger:
         last = None
         for rec in self.lines():
             stamp = rec.get("created") or rec.get("resolved")
-            if stamp:
-                last = datetime.fromisoformat(stamp)
+            try:
+                last = datetime.fromisoformat(stamp) if stamp else last
+            except (TypeError, ValueError):
+                continue   # date illisible : signalée par verify
         return last
 
     def _append(self, body: dict[str, Any]) -> dict[str, Any]:
@@ -167,16 +175,17 @@ class Ledger:
             return rec
 
     def predictions(self) -> dict[str, dict[str, Any]]:
+        """Prédictions complètes ; une ligne incomplète est ignorée ici et signalée par verify."""
         out = {}
         for rec in self.lines():
-            if rec["type"] == "prediction":
+            if rec.get("type") == "prediction" and all(k in rec for k in PREDICTION_FIELDS):
                 out[rec["id"]] = rec
         return out
 
     def resolutions(self) -> dict[str, dict[str, Any]]:
         out = {}
         for rec in self.lines():
-            if rec["type"] == "resolution":
+            if rec.get("type") == "resolution" and all(k in rec for k in RESOLUTION_FIELDS):
                 out[rec["prediction_id"]] = rec
         return out
 
@@ -265,6 +274,14 @@ class Ledger:
                 problems.append(f"ligne {n} : illisible")
                 heads.append("")
                 continue
+            kind = rec.get("type")
+            if kind is None:
+                problems.append(f"ligne {n} : type manquant")
+            for name, label, fields in (("prediction", "prédiction", PREDICTION_FIELDS),
+                                        ("resolution", "résolution", RESOLUTION_FIELDS)):
+                missing = [k for k in fields if k not in rec]
+                if kind == name and missing:
+                    problems.append(f"ligne {n} : {label} incomplète (manque {', '.join(missing)})")
             heads.append(rec.get("hash", ""))
             if rec.get("prev") != prev:
                 problems.append(f"ligne {n} : maillon précédent inattendu")
@@ -347,8 +364,10 @@ def scoreboard(ledger: Ledger, min_per_class: int = 50) -> dict[str, Any]:
         observed = r.get("observed_delay_days")
         if observed is None and r["outcome"] == 0:
             # Jamais arrivé à l'horizon : le délai est au moins celui de l'horizon (observation censurée).
-            observed = (date.fromisoformat(p["horizon"]) - datetime.fromisoformat(p["created"]).date()).days
-        if observed is not None:
+            # Il peut encore tomber dans l'intervalle : pas de pénalité sous le P10, seulement au-delà du P90.
+            at_least = (date.fromisoformat(p["horizon"]) - datetime.fromisoformat(p["created"]).date()).days
+            intervals.append(interval_score(iv["p10"], iv["p90"], max(iv["p10"], at_least)))
+        elif observed is not None:
             intervals.append(interval_score(iv["p10"], iv["p90"], observed))
     return {
         "predictions": len(preds), "resolved": len(resolved),
