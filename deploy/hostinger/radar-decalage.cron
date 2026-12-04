@@ -12,5 +12,13 @@ PATH=/usr/local/bin:/usr/bin:/bin
 23 4 * * 1 radar radar-run collect --cadence weekly >> /var/log/radar-decalage/weekly.log 2>&1
 # Rattrapage : un relevé de la semaine raté (serveur arrêté, site injoignable) est repris le lendemain
 3 6 * * * radar radar-run rattrapage >> /var/log/radar-decalage/rattrapage.log 2>&1
-# Plan de la semaine (magasin et vue d'ensemble), envoyé au flux n8n si RADAR_N8N_SEMAINE_WEBHOOK est réglé
+# Le lundi, après les relevés de la semaine (04:23) et du jour (05:17, environ 23 minutes le lundi) :
+# 1. détection : statuts des apps par pays, prévisions écrites au journal (code 3 si le journal est occupé) ;
+57 5 * * 1 radar radar-run detecter >> /var/log/radar-decalage/detecter.log 2>&1
+# 2. contrôle des règles par pays : fiches à relire et échéances (code 1 seulement pour une erreur de format) ;
+59 5 * * 1 radar radar-run rules >> /var/log/radar-decalage/rules.log 2>&1
+# 3. plan de la semaine (actions, magasin, vue d'ensemble, état du relevé), envoyé au flux n8n si
+#    RADAR_N8N_SEMAINE_WEBHOOK est réglé, même sans relevé de l'assortiment (une alerte le dit) ;
 7 6 * * 1 radar radar-run semaine --post-if-set >> /var/log/radar-decalage/semaine.log 2>&1
+# 4. empreinte du journal des prévisions notée : la même figure dans le plan envoyé sur Telegram (preuve de date).
+13 6 * * 1 radar radar-run ledger --anchor >> /var/log/radar-decalage/ledger.log 2>&1

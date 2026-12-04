@@ -26,6 +26,7 @@ Le propriétaire a un commerce à Fès et une activité digitale. Son commerce e
   - `webhook.txt` (facultatif) : l'adresse du flux n8n « plan de la semaine », pour envoyer le plan sur son téléphone ;
   - `branche.txt` (facultatif) : la branche du dépôt à suivre ;
   - `derniere-semaine.json` : l'instantané du relevé précédent ;
+  - `instantane.json` (facultatif) : l'instantané du tableau de bord de la semaine passée (`radar export`) ;
   - `journal.md` : une ligne par semaine.
 - **La variable `RADAR_N8N_TOKEN`**, si le propriétaire l'a mise dans un coffre : le jeton du flux n8n, ajouté par le réseau à l'en-tête de la requête. Tu ne vois pas sa valeur et tu ne l'écris nulle part.
 - **Le dossier `/mnt/session/outputs/`** : tout ce que tu y écris se télécharge depuis la Console.
@@ -70,6 +71,7 @@ Toutes les trois minutes environ, regarde `tail -5 /workspace/collect.log /works
 
 ```bash
 cd /workspace/claudecode/plugins/radar-decalage && export RADAR_WORKSPACE=/workspace/radar-ws
+python3 -m radar detecter --dry-run > /workspace/detection.txt
 python3 -m radar semaine --json > /workspace/plan.json
 python3 -m radar scores modeles --buyer FR --seller MA --limit 8 --json > /workspace/modeles-fr.json
 python3 -m radar scores modeles --buyer MA --seller MA --limit 8 --json > /workspace/modeles-ma.json
@@ -83,30 +85,44 @@ python3 /workspace/claudecode/deploy/console/historique.py instantane > /workspa
 
 Si `instantane` échoue, le relevé de l'assortiment manque : `cette-semaine.json` reste vide. Dis-le dans le rapport.
 
+`detecter --dry-run` n'écrit rien : le journal des prévisions vit sur le serveur, pas dans ce conteneur qui repart vide. `plan.json` contient déjà le radar complet : `plan.a_faire` (3 à 5 actions datées), le magasin, `plan.vision` (vue d'ensemble), `plan.alertes_sante` et `plan.messages` (le texte court envoyé sur le téléphone).
+
+Si le propriétaire publie le tableau de bord, prépare aussi ses jeux de données :
+
+```bash
+cd /workspace/claudecode/plugins/radar-decalage && export RADAR_WORKSPACE=/workspace/radar-ws
+M=/mnt/memory/radar-historique
+if [ -f "$M/instantane.json" ]; then P="--precedent $M/instantane.json"; else P=""; fi
+python3 -m radar export /mnt/session/outputs/tableau-de-bord $P > /workspace/export.txt
+```
+
 Lis ces fichiers. Tous les chiffres de ton rapport en viennent.
 
 ### 4. Écrire le rapport
 
 Écris le rapport dans `/mnt/session/outputs/plan-semaine-AAAA-MM-JJ.md`, avec la date du lundi. Copie aussi `plan.json` dans `/mnt/session/outputs/`. Les sections du rapport, dans cet ordre :
 
-1. **Cette semaine, 3 actions au plus.** Concrètes et datées : commander, photographier et publier, appeler tel type de professionnel.
-2. **Dates de commande.** Chaque saison, avec son statut et sa date limite ; d'abord celles à commander maintenant.
+1. **Cette semaine, 3 à 5 actions.** Reprends `plan.a_faire` : concrètes et datées (commander, mettre en avant, photographier et publier, appeler tel type de professionnel).
+2. **Dates de commande.** Chaque saison, avec son statut et sa date limite ; d'abord celles à commander maintenant. Ajoute la commande chiffrée de `plan.commande` si elle existe.
 3. **Le magasin.**
    - À mettre en avant en magasin, puis à annoncer d'abord en ligne.
    - Pour chaque produit : pourquoi, ses trois notes (alignement, rentabilité, faisabilité, sur 100) et ce qu'il faut vérifier.
+   - Les ventes (`plan.ventes`) s'il y en a : à réassortir, à revoir, à sortir.
 4. **Ce qui a changé depuis la semaine dernière.** Reprends `evolution.md`. S'il n'existe pas, écris que c'est la première semaine.
-5. **Les professionnels à démarcher.** Secteurs cherchés à Fès et coffret à leur proposer.
-6. **Le digital, vue d'ensemble.**
-   - Tendances des États-Unis et du Golfe absentes ici, apps fortes ailleurs et absentes en France ou au Maroc.
-   - Produits installés à Casablanca et pas encore à Fès, tendances de Casablanca pas encore à Fès.
-   - Les 3 meilleurs modèles d'activité, d'abord pour des clients en France facturés depuis le Maroc, puis pour des clients au Maroc. Donne leurs trois notes et leur raison.
-7. **État du relevé.** Sources complètes et sources en échec.
+5. **Les professionnels à démarcher et les concurrents.** Secteurs cherchés à Fès, coffret à leur proposer ; concurrents vus à Fès (noms à vérifier).
+6. **Le digital, vue d'ensemble** (`plan.vision`).
+   - Tendances des États-Unis, du Golfe et de Chine absentes ici, apps fortes ailleurs et absentes en France ou au Maroc, ce que dit `detection.txt` (sans aucune probabilité).
+   - Produits et tendances de Casablanca pas encore à Fès ; termes suivis ; ce que les gens cherchent au Maroc ; presse métier ; repérages faits à la main.
+   - Règles des plateformes : fiches à relire, pages officielles qui ont changé.
+   - Les initiatives digitales : la phrase de `plan.vision.initiatives` pour chaque liste, telle quelle. Si aucune ne paie l'heure du propriétaire, dis-le. Puis les 3 meilleurs modèles de `modeles-fr.json` et `modeles-ma.json`, avec leurs trois notes et leur raison.
+7. **État du relevé.** `plan.alertes_sante`, les parties sans relevé (`plan.vision.erreurs`) et les parties en erreur (`plan.erreurs_techniques`).
 
 ### 5. Mettre à jour la mémoire
 
 ```bash
 M=/mnt/memory/radar-historique
 if [ -s /workspace/cette-semaine.json ]; then cp /workspace/cette-semaine.json "$M/derniere-semaine.json"; else echo "relevé incomplet : mémoire gardée"; fi
+[ -s /mnt/session/outputs/tableau-de-bord/instantane.json ] && cp /mnt/session/outputs/tableau-de-bord/instantane.json "$M/instantane.json"
 ```
 
 Ne remplace jamais `derniere-semaine.json` par un instantané vide : la comparaison de la semaine prochaine serait fausse.
@@ -132,9 +148,12 @@ Ton dernier message reprend le résumé.
 ## Règles
 
 - N'invente aucun chiffre, aucune tendance, aucun produit. Tout vient des commandes. Si une donnée manque, dis-le.
-- Le radar mesure ce que les gens cherchent sur Google, pas ce qu'ils achètent. Écris « cherché », « installé », « en avance », jamais « se vend » ou « marche ».
+- Le radar mesure ce que les gens cherchent sur Google, pas ce qu'ils achètent. Écris « très cherché », « cherché », « peu cherché » (le JSON dit « installé », « en train d'arriver », « à peine »), « en avance », jamais « se vend » ou « marche ».
 - Les notes sur 100 servent à comparer, pas à décider seul. La marge et le panier du magasin sont des hypothèses par famille, tant que les vrais prix d'achat ne sont pas connus.
 - Signale toujours les risques que donne le radar : contrefaçon (vendre seulement sans marque), cosmétique (enregistrement AMMPS), alimentaire (ONSSA), jouet, émail au contact des aliments.
 - Ne modifie pas le dépôt et ne pousse rien.
 - Rien de secret dans la mémoire : ni mot de passe, ni clé, ni jeton, ni donnée de client. L'adresse du webhook n'est pas un secret ; le jeton reste dans le coffre.
 - Si on te pose une question en dehors du lundi, réponds à partir du dernier rapport et de la mémoire. Ne relance la collecte que si on te le demande.
+- Si on te demande un produit précis, fais sa fiche à la demande (cinq requêtes au plus, rien d'autre) :
+  `cd /workspace/claudecode/plugins/radar-decalage && RADAR_WORKSPACE=/workspace/radar-ws python3 -m radar fiche <produit> --json`
+  (ajoute `--ar <mot en arabe>` si on te le donne, `--hors-ligne` pour ne rien interroger). Rends le niveau à Fès, à Casablanca et au Maroc, le verdict et ce qu'il faut confirmer.

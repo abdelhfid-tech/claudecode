@@ -48,3 +48,26 @@ def test_radar_run_as_a_normal_user_runs_the_radar(tmp_path):
     out = run_wrapper(tmp_path, 1000, True, False, "--version")
     assert out.returncode == 0, out.stderr
     assert out.stdout.strip()
+
+
+def test_the_cron_runs_real_commands_and_the_monday_chain_in_order():
+    from radar import cli
+
+    parser = cli.build_parser()
+    commands = next(a for a in parser._actions if a.dest == "command").choices
+    lines = [line for line in (DEPLOY / "radar-decalage.cron").read_text(encoding="utf-8").splitlines()
+             if line and not line.startswith("#") and "radar-run" in line]
+    jobs = []
+    for line in lines:
+        minute, hour, _dom, _mon, dow, user, _wrapper, *argv = line.split(">>")[0].split()
+        assert user == "radar" and argv[0] in commands, line
+        parser.parse_args(argv)                       # options connues du CLI
+        if hour.isdigit():                            # « */2 » : les tendances du jour, hors de la chaîne
+            jobs.append((dow, int(hour) * 60 + int(minute), argv[0], argv[1:]))
+    assert any(cmd == "rattrapage" for _, _, cmd, _ in jobs)                    # lot A gardé
+    monday = sorted((t, cmd, args) for dow, t, cmd, args in jobs if dow in ("1", "*"))
+    order = [cmd if cmd != "collect" else f"collect {args[-1]}" for _, cmd, args in monday]
+    chain = ["collect weekly", "collect daily", "detecter", "rules", "semaine", "ledger"]
+    assert [c for c in order if c in chain] == chain, order
+    anchor = next(args for _, cmd, args in monday if cmd == "ledger")
+    assert anchor == ["--anchor"]

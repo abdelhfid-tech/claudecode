@@ -600,6 +600,10 @@ def _bloc_etat(plan: dict[str, Any]) -> list[str]:
     tech = plan.get("erreurs_techniques") or []
     if tech:
         lines += _wrap("Parties du plan en erreur, à signaler : " + " ; ".join(tech) + ".")
+    head = ((v.get("predictions") or {}).get("journal") or {}).get("empreinte")
+    if head and head.strip("0"):
+        # Publiée hors du dépôt par ce message : elle date les prévisions (ledger --anchor la note aussi).
+        lines += _wrap(f"Empreinte du journal des prévisions : {head[:16]} (preuve de date, à garder).")
     return lines
 
 
