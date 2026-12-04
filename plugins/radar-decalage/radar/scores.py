@@ -208,14 +208,16 @@ def product_scores(row: dict[str, Any], cfg: dict[str, Any] | None = None) -> di
     """Scores d'un produit du radar produits, pour le vendre en ligne à Fès.
 
     L'absence à Fès ne compte que si le produit est cherché à Casablanca : sans demande nulle part,
-    « pas à Fès » ne dit rien. Un produit qu'aucun motif ne reconnaît (ni famille du magasin, ni
+    « pas à Fès » ne dit rien. Fès non mesuré (Google ne dit rien de Fès) n'est pas une absence :
+    l'écart ne compte pas. Un produit qu'aucun motif ne reconnaît (ni famille du magasin, ni
     risque) n'a pas 100 en faisabilité : sa catégorie est inconnue, il est à vérifier.
     `cfg` : le contenu de config/scores.toml, à charger une fois pour tout un tableau.
     """
     cfg = (cfg if cfg is not None else load_config()).get("produits", {})
     casa, fes = row.get("niveau_casablanca", 0) / 3, row.get("niveau_fes", 0) / 3
     cites = _clip(row.get("citations", 0) / 3)
-    gap = (1 - fes) if casa > 0 else 0.0
+    measured = row.get("mesure_fes", True)
+    gap = (1 - fes) if casa > 0 and measured else 0.0
     align = 0.4 * casa + 0.25 * gap + 0.35 * cites
     risks = row.get("risques", "")
     margins = cfg.get("marge_par_risque", {})
@@ -234,7 +236,8 @@ def product_scores(row: dict[str, Any], cfg: dict[str, Any] | None = None) -> di
         why_f = "aucun risque repéré"
     return {
         "alignement": round(100 * _clip(align)), "rentabilite": round(100 * _clip(renta)), "faisabilite": round(100 * feas),
-        "pourquoi_alignement": f"Casablanca {row.get('casablanca')}, Fès {row.get('fes')}, cité {row.get('citations', 0)} fois",
+        "pourquoi_alignement": (f"Casablanca {row.get('casablanca')}, Fès {row.get('fes') if measured else 'non mesuré'}, "
+                                f"cité {row.get('citations', 0)} fois"),
         "pourquoi_rentabilite": f"marge supposée {_pct(marge)} pour ce type de produit",
         "pourquoi_faisabilite": why_f,
     }

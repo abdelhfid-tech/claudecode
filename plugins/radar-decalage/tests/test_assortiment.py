@@ -108,7 +108,7 @@ def test_real_config_matches_fes_in_arabic_as_a_whole_word_only():
     from radar import settings
     cfg = settings.load("assortiment")
     fes = re.compile(cfg["city_ar_match"]["fes"])
-    for s in ("اواني ريان فاس", "محلات الديكور بفاس", "زليج فاس"):
+    for s in ("اواني ياقوت فاس", "محلات الديكور بفاس", "زليج فاس"):
         assert fes.search(s), s
     for s in ("بخور فاسي", "صينية فاسية", "بخور فاسوخ", "ديكور فاست فود", "عطر فاسيو", "فانوس فاستر"):
         assert not fes.search(s), s
@@ -307,7 +307,7 @@ def test_pros_are_not_cut_alphabetically_and_seasonal_sectors_come_first(tmp_pat
            "noms": REAL["noms"]}
     data = {f"{t} fès": [f"{t} fès prix", f"{t} fès pas cher", f"{t} fès medina"] for t in names}
     data["spa fès"] = [f"spa fès {x}" for x in ("prix", "femme", "homme", "narjiss", "centre ville", "saada", "zen", "24 24", "maroc")]
-    data["clinique fès"] = ["clinique fès recrutement", "clinique fes akdital", "clinique fes kawtar", "clinique fes ibn sina",
+    data["clinique fès"] = ["clinique fès recrutement", "clinique fes azurine", "clinique fes belvia", "clinique fes dar exemple",
                             "clinique fès atlas", "clinique fes les mieux notés"]
     store = RawStore(tmp_path)
     write(store, cfg, date(2026, 12, 3), data)
@@ -317,7 +317,7 @@ def test_pros_are_not_cut_alphabetically_and_seasonal_sectors_come_first(tmp_pat
     assert sectors[0] == "traiteur"                                   # saison Ramadan à commander
     assert sectors.index("spa") < sectors.index("creche")             # 9 précisions avant 3
     clinique = next(p for p in plan["pros"] if p["secteur"] == "clinique")
-    assert clinique["noms"][:3] == ["akdital", "kawtar", "ibn sina"]  # quartiers et mots génériques retirés
+    assert clinique["noms"][:3] == ["azurine", "belvia", "dar exemple"]  # quartiers et mots génériques retirés
     assert plan["pros_semaine"][0]["secteur"] == "traiteur" and len(plan["pros_semaine"]) == 3
     other_week = assortiment.pros_of_the_week([{"terme": t, "saisons": []} for t in "abcdef"], set(), date(2026, 12, 14))
     this_week = assortiment.pros_of_the_week([{"terme": t, "saisons": []} for t in "abcdef"], set(), date(2026, 12, 7))
@@ -325,7 +325,7 @@ def test_pros_are_not_cut_alphabetically_and_seasonal_sectors_come_first(tmp_pat
     text = assortiment.render_plan(plan)
     assert "traiteur" in text and "Ramadan : commander" in text and "autres secteurs (10)" in text
     plan["pros_semaine"] = [clinique]
-    assert "à appeler : akdital, kawtar, ibn sina" in assortiment.render_plan(plan)
+    assert "à appeler : azurine, belvia, dar exemple" in assortiment.render_plan(plan)
 
 
 def test_shops_seen_in_local_suggestions_are_exposed_as_competitors(tmp_path, monkeypatch):
@@ -334,13 +334,13 @@ def test_shops_seen_in_local_suggestions_are_exposed_as_competitors(tmp_path, mo
                    city_ar_match={"fes": REAL["city_ar_match"]["fes"]}, national=REAL["national"])
     store = RawStore(tmp_path)
     write(store, cfg, date(2026, 12, 3), {
-        "اواني فاس": ["اواني فاس", "اواني ريان فاس", "اواني منزلية فاس", "اواني الريفي فاس"],
+        "اواني فاس": ["اواني فاس", "اواني ياقوت فاس", "اواني منزلية فاس", "اواني الكرمة فاس"],
         "اواني المغرب": ["اواني منزلية المغرب"],
         "vaisselle fès": ["vaisselle fes ikea", "vaisselle fes prix"],
         "vaisselle maroc": ["vaisselle maroc inox", "vaisselle maroc ikea"],
     })
     row = assortiment.table(store, cfg=cfg)[0]
-    assert row["concurrents"][0] == "ikea" and "ريان" in row["concurrents"] and "الريفي" in row["concurrents"]
+    assert row["concurrents"][0] == "ikea" and "ياقوت" in row["concurrents"] and "الكرمة" in row["concurrents"]
     assert "منزلية" not in row["concurrents"]                         # une variante vue ailleurs, pas un magasin
     assert row["enseignes"] == ["ikea"] and "inox" in row["variantes"]
 
@@ -486,10 +486,11 @@ def test_a_silent_witness_city_means_city_size_not_a_lag(tmp_path, monkeypatch):
     casa3 = lambda t: [f"{t} casablanca prix", f"magasin {t} casablanca", f"{t} casablanca maarif"]  # noqa: E731
     store = RawStore(tmp_path)
     write(store, cfg, date(2026, 12, 3), {
-        "peignoir casablanca": casa3("peignoir"), "peignoir fès": ["serviette fes"], "peignoir tanger": [],
+        "peignoir casablanca": casa3("peignoir"), "peignoir fès": [], "peignoir tanger": [],
         "plaid casablanca": casa3("plaid"), "plaid fès": ["coussin fes"], "plaid tanger": ["plaid tanger prix", "plaid tanger"],
     })
     rows = {r["concept"]: r for r in assortiment.table(store, cfg=cfg)}
+    # Google se tait à Fès comme à Tanger : la taille de la ville, pas un retard de Fès.
     assert rows["peignoir"]["verdict"] == "Cherché à Casablanca, Fès non mesuré" and rows["peignoir"]["taille_de_ville"]
     assert "la taille de la ville" in assortiment._reason(rows["peignoir"], {})
     assert rows["plaid"]["verdict"] == "En avance à Casablanca" and rows["plaid"]["niveau_temoin"] == 2
@@ -507,3 +508,146 @@ def test_assortiment_command_warns_and_explains_a_typo(workspace, capsys):
     assert main(["assortiment", "--famille", "cuisine"]) == 0
     out = capsys.readouterr().out
     assert "theiere" in out and "Demandé à Fès" in out
+
+
+# ---------------------------------------------------------------- revue de la chaîne du magasin (R1, R4)
+
+def cities_with_tanger(monkeypatch):
+    monkeypatch.setattr(assortiment.settings, "load", lambda name, *a, **k: {"source": {"autocomplete_villes": {"cities":
+                        CITIES + [{"id": "tanger", "label": "Tanger", "query": "tanger", "match": "\\btanger\\b"}]}}})
+
+
+def cut_cfg():
+    return {**CFG, "famille": CFG["famille"] + [{"id": "soin", "label": "Soin et parfum",
+                                                  "concepts": [{"fr": "savon"}, {"fr": "huile argan"}]}],
+            "temoins": {"termes": ["pyjama", "matelas"]},
+            "ecosysteme": [{"role": "Clients professionnels", "termes": ["riad", "clinique"]},
+                           {"role": "Concurrents à Fès", "termes": ["bazar"]}]}
+
+
+def test_a_survey_cut_at_the_same_place_two_weeks_running_is_not_complete(tmp_path, monkeypatch):
+    from radar.storage import RunLog
+    fake_sources(monkeypatch)
+    cfg = cut_cfg()
+    queries = [q["query"] for q in assortiment.plan(cfg)]
+    cut = queries[:queries.index("savon fès")]          # Google refuse toujours au même endroit
+    full = {q: [f"{q} prix", f"{q} magasin", f"{q} medina"] for q in queries}
+    store = RawStore(tmp_path)
+    for day in (date(2026, 11, 30), date(2026, 12, 7)):
+        write(store, cfg, day, full, only=cut)
+        RunLog(tmp_path).append({"ts": f"{day.isoformat()}T05:00:00Z", "source": "autocomplete_assortiment",
+                                 "units_total": len(queries), "units_ok": len(cut)})
+    rel = assortiment.releve_state(store, None, cfg)
+    assert rel.couverture < 0.9 and not rel.info()["complet"]
+    warning = rel.avertissement()
+    assert "incomplet" in warning and "Soin et parfum" in warning and "témoins" in warning
+    assert "Clients professionnels" in warning and "Concurrents à Fès" in warning
+    plan = assortiment.weekly_plan(store, date(2026, 12, 7), cfg)
+    assert plan["alerte"] and "incomplet" in plan["alerte"] and "Concurrents à Fès" in plan["alerte"]
+    assert plan["concurrents_releves"] == 0 and plan["concurrents_attendus"] == 1
+    text = assortiment.render_plan(plan)
+    assert text.count("incomplet") == 1                 # l'alerte n'est pas répétée dans les avertissements
+
+
+def test_without_a_run_log_any_query_seen_before_is_expected(tmp_path, monkeypatch):
+    fake_sources(monkeypatch)
+    cfg = cut_cfg()
+    queries = [q["query"] for q in assortiment.plan(cfg)]
+    cut = queries[:queries.index("savon fès")]
+    store = RawStore(tmp_path)
+    write(store, cfg, date(2026, 11, 2), {})             # un relevé complet, il y a plus de 14 jours
+    write(store, cfg, date(2026, 11, 30), {}, only=cut)
+    write(store, cfg, date(2026, 12, 7), {}, only=cut)
+    rel = assortiment.releve_state(store, None, cfg)
+    assert rel.couverture < 0.9 and "incomplet" in rel.avertissement()
+
+
+def test_queries_never_surveyed_are_named_even_when_the_survey_is_complete(tmp_path, monkeypatch):
+    from radar.storage import RunLog
+    cities_with_tanger(monkeypatch)
+    old = {**CFG, "ecosysteme": []}
+    store = RawStore(tmp_path)
+    for day in (date(2026, 11, 30), date(2026, 12, 7)):
+        write(store, old, day, {})
+        n = len(assortiment.plan(old))
+        RunLog(tmp_path).append({"ts": f"{day.isoformat()}T05:00:00Z", "source": "autocomplete_assortiment",
+                                 "units_total": n, "units_ok": n})
+    new = {**CFG, "ville_temoin": "tanger", "temoins": {"termes": ["pyjama"]},
+           "famille": CFG["famille"] + [{"id": "the", "label": "Thé et tisanes", "concepts": [{"fr": "matcha"}]}]}
+    rel = assortiment.releve_state(store, None, new)
+    assert rel.couverture == 1.0 and rel.info()["complet"]
+    warning = rel.avertissement()
+    assert warning and "jamais relevées" in warning and "prochain relevé" in warning
+    for part in ("Thé et tisanes", "ville témoin Tanger", "témoins", "Clients professionnels"):
+        assert part in warning, part
+    assert rel.info()["jamais_relevees"]
+
+
+def test_changes_compare_with_last_weeks_survey_not_with_the_day_before(tmp_path, monkeypatch):
+    fake_sources(monkeypatch)
+    cfg = cfg_with([{"fr": "vaisselle"}])
+    store = RawStore(tmp_path)
+    installed = ["vaisselle fès prix", "magasin vaisselle fès", "vaisselle fes medina"]
+    write(store, cfg, date(2026, 11, 30), {"vaisselle fès": ["vaisselle fès"]})
+    write(store, cfg, date(2026, 12, 7), {"vaisselle fès": installed}, only=["vaisselle fès"])   # coupé le lundi
+    write(store, cfg, date(2026, 12, 8), {"vaisselle fès": installed})                          # rattrapé le mardi
+    ch = assortiment.changes(store, cfg)
+    assert ch["releve_precedent"] == "2026-11-30"
+    assert [c["concept"] for c in ch["monte"]] == ["vaisselle"]
+
+
+def test_a_silent_witness_city_never_says_fes_is_not_measured_when_it_is(tmp_path, monkeypatch):
+    cities_with_tanger(monkeypatch)
+    cfg = cfg_with([{"fr": "cartable"}], ville_temoin="tanger")
+    casa3 = ["cartable casablanca prix", "magasin cartable casablanca", "cartable casablanca maarif"]
+    store = RawStore(tmp_path)
+    write(store, cfg, date(2026, 12, 3), {"cartable fès": ["cartable fès"], "cartable casablanca": casa3,
+                                          "cartable tanger": ["cartable tangerang"]})
+    row = assortiment.table(store, cfg=cfg)[0]
+    assert row["mesure_fes"] and row["fes"] == "à peine" and not row["taille_de_ville"]
+    assert row["verdict"] == "En avance à Casablanca"
+    assert "Fès non mesuré" not in assortiment._reason(row, {})
+    assert "Fès non mesuré" not in assortiment._reason({**row, "taille_de_ville": True}, {})
+
+
+def test_names_to_call_drop_cities_materials_list_words_and_fragments(tmp_path, monkeypatch):
+    fake_sources(monkeypatch)
+    cfg = {**CFG, "noms": REAL["noms"], "concurrence": REAL["concurrence"], "national": REAL["national"],
+           "city_ar_match": {"fes": REAL["city_ar_match"]["fes"]},
+           "famille": [{"id": "maison", "label": "Maison", "concepts": [{"fr": "tapis berbere"}, {"fr": "vaisselle", "ar": "اواني"}]}],
+           "ecosysteme": [{"role": "Relais", "termes": ["livraison"]},
+                          {"role": "Clients professionnels", "termes": ["traiteur", "ecole privee", "riad", "centre d'appel"]},
+                          {"role": "Fournisseurs", "termes": ["grossiste", "cooperative", "poterie"]}]}
+    store = RawStore(tmp_path)
+    write(store, cfg, date(2026, 12, 3), {
+        "livraison fès": ["livraison fes meknes", "livraison fes casa", "livraison fes tanger", "livraison fes rabat"],
+        "traiteur fès": ["traiteur fes ulmo", "traiteur fesulmo fès", "traiteur fes jardin de mirto"],
+        "ecole privee fès": ["ecole privee des infirmiers fès", "ecole privee alpha fès"],
+        "riad fès": ["riad fes villeurbanne", "riad fes dar exemple"],
+        "centre d'appel fès": ["centre d'appel fès shore", "centre d appel fes zeta"],
+        "grossiste fès": ["grossiste parapharmacie fès", "grossiste pharmaceutique fès", "grossiste caftan maroc fès"],
+        "cooperative fès": ["cooperative tapis fès", "coopérative poterie fès"],
+        "اواني فاس": ["اواني نحاسية فاس", "اواني فضية فاس", "اواني ياقوت فاس"],
+        "اواني المغرب": ["اواني نحاس المغرب", "أواني الفضة المغربية"],
+    })
+    eco = {e["terme"]: e["noms"] for e in assortiment.ecosystem(store, cfg=cfg)}
+    assert eco["livraison"] == [] and eco["grossiste"] == [] and eco["cooperative"] == []
+    assert eco["traiteur"] == ["fesulmo", "jardin de mirto"]          # « ulmo » : un morceau de « fesulmo »
+    assert eco["ecole privee"] == ["alpha"] and eco["riad"] == ["dar exemple"] and eco["centre d'appel"] == ["zeta"]
+    row = next(r for r in assortiment.table(store, cfg=cfg) if r["concept"] == "vaisselle")
+    assert row["concurrents"] == ["ياقوت"]                           # le cuivre et l'argent ne sont pas des magasins
+
+
+def test_a_product_to_test_in_the_shop_is_not_also_announced_online(tmp_path, monkeypatch):
+    rows = [plan_rows(concept="bakhour", terme="bakhour", niveau_fes=1, fes="à peine", niveau_maroc=2, saisons=["ramadan"],
+                      verdict="Demandé au Maroc, peu localisé"),
+            plan_rows(concept="encens", terme="encens", famille="soin", famille_label="Soin", niveau_maroc=2,
+                      verdict="Demandé au Maroc, peu localisé")]
+    monkeypatch.setattr(assortiment, "table", lambda *a, **k: rows)
+    monkeypatch.setattr(assortiment, "ecosystem", lambda *a, **k: [])
+    monkeypatch.setattr(assortiment, "changes", lambda *a, **k: {"monte": [], "baisse": []})
+    cfg = {"famille": [], "saison": [{"id": "ramadan", "label": "Ramadan", "debut": "2027-02-08", "fin": "2027-03-09",
+                                       "prepa_semaines": 10, "commande_semaines": 6}]}
+    plan = assortiment.weekly_plan(RawStore(tmp_path), date(2026, 12, 7), cfg)
+    assert [i["terme"] for i in plan["a_tester"]] == ["bakhour"]
+    assert [i["terme"] for i in plan["en_ligne"]] == ["encens"]

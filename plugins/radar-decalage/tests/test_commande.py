@@ -195,3 +195,61 @@ def test_cli_commande(workspace, monkeypatch, capsys):
     (workspace / "config" / "couts.toml").write_text("[produit.theiere\n", encoding="utf-8")
     assert cli.main(["commande", "--saison", "ramadan", "--budget", "15000"]) == 2
     assert "illisible à la ligne 1" in capsys.readouterr().err
+
+
+# ---- revue de la chaîne du magasin (R1)
+
+def test_un_point_suivi_de_trois_chiffres_separe_les_milliers():
+    assert commande.nombre("15.000") == 15000 and commande.nombre("1.234.567 DH") == 1234567
+    assert commande.nombre("15.5") == 15.5 and commande.nombre("0.500") == 0.5 and commande.nombre("1.234,50") == 1234.5
+    assert commande.lire_budget("15.000") == 15000
+    assert commande.valider({"budget": {"ramadan": "15.000"}})["budget"]["ramadan"] == 15000
+
+
+def _cfg_ar():
+    fam = {**CFG["famille"][0], "concepts": [{"fr": "theiere", "ar": "براد"}, {"fr": "plateau"},
+                                            {"fr": "mug", "saisons": ["ete"]}]}
+    return {**CFG, "famille": [fam]}
+
+
+def _releve_ar(store, cfg):
+    data = {"theiere fès": ["theiere fès", "theiere fès prix", "theiere fes medina", "theiere fes cuivre"],
+            "mug fès": ["mug fès", "mug fes prix", "mug fes photo"], "mug maroc": ["mug maroc prix"]}
+    recs = [make_record("autocomplete_assortiment", "MA", "suggest_assortment", q["query"], data[q["query"]], q)
+            for q in assortiment.plan(cfg) if q["query"] in data]
+    store.append("autocomplete_assortiment", recs, date(2026, 11, 30))
+
+
+def test_un_cout_saisi_en_arabe_ou_par_sa_saison_reste_rattache_au_produit_de_la_liste(workspace):
+    from datetime import datetime, timezone
+    from radar import fiche
+    cfg, store = _cfg_ar(), RawStore(workspace / "data")
+    _releve_ar(store, cfg)
+    couts = commande.valider({"produit": {"براد": {"cout_dh": 60, "colis_min": 6},
+                                          "mug": {"cout_dh": 20, "colis_min": 12, "saisons": ["ramadan"]}}})
+    c = commande.preparer(store, TODAY, "ramadan", 10000, cfg, couts)
+    lignes = {l["terme"]: l for l in c["lignes"]}
+    rows = {r["concept"]: r for r in assortiment.table(store, None, cfg, TODAY)}
+    assert set(lignes) == {"theiere", "mug"} and c["sans_cout"] == ["plateau"]      # une seule ligne de théière
+    assert lignes["theiere"]["poids"] == rows["theiere"]["alignement"] and lignes["theiere"]["cout_dh"] == 60
+    assert lignes["theiere"]["recherche"].startswith("cherché à Fès")
+    assert lignes["mug"]["concept"] == "mug" and lignes["mug"]["famille"] == "Cuisine"
+    assert lignes["mug"]["poids"] == rows["mug"]["alignement"] and lignes["mug"]["recherche"] != "pas dans le relevé"
+    assert c["produits"].count("theiere") == 1 and c["produits"].count("mug") == 1
+    now = datetime(2026, 12, 4, 9, tzinfo=timezone.utc)
+    assert fiche.construire(store, "theiere", hors_ligne=True, now=now, cfg=cfg, couts=couts)["prix"]["cout_dh"] == 60
+    # Le même produit saisi deux fois (en français et en arabe) : une ligne, et on le dit.
+    deux = commande.valider({"produit": {"theiere": {"cout_dh": 60}, "براد": {"cout_dh": 70}}})
+    c = commande.preparer(store, TODAY, "ramadan", 10000, cfg, deux)
+    assert [l["terme"] for l in c["lignes"]].count("theiere") == 1
+    assert any("براد" in a and "theiere" in a for a in c["avertissements"])
+
+
+def test_fabrique_a_fes_ne_recoit_pas_la_part_d_un_produit_cherche(workspace):
+    rows = [{"concept": "theiere", "famille": "cuisine", "niveau_fes": 3, "niveau_demande_fes": 0, "niveau_maroc": 1,
+             "niveau_casablanca": 1, "fes": "installé", "maroc": "à peine", "casablanca": "à peine",
+             "verdict": assortiment.VERDICTS[6], "alignement": 30}]
+    c = commande.preparer(RawStore(workspace / "data"), TODAY, "ramadan", 10000, CFG, commande.valider(COUTS),
+                          ventes={}, rows=rows)
+    theiere = next(l for l in c["lignes"] if l["terme"] == "theiere")
+    assert theiere["part_max"] == 0.10 and theiere["recherche"].startswith("fabriqué à Fès (provenance)")

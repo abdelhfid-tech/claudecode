@@ -159,3 +159,57 @@ def test_cli_ventes(workspace, monkeypatch, capsys, tmp_path):
     assert (workspace / "ventes" / "ventes.csv").exists()
     assert cli.main(["ventes", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["produits"][0]["produit"] == "theiere"
+
+
+# ---- revue de la chaîne du magasin (R1)
+
+def test_un_inventaire_n_efface_pas_les_ventes_du_meme_jour(workspace, tmp_path):
+    dossier = workspace / "ventes"
+    now = datetime(2026, 12, 4, 9, tzinfo=timezone.utc)
+    caisse = tmp_path / "caisse.csv"
+    caisse.write_text("date,produit,quantite,canal\n2026-11-20,theiere,2,magasin\n2026-11-20,plaid,1,magasin\n",
+                      encoding="utf-8")
+    inventaire = tmp_path / "inventaire.csv"
+    inventaire.write_text("date,produit,stock\n2026-11-20,theiere,7\n", encoding="utf-8")
+    ventes.importer(caisse, dossier, now)
+    r = ventes.importer(inventaire, dossier, now)
+    assert r["remplacees"] == 0
+    rows = sorted((x["produit"], x["quantite"], x["stock"]) for x in ventes.charger(dossier))
+    assert rows == [("plaid", 1, None), ("theiere", 0, 7), ("theiere", 2, None)]
+    # Un export de caisse corrigé pour la théière ne touche ni le plaid ni l'inventaire.
+    corrige = tmp_path / "corrige.csv"
+    corrige.write_text("date,produit,quantite,canal\n2026-11-20,Théière,3,magasin\n", encoding="utf-8")
+    assert ventes.importer(corrige, dossier, now)["remplacees"] == 1
+    rows = sorted((x["produit"], x["quantite"], x["stock"]) for x in ventes.charger(dossier))
+    assert rows == [("Théière", 3, None), ("plaid", 1, None), ("theiere", 0, 7)]
+    ventes.importer(inventaire, dossier, now)            # le même inventaire deux fois : une seule note
+    assert sum(x["stock"] is not None for x in ventes.charger(dossier)) == 1
+
+
+def test_le_stock_note_baisse_avec_les_ventes_suivantes():
+    rows = ([vente(20, "theiere", 0, stock=12)]
+            + [vente(d, "theiere", q, 120) for d, q in ((15, 3), (8, 4), (2, 3))])
+    p = {x["produit"]: x for x in ventes.analyser(rows, TODAY, RELEVE, CFG)["produits"]}
+    assert p["theiere"]["stock"] == 2 and p["theiere"]["stock_note"] == 12            # 12 notées − 10 vendues
+    assert p["theiere"]["stock_date"] == (TODAY - timedelta(days=20)).isoformat()
+    assert p["theiere"]["classe"] == "réassortir" and p["theiere"]["reassort_pieces"] == 8
+    # Assez de stock : pas de « réassortir 0 pièces ».
+    rows = [vente(3, "theiere", 0, stock=40)] + [vente(d, "theiere", q, 120) for d, q in ((10, 4), (5, 4))]
+    p = {x["produit"]: x for x in ventes.analyser(rows, TODAY, RELEVE, CFG)["produits"]}
+    assert p["theiere"]["classe"] == "à surveiller" and p["theiere"]["reassort_pieces"] is None
+    assert "stock suffisant" in p["theiere"]["conseil"] and p["theiere"]["vendu"]
+    assert "réassortir 0" not in ventes.render(ventes.analyser(rows, TODAY, RELEVE, CFG))
+
+
+def test_fabrique_a_fes_n_est_pas_cherche_a_fes(workspace):
+    releve = RELEVE + [{"concept": "babouche", "famille": "cuisine", "niveau_fes": 3, "niveau_demande_fes": 0,
+                        "niveau_maroc": 1, "niveau_casablanca": 1, "fes": "installé", "maroc": "à peine",
+                        "casablanca": "à peine", "verdict": "Fabriqué à Fès : fournisseurs et tourisme",
+                        "alignement": 30}]
+    cfg = {"famille": [{**CFG["famille"][0], "concepts": CFG["famille"][0]["concepts"] + [{"fr": "babouche"}]}]
+           + CFG["famille"][1:]}
+    rows = [vente(d, "babouche", 2, 150) for d in (3, 10, 17)]
+    p = {x["produit"]: x for x in ventes.analyser(rows, TODAY, releve, cfg)["produits"]}
+    assert p["babouche"]["cherche"] is False and p["babouche"]["recherche"].startswith("fabriqué à Fès (provenance)")
+    assert p["babouche"]["classe"] == "impulsion à garder"
+    assert commande._recherche(releve[-1]).startswith("fabriqué à Fès (provenance)")

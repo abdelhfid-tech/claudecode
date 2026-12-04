@@ -54,7 +54,23 @@ generiques = "prix|tarifs?|recrutement|recrute|emploi|jobs?|stages?|offres?|maro
 quartiers = ["route ain chkef", "ain chkef", "route d imouzzer", "route imouzzer", "imouzzer", "narjiss", "saiss", "sais",
              "atlas", "zouagha", "bensouda", "agdal", "ville nouvelle", "medina", "fes el bali", "fes jdid", "champ de course",
              "oued fes", "oued", "sidi brahim", "dokkarat", "montfleuri", "mechouar", "lido", "ain kadous", "bab ftouh",
-             "bab boujloud", "batha", "ain nokbi", "zohour", "route", "hay", "quartier"]
+             "bab boujloud", "batha", "ain nokbi", "zohour", "route", "hay", "quartier", "shore"]
+# Autres villes (« livraison fes meknes », « riad fes villeurbanne ») : retirées comme les villes du relevé
+# ville par ville (config/sources.toml) et leurs formes arabes. Préfixes و ب ل admis en arabe.
+villes = ["casa", "meknes", "rabat", "tanger", "tetouan", "marrakech", "agadir", "oujda", "kenitra", "el jadida", "nador",
+          "safi", "beni mellal", "ifrane", "sefrou", "taza", "khouribga", "settat", "mohammedia", "essaouira", "errachidia",
+          "laayoune", "dakhla", "taounate", "moulay yacoub", "paris", "lyon", "villeurbanne", "marseille", "bruxelles",
+          "montreal", "مكناس", "الرباط", "طنجة", "تطوان", "مراكش", "اكادير", "وجدة", "القنيطرة", "الجديدة", "الناظور",
+          "اسفي", "افران", "صفرو", "تازة", "كازا", "الدار البيضاء", "البيضاء", "مولاي يعقوب"]
+# Catégories et métiers (« grossiste parapharmacie », « école des infirmiers ») : jamais un nom à appeler.
+# Retirées des noms seulement : « cosmetique » reste une variante de l'huile d'argan.
+categories = ["parapharmacie", "pharmaceutique", "pharmacie", "caftan", "takchita", "infirmier", "infirmiere", "digital",
+              "digitale", "textile", "tissu", "cosmetique", "alimentaire", "vetement"]
+# Matières (« اواني نحاسية », « plateau cuivre ») : une variante du produit, pas un magasin. Comparées sans
+# l'article « ال » ni les terminaisons ة, ية, ي : « الفضة », « فضية » et « فضة » sont la même matière.
+matieres = ["cuivre", "argent", "laiton", "inox", "bois", "verre", "ceramique", "porcelaine", "plastique", "metal", "fer",
+            "fonte", "rotin", "osier", "bambou", "coton", "soie", "laine", "cuir", "marbre", "فضة", "نحاس", "ذهب", "خشب",
+            "فخار", "زجاج", "حديد", "سيراميك", "بلاستيك", "قطن", "حرير", "جلد", "صوف", "رخام", "خزف"]
 
 # Enseignes nationales et places de marché présentes au Maroc, repérées dans les suggestions locales
 # (« plaid ikea maroc »). Liste générique, à compléter dans <espace>/config/assortiment.toml.

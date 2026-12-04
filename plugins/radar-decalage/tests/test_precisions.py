@@ -50,3 +50,16 @@ def test_precisions_command_shows_kept_and_dropped_suggestions(workspace, capsys
     out = capsys.readouterr().out
     assert "- plateau bureau fès  (autre sens du mot)" in out and "= recherche nue" in out
     assert main(["precisions", "inconnu"]) == 1
+
+
+def test_arabic_spellings_with_heh_or_alef_maqsura_and_tatweel_count_for_the_subject():
+    # « سلة » s'écrit aussi « سله » ; la tatweel (« ســلة ») ne change pas le mot. Sans ça : faux « absent ».
+    lec = classify("سلة", "سلة فاس", ["فاس سله", "سله فاس ثمن", "ســلة فاس"], FES)
+    assert lec.nues == ["ســلة فاس"] and lec.vides == ["فاس سله"] and lec.precisions == ["سله فاس ثمن"]
+    assert lec.niveau == 2
+    assert classify("مقهى", "مقهى فاس", ["مقهي فاس جديد"], FES).precisions == ["مقهي فاس جديد"]
+    assert residual("سلة", "سله فاس ثمن") == "فاس ثمن"
+    assert norm_u("هدية") == "هدية"        # la ة reste : les motifs de la configuration l'écrivent
+    from radar import fiche
+    assert fiche.cle("سلة") == fiche.cle("سله") and fiche.cle("مقهى") == fiche.cle("مقهي")
+    assert fiche.precision_vide("فاس سله", "سلة فاس")

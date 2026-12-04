@@ -5,13 +5,14 @@ La suggestion nue (« padel fès ») montre qu'on cherche le sujet dans la ville
 (« padel fès prix », « padel fès réservation ») montrent qu'il y est installé.
 
 Statuts : installée (3 précisions ou plus), en train d'arriver (1 ou 2), à peine (la seule
-recherche nue), absente (rien). Les faux amis sont écartés : « fès » ne compte pas dans
+recherche nue), absente (Google répond pour la ville, rien pour le sujet), non mesurée (aucune
+suggestion ne cite la ville : Google ne dit rien, ce n'est pas une absence). Les faux amis sont écartés : « fès » ne compte pas dans
 « festival » ou « fessier », et « match fès » ne compte pas pour « matcha ». Une précision vide
 (« matcha fes maroc », « fes chatgpt ») vaut la recherche nue ; un mot court du sujet doit être un
 mot entier (« agence iam » ne compte pas pour « agence ia ») : voir radar/precisions.py.
 
 Un relevé coupé en route est complété, ville par ville, avec le relevé précédent (champ « repris_du ») ;
-une case jamais relevée s'affiche « ? », jamais « absente ».
+une case jamais relevée ou non mesurée s'affiche « ? », jamais « absente ».
 """
 
 from __future__ import annotations
@@ -27,7 +28,8 @@ from .precisions import classify
 from .storage import RawStore
 
 SOURCE = "autocomplete_villes"
-STATUS_ORDER = {"installée": 3, "en train d'arriver": 2, "à peine": 1, "absente": 0}
+NON_MESUREE = "non mesurée"
+STATUS_ORDER = {"installée": 3, "en train d'arriver": 2, "à peine": 1, "absente": 0, NON_MESUREE: 0}
 
 
 def norm(text: str) -> str:
@@ -119,7 +121,7 @@ def table(store: RawStore, day: date | None = None, cfg: dict[str, Any] | None =
             continue
         meta = r.get("meta", {})
         lec = classify(subject, meta.get("query", ""), r.get("value") or [], pats[city], excl.get(city), normalize=norm)
-        st = names[lec.niveau]
+        st = names[lec.niveau] if lec.mesuree else NON_MESUREE      # niveau 0 dans les deux cas
         rows[(subject, city)] = {
             "sujet": subject, "type": "Métier local" if meta.get("kind") == "metier" else "Tendance",
             "ville": labels.get(city, city), "ville_id": city, "zone": r.get("zone", ""), "statut": st,
@@ -134,14 +136,15 @@ def table(store: RawStore, day: date | None = None, cfg: dict[str, Any] | None =
 
 
 def lags(rows: list[dict[str, Any]], leader: str, follower: str) -> list[dict[str, Any]]:
-    """Sujets installés dans la ville en avance et pas encore dans l'autre (décalage interne)."""
+    """Sujets installés dans la ville en avance et pas encore dans l'autre (décalage interne).
+    Une ville où Google ne dit rien (non mesurée) n'est pas en retard : on ne sait pas."""
     by = {(r["sujet"], r["ville_id"]): r for r in rows}
     out = []
     for (subject, city), r in by.items():
         if city != leader or r["niveau"] < 3:
             continue
         f = by.get((subject, follower))
-        if f and f["niveau"] <= 1:
+        if f and f["niveau"] <= 1 and f.get("mesure", True):
             out.append({"sujet": subject, "avance": r["ville"], "retard": f["ville"],
                         "statut_retard": f["statut"], "precisions_avance": r["precisions"]})
     return sorted(out, key=lambda x: x["sujet"])
@@ -152,9 +155,10 @@ def render(rows: list[dict[str, Any]]) -> str:
         return "Aucun relevé ville par ville : lancez « collect --cadence weekly »."
     cities = list(dict.fromkeys(r["ville"] for r in rows))
     subjects = list(dict.fromkeys((r["type"], r["sujet"]) for r in rows))
-    mark = {"installée": "●●●", "en train d'arriver": "●● ", "à peine": "●  ", "absente": "·  "}
+    mark = {"installée": "●●●", "en train d'arriver": "●● ", "à peine": "●  ", "absente": "·  ", NON_MESUREE: "?  "}
     by = {(r["sujet"], r["ville"]): r for r in rows}
-    lines = [f"Relevé du {rows[0]['releve']} : ●●● installée, ●● en train d'arriver, ● à peine, · absente",
+    lines = [f"Relevé du {rows[0]['releve']} : ●●● installée, ●● en train d'arriver, ● à peine, · absente, "
+             "? non mesurée (Google ne dit rien de la ville)",
              f"{'sujet':28}" + "".join(f"{c[:11]:>12}" for c in cities)]
     current = None
     for kind, subject in subjects:
