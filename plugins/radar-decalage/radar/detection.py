@@ -396,11 +396,14 @@ def city_transitions(store: RawStore, today: date, lead: str, follow: str, weeks
     Un sujet compte une fois, au premier relevé où il est installé dans `lead` et à peine
     (ou absent) dans `follow`. Il « arrive » s'il atteint « en train d'arriver » dans `follow`
     `in_a_row` relevés de suite avant `weeks` semaines. Seuls les suivis complets comptent.
+    Une case non mesurée (Google ne dit rien de la ville : niveau 0, champ « mesure » faux) n'est pas
+    une absence : elle n'ouvre pas de suivi, et elle ne compte pas comme une arrivée.
     """
     from . import villes
 
     days = [d for d in store.days(villes.SOURCE) if d <= today]
-    levels = {d: {(r["sujet"], r["ville_id"]): r["niveau"] for r in villes.table(store, d)} for d in days}
+    levels = {d: {(r["sujet"], r["ville_id"]): r["niveau"] if r.get("mesure", True) else None
+                  for r in villes.table(store, d)} for d in days}
     followed = reached = 0
     seen: set[str] = set()
     for i, t in enumerate(days):
@@ -408,14 +411,15 @@ def city_transitions(store: RawStore, today: date, lead: str, follow: str, weeks
             break
         tab = levels[t]
         for (subject, city), lvl in tab.items():
-            if city != lead or lvl < 3 or subject in seen or tab.get((subject, follow), 0) > 1:
+            behind = tab.get((subject, follow), 0)
+            if city != lead or lvl is None or lvl < 3 or subject in seen or behind is None or behind > 1:
                 continue
             seen.add(subject)
             run, ok = 0, False
             for u in days[i + 1:]:
                 if u > t + timedelta(weeks=weeks):
                     break
-                run = run + 1 if levels[u].get((subject, follow), 0) >= 2 else 0
+                run = run + 1 if (levels[u].get((subject, follow)) or 0) >= 2 else 0
                 if run >= in_a_row:
                     ok = True
                     break

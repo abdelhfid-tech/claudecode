@@ -190,3 +190,20 @@ def test_9_competitors_never_asked_are_still_not_yet_surveyed(workspace, monkeyp
     assert plan["concurrents_poses"] == 0
     text = " ".join("\n".join(semaine._bloc_magasin(plan)).split())
     assert "Concurrents à Fès : pas encore de relevé" in text
+
+
+# ---------------------------------------------------------------- 10. detection : case non mesurée
+
+def test_10_an_unmeasured_city_is_not_followed_as_absent(monkeypatch):
+    days = [date(2026, 9, 7) + timedelta(weeks=k) for k in range(16)]
+
+    class Store:
+        def days(self, source):
+            return days
+
+    def table(store, d):
+        return [{"sujet": "padel", "ville_id": "casablanca", "niveau": 3, "mesure": True},
+                {"sujet": "padel", "ville_id": "fes", "niveau": 0, "mesure": False}]
+    monkeypatch.setattr(villes, "table", table)
+    out = detection.city_transitions(Store(), days[-1], "casablanca", "fes")
+    assert out["suivis"] == 0
