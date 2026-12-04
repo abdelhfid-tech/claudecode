@@ -35,6 +35,7 @@ from urllib.parse import quote
 
 from . import assortiment, paths, settings
 from .net import HttpClient
+from .precisions import plier
 from .produits import norm_u
 from .storage import AlreadyRunning, RawStore, load_json, make_record, run_lock, save_json
 
@@ -77,8 +78,9 @@ def _singulier(mot: str) -> str:
 
 def cle(texte: str) -> str:
     """Clé de comparaison d'un produit : minuscules, sans accents, au singulier.
-    « Théières », « théière » et « theiere » donnent la même clé ; « verres-a-the » et « verres à thé » aussi."""
-    return " ".join(_singulier(m) for m in norm_u(texte.replace("_", " ")).split())
+    « Théières », « théière » et « theiere » donnent la même clé ; « verres-a-the » et « verres à thé » aussi,
+    « سلة » et « سله » aussi."""
+    return " ".join(_singulier(m) for m in plier(norm_u(texte.replace("_", " "))).split())
 
 
 def trouver(terme: str, cfg: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]] | None:
@@ -101,7 +103,7 @@ def est_arabe(texte: str) -> bool:
 def precision_vide(suggestion: str, requete: str) -> bool:
     """Vrai si la suggestion ne fait que répéter la requête (autre ordre, pluriel, pays ou ville en plus).
     La recherche nue elle-même n'est pas une précision : elle rend Faux."""
-    s, q = norm_u(suggestion), norm_u(requete)
+    s, q = plier(norm_u(suggestion)), plier(norm_u(requete))
     if s == q:
         return False
     vides = set(VIDES)

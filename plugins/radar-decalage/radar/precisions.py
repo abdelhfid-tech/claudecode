@@ -35,20 +35,35 @@ FILLER = {"maroc", "morocco", "ma", "au", "a", "en", "du", "de", "des", "la", "l
 
 
 def norm_u(text: str) -> str:
-    """Minuscules, accents latins retirés, lettres arabes gardées, ponctuation en espaces."""
-    decomposed = unicodedata.normalize("NFKD", text.lower())
+    """Minuscules, accents latins retirés, lettres arabes gardées, tatweel et ponctuation retirées.
+
+    La ة et la ى restent : les motifs de la configuration les écrivent (« هدية »). Pour comparer deux
+    écritures (« سلة » et « سله », « مقهى » et « مقهي »), voir `plier` et `token_pattern`.
+    """
+    decomposed = unicodedata.normalize("NFKD", text.lower()).replace("\u0640", "")
     plain = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
     return re.sub(r"[^\w]+", " ", plain).strip()
 
 
+def plier(text: str) -> str:
+    """Texte normalisé où ة vaut ه et ى vaut ي : deux écritures courantes du même mot arabe."""
+    return text.replace("ة", "ه").replace("ى", "ي")
+
+
+def _souple(word: str) -> str:
+    """Motif d'un mot où ة et ه, ى et ي se valent."""
+    return "".join("[ةه]" if ch in "ةه" else "[ىي]" if ch in "ىي" else re.escape(ch) for ch in word)
+
+
 def token_pattern(token: str) -> str:
-    """Motif d'un mot du sujet : mot entier s'il est court, début de mot sinon, pluriel toléré."""
+    """Motif d'un mot du sujet : mot entier s'il est court, début de mot sinon, pluriel toléré.
+    En arabe, ة et ه, ى et ي se valent (« سلة » trouve « سله »)."""
     t = token
     if t.isascii() and len(t) > 3 and t[-1] in "sx":
         t = t[:-1]
     if t.isascii() and len(t) <= 3:
         return rf"\b{re.escape(t)}(?:s|x)?\b"
-    return rf"\b{re.escape(t)}"
+    return rf"\b{_souple(t)}"
 
 
 def subject_matcher(subject: str, normalize: Callable[[str], str] = norm_u) -> Callable[[str], bool]:
@@ -136,9 +151,9 @@ def classify(subject: str, query: str, suggestions: list[str], place_re: re.Patt
             out.ecartees.append((s, "faux ami du lieu"))
         elif sauf is not None and sauf.search(n):
             out.ecartees.append((s, "autre sens du mot"))
-        elif n == bare:
+        elif plier(n) == plier(bare):
             out.nues.append(s)
-        elif is_empty(n, bare):
+        elif is_empty(plier(n), plier(bare)):
             out.vides.append(s)
         else:
             out.precisions.append(s)

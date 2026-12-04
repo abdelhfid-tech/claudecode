@@ -41,7 +41,8 @@ from typing import Any
 
 from . import settings
 from .idees import IDEES_FAMILLE, with_ideas
-from .precisions import _singular, classify, compile_or_none, explain, norm_u, residual, subject_matcher
+from .precisions import (_singular, _souple, classify, compile_or_none, explain, norm_u, plier, residual,
+                         subject_matcher)
 from .couverture import run_coverage
 from .saisons import check, seasons_status
 from .storage import RawStore
@@ -384,17 +385,12 @@ def releve_state(store: RawStore, day: date | None, cfg: dict[str, Any]) -> Rele
                   jamais_posees=len(missing) - len(asked_before))
 
 
-def _arabe_souple(word: str) -> str:
-    """Motif d'un mot arabe : ة et ه, ى et ي confondus (« تازة » et « تازه »)."""
-    return "".join("[ةه]" if ch in "ةه" else "[ىي]" if ch in "ىي" else re.escape(ch) for ch in word)
-
-
 def _racine(word: str) -> str:
     """Forme de comparaison d'un mot : singulier en français ; en arabe, sans l'article « ال » ni les
     terminaisons ة, ية, ي (« الفضة », « فضية » et « فضة » donnent la même forme)."""
     if word.isascii():
         return _singular(word)
-    w = word.replace("\u0640", "").replace("ة", "ه").replace("ى", "ي")
+    w = plier(word.replace("\u0640", ""))
     if w.startswith("ال") and len(w) > 4:
         w = w[2:]
     for end in ("يه", "ه", "ي"):
@@ -418,7 +414,7 @@ def _names_context(cfg: dict[str, Any]) -> dict[str, Any]:
     if latin:
         places.append(r"\b(?:" + "|".join(re.escape(v) for v in sorted(latin, key=len, reverse=True)) + r")\b")
     if arabic:
-        places.append(r"(?<!\w)[وبل]?(?:" + "|".join(_arabe_souple(v) for v in sorted(arabic, key=len, reverse=True))
+        places.append(r"(?<!\w)[وبل]?(?:" + "|".join(_souple(v) for v in sorted(arabic, key=len, reverse=True))
                       + r")(?!\w)")
     terms = [c[k] for fam in cfg.get("famille", []) for c in fam.get("concepts", []) for k in ("fr", "ar") if c.get(k)]
     terms += [t if isinstance(t, str) else t["terme"] for e in cfg.get("ecosysteme", []) for t in e.get("termes", [])]
