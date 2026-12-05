@@ -904,15 +904,19 @@ local function carteDuChapitre(titre: any, sous: any)
 	TweenService:Create(carte, TweenInfo.new(0.6), { GroupTransparency = 0 }):Play()
 	TweenService:Create(carteEchelle, TweenInfo.new(0.7, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 	sonner("duff")
+	-- La carte se ferme seule après DUREE_CARTE, ou au premier tap. Le minuteur ne réveille que
+	-- cette attente-ci : la même coroutine attendra ensuite la ligne suivante.
 	local th = coroutine.running()
+	local fini = false
 	attente = th
 	task.delay(Config.DUREE_CARTE, function()
-		if attente == th then
+		if not fini and attente == th then
 			attente = nil
 			task.spawn(th)
 		end
 	end)
 	coroutine.yield()
+	fini = true
 	if j ~= jeton then
 		return
 	end
@@ -997,13 +1001,18 @@ local function etapes(suiteEtapes: { any }, j: number)
 		elseif k == "son" then
 			sonner(e[2])
 		elseif k == "objectif" then
-			majObjectif(e[2])
+			-- L'ouverture finit sur « consulter Râfi' » : plus vrai si le conseil a déjà eu lieu.
+			if not (e[2] == "conseil" and phase ~= "camp") then
+				majObjectif(e[2])
+			end
 		end
 	end
 end
 
 local function derouler()
 	local j = jeton
+	-- Une scène ne joue jamais sous le codex : il se ferme (et la musique revient) avant.
+	Dialogue.fermerCodex()
 	enScene = true
 	parle = true
 	marcher(false)
@@ -1255,7 +1264,8 @@ local function appliquerPhase(nouvelle: any)
 			end)
 		end
 	elseif nouvelle == "lisiere" then
-		if objectifId ~= "lisiere" and not parle then
+		-- Même si l'on parle encore à quelqu'un : un autre témoin a fini le conseil.
+		if objectifId ~= "lisiere" then
 			majObjectif("lisiere")
 		end
 	elseif nouvelle == "depart" then
@@ -1321,8 +1331,11 @@ local AVANCER = {
 	[Enum.KeyCode.ButtonA] = true,
 }
 
-local function touche(entree: InputObject, _traite: boolean)
-	if UserInputService:GetFocusedTextBox() then
+-- Une touche déjà prise par Roblox (le E de l'invite Parler, Échap pour le menu) ne compte pas :
+-- sinon le E qui ouvre la conversation ferait aussi sauter l'écriture de la première ligne. Pendant
+-- une scène, les commandes et les invites sont coupées : Espace, Entrée, E et A restent libres.
+local function touche(entree: InputObject, traite: boolean)
+	if traite or UserInputService:GetFocusedTextBox() then
 		return
 	end
 	local k = entree.KeyCode
