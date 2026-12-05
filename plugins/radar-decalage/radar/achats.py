@@ -17,7 +17,8 @@ Le calcul (réglages : config/achats.toml) :
     famille × (1 − marge visée) : une hypothèse, dite comme telle ;
   - pièces : budget réparti selon le classement (radar commande), au moins le colis du grossiste ;
   - part de Jumia : selon le rôle de la famille et le verdict du relevé ; un produit fragile en garde
-    moins pour Jumia (casse, retours) ;
+    moins pour Jumia (casse, retours) ; un produit interdit sur Jumia (anti-acné) reste au magasin ;
+  - marge sur Jumia : après la commission de la catégorie et les frais de traitement par commande ;
   - où acheter : Casablanca, Fès ou Aubervilliers selon l'approvisionnement de la famille ; Aubervilliers
     est refusé pour un cosmétique, un aliment, un jouet ou une contrefaçon (règles marocaines à l'import),
     limité à un petit test pour le textile de base, et son coût rendu compte le droit, la taxe, la TVA
@@ -105,7 +106,10 @@ def gagnants(concepts: list[dict[str, Any]], pousses: set[str], cfg_assort: dict
 # ------------------------------------------------------------------ canal, coût, lieu d'achat
 
 def part_jumia(row: dict[str, Any], fam: dict[str, Any], conf: dict[str, Any]) -> tuple[float, str]:
-    """Part des pièces pour Jumia (le reste va au magasin), et sa raison en clair."""
+    """Part des pièces pour Jumia (le reste va au magasin), et sa raison en clair. 0 si Jumia l'interdit."""
+    risques = " ".join(_risques(row))
+    if any(m in risques for m in conf.get("jumia", {}).get("interdits", [])):
+        return 0.0, "interdit à la vente sur Jumia : tout pour le magasin"
     c = conf.get("canal", {})
     role = fam.get("role", "magasin")
     p = float(c.get("role", {}).get(role, 0.4))
@@ -175,6 +179,8 @@ def _quantites(q: int, p: float, mini: int) -> tuple[int, int]:
     """Pièces pour Jumia et pour le magasin : au moins `mini` sur un canal retenu, sinon tout sur le canal principal."""
     if q <= 0:
         return 0, 0
+    if p <= 0:
+        return 0, q
     if q < 2 * mini:
         return (q, 0) if p >= 0.5 else (0, q)
     j = round(q * p)
@@ -208,6 +214,7 @@ def plan(concepts: list[dict[str, Any]], pousser: list[dict[str, Any]], cfg_asso
         p, why = part_jumia(r, fam, conf)
         qj, qm = _quantites(r["pieces"], p, mini)
         com = float(commission.get("commission", {}).get(fam["id"], commission.get("commission_defaut", 0.15)))
+        frais = float(commission.get("frais", {}).get(fam["id"], commission.get("frais_defaut", 6)))
         auber, auber_txt = aubervilliers(r, fam, conf)
         zones = _zones(fam, conf, auber)
         out.append({
@@ -218,8 +225,8 @@ def plan(concepts: list[dict[str, Any]], pousser: list[dict[str, Any]], cfg_asso
             "colis": r["colis"], "cout_dh": r["cout_dh"], "prix_dh": r["prix_dh"], "cout_source": r["cout_source"],
             "montant_dh": r["montant_dh"], "a_vendre": r["pieces_pour_rembourser"],
             "marge_pct": round(100 * (1 - r["cout_dh"] / r["prix_dh"])) if r["prix_dh"] else 0,
-            "commission_jumia_pct": round(100 * com),
-            "marge_jumia_pct": round(100 * (r["prix_dh"] * (1 - com) - r["cout_dh"]) / r["prix_dh"]) if r["prix_dh"] else 0,
+            "commission_jumia_pct": round(100 * com), "frais_jumia_dh": frais,
+            "marge_jumia_pct": round(100 * (r["prix_dh"] * (1 - com) - frais - r["cout_dh"]) / r["prix_dh"]) if r["prix_dh"] else 0,
             "zone": zones[0], "zones": " · ".join(zones), "aubervilliers": auber, "aubervilliers_texte": auber_txt,
             "a_verifier": " ; ".join(_risques(r)), "note": r.get("note", ""),
         })
@@ -257,7 +264,8 @@ def render(p: dict[str, Any]) -> str:
         lines.append(f"{i}. {r['produit']} ({r['famille_label']}) : {r['qte']} pièces, {r['qte_jumia']} pour Jumia, "
                      f"{r['qte_magasin']} pour le magasin · {_dh(r['montant_dh'])}")
         lines.append(f"   coût {_dh(r['cout_dh'])} ({r['cout_source']}), prix {_dh(r['prix_dh'])}, marge {r['marge_pct']} %"
-                     f" ({r['marge_jumia_pct']} % après la commission Jumia) · {r['a_vendre']} pièces à vendre pour rembourser")
+                     f" ({r['marge_jumia_pct']} % sur Jumia : commission {r['commission_jumia_pct']} % et {_dh(r['frais_jumia_dh'])}"
+                     f" de frais) · {r['a_vendre']} pièces à vendre pour rembourser")
         lines.append(f"   acheter : {r['zones']}")
         lines.append(f"   Aubervilliers : {r['aubervilliers']}, {r['aubervilliers_texte']}")
         lines.append(f"   canal : {r['part_jumia']} % Jumia, {r['pourquoi_canal']}"

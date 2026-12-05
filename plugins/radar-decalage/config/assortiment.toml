@@ -100,6 +100,11 @@ pattern = "\\b(crocs|labubu|stanley|dupe|replica|imitation)\\b|كروكس"
 label = "cosmétique : enregistrement à l'AMMPS"
 pattern = "\\b(shampoing|deodorant|gel douche|serum|creme|eau micellaire|brume|parfum|huile d argan|ghassoul|savon noir|diffuseur|eau de rose|huile de nigelle|henne|khol|musc|mascara|rouge a levres|fond de teint|gloss|masque visage|masque cheveux|patch bouton|huile de romarin|cosmetique)\\b|شامبو|عطر|زيت أركان|غاسول|الصابون البلدي|ماء الورد|زيت الحبة السوداء|حناء|كحل|مسك|واقي الشمس|أحمر الشفاه"
 [[risques]]
+# Jumia Maroc interdit les crèmes blanchissantes et « crème ou produit anti-acné » (liste des produits
+# interdits, mise à jour le 24/09/2025 : vendorhub.jumia.ma/fr/produits-interdits/). Le magasin peut les vendre.
+label = "Jumia : produit anti-acné ou éclaircissant interdit à la vente"
+pattern = "\\b(patch bouton|patchs? anti|anti acne|anti boutons?|eclaircissante?|blanchissante?)\\b"
+[[risques]]
 label = "alimentaire : fournisseur autorisé par l'ONSSA, emballé"
 pattern = "\\b(bonbons|chocolat|the vert|matcha|dattes|confiserie)\\b|ماتشا"
 [[risques]]

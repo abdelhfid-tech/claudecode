@@ -47,7 +47,7 @@ COLONNES = {
               "en_retard", "derniere_erreur", "note"},
     "achats": {"statut", "rang", "concept", "produit", "famille", "famille_label", "verdict", "pousse", "part_jumia",
                "pourquoi_canal", "qte_jumia", "qte_magasin", "qte", "colis", "cout_dh", "prix_dh", "cout_source", "montant_dh",
-               "a_vendre", "marge_pct", "commission_jumia_pct", "marge_jumia_pct", "zone", "zones", "aubervilliers",
+               "a_vendre", "marge_pct", "commission_jumia_pct", "frais_jumia_dh", "marge_jumia_pct", "zone", "zones", "aubervilliers",
                "aubervilliers_texte", "a_verifier", "raison_ecart", "capital_dh", "budget_dh", "depense_dh", "reserve_dh"},
 }
 PRIVES = {"marques", "idees", "liens", "fournisseurs"}   # jeux privés que la page sait afficher s'ils existent (jamais dans le dépôt)

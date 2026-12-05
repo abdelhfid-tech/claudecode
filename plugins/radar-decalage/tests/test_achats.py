@@ -56,6 +56,22 @@ def test_jumia_share_follows_the_family_role_the_verdict_and_fragility():
     assert all(0.1 <= p <= 0.9 for p in (en_ligne, rayon, fragile))
 
 
+def test_a_product_banned_on_jumia_goes_to_the_store_only():
+    fams = {f["id"]: f for f in ASSORT["famille"]}
+    row = concept("patch bouton", "soin", verdict="Demandé au Maroc, peu localisé",
+                  risques="cosmétique : enregistrement à l'AMMPS ; Jumia : produit anti-acné ou éclaircissant interdit à la vente")
+    p, why = achats.part_jumia(row, fams["soin"], CONF)
+    assert p == 0 and "interdit" in why
+    assert achats._quantites(12, p, 2) == (0, 12)
+
+
+def test_jumia_margin_takes_the_category_commission_and_the_handling_fee():
+    rows = [concept("pyjama femme", "nuit", 230)]
+    r = achats.plan(rows, [], ASSORT, CONF, capital_eur=1200)["lignes"][0]
+    assert r["commission_jumia_pct"] == 17 and r["frais_jumia_dh"] == CONF["jumia"]["frais_defaut"]
+    assert r["marge_jumia_pct"] == round(100 * (180 * 0.83 - r["frais_jumia_dh"] - r["cout_dh"]) / 180)
+
+
 def test_quantities_keep_a_minimum_per_channel_or_go_to_one_channel():
     assert achats._quantites(12, 0.5, 2) == (6, 6)
     assert achats._quantites(12, 0.9, 2) == (10, 2)              # au moins 2 pièces au magasin

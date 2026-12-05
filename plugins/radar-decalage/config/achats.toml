@@ -90,8 +90,16 @@ inutile = { fes = "famille achetée au Maroc : artisans de Fès, grossistes de C
 # Familles où Aubervilliers ne vaut qu'un petit test d'articles de tendance.
 limite = { nuit = "pyjamas et chaussettes de base : les grossistes de Casablanca vendent les mêmes produits importés, sans droit de 30 % ni certificat textile ; Aubervilliers seulement pour un petit test d'articles de tendance", enfants = "textile enfant de base : acheter à Casablanca ; Aubervilliers seulement pour un petit test d'articles de tendance" }
 
-# Commission Jumia Maroc par famille du magasin (part du prix de vente TTC), à vérifier dans le
-# Vendor Center : elle change selon la catégorie Jumia du produit.
+# Jumia Maroc : grille vendeur en vigueur depuis le 15/01/2026, TVA comprise, facturée seulement sur les
+# commandes livrées (vendorhub.jumia.ma/fr/commissions-copy-2/, vue le 5/12/2026). Catégorie Jumia de chaque
+# famille : santé et beauté, maquillage et soins, maison, cuisine 15 % ; mode et accessoires de mode 17 %.
+# Une note vendeur sous 3/5 ajoute 20 à 75 % à la commission (vendorhub.jumia.ma/fr/what-is-seller-score-2/).
 [jumia]
 commission_defaut = 0.15
-commission = { beaute = 0.15, soin = 0.15, hygiene = 0.15, cuisine = 0.15, artisanat = 0.15, nuit = 0.15, enfants = 0.15, cadeaux = 0.15, ramadan = 0.15 }
+commission = { beaute = 0.15, soin = 0.15, hygiene = 0.15, cuisine = 0.15, artisanat = 0.15, cadeaux = 0.15, ramadan = 0.15, enfants = 0.15, nuit = 0.17, caisse = 0.17 }
+# Frais de traitement payés par le vendeur en dropship (stock gardé chez soi), en DH par commande d'après la
+# grille (par commande ou par article : la page ne le dit pas) ; 2 à 4 DH avec le stock confié à Jumia Express.
+frais_defaut = 6
+frais = { beaute = 4, caisse = 4 }
+# Interdit à la vente sur Jumia (mot cherché dans les risques du produit) : toutes les pièces vont au magasin.
+interdits = ["anti-acné", "blanchissant"]

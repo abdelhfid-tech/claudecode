@@ -1007,6 +1007,34 @@
       </details>
     </section>
 
+    <section class="rd-sec" id="achats-jumia">
+      <div class="rd-head">
+        <span class="rd-eyebrow">Jumia Maroc</span>
+        <h2 class="rd-h2">Les règles qui changent la marge</h2>
+        <p class="rd-sub">Tirées des pages vendeurs de Jumia Maroc (grille du 15 janvier 2026) : à revérifier dans le Vendor Center avant la première commande.</p>
+      </div>
+      <div class="rd-cols">
+        <div class="rd-card">
+          <h3>Ce que coûte une vente</h3>
+          <ol class="rd-list-n">
+            <li><span><strong>Commission sur les commandes livrées.</strong> 15 % pour la maison, la cuisine, la beauté et le parfum ; 17 % pour la mode (pyjamas, chaussettes) et ses accessoires.</span></li>
+            <li><span><strong>Frais de traitement.</strong> 4 à 6 DH par commande quand vous gardez le stock ; 2 à 4 DH avec le stock confié à Jumia Express, gratuit les 15 premiers jours.</span></li>
+            <li><span><strong>Colis refusés.</strong> 20 à 40 % de refus à la livraison selon des acteurs du secteur : pas de commission, mais l'argent reste bloqué jusqu'au retour du colis, 21 jours au plus.</span></li>
+            <li><span><strong>Paiement chaque semaine</strong>, pour les commandes livrées, sur un compte au même nom que le compte vendeur.</span></li>
+          </ol>
+        </div>
+        <div class="rd-card">
+          <h3>Ce qui peut fermer la boutique</h3>
+          <ol class="rd-list-n">
+            <li><span><strong>Contrefaçon.</strong> 2 000 DH et retrait du produit sans preuve d'authenticité sous 10 jours ouvrés ; fermeture à la deuxième fois. Gardez chaque facture.</span></li>
+            <li><span><strong>Produits interdits.</strong> Crèmes blanchissantes et produits anti-acné : les patchs anti-boutons restent au magasin.</span></li>
+            <li><span><strong>Cosmétiques.</strong> Le numéro d'enregistrement sanitaire est obligatoire sur la fiche produit.</span></li>
+            <li><span><strong>Note vendeur sous 3 sur 5.</strong> La commission augmente de 20 à 75 %. Une commande non déposée sous 48 heures compte comme une rupture : Jumia a des points de dépôt à Fès et à Derb Omar.</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
     <section class="rd-sec" id="fournisseurs" data-prive="fournisseurs" hidden>
       <div class="rd-head">
         <span class="rd-eyebrow">Jeu privé</span>
@@ -2815,6 +2843,7 @@
         fact('Prix', DH(r.prix_dh), 'prix_dh', `coût ${DH(r.cout_dh)}${r.cout_source === 'vos coûts' ? '' : ' (supposé)'}`),
         fact('Marge', `${r.marge_pct} %`, 'marge_pct', `${r.marge_jumia_pct} % sur Jumia`),
       );
+      trio.lastChild.title = `Sur Jumia : commission de ${r.commission_jumia_pct} % et ${DH(r.frais_jumia_dh)} de frais de traitement par commande`;
       card.append(top, barre(r, max), leg, trio,
         R.mark(R.node('div', 'rd-muted', `${r.a_vendre} pièces à vendre pour rembourser l'achat · ${r.part_jumia} % pour Jumia : ${r.pourquoi_canal}`), 'achats', 'pourquoi_canal', w));
       const buy = R.node('div', 'rd-buy');
