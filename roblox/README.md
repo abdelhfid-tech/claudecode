@@ -37,8 +37,9 @@ avant d'écrire l'épisode entier : le rendu de l'arabe, le premier DÉVOILÉ, l
    codex s'ouvrent au fil du récit : bouton **Codex**, ou touche **C**.
 4. **Le départ.** Dès qu'un joueur entre dans le cercle, Khâlid parle à ses hommes : sa citation
    est donnée entière, avec sa source, et la musique se tait pendant qu'on la lit. Quand chacun a
-   fini de lire (deux minutes au plus), la tête de la colonne part dans la nuit, et la marche
-   commence. Plus loin, on entend Dirâr : l'arrière-garde voit de l'eau du côté des rochers.
+   fini de lire (deux minutes au plus), la tête de la colonne part devant, et la marche commence :
+   Khâlid, Râfi', Dirâr et Al-Qa'qâ' attendent au-delà de la lumière, tournés vers la colonne. On
+   les voit au loin pendant le combat ; le Mirage dissipé, ils reviennent au-devant des témoins. Plus loin, on entend Dirâr : l'arrière-garde voit de l'eau du côté des rochers.
 5. À mi-chemin, un murmure de soif surgit pour chaque joueur présent (quatre au plus). Le combat
    commence, **au tour par tour**, avec les règles du jeu web ISNAD 2.50 : chacun prend sa place
    dans la ligne, la caméra se fixe, une frise en haut montre qui joue et dans quel ordre.
@@ -197,8 +198,10 @@ Dans Studio :
       les cas, on passe ensuite à la lisière ; le cercle doré apparaît ; les feuillets s'ouvrent
       (bouton **Codex**, touche C).
 - [ ] Le départ : la citation s'affiche entière avec sa source, la musique se tait ; à deux, la
-      colonne attend que chacun ait fermé la citation ; les quatre de la tête partent dans la nuit et
-      disparaissent ; la ligne de Dirâr arrive un peu après la lisière.
+      colonne attend que chacun ait fermé la citation ; les quatre de la tête partent devant et
+      attendent au-delà de la lumière ; la ligne de Dirâr arrive un peu après la lisière.
+- [ ] On ne passe pas à travers les gens du camp, et la caméra ne rentre pas dedans. Après le
+      Mirage, les quatre reviennent vers les témoins et Al-Qa'qâ' parle devant eux.
 - [ ] **Rejouer** ramène tout le monde au camp, et les personnages à leur place.
 - [ ] Un joueur qui découvre le jeu obtient son premier DÉVOILÉ au premier tour du combat (ligne
       `étape 4 (PremierDevoile) après … s` dans *Output* ; le compteur inclut maintenant le temps

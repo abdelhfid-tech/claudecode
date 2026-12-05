@@ -224,9 +224,28 @@ test("la lisière : avant la rencontre, et seuls la tête de colonne et le guide
 	end
 	-- On entend Dirâr parler de l'eau des rochers après la lisière et avant le Mirage.
 	vrai(Recit.DUNES_Z < centre.z and Recit.DUNES_Z > Camp.ZONE_RENCONTRE.zMax, "DUNES_Z mal placé")
-	-- La tête de colonne disparaît avant la fin de son chemin.
-	local dernier = Recit.CHEMIN_TETE[#Recit.CHEMIN_TETE]
-	vrai(dernier.z < Recit.DISPARAIT_APRES_Z, "la colonne s'arrête avant de disparaître")
+end)
+
+-- La tête de la colonne ne disparaît pas : elle attend au-delà de la lumière, puis revient.
+test("la tête de la colonne attend en vue, puis revient au-devant des témoins", function()
+	local l = Camp.LIMITES
+	for _, id in { "khalid", "rafi", "dirar", "qaqa" } do
+		local h, r = Recit.HALTE[id], Recit.RETOUR[id]
+		vrai(h and r, id .. " n'a pas de halte ou de retour")
+		vrai(h.x > l.xMin + 2 and h.x < l.xMax - 2 and h.z > l.zMin + 2 and h.z < l.zMax - 2, id .. " attend contre les limites")
+		vrai(h.z < Camp.LUMIERE.z, id .. " n'attend pas au-delà de la lumière")
+		vrai(not Camp.dansRencontre(h.x, h.z, 1.5), id .. " attend là où surgissent les chimères")
+		-- Au retour : devant la ligne des témoins (z = -56), là où se tenait le Mirage.
+		vrai(r.z < -60 and r.z > Camp.LUMIERE.z, id .. " revient trop près ou trop loin")
+	end
+	for a, p in Recit.HALTE do
+		for b, q in Recit.HALTE do
+			vrai(a == b or math.sqrt((p.x - q.x) ^ 2 + (p.z - q.z) ^ 2) >= 3, a .. " et " .. b .. " se marchent dessus")
+		end
+	end
+	for _, q in Recit.CHEMIN_TETE do
+		vrai(q.x > l.xMin and q.x < l.xMax and q.z > l.zMin and q.z < l.zMax, "le chemin sort des limites")
+	end
 end)
 
 test("le cap regarde vers le point voulu", function()

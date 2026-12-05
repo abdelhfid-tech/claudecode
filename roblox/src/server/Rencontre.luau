@@ -13,7 +13,8 @@
 --     la tête de la colonne gagne la lisière. lisiere : un témoin entre dans le cercle de la
 --     lisière, le départ se joue. depart : chacun lit la scène du départ et sa citation ; quand
 --     tous l'ont lue (« Recit » "depart_lu"), ou au bout de Config.ATTENTE_DEPART, la tête de la
---     colonne part dans la nuit et la marche commence.
+--     colonne part devant, attend au-delà de la lumière, et la marche commence. defait : elle
+--     revient au-devant des témoins.
 --   Si tous les témoins fuient (ou partent), la rencontre s'arrête et la marche reprend.
 --
 -- Fuite : le témoin quitte le combat. Il retrouve sa liberté, sans épée, à Config.RECUL_FUITE
@@ -184,6 +185,8 @@ local function conclure(monCycle: number)
 	evCombat:FireAllClients("fin")
 	liberer()
 	changerPhase("defait")
+	-- Khâlid, Râfi', Dirâr et Al-Qa'qâ', qui attendaient au-delà de la lumière, reviennent vers la colonne.
+	Personnages.retrouver()
 
 	task.wait(Config.PAUSE_AVANT_FIN)
 	if cycle ~= monCycle then

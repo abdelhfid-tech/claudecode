@@ -4,7 +4,7 @@
 --
 -- Les Compagnons n'ont pas de visage : à sa place, une lumière. Râfi' reste sous son litham. Les
 -- autres ont un visage simple. Aucun joueur ne joue un Compagnon : ce sont des personnages du
--- décor, ancrés, qu'on ne peut ni pousser ni toucher.
+-- décor, ancrés, qu'on ne peut pas pousser ; leur corps est solide, on ne passe pas à travers.
 --
 -- Chaque personnage est un Model « Personnage_<id> » (attribut Personnage = id) dont toutes les
 -- pièces sont soudées à une racine ancrée, au sol, entre les pieds. Ceux à qui l'on peut parler
@@ -12,7 +12,6 @@
 -- dans sa langue, joue la scène et montre la fenêtre de dialogue (src/client/Dialogue.luau).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ServerStorage = game:GetService("ServerStorage")
 local TweenService = game:GetService("TweenService")
 
 local Recit = require(ReplicatedStorage:WaitForChild("Isnad"):WaitForChild("Recit"))
@@ -30,12 +29,12 @@ local NOIR = Color3.fromHex("#1a1412")
 local LUMIERE = Color3.fromHex("#fff1c4")
 
 local dossier: Folder
-local reserve: Folder -- ceux que la nuit a cachés
 local modeles: { [string]: Model } = {}
 local jetons: { [string]: number } = {}
 
 local VERTICAL = CFrame.Angles(0, 0, math.pi / 2) -- l'axe d'un cylindre Roblox est X : on le dresse
 local FACE_AVANT = CFrame.Angles(0, math.pi / 2, 0) -- un disque tourné vers -Z
+local VERS_LA_COLONNE = math.pi -- tourné vers +Z : vers le camp, d'où vient la colonne
 
 local function couleur(hex: string?, defaut: Color3): Color3
 	if type(hex) == "string" then
@@ -95,6 +94,11 @@ local function dome(racine: BasePart, nom: string, r: number, ecrase: number, x:
 	m.Parent = p
 	return p
 end
+
+-- Les pièces du corps qui arrêtent les joueurs, et la caméra de Roblox (qui ne s'avance que devant
+-- des pièces solides et visibles) : on ne passe plus à travers les gens. Bras, coiffes, objets et
+-- lumière restent sans collision, pour ne pas accrocher.
+local CORPS = { Torse = true, Tete = true, Robe = true, Tunique = true, Jambe = true }
 
 local function construire(id: string): Model
 	local d = Recit.PERSONNAGES[id]
@@ -228,6 +232,12 @@ local function construire(id: string): Model
 		invite.Parent = point
 	end
 
+	for _, piece in modele:GetChildren() do
+		if piece:IsA("BasePart") and CORPS[piece.Name] then
+			piece.CanCollide = true
+			piece.CanQuery = true
+		end
+	end
 	modele.Parent = dossier
 	return modele
 end
@@ -244,20 +254,10 @@ local function poser(id: string, x: number, z: number, cap: number)
 	end
 end
 
-local function montrer(id: string, visible: boolean)
-	local m = modeles[id]
-	if m then
-		m.Parent = if visible then dossier else reserve
-	end
-end
-
 function Personnages.construire()
 	dossier = Instance.new("Folder")
 	dossier.Name = "IsnadPersonnages"
 	dossier.Parent = workspace
-	reserve = Instance.new("Folder")
-	reserve.Name = "IsnadPersonnagesCaches"
-	reserve.Parent = ServerStorage
 	for id in Recit.PERSONNAGES do
 		modeles[id] = construire(id)
 	end
@@ -268,7 +268,6 @@ end
 function Personnages.auCamp()
 	for id, c in Recit.CAMP do
 		jetons[id] = (jetons[id] or 0) + 1
-		montrer(id, true)
 		poser(id, c.x, c.z, Recit.cap(c.x, c.z, c.vers))
 	end
 end
@@ -317,28 +316,37 @@ function Personnages.aLaLisiere()
 	end
 end
 
--- Au départ : la tête de la colonne passe à gauche de la ligne et se perd dans la nuit. Au-delà
--- de Recit.DISPARAIT_APRES_Z, on ne la voit plus.
+-- Au départ : la tête de la colonne passe à gauche de la ligne, puis attend au-delà de la lumière
+-- (Recit.HALTE), tournée vers la colonne. Chacun marche un peu décalé, pour ne pas se marcher dessus.
 function Personnages.partirTete()
 	for i, id in Personnages.TETE do
 		task.delay((i - 1) * 0.35, function()
 			local points = {}
-			local avant: { x: number, z: number }? = nil
 			for _, q in Recit.CHEMIN_TETE do
-				local p = { x = q.x + (i - 2.5) * 2.2, z = q.z + (i - 1) * 3 }
-				if avant and p.z < Recit.DISPARAIT_APRES_Z and avant.z >= Recit.DISPARAIT_APRES_Z then
-					-- Couper le dernier tronçon là où la nuit les cache.
-					local k = (Recit.DISPARAIT_APRES_Z - avant.z) / (p.z - avant.z)
-					table.insert(points, { x = avant.x + (p.x - avant.x) * k, z = Recit.DISPARAIT_APRES_Z })
-					break
-				end
-				table.insert(points, p)
-				avant = p
+				table.insert(points, { x = q.x + (i - 2.5) * 2.2, z = q.z + (i - 1) * 3 })
+			end
+			local halte = Recit.HALTE[id]
+			if halte then
+				table.insert(points, halte)
 			end
 			Personnages.allerA(id, points, function()
-				montrer(id, false)
+				if halte then
+					poser(id, halte.x, halte.z, VERS_LA_COLONNE)
+				end
 			end)
 		end)
+	end
+end
+
+-- Le Mirage dissipé : la tête de la colonne revient au-devant des témoins (Recit.RETOUR).
+function Personnages.retrouver()
+	for _, id in Personnages.TETE do
+		local q = Recit.RETOUR[id]
+		if q then
+			Personnages.allerA(id, { q }, function()
+				poser(id, q.x, q.z, VERS_LA_COLONNE)
+			end)
+		end
 	end
 end
 

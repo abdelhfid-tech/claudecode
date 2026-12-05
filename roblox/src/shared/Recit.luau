@@ -131,10 +131,23 @@ Recit.LISIERE = {
 	},
 } :: { [string]: any }
 
--- La tête de la colonne part par la gauche de la ligne et se perd dans la nuit.
-Recit.CHEMIN_TETE = { { x = -22, z = -40 }, { x = -24, z = -90 }, { x = -24, z = -190 } }
+-- La tête de la colonne part devant, par la gauche de la ligne, et attend au-delà de la lumière,
+-- tournée vers la colonne : pendant le combat, on la voit au loin, derrière les chimères.
+Recit.CHEMIN_TETE = { { x = -22, z = -40 }, { x = -22, z = -84 } }
+Recit.HALTE = {
+	khalid = { x = -4, z = -97 },
+	rafi = { x = -1, z = -99.5 },
+	dirar = { x = -8, z = -99.5 },
+	qaqa = { x = -11, z = -96 },
+} :: { [string]: { x: number, z: number } }
+-- Le Mirage dissipé, elle revient au-devant des témoins, là où il se tenait, et les regarde.
+Recit.RETOUR = {
+	khalid = { x = 0, z = -66 },
+	rafi = { x = 3.5, z = -67.5 },
+	dirar = { x = -3.5, z = -67.5 },
+	qaqa = { x = 7, z = -65 },
+} :: { [string]: { x: number, z: number } }
 Recit.VITESSE_TETE = 9 -- au pas, studs par seconde
-Recit.DISPARAIT_APRES_Z = -105 -- au-delà, la nuit les cache
 -- Le moment de la marche où l'on entend Dirâr parler de l'eau des rochers.
 Recit.DUNES_Z = -18
 
