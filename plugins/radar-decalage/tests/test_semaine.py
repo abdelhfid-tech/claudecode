@@ -269,3 +269,11 @@ def test_without_survey_the_plan_is_still_sent_with_health_and_an_alert(tmp_path
         raise URLError(ConnectionRefusedError())
     out = semaine.run(now, post_url="https://n8n.example/webhook/radar-semaine", opener=down, sleep=lambda s: None)
     assert out["post_status"] == 0 and out["post_error"] == "n8n injoignable (connexion refusée)"
+
+
+def test_the_plan_reminds_to_check_tiktok_once_a_week(tmp_path, monkeypatch):
+    """TikTok n'a pas d'API de tendances : le lundi, 5 minutes sur le Creative Center, puis « radar saisie »."""
+    _, plan = built(tmp_path, monkeypatch)
+    assert "Rappel TikTok (5 minutes)" in txt(plan) and "radar saisie" in txt(plan)
+    calme = {"releve": True, "age_releve_jours": 0}
+    assert semaine.ACTION_TIKTOK in [a["action"] for a in semaine.actions(calme, date(2026, 12, 7))]

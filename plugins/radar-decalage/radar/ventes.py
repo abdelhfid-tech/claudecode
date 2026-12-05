@@ -1,6 +1,7 @@
 """Ventes du magasin : importer un export de caisse ou un tableur, puis les croiser avec le relevé.
 
   radar ventes --importer ventes.csv   ajoute les ventes à <espace>/ventes/ventes.csv (hors du dépôt)
+  radar ventes --jumia                 ajoute vos ventes Jumia relevées par la source jumia_ventes (canal jumia)
   radar ventes                         ventes des 4 dernières semaines, par produit, et quoi faire :
       cherché et vendu          → réassortir
       cherché et peu vendu      → revoir le prix ou la place en rayon
@@ -8,7 +9,7 @@
       rien depuis 6 semaines    → à sortir
 
 Colonnes (modèle : config/ventes.example.csv) : date ; produit (ou famille) ; quantite ; prix (prix
-d'une pièce en DH, facultatif) ; canal (magasin, en ligne, pro ; facultatif) ; stock (facultatif :
+d'une pièce en DH, facultatif) ; canal (magasin, en ligne, jumia, pro ; facultatif) ; stock (facultatif :
 pièces restantes ce jour-là). Séparateur virgule ou point-virgule, dates AAAA-MM-JJ ou JJ/MM/AAAA,
 virgule décimale acceptée. Une ligne avec quantite 0 et un stock note seulement le stock.
 
@@ -65,7 +66,7 @@ COLONNES = {
 CANAUX = {
     "magasin": "magasin", "boutique": "magasin", "caisse": "magasin",
     "en ligne": "en_ligne", "internet": "en_ligne", "site": "en_ligne", "whatsapp": "en_ligne", "instagram": "en_ligne",
-    "facebook": "en_ligne", "livraison": "en_ligne", "jumia": "en_ligne",
+    "facebook": "en_ligne", "livraison": "en_ligne", "jumia": "jumia",
     "pro": "pro", "pros": "pro", "professionnel": "pro", "professionnels": "pro", "entreprise": "pro", "b2b": "pro",
     "gros": "pro",
 }
@@ -525,10 +526,44 @@ def render_import(r: dict[str, Any]) -> str:
 
 # ------------------------------------------------------------------ commande
 
+def importer_jumia(store: RawStore, today: date, dossier: Path | None = None, now: datetime | None = None,
+                   jours: int = 90) -> dict[str, Any]:
+    """Verse dans les ventes les totaux Jumia relevés (source jumia_ventes) des `jours` derniers jours."""
+    from .collectors.jumia import lignes_de_vente
+
+    recs = [r for d in store.days("jumia_ventes") if today - d <= timedelta(days=jours)
+            for r in store.read("jumia_ventes", d)]
+    lignes = lignes_de_vente(recs)
+    dossier = dossier or dossier_ventes()
+    if not lignes:
+        return {"importees": 0, "remplacees": 0, "jours": 0, "rejets": [], "fichier": str(dossier / "ventes.csv"),
+                "du": None, "au": None, "jumia": "aucun relevé jumia_ventes : source coupée ou sans identifiants"}
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(["date", "produit", "quantite", "prix", "canal"])
+    for l in lignes:
+        w.writerow([l["date"], l["produit"], _fmt(l["quantite"]), _fmt(l["prix"]), l["canal"]])
+    tmp = dossier / "tmp" / "jumia.csv"
+    atomic_write(tmp, buf.getvalue().encode("utf-8"))
+    try:
+        return importer(tmp, dossier, now=now)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 def cmd_ventes(args: argparse.Namespace) -> int:
     now = maintenant()
     code = 0
     try:
+        if getattr(args, "jumia", False):
+            r = importer_jumia(RawStore(paths.data_dir()), now.date(), now=now)
+            if args.json:
+                print(json.dumps(r, ensure_ascii=False, indent=1))
+                return 0 if r["importees"] else 1
+            print(r.get("jumia") or render_import(r))
+            if not r["importees"]:
+                return 1
+            print()
         if args.importer:
             r = importer(Path(args.importer).expanduser(), now=now)
             if args.json:
@@ -554,5 +589,7 @@ def register(sub: Any) -> None:
     p = sub.add_parser("ventes", help="ventes du magasin : importer un fichier, puis réassortir, revoir, garder ou sortir")
     p.add_argument("--importer", metavar="FICHIER.csv",
                    help="ajouter un export de caisse ou un tableur (date, produit, quantite, prix, canal, stock)")
+    p.add_argument("--jumia", action="store_true",
+                   help="ajouter vos ventes Jumia relevées par la source jumia_ventes (totaux par jour et par produit)")
     p.add_argument("--json", action="store_true", help="sortie en JSON (pour un agent ou un script)")
     p.set_defaults(func=cmd_ventes)

@@ -85,6 +85,7 @@ python3 -m radar commande --saison ramadan --budget 15000   commande d'une saiso
 python3 -m radar achats                          première commande : produits gagnants, pièces Jumia et magasin, où acheter
 python3 -m radar valise                          dans l'avion, France → Maroc et Maroc → France : gratuité, droit, TVA, marge (--sens, --json)
 python3 -m radar ventes --importer ventes.csv     ventes du magasin : réassortir, revoir, garder, sortir
+python3 -m radar ventes --jumia                  ajoute vos ventes Jumia relevées par l'API vendeur (canal jumia)
 python3 -m radar pros --contacte clinique --nom "Clinique X" --reponse plus-tard   noter un appel (sans option : qui appeler cette semaine)
 python3 -m radar idee "bougie sculptee" --note TikTok   une idée de produit, cherchée au relevé du lundi suivant
 python3 -m radar precisions plateau --lieu fes    suggestions retenues ou écartées pour un concept
@@ -131,12 +132,38 @@ Tests, sans aucun appel réseau : `python3 -m pytest -q`.
 | `autocomplete_assortiment` | familles du magasin : « concept + fès », « + casablanca », « + maroc » | Maroc | le lundi | active |
 | `veille_verrous` | pages officielles des plateformes et des paiements (empreinte) | — | le lundi | coupée par défaut, à mettre en service |
 | `rss_medias` | presse métier, flux RSS et Atom de `config/medias.toml` | US (un flux aujourd'hui) | toutes les 2 heures | coupée par défaut, à mettre en service |
+| `youtube_tendances` | vidéos publiées depuis 30 jours sur vos termes : nombre, vues, mots qui reviennent | FR, MA | le lundi | coupée : clé YouTube à enregistrer |
+| `gtrends_dataforseo` | Google Trends par DataForSEO : courbe sur 90 jours et requêtes montantes (0,11 $ par semaine) | MA, FR (MA-FES possible) | le lundi | coupée : identifiants DataForSEO à enregistrer |
+| `instagram_hashtags` | vos hashtags : publications, likes, commentaires, hashtags voisins (nombres seulement) | — | le lundi | coupée : compte Instagram pro et jeton Meta |
+| `pinterest_tendances` | mots-clés en forte croissance, maison, beauté, design, DIY | FR | le lundi | coupée : application Pinterest et jeton |
+| `meta_publicites` | publicités actives sur vos termes : nombre, annonceurs, nouvelles, portée UE | FR (le Maroc n'est pas couvert) | le lundi | coupée : identité confirmée et jeton Meta |
+| `jumia_ventes` | vos ventes Jumia par jour et par produit, lecture seule, rien sur les clients | MA | chaque jour | coupée : identifiants vendeur Jumia |
 | `google_play` | classements Google Play | — | — | coupée : robots.txt l'interdit |
 | `wikimedia_country` | pages vues par pays | — | — | coupée : sport et célébrités, rien de transposable |
 
-`radar sources` donne aussi les sources prévues sans collecteur (Jumia, fiches Google Play), les sources abandonnées et leur raison (Google News : robots.txt ; Bluesky et Mastodon ; vues Wikipedia par article), et les angles morts (TikTok, Instagram, volumes de ventes). Origines suivies : USA, Golfe (App Store et tendances du jour aux Émirats et en Arabie saoudite, suggestions aux Émirats) et Chine (App Store seulement : Google y est bloqué).
+`radar sources` donne aussi les sources prévues sans collecteur (Jumia, fiches Google Play), les sources abandonnées et leur raison (Google News : robots.txt ; Bluesky et Mastodon ; vues Wikipedia par article), et les angles morts (TikTok, volumes de ventes, sources sans clé). TikTok n'ouvre ses tendances à aucune API : le plan du lundi rappelle de passer 5 minutes sur son Creative Center et de noter ce qui compte avec `radar saisie`. Origines suivies : USA, Golfe (App Store et tendances du jour aux Émirats et en Arabie saoudite, suggestions aux Émirats) et Chine (App Store seulement : Google y est bloqué).
 
 Mettre en service une source coupée par défaut, sur le serveur : `sudo radar-run collect --only veille_verrous --dry-run`, puis `enabled = true` sous `[source.veille_verrous]` dans `<espace>/config/sources.toml`. Même chose pour `rss_medias`.
+
+### Les sources par API, avec une clé
+
+Jamais de clé dans le dépôt, dans `sources.toml` ni dans le chat. Deux façons de la donner :
+
+- **Session Claude dans le cloud** : menu de l'environnement dans la barre de titre de la session, puis Modifier, puis « Network secrets ». Le proxy ajoute la clé aux requêtes vers l'hôte ; le radar n'envoie rien lui-même.
+- **Serveur** : une variable dans `/etc/radar-decalage.env` (ou le coffre de la Claude Console pour l'agent).
+
+| Source | Hôte du secret réseau | En-tête | Variable sur le serveur | Ce qu'il faut d'abord |
+|---|---|---|---|---|
+| `youtube_tendances` | `youtube.googleapis.com` | `X-Goog-Api-Key` | `RADAR_YOUTUBE_KEY` | projet Google Cloud, API « YouTube Data » activée, clé API (gratuit) |
+| `gtrends_dataforseo` | `api.dataforseo.com` | `Authorization: Basic` | `RADAR_DATAFORSEO_LOGIN`, `RADAR_DATAFORSEO_PASSWORD` | compte DataForSEO (1 $ offert, recharge de 50 $ au moins) ; login et mot de passe **d'API** |
+| `instagram_hashtags` | `graph.facebook.com` | `Authorization: Bearer` | `RADAR_META_TOKEN`, `RADAR_IG_USER_ID` | compte Instagram professionnel relié à une page Facebook, application Meta avec « Instagram Public Content Access » ; `ig_user_id` dans `<espace>/config/sources.toml` |
+| `pinterest_tendances` | `api.pinterest.com` | `Authorization: Bearer` | `RADAR_PINTEREST_TOKEN` (ou `_CLIENT_ID`, `_CLIENT_SECRET`, `_REFRESH_TOKEN`) | compte Pinterest professionnel, application approuvée ; jeton de 30 jours |
+| `meta_publicites` | `graph.facebook.com` | `Authorization: Bearer` | `RADAR_META_TOKEN` | identité confirmée sur Facebook, application Meta for Developers |
+| `jumia_ventes` | — (jeton demandé à chaque passage) | — | `RADAR_JUMIA_CLIENT_ID`, `RADAR_JUMIA_REFRESH_TOKEN` | Seller Center, « Self Authorization » |
+
+Puis, comme pour toute source coupée : un essai `collect --only <source> --dry-run`, et `enabled = true` dans `<espace>/config/sources.toml`. Ces hôtes portent `api = true` : robots.txt, écrit pour les robots qui parcourent des pages, ne s'applique pas aux appels d'une API officielle faits avec sa clé. Un refus (401, 403, 429) coupe l'hôte pour le passage, sans nouvel essai.
+
+L'API Google Trends officielle est en alpha fermée : la candidature se fait sur la page « Google Trends API » de Google Search Central. Si elle est acceptée, elle pourra remplacer DataForSEO.
 
 ## Où sont mes données
 

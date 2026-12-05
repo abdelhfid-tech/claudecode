@@ -12,7 +12,7 @@ def test_sources_lists_planned_sources_and_blind_spots(workspace, capsys):
     out = capsys.readouterr().out
     assert "veille_verrous" in out and "rss_medias" in out
     assert "Prévues, à essayer ou abandonnées" in out and "jumia_categories" in out and "à essayer depuis le serveur" in out
-    assert "Ce que le radar ne voit pas" in out and "TikTok et Instagram" in out and "radar saisie" in out
+    assert "Ce que le radar ne voit pas" in out and "TikTok" in out and "Creative Center" in out and "radar saisie" in out
 
 
 def test_sources_reads_planned_entries_from_the_workspace(workspace, capsys):

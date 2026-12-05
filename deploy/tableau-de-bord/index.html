@@ -765,6 +765,19 @@
       </div>
     </section>
 
+    <section class="rd-sec" id="signaux">
+      <div class="rd-head">
+        <span class="rd-eyebrow">Réseaux et Google Trends</span>
+        <h2 class="rd-h2">Ce qui monte sur Google, YouTube, Pinterest, Instagram et Meta</h2>
+        <p class="rd-sub">Les signaux les plus forts du dernier relevé de chaque source branchée. Une source « à brancher » attend sa clé, à ajouter dans les réglages de l'environnement, jamais dans le chat.</p>
+      </div>
+      <div class="rd-grid dash-skeleton" data-draw="signaux-cartes" data-source="signaux"></div>
+      <details class="rd-fold">
+        <summary>Les sources, branchées ou à brancher, et ce qu'il faut pour chacune</summary>
+        <ul class="rd-out dash-skeleton" data-draw="signaux-sources" data-source="signaux"></ul>
+      </details>
+    </section>
+
     <section class="rd-sec" id="ecommerce">
       <div class="rd-head">
         <span class="rd-eyebrow">E-commerce à Fès</span>
@@ -3096,6 +3109,77 @@
     el.replaceChildren(...rows.map((r) => {
       const li = R.node('li');
       li.append(R.mark(R.node('span', '', r.etape), 'valise', 'etape', R.where({ genre: 'étape', sens: r.sens, ordre: r.ordre })));
+      return li;
+    }));
+  });
+  // ---------- Signaux des réseaux (sources par API)
+  const signauxRows = (genre) => (dash.data('signaux').data || []).filter((r) => r.genre === genre);
+  const jourFr = (iso) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '');
+  const signalValeur = (r) => {
+    const n = Number(r.valeur);
+    if (r.valeur === '' || r.valeur == null || Number.isNaN(n)) return '';
+    if (String(r.unite).startsWith('%')) return `${n > 10000 ? 'plus de +10 000' : (n > 0 ? '+' : '') + window.rd.nf0.format(n)} ${r.unite}`;
+    return `${window.rd.nf0.format(n)} ${r.unite}`;
+  };
+
+  dash.draw('signaux-cartes', (el) => {
+    const R = window.rd;
+    const s = R.ready(el, ['signaux']);
+    if (s === 'loading') return;
+    if (s !== 'ok') { R.message(el, "Les signaux n'ont pas pu être chargés."); return; }
+    const cards = [];
+    const sig = signauxRows('signal');
+    const sources = [...new Set(sig.map((r) => r.source))];
+    for (const src of sources) {
+      const rows = sig.filter((r) => r.source === src);
+      const card = R.node('div', 'rd-card rd-c');
+      const top = R.node('div', 'rd-c-top');
+      top.append(R.node('strong', '', rows[0].libelle), R.node('span', 'rd-muted rd-small', `relevé du ${jourFr(rows[0].dernier_releve)}`));
+      const ul = R.node('ul', 'rd-out');
+      for (const r of rows) {
+        const w = R.where({ genre: 'signal', source: r.source, zone: r.zone, terme: r.terme });
+        const li = R.node('li');
+        li.append(R.mark(R.node('strong', '', r.terme), 'signaux', 'terme', w));
+        if (r.zone) li.append(R.node('span', 'rd-muted', ` (${r.zone})`));
+        const v = signalValeur(r);
+        if (v) li.append(document.createTextNode(' : '), R.mark(R.node('span', '', v), 'signaux', 'valeur', w));
+        if (r.detail) li.append(R.node('div', 'rd-muted rd-small', r.detail));
+        ul.append(li);
+      }
+      card.append(top, ul);
+      cards.push(card);
+    }
+    const off = signauxRows('source').filter((r) => r.etat === 'à brancher');
+    if (!sources.length) {
+      const card = R.node('div', 'rd-card rd-c');
+      card.append(R.node('strong', '', 'Aucun signal pour l\'instant'),
+        R.node('p', 'rd-muted', off.length ? `${off.length} sources attendent leur clé : voir la liste ci-dessous.` : 'Les sources branchées n\'ont pas encore de relevé.'));
+      cards.push(card);
+    }
+    for (const r of signauxRows('rappel')) {
+      const card = R.node('div', 'rd-card rd-c');
+      const top = R.node('div', 'rd-c-top');
+      top.append(R.node('strong', '', r.libelle), R.pill(r.etat, 'a'));
+      card.append(top, R.mark(R.node('p', 'rd-muted', r.detail), 'signaux', 'detail', R.where({ genre: 'rappel', source: r.source })));
+      cards.push(card);
+    }
+    el.replaceChildren(...cards);
+  });
+
+  dash.draw('signaux-sources', (el) => {
+    const R = window.rd;
+    const s = R.ready(el, ['signaux']);
+    if (s === 'loading') return;
+    if (s !== 'ok') { el.replaceChildren(R.node('li', 'rd-msg', "La liste n'a pas pu être chargée.")); return; }
+    const rows = signauxRows('source');
+    if (!rows.length) { el.replaceChildren(R.node('li', 'rd-msg', 'Aucune source par API.')); return; }
+    el.replaceChildren(...rows.map((r) => {
+      const w = R.where({ genre: 'source', source: r.source });
+      const li = R.node('li');
+      li.append(R.mark(R.node('strong', '', r.libelle), 'signaux', 'libelle', w), document.createTextNode(' '),
+        R.mark(R.pill(r.etat, r.etat === 'à brancher' ? 'warn' : 'ok'), 'signaux', 'etat', w));
+      if (r.pour_brancher) li.append(R.node('div', 'rd-muted rd-small', `Il faut : ${r.pour_brancher}`));
+      else if (r.dernier_releve) li.append(R.node('div', 'rd-muted rd-small', `Dernier relevé : ${jourFr(r.dernier_releve)}`));
       return li;
     }));
   });

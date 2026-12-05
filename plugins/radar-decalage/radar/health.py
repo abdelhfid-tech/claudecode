@@ -66,6 +66,12 @@ LIBELLES = {
     "veille_verrous": "Veille des règles des plateformes",
     "rss_medias": "Presse métier",
     "autocomplete_fiche": "Fiches produits (à la demande)",
+    "youtube_tendances": "Vidéos YouTube sur vos termes",
+    "gtrends_dataforseo": "Google Trends (DataForSEO)",
+    "instagram_hashtags": "Hashtags Instagram",
+    "pinterest_tendances": "Tendances Pinterest France",
+    "meta_publicites": "Publicités Meta en France",
+    "jumia_ventes": "Vos ventes Jumia",
 }
 # Sources lancées à la demande (« radar fiche ») : pas de passage attendu, donc jamais « en retard ».
 A_LA_DEMANDE = frozenset({"autocomplete_fiche"})

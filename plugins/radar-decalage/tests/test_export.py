@@ -20,6 +20,8 @@ PAGE = Path(__file__).resolve().parents[3] / "deploy" / "tableau-de-bord" / "ind
 # Colonnes que la page lit, jeu par jeu : le contrat entre export.py et index.html.
 COLONNES = {
     "etat": {"jeu", "titre", "releve", "jours", "lignes", "jour"},
+    "signaux": {"genre", "source", "libelle", "etat", "pour_brancher", "dernier_releve", "zone", "terme", "valeur",
+                "unite", "detail", "rang"},
     "semaine": {"ordre", "rubrique", "titre", "pourquoi", "echeance", "risque"},
     "changements": {"jeu", "cle", "libelle", "sens", "champ", "avant", "maintenant", "depuis", "texte"},
     "a_saisir": {"genre", "titre", "raison", "detail", "risque", "nouveau"},

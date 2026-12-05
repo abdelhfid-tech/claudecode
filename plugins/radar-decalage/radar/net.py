@@ -326,7 +326,9 @@ class HttpClient:
         held = self._held(url)
         if held is not None:
             return held
-        if self.respect_robots:
+        # API officielle et authentifiée ([host."…"] api = true) : robots.txt s'adresse aux robots qui
+        # parcourent des pages, pas aux appels permis par la clé et les conditions de la plateforme.
+        if self.respect_robots and not self.policy(host).get("api"):
             rules = self.robots_for(url)
             held = self._held(url)          # la lecture de robots.txt a pu couper l'hôte (429)
             if held is not None:

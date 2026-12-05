@@ -35,6 +35,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import achats as achats_mod
+from . import signaux as signaux_mod
 from . import valise as valise_mod
 from . import __version__, analysis, assortiment, demande, health, incitations, initiatives, instantane, paths
 from . import produits as produits_mod
@@ -104,6 +105,10 @@ JEUX: dict[str, tuple[str, str, str]] = {
     "valise": ("Dans la valise", "Marchandises à prendre dans l'avion et à déclarer à l'arrivée, dans les deux sens (France → Maroc, "
                "Maroc → France) : gratuité, droit et TVA à l'arrivée, bagage, marge et verdict par produit, puis les étapes.",
                "radar valise (config/valise.toml), signal du relevé villes et assortiment"),
+    "signaux": ("Signaux des réseaux", "Google Trends, YouTube, Pinterest, Instagram et publicités Meta : les signaux les plus forts "
+                "du dernier relevé, les sources encore à brancher et le rappel TikTok du lundi.",
+                "radar collect, sources par API avec clé (gtrends_dataforseo, youtube_tendances, pinterest_tendances, "
+                "instagram_hashtags, meta_publicites)"),
     "etat": ("État des jeux", "Date du relevé, nombre de jours relevés et nombre de lignes de chaque jeu.", "radar export"),
 }
 
@@ -115,6 +120,7 @@ SOURCES_DES_JEUX: dict[str, tuple[str, ...]] = {
     "villes": (villes_mod.SOURCE,), "decalages": (villes_mod.SOURCE,), "a_saisir": (villes_mod.SOURCE, produits_mod.SOURCE),
     "apps": ("apple_lookup", "apple_charts"), "candidats": ("gtrends_daily", "apple_lookup", "apple_charts"),
     "demande": ("autocomplete",),
+    "signaux": tuple(s for s in signaux_mod.SOURCES if s not in signaux_mod.PRIVEES),
 }
 
 
@@ -556,6 +562,7 @@ def build(store: RawStore, today: date, runs: list[dict[str, Any]], precedent: d
     jeux["sante"] = _etape("sante", lambda: sante(runs, today))
     jeux["achats"] = _etape("achats", lambda: achats_mod.pour_le_tableau(vue, today, mag))
     jeux["valise"] = _etape("valise", lambda: valise_mod.pour_le_tableau(jeux))
+    jeux["signaux"] = _etape("signaux", lambda: signaux_mod.pour_le_tableau(vue))
 
     releves, jours = _releves(vue)
     data_days = [d for d in releves.values() if d]

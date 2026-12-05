@@ -216,6 +216,119 @@ tos = "flux RSS publics des éditeurs, robots.txt favorable ; titres et liens se
 [host."www.modernretail.co"]
 min_interval = 5.0
 
+# ---- API officielles avec clé (5 décembre 2026) ----
+# Coupées par défaut. Pour en activer une : enabled = true dans <espace>/config/sources.toml, et sa clé
+# comme secret réseau de l'environnement (session dans le cloud) ou en variable d'environnement (serveur).
+# Jamais de clé dans ce fichier ni dans le chat. Ces hôtes portent api = true : robots.txt s'adresse aux
+# robots qui parcourent des pages, pas aux appels d'une API officielle faits avec sa clé et selon ses
+# conditions. Un refus (401, 403, 429) coupe toujours l'hôte pour le passage.
+
+[source.youtube_tendances]
+# Vidéos publiées depuis 30 jours sur vos termes, par pays : nombre, vues, mots qui reviennent.
+# Le classement « les plus populaires » ne contient plus que musique, films et jeux (juillet 2025).
+family = "video"
+cadence = "weekly"
+enabled = false
+publishable = false
+tos = "YouTube Data API v3 avec clé ; gratuit : 100 recherches par jour et 10 000 unités ; pas de nom de chaîne gardé"
+regions = ["FR", "MA"]
+mots = ["déco marocaine", "zellige", "bougie artisanale", "coffret cadeau", "soin naturel"]
+termes_max = 15
+max_recherches = 40
+jours = 30
+langue = "fr"
+cle_env = "RADAR_YOUTUBE_KEY"
+
+[source.gtrends_dataforseo]
+# Google Trends par DataForSEO : courbe sur 90 jours (5 mots par requête) et requêtes montantes (un mot
+# par requête). 0,011 $ par requête ; max_requetes = 10 coûte 0,11 $ par semaine, environ 0,50 $ par mois.
+family = "search"
+cadence = "weekly"
+enabled = false
+publishable = false
+tos = "DataForSEO, payant à l'usage (0,011 $ par requête live, relevé le 5 décembre 2026) ; usage interne"
+zones = ["MA", "FR"]
+mots = ["déco marocaine", "zellige", "bougie artisanale", "coffret cadeau", "soin naturel"]
+termes_max = 15
+max_requetes = 10
+associees_max = 3
+periode = "past_90_days"
+langue = "fr"
+login_env = "RADAR_DATAFORSEO_LOGIN"
+mot_de_passe_env = "RADAR_DATAFORSEO_PASSWORD"
+
+[source.instagram_hashtags]
+# Activité de vos hashtags : publications lues, likes, commentaires, hashtags voisins. Nombres seulement.
+# 30 hashtags différents par 7 jours et par compte (limite de Meta) : max_hashtags reste à 25.
+# ig_user_id (compte Instagram professionnel) se règle dans <espace>/config/sources.toml, hors du dépôt.
+family = "social"
+cadence = "weekly"
+enabled = false
+publishable = false
+tos = "Instagram Graph API, recherche de hashtags (accès Instagram Public Content) ; ni nom de compte, ni légende, ni lien gardés"
+hashtags = ["decomarocaine", "decomaroc", "zellige", "artisanatmarocain", "conceptstore", "fes"]
+max_hashtags = 25
+version = "v27.0"
+jeton_env = "RADAR_META_TOKEN"
+
+[source.pinterest_tendances]
+# Mots-clés en forte croissance en France, par centre d'intérêt. Le Maroc n'existe qu'en groupe, en accès limité.
+family = "social"
+cadence = "weekly"
+enabled = false
+publishable = false
+tos = "API Pinterest v5 Trends (compte professionnel, application approuvée) ; jeton de 30 jours"
+regions = ["FR"]
+types = ["growing", "seasonal"]
+interets = ["home_decor", "beauty", "design", "diy_and_crafts"]
+jeton_env = "RADAR_PINTEREST_TOKEN"
+
+[source.meta_publicites]
+# Publicités actives sur vos termes en France : nombre, annonceurs, nouvelles de la semaine, portée UE.
+# Hors UE (Maroc), l'API ne renvoie que les publicités politiques : non interrogé.
+family = "social"
+cadence = "weekly"
+enabled = false
+publishable = false
+tos = "bibliothèque publicitaire Meta (ads_archive), identité confirmée ; nombres seulement, ni page ni texte gardés"
+pays = ["FR"]
+mots = ["déco marocaine", "zellige", "bougie artisanale", "coffret cadeau", "soin naturel"]
+termes_max = 15
+max_requetes = 30
+version = "v27.0"
+jeton_env = "RADAR_META_TOKEN"
+
+[source.jumia_ventes]
+# Vos ventes Jumia Maroc par jour et par produit, en lecture seule ; « radar ventes --jumia » les verse
+# dans vos ventes. Rien sur les clients. Données privées : jamais publiées.
+family = "ventes"
+cadence = "daily"
+enabled = false
+publishable = false
+tos = "API vendeur Jumia (Seller Center), lecture seule ; totaux par produit, aucune donnée client (loi 09-08)"
+jours = 35
+
+[host."youtube.googleapis.com"]
+api = true
+min_interval = 0.5
+
+[host."api.dataforseo.com"]
+api = true
+min_interval = 1.0
+timeout = 60.0
+
+[host."graph.facebook.com"]
+api = true
+min_interval = 2.0
+
+[host."api.pinterest.com"]
+api = true
+min_interval = 1.0
+
+[host."vendor-api.jumia.com"]
+api = true
+min_interval = 1.0
+
 # Sources prévues et non construites : affichées par « radar sources », sans collecteur.
 [prevue.jumia_categories]
 # robots.txt de www.jumia.ma : pages de catégorie à un niveau permises, recherche et tri interdits ;
@@ -267,8 +380,12 @@ raison = "robots.txt interdit les flux RSS (/rss) à tout robot"
 
 # Ce que le radar ne voit pas : affiché par « radar sources ».
 [[angle_mort]]
-sujet = "TikTok et Instagram"
-raison = "aucune source gratuite sans connexion ; seuls vos repérages notés avec « radar saisie » y entrent"
+sujet = "TikTok"
+raison = "aucune API ouverte aux tendances ; rappel du lundi : 5 minutes sur le Creative Center de TikTok, puis « radar saisie »"
+
+[[angle_mort]]
+sujet = "Instagram, Pinterest, YouTube, Meta sans clé"
+raison = "sources construites mais coupées tant que leurs clés ne sont pas enregistrées (voir « radar sources »)"
 
 [[angle_mort]]
 sujet = "Ventes et volumes"
@@ -280,7 +397,7 @@ raison = "invisibles, alors qu'une grande part du commerce local y passe"
 
 [[angle_mort]]
 sujet = "Prix en ligne au Maroc"
-raison = "Jumia et Avito ne sont pas relevés (Jumia : essai à faire depuis le serveur)"
+raison = "les prix de Jumia et d'Avito ne sont pas relevés ; vos propres ventes Jumia le sont (jumia_ventes, avec identifiants)"
 
 [[angle_mort]]
 sujet = "Android"

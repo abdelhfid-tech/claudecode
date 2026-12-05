@@ -322,6 +322,12 @@ def vision(store: RawStore, today: date, limit: int = 6, scenario: str | None = 
 
 # ------------------------------------------------------------------ plan complet
 
+# TikTok n'ouvre ses tendances à aucune API : le radar ne les voit que par vous, une fois par semaine.
+RAPPEL_TIKTOK = ("Rappel TikTok (5 minutes) : hashtags et produits populaires en France sur le Creative Center "
+                 "de TikTok ; notez ce qui touche le magasin avec « radar saisie ».")
+ACTION_TIKTOK = "5 minutes sur le Creative Center de TikTok (France), puis noter avec radar saisie"
+
+
 def actions(plan: dict[str, Any], today: date) -> list[dict[str, Any]]:
     """3 à 5 actions concrètes et datées pour la semaine, tirées du plan (sans IA).
 
@@ -383,6 +389,8 @@ def actions(plan: dict[str, Any], today: date) -> list[dict[str, Any]]:
         tete.insert(0, action(today, consignes["vieux_releve"], "relevé"))
     elif plan.get("releve") and alerts and len(tete) + len(out) < 5:
         add(today, f"vérifier le relevé du radar ({_nb(len(alerts), 'alerte')} dans « État du relevé »)", "relevé")
+    if len(tete) + len(out) < 5:
+        add(today, ACTION_TIKTOK, "repérage")
     out.sort(key=lambda a: (a["quand"], a["genre"] != "commander"))    # tri stable : l'ordre d'ajout reste
     return (tete + out)[:5]
 
@@ -624,6 +632,7 @@ def _bloc_vision(plan: dict[str, Any]) -> list[str]:
         follow = rep.get("suivis") or []
         lines += _wrap(f"Vos repérages (TikTok, Instagram, boutique) : {text}"
                        + (f" ; {_nb(len(follow), 'suivi')} chaque lundi" if follow else "") + ".")
+    lines += _wrap(RAPPEL_TIKTOK)
     bits = []
     reg = v.get("regles") or {}
     if reg.get("a_relire"):
