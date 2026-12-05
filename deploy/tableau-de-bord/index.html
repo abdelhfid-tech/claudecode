@@ -2691,16 +2691,19 @@
   const DH = (v) => `${window.rd.nf0.format(Math.round(Number(v) || 0))} DH`;
   const achatsRetenus = () => (dash.data('achats').data || []).filter((r) => r.statut === 'retenu');
   const COULEURS_CANAL = () => [dash.colors[0], dash.colors[1] || 'var(--cds-chart-muted)'];
-  // Fournisseurs du jeu privé pour un produit : même lieu, et le produit ou sa famille dans leur liste.
+  // Fournisseurs du jeu privé pour un produit, dans ses lieux d'achat : ceux qui vendent ce produit,
+  // sinon ceux de sa famille (signalés comme tels). null si le jeu privé n'est pas publié.
   const fournisseursPour = (r) => {
     const f = dash.data('fournisseurs');
     if (f.status !== 'ok') return null;
     const zones = String(r.zones || r.zone || '').split(/\s*·\s*/).filter(Boolean);
     const liste = (t) => String(t || '').toLowerCase().split(/\s*;\s*/).filter(Boolean);
     const rang = { forte: 0, moyenne: 1, faible: 2 };
-    return f.data.filter((x) => zones.includes(x.zone)
-      && (liste(x.produits).includes(String(r.produit).toLowerCase()) || liste(x.familles).includes(r.famille)))
-      .sort((a, b) => (zones.indexOf(a.zone) - zones.indexOf(b.zone)) || ((rang[a.fiabilite] ?? 3) - (rang[b.fiabilite] ?? 3)));
+    const ordre = (a, b) => (zones.indexOf(a.zone) - zones.indexOf(b.zone)) || ((rang[a.fiabilite] ?? 3) - (rang[b.fiabilite] ?? 3));
+    const ici = f.data.filter((x) => zones.includes(x.zone));
+    const exact = ici.filter((x) => liste(x.produits).includes(String(r.produit).toLowerCase())).sort(ordre);
+    if (exact.length) return { exact: true, liste: exact };
+    return { exact: false, liste: ici.filter((x) => liste(x.familles).includes(r.famille)).sort(ordre) };
   };
 
   dash.draw('achats-kpis', (el) => {
@@ -2824,9 +2827,10 @@
       buy.append(row, auber);
       if (r.aubervilliers !== 'inutile' && r.aubervilliers_texte) buy.append(R.mark(R.node('div', 'rd-muted', r.aubervilliers_texte), 'achats', 'aubervilliers_texte', w));
       const fs = fournisseursPour(r);
-      if (fs && fs.length) {
+      if (fs && fs.liste.length) {
+        if (!fs.exact) buy.append(R.node('div', 'rd-muted', 'Pas de fournisseur repéré pour ce produit ; dans la même famille :'));
         const ul = R.node('ul', 'rd-sup');
-        for (const f of fs.slice(0, 3)) {
+        for (const f of fs.liste.slice(0, fs.exact ? 3 : 2)) {
           const li = R.node('li');
           li.append(R.node('b', '', f.nom), R.node('span', 'rd-muted', [f.zone, f.quartier].filter(Boolean).join(', ')));
           ul.append(li);
