@@ -16,6 +16,11 @@ local Config = {
 	VITESSE_COURSE = 26,
 	CHAMP_DE_VISION = 70, -- celui de Roblox par défaut
 	CHAMP_EN_COURSE = 78, -- la vue s'élargit un peu quand on court
+	-- La caméra : Roblox la pose à 12,5 studs, trop près pour voir le camp et la colonne. On la
+	-- recule à l'apparition ; la molette, le pincement ou I/O la règlent entre le min et le max.
+	RECUL_CAMERA = 22,
+	RECUL_MIN = 8,
+	RECUL_MAX = 48,
 	SEUIL_POUSSIERE = 20, -- au-delà de cette vitesse, le sable vole sous les pieds
 
 	-- Le camp et le départ (le récit : src/shared/Recit.luau)

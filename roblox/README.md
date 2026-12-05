@@ -216,6 +216,9 @@ Dans Studio :
       Râfi' ; à la lisière, le cercle doré clignote ; en marche, l'étoile allumée est « Coucher
       d'al-'Ayyûq ». Le cadran disparaît en combat, pendant les scènes et dans le codex, et ne
       couvre ni la légende ni les boutons sur téléphone.
+- [ ] La caméra démarre reculée (environ 22 studs) : on voit le feu, les tentes et les gens du
+      camp autour de soi. La molette, le pincement ou I/O la règlent (de 8 à 48 studs) ; après le
+      combat, elle retrouve le recul d'avant.
 - [ ] **Rejouer** ramène tout le monde au camp, et les personnages à leur place.
 - [ ] Un joueur qui découvre le jeu obtient son premier DÉVOILÉ au premier tour du combat (ligne
       `étape 4 (PremierDevoile) après … s` dans *Output* ; le compteur inclut maintenant le temps

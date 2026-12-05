@@ -349,8 +349,8 @@ const T = {
 };
 // Textes propres à la démo (ils n'existent pas dans le jeu)
 const D = {
-  fr: { rejoint: "Un ami rejoint ta caravane !", pleine: "Caravane pleine : 4/4", clavier: "ZQSD : marcher · Maj : courir · Espace : sauter · E : parler · Glisser : caméra", combatClavier: "1 à 4 : agir · Q : Élan · Clic : cibler une chimère", combatTactile: "Touche une action, ou une chimère pour la cibler", tactile: "Joystick : marcher · À droite : courir et sauter · Glisser : caméra", places: "Caravane", sauter: "Sauter" },
-  en: { rejoint: "A friend joined your caravan!", pleine: "Caravan full: 4/4", clavier: "WASD: walk · Shift: run · Space: jump · E: talk · Drag: camera", combatClavier: "1 to 4: act · Q: Surge · Click: target a chimera", combatTactile: "Tap an action, or a chimera to target it", tactile: "Joystick: walk · Right side: run and jump · Drag: camera", places: "Caravan", sauter: "Jump" }
+  fr: { rejoint: "Un ami rejoint ta caravane !", pleine: "Caravane pleine : 4/4", clavier: "ZQSD : marcher · Maj : courir · Espace : sauter · E : parler · Glisser, molette : caméra", combatClavier: "1 à 4 : agir · Q : Élan · Clic : cibler une chimère", combatTactile: "Touche une action, ou une chimère pour la cibler", tactile: "Joystick : marcher · À droite : courir et sauter · Glisser, pincer : caméra", places: "Caravane", sauter: "Sauter" },
+  en: { rejoint: "A friend joined your caravan!", pleine: "Caravan full: 4/4", clavier: "WASD: walk · Shift: run · Space: jump · E: talk · Drag, wheel: camera", combatClavier: "1 to 4: act · Q: Surge · Click: target a chimera", combatTactile: "Tap an action, or a chimera to target it", tactile: "Joystick: walk · Right side: run and jump · Drag, pinch: camera", places: "Caravan", sauter: "Jump" }
 };
 // Réglages repris de src/shared/Config.luau
 const C = { RAYON: 26, PAS: 8, P_DEFAIT: 1.5, P_FIN: 5, ECRIT: 0.035, LIRE: 3.5, DIALOGUE: 0.016, MARCHE: 16, COURSE: 26, POUSSIERE: 20, PAUSE_VAGUE: 2.5,
@@ -2099,6 +2099,13 @@ function rappelerObjectif() {
 // ---------- Commandes ----------
 const touches = {};
 let camYaw = 0, glisse = null, jv = { x: 0, y: 0 }, jid = null, aideVue = performance.now();
+// Le recul de la caméra (studs derrière toi, hauteur, point visé devant toi) ; recul : le zoom du
+// joueur, de 0,6 à 1,7 (Roblox : RECUL_CAMERA, RECUL_MIN, RECUL_MAX dans Config.luau).
+const CAM = { RECUL: 24, HAUT: 11, RECUL_DROIT: 30, HAUT_DROIT: 13.5, CHAMP_DROIT: 10, DEVANT: 7 };
+let recul = 1, pince = 0;
+const doigts = new Map();
+const zoomer = f => { recul = Math.min(1.7, Math.max(.6, recul * f)); };
+const ecartDoigts = () => { const [a, b] = [...doigts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
 addEventListener('keydown', e => {
   if (e.code === 'F9') { document.body.classList.toggle('console'); e.preventDefault(); return; }
   if (e.target.closest && e.target.closest('button') && (e.code === 'Space' || e.code === 'Enter')) return;
@@ -2125,9 +2132,19 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { touches[e.code] = false; });
 addEventListener('blur', () => { for (const k in touches) touches[k] = false; });
-canvas.addEventListener('pointerdown', e => { jeu.focus({ preventScroll: true }); if (parle) { if (!choixOuvert) avancer(); return; } if (jeu.classList.contains('combat')) { viser(e); return; } glisse = { id: e.pointerId, x: e.clientX }; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointermove', e => { if (glisse && e.pointerId === glisse.id) { camYaw -= (e.clientX - glisse.x) * .006; glisse.x = e.clientX; } });
-const lacher = e => { if (glisse && e.pointerId === glisse.id) glisse = null; };
+canvas.addEventListener('pointerdown', e => {
+  jeu.focus({ preventScroll: true }); if (parle) { if (!choixOuvert) avancer(); return; } if (jeu.classList.contains('combat')) { viser(e); return; }
+  doigts.set(e.pointerId, { x: e.clientX, y: e.clientY }); canvas.setPointerCapture(e.pointerId);
+  // Deux doigts : on pince pour rapprocher ou reculer la caméra.
+  if (doigts.size === 2) { glisse = null; pince = ecartDoigts(); } else glisse = { id: e.pointerId, x: e.clientX };
+});
+canvas.addEventListener('pointermove', e => {
+  if (doigts.has(e.pointerId)) doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pince && doigts.size === 2) { const d = ecartDoigts(); if (d > 0) { zoomer(pince / d); pince = d; } return; }
+  if (glisse && e.pointerId === glisse.id) { camYaw -= (e.clientX - glisse.x) * .006; glisse.x = e.clientX; }
+});
+canvas.addEventListener('wheel', e => { if (parle || jeu.classList.contains('combat')) return; e.preventDefault(); zoomer(Math.exp(e.deltaY * .0012)); }, { passive: false });
+const lacher = e => { doigts.delete(e.pointerId); if (doigts.size < 2) pince = 0; if (glisse && e.pointerId === glisse.id) glisse = null; };
 canvas.addEventListener('pointerup', lacher); canvas.addEventListener('pointercancel', lacher);
 const joy = $('joy'), bouton = joy.querySelector('b');
 const majJoy = e => { const r = joy.getBoundingClientRect(); let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); const l = Math.hypot(dx, dy), m = 45; if (l > m) { dx *= m / l; dy *= m / l; } jv = { x: dx / m, y: dy / m }; bouton.style.transform = `translate(${dx}px,${dy}px)`; };
@@ -2299,7 +2316,11 @@ function image(maintenant) {
       const f = secousse * 1.2; secousse = Math.max(0, secousse - dt);
       camera.lookAt(vc.vise.x + (rnd() - .5) * f, vc.vise.y + (rnd() - .5) * f, vc.vise.z);
     } else {
-      vise.set(moi.pos.x + Math.sin(camYaw) * 17, 8.5 + moi.y * .5, moi.pos.z + Math.cos(camYaw) * 17);
+      // La caméra recule assez pour montrer le camp et la colonne autour de toi ; plus encore sur
+      // un téléphone tenu droit, où l'image est étroite. La molette ou le pincement règle le recul.
+      const droit = camera.aspect < .8, r = recul * (droit ? CAM.RECUL_DROIT : CAM.RECUL), h = recul * (droit ? CAM.HAUT_DROIT : CAM.HAUT);
+      if (droit) champ += CAM.CHAMP_DROIT;
+      vise.set(moi.pos.x + Math.sin(camYaw) * r, h + moi.y * .5, moi.pos.z + Math.cos(camYaw) * r);
       degagerCamera(moi, vise);
       camera.position.lerp(vise, k);
       // Si la caméra, en glissant, passe encore dans quelqu'un, elle saute devant lui.
@@ -2307,7 +2328,7 @@ function image(maintenant) {
       // Tout près de toi, la caméra ne montre plus ton avatar (Roblox le rend transparent de même).
       camTete.set(moi.pos.x, 4 + moi.y, moi.pos.z);
       moi.g.visible = camera.position.distanceTo(camTete) > 2.8;
-      camera.lookAt(moi.pos.x - Math.sin(camYaw) * 6, 3 + moi.y * .7, moi.pos.z - Math.cos(camYaw) * 6);
+      camera.lookAt(moi.pos.x - Math.sin(camYaw) * CAM.DEVANT, 3 + moi.y * .7, moi.pos.z - Math.cos(camYaw) * CAM.DEVANT);
     }
     if (Math.abs(camera.fov - champ) > .05) { camera.fov += (champ - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); }
   }

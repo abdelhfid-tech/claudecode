@@ -4,6 +4,9 @@
 -- Manette : clic du stick gauche, même principe. Le saut reste celui de Roblox (Espace, bouton A,
 -- bouton de saut du téléphone).
 --
+-- La caméra recule à l'apparition pour montrer le camp et la colonne (Config.RECUL_CAMERA), et
+-- retrouve après le combat le recul qu'elle avait avant.
+--
 -- Quand on court, la vue s'élargit un peu (sauf si le joueur a demandé moins d'animations dans ses
 -- réglages Roblox) et le sable vole sous les pieds. Le sable vole aussi sous les pieds des autres
 -- membres de la caravane : chaque client s'en charge pour tout le monde, le serveur n'y est pour rien.
@@ -168,6 +171,57 @@ local function animerVue(dt: number)
 end
 
 ---------------------------------------------------------------------------
+-- Le recul de la caméra
+---------------------------------------------------------------------------
+
+-- La caméra de Roblox ramène toujours son recul entre CameraMinZoomDistance et
+-- CameraMaxZoomDistance : on serre un instant les deux bornes sur le recul voulu, puis on les
+-- rouvre. Le joueur garde la molette, le pincement et I/O.
+local jetonRecul = 0
+local function regler(distance: number)
+	jetonRecul += 1
+	local jeton = jetonRecul
+	distance = math.clamp(distance, Config.RECUL_MIN, Config.RECUL_MAX)
+	joueur.CameraMaxZoomDistance = Config.RECUL_MAX
+	joueur.CameraMinZoomDistance = distance
+	joueur.CameraMaxZoomDistance = distance
+	task.delay(0.25, function()
+		if jeton == jetonRecul then
+			joueur.CameraMinZoomDistance = Config.RECUL_MIN
+			joueur.CameraMaxZoomDistance = Config.RECUL_MAX
+		end
+	end)
+end
+
+local function reculActuel(): number?
+	local camera = workspace.CurrentCamera
+	if not camera or camera.CameraType ~= Enum.CameraType.Custom then
+		return nil
+	end
+	return (camera.CFrame.Position - camera.Focus.Position).Magnitude
+end
+
+local function suivreCamera()
+	local camera = workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	-- Le combat prend la caméra (Scriptable) : on note le recul d'avant, on le rend ensuite.
+	local avant = Config.RECUL_CAMERA
+	camera:GetPropertyChangedSignal("CameraType"):Connect(function()
+		if camera.CameraType == Enum.CameraType.Custom then
+			task.delay(0.3, regler, avant)
+		end
+	end)
+	RunService.Heartbeat:Connect(function()
+		local r = reculActuel()
+		if r then
+			avant = r
+		end
+	end)
+end
+
+---------------------------------------------------------------------------
 -- Démarrage
 ---------------------------------------------------------------------------
 
@@ -222,7 +276,13 @@ function Course.demarrer(t: (string) -> string)
 	joueur.CharacterAdded:Connect(function(personnage)
 		personnage:WaitForChild("Humanoid", 10)
 		appliquer()
+		-- À chaque apparition, la caméra recule pour montrer le camp.
+		task.delay(0.3, regler, Config.RECUL_CAMERA)
 	end)
+	if joueur.Character then
+		task.delay(0.3, regler, Config.RECUL_CAMERA)
+	end
+	suivreCamera()
 
 	for _, autre in Players:GetPlayers() do
 		suivreJoueur(autre)
