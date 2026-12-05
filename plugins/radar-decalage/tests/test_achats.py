@@ -71,8 +71,12 @@ def test_aubervilliers_is_refused_for_cosmetics_and_pointless_for_moroccan_famil
     v, _ = achats.aubervilliers(concept("theiere", "cuisine"), fams["cuisine"], CONF)
     assert v == "inutile"
     v, txt = achats.aubervilliers(concept("pyjama femme", "nuit"), fams["nuit"], CONF)
-    assert v == "possible" and "1,68" in txt and "transport" in txt
-    assert achats._zones(fams["nuit"], CONF, "possible") == ["Casablanca", "Aubervilliers"]
+    assert v == "limité" and "Casablanca" in txt and "1,56" in txt and "par envoi" in txt
+    v, txt = achats.aubervilliers(concept("pince cheveux", "accessoires"), {"id": "accessoires", "sourcing": "casablanca"}, CONF)
+    assert v == "possible" and "× 1,56" in txt and "droit de 30 %" in txt
+    v, txt = achats.aubervilliers(concept("mascara", "beaute"), {"id": "beaute", "sourcing": "casablanca"}, CONF)
+    assert v == "possible" and "droit de 2,5 %" in txt               # sans le risque « cosmétique », le taux reste juste
+    assert achats._zones(fams["nuit"], CONF, "limité") == ["Casablanca", "Aubervilliers"]
     assert "Aubervilliers" not in achats._zones({"sourcing": "import"}, CONF, "non")
     assert achats._zones(fams["cuisine"], CONF, "inutile")[0] == "Fès"
 
@@ -93,6 +97,13 @@ def test_the_plan_stays_within_the_stock_budget_and_keeps_a_reserve():
     pyjama = next(r for r in p["lignes"] if r["produit"] == "pyjama femme")
     theiere = next(r for r in p["lignes"] if r["produit"] == "theiere")
     assert pyjama["qte_jumia"] > pyjama["qte_magasin"] and theiere["qte_magasin"] > theiere["qte_jumia"]
+
+
+def test_a_product_price_replaces_a_family_average_that_does_not_fit():
+    fams = {f["id"]: f for f in ASSORT["famille"]}
+    c = achats.cout(concept("chaussettes", "nuit"), fams["nuit"], CONF, {})
+    assert c["prix_dh"] == CONF["prix"]["chaussettes"]["prix"] and c["cout_source"] == "hypothèse du produit"
+    assert achats.cout(concept("pyjama femme", "nuit"), fams["nuit"], CONF, {})["prix_dh"] == 180
 
 
 def test_your_own_costs_replace_the_family_hypothesis():

@@ -19,7 +19,9 @@ Le calcul (réglages : config/achats.toml) :
   - part de Jumia : selon le rôle de la famille et le verdict du relevé ; un produit fragile en garde
     moins pour Jumia (casse, retours) ;
   - où acheter : Casablanca, Fès ou Aubervilliers selon l'approvisionnement de la famille ; Aubervilliers
-    est refusé pour un cosmétique, un aliment, un jouet ou une contrefaçon (règles marocaines à l'import).
+    est refusé pour un cosmétique, un aliment, un jouet ou une contrefaçon (règles marocaines à l'import),
+    limité à un petit test pour le textile de base, et son coût rendu compte le droit, la taxe, la TVA
+    à l'import et les frais fixes d'un envoi.
 Les noms des fournisseurs restent privés (jeu « fournisseurs » de l'espace) : ce module ne les connaît pas.
 Ce n'est pas une prévision de ventes : le relevé ne mesure ni les ventes ni les volumes.
 """
@@ -130,13 +132,15 @@ def cout(row: dict[str, Any], fam: dict[str, Any], conf: dict[str, Any],
         m = float(mien.get("marge_visee", marge))
         return {"cout_dh": float(mien["cout_dh"]), "prix_dh": commande.prix_conseille(float(mien["cout_dh"]), m),
                 "colis": int(mien.get("colis_min", 1)), "cout_source": "vos coûts"}
-    prix = float(fam.get("ticket", 100))
-    return {"cout_dh": round(prix * (1 - marge), 2), "prix_dh": prix,
-            "colis": int(colis_conf.get(fam["id"], colis_conf.get("defaut", 6))), "cout_source": "hypothèse de la famille"}
+    propre = conf.get("prix", {}).get(row.get("produit", ""), {})
+    prix = float(propre.get("prix", fam.get("ticket", 100)))
+    colis = int(propre.get("colis", colis_conf.get(fam["id"], colis_conf.get("defaut", 6))))
+    return {"cout_dh": round(prix * (1 - marge), 2), "prix_dh": prix, "colis": colis,
+            "cout_source": "hypothèse du produit" if propre else "hypothèse de la famille"}
 
 
 def aubervilliers(row: dict[str, Any], fam: dict[str, Any], conf: dict[str, Any]) -> tuple[str, str]:
-    """(verdict, texte) pour un achat à Aubervilliers : « non », « inutile » ou « possible »."""
+    """(verdict, texte) pour un achat à Aubervilliers : « non », « inutile », « limité » ou « possible »."""
     a = conf.get("aubervilliers", {})
     risques = " ".join(_risques(row))
     for mot, texte in a.get("refus", {}).items():
@@ -145,17 +149,22 @@ def aubervilliers(row: dict[str, Any], fam: dict[str, Any], conf: dict[str, Any]
     inutile = a.get("inutile", {}).get(fam.get("sourcing", ""))
     if inutile:
         return "inutile", inutile
-    k = (1 + float(a.get("droit_importation", 0.4))) * (1 + float(a.get("tva_import", 0.2)))
-    t = float(a.get("transport_dh_piece", 10))
-    return "possible", (f"coût rendu au Maroc ≈ prix HT × {k:.2f}".replace(".", ",") + f" + {_dh(t)} de transport par pièce "
-                        "(droit d'importation et TVA à l'import), facture d'export hors taxes à demander")
+    droit = float(a.get("droit", {}).get(fam.get("id", ""), a.get("droit_defaut", 0.3)))
+    k = (1 + droit + float(a.get("taxe_parafiscale", 0.0025))) * (1 + float(a.get("tva_import", 0.2)))
+    cout = (f"coût rendu ≈ (prix HT + {_dh(float(a.get('transport_dh_piece', 15)))} de transport) × {k:.2f}".replace(".", ",")
+            + f" (droit de {round(100 * droit, 1):g} %".replace(".", ",") + ", taxe et TVA à l'import), plus environ "
+            f"{_dh(float(a.get('frais_envoi_dh', 3500)))} par envoi (certificat de conformité, transitaire)")
+    limite = a.get("limite", {}).get(fam.get("id", ""))
+    if limite:
+        return "limité", f"{limite} ; {cout}"
+    return "possible", f"{cout} ; facture hors taxe avec une déclaration d'export"
 
 
 def _zones(fam: dict[str, Any], conf: dict[str, Any], auber: str) -> list[str]:
     """Lieux d'achat, le premier d'abord ; Aubervilliers ajouté s'il est possible pour ce produit."""
     z = conf.get("zones", {}).get(fam.get("sourcing", "casablanca"), ["Casablanca"])
     out = [z] if isinstance(z, str) else list(z)
-    if auber == "possible" and "Aubervilliers" not in out:
+    if auber in ("possible", "limité") and "Aubervilliers" not in out:
         out.append("Aubervilliers")
     if auber == "non":
         out = [x for x in out if x != "Aubervilliers"] or ["Casablanca"]

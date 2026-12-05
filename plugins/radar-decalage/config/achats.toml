@@ -47,6 +47,11 @@ enfants = 6
 ramadan = 6
 cadeaux = 6
 
+# Prix de vente moyen d'un produit quand celui de sa famille ne lui ressemble pas (hypothèse, en DH ;
+# vos coûts de couts.toml passent devant). Le colis vient de [colis] ou de « colis » ci-dessous.
+[prix]
+chaussettes = { prix = 45, colis = 12 }     # lot de paires ; le prix moyen de la famille (pyjamas, peignoirs) est trop haut
+
 # Où acheter, d'après l'approvisionnement de la famille (config/assortiment.toml) : le premier lieu
 # d'abord, puis les autres. Aubervilliers s'ajoute quand il est possible pour le produit, et il est
 # retiré quand il est refusé (cosmétique, aliment, jouet, contrefaçon).
@@ -56,17 +61,34 @@ maroc = ["Casablanca", "Fès"]        # produits marocains : distributeurs de Ca
 casablanca = ["Casablanca"]
 import = ["Casablanca", "Aubervilliers"]
 
-# Aubervilliers (grossistes de la région parisienne) vers le Maroc. Coût rendu d'une pièce :
-#   prix HT × (1 + droit d'importation) × (1 + TVA à l'import) + transport par pièce.
-# Taux et règles : voir les sources de « regles » ; à vérifier avant chaque commande.
+# Aubervilliers (CIFA, Fashion Center et rues de gros du 93) vers le Maroc. Coût rendu d'une pièce :
+#   (prix HT + transport) × (1 + droit d'importation + taxe parafiscale) × (1 + TVA à l'import),
+#   plus des frais fixes par envoi (certificat de conformité, transitaire).
+# Sources (vues le 5/12/2026, à revérifier avant chaque commande) :
+#   - droit ramené de 40 % à 30 % sur les produits finis par la loi de finances 2024 (circulaire ADII 6522/210),
+#     inchangé en 2025 et 2026 (circulaire 6702/210) ; cosmétiques, parfums, jouets : 2,5 % ;
+#     ligne exacte à 10 chiffres dans l'outil ADIL de l'ADII ;
+#   - taxe parafiscale à l'importation 0,25 % (PwC, Morocco, revu le 30/04/2026) ;
+#   - contrôle de conformité avant expédition (loi 24-09) pour le textile, la chaussure, le jouet, le plastique et
+#     le contact alimentaire : environ 280 à 315 USD au minimum par envoi et 350 DH par certificat (Bureau Veritas, 2019) ;
+#   - produits fabriqués en Chine : pas d'origine européenne, donc pas de tarif préférentiel ;
+#   - facture hors TVA française seulement avec une vraie déclaration d'export (CGI art. 262 I-2°, transitaire) ;
+#     espèces limitées à 1 000 € entre professionnels en France ;
+#   - marchandise à revendre : aucune franchise en bagage ni en colis ; une société importatrice est à prévoir
+#     (registre de commerce, ICE, PortNet ; le statut d'auto-entrepreneur exclurait l'import, sources secondaires).
 [aubervilliers]
-droit_importation = 0.40   # marchandise d'origine non européenne (fabriquée en Chine…) : pas de tarif préférentiel
+droit_defaut = 0.30
+droit = { nuit = 0.30, enfants = 0.30, cuisine = 0.30, artisanat = 0.30, cadeaux = 0.30, ramadan = 0.30, caisse = 0.30, beaute = 0.025, soin = 0.025, hygiene = 0.025 }
+taxe_parafiscale = 0.0025
 tva_import = 0.20
-transport_dh_piece = 10    # groupage Paris → Maroc, ramené à la pièce (hypothèse)
+transport_dh_piece = 15    # groupage Paris → Maroc : 3 à 6 €/kg (guides grand public, non vérifié), une pièce textile ≈ 0,3 kg
+frais_envoi_dh = 3500      # par envoi : certificat de conformité et transitaire (hypothèse tirée des tarifs publiés)
 # Familles ou risques pour lesquels Aubervilliers ne convient pas (mot cherché dans les risques du produit).
-refus = { "cosmétique" = "cosmétique importé : déclaration d'établissement et enregistrement de chaque produit à l'AMMPS ; acheter chez un distributeur marocain", "alimentaire" = "aliment importé : autorisation de l'ONSSA ; acheter au Maroc", "jouet" = "jouet importé : conformité aux normes marocaines à prouver ; acheter au Maroc", "contrefaçon" = "contrefaçon : saisie en douane et poursuites" }
+refus = { "cosmétique" = "cosmétique importé : déclaration d'établissement et enregistrement de chaque produit à l'AMMPS (plateforme TARKHISS) ; acheter chez un distributeur marocain", "alimentaire" = "aliment importé : autorisation de l'ONSSA ; acheter au Maroc", "jouet" = "jouet importé : marquage CMIM, dossier technique et certificat de conformité ; acheter au Maroc", "contrefaçon" = "contrefaçon : saisie en douane et poursuites (12 000 faux parfums saisis à Aubervilliers en novembre 2025)" }
 # Familles fabriquées au Maroc : les acheter en France n'a pas de sens.
-inutile = { fes = "famille achetée au Maroc : artisans de Fès, grossistes de Casablanca pour l'article courant ; l'import coûterait environ 70 % de plus", maroc = "produit marocain : acheter au Maroc" }
+inutile = { fes = "famille achetée au Maroc : artisans de Fès, grossistes de Casablanca pour l'article courant ; lourd, fragile et contrôlé (contact alimentaire) à l'import", maroc = "produit marocain : acheter au Maroc" }
+# Familles où Aubervilliers ne vaut qu'un petit test d'articles de tendance.
+limite = { nuit = "pyjamas et chaussettes de base : les grossistes de Casablanca vendent les mêmes produits importés, sans droit de 30 % ni certificat textile ; Aubervilliers seulement pour un petit test d'articles de tendance", enfants = "textile enfant de base : acheter à Casablanca ; Aubervilliers seulement pour un petit test d'articles de tendance" }
 
 # Commission Jumia Maroc par famille du magasin (part du prix de vente TTC), à vérifier dans le
 # Vendor Center : elle change selon la catégorie Jumia du produit.

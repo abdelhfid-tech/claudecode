@@ -998,7 +998,7 @@
       <div class="rd-head">
         <span class="rd-eyebrow">Produit par produit</span>
         <h2 class="rd-h2">Prix, marge et lieu d'achat</h2>
-        <p class="rd-sub">La marge sur Jumia retire la commission de la plateforme. Aubervilliers : refusé pour un cosmétique, un aliment ou un jouet (règles marocaines à l'import), inutile pour un produit fait au Maroc. Les quantités répartissent le budget selon le relevé : ce n'est pas une prévision de ventes.</p>
+        <p class="rd-sub">La marge sur Jumia retire la commission de la plateforme. Aubervilliers : refusé pour un cosmétique, un aliment ou un jouet (règles marocaines à l'import), inutile pour un produit fait au Maroc, limité à un petit test pour le textile de base (droit de 30 %, certificat de conformité à chaque envoi). Les quantités répartissent le budget selon le relevé : ce n'est pas une prévision de ventes.</p>
       </div>
       <div class="rd-grid dash-skeleton" data-draw="achats-cartes" data-source="achats"></div>
       <details class="rd-fold">
@@ -2820,7 +2820,7 @@
       const buy = R.node('div', 'rd-buy');
       const row = R.node('div', 'row');
       row.append(R.node('span', 'rd-muted', 'Acheter :'), R.mark(R.tags(String(r.zones || r.zone).replace(/\s*·\s*/g, ';')), 'achats', 'zones', w));
-      const tone = { non: 'bad', possible: 'ok' }[r.aubervilliers] || '';
+      const tone = { non: 'bad', 'limité': 'warn', possible: 'ok' }[r.aubervilliers] || '';
       const auber = R.node('div', 'row');
       auber.append(R.mark(R.pill(`Aubervilliers : ${r.aubervilliers}`, tone), 'achats', 'aubervilliers', w));
       auber.title = r.aubervilliers_texte || '';
