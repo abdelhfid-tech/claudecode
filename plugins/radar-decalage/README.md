@@ -82,6 +82,7 @@ python3 -m radar semaine --fichier                chemin du dernier plan écrit 
 python3 -m radar assortiment --famille cuisine    familles du magasin : en avant, à tester, en ligne, à réduire (--ecosysteme : clients, fournisseurs, relais)
 python3 -m radar fiche theiere --hors-ligne       un produit : Fès, Casablanca, Maroc et trois notes (sans --hors-ligne : 5 requêtes au plus)
 python3 -m radar commande --saison ramadan --budget 15000   commande d'une saison : prix conseillés, budget, pièces à vendre
+python3 -m radar achats                          première commande : produits gagnants, pièces Jumia et magasin, où acheter
 python3 -m radar ventes --importer ventes.csv     ventes du magasin : réassortir, revoir, garder, sortir
 python3 -m radar pros --contacte clinique --nom "Clinique X" --reponse plus-tard   noter un appel (sans option : qui appeler cette semaine)
 python3 -m radar idee "bougie sculptee" --note TikTok   une idée de produit, cherchée au relevé du lundi suivant
@@ -156,6 +157,7 @@ L'espace de travail est `RADAR_WORKSPACE`, sinon `./workspace`. Il n'est jamais 
 ├── reperages.json         vos repérages suivis (privé)
 ├── idees.jsonl            vos idées de produits (privé)
 ├── pros.csv               vos appels aux professionnels : noms de commerces (privé)
+├── prive/                jeux privés du tableau de bord (--prive) : marques, liens, fournisseurs.json (privé)
 ├── semaine/               plan-AAAA-MM-JJ.json, un par lundi ; envoi.json : l'issue du dernier envoi du plan à n8n
 ├── ledger/                journal des prévisions chaîné
 ├── detection/             détection du lundi

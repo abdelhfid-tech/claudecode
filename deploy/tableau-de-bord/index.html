@@ -465,6 +465,32 @@
   .rd-links li a strong { font-weight: var(--cds-font-weight-medium); color: var(--rd-ink); }
   .rd-links li a span { font-size: 12.5px; color: var(--color-fg-muted); }
 
+  /* Achats */
+  .rd-kpis4 { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 2px 0 6px; }
+  @media (max-width: 760px) { .rd-kpis4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .rd-kpi.rd-static { cursor: default; }
+  .rd-kpi.rd-static:hover { transform: none; border-color: var(--rd-line); }
+  .rd-kpi .n small { font-size: .42em; margin-left: 4px; font-family: var(--font-anthropic-sans); color: var(--color-fg-muted); }
+  .rd-split { display: flex; gap: 2px; height: 10px; min-width: 0; }
+  .rd-split i { display: block; height: 100%; border-radius: 4px; min-width: 4px; }
+  .rd-split-leg { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .rd-split-leg b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  .rd-qchart { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; font-size: 13px; }
+  .rd-qchart .lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rd-qchart .lab::first-letter { text-transform: uppercase; }
+  .rd-qchart .val { font-variant-numeric: tabular-nums; color: var(--color-fg-muted); white-space: nowrap; }
+  .rd-qchart .val b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  @media (max-width: 480px) { .rd-qchart { grid-template-columns: minmax(0, 96px) minmax(0, 1fr) auto; gap: 7px 8px; } }
+  .rd-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+  .rd-trio dt { font-size: 11.5px; color: var(--color-fg-muted); }
+  .rd-trio dd { margin: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .rd-trio dd span { display: block; font-size: 11.5px; color: var(--color-fg-muted); }
+  .rd-buy { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid var(--rd-line); font-size: 13px; }
+  .rd-buy .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .rd-sup { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+  .rd-sup li { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+  .rd-sup li b { font-weight: var(--cds-font-weight-medium); }
+
   /* Téléphone : placé en fin de feuille pour passer devant les règles de base. */
   @media (max-width: 640px) {
     .rd-group { padding: 14px; }
@@ -515,6 +541,8 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"></path></svg>Activités</button>
     <button type="button" class="rd-tab" role="tab" id="tab-releve" aria-controls="p-releve" aria-selected="false" tabindex="-1">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"></path></svg>Relevé</button>
+    <button type="button" class="rd-tab" role="tab" id="tab-achats" aria-controls="p-achats" aria-selected="false" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6.2M9 20.5h.01M17 20.5h.01"></path></svg>Achats</button>
   </nav>
 
   <!-- ============================== Cette semaine ============================== -->
@@ -942,6 +970,63 @@
       </dl>
     </details>
   </div>
+
+  <!-- ============================== Achats ============================== -->
+  <div class="rd-panel" id="p-achats" role="tabpanel" aria-labelledby="tab-achats" hidden>
+    <section class="rd-sec" id="achats">
+      <div class="rd-head">
+        <span class="rd-eyebrow">La première commande</span>
+        <h2 class="rd-h2">Quoi acheter, combien, et pour quel canal</h2>
+        <p class="rd-sub">Les produits gagnants du relevé, avec les pièces pour Jumia (livraison dans tout le Maroc) et pour le magasin (rayon de Fès et retrait sur place), et où les acheter : Casablanca, Fès ou Aubervilliers.</p>
+      </div>
+      <div class="rd-kpis rd-kpis4 dash-skeleton" data-draw="achats-kpis" data-source="achats"></div>
+    </section>
+
+    <section class="rd-sec" id="achats-repartition">
+      <div class="rd-head">
+        <span class="rd-eyebrow">Les deux canaux</span>
+        <h2 class="rd-h2">Les pièces de chaque produit</h2>
+        <p class="rd-sub">Un produit vendu surtout en ligne part sur Jumia ; un produit cherché à Fès, fragile ou de rayon reste au magasin. Au moins deux pièces sur chaque canal retenu.</p>
+      </div>
+      <div class="rd-card">
+        <div class="rd-legend" data-draw="achats-legende" data-source="achats"></div>
+        <div class="rd-qchart dash-skeleton" data-draw="achats-graphique" data-source="achats" role="img" aria-label="Pièces pour Jumia et pour le magasin, produit par produit"></div>
+      </div>
+    </section>
+
+    <section class="rd-sec" id="achats-produits">
+      <div class="rd-head">
+        <span class="rd-eyebrow">Produit par produit</span>
+        <h2 class="rd-h2">Prix, marge et lieu d'achat</h2>
+        <p class="rd-sub">La marge sur Jumia retire la commission de la plateforme. Aubervilliers : refusé pour un cosmétique, un aliment ou un jouet (règles marocaines à l'import), inutile pour un produit fait au Maroc. Les quantités répartissent le budget selon le relevé : ce n'est pas une prévision de ventes.</p>
+      </div>
+      <div class="rd-grid dash-skeleton" data-draw="achats-cartes" data-source="achats"></div>
+      <details class="rd-fold">
+        <summary>Les produits écartés de la première commande</summary>
+        <ul class="rd-out dash-skeleton" data-draw="achats-ecartes" data-source="achats"></ul>
+      </details>
+    </section>
+
+    <section class="rd-sec" id="fournisseurs" data-prive="fournisseurs" hidden>
+      <div class="rd-head">
+        <span class="rd-eyebrow">Jeu privé</span>
+        <h2 class="rd-h2">Les fournisseurs, par lieu d'achat</h2>
+        <p class="rd-sub">Grossistes, distributeurs et ateliers repérés, avec leurs conditions publiées. Avant de commander : demander une facture, le minimum de commande et, pour un cosmétique, la preuve d'enregistrement.</p>
+      </div>
+      <div class="rd-chips" role="group" aria-label="Filtrer par lieu">
+        <button type="button" class="rd-chip" data-lieu="" aria-pressed="true">Tous</button>
+        <button type="button" class="rd-chip" data-lieu="Casablanca" aria-pressed="false">Casablanca</button>
+        <button type="button" class="rd-chip" data-lieu="Fès" aria-pressed="false">Fès</button>
+        <button type="button" class="rd-chip" data-lieu="Aubervilliers" aria-pressed="false">Aubervilliers</button>
+      </div>
+      <div class="rd-tablewrap rd-tall">
+        <table class="rd-table" id="table-fournisseurs" data-source="fournisseurs" data-row-key="nom">
+          <thead><tr><th data-field="nom">Fournisseur</th><th data-field="zone">Lieu</th><th data-field="produits">Pour</th><th data-field="fiabilite">Fiabilité</th><th data-field="conditions" class="rd-more">Conditions</th><th data-field="facture" class="rd-more">Facture</th><th data-field="source" class="rd-more">Source</th></tr></thead>
+          <tbody class="dash-skeleton" data-draw="fournisseurs-lignes"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
 </div>
 
 <script>
@@ -1221,7 +1306,7 @@
 
   // Les blocs privés s'affichent seulement si leur jeu est publié.
   dash.onData(() => {
-    for (const id of ['marques', 'idees', 'liens']) {
+    for (const id of ['marques', 'idees', 'liens', 'fournisseurs']) {
       const st = dash.data(id).status;
       if (st === 'loading') continue;
       for (const box of document.querySelectorAll(`[data-prive="${id}"]`)) box.hidden = st !== 'ok';
@@ -2597,5 +2682,225 @@
       if (note) card.append(R.mark(R.node('div', 'note', note), 'sante', r.note ? 'note' : 'derniere_erreur', w));
       return card;
     }));
+  });
+</script>
+
+<script>
+  // Achats : la première commande, pièces pour Jumia et pour le magasin, lieu d'achat, fournisseurs (jeu privé).
+  window.rd.lieu = '';
+  const DH = (v) => `${window.rd.nf0.format(Math.round(Number(v) || 0))} DH`;
+  const achatsRetenus = () => (dash.data('achats').data || []).filter((r) => r.statut === 'retenu');
+  const COULEURS_CANAL = () => [dash.colors[0], dash.colors[1] || 'var(--cds-chart-muted)'];
+  // Fournisseurs du jeu privé pour un produit : même lieu, et le produit ou sa famille dans leur liste.
+  const fournisseursPour = (r) => {
+    const f = dash.data('fournisseurs');
+    if (f.status !== 'ok') return null;
+    const zones = String(r.zones || r.zone || '').split(/\s*·\s*/).filter(Boolean);
+    const liste = (t) => String(t || '').toLowerCase().split(/\s*;\s*/).filter(Boolean);
+    const rang = { forte: 0, moyenne: 1, faible: 2 };
+    return f.data.filter((x) => zones.includes(x.zone)
+      && (liste(x.produits).includes(String(r.produit).toLowerCase()) || liste(x.familles).includes(r.famille)))
+      .sort((a, b) => (zones.indexOf(a.zone) - zones.indexOf(b.zone)) || ((rang[a.fiabilite] ?? 3) - (rang[b.fiabilite] ?? 3)));
+  };
+
+  dash.draw('achats-kpis', (el) => {
+    const R = window.rd;
+    const s = R.ready(el, ['achats']);
+    if (s === 'loading') return;
+    if (s !== 'ok') { R.message(el, "La commande n'a pas pu être chargée."); return; }
+    const rows = achatsRetenus();
+    if (!rows.length) { R.message(el, 'Pas encore de produit gagnant : il faut un relevé assortiment.'); return; }
+    const r0 = rows[0];
+    const sum = (k) => rows.reduce((t, r) => t + (Number(r[k]) || 0), 0);
+    const w = R.where({ statut: 'retenu', rang: r0.rang });
+    const tile = (n, unit, field, label) => {
+      const t = R.node('div', 'rd-kpi rd-static');
+      const v = R.node('span', 'n', n);
+      if (unit) v.append(R.node('small', '', unit));
+      t.append(field ? R.mark(v, 'achats', field, w) : v, R.node('span', 'l', label));
+      return t;
+    };
+    const nj = rows.filter((r) => Number(r.qte_jumia) > 0).length;
+    const nm = rows.filter((r) => Number(r.qte_magasin) > 0).length;
+    el.replaceChildren(
+      tile(R.nf0.format(r0.depense_dh), 'DH', 'depense_dh', `de stock, sur ${DH(r0.budget_dh)} prévus pour la première commande`),
+      tile(R.nf0.format(sum('qte_jumia')), 'pièces', '', `pour Jumia, livrées dans tout le Maroc (${nj} produit${nj > 1 ? 's' : ''})`),
+      tile(R.nf0.format(sum('qte_magasin')), 'pièces', '', `pour le magasin de Fès et le retrait sur place (${nm} produit${nm > 1 ? 's' : ''})`),
+      tile(R.nf0.format(r0.reserve_dh), 'DH', 'reserve_dh', `de réserve sur ${DH(r0.capital_dh)} : frais, emballage, livraison, réassort`),
+    );
+  });
+
+  dash.draw('achats-legende', (el) => {
+    const [cj, cm] = COULEURS_CANAL();
+    const item = (c, t) => {
+      const s = window.rd.node('span');
+      const i = document.createElement('i');
+      i.style.background = c;
+      s.append(i, document.createTextNode(t));
+      return s;
+    };
+    el.replaceChildren(item(cj, 'Jumia : livraison dans tout le Maroc'), item(cm, 'Magasin : Fès et retrait sur place'));
+  });
+
+  const barre = (r, max) => {
+    const [cj, cm] = COULEURS_CANAL();
+    const bar = window.rd.node('div', 'rd-split');
+    bar.setAttribute('aria-hidden', 'true');
+    for (const [q, c] of [[Number(r.qte_jumia) || 0, cj], [Number(r.qte_magasin) || 0, cm]]) {
+      if (!q) continue;
+      const i = document.createElement('i');
+      i.style.width = `${(100 * q) / max}%`;
+      i.style.background = c;
+      bar.append(i);
+    }
+    return bar;
+  };
+
+  dash.draw('achats-graphique', (el) => {
+    const R = window.rd;
+    const s = R.ready(el, ['achats']);
+    if (s === 'loading') return;
+    if (s !== 'ok') { R.message(el, "La commande n'a pas pu être chargée."); return; }
+    const rows = achatsRetenus();
+    if (!rows.length) { R.message(el, 'Pas encore de produit gagnant.'); return; }
+    const max = Math.max(...rows.map((r) => Number(r.qte) || 0), 1);
+    const cells = [];
+    for (const r of rows) {
+      const w = R.where({ statut: r.statut, concept: r.concept });
+      const lab = R.mark(R.node('span', 'lab', r.produit), 'achats', 'produit', w);
+      const bar = barre(r, max);
+      bar.title = `${r.produit} : ${r.qte_jumia} pour Jumia, ${r.qte_magasin} pour le magasin`;
+      const val = R.node('span', 'val');
+      val.append(R.mark(R.node('b', '', String(r.qte_jumia)), 'achats', 'qte_jumia', w), document.createTextNode(' + '),
+        R.mark(R.node('b', '', String(r.qte_magasin)), 'achats', 'qte_magasin', w));
+      cells.push(lab, bar, val);
+    }
+    el.replaceChildren(...cells);
+  });
+
+  dash.draw('achats-cartes', (el) => {
+    const R = window.rd;
+    const s = R.ready(el, ['achats']);
+    if (s === 'loading') return;
+    if (s !== 'ok') { R.message(el, "La commande n'a pas pu être chargée."); return; }
+    const rows = achatsRetenus();
+    if (!rows.length) { R.message(el, 'Pas encore de produit gagnant : il faut un relevé assortiment.'); return; }
+    const max = Math.max(...rows.map((r) => Number(r.qte) || 0), 1);
+    el.replaceChildren(...rows.map((r) => {
+      const w = R.where({ statut: r.statut, concept: r.concept });
+      const card = R.node('article', 'rd-card rd-c');
+      const top = R.node('div', 'rd-c-top');
+      top.append(R.node('span', 'rd-muted', `${r.rang}.`), R.mark(R.node('strong', '', r.produit), 'achats', 'produit', w),
+        R.mark(R.pill(r.famille_label, 'a'), 'achats', 'famille_label', w));
+      const leg = R.node('div', 'rd-split-leg');
+      const lj = R.node('span');
+      lj.append(document.createTextNode('Jumia '), R.mark(R.node('b', '', String(r.qte_jumia)), 'achats', 'qte_jumia', w));
+      const lm = R.node('span');
+      lm.append(document.createTextNode('Magasin '), R.mark(R.node('b', '', String(r.qte_magasin)), 'achats', 'qte_magasin', w));
+      leg.append(lj, lm);
+      const trio = R.node('dl', 'rd-trio');
+      const fact = (k, v, field, sub) => {
+        const d = R.node('div');
+        const dd = R.node('dd');
+        dd.append(R.mark(R.node('b', '', v), 'achats', field, w));
+        if (sub) dd.append(R.node('span', '', sub));
+        d.append(R.node('dt', '', k), dd);
+        return d;
+      };
+      trio.append(
+        fact('Commande', `${r.qte} pièces`, 'qte', DH(r.montant_dh)),
+        fact('Prix', DH(r.prix_dh), 'prix_dh', `coût ${DH(r.cout_dh)}${r.cout_source === 'vos coûts' ? '' : ' (supposé)'}`),
+        fact('Marge', `${r.marge_pct} %`, 'marge_pct', `${r.marge_jumia_pct} % sur Jumia`),
+      );
+      card.append(top, barre(r, max), leg, trio,
+        R.mark(R.node('div', 'rd-muted', `${r.a_vendre} pièces à vendre pour rembourser l'achat · ${r.part_jumia} % pour Jumia : ${r.pourquoi_canal}`), 'achats', 'pourquoi_canal', w));
+      const buy = R.node('div', 'rd-buy');
+      const row = R.node('div', 'row');
+      row.append(R.node('span', 'rd-muted', 'Acheter :'), R.mark(R.tags(String(r.zones || r.zone).replace(/\s*·\s*/g, ';')), 'achats', 'zones', w));
+      const tone = { non: 'bad', possible: 'ok' }[r.aubervilliers] || '';
+      const auber = R.node('div', 'row');
+      auber.append(R.mark(R.pill(`Aubervilliers : ${r.aubervilliers}`, tone), 'achats', 'aubervilliers', w));
+      auber.title = r.aubervilliers_texte || '';
+      buy.append(row, auber);
+      if (r.aubervilliers !== 'inutile' && r.aubervilliers_texte) buy.append(R.mark(R.node('div', 'rd-muted', r.aubervilliers_texte), 'achats', 'aubervilliers_texte', w));
+      const fs = fournisseursPour(r);
+      if (fs && fs.length) {
+        const ul = R.node('ul', 'rd-sup');
+        for (const f of fs.slice(0, 3)) {
+          const li = R.node('li');
+          li.append(R.node('b', '', f.nom), R.node('span', 'rd-muted', [f.zone, f.quartier].filter(Boolean).join(', ')));
+          ul.append(li);
+        }
+        buy.append(ul);
+      } else if (fs) {
+        buy.append(R.node('div', 'rd-muted', 'Aucun fournisseur repéré pour ce produit dans ces lieux.'));
+      }
+      card.append(buy);
+      if (r.a_verifier) card.append(R.risk(`À vérifier : ${r.a_verifier}`, 'achats', 'a_verifier', w));
+      return card;
+    }));
+  });
+
+  dash.draw('achats-ecartes', (el) => {
+    const R = window.rd;
+    const s = R.ready(el, ['achats']);
+    if (s === 'loading') return;
+    if (s !== 'ok') { el.replaceChildren(R.node('li', 'rd-msg', "La liste n'a pas pu être chargée.")); return; }
+    const rows = (dash.data('achats').data || []).filter((r) => r.statut !== 'retenu');
+    if (!rows.length) { el.replaceChildren(R.node('li', 'rd-msg', 'Aucun produit écarté.')); return; }
+    el.replaceChildren(...rows.map((r) => {
+      const w = R.where({ statut: r.statut, concept: r.concept });
+      const li = R.node('li');
+      li.append(R.mark(R.node('strong', 'rd-cap', r.produit), 'achats', 'produit', w), document.createTextNode(' : '),
+        R.mark(R.node('span', 'rd-muted', r.raison_ecart), 'achats', 'raison_ecart', w));
+      return li;
+    }));
+  });
+
+  for (const b of document.querySelectorAll('[data-lieu]')) {
+    b.addEventListener('click', () => {
+      window.rd.lieu = b.dataset.lieu;
+      for (const o of document.querySelectorAll('[data-lieu]')) o.setAttribute('aria-pressed', String(o === b));
+      dash.draw('fournisseurs-lignes');
+    });
+  }
+
+  dash.draw('fournisseurs-lignes', (el) => {
+    const R = window.rd;
+    if (R.prive(el, 'fournisseurs') !== 'ok') return;
+    const rows = dash.data('fournisseurs').data.filter((r) => !R.lieu || r.zone === R.lieu);
+    if (!rows.length) { R.message(el, 'Aucun fournisseur pour ce lieu.', 7); return; }
+    el.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = R.key(r.nom);
+      const name = R.node('td', '', r.nom);
+      if (r.type) name.append(R.node('span', 'rd-muted', ` ${r.type}`));
+      const lieu = R.node('td', '', r.zone);
+      if (r.quartier) lieu.append(R.node('span', 'rd-muted', ` ${r.quartier}`));
+      const pour = R.node('td');
+      pour.append(R.tags(r.produits || r.familles, 4));
+      const fi = R.node('td');
+      fi.append(R.pill(r.fiabilite || '—', { forte: 'ok', moyenne: 'a', faible: 'warn' }[r.fiabilite] || ''));
+      const src = R.node('td', 'rd-muted');
+      const url = /^https:\/\//.test(r.site || '') ? r.site : (/^https:\/\//.test(r.source || '') ? r.source : '');
+      if (url) {
+        const a = R.node('a', '', url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '').slice(0, 40));
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        src.append(a);
+      }
+      if (r.verifie_le) src.append(document.createTextNode(`${url ? ' · ' : ''}vu le ${R.frDate(r.verifie_le, true)}`));
+      tr.append(name, lieu, pour, fi, R.node('td', 'rd-muted', r.conditions || ''), R.node('td', 'rd-muted', r.facture || ''), src);
+      return tr;
+    }));
+    R.cards(el);
+  });
+
+  // Les fiches produit montrent les fournisseurs dès que le jeu privé arrive.
+  let fournisseursVus = '';
+  dash.onData(() => {
+    const st = dash.data('fournisseurs').status;
+    if (st !== fournisseursVus) { fournisseursVus = st; dash.draw('achats-cartes'); }
   });
 </script>

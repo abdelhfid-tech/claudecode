@@ -13,6 +13,7 @@ Le magasin
   semaine      plan de la semaine : actions datées, magasin, vue d'ensemble, état du relevé (et envoi au flux n8n)
   assortiment  familles d'un commerce de Fès : à mettre en avant, tester, vendre en ligne ou réduire
   commande     commande d'une saison : prix conseillés, répartition du budget, pièces à vendre
+  achats       première commande : produits gagnants, pièces pour Jumia et pour le magasin, où acheter
   ventes       ventes du magasin : importer un fichier, puis réassortir, revoir, garder ou sortir
   fiche        fiche d'un produit à la demande : Fès, Casablanca, Maroc et les trois notes
   pros         professionnels de Fès à appeler cette semaine ; noter un appel

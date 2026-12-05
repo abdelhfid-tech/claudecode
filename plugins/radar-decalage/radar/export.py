@@ -34,6 +34,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+from . import achats as achats_mod
 from . import __version__, analysis, assortiment, demande, health, incitations, initiatives, instantane, paths
 from . import produits as produits_mod
 from . import reactive, scores, settings
@@ -96,13 +97,17 @@ JEUX: dict[str, tuple[str, str, str]] = {
     "candidats": ("Sujets de posts", "Candidats du jour pour le contenu réactif.", "radar reactive, calculé dans le même export"),
     "sante": ("État du relevé", "Santé de chaque source sur 14 jours : jours observés, jours bons, verdict du pilote.",
               "radar health et journal d'exécution (data/runs)"),
+    "achats": ("Achats : Jumia et magasin", "Produits gagnants de la première commande : pièces pour Jumia (tout le Maroc) "
+               "et pour le magasin (Fès, retrait sur place), coût, prix, marge, où acheter (Casablanca, Fès, Aubervilliers).",
+               "radar achats (config/achats.toml, profil, coûts de l'espace) d'après le relevé assortiment"),
     "etat": ("État des jeux", "Date du relevé, nombre de jours relevés et nombre de lignes de chaque jeu.", "radar export"),
 }
 
 # Sources dont chaque jeu dépend : sa date de relevé est le dernier jour de ces sources.
 SOURCES_DES_JEUX: dict[str, tuple[str, ...]] = {
     "saisons": (assortiment.SOURCE,), "pousser": (assortiment.SOURCE,), "familles": (assortiment.SOURCE,),
-    "concepts": (assortiment.SOURCE,), "pros": (assortiment.SOURCE,), "produits": (produits_mod.SOURCE,),
+    "concepts": (assortiment.SOURCE,), "pros": (assortiment.SOURCE,), "achats": (assortiment.SOURCE,),
+    "produits": (produits_mod.SOURCE,),
     "villes": (villes_mod.SOURCE,), "decalages": (villes_mod.SOURCE,), "a_saisir": (villes_mod.SOURCE, produits_mod.SOURCE),
     "apps": ("apple_lookup", "apple_charts"), "candidats": ("gtrends_daily", "apple_lookup", "apple_charts"),
     "demande": ("autocomplete",),
@@ -545,6 +550,7 @@ def build(store: RawStore, today: date, runs: list[dict[str, Any]], precedent: d
     jeux["apps"] = _etape("apps", lambda: apps(vue))
     jeux["candidats"] = _etape("candidats", lambda: candidats(vue, today))
     jeux["sante"] = _etape("sante", lambda: sante(runs, today))
+    jeux["achats"] = _etape("achats", lambda: achats_mod.pour_le_tableau(vue, today, mag))
 
     releves, jours = _releves(vue)
     data_days = [d for d in releves.values() if d]

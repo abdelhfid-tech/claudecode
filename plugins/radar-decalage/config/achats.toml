@@ -1,0 +1,75 @@
+# Achats : la première commande, produit par produit, pour les deux canaux de vente :
+#   - Jumia : la boutique sur Jumia Maroc, livrée dans tout le Maroc ;
+#   - Magasin : le rayon de Fès et le retrait sur place (« click & collect »).
+#
+# « radar achats » et l'onglet « Achats » du tableau de bord prennent les produits gagnants du relevé
+# assortiment, répartissent le budget et disent où acheter : Casablanca, Aubervilliers ou Fès.
+#
+# Ce fichier ne contient que des réglages et des règles générales. Restent hors du dépôt, dans l'espace :
+#   - vos coûts d'achat réels : <espace>/config/couts.toml (modèle : config/couts.example.toml) ;
+#     ils remplacent les hypothèses (prix moyen × (1 − marge) de la famille) ;
+#   - vos fournisseurs : le jeu privé <espace>/prive/fournisseurs.json, affiché par la page
+#     seulement s'il existe (colonnes : nom, zone, quartier, type, familles, produits, conditions,
+#     facture, site, source, verifie_le, fiabilite, note).
+#
+# Le relevé ne mesure ni les ventes ni les volumes : les quantités sont une répartition du budget
+# (hypothèse) pour tester, à corriger avec les ventes réelles (« radar ventes »).
+
+[reglages]
+dh_par_euro = 10.8        # change euro → dirham, à mettre à jour ; le capital du profil est en euros
+part_stock = 0.7          # part du capital dans la première commande ; le reste : réserve (frais, emballage, réassort, transport)
+nb_produits = 12          # produits gagnants retenus au plus
+max_par_famille = 3       # pour ne pas tout miser sur une famille
+faisabilite_min = 65      # sous cette note, le produit attend (approvisionnement ou règles trop lourds)
+part_max_produit = 0.15   # part du budget de stock au plus pour un produit
+min_par_canal = 2         # pièces au moins sur un canal retenu (une pièce seule ne teste rien)
+bonus_plan = 30           # points ajoutés à un produit que le plan de la semaine pousse (en rayon ou en ligne)
+
+# Part de Jumia dans les pièces d'un produit (le reste va au magasin) : d'abord selon le rôle de la
+# famille, puis corrigée par le verdict du relevé. Un produit fragile voit sa part Jumia multipliée
+# par « fragile » (casse en livraison, retours coûteux). Bornes : 10 % et 90 %.
+[canal]
+fragile = 0.5
+role = { en_ligne = 0.7, magasin = 0.4, saison = 0.4, pros = 0.2 }
+verdict = { "Demandé à Fès" = -0.2, "Demandé au Maroc, peu localisé" = 0.2, "En avance à Casablanca" = 0.1, "Cherché à Casablanca, Fès non mesuré" = 0.1, "Fabriqué à Fès : fournisseurs et tourisme" = -0.2 }
+
+# Pièces par colis chez un grossiste, par famille (hypothèse : la demi-douzaine ou la douzaine).
+# Un produit de couts.toml garde son colis_min.
+[colis]
+defaut = 6
+beaute = 12
+hygiene = 12
+soin = 6
+cuisine = 6
+artisanat = 2
+nuit = 6
+enfants = 6
+ramadan = 6
+cadeaux = 6
+
+# Où acheter, d'après l'approvisionnement de la famille (config/assortiment.toml) : le premier lieu
+# d'abord, puis les autres. Aubervilliers s'ajoute quand il est possible pour le produit, et il est
+# retiré quand il est refusé (cosmétique, aliment, jouet, contrefaçon).
+[zones]
+fes = ["Fès", "Casablanca"]          # artisans et ateliers de Fès ; grossistes de Casablanca pour l'article courant
+maroc = ["Casablanca", "Fès"]        # produits marocains : distributeurs de Casablanca, coopératives et souks
+casablanca = ["Casablanca"]
+import = ["Casablanca", "Aubervilliers"]
+
+# Aubervilliers (grossistes de la région parisienne) vers le Maroc. Coût rendu d'une pièce :
+#   prix HT × (1 + droit d'importation) × (1 + TVA à l'import) + transport par pièce.
+# Taux et règles : voir les sources de « regles » ; à vérifier avant chaque commande.
+[aubervilliers]
+droit_importation = 0.40   # marchandise d'origine non européenne (fabriquée en Chine…) : pas de tarif préférentiel
+tva_import = 0.20
+transport_dh_piece = 10    # groupage Paris → Maroc, ramené à la pièce (hypothèse)
+# Familles ou risques pour lesquels Aubervilliers ne convient pas (mot cherché dans les risques du produit).
+refus = { "cosmétique" = "cosmétique importé : déclaration d'établissement et enregistrement de chaque produit à l'AMMPS ; acheter chez un distributeur marocain", "alimentaire" = "aliment importé : autorisation de l'ONSSA ; acheter au Maroc", "jouet" = "jouet importé : conformité aux normes marocaines à prouver ; acheter au Maroc", "contrefaçon" = "contrefaçon : saisie en douane et poursuites" }
+# Familles fabriquées au Maroc : les acheter en France n'a pas de sens.
+inutile = { fes = "famille achetée au Maroc : artisans de Fès, grossistes de Casablanca pour l'article courant ; l'import coûterait environ 70 % de plus", maroc = "produit marocain : acheter au Maroc" }
+
+# Commission Jumia Maroc par famille du magasin (part du prix de vente TTC), à vérifier dans le
+# Vendor Center : elle change selon la catégorie Jumia du produit.
+[jumia]
+commission_defaut = 0.15
+commission = { beaute = 0.15, soin = 0.15, hygiene = 0.15, cuisine = 0.15, artisanat = 0.15, nuit = 0.15, enfants = 0.15, cadeaux = 0.15, ramadan = 0.15 }
