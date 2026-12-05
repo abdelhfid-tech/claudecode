@@ -9,6 +9,7 @@ require("./test_caravane")
 require("./test_combat")
 require("./test_camp")
 require("./test_textes")
+require("./test_recit")
 
 local echecs = Outils.bilan()
 process.exit(if echecs > 0 then 1 else 0)
