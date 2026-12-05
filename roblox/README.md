@@ -184,7 +184,7 @@ Dans Studio :
 
 Sur la place publiée en privé, avec un ami ou un deuxième compte :
 
-- [ ] En arrivant : l'écran « Préparation de ta caravane… », puis le camp.
+- [ ] En arrivant : l'écran « Ta caravane se prépare… », puis le camp.
 - [ ] **Inviter** : l'ami arrive dans ta caravane, pas dans une autre.
 - [ ] Une cinquième personne invitée voit « caravane complète » et part dans une nouvelle caravane.
 - [ ] Ni chat, ni noms au-dessus des têtes ; chacun garde son avatar.

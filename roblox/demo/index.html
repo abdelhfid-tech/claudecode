@@ -3,248 +3,295 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Démo essai ISNAD</title>
+<title>ISNAD · La Traversée</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Montserrat:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion, hushed: a night march in the desert, one playable screen
-   IDEA the Roblox trial slice itself, played like a Studio test session with its Output window
-   PICTURE the live 3D Bedouin camp at night (goat-hair tents, sadu weavings, saddled camels), the lantern on the horizon, wisps of thirst to unveil
-   COLOUR night indigo ground, sand, lantern gold as the one accent
-   TYPE Merriweather for the story (as in the Roblox code), Montserrat for controls
-   LAYOUT slim header with caravan seats; game fills the screen; Output strip under it; phone: same stack, Output folded */
-:root{color-scheme:dark;--nuit:#0b0d1a;--nuit2:#14172b;--sable:#ecdebe;--or:#ffc45c;--encre:#0e101c;--gris:#a6a8c0;--trait:#2a2e4a}
+/* L'habillage des jeux Roblox d'aujourd'hui, aux couleurs d'al-Andalus : gros boutons arrondis au
+   contour sombre épais, dégradés, relief qui s'enfonce au clic ; Fredoka pour les titres et les
+   boutons, Nunito pour les répliques (les deux existent dans Roblox). Indigo de nuit, or, rouge
+   brique, crème, vert du zellige. */
+:root{color-scheme:dark;--nuit:#0b0d1a;--sable:#ecdebe;--or:#ffc45c;--brique:#b5462f;--vert:#2e7d55;--trait:#170f2e;--encre:#3a2418;
+  --titre:600 1em/1.15 Fredoka,"Fredoka One",system-ui,sans-serif;--lecture:Nunito,system-ui,sans-serif;
+  --contour:-2px 0 var(--trait),2px 0 var(--trait),0 -2px var(--trait),0 2px var(--trait),-2px -2px var(--trait),2px -2px var(--trait),-2px 2px var(--trait),2px 2px var(--trait),0 4px 0 var(--trait);
+  --contour-fin:-1.5px 0 var(--trait),1.5px 0 var(--trait),0 -1.5px var(--trait),0 1.5px var(--trait),0 2px 3px rgba(0,0,0,.6);
+  --relief:inset 0 3px 0 rgba(255,255,255,.32),inset 0 -4px 0 rgba(0,0,0,.22),0 4px 0 var(--trait);
+  --panneau:linear-gradient(180deg,#30358a,#1c1e55);
+  --zellige:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect width='24' height='24' fill='%231d2246'/%3E%3Cg fill='none' stroke='%23ffc45c' stroke-width='1.1'%3E%3Crect x='6.5' y='6.5' width='11' height='11'/%3E%3Crect x='6.5' y='6.5' width='11' height='11' transform='rotate(45 12 12)'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.2' fill='%23b5462f'/%3E%3Cg fill='%232e6048'%3E%3Ccircle cx='0' cy='0' r='2.4'/%3E%3Ccircle cx='24' cy='0' r='2.4'/%3E%3Ccircle cx='0' cy='24' r='2.4'/%3E%3Ccircle cx='24' cy='24' r='2.4'/%3E%3C/g%3E%3C/svg%3E")}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--nuit);color:var(--sable);font:15px/1.45 Montserrat,system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
-.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px;padding:10px max(16px,2vw);background:var(--nuit2);border-bottom:1px solid var(--trait)}
-h1{font:700 20px/1.15 Merriweather,Georgia,serif;margin:0;letter-spacing:-.01em}
-.bar p{margin:3px 0 0;color:var(--gris);font-size:13px}
-.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.places{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gris);white-space:nowrap}
-.places i{width:14px;height:14px;border-radius:50%;border:2px solid var(--or);display:inline-block}
-.places i.on{background:var(--or)}
-button{font:700 14px/1.2 Montserrat,system-ui,sans-serif;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;color:var(--encre);background:var(--sable)}
-button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
-.seg{display:flex;border:1px solid var(--trait);border-radius:10px;overflow:hidden}
-.seg button{border-radius:0;background:transparent;color:var(--gris);min-width:48px;padding:0 10px}
-.seg button[aria-pressed=true]{background:var(--sable);color:var(--encre)}
-.ghost{background:transparent;color:var(--sable);border:1px solid var(--trait)}
-#jeu{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;background:#0d0f22}
+body{background:var(--nuit);color:#fff;font:700 15px/1.45 var(--lecture);overflow:hidden}
+svg.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 0 var(--trait))}
+
+/* Les boutons : un dégradé, un contour épais, un relief ; on les enfonce au clic. */
+button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;cursor:pointer;
+  font:var(--titre);font-size:18px;color:#fff;text-shadow:var(--contour-fin);border:3px solid var(--trait);border-radius:14px;
+  background:linear-gradient(180deg,#5a63d8,#343b9e);box-shadow:var(--relief);transition:transform .08s,filter .15s}
+button:not(:disabled):hover{filter:brightness(1.08);transform:translateY(-1px)}
+button:not(:disabled):active{transform:translateY(3px);box-shadow:inset 0 3px 0 rgba(255,255,255,.25),0 1px 0 var(--trait)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{cursor:default;filter:grayscale(.75) brightness(.8)}
+.b-or{background:linear-gradient(180deg,#ffe08a,#f2a12a)}
+.b-rouge{background:linear-gradient(180deg,#e56b4f,#a43623)}
+.b-vert{background:linear-gradient(180deg,#5fcf92,#2b7a52)}
+.b-creme{background:linear-gradient(180deg,#fff8e4,#e5d1a2);color:var(--encre);text-shadow:none}
+.b-icone{width:48px;padding:0}
+/* Une pastille rouge, comme partout sur Roblox, pour ce qui est nouveau. */
+.pastille{position:absolute;right:-8px;top:-8px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;display:grid;place-items:center;font:var(--titre);font-size:14px;color:#fff;background:linear-gradient(180deg,#ff6a5a,#d9322a);border:2.5px solid var(--trait);text-shadow:none;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+@keyframes rebond{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+#jeu{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;background:#0d0f22}
 #jeu canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #legende,#avis,#aide,#flash,#devoile,.etiq,.flot,#frise,#bandeau,#aide-combat,#equipe{pointer-events:none}
-#legende{position:absolute;left:50%;top:72px;transform:translateX(-50%);width:min(820px,calc(100% - 32px));padding:10px 18px;border-radius:12px;background:rgba(14,16,28,.66);font:400 clamp(16px,2.2vw,24px)/1.35 Merriweather,Georgia,serif;text-align:center;opacity:0;transition:opacity .3s}
+
+/* La barre du haut, à droite : caravane, langue, musique, rejouer, inviter. */
+#barre{position:absolute;right:12px;top:12px;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+#barre .ligne{display:flex;align-items:center;gap:8px}
+.places{display:flex;align-items:center;gap:5px;height:46px;padding:0 12px;border-radius:14px;background:rgba(23,15,46,.72);border:3px solid var(--trait);font:var(--titre);font-size:16px;text-shadow:var(--contour-fin);white-space:nowrap}
+.places i{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--trait);background:#4a4f7a;display:inline-block}
+.places i.on{background:linear-gradient(180deg,#ffe08a,#f2a12a)}
+.seg{display:flex;border:3px solid var(--trait);border-radius:14px;overflow:hidden;box-shadow:0 4px 0 var(--trait)}
+.seg button{min-height:40px;min-width:46px;padding:0 10px;border:0;border-radius:0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);background:linear-gradient(180deg,#3d4390,#262a6a);font-size:16px}
+.seg button+button{border-left:3px solid var(--trait)}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#ffe08a,#f2a12a)}
+.seg button:not(:disabled):active{transform:none}
+#musique[aria-pressed=false]{background:linear-gradient(180deg,#8a8fa8,#555a73)}
+#musique[aria-pressed=false]::after{content:"";position:absolute;left:10px;right:10px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:#ff6a5a;transform:rotate(-40deg);box-shadow:0 0 0 2px var(--trait)}
+
+/* Ce que raconte le jeu en haut, et les avis. */
+#legende{position:absolute;left:50%;top:76px;transform:translateX(-50%);width:min(640px,calc(100% - 460px));font:var(--titre);font-size:clamp(19px,2.2vw,25px);text-align:center;text-shadow:var(--contour);opacity:0;transition:opacity .3s}
 #legende.on{opacity:1}
-#jeu.combat #legende{width:min(540px,calc(100% - 32px));top:64px;font-size:clamp(15px,1.6vw,17px)}
 #legende .cache{visibility:hidden}
-#avis{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:calc(100% - 32px);text-align:center;color:var(--or);font:400 17px/1.3 Merriweather,serif;text-shadow:0 1px 3px #000;opacity:0;transition:opacity .3s}
-#avis.on{opacity:1}
-#inviter{position:absolute;right:16px;top:16px;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+#avis{position:absolute;left:50%;top:18px;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:9px 18px 9px 10px;border-radius:999px;background:var(--panneau);border:3px solid var(--trait);box-shadow:var(--relief);font:var(--titre);font-size:17px;text-shadow:var(--contour-fin);opacity:0;transform:translate(-50%,-90px);transition:transform .35s cubic-bezier(.3,1.5,.5,1),opacity .2s;z-index:9}
+#avis::before{content:"!";display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:linear-gradient(180deg,#ffe08a,#f2a12a);border:2.5px solid var(--trait);color:var(--trait);text-shadow:none;font-size:17px}
+#avis.on{opacity:1;transform:translate(-50%,0)}
 #flash{position:absolute;inset:0;background:#fff;opacity:0}
-#devoile{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font:700 clamp(40px,9vw,96px)/1 Merriweather,serif;color:var(--or);text-shadow:0 3px 0 #0e101c,0 0 30px rgba(255,160,60,.6);opacity:0;white-space:nowrap}
+#devoile{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font:var(--titre);font-weight:700;font-size:clamp(46px,10vw,108px);color:var(--or);text-shadow:-4px 0 var(--trait),4px 0 var(--trait),0 -4px var(--trait),0 4px var(--trait),-4px -4px var(--trait),4px -4px var(--trait),-4px 4px var(--trait),4px 4px var(--trait),0 9px 0 var(--trait),0 0 40px rgba(255,170,60,.7);opacity:0;white-space:nowrap}
 #devoile.on{animation:dev 2s ease-out}
-@keyframes dev{0%{opacity:1;transform:translate(-50%,-50%) scale(.6)}18%{transform:translate(-50%,-50%) scale(1.06)}26%{transform:translate(-50%,-50%) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
-#fin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 32px));padding:24px;border-radius:14px;background:rgba(14,16,28,.92);text-align:center;display:none;box-shadow:0 10px 40px rgba(0,0,0,.5)}
-#fin.on{display:block}
-#fin p{font:400 clamp(17px,2.4vw,22px)/1.4 Merriweather,serif;margin:0 0 18px}
+@keyframes dev{0%{opacity:1;transform:translate(-50%,-50%) scale(.3) rotate(-6deg)}16%{transform:translate(-50%,-50%) scale(1.15) rotate(2deg)}26%{transform:translate(-50%,-50%) scale(1) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+
+/* Un panneau : indigo, contour épais, bande de zellige. */
+.panneau{position:relative;background:var(--panneau);border:3px solid var(--trait);border-radius:20px;box-shadow:inset 0 3px 0 rgba(255,255,255,.16),inset 0 -5px 0 rgba(0,0,0,.25),0 6px 0 var(--trait),0 14px 30px rgba(0,0,0,.4)}
+.panneau.zel::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;border-radius:17px 17px 0 0;background:var(--zellige) 0 0/12px 12px;border-bottom:3px solid var(--trait);opacity:.95}
+
+#fin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(500px,calc(100% - 32px));padding:34px 24px 26px;text-align:center;display:none;z-index:6}
+#fin.on{display:block;animation:entre .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes entre{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+#fin-texte{margin:0 0 8px;font:var(--titre);font-size:clamp(28px,4vw,36px);color:var(--or);text-shadow:var(--contour)}
+#fin #fin-suite{margin:0 0 22px;font:italic 700 16px/1.4 var(--lecture);color:var(--sable)}
 #fin div{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-#fin .or{background:var(--or)}
-#fin #fin-suite{font:italic 400 clamp(14px,1.9vw,16px)/1.45 Merriweather,serif;color:var(--or);margin:-6px 0 20px}
-#depart{position:absolute;inset:0;background:var(--nuit);display:grid;place-items:center;padding:16px;text-align:center;font:400 clamp(18px,3vw,28px) Merriweather,serif;transition:opacity .6s;z-index:5}
+#depart{position:absolute;inset:0;background:linear-gradient(rgba(11,13,26,.86),rgba(11,13,26,.86)),var(--zellige) 0 0/36px 36px;display:grid;place-items:center;padding:16px;text-align:center;font:var(--titre);font-size:clamp(22px,3vw,30px);text-shadow:var(--contour);transition:opacity .6s;z-index:10}
 #depart.off{opacity:0;pointer-events:none}
+
 /* Combat au tour par tour (src/client/Bataille.luau) */
 #combat{display:none}
 #jeu.combat #combat{display:block}
 #jeu.combat #inviter,#jeu.combat #joy,#jeu.combat #courir,#jeu.combat #sauter,#jeu.combat #avis{display:none}
 #frise{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:6px}
-#frise i,#equipe i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--c);color:var(--encre);font:800 11px/1 Montserrat,sans-serif;font-style:normal;opacity:.85;box-shadow:0 1px 4px rgba(0,0,0,.5)}
-#frise i.chim{background:radial-gradient(circle at 40% 35%,#fff8 0,var(--c) 45%,#0006 100%)}
-#frise i.grand{width:46px;height:46px;opacity:1;outline:3px solid var(--or);outline-offset:2px;margin-right:6px}
-#frise i.moi,#equipe i.moi{outline:2px solid var(--or)}
-#frise i.grand.moi{outline-width:3px}
-#bandeau{position:absolute;left:50%;top:110px;transform:translateX(-50%);width:calc(100% - 32px);text-align:center;font:800 clamp(17px,2.3vw,24px)/1.2 Montserrat,sans-serif;color:var(--sable);text-shadow:0 2px 6px #000,0 0 2px #000;opacity:0}
-#bandeau.replique{font:italic 400 clamp(18px,2.4vw,26px)/1.3 Merriweather,serif}
+#frise i,#equipe i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c);border:3px solid var(--trait);color:var(--trait);font:var(--titre);font-size:12px;font-style:normal;box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 3px 0 var(--trait)}
+#frise i.chim{background:radial-gradient(circle at 40% 35%,#fffa 0,var(--c) 45%,#0006 100%)}
+#frise i.grand{width:50px;height:50px;font-size:15px;margin-right:6px;outline:3px solid var(--or);outline-offset:2px;animation:rebond 1.2s ease-in-out infinite}
+#frise i.moi,#equipe i.moi{outline:3px solid #fff;outline-offset:1px}
+#bandeau{position:absolute;left:50%;top:112px;transform:translateX(-50%);width:calc(100% - 32px);text-align:center;font:var(--titre);font-size:clamp(20px,2.5vw,27px);text-shadow:var(--contour);opacity:0}
+#bandeau.replique{font:italic 800 clamp(18px,2.3vw,25px)/1.3 var(--lecture)}
 #bandeau.on{animation:bandeau 2.6s ease-out}
-@keyframes bandeau{0%{opacity:0;transform:translate(-50%,6px)}10%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
-#commandes{position:absolute;right:16px;bottom:16px;width:244px;display:grid;gap:6px}
-#commandes button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;background:rgba(14,16,28,.86);color:var(--sable);border:1px solid rgba(236,222,190,.18);text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.35)}
-#commandes button b{width:8px;height:26px;border-radius:4px;background:var(--c);flex:none}
-#commandes button span{flex:1;font-size:16px}
-#commandes button small{font:600 12px/1 Montserrat,sans-serif;color:var(--or)}
-#commandes button:not(:disabled):hover{background:rgba(40,44,70,.95)}
-#commandes button:not(:disabled):active{transform:scale(.97)}
-#commandes button:disabled{opacity:.5;cursor:default}
-#commandes button.faille{border:2px solid var(--or);box-shadow:0 0 14px rgba(255,196,92,.45)}
-#commandes button.essayee span{opacity:.5}
-#commandes button.essayee small{color:var(--gris)}
-#niyya{display:flex;align-items:center;gap:5px;padding:6px 6px 6px 12px;border-radius:10px;background:rgba(14,16,28,.7)}
-#niyya span{font:700 12px Montserrat,sans-serif;margin-right:4px}
-#niyya i{width:11px;height:11px;border-radius:50%;background:rgba(255,196,92,.18)}
-#niyya i.on{background:var(--or)}
-#niyya i.mis{background:rgba(255,196,92,.55);box-shadow:0 0 0 2px var(--or) inset}
-#niyya button{margin-left:auto;min-height:34px;padding:0 10px;white-space:nowrap;background:var(--or);color:var(--encre);border:0;width:auto}
-#niyya button:disabled{opacity:.35}
-#aide-combat{position:absolute;right:16px;bottom:300px;width:min(260px,calc(100% - 32px));text-align:right;font:400 15px/1.35 Merriweather,serif;color:var(--or);text-shadow:0 1px 3px #000;opacity:0;transition:opacity .4s}
+@keyframes bandeau{0%{opacity:0;transform:translate(-50%,10px) scale(.9)}10%,75%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0}}
+#commandes{position:absolute;right:16px;bottom:16px;width:268px;display:grid;gap:8px}
+#commandes button{justify-content:flex-start;gap:12px;width:100%;min-height:52px;padding:0 14px;text-align:left}
+#commandes [data-a=fer]{background:linear-gradient(180deg,#d8e0ec,#7d8aa3)}
+#commandes [data-a=vertu]{background:linear-gradient(180deg,#ffe08a,#f2a12a)}
+#commandes [data-a=garde]{background:linear-gradient(180deg,#7fb2ff,#3a62c9)}
+#commandes [data-a=fuite]{background:linear-gradient(180deg,#e56b4f,#a43623)}
+#commandes button b{flex:none;width:18px;height:18px;transform:rotate(45deg);border-radius:4px;background:var(--c);border:2.5px solid var(--trait)}
+#commandes button span{flex:1;font-size:20px}
+#commandes button small{display:grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:9px;background:rgba(23,15,46,.75);color:#fff;font:var(--titre);font-size:14px;text-shadow:none}
+#commandes button.faille{outline:4px solid #fff;outline-offset:2px;animation:battre .8s ease-in-out infinite}
+#commandes button.faille small{background:#fff;color:var(--trait)}
+@keyframes battre{50%{transform:scale(1.04)}}
+#commandes button.essayee span{opacity:.6}
+#niyya{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:14px;background:rgba(23,15,46,.8);border:3px solid var(--trait)}
+#niyya span{flex:none;font:var(--titre);font-size:15px;margin-right:4px;text-shadow:var(--contour-fin)}
+#niyya i{flex:none;width:14px;height:14px;transform:rotate(45deg);border-radius:3px;border:2px solid var(--trait);background:#4a4f7a}
+#niyya i.on{background:linear-gradient(135deg,#ffe08a,#f2a12a)}
+#niyya i.mis{background:#fff}
+#niyya button{margin-left:auto;min-height:38px;padding:0 12px;font-size:15px;white-space:nowrap;background:linear-gradient(180deg,#c48bff,#7d3fd0)}
+#aide-combat{position:absolute;right:16px;bottom:326px;width:min(270px,calc(100% - 32px));text-align:right;font:var(--titre);font-size:17px;color:var(--or);text-shadow:var(--contour);opacity:0;transition:opacity .4s}
 #aide-combat.on{opacity:1}
-#equipe{position:absolute;left:16px;bottom:16px;width:240px;display:grid;gap:6px}
-#equipe div{display:grid;grid-template-columns:32px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:4px 10px 4px 4px;border-radius:10px;background:rgba(14,16,28,.72)}
-#equipe div i{grid-row:span 2;width:30px;height:30px}
-#equipe span{height:8px;border-radius:4px;background:rgba(0,0,0,.6);overflow:hidden}
-#equipe span b{display:block;height:100%;background:var(--or);transition:width .35s}
-#equipe small{font-size:11px;color:var(--gris)}
-.etiq{position:absolute;left:0;top:0;width:150px;text-align:center;transition:opacity .5s}
-.etiq p{margin:0 0 3px;font:400 14px Merriweather,serif;color:var(--sable);text-shadow:0 1px 3px #000;white-space:nowrap}
-.etiq .jauge{height:7px;margin:0 16px;border-radius:4px;background:rgba(0,0,0,.65);overflow:hidden}
-.etiq .jauge b{display:block;height:100%;transition:width .35s}
-.etiq .marques{display:flex;justify-content:space-between;margin:5px 16px 0}
-.etiq .voiles i{display:inline-block;width:9px;height:9px;margin-right:5px;transform:rotate(45deg);border:1px solid var(--sable);background:transparent}
-.etiq .voiles i.on{background:var(--sable)}
-.etiq .failles i{display:inline-grid;place-items:center;width:13px;height:13px;margin-left:4px;border-radius:50%;background:#5a5a64;color:#fff;font:700 9px/1 Montserrat,sans-serif;font-style:normal}
+#equipe{position:absolute;left:16px;bottom:16px;width:250px;display:grid;gap:8px}
+#equipe div{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:5px 12px 5px 5px;border-radius:14px;background:rgba(23,15,46,.8);border:3px solid var(--trait)}
+#equipe div i{grid-row:span 2;width:32px;height:32px}
+#equipe span{height:12px;border-radius:6px;background:#2a2550;border:2px solid var(--trait);overflow:hidden}
+#equipe span b{display:block;height:100%;background:linear-gradient(180deg,#9df0b8,#35a865);transition:width .35s}
+#equipe small{font-size:12px;color:var(--sable)}
+.etiq{position:absolute;left:0;top:0;width:170px;text-align:center;transition:opacity .5s}
+.etiq p{margin:0 0 4px;font:var(--titre);font-size:18px;color:#fff;text-shadow:var(--contour);white-space:nowrap}
+.etiq .jauge{height:13px;margin:0 18px;border-radius:7px;background:#2a2550;border:2.5px solid var(--trait);overflow:hidden}
+.etiq .jauge b{display:block;height:100%;transition:width .35s;box-shadow:inset 0 3px 0 rgba(255,255,255,.35)}
+.etiq .marques{display:flex;justify-content:space-between;margin:6px 18px 0}
+.etiq .voiles i{display:inline-block;width:12px;height:12px;margin-right:6px;transform:rotate(45deg);border-radius:2px;border:2px solid var(--trait);background:#4a4f7a}
+.etiq .voiles i.on{background:#fff}
+.etiq .failles i{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:4px;border-radius:50%;background:#5a5a74;border:2px solid var(--trait);color:#fff;font:var(--titre);font-size:11px;font-style:normal}
 .etiq.visee p{color:var(--or)}
-.etiq.visee::after{content:"";position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);border:7px solid transparent;border-top-color:var(--or)}
+.etiq.visee::after{content:"";position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);border:10px solid transparent;border-top-color:var(--or);filter:drop-shadow(0 2px 0 var(--trait));animation:rebond .8s ease-in-out infinite}
 .etiq.fond{opacity:0}
-.flot{position:absolute;transform:translate(-50%,-50%);font:800 20px/1 Montserrat,sans-serif;text-shadow:0 2px 0 #0e101c,0 0 6px #000;white-space:nowrap;animation:flot 1.05s ease-out forwards}
-.flot.grand{font-size:28px}
-@keyframes flot{0%{opacity:0;margin-top:6px}12%{opacity:1}65%{opacity:1}100%{opacity:0;margin-top:-46px}}
-#aide{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);max-width:calc(100% - 32px);text-align:center;font-size:13px;color:var(--sable);background:rgba(14,16,28,.7);padding:7px 12px;border-radius:8px;transition:opacity .6s}
+.flot{position:absolute;transform:translate(-50%,-50%);font:var(--titre);font-weight:700;font-size:26px;text-shadow:var(--contour);white-space:nowrap;animation:flot 1.05s ease-out forwards}
+.flot.grand{font-size:36px}
+@keyframes flot{0%{opacity:0;margin-top:8px;scale:.4}14%{opacity:1;scale:1.25}26%{scale:1}65%{opacity:1}100%{opacity:0;margin-top:-54px}}
+
+/* Aides, joystick et boutons tactiles (comme ceux de Roblox) */
+#aide{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);max-width:calc(100% - 32px);text-align:center;font-size:14px;padding:8px 14px;border-radius:14px;background:rgba(23,15,46,.8);border:3px solid var(--trait);transition:opacity .6s}
 #aide.off{opacity:0}
-#joy{position:absolute;left:20px;bottom:20px;width:120px;height:120px;border-radius:50%;background:rgba(236,222,190,.12);border:2px solid rgba(236,222,190,.35);display:none;touch-action:none}
-#joy b{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:rgba(236,222,190,.55)}
+#joy{position:absolute;left:20px;bottom:20px;width:124px;height:124px;border-radius:50%;background:rgba(23,15,46,.35);border:3px solid rgba(255,255,255,.55);display:none;touch-action:none}
+#joy b{position:absolute;left:35px;top:35px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.85);border:3px solid var(--trait)}
+#courir,#sauter{position:absolute;display:none;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border-radius:50%;background:rgba(23,15,46,.4);border:3px solid rgba(255,255,255,.6);box-shadow:none;font-size:15px}
+#sauter{right:20px;bottom:20px;width:88px;height:88px}
+#courir{right:120px;bottom:32px;width:72px;height:72px}
+#courir[aria-pressed=true]{background:linear-gradient(180deg,#ffe08a,#f2a12a);border-color:var(--trait)}
+#sauter:active{background:rgba(255,255,255,.35)}
 .err{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;text-align:center}
-footer{background:var(--nuit2);border-top:1px solid var(--trait);padding:4px max(16px,2vw) 8px}
-summary{cursor:pointer;color:var(--gris);font-size:13px;padding:8px 0}
-summary span{color:var(--sable)}
-#log{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:86px;overflow:auto;color:#cfd2e6}
+/* La console des créateurs : F9, comme dans Roblox. */
+#sortie{position:fixed;left:12px;right:12px;bottom:12px;z-index:20;display:none;padding:8px 12px;border-radius:12px;background:rgba(10,10,20,.92);border:2px solid #444;font:400 13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+body.console #sortie{display:block}
+#sortie summary{cursor:pointer;color:#aaa}
+#log{max-height:120px;overflow:auto;color:#cfd2e6}
 #log .fort{color:#9be3a8}
-#courir,#sauter{position:absolute;display:none;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border-radius:50%;background:rgba(236,222,190,.16);color:var(--sable);border:2px solid rgba(236,222,190,.45);font:700 14px/1.1 Montserrat,sans-serif}
-#sauter{right:20px;bottom:20px;width:84px;height:84px}
-#courir{right:118px;bottom:30px;width:72px;height:72px}
-#musique[aria-pressed=false]{opacity:.55;text-decoration:line-through}
-#courir[aria-pressed=true]{background:var(--or);color:var(--encre);border-color:var(--or)}
-#sauter:active{background:rgba(236,222,190,.4)}
-/* Le récit (src/client/Recit.luau) : fenêtre de dialogue, carte du chapitre sous un arc, citation,
-   objectif, codex, noms des gens du camp. Indigo de nuit, or, zellige et claveaux rouge et crème. */
-:root{--zellige:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect width='24' height='24' fill='%231d2246'/%3E%3Cg fill='none' stroke='%23ffc45c' stroke-width='1.1'%3E%3Crect x='6.5' y='6.5' width='11' height='11'/%3E%3Crect x='6.5' y='6.5' width='11' height='11' transform='rotate(45 12 12)'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.2' fill='%23b5462f'/%3E%3Cg fill='%232e6048'%3E%3Ccircle cx='0' cy='0' r='2.4'/%3E%3Ccircle cx='24' cy='0' r='2.4'/%3E%3Ccircle cx='0' cy='24' r='2.4'/%3E%3Ccircle cx='24' cy='24' r='2.4'/%3E%3C/g%3E%3C/svg%3E");--brique:#b5462f}
-#hud-recit{position:absolute;left:16px;top:16px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:min(380px,calc(100% - 330px));pointer-events:none;z-index:2}
-#objectif{display:none;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:10px;background:rgba(14,16,28,.74);border:1px solid rgba(255,196,92,.35);font:400 14px/1.35 Merriweather,serif}
-#objectif.on{display:flex}
-#objectif small{display:block;font:700 10px/1 Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--or);margin-bottom:4px}
-#objectif i{flex:none;width:13px;height:13px;margin-top:3px;background:var(--or);clip-path:polygon(50% 0,62% 30%,85% 15%,70% 38%,100% 50%,70% 62%,85% 85%,62% 70%,50% 100%,38% 70%,15% 85%,30% 62%,0 50%,30% 38%,15% 15%,38% 30%)}
-#codex-btn{display:none;pointer-events:auto;min-height:36px;padding:0 12px;gap:7px;align-items:center;background:rgba(14,16,28,.8);color:var(--sable);border:1px solid rgba(255,196,92,.45);font-size:13px}
+
+/* Le récit (src/client/Recit.luau) : objectif, codex, noms des gens du camp, dialogue, carte du
+   chapitre sous un arc, citation. */
+#hud-recit{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;max-width:min(360px,calc(100% - 250px));z-index:3}
+#objectif{display:none;flex-direction:column;align-items:flex-start;padding:0 14px 10px;border-radius:16px;background:rgba(23,15,46,.78);border:3px solid var(--trait);box-shadow:0 4px 0 var(--trait)}
+#objectif.on{display:flex;animation:pop .45s cubic-bezier(.3,1.5,.5,1)}
+#objectif small{margin:-3px 0 6px -4px;padding:3px 12px 4px 10px;border-radius:0 0 12px 12px;background:linear-gradient(180deg,#ffe08a,#f2a12a);border:3px solid var(--trait);border-top:0;font:var(--titre);font-size:14px;color:var(--trait);display:flex;align-items:center;gap:6px}
+#objectif small::before{content:"!";display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--trait);color:var(--or);font-size:12px}
+#objectif span{font-size:16px;line-height:1.3;text-shadow:var(--contour-fin)}
+#objectif i{display:none}
+#codex-btn{display:none;pointer-events:auto;min-height:48px;padding:0 14px 0 10px}
 #codex-btn.on{display:inline-flex}
-#codex-btn b{color:var(--or)}
-#codex-btn.neuf{box-shadow:0 0 0 2px var(--or),0 0 16px rgba(255,196,92,.5)}
 #jeu.combat #hud-recit,#jeu.combat #etiquettes{display:none}
 #etiquettes{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.pnj{position:absolute;left:0;top:0;text-align:center;white-space:nowrap}
-.pnj p{margin:0;font:400 14px/1.2 Merriweather,serif;color:var(--sable);text-shadow:0 1px 3px #000,0 0 2px #000}
-.pnj p span{display:block;font-size:11px;color:#c9c4b4}
-.pnj .marque{display:block;margin:0 auto 3px;width:16px;height:16px;background:var(--or);clip-path:polygon(50% 0,62% 30%,85% 15%,70% 38%,100% 50%,70% 62%,85% 85%,62% 70%,50% 100%,38% 70%,15% 85%,30% 62%,0 50%,30% 38%,15% 15%,38% 30%);animation:suite 1.2s ease-in-out infinite}
-.pnj button{pointer-events:auto;margin-top:6px;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 6px;background:rgba(14,16,28,.9);color:var(--sable);border:1px solid rgba(255,196,92,.65);box-shadow:0 2px 10px rgba(0,0,0,.45)}
-.pnj button kbd{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--sable);color:var(--encre);font:800 13px/1 Montserrat,sans-serif}
+.pnj{position:absolute;left:0;top:0;text-align:center;white-space:nowrap;transition:opacity .25s}
+.pnj p{margin:0;font:var(--titre);font-size:18px;color:#fff;text-shadow:var(--contour)}
+.pnj p span{display:block;margin-top:2px;font:800 12px/1.2 var(--lecture);color:var(--or);text-shadow:var(--contour-fin)}
+/* Le point d'exclamation des jeux Roblox : celui qui donne la quête. */
+.pnj .marque{display:grid;place-items:center;width:30px;height:30px;margin:0 auto 4px;border-radius:50%;background:linear-gradient(180deg,#ffe08a,#f2a12a);border:3px solid var(--trait);box-shadow:0 3px 0 var(--trait);animation:rebond 1s ease-in-out infinite}
+.pnj .marque::before{content:"!";font:var(--titre);font-weight:700;font-size:19px;color:var(--trait)}
+.pnj button{pointer-events:auto;margin-top:8px;min-height:44px;padding:0 16px 0 7px;font-size:17px;background:rgba(23,15,46,.88);box-shadow:0 4px 0 var(--trait)}
+.pnj button kbd{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(180deg,#fff,#d9dbe8);border:2.5px solid var(--trait);color:var(--trait);font:var(--titre);font-size:16px;text-shadow:none}
 #dialogue{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(780px,calc(100% - 24px));z-index:6;display:none}
-#dialogue.on{display:block}
-#dialogue .cadre{position:relative;min-height:124px;padding:20px 26px 22px 120px;border-radius:14px;background:linear-gradient(180deg,rgba(29,26,54,.97),rgba(11,10,22,.97));border:1px solid rgba(255,196,92,.85);box-shadow:0 0 0 4px rgba(11,10,22,.92),0 0 0 5px rgba(255,196,92,.32),0 12px 34px rgba(0,0,0,.55);cursor:pointer}
-#dialogue .cadre::before,#citation .feuille::before,#codex .livre::before{content:"";position:absolute;left:22px;right:22px;top:-8px;height:14px;border-radius:7px;background:var(--zellige) 0 0/14px 14px;border:1px solid rgba(255,196,92,.75)}
-#dialogue .sceau{position:absolute;left:16px;top:50%;width:86px;height:86px;margin-top:-43px;border-radius:50%;filter:drop-shadow(0 0 10px rgba(233,200,119,.35))}
-#dialogue .tete{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-bottom:6px;font:700 15px/1.25 Montserrat,sans-serif;color:var(--or)}
-#dialogue .tete span{font:400 13px Merriweather,serif;color:#b9b4c8}
-#dialogue .tete .a{font-style:italic}
-#dialogue .texte{margin:0;font:400 clamp(16px,1.9vw,19px)/1.5 Merriweather,Georgia,serif;color:var(--sable);min-height:1.5em}
+#dialogue.on{display:block;animation:monte .25s ease-out}
+@keyframes monte{0%{transform:translate(-50%,14px);opacity:0}100%{transform:translate(-50%,0);opacity:1}}
+#dialogue .cadre{min-height:128px;padding:30px 26px 22px 122px;cursor:pointer}
+#dialogue .sceau{position:absolute;left:12px;top:50%;width:96px;height:96px;margin-top:-44px;border-radius:50%;border:3px solid var(--trait);box-shadow:0 4px 0 var(--trait);background:#0e0c1d}
+/* La plaque du nom, posée sur le bord du panneau */
+#dialogue .tete{position:absolute;left:112px;top:-22px;display:flex;align-items:center;gap:10px;max-width:calc(100% - 130px)}
+#dialogue .tete .nom{padding:5px 14px 7px;border-radius:12px;background:linear-gradient(180deg,#e56b4f,#a43623);border:3px solid var(--trait);box-shadow:inset 0 3px 0 rgba(255,255,255,.3),0 3px 0 var(--trait);font:var(--titre);font-size:19px;text-shadow:var(--contour-fin);white-space:nowrap}
+#dialogue .tete span{min-width:0;padding:3px 10px 4px;border-radius:9px;background:#1b1538;border:2.5px solid var(--trait);font:800 13px/1.2 var(--lecture);color:var(--or);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dialogue .tete span:empty{display:none}
+#dialogue .tete .a{color:var(--sable);font-style:italic}
+#dialogue .texte{margin:0;font:700 clamp(16px,1.9vw,19px)/1.5 var(--lecture);color:#fff;min-height:1.5em}
 #dialogue .texte .cache{visibility:hidden}
-#dialogue .suite,#citation .suite{position:absolute;right:16px;bottom:8px;color:var(--or);font-size:14px;animation:suite 1s ease-in-out infinite}
-@keyframes suite{50%{transform:translateY(3px)}}
+#dialogue .suite,#citation .suite{position:absolute;right:18px;bottom:10px;width:0;height:0;border:9px solid transparent;border-top:12px solid #fff;filter:drop-shadow(0 2px 0 var(--trait));animation:rebond .8s ease-in-out infinite;font-size:0}
+#citation .suite{border-top-color:var(--brique)}
 #dialogue.ecrit .suite,#dialogue.choix .suite{visibility:hidden}
-#dialogue.nar .cadre{padding-left:30px;padding-right:30px;text-align:center}
+#dialogue.nar .cadre{padding:22px 34px 24px;text-align:center}
 #dialogue.nar .sceau,#dialogue.nar .tete{display:none}
-#dialogue.nar .texte{font-style:italic;color:#efe3c6}
+#dialogue.nar .texte{font-style:italic;color:var(--sable)}
 #dialogue.choix .cadre{cursor:default}
-#dialogue .options{display:none;gap:8px;margin-top:12px}
+#dialogue .options{display:none;gap:9px;margin-top:14px;text-align:left}
 #dialogue.choix .options{display:grid}
-#dialogue .options button{display:flex;gap:10px;align-items:baseline;text-align:left;min-height:44px;padding:9px 14px;background:rgba(255,196,92,.07);color:var(--sable);border:1px solid rgba(255,196,92,.45);font:400 15px/1.35 Merriweather,serif}
-#dialogue .options button:hover,#dialogue .options button:focus-visible{background:rgba(255,196,92,.2)}
-#dialogue .options button b{flex:none;color:var(--or);font:800 12px/1.35 Montserrat,sans-serif}
-#dialogue .options button.vu{opacity:.6}
-#dialogue .options button.conge{font:600 14px/1.3 Montserrat,sans-serif;color:#b9b4c8}
+#dialogue .options button{justify-content:flex-start;align-items:center;gap:12px;min-height:48px;padding:7px 14px 9px 8px;font:800 16px/1.3 var(--lecture);text-align:left}
+#dialogue .options button b{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:linear-gradient(180deg,#ffe08a,#f2a12a);border:2.5px solid var(--trait);color:var(--trait);font:var(--titre);font-size:15px;text-shadow:none}
+#dialogue .options button.vu{filter:saturate(.4) brightness(.85)}
+#dialogue .options button.vu::after{content:"✓";margin-left:auto;font:var(--titre);font-size:20px;color:#9df0b8}
+#dialogue .options button.conge{justify-self:end;min-height:42px;background:linear-gradient(180deg,#e56b4f,#a43623);font:var(--titre);font-size:16px}
+#dialogue .options button.conge b{display:none}
 #jeu.parle #joy,#jeu.parle #courir,#jeu.parle #sauter,#jeu.parle #aide,#jeu.parle #inviter{display:none!important}
 #carte{position:absolute;inset:0;display:grid;place-items:center;z-index:7;pointer-events:none;opacity:0;transition:opacity .9s;background:radial-gradient(ellipse at center,rgba(11,13,26,.7),rgba(11,13,26,0) 72%)}
 #carte.on{opacity:1}
-#carte .arc{position:relative;width:min(400px,72vw,60vh)}
+#carte .arc{position:relative;width:min(400px,72vw,60vh);filter:drop-shadow(0 6px 0 var(--trait))}
 #carte svg{display:block;width:100%;height:auto}
-#carte .mots{position:absolute;left:21%;right:21%;top:38%;text-align:center}
-#carte h2{margin:0;font:700 clamp(26px,4.6vw,44px)/1.05 Merriweather,serif;color:var(--sable);text-shadow:0 2px 12px #000}
-#carte p{margin:12px 0 0;font:600 clamp(11px,1.5vw,14px)/1.4 Montserrat,sans-serif;color:var(--or);letter-spacing:.03em}
+#carte .mots{position:absolute;left:21%;right:21%;top:43%;text-align:center}
+#carte h2{margin:0;font:var(--titre);font-weight:700;font-size:clamp(28px,4.2vw,42px);line-height:1.02;color:#fff;text-shadow:var(--contour)}
+#carte p{margin:12px 0 0;font:800 clamp(11px,1.4vw,14px)/1.4 var(--lecture);color:var(--or);text-shadow:var(--contour-fin)}
+/* La citation sourcée : un feuillet crème, sans musique. */
 #citation{position:absolute;inset:0;z-index:7;display:none;place-items:center;padding:16px;background:rgba(6,7,15,.66);cursor:pointer}
 #citation.on{display:grid}
-#citation .feuille{position:relative;width:min(640px,100%);padding:34px 34px 26px;border-radius:16px;background:linear-gradient(180deg,#1d1a36,#0d0c1b);border:1px solid var(--or);box-shadow:0 0 0 5px rgba(11,10,22,.92),0 0 0 6px rgba(255,196,92,.32),0 16px 40px rgba(0,0,0,.6);text-align:center}
-#citation .texte{margin:0 0 16px;font:italic 400 clamp(17px,2.3vw,23px)/1.55 Merriweather,serif;color:var(--sable)}
-#citation .source{margin:0;font:600 13px/1.35 Montserrat,sans-serif;color:var(--or)}
-#codex{position:absolute;inset:0;z-index:8;display:none;place-items:center;padding:14px;background:rgba(6,7,15,.72)}
+#citation .feuille{position:relative;width:min(620px,100%);padding:36px 34px 30px;border-radius:20px;background:linear-gradient(180deg,#fff8e4,#ead9b0);border:3px solid var(--trait);box-shadow:inset 0 0 0 5px #ead9b0,inset 0 0 0 7px var(--or),0 6px 0 var(--trait),0 16px 40px rgba(0,0,0,.5);text-align:center;color:var(--encre);animation:pop .4s cubic-bezier(.3,1.4,.5,1)}
+#citation .texte{margin:0 0 18px;font:italic 800 clamp(18px,2.3vw,23px)/1.5 var(--lecture)}
+#citation .source{margin:0;font:var(--titre);font-size:16px;color:var(--brique)}
+/* Le codex : un grand panneau, comme un index de jeu Roblox, et la page en crème. */
+#codex{position:absolute;inset:0;z-index:8;display:none;place-items:center;padding:20px 14px 14px;background:rgba(6,7,15,.72)}
 #codex.on{display:grid}
-#codex .livre{position:relative;width:min(840px,100%);height:min(520px,100%);display:grid;grid-template-columns:230px minmax(0,1fr);border-radius:14px;background:linear-gradient(180deg,#1d1a36,#0d0c1b);border:1px solid var(--or);box-shadow:0 0 0 5px rgba(11,10,22,.92),0 0 0 6px rgba(255,196,92,.32)}
-#codex nav{display:flex;flex-direction:column;gap:4px;padding:22px 10px 14px;border-right:1px solid rgba(255,196,92,.3);overflow:auto}
-#codex nav button{justify-content:flex-start;text-align:left;min-height:44px;padding:6px 10px;background:transparent;color:var(--sable);border:1px solid transparent;font:400 14px/1.3 Merriweather,serif}
-#codex nav button small{display:block;font:700 10px Montserrat,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--or)}
-#codex nav button[aria-current=true]{background:rgba(255,196,92,.12);border-color:rgba(255,196,92,.5)}
-#codex article{padding:26px 28px 22px;overflow:auto}
-#codex article small{font:700 11px Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--or)}
-#codex article h3{margin:6px 0 12px;font:700 clamp(20px,2.6vw,26px)/1.2 Merriweather,serif}
-#codex article p{margin:0 0 14px;font:400 16px/1.6 Merriweather,serif}
-#codex article p.source{font:600 12px/1.4 Montserrat,sans-serif;color:#b9b4c8}
-#codex .fermer{position:absolute;right:12px;top:12px;min-height:36px;background:rgba(14,16,28,.9)}
+#codex .livre{width:min(860px,100%);height:min(540px,100%);display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);animation:pop .35s cubic-bezier(.3,1.4,.5,1)}
+#codex .livre>h2{grid-column:1/-1;margin:0;padding:20px 20px 6px;font:var(--titre);font-size:28px;text-shadow:var(--contour);display:flex;align-items:center;gap:10px}
+#codex nav{display:flex;flex-direction:column;gap:8px;padding:8px 10px 16px 16px;overflow:auto}
+#codex nav button{justify-content:flex-start;text-align:left;min-height:52px;padding:6px 12px;font:800 14px/1.25 var(--lecture)}
+#codex nav button>span{display:block}
+#codex nav button small{display:block;font:var(--titre);font-size:12px;color:var(--or)}
+#codex nav button[aria-current=true]{background:linear-gradient(180deg,#ffe08a,#f2a12a);color:var(--trait);text-shadow:none}
+#codex nav button[aria-current=true] small{color:var(--brique)}
+#codex article{margin:8px 16px 16px 6px;padding:22px 26px;overflow:auto;border-radius:16px;background:linear-gradient(180deg,#fff8e4,#ecdcb6);border:3px solid var(--trait);color:var(--encre)}
+#codex article small{display:inline-block;padding:3px 12px 4px;border-radius:999px;background:linear-gradient(180deg,#e56b4f,#a43623);border:2.5px solid var(--trait);font:var(--titre);font-size:13px;color:#fff;text-shadow:var(--contour-fin)}
+#codex article h3{margin:10px 0 10px;font:var(--titre);font-size:clamp(22px,2.6vw,28px);color:#6e2519}
+#codex article p{margin:0 0 14px;font:700 16px/1.6 var(--lecture)}
+#codex article p.source{font:italic 700 13px/1.45 var(--lecture);color:#7a5a3a}
+#codex .fermer{position:absolute;right:-12px;top:-14px;display:grid;place-items:center;width:50px;min-height:50px;padding:0}
+#codex .fermer svg.ic{width:26px;height:26px;stroke-width:3.4}
+
 @media (max-width:600px),(max-height:500px){
-  #hud-recit{max-width:calc(100% - 190px);left:10px;top:10px}#objectif{font-size:12px;padding:6px 9px}
-  #dialogue{bottom:10px;width:calc(100% - 16px)}#dialogue .cadre{min-height:92px;padding:15px 14px 18px 72px}#dialogue .sceau{width:50px;height:50px;margin-top:-25px;left:12px}
-  #dialogue .texte{font-size:15px;line-height:1.45}#dialogue .options button{font-size:14px;min-height:40px;padding:7px 10px}
-  #codex .livre{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}#codex nav{flex-direction:row;border-right:0;border-bottom:1px solid rgba(255,196,92,.3);padding:20px 10px 8px}#codex nav button{flex:none;max-width:60vw}
-  #codex article{padding:16px 16px}#codex article p{font-size:15px}#citation .feuille{padding:26px 18px 22px}}
-@media (max-height:500px){#dialogue .texte{font-size:14px}#dialogue .cadre{min-height:80px;padding-top:12px;padding-bottom:14px}#objectif{display:none!important}}
-@media (pointer:coarse){#joy,#courir,#sauter{display:block}#aide{bottom:156px}}
+  button{font-size:16px;min-height:42px}.b-icone{width:42px}.seg button{min-height:36px;min-width:40px;font-size:14px}.places{display:none}
+  #barre{right:8px;top:8px;gap:8px}#barre .ligne{gap:6px}#inviter{font-size:14px;max-width:160px;white-space:normal;line-height:1.1;padding:4px 10px}
+  #hud-recit{left:8px;top:8px;max-width:calc(100% - 214px)}#objectif{padding:0 10px 8px}#objectif span{font-size:13px}#objectif small{font-size:12px}
+  #legende{top:118px;width:calc(100% - 24px);font-size:18px}#avis{font-size:14px}
+  #dialogue{bottom:10px;width:calc(100% - 16px)}#dialogue .cadre{min-height:96px;padding:26px 14px 16px 74px}
+  #dialogue .sceau{width:58px;height:58px;margin-top:-26px;left:8px}#dialogue .tete{left:66px;top:-20px;max-width:calc(100% - 76px)}#dialogue .tete .nom{font-size:16px;padding:4px 10px 6px}#dialogue .tete span{font-size:11px}#dialogue .tete .titre{display:none}
+  #dialogue .texte{font-size:15px;line-height:1.45}#dialogue .options button{font-size:14px;min-height:42px;padding:5px 10px 7px 6px}#dialogue .options button b{width:26px;height:26px;font-size:13px}
+  #codex .livre{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr)}#codex .livre>h2{font-size:22px;padding:14px 14px 4px}#codex nav{flex-direction:row;padding:4px 12px 6px;overflow-x:auto}#codex nav button{flex:none;max-width:62vw;min-height:46px}
+  #codex article{margin:6px 10px 12px;padding:16px}#codex article p{font-size:15px}#codex .fermer{right:-6px;top:-10px;width:44px;min-height:44px}
+  #citation .feuille{padding:28px 18px 26px}}
+@media (max-height:500px){#dialogue .texte{font-size:14px}#dialogue .cadre{min-height:80px;padding-top:22px;padding-bottom:12px}#objectif{display:none!important}#legende{top:64px}}
+@media (pointer:coarse){#joy,#courir,#sauter{display:block}#aide{bottom:160px}}
 @media (pointer:coarse),(max-width:600px),(max-height:560px){
-  #commandes{grid-template-columns:repeat(4,1fr);width:min(420px,calc(100% - 24px));right:12px;bottom:12px;gap:5px}
-  #commandes button{min-height:40px;padding:0 8px;gap:6px}#commandes button span{font-size:14px}#commandes button small{display:none}
-  #niyya{grid-column:1/-1;order:-1;padding:3px 3px 3px 10px}#niyya button{min-height:30px}
-  #equipe{width:180px;left:12px;bottom:auto;top:62px}#equipe small{display:none}#equipe div{grid-template-rows:auto}
-  #aide-combat{bottom:110px;right:12px;font-size:13px}#bandeau{top:66px}}
-@media (pointer:coarse) and (max-height:500px){.bar{padding-block:6px}.bar p,.long{display:none}h1{font-size:16px}button{min-height:40px}
-  #joy{width:100px;height:100px;left:14px;bottom:12px}#joy b{left:23px;top:23px}
-  #sauter{width:70px;height:70px;right:14px;bottom:12px}#courir{width:62px;height:62px;right:96px;bottom:16px}
-  #aide{display:none}#inviter{top:12px}#legende{top:62px}#avis{top:124px}}
-@media (max-width:600px){.bar{padding-block:8px}.bar p,.long{display:none}h1{font-size:17px}.ctl{gap:8px}.places{font-size:0;gap:5px}#legende{top:68px}#avis{top:140px}
-  .etiq{width:120px}.etiq p{font-size:12px}.etiq .jauge,.etiq .marques{margin-inline:12px}
-  #jeu.combat #legende{top:96px;font-size:15px}#jeu.combat #aide{display:none}#equipe{display:none}#frise i{width:26px;height:26px}#frise i.grand{width:36px;height:36px}#bandeau{top:52px}}
+  #commandes{grid-template-columns:repeat(4,1fr);width:min(440px,calc(100% - 24px));right:12px;bottom:12px;gap:6px}
+  #commandes button{min-height:48px;padding:0 6px;gap:6px;justify-content:center}#commandes button span{font-size:15px;flex:none}#commandes button small{display:none}#commandes button b{display:none}
+  #niyya{grid-column:1/-1;order:-1;padding:3px 3px 3px 10px}#niyya button{min-height:34px}
+  #equipe{width:190px;left:12px;bottom:auto;top:70px}#equipe small{display:none}#equipe div{grid-template-rows:auto}
+  #aide-combat{bottom:124px;right:12px;font-size:15px}#bandeau{top:70px}}
+@media (max-width:600px){#jeu.combat #barre{display:none}
+  .etiq{width:130px}.etiq p{font-size:15px}.etiq .jauge,.etiq .marques{margin-inline:12px}.pnj p{font-size:15px}
+  #jeu.combat #legende{top:100px;font-size:16px}#jeu.combat #aide{display:none}#equipe{display:none}#frise i{width:28px;height:28px;font-size:10px}#frise i.grand{width:38px;height:38px}#bandeau{top:56px}}
 @media (pointer:coarse) and (max-height:500px),(max-height:420px){
-  #commandes{grid-template-columns:1fr 1fr;width:236px;right:8px;bottom:8px;gap:4px}#commandes button{min-height:36px}
-  #equipe{top:8px;left:8px;width:150px}#equipe div{padding:2px 8px 2px 2px}#equipe div i{width:24px;height:24px}
-  #frise{top:6px}#frise i{width:24px;height:24px}#frise i.grand{width:32px;height:32px}#bandeau{top:40px;font-size:16px}
-  .etiq{width:120px}.etiq p{font-size:12px}.etiq .jauge,.etiq .marques{margin-inline:12px}
-  #aide-combat{left:8px;right:auto;bottom:8px;width:min(220px,calc(100% - 260px));text-align:left;font-size:12px}
+  #joy{width:104px;height:104px;left:14px;bottom:12px}#joy b{left:25px;top:25px}
+  #sauter{width:72px;height:72px;right:14px;bottom:12px}#courir{width:62px;height:62px;right:98px;bottom:16px}
+  #aide{display:none}#avis{top:10px}
+  #commandes{grid-template-columns:1fr 1fr;width:250px;right:8px;bottom:8px;gap:5px}#commandes button{min-height:40px}
+  #equipe{top:8px;left:8px;width:160px}#equipe div{padding:2px 8px 2px 2px}#equipe div i{width:26px;height:26px}
+  #frise{top:6px}#frise i{width:26px;height:26px}#frise i.grand{width:34px;height:34px}#bandeau{top:44px;font-size:18px}
+  .etiq{width:130px}.etiq p{font-size:14px}.etiq .jauge,.etiq .marques{margin-inline:12px}
+  #aide-combat{left:8px;right:auto;bottom:8px;width:min(230px,calc(100% - 270px));text-align:left;font-size:13px}
   #jeu.combat #legende,#jeu.combat #aide{display:none}}
-@media (prefers-reduced-motion:reduce){.flot{animation:flotdoux 1.05s forwards}@keyframes flotdoux{0%,70%{opacity:1}100%{opacity:0}}#devoile.on{animation:devdoux 2s ease-out}@keyframes devdoux{0%,70%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%)}}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}.flot{animation:flotdoux 1.05s forwards!important}@keyframes flotdoux{0%,70%{opacity:1}100%{opacity:0}}#devoile.on{animation:devdoux 2s ease-out!important}@keyframes devdoux{0%,70%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%)}}}
 </style>
 </head>
 <body>
-<header class="bar">
-  <div>
-    <h1>ISNAD · La Traversée</h1>
-    <p>Maquette web de la tranche d’essai Roblox : mêmes textes, distances et délais que le code. Le vrai jeu se lance dans Roblox Studio.</p>
-  </div>
-  <div class="ctl">
-    <div class="places" id="places" aria-live="polite"></div>
-    <div class="seg" role="group" aria-label="Langue du joueur"><button id="lang-fr" type="button">FR</button><button id="lang-en" type="button">EN</button></div>
-    <button id="musique" class="ghost" type="button" aria-pressed="true"></button>
-    <button id="reset" class="ghost" type="button">Rejouer<span class="long"> depuis le début</span></button>
-  </div>
-</header>
-<main id="jeu" tabindex="0" aria-label="Démo jouable">
+<main id="jeu" tabindex="0" aria-label="ISNAD · La Traversée">
   <canvas id="vue"></canvas>
   <div id="legende" aria-live="polite"></div>
   <div id="avis" aria-live="polite"></div>
-  <button id="inviter" type="button"></button>
+  <div id="barre">
+    <div class="ligne">
+      <div class="places" id="places" aria-live="polite"></div>
+      <div class="seg" role="group" aria-label="Langue / Language"><button id="lang-fr" type="button">FR</button><button id="lang-en" type="button">EN</button></div>
+      <button id="musique" class="b-icone" type="button" aria-pressed="true"></button>
+      <button id="reset" class="b-icone" type="button"></button>
+    </div>
+    <button id="inviter" class="b-vert" type="button"></button>
+  </div>
   <div id="flash"></div>
   <div id="devoile"></div>
-  <div id="fin"><p id="fin-texte"></p><p id="fin-suite"></p><div><button id="rejouer" class="or" type="button"></button><button id="inviter-fin" type="button"></button></div></div>
+  <div id="fin" class="panneau zel"><p id="fin-texte"></p><p id="fin-suite"></p><div><button id="rejouer" class="b-vert" type="button"></button><button id="inviter-fin" type="button"></button></div></div>
   <div id="aide"></div>
   <div id="joy" aria-hidden="true"><b></b></div>
   <button id="courir" type="button" aria-pressed="false"></button>
@@ -263,35 +310,37 @@ summary span{color:var(--sable)}
     </div>
   </div>
   <div id="etiquettes"></div>
-  <div id="hud-recit"><div id="objectif" aria-live="polite"><i></i><div><small></small><span></span></div></div><button id="codex-btn" type="button"></button></div>
+  <div id="hud-recit"><div id="objectif" aria-live="polite"><small></small><span></span></div><button id="codex-btn" class="b-or" type="button"></button></div>
   <div id="carte" aria-live="polite"><div class="arc"></div></div>
-  <div id="dialogue" aria-live="polite"><div class="cadre"><img class="sceau" alt=""><div class="tete"><b class="nom"></b><span class="titre"></span><span class="a"></span></div><p class="texte"></p><div class="options" role="group"></div><span class="suite" aria-hidden="true">▼</span></div></div>
+  <div id="dialogue" aria-live="polite"><div class="cadre panneau zel"><img class="sceau" alt=""><div class="tete"><b class="nom"></b><span class="titre"></span><span class="a"></span></div><p class="texte"></p><div class="options" role="group"></div><span class="suite" aria-hidden="true">▼</span></div></div>
   <div id="citation" aria-live="polite"><div class="feuille"><p class="texte"></p><p class="source"></p><span class="suite" aria-hidden="true">▼</span></div></div>
-  <div id="codex" role="dialog" aria-modal="true" aria-labelledby="codex-titre"><div class="livre"><nav></nav><article></article><button class="fermer ghost" type="button"></button></div></div>
+  <div id="codex" role="dialog" aria-modal="true" aria-labelledby="codex-titre"><div class="livre panneau zel"><h2></h2><nav></nav><article></article><button class="fermer b-rouge" type="button"></button></div></div>
   <div id="depart"></div>
 </main>
-<footer>
-  <details id="sortie" open>
-    <summary>Sortie, comme la fenêtre Output de Studio : <span>le temps du premier DÉVOILÉ s’y affiche</span></summary>
-    <div id="log"></div>
-  </details>
-</footer>
+<details id="sortie" open><summary>Output · F9</summary><div id="log"></div></details>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
 const jeu = $('jeu');
+const ICONES = {
+  note: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+  rejouer: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path d="M3.5 4v5h5"/></svg>',
+  livre: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5c3.3-1.6 6.6-1.4 10 1 3.4-2.4 6.7-2.6 10-1v13.5c-3.3-1.6-6.6-1.4-10 1-3.4-2.4-6.7-2.6-10-1z"/><path d="M12 6.5v13.5"/></svg>',
+  croix: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  ami: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c.4-3.6 3-5.6 6.5-5.6s6.1 2 6.5 5.6"/><path d="M19 7.5v7M15.5 11h7"/></svg>',
+};
 if (!window.THREE) { jeu.insertAdjacentHTML('beforeend', '<p class="err">La 3D n’a pas pu se charger. Recharge la page.</p>'); return; }
 
 // Textes repris tels quels de src/shared/Textes.luau
 const T = {
-  fr: { legende_lieu: "Désert de Samâwa, an 13 de l’Hégire.", legende_marche: "La colonne marche de nuit. Avance vers la lumière.", legende_murmure: "Quelque chose murmure dans le vent.", legende_mirage: "Plus loin, une eau brille. Elle recule quand on avance.", devoile: "DÉVOILÉ", legende_defait: "Le mirage se défait. La colonne reprend sa marche.", legende_fuite: "La colonne recule. Les chimères attendent.", fin_essai: "Fin de l’essai. Merci d’avoir marché avec la colonne.", rejouer: "Recommencer", inviter: "Inviter un compagnon de route", caravane_preparation: "Préparation de ta caravane…", caravane_complete: "Cette caravane est complète (4 places). Une nouvelle caravane part pour toi.", caravane_echec: "La caravane n’a pas pu partir. Nouvel essai…", caravane_abandon: "La caravane n’a pas pu partir. Reviens dans un moment.", invitation_studio: "Les invitations ne marchent pas dans Studio : teste-les sur la place publiée.", nom_murmure: "Murmure de soif", bouton_courir: "Courir", aide_courir: "Maintiens Maj pour courir.", replique_murmure: "Combien de gorgées reste-t-il ?", replique_mirage: "Viens. Encore dix pas.", aide_combat: "Trouve sa faille : Frapper ou Vertus.", aide_elan: "Élan : dépense ta Niyya pour frapper plusieurs fois.", aide_cible: "Touche une chimère pour la viser.", bouton_fer: "Frapper", bouton_vertu: "Vertus", bouton_fuite: "Fuite", bouton_musique: "Musique", bouton_shajaa: "Courage", bouton_sabr: "Patience", bouton_ilm: "Savoir", bouton_garde: "Garde", bouton_elan: "Élan", nom_mirage: "Le Mirage", nom_gorge: "Gorge sèche", nom_eau: "Eau trompeuse", nom_loin: "Toujours plus loin", nom_niyya: "Niyya", nom_constance: "Constance", statut_a_toi: "À toi", statut_compagnon: "Un compagnon choisit", statut_faille: "Faille !", statut_voile: "Voile ôté", statut_revoile: "Se revoile", statut_assis: "S’assied", statut_releve: "Se relève", statut_garde: "En garde", statut_retarde: "Retardé", statut_fuite: "Se retire", aide_parler: "Approche-toi des hommes du camp pour leur parler.", fin_suite: "À suivre : la crête du cinquième jour, et la Soif.", avis_codex: "Nouveau feuillet du codex", bouton_parler: "Parler", bouton_codex: "Codex", bouton_conge: "Prendre congé", bouton_fermer: "Fermer", bouton_suite: "Suite", nom_a: "à", nom_recit: "Récit", nom_objectif: "Objectif" },
-  en: { legende_lieu: "The Samawa desert, year 13 of the Hijra.", legende_marche: "The column marches by night. Walk toward the light.", legende_murmure: "Something is whispering in the wind.", legende_mirage: "Further on, water shimmers. It draws back as you walk.", devoile: "UNVEILED", legende_defait: "The mirage comes apart. The column marches on.", legende_fuite: "The column falls back. The chimeras wait.", fin_essai: "End of the test. Thank you for walking with the column.", rejouer: "Start again", inviter: "Invite a fellow traveller", caravane_preparation: "Preparing your caravan…", caravane_complete: "This caravan is full (4 seats). A new caravan is leaving for you.", caravane_echec: "The caravan could not leave. Trying again…", caravane_abandon: "The caravan could not leave. Please come back in a moment.", invitation_studio: "Invites do not work in Studio: test them on the published place.", nom_murmure: "Whisper of thirst", bouton_courir: "Run", aide_courir: "Hold Shift to run.", replique_murmure: "How many sips are left?", replique_mirage: "Come. Ten more steps.", aide_combat: "Find its weak spot: Strike or Virtues.", aide_elan: "Surge: spend your Niyya to strike several times.", aide_cible: "Tap a chimera to aim at it.", bouton_fer: "Strike", bouton_vertu: "Virtues", bouton_fuite: "Flee", bouton_musique: "Music", bouton_shajaa: "Courage", bouton_sabr: "Patience", bouton_ilm: "Knowledge", bouton_garde: "Guard", bouton_elan: "Surge", nom_mirage: "The Mirage", nom_gorge: "Dry throat", nom_eau: "False water", nom_loin: "Ever further", nom_niyya: "Niyya", nom_constance: "Resolve", statut_a_toi: "Your turn", statut_compagnon: "A companion is choosing", statut_faille: "Weak spot!", statut_voile: "Veil removed", statut_revoile: "Veils again", statut_assis: "Sits down", statut_releve: "Gets up", statut_garde: "On guard", statut_retarde: "Delayed", statut_fuite: "Withdraws", aide_parler: "Walk up to the men of the camp to talk to them.", fin_suite: "To be continued: the ridge of the fifth day, and the Thirst.", avis_codex: "New codex page", bouton_parler: "Talk", bouton_codex: "Codex", bouton_conge: "Take your leave", bouton_fermer: "Close", bouton_suite: "Next", nom_a: "to", nom_recit: "Story", nom_objectif: "Objective" }
+  fr: { legende_lieu: "Désert de Samâwa · an 13 de l’Hégire", legende_marche: "Avance vers la lumière !", legende_murmure: "Des chimères surgissent du sable !", legende_mirage: "Le Mirage apparaît !", devoile: "DÉVOILÉ", legende_defait: "Le Mirage est dissipé !", legende_fuite: "Repli ! Les chimères t’attendent.", fin_essai: "Chapitre terminé !", rejouer: "Rejouer", inviter: "Inviter un ami", caravane_preparation: "Ta caravane se prépare…", caravane_complete: "Caravane pleine (4/4). On t’en ouvre une autre !", caravane_echec: "Départ raté. On réessaie…", caravane_abandon: "Départ impossible. Réessaie dans un moment.", invitation_studio: "Les invitations ne marchent pas dans Studio. Teste sur la place publiée.", nom_murmure: "Murmure de soif", bouton_courir: "Courir", aide_courir: "Maj : courir", replique_murmure: "Combien de gorgées reste-t-il ?", replique_mirage: "Viens. Encore dix pas.", aide_combat: "Trouve sa faille : Frapper ou Vertus !", aide_elan: "Élan : frappe plusieurs fois avec ta Niyya", aide_cible: "Touche une chimère pour la cibler", bouton_fer: "Frapper", bouton_vertu: "Vertus", bouton_fuite: "Fuite", bouton_musique: "Musique", bouton_shajaa: "Courage", bouton_sabr: "Patience", bouton_ilm: "Savoir", bouton_garde: "Garde", bouton_elan: "Élan", nom_mirage: "Le Mirage", nom_gorge: "Gorge sèche", nom_eau: "Eau trompeuse", nom_loin: "Toujours plus loin", nom_niyya: "Niyya", nom_constance: "Constance", statut_a_toi: "À toi !", statut_compagnon: "Un allié choisit…", statut_faille: "Faille !", statut_voile: "Voile ôté", statut_revoile: "Se revoile", statut_assis: "S’assied", statut_releve: "Se relève", statut_garde: "En garde", statut_retarde: "Retardé", statut_fuite: "Se retire", aide_parler: "Approche-toi des gens du camp pour leur parler", fin_suite: "Prochain chapitre : la Soif", avis_codex: "Nouvelle page du codex !", bouton_parler: "Parler", bouton_codex: "Codex", bouton_conge: "Au revoir", bouton_fermer: "Fermer", bouton_suite: "Suite", nom_a: "à", nom_recit: "Récit", nom_objectif: "Quête" },
+  en: { legende_lieu: "Samawa desert · year 13 AH", legende_marche: "Walk toward the light!", legende_murmure: "Chimeras rise from the sand!", legende_mirage: "The Mirage appears!", devoile: "UNVEILED", legende_defait: "The Mirage is gone!", legende_fuite: "Fall back! The chimeras are waiting.", fin_essai: "Chapter complete!", rejouer: "Play again", inviter: "Invite a friend", caravane_preparation: "Getting your caravan ready…", caravane_complete: "Caravan full (4/4). Opening a new one for you!", caravane_echec: "Couldn’t leave. Trying again…", caravane_abandon: "Couldn’t leave. Try again in a moment.", invitation_studio: "Invites don’t work in Studio. Test on the published place.", nom_murmure: "Whisper of thirst", bouton_courir: "Run", aide_courir: "Shift: run", replique_murmure: "How many sips are left?", replique_mirage: "Come. Ten more steps.", aide_combat: "Find its weak spot: Strike or Virtues!", aide_elan: "Surge: strike several times with your Niyya", aide_cible: "Tap a chimera to target it", bouton_fer: "Strike", bouton_vertu: "Virtues", bouton_fuite: "Flee", bouton_musique: "Music", bouton_shajaa: "Courage", bouton_sabr: "Patience", bouton_ilm: "Knowledge", bouton_garde: "Guard", bouton_elan: "Surge", nom_mirage: "The Mirage", nom_gorge: "Dry throat", nom_eau: "False water", nom_loin: "Ever further", nom_niyya: "Niyya", nom_constance: "Resolve", statut_a_toi: "Your turn!", statut_compagnon: "An ally is choosing…", statut_faille: "Weak spot!", statut_voile: "Veil removed", statut_revoile: "Veils again", statut_assis: "Sits down", statut_releve: "Gets up", statut_garde: "On guard", statut_retarde: "Delayed", statut_fuite: "Withdraws", aide_parler: "Walk up to people in the camp to talk", fin_suite: "Next chapter: the Thirst", avis_codex: "New codex page!", bouton_parler: "Talk", bouton_codex: "Codex", bouton_conge: "Goodbye", bouton_fermer: "Close", bouton_suite: "Next", nom_a: "to", nom_recit: "Story", nom_objectif: "Quest" }
 };
 // Textes propres à la démo (ils n'existent pas dans le jeu)
 const D = {
-  fr: { rejoint: "Un compagnon de route rejoint la caravane.", pleine: "Caravane complète : 4 places sur 4.", clavier: "ZQSD ou flèches pour marcher, Maj pour courir, Espace pour sauter, glisser pour tourner la vue", combatClavier: "Combat : touches 1 à 4 pour agir, Q pour l’Élan, clic sur une chimère pour la viser", combatTactile: "Combat : touche une commande, ou une chimère pour la viser", tactile: "Joystick pour marcher, Courir et Sauter à droite, glisser pour tourner la vue", places: "Caravane", sauter: "Sauter" },
-  en: { rejoint: "A fellow traveller joins the caravan.", pleine: "Caravan full: 4 of 4 seats.", clavier: "WASD or arrows to walk, Shift to run, Space to jump, drag to turn the view", combatClavier: "Combat: keys 1 to 4 to act, Q for Surge, click a chimera to aim at it", combatTactile: "Combat: tap a command, or a chimera to aim at it", tactile: "Joystick to walk, Run and Jump on the right, drag to turn the view", places: "Caravan", sauter: "Jump" }
+  fr: { rejoint: "Un ami rejoint ta caravane !", pleine: "Caravane pleine : 4/4", clavier: "ZQSD : marcher · Maj : courir · Espace : sauter · E : parler · Glisser : caméra", combatClavier: "1 à 4 : agir · Q : Élan · Clic : cibler une chimère", combatTactile: "Touche une action, ou une chimère pour la cibler", tactile: "Joystick : marcher · À droite : courir et sauter · Glisser : caméra", places: "Caravane", sauter: "Sauter" },
+  en: { rejoint: "A friend joined your caravan!", pleine: "Caravan full: 4/4", clavier: "WASD: walk · Shift: run · Space: jump · E: talk · Drag: camera", combatClavier: "1 to 4: act · Q: Surge · Click: target a chimera", combatTactile: "Tap an action, or a chimera to target it", tactile: "Joystick: walk · Right side: run and jump · Drag: camera", places: "Caravan", sauter: "Jump" }
 };
 // Réglages repris de src/shared/Config.luau
 const C = { RAYON: 26, PAS: 8, P_DEFAIT: 1.5, P_FIN: 5, ECRIT: 0.035, LIRE: 3.5, DIALOGUE: 0.016, MARCHE: 16, COURSE: 26, POUSSIERE: 20, PAUSE_VAGUE: 2.5,
@@ -1174,7 +1223,7 @@ const VUE_COMBAT = { pos: V(12, 9, -40), vise: V(-1, 8.5, -68), champ: 70 };
 // Sur un écran en hauteur, les commandes couvrent le bas : on recule et on remonte la scène.
 const VUE_ETROITE = { pos: V(5, 14, -24), vise: V(-1, 2, -68), champ: 70 };
 const COULEURS = { fer: '#c9ced6', shajaa: '#ff7a5c', sabr: '#7fd69a', ilm: '#c49bff', garde: '#ecdebe', vertu: '#ffe29a', fuite: '#8a8f9c' };
-const hsl = (teinte, s, l) => `hsl(${teinte} ${s}% ${l}%)`;
+const hsl = (teinte, s, l) => `hsl(${teinte}, ${s}%, ${l}%)`; // avec des virgules : three.js r128 ne lit pas l’autre écriture
 let phase = 'attente', cycle = 0, etat = null, vueC = null, monTour = false, elan = 0, cible = null, choixEnAttente = null, secousse = 0;
 const chimeres3d = {}, aidesVues = new Set();
 const lumChimeres = [0, 1, 2, 3, 4].map(() => { const l = new THREE.PointLight(0xff9f40, 0, 18, 1.5); scene.add(l); return l; });
@@ -1550,7 +1599,8 @@ function majPlaces() { $('places').innerHTML = `${D[lang].places} ${temoins.leng
 function majTextes() {
   document.documentElement.lang = lang;
   $('lang-fr').setAttribute('aria-pressed', lang === 'fr'); $('lang-en').setAttribute('aria-pressed', lang === 'en');
-  $('inviter').textContent = t('inviter'); $('inviter-fin').textContent = t('inviter'); $('rejouer').textContent = t('rejouer');
+  $('inviter').innerHTML = ICONES.ami + `<span>${esc(t('inviter'))}</span>`; $('inviter-fin').innerHTML = ICONES.ami + `<span>${esc(t('inviter'))}</span>`; $('rejouer').innerHTML = ICONES.rejouer + `<span>${esc(t('rejouer'))}</span>`;
+  $('reset').innerHTML = ICONES.rejouer; $('reset').title = t('rejouer'); $('reset').setAttribute('aria-label', t('rejouer'));
   $('fin-texte').textContent = t('fin_essai'); $('fin-suite').textContent = t('fin_suite');
   majCodexBtn(); { const o = $('objectif'); if (o.dataset.id) majObjectif(o.dataset.id); } $('devoile').textContent = t('devoile'); $('depart').textContent = t('caravane_preparation');
   $('aide').textContent = tactile ? D[lang].tactile : D[lang].clavier;
@@ -1674,20 +1724,31 @@ function majEtiquettesPnj() {
   const W = jeu.clientWidth, H = jeu.clientHeight, libre = !parle && !codexOuvert && !moi.combat && (phase === 'camp' || phase === 'lisiere');
   let mieux = RECIT.RAYON_PAROLE;
   if (libre) for (const p of pnjs) { const d = horiz(p.pos, moi.pos); if (!p.cache && !p.chemin && Recit.sceneDe(p.id, phase) && d < mieux) { mieux = d; procheParole = p; } }
-  for (const p of pnjs) {
-    const e = p.etiq, d = horiz(p.pos, moi.pos);
+  // L'ordre : celui à qui l'on peut parler, puis Râfi' tant que le conseil attend, puis les plus proches.
+  const ordre = pnjs.map(p => ({ p, d: horiz(p.pos, moi.pos) }));
+  const rang = o => o.p === procheParole ? -2 : o.p.id === 'rafi' && phase === 'camp' ? -1 : o.d;
+  ordre.sort((a, b) => rang(a) - rang(b));
+  const prises = [];
+  for (const { p, d } of ordre) {
+    const e = p.etiq;
     if (p.cache || moi.combat || phase === 'rencontre' || d > 30) { e.style.display = 'none'; continue; }
     pproj.set(p.g.position.x, 6.5, p.g.position.z).project(camera);
     if (pproj.z > 1) { e.style.display = 'none'; continue; }
-    const marque = p.id === 'rafi' && phase === 'camp', proche = p === procheParole;
-    const cle = `${proche}${marque}${lang}`;
+    const marque = p.id === 'rafi' && phase === 'camp', proche = p === procheParole, titre = proche || marque || d < 12;
+    const cle = `${proche}${marque}${titre}${lang}`;
+    e.style.display = '';
     if (e.dataset.cle !== cle) {
       e.dataset.cle = cle; const df = p.def;
-      e.innerHTML = (marque ? '<i class="marque"></i>' : '') + `<p>${esc(Recit.texte(df.nom))}${df.titre ? `<span>${esc(Recit.texte(df.titre))}</span>` : ''}</p>`
-        + (proche ? `<button type="button"><kbd>${tactile ? '✦' : 'E'}</kbd>${esc(t('bouton_parler'))}</button>` : '');
+      e.innerHTML = (marque ? '<i class="marque"></i>' : '') + `<p>${esc(Recit.texte(df.nom))}${df.titre && titre ? `<span>${esc(Recit.texte(df.titre))}</span>` : ''}</p>`
+        + (proche ? `<button type="button">${tactile ? '' : '<kbd>E</kbd>'}${esc(t('bouton_parler'))}</button>` : '');
+      e.largeur = e.offsetWidth; e.hauteur = e.offsetHeight;
     }
-    e.style.display = ''; e.style.opacity = d < 18 ? 1 : Math.max(0, (30 - d) / 12);
-    e.style.transform = `translate(${(pproj.x + 1) / 2 * W}px,${(1 - pproj.y) / 2 * H}px) translate(-50%,-100%)`;
+    const x = (pproj.x + 1) / 2 * W, y = (1 - pproj.y) / 2 * H;
+    const r = { g: x - e.largeur / 2 - 4, d: x + e.largeur / 2 + 4, h: y - e.hauteur, b: y };
+    const recouvre = prises.some(q => r.g < q.d && r.d > q.g && r.h < q.b && r.b > q.h);
+    if (!recouvre) prises.push(r);
+    e.style.opacity = recouvre ? 0 : (parle && !p.parle ? .45 : 1) * (d < 18 ? 1 : Math.max(0, (30 - d) / 12));
+    e.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
   }
 }
 
@@ -1737,6 +1798,7 @@ const ARC_SVG = (() => {
 const dlg = $('dialogue'), dlgTexte = dlg.querySelector('.texte'), dlgOptions = dlg.querySelector('.options');
 let parle = false, codexOuvert = false, enScene = false, jetonScene = 0, attenteSuite = null, ecriture = null, choixOuvert = null, dunesVues = false;
 const fileScenes = [], codexLu = [];
+let codexNeufs = 0;
 function jouerScene(nom, puis) { fileScenes.push({ nom, puis }); if (!enScene) derouler(); }
 async function derouler() {
   const j = jetonScene; enScene = parle = true; jeu.classList.add('parle');
@@ -1790,6 +1852,7 @@ async function ligne(qui, texte, a) {
   const d = qui && RECIT.PERSONNAGES[qui];
   dlg.classList.add('on'); dlg.classList.toggle('nar', !d); dlg.classList.remove('choix');
   for (const p of pnjs) p.parle = p.id === qui;
+  if (!d) for (const k of ['.nom', '.titre', '.a']) dlg.querySelector(k).textContent = '';
   if (d) {
     dlg.querySelector('.sceau').src = sceauURL(d.sceau);
     dlg.querySelector('.nom').textContent = Recit.texte(d.nom);
@@ -1805,15 +1868,18 @@ function choisirOption(question, options, libre, vus) {
   return new Promise(async fin => {
     dlg.classList.add('on', 'nar'); dlg.classList.remove('choix'); dlgOptions.innerHTML = '';
     for (const p of pnjs) p.parle = false;
+    for (const k of ['.nom', '.titre', '.a']) dlg.querySelector(k).textContent = '';
     await ecrire(Recit.texte(question));
     const ajouter = (texte, i, o, classe) => {
       const b = document.createElement('button'); b.type = 'button'; if (classe) b.className = classe;
       b.innerHTML = `<b>${i + 1}</b><span>${esc(texte)}</span>`;
-      b.addEventListener('click', ev => { ev.stopPropagation(); choixOuvert = null; dlg.classList.remove('choix'); dlgOptions.innerHTML = ''; Sons.jouer('clic'); fin(o); });
+      b.addEventListener('click', ev => { ev.stopPropagation(); if (ev.isTrusted && performance.now() < pret) return; choixOuvert = null; dlg.classList.remove('choix'); dlgOptions.innerHTML = ''; Sons.jouer('clic'); fin(o); });
       dlgOptions.appendChild(b);
     };
     options.forEach((o, i) => ajouter(Recit.texte(o.texte), i, o, vus && vus.has(o) ? 'vu' : ''));
     if (libre) ajouter(t('bouton_conge'), options.length, null, 'conge');
+    // Un tap lancé pour faire défiler le texte ne doit pas choisir une réponse par accident.
+    const pret = performance.now() + 350;
     dlg.classList.add('choix'); choixOuvert = n => { const b = dlgOptions.children[n]; if (b) b.click(); };
   });
 }
@@ -1842,13 +1908,13 @@ function majObjectif(id) {
 // Le codex : les feuillets que le récit donne, à relire quand on veut.
 function ajouterCodex(id) {
   if (codexLu.includes(id)) return;
-  codexLu.push(id); Sons.jouer('page');
-  montrerAvis(t('avis_codex') + (lang === 'fr' ? ' : ' : ': ') + Recit.texte(RECIT.CODEX[id].titre));
-  majCodexBtn(); $('codex-btn').classList.add('neuf');
+  codexLu.push(id); codexNeufs++; Sons.jouer('page');
+  montrerAvis(t('avis_codex') + ' ' + Recit.texte(RECIT.CODEX[id].titre));
+  majCodexBtn();
 }
 function majCodexBtn() {
   const b = $('codex-btn'); b.classList.toggle('on', codexLu.length > 0);
-  b.innerHTML = `<span>❖ ${esc(t('bouton_codex'))}</span><b>${codexLu.length}</b>`;
+  b.innerHTML = ICONES.livre + `<span>${esc(t('bouton_codex'))}</span>` + (codexNeufs ? `<b class="pastille">${codexNeufs}</b>` : '');
 }
 function montrerFeuillet(id) {
   const f = RECIT.CODEX[id], a = $('codex').querySelector('article');
@@ -1860,9 +1926,11 @@ function ouvrirCodex(id) {
   if (!codexLu.length) return;
   const nav = $('codex').querySelector('nav'); nav.innerHTML = '';
   for (const k of codexLu) { const f = RECIT.CODEX[k], b = document.createElement('button'); b.type = 'button'; b.dataset.id = k; b.innerHTML = `<span><small>${esc(Recit.texte(f.categorie))}</small>${esc(Recit.texte(f.titre))}</span>`; b.addEventListener('click', () => montrerFeuillet(k)); nav.appendChild(b); }
-  $('codex').querySelector('.fermer').textContent = t('bouton_fermer');
+  $('codex').querySelector('.fermer').innerHTML = ICONES.croix;
+  $('codex').querySelector('.fermer').setAttribute('aria-label', t('bouton_fermer')); $('codex').querySelector('.fermer').title = t('bouton_fermer');
+  $('codex').querySelector('.livre>h2').innerHTML = ICONES.livre + esc(t('bouton_codex'));
   montrerFeuillet(id || codexLu[codexLu.length - 1]);
-  codexOuvert = true; $('codex').classList.add('on'); $('codex-btn').classList.remove('neuf'); Sons.silence(true); Sons.jouer('page');
+  codexOuvert = true; codexNeufs = 0; majCodexBtn(); $('codex').classList.add('on'); Sons.silence(true); Sons.jouer('page');
   $('codex').querySelector('.fermer').focus({ preventScroll: true });
 }
 function fermerCodex() { codexOuvert = false; $('codex').classList.remove('on'); Sons.silence(false); jeu.focus({ preventScroll: true }); }
@@ -1898,6 +1966,7 @@ function rappelerObjectif() {
 const touches = {};
 let camYaw = 0, glisse = null, jv = { x: 0, y: 0 }, jid = null, aideVue = performance.now();
 addEventListener('keydown', e => {
+  if (e.code === 'F9') { document.body.classList.toggle('console'); e.preventDefault(); return; }
   if (e.target.closest && e.target.closest('button') && (e.code === 'Space' || e.code === 'Enter')) return;
   if (codexOuvert) { if (e.code === 'Escape' || e.code === 'KeyC') fermerCodex(); return; }
   if (parle) {
@@ -1950,7 +2019,7 @@ $('rejouer').addEventListener('click', recommencer);
 $('reset').addEventListener('click', () => toutRecommencer(false));
 // Le son s'ouvre au premier geste ; le bouton Musique coupe le vent et le duff, pas les effets.
 for (const nom of ['pointerdown', 'keydown', 'touchend']) addEventListener(nom, Sons.reveiller, { passive: true });
-function majMusique() { const b = $('musique'); b.textContent = '♪ ' + t('bouton_musique'); b.setAttribute('aria-pressed', Sons.musiqueActive()); }
+function majMusique() { const b = $('musique'); b.innerHTML = ICONES.note; b.title = t('bouton_musique'); b.setAttribute('aria-label', t('bouton_musique')); b.setAttribute('aria-pressed', Sons.musiqueActive()); }
 $('musique').addEventListener('click', () => { Sons.reveiller(); Sons.musique(!Sons.musiqueActive()); majMusique(); });
 $('lang-fr').addEventListener('click', () => { lang = 'fr'; majTextes(); });
 $('lang-en').addEventListener('click', () => { lang = 'en'; majTextes(); });
