@@ -22,7 +22,7 @@ const MUSIQUE = [
   { nom: 'duff_marche', motif: 'marche', mesures: 4 },
   { nom: 'duff_combat', motif: 'combat', mesures: 4 },
 ];
-const EFFETS = ['surgir', 'course', 'taille', 'lumiere', 'rayon', 'touche', 'faille', 'devoile', 'garde', 'attaque', 'dissipe', 'fuite', 'atoi', 'clic'];
+const EFFETS = ['surgir', 'course', 'taille', 'lumiere', 'rayon', 'touche', 'faille', 'devoile', 'garde', 'attaque', 'dissipe', 'fuite', 'atoi', 'clic', 'duff', 'page'];
 
 function wav(echantillons) {
   const donnees = Buffer.alloc(echantillons.length * 2);

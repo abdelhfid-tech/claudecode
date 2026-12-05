@@ -40,10 +40,13 @@ local NUIT = Color3.fromRGB(14, 16, 28)
 local OR = Color3.fromRGB(255, 196, 92)
 local ROUGE = Color3.fromRGB(255, 122, 92)
 
-local MERRIWEATHER = "rbxasset://fonts/families/Merriweather.json"
-local POLICE_REPLIQUE = Font.new(MERRIWEATHER, Enum.FontWeight.Regular, Enum.FontStyle.Italic)
-local POLICE_RECIT = Font.new(MERRIWEATHER, Enum.FontWeight.Regular, Enum.FontStyle.Normal)
-local POLICE_GRASSE = Font.fromEnum(Enum.Font.GothamBold)
+-- Les polices de l'habillage (src/client/Habillage.luau) : Fredoka One pour les titres et les
+-- boutons, Nunito pour ce qu'on lit.
+local NUNITO = "rbxasset://fonts/families/Nunito.json"
+local POLICE_REPLIQUE = Font.new(NUNITO, Enum.FontWeight.ExtraBold, Enum.FontStyle.Italic)
+local POLICE_RECIT = Font.new(NUNITO, Enum.FontWeight.Bold, Enum.FontStyle.Normal)
+local POLICE_GRASSE = Font.new("rbxasset://fonts/families/FredokaOne.json")
+local TRAIT = Color3.fromRGB(23, 15, 46)
 
 -- Les couleurs des coups, celles du jeu web.
 local COULEURS: { [string]: Color3 } = {
@@ -109,15 +112,22 @@ local function arrondir(objet: GuiObject, rayon: UDim)
 	coin.Parent = objet
 end
 
+-- Un texte : Fredoka par défaut, Nunito pour une petite note ; un contour sombre, comme dans les
+-- jeux Roblox, pour qu'il se lise sur n'importe quel fond.
 local function texte(nom: string, parent: Instance, police: Enum.Font?): TextLabel
 	local l = Instance.new("TextLabel")
 	l.Name = nom
 	l.BackgroundTransparency = 1
-	l.Font = police or Enum.Font.GothamBold
+	l.FontFace = if police then POLICE_RECIT else POLICE_GRASSE
 	l.TextColor3 = SABLE
 	l.TextScaled = true
 	l.Text = ""
 	l.Parent = parent
+	local contour = Instance.new("UIStroke")
+	contour.Thickness = 1.5
+	contour.Color = TRAIT
+	contour.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+	contour.Parent = l
 	return l
 end
 
@@ -306,7 +316,7 @@ local function construireEcran()
 	boutonElan.Size = UDim2.fromOffset(110, 36)
 	boutonElan.BackgroundColor3 = OR
 	boutonElan.TextColor3 = NUIT
-	boutonElan.Font = Enum.Font.GothamBold
+	boutonElan.FontFace = POLICE_GRASSE
 	boutonElan.TextScaled = true
 	boutonElan.Parent = ligneNiyya
 	arrondir(boutonElan, UDim.new(0, 8))

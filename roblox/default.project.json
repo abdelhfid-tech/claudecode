@@ -24,6 +24,9 @@
         },
         "Caravane": {
           "$className": "RemoteEvent"
+        },
+        "Recit": {
+          "$className": "RemoteEvent"
         }
       }
     },

@@ -7,7 +7,13 @@
 -- du combat qui ne dit rien des failles encore cachées.
 --
 -- Phases, publiées dans l'attribut « Phase » du dossier ReplicatedStorage.IsnadReseau :
---   marche → rencontre (murmures, puis Mirage) → defait → fin → (Recommencer) → marche
+--   camp → lisiere → depart → marche → rencontre (murmures, puis Mirage) → defait → fin
+--   → (Recommencer) → camp
+--   camp : on parle aux gens de Qurâqir ; le conseil chez Râfi' fini (message « Recit » "conseil"),
+--     la tête de la colonne gagne la lisière. lisiere : un témoin entre dans le cercle de la
+--     lisière, le départ se joue. depart : chacun lit la scène du départ et sa citation ; quand
+--     tous l'ont lue (« Recit » "depart_lu"), ou au bout de Config.ATTENTE_DEPART, la tête de la
+--     colonne part dans la nuit et la marche commence.
 --   Si tous les témoins fuient (ou partent), la rencontre s'arrête et la marche reprend.
 --
 -- Fuite : le témoin quitte le combat. Il retrouve sa liberté, sans épée, à Config.RECUL_FUITE
@@ -18,6 +24,7 @@
 --   "evenements", { evenements, vue, attente }   attente : UserId de celui qui doit choisir
 --   "fin"                              le combat est fini (ou on l'a fui), chacun reprend sa liberté
 -- Message « Commande » (client → serveur) : action, cible, élan.
+-- Message « Recit » (client → serveur) : "conseil" (le conseil chez Râfi' est fini), "depart_lu".
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,18 +32,21 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Isnad = ReplicatedStorage:WaitForChild("Isnad")
 local Combat = require(Isnad:WaitForChild("Combat"))
 local Config = require(Isnad:WaitForChild("Config"))
+local Recit = require(Isnad:WaitForChild("Recit"))
 
 local Monde = require(script.Parent:WaitForChild("Monde"))
 local Etapes = require(script.Parent:WaitForChild("Etapes"))
+local Personnages = require(script.Parent:WaitForChild("Personnages"))
 
 local reseau = ReplicatedStorage:WaitForChild("IsnadReseau")
 local evCommande = reseau:WaitForChild("Commande") :: RemoteEvent
 local evCombat = reseau:WaitForChild("Combat") :: RemoteEvent
 local evRecommencer = reseau:WaitForChild("Recommencer") :: RemoteEvent
+local evRecit = reseau:WaitForChild("Recit") :: RemoteEvent
 
 local Rencontre = {}
 
-local phase = "marche"
+local phase = "camp"
 local cycle = 0 -- numéro de la partie en cours, pour ignorer les attentes d'une partie finie
 local etat: Combat.Etat? = nil
 local corps: { [string]: BasePart } = {}
@@ -44,10 +54,14 @@ local temoins: { [string]: Player } = {} -- identifiant de témoin → joueur
 local ordre: { string } = {} -- les témoins dans l'ordre de la formation
 local attente: { heros: string, commande: Combat.Commande? }? = nil
 local departs: { [Player]: Vector3 } = {}
+local lus: { [Player]: boolean } = {} -- ceux qui ont lu la scène du départ
+local partir: () -> ()
 
 local function changerPhase(nouvelle: string)
 	phase = nouvelle
 	reseau:SetAttribute("Phase", nouvelle)
+	-- On parle aux gens du camp au camp et à la lisière, pas ailleurs.
+	Personnages.invites(nouvelle == "camp" or nouvelle == "lisiere")
 end
 
 local function idDe(player: Player): string
@@ -340,13 +354,66 @@ local function recommencer(_player: Player)
 	ordre = {}
 	attente = nil
 	liberer()
-	changerPhase("marche")
+	Personnages.auCamp()
+	changerPhase("camp")
 
 	for rang, player in Players:GetPlayers() do
 		local personnage = player.Character
 		if personnage and racine(player) then
 			local decalage = Vector3.new((rang - 2.5) * 3, 3, 0)
 			personnage:PivotTo(Monde.APPARITION + decalage)
+		end
+	end
+end
+
+---------------------------------------------------------------------------
+-- Le camp, la lisière, le départ
+---------------------------------------------------------------------------
+
+local LISIERE = Vector3.new(Recit.LISIERE.centre.x, 0, Recit.LISIERE.centre.z)
+
+-- La marche commence : la tête de la colonne part devant, dans la nuit.
+local function marcher(monCycle: number)
+	if phase ~= "depart" or cycle ~= monCycle then
+		return
+	end
+	changerPhase("marche")
+	Personnages.partirTete()
+end
+
+-- Un témoin entre dans le cercle de la lisière : chacun lit la scène du départ.
+partir = function()
+	if phase ~= "lisiere" then
+		return
+	end
+	lus = {}
+	changerPhase("depart")
+	task.delay(Config.ATTENTE_DEPART, marcher, cycle)
+end
+
+local function toutLu(): boolean
+	for _, player in Players:GetPlayers() do
+		if not lus[player] then
+			return false
+		end
+	end
+	return true
+end
+
+local function surRecit(player: Player, quoi: any)
+	if quoi == "conseil" and phase == "camp" then
+		-- Le conseil se tient auprès de Râfi' : on vérifie que le joueur y est bien.
+		local rafi = Personnages.position("rafi")
+		local pied = racine(player)
+		if not rafi or not pied or distanceAuSol(pied.Position, rafi) > Recit.RAYON_PAROLE + 6 then
+			return
+		end
+		changerPhase("lisiere")
+		Personnages.aLaLisiere()
+	elseif quoi == "depart_lu" and phase == "depart" then
+		lus[player] = true
+		if toutLu() then
+			marcher(cycle)
 		end
 	end
 end
@@ -367,6 +434,8 @@ local function veiller()
 
 				if phase == "marche" and distanceAuSol(position.Position, Monde.POINT_RENCONTRE) < Config.RAYON_RENCONTRE then
 					surgir()
+				elseif phase == "lisiere" and distanceAuSol(position.Position, LISIERE) < Recit.LISIERE.rayon then
+					partir()
 				end
 			end
 		end
@@ -390,15 +459,24 @@ local function suivrePersonnage(player: Player)
 end
 
 function Rencontre.demarrer()
-	changerPhase("marche")
+	Personnages.construire()
+	changerPhase("camp")
 	evCommande.OnServerEvent:Connect(commander)
 	evRecommencer.OnServerEvent:Connect(recommencer)
+	evRecit.OnServerEvent:Connect(surRecit)
 	for _, player in Players:GetPlayers() do
 		suivrePersonnage(player)
 	end
 	Players.PlayerAdded:Connect(suivrePersonnage)
 	Players.PlayerRemoving:Connect(function(player)
 		departs[player] = nil
+		lus[player] = nil
+		-- Celui qui part ne retient plus les autres au départ (une fois sorti de la liste).
+		task.defer(function()
+			if phase == "depart" and toutLu() then
+				marcher(cycle)
+			end
+		end)
 		local id = idDe(player)
 		if temoins[id] then
 			temoins[id] = nil

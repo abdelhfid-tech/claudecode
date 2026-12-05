@@ -12,6 +12,7 @@ local SocialService = game:GetService("SocialService")
 local StarterGui = game:GetService("StarterGui")
 local TextChatService = game:GetService("TextChatService")
 local LocalizationService = game:GetService("LocalizationService")
+local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
 
 local Isnad = ReplicatedStorage:WaitForChild("Isnad")
@@ -30,9 +31,7 @@ local function t(cle: string): string
 	return Textes.get(langue, cle)
 end
 
-local SABLE = Color3.fromRGB(236, 222, 190)
-local NUIT = Color3.fromRGB(14, 16, 28)
-local OR = Color3.fromRGB(255, 196, 92)
+local H = require(script.Parent:WaitForChild("Habillage"))
 
 ---------------------------------------------------------------------------
 -- 1. Pas de discussion libre, pas de menus inutiles
@@ -80,114 +79,129 @@ ecran.IgnoreGuiInset = true
 ecran.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ecran.Parent = joueur:WaitForChild("PlayerGui")
 
-local function arrondir(objet: GuiObject, rayon: UDim)
-	local coin = Instance.new("UICorner")
-	coin.CornerRadius = rayon
-	coin.Parent = objet
-end
+-- Tout l'écran du jeu sous un même cadre, réduit sur téléphone (voir Habillage.echelle).
+local racine = Instance.new("Frame")
+racine.Name = "Interface"
+racine.BackgroundTransparency = 1
+racine.Size = UDim2.fromScale(1, 1)
+racine.Parent = ecran
+local echelle = H.echelle(racine)
 
-local function borner(objet: GuiObject, mini: Vector2, maxi: Vector2)
-	local bornes = Instance.new("UISizeConstraint")
-	bornes.MinSize = mini
-	bornes.MaxSize = maxi
-	bornes.Parent = objet
-end
-
-local function plafondTexte(objet: GuiObject, maxi: number)
-	local plafond = Instance.new("UITextSizeConstraint")
-	plafond.MaxTextSize = maxi
-	plafond.MinTextSize = 12
-	plafond.Parent = objet
-end
-
-local function bouton(nom: string, texte: string, couleur: Color3, parent: Instance): TextButton
-	local b = Instance.new("TextButton")
-	b.Name = nom
-	b.Text = texte
-	b.Font = Enum.Font.GothamBold
-	b.TextScaled = true
-	b.TextColor3 = NUIT
-	b.BackgroundColor3 = couleur
-	b.AutoButtonColor = true
-	b.Parent = parent
-	arrondir(b, UDim.new(0, 10))
-	local marge = Instance.new("UIPadding")
-	marge.PaddingLeft = UDim.new(0, 12)
-	marge.PaddingRight = UDim.new(0, 12)
-	marge.PaddingTop = UDim.new(0, 6)
-	marge.PaddingBottom = UDim.new(0, 6)
-	marge.Parent = b
-	plafondTexte(b, 22)
-	return b
-end
-
--- Légende : en haut de l'écran, pour ne pas gêner les commandes tactiles en bas,
--- et sous le bouton Inviter (y 64 à 108) pour ne pas le recouvrir.
+-- Légende : en haut, au centre, sous la barre de Roblox, pour ne pas gêner les commandes tactiles.
 local cadreLegende = Instance.new("Frame")
 cadreLegende.Name = "Legende"
 cadreLegende.AnchorPoint = Vector2.new(0.5, 0)
-cadreLegende.Position = UDim2.new(0.5, 0, 0, 120)
-cadreLegende.Size = UDim2.new(0.8, 0, 0, 64)
-cadreLegende.BackgroundColor3 = NUIT
-cadreLegende.BackgroundTransparency = 0.35
+cadreLegende.Size = UDim2.new(1, -40, 0, 0)
+cadreLegende.AutomaticSize = Enum.AutomaticSize.Y
+cadreLegende.BackgroundColor3 = H.TRAIT
+cadreLegende.BackgroundTransparency = 0.25
 cadreLegende.Visible = false
-cadreLegende.Parent = ecran
-arrondir(cadreLegende, UDim.new(0, 12))
-borner(cadreLegende, Vector2.new(240, 48), Vector2.new(820, 96))
+cadreLegende.Parent = racine
+H.coins(cadreLegende, 18)
+H.trait(cadreLegende, 3)
+H.marges(cadreLegende, 22, 22, 10, 12)
+local bornesLegende = Instance.new("UISizeConstraint")
+bornesLegende.MaxSize = Vector2.new(720, math.huge)
+bornesLegende.Parent = cadreLegende
 
-local legende = Instance.new("TextLabel")
-legende.Name = "Texte"
-legende.BackgroundTransparency = 1
-legende.Position = UDim2.fromOffset(16, 8)
-legende.Size = UDim2.new(1, -32, 1, -16)
-legende.Font = Enum.Font.Merriweather
-legende.TextColor3 = SABLE
-legende.TextScaled = true
-legende.TextWrapped = true
-legende.Text = ""
-legende.Parent = cadreLegende
-plafondTexte(legende, 28)
+local legende = H.texte("Texte", cadreLegende, H.TITRE, 26, H.BLANC)
+legende.Size = UDim2.new(1, 0, 0, 0)
+legende.AutomaticSize = Enum.AutomaticSize.Y
+legende.TextXAlignment = Enum.TextXAlignment.Center
+H.contourTexte(legende, 2.5)
 
--- Avis court (trop loin, invitation impossible dans Studio…), sous la légende.
-local avis = Instance.new("TextLabel")
+-- Avis court (nouvelle page du codex, invitation impossible dans Studio…) : une pastille au centre.
+local avis = Instance.new("Frame")
 avis.Name = "Avis"
 avis.AnchorPoint = Vector2.new(0.5, 0)
-avis.Position = UDim2.new(0.5, 0, 0, 196)
-avis.Size = UDim2.new(0.6, 0, 0, 32)
-avis.BackgroundTransparency = 1
-avis.Font = Enum.Font.Merriweather
-avis.TextColor3 = OR
-avis.TextStrokeTransparency = 0.5
-avis.TextScaled = true
-avis.Text = ""
+avis.Size = UDim2.new()
+avis.AutomaticSize = Enum.AutomaticSize.XY
+avis.BackgroundColor3 = H.INDIGO
 avis.Visible = false
-avis.Parent = ecran
-plafondTexte(avis, 22)
+avis.ZIndex = 12
+avis.Parent = racine
+H.coins(avis, 999)
+H.trait(avis, 3)
+H.marges(avis, 10, 18, 8, 8)
+local listeAvis = Instance.new("UIListLayout")
+listeAvis.FillDirection = Enum.FillDirection.Horizontal
+listeAvis.VerticalAlignment = Enum.VerticalAlignment.Center
+listeAvis.Padding = UDim.new(0, 10)
+listeAvis.SortOrder = Enum.SortOrder.LayoutOrder
+listeAvis.Parent = avis
+local pointAvis = H.texte("Point", avis, H.TITRE, 17, H.TRAIT)
+pointAvis.LayoutOrder = 1
+pointAvis.Text = "!"
+pointAvis.Size = UDim2.fromOffset(28, 28)
+pointAvis.TextXAlignment = Enum.TextXAlignment.Center
+pointAvis.TextYAlignment = Enum.TextYAlignment.Center
+pointAvis.BackgroundTransparency = 0
+pointAvis.BackgroundColor3 = H.OR
+pointAvis.ZIndex = 12
+H.coins(pointAvis, 14)
+H.trait(pointAvis, 2.5)
+local texteAvis = H.texte("Texte", avis, H.TITRE, 18, H.BLANC)
+texteAvis.LayoutOrder = 2
+texteAvis.AutomaticSize = Enum.AutomaticSize.XY
+texteAvis.Size = UDim2.new()
+texteAvis.TextWrapped = false
+texteAvis.ZIndex = 12
+H.contourTexte(texteAvis, 2)
+local echelleAvis = Instance.new("UIScale")
+echelleAvis.Parent = avis
 
 local jetonAvis = 0
-local function montrerAvis(cle: string)
+local function montrerTexte(texte: string)
 	jetonAvis += 1
 	local jeton = jetonAvis
-	avis.Text = t(cle)
+	texteAvis.Text = texte
 	avis.Visible = true
+	echelleAvis.Scale = 0.8
+	TweenService:Create(echelleAvis, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 	task.delay(3, function()
 		if jeton == jetonAvis then
 			avis.Visible = false
 		end
 	end)
 end
+local function montrerAvis(cle: string)
+	montrerTexte(t(cle))
+end
 
--- Inviter un ami : en haut à droite.
-local boutonInviter = bouton("Inviter", t("inviter"), SABLE, ecran)
-boutonInviter.AnchorPoint = Vector2.new(1, 0)
-boutonInviter.Position = UDim2.new(1, -16, 0, 64)
-boutonInviter.Size = UDim2.fromOffset(260, 44)
+-- En haut à droite : la musique, puis inviter un ami.
+local coinDroit = Instance.new("Frame")
+coinDroit.Name = "Boutons"
+coinDroit.AnchorPoint = Vector2.new(1, 0)
+coinDroit.BackgroundTransparency = 1
+coinDroit.Size = UDim2.new()
+coinDroit.AutomaticSize = Enum.AutomaticSize.XY
+coinDroit.Parent = racine
+local listeBoutons = Instance.new("UIListLayout")
+listeBoutons.FillDirection = Enum.FillDirection.Horizontal
+listeBoutons.HorizontalAlignment = Enum.HorizontalAlignment.Right
+listeBoutons.VerticalAlignment = Enum.VerticalAlignment.Top
+listeBoutons.Padding = UDim.new(0, 10)
+listeBoutons.SortOrder = Enum.SortOrder.LayoutOrder
+listeBoutons.Parent = coinDroit
 
--- Musique (le vent et le duff) : oui ou non, en haut à gauche, sous la barre de Roblox. Allumé, il
--- est doré ; éteint, sombre. Les effets restent.
-local boutonMusique = bouton("Musique", t("bouton_musique"), OR, ecran)
-boutonMusique.Position = UDim2.fromOffset(16, 64)
-boutonMusique.Size = UDim2.fromOffset(124, 36)
+-- Musique (le vent et le duff) : allumée, le bouton est doré ; éteinte, indigo. Les effets restent.
+local boutonMusique = H.bouton("Musique", t("bouton_musique"), "or_", coinDroit, 19)
+boutonMusique.LayoutOrder = 1
+boutonMusique.Size = UDim2.fromOffset(128, 52)
+
+local boutonInviter = H.bouton("Inviter", t("inviter"), "vert", coinDroit, 19)
+boutonInviter.LayoutOrder = 2
+boutonInviter.Size = UDim2.fromOffset(190, 52)
+
+-- Sous la barre de Roblox : la marge du haut est en vrais pixels, l'échelle la divise.
+local function placerHaut()
+	local haut = (GuiService:GetGuiInset().Y + 10) / echelle.Scale
+	coinDroit.Position = UDim2.new(1, -16, 0, haut)
+	cadreLegende.Position = UDim2.new(0.5, 0, 0, haut + 66)
+	avis.Position = UDim2.new(0.5, 0, 0, haut + 150)
+end
+echelle:GetPropertyChangedSignal("Scale"):Connect(placerHaut)
+placerHaut()
 
 -- Éclair DÉVOILÉ, au centre.
 local voileBlanc = Instance.new("Frame")
@@ -196,85 +210,101 @@ voileBlanc.Size = UDim2.fromScale(1, 1)
 voileBlanc.BackgroundColor3 = Color3.new(1, 1, 1)
 voileBlanc.BackgroundTransparency = 1
 voileBlanc.ZIndex = 5
-voileBlanc.Parent = ecran
+voileBlanc.Parent = racine
 
-local motDevoile = Instance.new("TextLabel")
-motDevoile.Name = "Devoile"
+local motDevoile = H.texte("Devoile", racine, H.TITRE, 72, H.OR)
 motDevoile.AnchorPoint = Vector2.new(0.5, 0.5)
 motDevoile.Position = UDim2.fromScale(0.5, 0.42)
-motDevoile.Size = UDim2.fromScale(0.7, 0.16)
-motDevoile.BackgroundTransparency = 1
-motDevoile.Font = Enum.Font.Merriweather
-motDevoile.TextColor3 = OR
-motDevoile.TextStrokeColor3 = NUIT
-motDevoile.TextScaled = true
+motDevoile.Size = UDim2.new(1, 0, 0, 90)
+motDevoile.TextXAlignment = Enum.TextXAlignment.Center
+motDevoile.TextYAlignment = Enum.TextYAlignment.Center
 motDevoile.Text = t("devoile")
 motDevoile.TextTransparency = 1
-motDevoile.TextStrokeTransparency = 1
 motDevoile.ZIndex = 6
-motDevoile.Parent = ecran
+local contourDevoile = Instance.new("UIStroke")
+contourDevoile.Thickness = 5
+contourDevoile.Color = H.TRAIT
+contourDevoile.Transparency = 1
+contourDevoile.Parent = motDevoile
 local echelleMot = Instance.new("UIScale")
 echelleMot.Parent = motDevoile
 
--- Fin de l'essai.
-local panneauFin = Instance.new("Frame")
-panneauFin.Name = "Fin"
+-- Fin du chapitre : un panneau, le chapitre suivant, Rejouer et Inviter.
+local panneauFin = H.panneau("Fin", racine, 22, true)
 panneauFin.AnchorPoint = Vector2.new(0.5, 0.5)
 panneauFin.Position = UDim2.fromScale(0.5, 0.5)
-panneauFin.Size = UDim2.fromScale(0.5, 0.36)
-panneauFin.BackgroundColor3 = NUIT
-panneauFin.BackgroundTransparency = 0.15
+panneauFin.Size = UDim2.new(1, -40, 0, 0)
 panneauFin.Visible = false
 panneauFin.ZIndex = 7
-panneauFin.Parent = ecran
-arrondir(panneauFin, UDim.new(0, 14))
-borner(panneauFin, Vector2.new(300, 200), Vector2.new(560, 300))
+local bornesFin = Instance.new("UISizeConstraint")
+bornesFin.MaxSize = Vector2.new(520, math.huge)
+bornesFin.Parent = panneauFin
+local contenuFin = Instance.new("Frame")
+contenuFin.Name = "Contenu"
+contenuFin.BackgroundTransparency = 1
+contenuFin.Size = UDim2.new(1, 0, 0, 0)
+contenuFin.AutomaticSize = Enum.AutomaticSize.Y
+contenuFin.Parent = H.fond(panneauFin)
+H.marges(contenuFin, 26, 26, 30, 26)
+local listeFin = Instance.new("UIListLayout")
+listeFin.HorizontalAlignment = Enum.HorizontalAlignment.Center
+listeFin.Padding = UDim.new(0, 12)
+listeFin.SortOrder = Enum.SortOrder.LayoutOrder
+listeFin.Parent = contenuFin
 
-local texteFin = Instance.new("TextLabel")
-texteFin.BackgroundTransparency = 1
-texteFin.Position = UDim2.fromScale(0.08, 0.08)
-texteFin.Size = UDim2.fromScale(0.84, 0.45)
-texteFin.Font = Enum.Font.Merriweather
-texteFin.TextColor3 = SABLE
-texteFin.TextScaled = true
-texteFin.TextWrapped = true
+local texteFin = H.texte("Titre", contenuFin, H.TITRE, 36, H.OR)
+texteFin.LayoutOrder = 1
+texteFin.Size = UDim2.new(1, 0, 0, 0)
+texteFin.AutomaticSize = Enum.AutomaticSize.Y
+texteFin.TextXAlignment = Enum.TextXAlignment.Center
 texteFin.Text = t("fin_essai")
-texteFin.ZIndex = 8
-texteFin.Parent = panneauFin
-plafondTexte(texteFin, 26)
+H.contourTexte(texteFin, 3)
 
-local boutonRejouer = bouton("Recommencer", t("rejouer"), OR, panneauFin)
-boutonRejouer.Position = UDim2.fromScale(0.08, 0.64)
-boutonRejouer.Size = UDim2.fromScale(0.38, 0.24)
-boutonRejouer.ZIndex = 8
+local suiteFin = H.texte("Suite", contenuFin, H.LECTURE_GRASSE, 19, H.SABLE)
+suiteFin.LayoutOrder = 2
+suiteFin.Size = UDim2.new(1, 0, 0, 0)
+suiteFin.AutomaticSize = Enum.AutomaticSize.Y
+suiteFin.TextXAlignment = Enum.TextXAlignment.Center
+suiteFin.Text = t("fin_suite")
+H.contourTexte(suiteFin, 1.5)
 
-local boutonInviterFin = bouton("InviterFin", t("inviter"), SABLE, panneauFin)
-boutonInviterFin.Position = UDim2.fromScale(0.54, 0.64)
-boutonInviterFin.Size = UDim2.fromScale(0.38, 0.24)
-boutonInviterFin.ZIndex = 8
+local rangeeFin = Instance.new("Frame")
+rangeeFin.Name = "Boutons"
+rangeeFin.LayoutOrder = 3
+rangeeFin.BackgroundTransparency = 1
+rangeeFin.Size = UDim2.new(1, 0, 0, 62)
+rangeeFin.Parent = contenuFin
+local listeRangee = Instance.new("UIListLayout")
+listeRangee.FillDirection = Enum.FillDirection.Horizontal
+listeRangee.HorizontalAlignment = Enum.HorizontalAlignment.Center
+listeRangee.VerticalAlignment = Enum.VerticalAlignment.Bottom
+listeRangee.Padding = UDim.new(0, 12)
+listeRangee.Parent = rangeeFin
+
+local boutonRejouer = H.bouton("Recommencer", t("rejouer"), "vert", rangeeFin, 22)
+boutonRejouer.Size = UDim2.fromOffset(190, 58)
+local boutonInviterFin = H.bouton("InviterFin", t("inviter"), "or_", rangeeFin, 20)
+boutonInviterFin.Size = UDim2.fromOffset(210, 58)
 
 -- Écran d'attente des serveurs d'aiguillage.
 local voileDepart = Instance.new("Frame")
 voileDepart.Name = "Depart"
 voileDepart.Size = UDim2.fromScale(1, 1)
-voileDepart.BackgroundColor3 = NUIT
+voileDepart.BorderSizePixel = 0
 voileDepart.ZIndex = 20
 voileDepart.Visible = false
-voileDepart.Parent = ecran
+voileDepart.Parent = racine
+H.degrade(voileDepart, Color3.fromRGB(32, 30, 78), Color3.fromRGB(10, 12, 26))
 
-local texteDepart = Instance.new("TextLabel")
+local texteDepart = H.texte("Texte", voileDepart, H.TITRE, 30, H.BLANC)
 texteDepart.AnchorPoint = Vector2.new(0.5, 0.5)
 texteDepart.Position = UDim2.fromScale(0.5, 0.5)
-texteDepart.Size = UDim2.fromScale(0.7, 0.12)
-texteDepart.BackgroundTransparency = 1
-texteDepart.Font = Enum.Font.Merriweather
-texteDepart.TextColor3 = SABLE
-texteDepart.TextScaled = true
-texteDepart.TextWrapped = true
+texteDepart.Size = UDim2.new(1, -60, 0, 0)
+texteDepart.AutomaticSize = Enum.AutomaticSize.Y
+texteDepart.TextXAlignment = Enum.TextXAlignment.Center
 texteDepart.Text = t("caravane_preparation")
 texteDepart.ZIndex = 21
-texteDepart.Parent = voileDepart
-plafondTexte(texteDepart, 30)
+H.contourTexte(texteDepart, 2.5)
 
 ---------------------------------------------------------------------------
 -- 3. Les légendes, lettre après lettre
@@ -320,10 +350,11 @@ local function devoiler()
 
 	echelleMot.Scale = 0.6
 	motDevoile.TextTransparency = 0
-	motDevoile.TextStrokeTransparency = 0.4
+	contourDevoile.Transparency = 0
 	TweenService:Create(echelleMot, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 	task.delay(1.4, function()
-		TweenService:Create(motDevoile, TweenInfo.new(0.6), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+		TweenService:Create(motDevoile, TweenInfo.new(0.6), { TextTransparency = 1 }):Play()
+		TweenService:Create(contourDevoile, TweenInfo.new(0.6), { Transparency = 1 }):Play()
 	end)
 end
 
@@ -377,10 +408,7 @@ end
 local Sons = require(script.Parent:WaitForChild("Sons"))
 Sons.demarrer()
 local function majMusique()
-	local active = Sons.musiqueActive()
-	boutonMusique.BackgroundColor3 = if active then OR else NUIT
-	boutonMusique.TextColor3 = if active then NUIT else SABLE
-	boutonMusique.BackgroundTransparency = if active then 0 else 0.35
+	H.teinter(boutonMusique, if Sons.musiqueActive() then "or_" else "indigo")
 end
 majMusique()
 boutonMusique.Activated:Connect(function()
@@ -393,10 +421,16 @@ local function appliquerPhase(phase: any)
 	local avant = phasePrecedente
 	phasePrecedente = phase
 	Sons.ambiance(if phase == "marche" then "marche" elseif phase == "rencontre" then "combat" else "calme")
-	if phase == "marche" then
+	if phase == "camp" then
 		panneauFin.Visible = false
-		-- Revenue en marche en plein combat : tous les témoins ont fui.
-		raconter(if avant == "rencontre" then { "legende_fuite", "legende_marche" } else { "legende_lieu", "legende_marche" })
+	elseif phase == "marche" then
+		panneauFin.Visible = false
+		-- Revenue en marche en plein combat : tous les témoins ont fui. Arrivé en pleine marche (un
+		-- ami invité), on rappelle où l'on est.
+		raconter(if avant == "rencontre"
+			then { "legende_fuite", "legende_marche" }
+			elseif avant == "depart" then { "legende_marche" }
+			else { "legende_lieu", "legende_marche" })
 		aiderACourir()
 	elseif phase == "rencontre" then
 		raconter({ "legende_murmure" })
@@ -436,6 +470,17 @@ else
 	-- Courir (Maj, bouton Courir, stick gauche), la vue qui s'élargit, le sable sous les pieds.
 	local Course = require(script.Parent:WaitForChild("Course"))
 	Course.demarrer(t)
+	-- Le récit : les gens du camp, la fenêtre de dialogue, la carte, la citation, la quête, le codex.
+	local Dialogue = require(script.Parent:WaitForChild("Dialogue"))
+	Dialogue.demarrer({
+		t = t,
+		langue = langue,
+		ecran = ecran,
+		sons = Sons,
+		course = Course,
+		raconter = raconter,
+		avis = montrerTexte,
+	})
 	-- La file de chameaux qui passe au loin, derrière la lumière.
 	local Horizon = require(script.Parent:WaitForChild("Horizon"))
 	Horizon.demarrer()
@@ -448,7 +493,7 @@ else
 		raconter = raconter,
 		course = Course,
 		sons = Sons,
-		masquer = { boutonInviter },
+		masquer = { coinDroit },
 	})
 end
 

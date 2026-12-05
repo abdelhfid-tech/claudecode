@@ -30,6 +30,7 @@ local groupeMusique: SoundGroup? = nil
 local pistes: { [string]: Sound } = {}
 local effets: { [string]: Sound } = {}
 local musiqueActive = true
+local silence = false -- une citation sourcée ou le codex : la musique se tait
 
 local function creer(nom: string, id: number, groupe: SoundGroup, boucle: boolean): Sound
 	local son = Instance.new("Sound")
@@ -94,12 +95,23 @@ function Sons.ambiance(mode: string?)
 	end
 end
 
+local function regler()
+	if groupeMusique then
+		local volume = if musiqueActive and not silence then Config.VOLUME_MUSIQUE else 0
+		TweenService:Create(groupeMusique, TweenInfo.new(0.4), { Volume = volume }):Play()
+	end
+end
+
 -- Le bouton Musique : coupe le vent et le duff, pas les effets.
 function Sons.musique(active: boolean)
 	musiqueActive = active
-	if groupeMusique then
-		TweenService:Create(groupeMusique, TweenInfo.new(0.4), { Volume = if active then Config.VOLUME_MUSIQUE else 0 }):Play()
-	end
+	regler()
+end
+
+-- Le temps d'une citation sourcée, ou du codex, la musique se tait (les effets restent).
+function Sons.silence(actif: boolean)
+	silence = actif
+	regler()
 end
 
 function Sons.musiqueActive(): boolean

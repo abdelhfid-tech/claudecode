@@ -18,6 +18,13 @@ local Config = {
 	CHAMP_EN_COURSE = 78, -- la vue s'élargit un peu quand on court
 	SEUIL_POUSSIERE = 20, -- au-delà de cette vitesse, le sable vole sous les pieds
 
+	-- Le camp et le départ (le récit : src/shared/Recit.luau)
+	-- Au départ, on attend que chacun ait lu la scène et la citation ; au plus ce temps-là.
+	ATTENTE_DEPART = 120,
+	VITESSE_DIALOGUE = 0.016, -- par signe, dans la fenêtre de dialogue
+	DUREE_CARTE = 4.2, -- la carte du chapitre, si l'on ne touche rien
+	RAPPEL_OBJECTIF = 6, -- au plus un rappel de la quête toutes les 6 secondes
+
 	-- Rencontre
 	RAYON_RENCONTRE = 26, -- à cette distance du point de rencontre, les murmures surgissent
 	PAS_MINIMUM = 8, -- distance parcourue pour compter le « premier pas »
@@ -69,6 +76,8 @@ local Config = {
 		fuite = 0,
 		atoi = 0,
 		clic = 0,
+		duff = 0, -- trois coups de duff : la carte du chapitre, la fin du conseil
+		page = 0, -- une page qu'on tourne : le codex
 	} :: { [string]: number },
 
 	-- Rythme
