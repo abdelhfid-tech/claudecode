@@ -4,7 +4,8 @@
 -- Module pur, testable hors de Studio (tests/textes.luau).
 --
 -- Règles : aucune citation sourcée, aucune parole prêtée à un Compagnon. Ce ne sont que des
--- légendes de récit, des répliques de chimères et des mots d'interface. Une légende tient en
+-- légendes de récit, des répliques de chimères et des mots d'interface. Les répliques du chapitre,
+-- reprises mot pour mot du jeu web, sont à part, dans Recit.luau, avec leurs propres règles. Une légende tient en
 -- 90 signes au plus. Les clés bouton_, nom_ et statut_ sont des mots d'interface (4 mots au
 -- plus) ; tout le reste compte dans le budget de lecture de l'essai.
 
@@ -65,6 +66,18 @@ local TABLES: { [string]: { [string]: string } } = {
 		statut_garde = "En garde",
 		statut_retarde = "Retardé",
 		statut_fuite = "Se retire",
+		-- Le camp et le récit (les répliques elles-mêmes sont dans Recit.luau)
+		aide_parler = "Approche-toi des hommes du camp pour leur parler.",
+		fin_suite = "À suivre : la crête du cinquième jour, et la Soif.",
+		avis_codex = "Nouveau feuillet du codex",
+		bouton_parler = "Parler",
+		bouton_codex = "Codex",
+		bouton_conge = "Prendre congé",
+		bouton_fermer = "Fermer",
+		bouton_suite = "Suite",
+		nom_a = "à",
+		nom_recit = "Récit",
+		nom_objectif = "Objectif",
 	},
 	en = {
 		legende_lieu = "The Samawa desert, year 13 of the Hijra.",
@@ -115,6 +128,17 @@ local TABLES: { [string]: { [string]: string } } = {
 		statut_garde = "On guard",
 		statut_retarde = "Delayed",
 		statut_fuite = "Withdraws",
+		aide_parler = "Walk up to the men of the camp to talk to them.",
+		fin_suite = "To be continued: the ridge of the fifth day, and the Thirst.",
+		avis_codex = "New codex page",
+		bouton_parler = "Talk",
+		bouton_codex = "Codex",
+		bouton_conge = "Take your leave",
+		bouton_fermer = "Close",
+		bouton_suite = "Next",
+		nom_a = "to",
+		nom_recit = "Story",
+		nom_objectif = "Objective",
 	},
 }
 

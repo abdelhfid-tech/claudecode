@@ -51,14 +51,16 @@ test("aucun texte ne contient de guillemets", function()
 	end
 end)
 
-test("l'essai reste court : moins de 150 mots à lire en français", function()
+-- 150 mots pour la première minute ; 200 depuis que l'auteur a voulu plus de contexte à l'écran
+-- (5 décembre 2026). Les répliques du chapitre sont comptées à part (Recit.luau).
+test("l'interface reste courte : moins de 200 mots à lire en français", function()
 	local mots = 0
 	for _, cle in Textes.cles("fr") do
 		if not Textes.estInterface(cle) then
 			mots += Textes.mots(Textes.get("fr", cle))
 		end
 	end
-	vrai(mots < 150, mots .. " mots")
+	vrai(mots < 200, mots .. " mots")
 end)
 
 test("un mot d'interface tient en 4 mots", function()
