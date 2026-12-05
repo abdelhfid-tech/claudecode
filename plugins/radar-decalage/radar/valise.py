@@ -13,7 +13,8 @@ rouge). Ce module dit, pour chaque produit, ce qui est gratuit (rien, ou ce qu'u
 ce que coûte l'arrivée, et ce qui reste.
 
 Calcul d'une pièce, dans la monnaie du pays d'arrivée :
-  valeur en douane V = prix d'achat hors taxe + part du bagage (prix du bagage ÷ kilos × poids de la pièce) ;
+  prix payé = prix d'achat × (1 + TVA du pays d'achat, si elle reste payée faute d'export déclaré) ;
+  valeur en douane V = prix payé + part du bagage (prix du bagage ÷ kilos × poids de la pièce) ;
   droit = V × taux du produit ; taxe parafiscale = V × taux du sens (Maroc seulement) ;
   TVA à l'import = taux × (V + droit + taxe), comptée comme un coût si elle n'est pas récupérable ;
   frais fixes du voyage (déclaration, transitaire, certificat) répartis sur les pièces du sens ;
@@ -37,6 +38,11 @@ from . import settings
 
 def load_config() -> dict[str, Any]:
     return settings.load("valise")
+
+
+def _n(x: float) -> str:
+    """Nombre à la française : 2,5 et non 2.5."""
+    return f"{x:g}".replace(".", ",")
 
 
 def _fmt(x: float, devise: str) -> str:
@@ -75,7 +81,7 @@ def signal(p: dict[str, Any], villes: list[dict[str, Any]], concepts: list[dict[
 def piece(p: dict[str, Any], sens: dict[str, Any], reg: dict[str, Any]) -> dict[str, Any]:
     """Coût rendu, marge et taxes d'une pièce, dans la monnaie d'arrivée (frais fixes non compris)."""
     k = _change(sens, reg)
-    achat = float(p["achat"]) * k
+    achat = float(p["achat"]) * (1 + float(p.get("tva_depart", sens.get("tva_depart", 0)))) * k
     bagage = float(sens.get("prix_bagage", 0)) * k / max(float(sens.get("kg_bagage", 23)), 1) * float(p.get("poids_kg", 0.2))
     v = achat + bagage
     droit = v * float(p.get("droit", 0))
@@ -99,6 +105,33 @@ def verdict(p: dict[str, Any], marge_pct: float, reg: dict[str, Any]) -> tuple[s
     return "à prendre", f"marge de {round(marge_pct)} % après droit, TVA et bagage"
 
 
+def _quantites(calc: list[tuple[dict[str, Any], dict[str, Any]]], sens: dict[str, Any],
+               reg: dict[str, Any]) -> tuple[dict[str, int], float, int]:
+    """Pièces par produit : budget et kilos du bagage partagés à parts égales entre les produits retenus.
+
+    Un produit est retenu s'il n'est pas bloqué et si sa marge, frais fixes du voyage compris, atteint le
+    seuil de test ; retirer un produit répartit les frais fixes sur moins de pièces, d'où la boucle.
+    """
+    budget = float(sens.get("budget", 0)) * _change(sens, reg)        # budget saisi dans la monnaie d'achat
+    kg = float(sens.get("kg_bagage", 23)) * float(sens.get("part_bagage", 1.0))
+    fixes = float(sens.get("frais_fixes", 0))
+    seuil = float(reg.get("seuil_tester", 20))
+    ouverts = [(p, c) for p, c in calc if not p.get("bloque") and c["vente"] and c["marge"] > 0]
+    while True:
+        n = max(len(ouverts), 1)
+        qte = {}
+        for p, c in ouverts:
+            par_budget = math.floor(budget / n / c["achat"]) if c["achat"] else 0
+            par_poids = math.floor(kg / n / float(p.get("poids_kg", 0.2)))
+            qte[p["produit"]] = max(0, min(par_budget, par_poids, int(p.get("qte_max", 10 ** 6))))
+        pieces = sum(qte.values()) or 1
+        trop_faibles = [(p, c) for p, c in ouverts
+                        if 100 * (c["marge"] - (fixes / pieces if qte[p["produit"]] else 0)) / c["vente"] < seuil]
+        if not trop_faibles:
+            return qte, fixes, pieces
+        ouverts = [x for x in ouverts if x not in trop_faibles]
+
+
 def plan(conf: dict[str, Any], villes: list[dict[str, Any]] | None = None, concepts: list[dict[str, Any]] | None = None,
          sens_id: str | None = None) -> list[dict[str, Any]]:
     """Lignes de la valise, sens par sens : calcul d'une pièce, quantité dans le bagage et le budget, verdict."""
@@ -109,18 +142,7 @@ def plan(conf: dict[str, Any], villes: list[dict[str, Any]] | None = None, conce
             continue
         produits = [p for p in conf.get("produit", []) if p.get("sens") == sid]
         calc = [(p, piece(p, sens, reg)) for p in produits]
-        # Quantités : budget et kilos du bagage partagés entre les produits qui ne sont pas bloqués.
-        ouverts = [(p, c) for p, c in calc if not p.get("bloque") and c["marge"] > 0]
-        n = max(len(ouverts), 1)
-        budget = float(sens.get("budget", 0)) * _change(sens, reg)        # budget saisi dans la monnaie d'achat
-        kg = float(sens.get("kg_bagage", 23)) * float(sens.get("part_bagage", 1.0))
-        qte = {}
-        for p, c in ouverts:
-            par_budget = math.floor(budget / n / c["achat"]) if c["achat"] else 0
-            par_poids = math.floor(kg / n / float(p.get("poids_kg", 0.2)))
-            qte[p["produit"]] = max(0, min(par_budget, par_poids, int(p.get("qte_max", 10 ** 6))))
-        pieces = sum(qte.values()) or 1
-        fixes = float(sens.get("frais_fixes", 0))
+        qte, fixes, pieces = _quantites(calc, sens, reg)
         for p, c in calc:
             q = qte.get(p["produit"], 0)
             fixe_piece = fixes / pieces if q else 0.0
@@ -134,6 +156,8 @@ def plan(conf: dict[str, Any], villes: list[dict[str, Any]] | None = None, conce
                 "code_sh": p.get("code_sh", ""), "poids_kg": p.get("poids_kg", 0.2), "devise": dv,
                 "achat": round(c["achat"], 2), "achat_origine": p["achat"], "devise_achat": sens.get("devise_achat", "EUR"),
                 "vente": round(c["vente"], 2), "droit_pct": round(100 * float(p.get("droit", 0)), 1),
+                "droit_sans_preuve_pct": round(100 * float(p["droit_sans_preuve"]), 1) if "droit_sans_preuve" in p else None,
+                "tva_depart_pct": round(100 * float(p.get("tva_depart", sens.get("tva_depart", 0))), 1),
                 "tva_pct": round(100 * float(p.get("tva", sens.get("tva_import", 0.2))), 1),
                 "droit_montant": round(c["droit_montant"], 2), "tva_montant": round(c["tva_montant"], 2),
                 "taxe_montant": round(c["taxe"], 2), "bagage_piece": round(c["bagage"], 2), "frais_fixes_piece": round(fixe_piece, 2),
@@ -167,6 +191,7 @@ def rows(conf: dict[str, Any], villes: list[dict[str, Any]], concepts: list[dict
              "gratuite": s.get("gratuite", ""), "budget": s.get("budget", 0), "devise_achat": s.get("devise_achat", "EUR"),
              "kg_bagage": s.get("kg_bagage", 23), "prix_bagage": s.get("prix_bagage", 0), "frais_fixes": s.get("frais_fixes", 0),
              "tva_recuperable": "oui" if s.get("tva_recuperable") else "non", "seuil_prendre": reg.get("seuil_prendre", 40),
+             "sources": s.get("sources", ""),
              "seuil_tester": reg.get("seuil_tester", 20)} for sid, s in conf.get("sens", {}).items()]
     return sens + produits + etapes
 
@@ -184,8 +209,8 @@ def render(conf: dict[str, Any], lignes: list[dict[str, Any]]) -> str:
                 f"bagage de {sens.get('kg_bagage', 23)} kg à {_fmt(float(sens.get('prix_bagage', 0)), sens.get('devise_achat', 'EUR'))}",
                 f"  gratuité : {sens.get('gratuite', '')}"]
         for r in mine:
-            out.append(f"  [{r['verdict']}] {r['produit']} : {r['qte']} pièces ({r['poids_total_kg']} kg) · achat {_fmt(r['achat'], dv)}, "
-                       f"rendu {_fmt(r['cout_rendu'], dv)} (droit {r['droit_pct']:g} %, TVA {r['tva_pct']:g} %), vente {_fmt(r['vente'], dv)}, "
+            out.append(f"  [{r['verdict']}] {r['produit']} : {r['qte']} pièces ({_n(r['poids_total_kg'])} kg) · achat {_fmt(r['achat'], dv)}, "
+                       f"rendu {_fmt(r['cout_rendu'], dv)} (droit {_n(r['droit_pct'])} %, TVA {_n(r['tva_pct'])} %), vente {_fmt(r['vente'], dv)}, "
                        f"marge {r['marge_pct']} %")
             out.append(f"      {r['pourquoi']}" + (f" · contrôle : {r['controle']}" if r["controle"] else "") + f" · radar : {r['signal']}")
         for i, e in enumerate(sens.get("etapes", []), 1):

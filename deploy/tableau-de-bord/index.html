@@ -26,6 +26,7 @@
   .rd-num, .rd-n { font-variant-numeric: tabular-nums; }
   .rd-muted { color: var(--color-fg-muted); }
   .rd-msg { color: var(--color-fg-muted); padding: var(--cds-pad-md) 0; }
+  .rd-small { font-size: var(--cds-font-size-caption); margin-top: 6px; }
 
   /* En-tête */
   .rd-hero {
@@ -3010,7 +3011,9 @@
       fact("Taxes à l'arrivée", MONNAIE(taxes, r.devise), `droit et TVA ; TVA récupérable : ${r.tva_recuperable}`),
       fact('Marge attendue', MONNAIE(marge, r.devise), `${R.nf0.format(pieces)} pièces vendues, bagage et frais déduits`),
     );
-    el.replaceChildren(top, trio, R.mark(R.node('div', 'rd-muted', `Gratuité : ${r.gratuite}`), 'valise', 'gratuite', w));
+    const parts = [top, trio, R.mark(R.node('div', 'rd-muted', `Gratuité : ${r.gratuite}`), 'valise', 'gratuite', w)];
+    if (r.sources) parts.push(R.mark(R.node('div', 'rd-muted rd-small', `Sources : ${r.sources}`), 'valise', 'sources', w));
+    el.replaceChildren(...parts);
   });
 
   dash.draw('valise-cartes', (el) => {
@@ -3036,8 +3039,9 @@
         return d;
       };
       trio.append(
-        fact('Achat', MONNAIE(r.achat, r.devise), 'achat', r.devise_achat === r.devise ? '' : `${MONNAIE(r.achat_origine, r.devise_achat)} payés`),
-        fact('Rendu', MONNAIE(r.cout_rendu, r.devise), 'cout_rendu', `droit ${r.droit_pct} %, TVA ${r.tva_pct} %`),
+        fact('Achat', MONNAIE(r.achat, r.devise), 'achat', r.devise_achat === r.devise ? ''
+          : `${MONNAIE(r.achat_origine, r.devise_achat)}${Number(r.tva_depart_pct) ? ` + TVA ${NF2.format(r.tva_depart_pct)} %` : ''}`),
+        fact('Rendu', MONNAIE(r.cout_rendu, r.devise), 'cout_rendu', `droit ${NF2.format(r.droit_pct)} %, TVA ${NF2.format(r.tva_pct)} %`),
         fact('Vente', MONNAIE(r.vente, r.devise), 'vente', `marge ${r.marge_pct} %`),
       );
       card.append(top, R.node('div', 'rd-muted', r.categorie || ''), trio);
@@ -3048,12 +3052,13 @@
         return d;
       };
       lignes.append(
-        ligne('Gratuité', r.gratuite || 'aucune', 'gratuite'),
+        ligne('Gratuité', (r.gratuite || 'aucune') + (r.droit_sans_preuve_pct != null && Number(r.droit_sans_preuve_pct) !== Number(r.droit_pct)
+          ? ` (sans preuve d'origine : droit de ${NF2.format(r.droit_sans_preuve_pct)} %)` : ''), 'gratuite'),
         ligne('Prix à l’arrivée', `droit ${MONNAIE(r.droit_montant, r.devise)}, TVA ${MONNAIE(r.tva_montant, r.devise)}, bagage ${MONNAIE(r.bagage_piece, r.devise)}`
           + (Number(r.frais_fixes_piece) ? `, frais du voyage ${MONNAIE(r.frais_fixes_piece, r.devise)}` : '') + ' par pièce', 'cout_rendu'),
         ligne('Rentabilité', r.pourquoi, 'pourquoi'),
       );
-      if (Number(r.qte)) lignes.append(ligne('Dans la valise', `${r.qte} pièces, ${R.nf0.format(Number(r.poids_total_kg) * 10) / 10} kg`, 'qte'));
+      if (Number(r.qte)) lignes.append(ligne('Dans la valise', `${r.qte} pièces, ${NF2.format(Number(r.poids_total_kg))} kg`, 'qte'));
       card.append(lignes);
       if (r.controle) card.append(R.risk(`À l'arrivée : ${r.controle}`, 'valise', 'controle', w));
       card.append(R.mark(R.node('div', 'rd-muted', `Radar : ${r.signal}`), 'valise', 'signal', w));

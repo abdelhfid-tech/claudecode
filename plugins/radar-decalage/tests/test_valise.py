@@ -50,6 +50,21 @@ def test_recoverable_vat_is_paid_but_not_counted_as_a_cost():
     assert c["marge"] == pytest.approx(26)
 
 
+def test_the_buying_country_vat_is_added_when_no_export_is_declared():
+    sans = valise.piece(produit("raquette"), FR_MA, REG)
+    avec = valise.piece(produit("raquette"), {**FR_MA, "tva_depart": 0.2}, REG)
+    public = valise.piece(produit("raquette", tva_depart=0), {**FR_MA, "tva_depart": 0.2}, REG)
+    assert avec["achat"] == pytest.approx(120) and sans["achat"] == public["achat"] == 100
+    assert avec["droit_montant"] > sans["droit_montant"]          # la TVA payée entre dans la valeur en douane
+
+
+def test_the_duty_without_proof_of_origin_is_reported_next_to_the_preferential_one():
+    c = conf(produit("babouches", "maroc_france", achat=90, vente=39, droit=0, droit_sans_preuve=0.08))
+    r = valise.plan(c, sens_id="maroc_france")[0]
+    assert r["droit_pct"] == 0 and r["droit_sans_preuve_pct"] == 8
+    assert valise.plan(conf(produit("raquette")), sens_id="france_maroc")[0]["droit_sans_preuve_pct"] is None
+
+
 def test_verdict_follows_the_thresholds_and_a_rule_blocks_whatever_the_margin():
     assert valise.verdict({}, 55, REG)[0] == "à prendre"
     assert valise.verdict({}, 30, REG) == ("à tester", "marge de 30 % : un petit lot d'abord")
@@ -80,6 +95,13 @@ def test_fixed_trip_fees_are_spread_over_the_pieces_and_lower_the_margin():
 def test_a_product_sold_below_its_landed_cost_gets_no_piece():
     r = valise.plan(conf(produit("gourde", achat=45, vente=650, poids=0.6)), sens_id="france_maroc")[0]
     assert r["marge"] < 0 and r["qte"] == 0 and r["verdict"] == "à éviter" and r["frais_fixes_piece"] == 0
+
+
+def test_a_product_under_the_test_threshold_takes_no_room_in_the_bag():
+    c = conf(produit("bijoux", achat=1.5, vente=79, droit=0.025, poids=0.02), produit("gourde", achat=45, vente=650, droit=0.025, poids=0.6))
+    lignes = {r["produit"]: r for r in valise.plan(c, sens_id="france_maroc")}
+    assert lignes["gourde"]["verdict"] == "à éviter" and lignes["gourde"]["qte"] == 0
+    assert lignes["bijoux"]["qte"] > 0
 
 
 def test_the_plan_keeps_each_direction_apart_and_sorts_by_verdict():
