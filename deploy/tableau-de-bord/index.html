@@ -3012,6 +3012,7 @@
       fact('Marge attendue', MONNAIE(marge, r.devise), `${R.nf0.format(pieces)} pièces vendues, bagage et frais déduits`),
     );
     const parts = [top, trio, R.mark(R.node('div', 'rd-muted', `Gratuité : ${r.gratuite}`), 'valise', 'gratuite', w)];
+    if (r.canal) parts.push(R.mark(R.node('div', 'rd-muted', `Où vendre : ${r.canal}`), 'valise', 'canal', w));
     if (r.sources) parts.push(R.mark(R.node('div', 'rd-muted rd-small', `Sources : ${r.sources}`), 'valise', 'sources', w));
     el.replaceChildren(...parts);
   });

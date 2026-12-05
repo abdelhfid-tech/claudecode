@@ -40,8 +40,8 @@ tva_depart = 0.20       # TVA française payée sur la facture : l'éviter deman
 taxe_parafiscale = 0.0025   # taxe parafiscale à l'importation, 0,25 % de la valeur en douane
 tva_import = 0.20
 tva_recuperable = false     # vrai seulement si la société du magasin déduit la TVA payée en douane
-commission = 0.0            # vente au magasin ; Jumia ajoute 15 à 17 % (voir config/achats.toml)
-canal = "magasin de Fès (Jumia possible)"
+commission = 0.0            # vente au magasin ; Jumia ajoute 15 à 17 % et 4 à 6 DH par commande (voir config/achats.toml)
+canal = "magasin de Fès, Instagram et WhatsApp avec paiement à la livraison (livraison payée par le client, environ 35 DH) ; Jumia seulement pour les raquettes et les tote bags"
 frais_fixes = 850           # DH par voyage : déclaration en détail par un transitaire (500, hypothèse sans source) + un contrôle de conformité (350 DH HT, Bureau Veritas)
 gratuite = "aucune pour une marchandise à revendre : ni franchise de voyageur, ni déclaration orale au Maroc. Droit nul seulement pour une marchandise d'origine européenne prouvée (déclaration d'origine du vendeur sur la facture, sous 6 000 €) ; sinon le droit commun : 2,5 % (bijoux, articles de sport, livres, gourdes) à 30 % (accessoires, sacs, vaisselle)"
 gratuite_piece = "aucune : fabriqué hors d'Europe, droit et TVA dus"
@@ -73,8 +73,9 @@ tva_depart = 0.0        # prix payés à l'artisan, tels quels
 taxe_parafiscale = 0.0
 tva_import = 0.20
 tva_recuperable = false     # micro-entreprise en franchise de TVA : la TVA payée en douane est un coût
-commission = 0.12           # vente en ligne en France : hypothèse, à remplacer par le canal choisi
-canal = "vente en ligne et marchés en France"
+commission = 0.15           # Amazon.fr, catalogue général : 15 % (maison, chaussures, sacs, linge de maison ; sell.amazon.fr/tarifs, vu le 05/12/2026)
+frais_vente = 0.99          # € HT par article vendu, plan Individuel (moins de 40 ventes par mois)
+canal = "Amazon.fr, catalogue général (Etsy et Amazon Handmade interdisent la revente) ; Instagram avec lien de paiement (environ 2 % de frais) ; vente en gros aux boutiques (Ankorstore)"
 frais_fixes = 40            # € par voyage : déclaration d'export par un transitaire et preuve d'origine (hypothèse sans source)
 gratuite = "droit de douane nul pour un produit d'origine marocaine prouvée (préférence UE–Maroc depuis le 01/03/2000) ; sans preuve, 2,7 à 12 % selon le produit. TVA de 20 % toujours due. La franchise des voyageurs (430 € en avion) ne couvre pas une marchandise à revendre ; sous 1 000 €, la déclaration peut être orale"
 gratuite_piece = "droit nul si l'origine marocaine est prouvée ; TVA due"
@@ -91,7 +92,7 @@ etapes = [
 
 # ------------------------------------------------------------------ produits
 # Par produit : sens, produit, categorie, code_sh (position tarifaire), poids_kg, achat, vente, droit
-# (taux à l'arrivée), droit_sans_preuve (droit si l'origine préférentielle n'est pas prouvée), tva (si
+# (taux à l'arrivée), frais_vente (frais fixes du canal par vente, monnaie d'arrivée), droit_sans_preuve (droit si l'origine préférentielle n'est pas prouvée), tva (si
 # différente du sens), tva_depart (si différente du sens), commission (si différente), gratuite (si
 # différente de « gratuite_piece » du sens), controle (ce que la douane ou la loi demande), bloque (raison
 # pour laquelle le produit est à éviter quelle que soit la marge), tendance (sujet du relevé villes) ou

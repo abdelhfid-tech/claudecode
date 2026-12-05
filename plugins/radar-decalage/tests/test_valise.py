@@ -1,5 +1,6 @@
 """Valise : marchandises à prendre dans l'avion et à déclarer à l'arrivée, dans les deux sens."""
 
+import re
 import tomllib
 from pathlib import Path
 
@@ -63,6 +64,11 @@ def test_the_duty_without_proof_of_origin_is_reported_next_to_the_preferential_o
     r = valise.plan(c, sens_id="maroc_france")[0]
     assert r["droit_pct"] == 0 and r["droit_sans_preuve_pct"] == 8
     assert valise.plan(conf(produit("raquette")), sens_id="france_maroc")[0]["droit_sans_preuve_pct"] is None
+
+
+def test_a_fixed_fee_per_sale_adds_to_the_channel_commission():
+    c = valise.piece(produit("babouches", "maroc_france", achat=100, vente=40, droit=0), {**MA_FR, "frais_vente": 0.99}, REG)
+    assert c["commission_montant"] == pytest.approx(4.99)      # 10 % de 40 € + 0,99 €
 
 
 def test_verdict_follows_the_thresholds_and_a_rule_blocks_whatever_the_margin():
@@ -167,4 +173,5 @@ def test_blocked_shipped_products_are_never_recommended():
 
 def test_the_shipped_settings_hold_no_personal_data():
     text = (ROOT / "config" / "valise.toml").read_text(encoding="utf-8").lower()
-    assert not any(k in text for k in ("sarl", "téléphone", "whatsapp", "@", "claude.ai/artifact"))
+    assert not any(k in text for k in ("sarl", "téléphone", "@", "claude.ai/artifact"))
+    assert not re.search(r"\+212|\+33|\b0[5-7](?:[ .]?\d{2}){4}\b", text)     # aucun numéro de téléphone

@@ -18,7 +18,7 @@ Calcul d'une pièce, dans la monnaie du pays d'arrivée :
   droit = V × taux du produit ; taxe parafiscale = V × taux du sens (Maroc seulement) ;
   TVA à l'import = taux × (V + droit + taxe), comptée comme un coût si elle n'est pas récupérable ;
   frais fixes du voyage (déclaration, transitaire, certificat) répartis sur les pièces du sens ;
-  marge = prix de vente − commission du canal − coût rendu.
+  marge = prix de vente − commission du canal (pourcentage + frais fixes par vente) − coût rendu.
 Verdict : « à éviter » si une règle bloque le produit ou si la marge est sous le seuil de test ; « à tester »
 entre les deux seuils ; « à prendre » au-dessus. Les prix sont des hypothèses sourcées quand c'est possible :
 à remplacer par les vôtres. Le signal du radar (tendance installée à Paris, produit cherché à Fès) est
@@ -90,7 +90,7 @@ def piece(p: dict[str, Any], sens: dict[str, Any], reg: dict[str, Any]) -> dict[
     tva_cout = 0.0 if sens.get("tva_recuperable") else tva
     cout = v + droit + taxe + tva_cout
     vente = float(p["vente"])
-    commission = vente * float(p.get("commission", sens.get("commission", 0)))
+    commission = vente * float(p.get("commission", sens.get("commission", 0))) + float(p.get("frais_vente", sens.get("frais_vente", 0)))
     return {"achat": achat, "bagage": bagage, "valeur_douane": v, "droit_montant": droit, "taxe": taxe, "tva_montant": tva,
             "cout_rendu": cout, "vente": vente, "commission_montant": commission, "marge": vente - commission - cout}
 
@@ -191,7 +191,7 @@ def rows(conf: dict[str, Any], villes: list[dict[str, Any]], concepts: list[dict
              "gratuite": s.get("gratuite", ""), "budget": s.get("budget", 0), "devise_achat": s.get("devise_achat", "EUR"),
              "kg_bagage": s.get("kg_bagage", 23), "prix_bagage": s.get("prix_bagage", 0), "frais_fixes": s.get("frais_fixes", 0),
              "tva_recuperable": "oui" if s.get("tva_recuperable") else "non", "seuil_prendre": reg.get("seuil_prendre", 40),
-             "sources": s.get("sources", ""),
+             "sources": s.get("sources", ""), "canal": s.get("canal", ""),
              "seuil_tester": reg.get("seuil_tester", 20)} for sid, s in conf.get("sens", {}).items()]
     return sens + produits + etapes
 
