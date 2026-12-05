@@ -159,6 +159,33 @@ Recit.OBJECTIFS = {
 	mirage = { fr = "Dissiper le Mirage qui miroite aux rochers", en = "Dispel the Mirage shimmering by the rocks" },
 } :: { [string]: Texte }
 
+-- Où mène chaque quête, pour la mini-carte et la boussole : un personnage (qui), ou un point du sol.
+Recit.CIBLES = {
+	conseil = { qui = "rafi" },
+	lisiere = { x = 0, z = -10 },
+	dunes = { x = 0, z = -88 }, -- la lumière
+	mirage = { x = 0, z = -60 }, -- les rochers, où surgissent les chimères
+} :: { [string]: { qui: string?, x: number?, z: number? } }
+
+-- La boussole des étoiles du jeu (D.STARS) : huit caps, chacun nommé par l'étoile qui s'y lève ou
+-- s'y couche, de l'est dans le sens des aiguilles d'une montre. L'étoile vers laquelle mène la
+-- quête s'allume. Noms en lettres latines seulement : pas d'écriture arabe avant l'essai de rendu.
+-- Dans l'essai, -Z (la lumière, et au-delà le Shâm) est le nord-ouest : on marche vers le coucher
+-- d'al-'Ayyûq.
+Recit.ETOILES = {
+	{ dir = { fr = "est", en = "east" }, nom = { fr = "Lever d'an-Nasr at-Tâ'ir", en = "Rising of an-Nasr at-Ta'ir" } },
+	{ dir = { fr = "sud-est", en = "south-east" }, nom = { fr = "Lever d'al-'Aqrab", en = "Rising of al-'Aqrab" } },
+	{ dir = { fr = "sud", en = "south" }, nom = { fr = "Suhayl", en = "Suhayl" } },
+	{ dir = { fr = "sud-ouest", en = "south-west" }, nom = { fr = "Coucher d'al-'Aqrab", en = "Setting of al-'Aqrab" } },
+	{ dir = { fr = "ouest", en = "west" }, nom = { fr = "Coucher d'an-Nasr at-Tâ'ir", en = "Setting of an-Nasr at-Ta'ir" } },
+	{ dir = { fr = "nord-ouest", en = "north-west" }, nom = { fr = "Coucher d'al-'Ayyûq", en = "Setting of al-'Ayyuq" } },
+	{ dir = { fr = "nord", en = "north" }, nom = { fr = "al-Jady", en = "al-Jady" } },
+	{ dir = { fr = "nord-est", en = "north-east" }, nom = { fr = "Lever d'al-'Ayyûq", en = "Rising of al-'Ayyuq" } },
+} :: { { dir: Texte, nom: Texte } }
+-- Sans quête, la boussole dit ce que dit le jeu.
+Recit.ETOILES_REPERE = { fr = "al-Jady au nord, Suhayl au sud", en = "al-Jady to the north, Suhayl to the south" } :: Texte
+Recit.CAP_DEVANT = 315 -- le cap de -Z, en degrés (0 : nord, 90 : est)
+
 -- Le codex : les feuillets du jeu que le chapitre donne à lire.
 Recit.CODEX = {
 	qaqa_bio = {
@@ -321,6 +348,22 @@ end
 -- Le cap (rotation autour de Y, -Z vers l'avant comme CFrame.lookAt) pour regarder de (x, z) vers v.
 function Recit.cap(x: number, z: number, v: { x: number, z: number }): number
 	return math.atan2(-(v.x - x), -(v.z - z))
+end
+
+-- Le cap, en degrés (0 : nord, 90 : est), d'un pas (dx, dz) sur le sol de l'essai.
+function Recit.capVers(dx: number, dz: number): number
+	return (Recit.CAP_DEVANT + math.deg(math.atan2(dx, -dz))) % 360
+end
+
+-- Le rang (1 à 8) de l'étoile de la boussole vers laquelle va un pas (dx, dz).
+function Recit.etoileVers(dx: number, dz: number): number
+	return math.floor((Recit.capVers(dx, dz) - 90) / 45 + 0.5) % 8 + 1
+end
+
+-- Où se tient l'étoile de rang i sur le bord de la mini-carte, qui a -Z en haut : un angle en
+-- radians, compté depuis le haut dans le sens des aiguilles d'une montre.
+function Recit.angleEtoile(i: number): number
+	return math.rad((90 + 45 * (i - 1) - Recit.CAP_DEVANT) % 360)
 end
 
 -- Toutes les étapes d'une scène, suites des choix comprises (pour les tests).

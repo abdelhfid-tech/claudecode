@@ -1406,4 +1406,9 @@ function Dialogue.occupe(): boolean
 	return parle or codexOuvert
 end
 
+-- Pour la mini-carte : la quête en cours (une clé de Recit.OBJECTIFS), ou rien.
+function Dialogue.objectif(): string?
+	return objectifId
+end
+
 return Dialogue

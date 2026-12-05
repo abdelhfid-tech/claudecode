@@ -55,6 +55,8 @@ local function textes(): { { quoi: string, t: Recit.Texte } }
 	ajouter("OBJECTIFS", Recit.OBJECTIFS)
 	ajouter("CODEX", Recit.CODEX)
 	ajouter("PERSONNAGES", Recit.PERSONNAGES)
+	ajouter("ETOILES", Recit.ETOILES)
+	ajouter("ETOILES_REPERE", Recit.ETOILES_REPERE)
 	return liste
 end
 
@@ -245,6 +247,39 @@ test("la tête de la colonne attend en vue, puis revient au-devant des témoins"
 	end
 	for _, q in Recit.CHEMIN_TETE do
 		vrai(q.x > l.xMin and q.x < l.xMax and q.z > l.zMin and q.z < l.zMax, "le chemin sort des limites")
+	end
+end)
+
+test("chaque quête mène quelque part : un personnage du camp, ou un point dans les limites", function()
+	for id in Recit.OBJECTIFS do
+		local c = Recit.CIBLES[id]
+		vrai(c, id .. " n'a pas de cible")
+		if c.qui then
+			vrai(Recit.PERSONNAGES[c.qui], id .. " : personnage " .. c.qui)
+		else
+			local l = Camp.LIMITES
+			vrai(c.x > l.xMin and c.x < l.xMax and c.z > l.zMin and c.z < l.zMax, id .. " : cible hors limites")
+		end
+	end
+end)
+
+-- La boussole des étoiles du jeu : huit caps, de l'est dans le sens des aiguilles d'une montre.
+test("la boussole : on marche vers la lumière au coucher d'al-'Ayyûq, al-Jady au nord", function()
+	egal(#Recit.ETOILES, 8, "étoiles")
+	egal(Recit.ETOILES[Recit.etoileVers(0, -1)].dir.fr, "nord-ouest", "vers la lumière")
+	egal(Recit.ETOILES[Recit.etoileVers(0, 1)].dir.fr, "sud-est", "vers le camp")
+	egal(Recit.ETOILES[Recit.etoileVers(1, 0)].dir.fr, "nord-est", "vers +X")
+	egal(Recit.ETOILES[Recit.etoileVers(-1, 0)].dir.fr, "sud-ouest", "vers -X")
+	egal(Recit.ETOILES[Recit.etoileVers(1, -1)].dir.fr, "nord", "en haut à droite de la carte")
+	egal(Recit.ETOILES[7].nom.fr, "al-Jady", "le nord")
+	egal(Recit.ETOILES[3].nom.fr, "Suhayl", "le sud")
+	-- Sur la carte, -Z est en haut : l'étoile du nord-ouest y est, le nord un huitième de tour à droite.
+	vrai(math.abs(Recit.angleEtoile(6)) < 1e-9, "nord-ouest en haut")
+	vrai(math.abs(Recit.angleEtoile(7) - math.pi / 4) < 1e-9, "nord en haut à droite")
+	for i = 1, 8 do
+		-- Un pas dans la direction où l'étoile i est dessinée allume bien l'étoile i.
+		local a = Recit.angleEtoile(i)
+		egal(Recit.etoileVers(math.sin(a), -math.cos(a)), i, "étoile " .. i)
 	end
 end)
 

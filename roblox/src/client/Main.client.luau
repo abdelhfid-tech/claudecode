@@ -1,7 +1,7 @@
 -- ISNAD sur Roblox, tranche d'essai : ce que voit et touche le joueur.
 -- Légendes en machine à écrire, éclair DÉVOILÉ, invitation d'un ami, écran d'attente pendant le
 -- départ de la caravane, course (module Course), combat au tour par tour (module Bataille), vent
--- et duff (module Sons, avec un bouton Musique).
+-- et duff (module Sons, avec un bouton Musique), mini-carte et boussole des étoiles (module Carte).
 -- Aucune discussion libre.
 
 local Players = game:GetService("Players")
@@ -193,10 +193,16 @@ local boutonInviter = H.bouton("Inviter", t("inviter"), "vert", coinDroit, 19)
 boutonInviter.LayoutOrder = 2
 boutonInviter.Size = UDim2.fromOffset(190, 52)
 
+-- La mini-carte et la boussole des étoiles, sous les boutons (module Carte, monté plus bas).
+local boussole: Frame? = nil
+
 -- Sous la barre de Roblox : la marge du haut est en vrais pixels, l'échelle la divise.
 local function placerHaut()
 	local haut = (GuiService:GetGuiInset().Y + 10) / echelle.Scale
 	coinDroit.Position = UDim2.new(1, -16, 0, haut)
+	if boussole then
+		boussole.Position = UDim2.new(1, -16, 0, haut + 68)
+	end
 	cadreLegende.Position = UDim2.new(0.5, 0, 0, haut + 66)
 	avis.Position = UDim2.new(0.5, 0, 0, haut + 150)
 end
@@ -481,6 +487,15 @@ else
 		raconter = raconter,
 		avis = montrerTexte,
 	})
+	-- La mini-carte et la boussole des étoiles du jeu : où l'on est, où mène la quête.
+	local Carte = require(script.Parent:WaitForChild("Carte"))
+	boussole = Carte.demarrer({
+		langue = langue,
+		parent = racine,
+		objectif = Dialogue.objectif,
+		occupe = Dialogue.occupe,
+	})
+	placerHaut()
 	-- La file de chameaux qui passe au loin, derrière la lumière.
 	local Horizon = require(script.Parent:WaitForChild("Horizon"))
 	Horizon.demarrer()

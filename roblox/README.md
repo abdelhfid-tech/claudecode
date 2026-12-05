@@ -84,6 +84,15 @@ coupé, on n'en a réécrit ni inventé aucune. Le joueur est un témoin de la c
 un Compagnon. La démo web lit le même fichier (`node outils/recit-vers-demo.js` le recopie,
 `--verifier` contrôle la copie).
 
+**La carte et les étoiles** (`src/client/Carte.luau`), en haut à droite sous les boutons, comme
+dans le jeu : la carte autour de toi, la lumière toujours en haut, avec les tentes, les chameaux, le
+feu, les gens du camp (une lueur pour les Compagnons) et les autres témoins ; la quête en or (un
+losange qui clignote, ou une flèche au bord quand elle est loin). Sur l'anneau, les huit étoiles de
+la boussole du jeu : celle vers laquelle mène la quête s'allume, et son nom s'écrit dessous (vers
+la lumière, « Coucher d'al-'Ayyûq », nord-ouest). Sans quête : « al-Jady au nord, Suhayl au sud ».
+Les noms sont en lettres latines, sans écriture arabe. Le cadran se cache pendant le combat, les
+scènes et le codex.
+
 **L'habillage** reprend le look des jeux Roblox populaires, aux couleurs andalouses (indigo, or,
 brique, crème) : police Fredoka One pour les titres et les boutons, Nunito pour la lecture, gros
 contour sombre, boutons en relief. L'interface est dessinée pour un écran de 1000 × 640, puis mise à
@@ -202,6 +211,11 @@ Dans Studio :
       attendent au-delà de la lumière ; la ligne de Dirâr arrive un peu après la lisière.
 - [ ] On ne passe pas à travers les gens du camp, et la caméra ne rentre pas dedans. Après le
       Mirage, les quatre reviennent vers les témoins et Al-Qa'qâ' parle devant eux.
+- [ ] La carte et les étoiles, en haut à droite : le disque est bien rond (rien ne dépasse), la
+      flèche blanche tourne avec toi, la lumière reste en haut ; au camp, le losange d'or est sur
+      Râfi' ; à la lisière, le cercle doré clignote ; en marche, l'étoile allumée est « Coucher
+      d'al-'Ayyûq ». Le cadran disparaît en combat, pendant les scènes et dans le codex, et ne
+      couvre ni la légende ni les boutons sur téléphone.
 - [ ] **Rejouer** ramène tout le monde au camp, et les personnages à leur place.
 - [ ] Un joueur qui découvre le jeu obtient son premier DÉVOILÉ au premier tour du combat (ligne
       `étape 4 (PremierDevoile) après … s` dans *Output* ; le compteur inclut maintenant le temps
@@ -270,6 +284,7 @@ roblox/
 │       ├── Main.client.luau  légendes, boutons, éclair DÉVOILÉ, invitation
 │       ├── Habillage.luau    couleurs, polices, panneaux et boutons de l'interface
 │       ├── Dialogue.luau     fenêtre de dialogue, carte de titre, citation, quête, codex
+│       ├── Carte.luau        la mini-carte et la boussole des étoiles
 │       ├── Bataille.luau     écran de combat : frise, commandes, étiquettes, effets
 │       ├── Course.luau       courir, vue élargie, sable sous les pieds
 │       ├── Sons.luau         le vent, le duff, les effets ; le bouton Musique
