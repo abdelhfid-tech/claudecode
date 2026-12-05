@@ -83,6 +83,7 @@ python3 -m radar assortiment --famille cuisine    familles du magasin : en avant
 python3 -m radar fiche theiere --hors-ligne       un produit : Fès, Casablanca, Maroc et trois notes (sans --hors-ligne : 5 requêtes au plus)
 python3 -m radar commande --saison ramadan --budget 15000   commande d'une saison : prix conseillés, budget, pièces à vendre
 python3 -m radar achats                          première commande : produits gagnants, pièces Jumia et magasin, où acheter
+python3 -m radar valise                          dans l'avion, France → Maroc et Maroc → France : gratuité, droit, TVA, marge (--sens, --json)
 python3 -m radar ventes --importer ventes.csv     ventes du magasin : réassortir, revoir, garder, sortir
 python3 -m radar pros --contacte clinique --nom "Clinique X" --reponse plus-tard   noter un appel (sans option : qui appeler cette semaine)
 python3 -m radar idee "bougie sculptee" --note TikTok   une idée de produit, cherchée au relevé du lundi suivant

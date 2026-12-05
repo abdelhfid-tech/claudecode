@@ -35,6 +35,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import achats as achats_mod
+from . import valise as valise_mod
 from . import __version__, analysis, assortiment, demande, health, incitations, initiatives, instantane, paths
 from . import produits as produits_mod
 from . import reactive, scores, settings
@@ -100,6 +101,9 @@ JEUX: dict[str, tuple[str, str, str]] = {
     "achats": ("Achats : Jumia et magasin", "Produits gagnants de la première commande : pièces pour Jumia (tout le Maroc) "
                "et pour le magasin (Fès, retrait sur place), coût, prix, marge, où acheter (Casablanca, Fès, Aubervilliers).",
                "radar achats (config/achats.toml, profil, coûts de l'espace) d'après le relevé assortiment"),
+    "valise": ("Dans la valise", "Marchandises à prendre dans l'avion et à déclarer à l'arrivée, dans les deux sens (France → Maroc, "
+               "Maroc → France) : gratuité, droit et TVA à l'arrivée, bagage, marge et verdict par produit, puis les étapes.",
+               "radar valise (config/valise.toml), signal du relevé villes et assortiment"),
     "etat": ("État des jeux", "Date du relevé, nombre de jours relevés et nombre de lignes de chaque jeu.", "radar export"),
 }
 
@@ -551,6 +555,7 @@ def build(store: RawStore, today: date, runs: list[dict[str, Any]], precedent: d
     jeux["candidats"] = _etape("candidats", lambda: candidats(vue, today))
     jeux["sante"] = _etape("sante", lambda: sante(runs, today))
     jeux["achats"] = _etape("achats", lambda: achats_mod.pour_le_tableau(vue, today, mag))
+    jeux["valise"] = _etape("valise", lambda: valise_mod.pour_le_tableau(jeux))
 
     releves, jours = _releves(vue)
     data_days = [d for d in releves.values() if d]

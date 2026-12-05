@@ -14,6 +14,7 @@ Le magasin
   assortiment  familles d'un commerce de Fès : à mettre en avant, tester, vendre en ligne ou réduire
   commande     commande d'une saison : prix conseillés, répartition du budget, pièces à vendre
   achats       première commande : produits gagnants, pièces pour Jumia et pour le magasin, où acheter
+  valise       dans l'avion, dans les deux sens : produits à déclarer, gratuité, droit et TVA, marge, verdict
   ventes       ventes du magasin : importer un fichier, puis réassortir, revoir, garder ou sortir
   fiche        fiche d'un produit à la demande : Fès, Casablanca, Maroc et les trois notes
   pros         professionnels de Fès à appeler cette semaine ; noter un appel

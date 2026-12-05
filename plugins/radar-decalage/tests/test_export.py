@@ -49,7 +49,13 @@ COLONNES = {
                "pourquoi_canal", "qte_jumia", "qte_magasin", "qte", "colis", "cout_dh", "prix_dh", "cout_source", "montant_dh",
                "a_vendre", "marge_pct", "commission_jumia_pct", "frais_jumia_dh", "marge_jumia_pct", "zone", "zones", "aubervilliers",
                "aubervilliers_texte", "a_verifier", "raison_ecart", "capital_dh", "budget_dh", "depense_dh", "reserve_dh"},
+    "valise": {"genre", "sens", "sens_label", "devise", "gratuite", "budget", "devise_achat", "kg_bagage", "prix_bagage",
+               "tva_recuperable"},
 }
+# Colonnes des lignes « produit » et « étape » du jeu valise (la première ligne est un sens).
+VALISE_PRODUIT = {"genre", "sens", "produit", "categorie", "devise", "achat", "achat_origine", "devise_achat", "vente", "droit_pct",
+                  "tva_pct", "droit_montant", "tva_montant", "bagage_piece", "frais_fixes_piece", "cout_rendu", "marge_pct",
+                  "qte", "poids_total_kg", "achat_total", "taxes_total", "gratuite", "controle", "verdict", "pourquoi", "signal"}
 PRIVES = {"marques", "idees", "liens", "fournisseurs"}   # jeux privés que la page sait afficher s'ils existent (jamais dans le dépôt)
 
 ASSORT = {
@@ -189,6 +195,10 @@ def test_every_dataset_is_written_with_the_columns_the_page_reads(tmp_path, conf
         assert rows, f"{jeu} vide sur le relevé synthétique"
         missing = cols - set(rows[0])
         assert not missing, f"{jeu} : colonnes manquantes {missing}"
+    valise = read(out, "valise")["rows"]
+    for genre, cols in (("produit", VALISE_PRODUIT), ("étape", {"genre", "sens", "ordre", "etape"})):
+        ligne = next(r for r in valise if r["genre"] == genre)
+        assert not cols - set(ligne), f"valise ({genre}) : colonnes manquantes {cols - set(ligne)}"
     meta = {m["label"]: m["value"] for m in read(out, "concepts")["meta"]}
     assert meta["Relevé"] == DAY2.isoformat() and "Jour de l'export" in meta
     assert all("def " not in str(m["value"]) for m in read(out, "classement")["meta"])     # plus de code source recopié

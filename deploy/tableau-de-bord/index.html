@@ -1035,6 +1035,28 @@
       </div>
     </section>
 
+    <section class="rd-sec" id="valise">
+      <div class="rd-head">
+        <span class="rd-eyebrow">Dans la valise</span>
+        <h2 class="rd-h2">À prendre dans l'avion, et à déclarer à l'arrivée</h2>
+        <p class="rd-sub">Dans les deux sens. Une marchandise à revendre n'a droit à aucune franchise de voyageur : elle se déclare au couloir rouge. Pour chaque produit : ce qui est gratuit, ce que coûte l'arrivée (droit, TVA, bagage) et ce qui reste à la vente.</p>
+      </div>
+      <div class="rd-chips" role="group" aria-label="Choisir le sens du voyage">
+        <button type="button" class="rd-chip" data-sens="france_maroc" aria-pressed="true">France → Maroc</button>
+        <button type="button" class="rd-chip" data-sens="maroc_france" aria-pressed="false">Maroc → France</button>
+      </div>
+      <div class="rd-card rd-c dash-skeleton" data-draw="valise-sens" data-source="valise"></div>
+      <div class="rd-grid dash-skeleton" data-draw="valise-cartes" data-source="valise" style="margin-top:12px"></div>
+      <details class="rd-fold">
+        <summary>Les produits à éviter dans ce sens, et pourquoi</summary>
+        <ul class="rd-out dash-skeleton" data-draw="valise-eviter" data-source="valise"></ul>
+      </details>
+      <div class="rd-card" style="margin-top:12px">
+        <h3>Les étapes, du départ à l'arrivée</h3>
+        <ol class="rd-list-n dash-skeleton" data-draw="valise-etapes" data-source="valise"></ol>
+      </div>
+    </section>
+
     <section class="rd-sec" id="fournisseurs" data-prive="fournisseurs" hidden>
       <div class="rd-head">
         <span class="rd-eyebrow">Jeu privé</span>
@@ -2935,5 +2957,140 @@
   dash.onData(() => {
     const st = dash.data('fournisseurs').status;
     if (st !== fournisseursVus) { fournisseursVus = st; dash.draw('achats-cartes'); }
+  });
+</script>
+
+<script>
+  // Valise : marchandises à prendre dans l'avion et à déclarer à l'arrivée, dans les deux sens.
+  window.rd.sens = 'france_maroc';
+  const NF2 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
+  const MONNAIE = (v, devise) => {
+    const n = Number(v) || 0;
+    const txt = Math.abs(n) < 10 && Math.round(n) !== n ? NF2.format(n) : window.rd.nf0.format(Math.round(n));
+    return `${txt}${devise === 'DH' ? ' DH' : ' €'}`;
+  };
+  const valiseRows = (genre) => (dash.data('valise').data || []).filter((r) => r.genre === genre && r.sens === window.rd.sens);
+
+  for (const b of document.querySelectorAll('[data-sens]')) {
+    b.addEventListener('click', () => {
+      window.rd.sens = b.dataset.sens;
+      for (const o of document.querySelectorAll('[data-sens]')) o.setAttribute('aria-pressed', String(o === b));
+      for (const n of ['valise-sens', 'valise-cartes', 'valise-eviter', 'valise-etapes']) dash.draw(n);
+    });
+  }
+
+  dash.draw('valise-sens', (el) => {
+    const R = window.rd;
+    const s = R.ready(el, ['valise']);
+    if (s === 'loading') return;
+    if (s !== 'ok') { R.message(el, "La valise n'a pas pu être chargée."); return; }
+    const r = valiseRows('sens')[0];
+    if (!r) { R.message(el, 'Aucun réglage pour ce sens (config/valise.toml).'); return; }
+    const w = R.where({ genre: 'sens', sens: r.sens });
+    const prods = valiseRows('produit');
+    const somme = (k) => prods.reduce((t, x) => t + (Number(x[k]) || 0), 0);
+    const kg = somme('poids_total_kg');
+    const achat = somme('achat_total');
+    const taxes = somme('taxes_total');
+    const pieces = somme('qte');
+    const marge = prods.reduce((t, x) => t + (Number(x.qte) || 0) * (Number(x.marge) || 0), 0);
+    const top = R.node('div', 'rd-c-top');
+    top.append(R.node('strong', '', r.sens_label));
+    const trio = R.node('dl', 'rd-trio');
+    const fact = (k, v, sub) => {
+      const d = R.node('div');
+      const dd = R.node('dd');
+      dd.append(R.node('b', '', v));
+      if (sub) dd.append(R.node('span', '', sub));
+      d.append(R.node('dt', '', k), dd);
+      return d;
+    };
+    trio.append(
+      fact('Achats', MONNAIE(achat, r.devise_achat), `budget ${MONNAIE(r.budget, r.devise_achat)}, ${R.nf0.format(Math.round(kg))} kg sur ${r.kg_bagage}`),
+      fact("Taxes à l'arrivée", MONNAIE(taxes, r.devise), `droit et TVA ; TVA récupérable : ${r.tva_recuperable}`),
+      fact('Marge attendue', MONNAIE(marge, r.devise), `${R.nf0.format(pieces)} pièces vendues, bagage et frais déduits`),
+    );
+    el.replaceChildren(top, trio, R.mark(R.node('div', 'rd-muted', `Gratuité : ${r.gratuite}`), 'valise', 'gratuite', w));
+  });
+
+  dash.draw('valise-cartes', (el) => {
+    const R = window.rd;
+    const s = R.ready(el, ['valise']);
+    if (s === 'loading') return;
+    if (s !== 'ok') { R.message(el, "La valise n'a pas pu être chargée."); return; }
+    const rows = valiseRows('produit').filter((r) => r.verdict !== 'à éviter');
+    if (!rows.length) { R.message(el, 'Aucun produit à prendre ou à tester dans ce sens.'); return; }
+    const TONE = { 'à prendre': 'ok', 'à tester': 'a', 'à éviter': 'bad' };
+    el.replaceChildren(...rows.map((r) => {
+      const w = R.where({ genre: 'produit', sens: r.sens, produit: r.produit });
+      const card = R.node('article', 'rd-card rd-c');
+      const top = R.node('div', 'rd-c-top');
+      top.append(R.mark(R.node('strong', '', r.produit), 'valise', 'produit', w), R.mark(R.pill(r.verdict, TONE[r.verdict] || ''), 'valise', 'verdict', w));
+      const trio = R.node('dl', 'rd-trio');
+      const fact = (k, v, field, sub) => {
+        const d = R.node('div');
+        const dd = R.node('dd');
+        dd.append(R.mark(R.node('b', '', v), 'valise', field, w));
+        if (sub) dd.append(R.node('span', '', sub));
+        d.append(R.node('dt', '', k), dd);
+        return d;
+      };
+      trio.append(
+        fact('Achat', MONNAIE(r.achat, r.devise), 'achat', r.devise_achat === r.devise ? '' : `${MONNAIE(r.achat_origine, r.devise_achat)} payés`),
+        fact('Rendu', MONNAIE(r.cout_rendu, r.devise), 'cout_rendu', `droit ${r.droit_pct} %, TVA ${r.tva_pct} %`),
+        fact('Vente', MONNAIE(r.vente, r.devise), 'vente', `marge ${r.marge_pct} %`),
+      );
+      card.append(top, R.node('div', 'rd-muted', r.categorie || ''), trio);
+      const lignes = R.node('div', 'rd-buy');
+      const ligne = (k, v, field) => {
+        const d = R.node('div');
+        d.append(R.node('b', '', `${k} : `), R.mark(R.node('span', '', v), 'valise', field, w));
+        return d;
+      };
+      lignes.append(
+        ligne('Gratuité', r.gratuite || 'aucune', 'gratuite'),
+        ligne('Prix à l’arrivée', `droit ${MONNAIE(r.droit_montant, r.devise)}, TVA ${MONNAIE(r.tva_montant, r.devise)}, bagage ${MONNAIE(r.bagage_piece, r.devise)}`
+          + (Number(r.frais_fixes_piece) ? `, frais du voyage ${MONNAIE(r.frais_fixes_piece, r.devise)}` : '') + ' par pièce', 'cout_rendu'),
+        ligne('Rentabilité', r.pourquoi, 'pourquoi'),
+      );
+      if (Number(r.qte)) lignes.append(ligne('Dans la valise', `${r.qte} pièces, ${R.nf0.format(Number(r.poids_total_kg) * 10) / 10} kg`, 'qte'));
+      card.append(lignes);
+      if (r.controle) card.append(R.risk(`À l'arrivée : ${r.controle}`, 'valise', 'controle', w));
+      card.append(R.mark(R.node('div', 'rd-muted', `Radar : ${r.signal}`), 'valise', 'signal', w));
+      return card;
+    }));
+  });
+
+  dash.draw('valise-eviter', (el) => {
+    const R = window.rd;
+    const s = R.ready(el, ['valise']);
+    if (s === 'loading') return;
+    if (s !== 'ok') { el.replaceChildren(R.node('li', 'rd-msg', "La liste n'a pas pu être chargée.")); return; }
+    const rows = valiseRows('produit').filter((r) => r.verdict === 'à éviter');
+    if (!rows.length) { el.replaceChildren(R.node('li', 'rd-msg', 'Aucun produit à éviter dans ce sens.')); return; }
+    el.replaceChildren(...rows.map((r) => {
+      const w = R.where({ genre: 'produit', sens: r.sens, produit: r.produit });
+      const li = R.node('li');
+      li.append(R.mark(R.node('strong', 'rd-cap', r.produit), 'valise', 'produit', w), document.createTextNode(' : '),
+        R.mark(R.node('span', 'rd-muted', r.pourquoi), 'valise', 'pourquoi', w));
+      if (r.signal && r.signal !== 'pas mesuré par le radar') {
+        li.append(document.createTextNode(' '), R.mark(R.node('span', 'rd-muted', `(radar : ${r.signal})`), 'valise', 'signal', w));
+      }
+      return li;
+    }));
+  });
+
+  dash.draw('valise-etapes', (el) => {
+    const R = window.rd;
+    const s = R.ready(el, ['valise']);
+    if (s === 'loading') return;
+    if (s !== 'ok') { el.replaceChildren(R.node('li', 'rd-msg', "Les étapes n'ont pas pu être chargées.")); return; }
+    const rows = valiseRows('étape');
+    if (!rows.length) { el.replaceChildren(R.node('li', 'rd-msg', 'Aucune étape pour ce sens.')); return; }
+    el.replaceChildren(...rows.map((r) => {
+      const li = R.node('li');
+      li.append(R.mark(R.node('span', '', r.etape), 'valise', 'etape', R.where({ genre: 'étape', sens: r.sens, ordre: r.ordre })));
+      return li;
+    }));
   });
 </script>

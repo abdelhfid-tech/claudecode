@@ -1,0 +1,382 @@
+# Valise : marchandises à prendre avec soi dans l'avion et à déclarer à l'arrivée, dans les deux sens.
+#
+#   - France → Maroc : acheté à Paris ou à Aubervilliers, déclaré à l'arrivée au Maroc, vendu au magasin
+#     de Fès ou sur Jumia ;
+#   - Maroc → France : acheté à Fès ou au Maroc, déclaré à l'arrivée en France, vendu en France.
+#
+# « radar valise » et la section « Dans la valise » de l'onglet Achats calculent, pour chaque produit :
+#   - la gratuité : ce qu'une règle exonère vraiment ; une marchandise à revendre n'a droit à aucune
+#     franchise de voyageur (cadeaux, effets personnels) et se déclare au couloir rouge ;
+#   - le prix à l'arrivée : droit de douane, taxe parafiscale (Maroc), TVA à l'import, part du bagage
+#     payé en plus, frais fixes du voyage (déclaration, transitaire, preuve d'origine) ;
+#   - la rentabilité : marge = prix de vente − commission du canal − coût rendu, et un verdict.
+#
+# Unités : « achat » et « budget » dans la monnaie d'achat (EUR pour France → Maroc, DH pour Maroc →
+# France) ; « prix_bagage » dans la monnaie d'achat ; « vente » et « frais_fixes » dans la monnaie
+# d'arrivée. Les prix sont des hypothèses de départ, à remplacer par les vôtres ; les taux viennent des
+# sources citées, à revérifier avant chaque voyage (ils changent avec chaque loi de finances).
+# Ce fichier ne contient ni fournisseur ni donnée personnelle.
+
+[reglages]
+dh_par_euro = 10.8     # même change que config/achats.toml
+seuil_prendre = 40     # marge (%) après l'arrivée à partir de laquelle un produit est « à prendre »
+seuil_tester = 20      # sous ce seuil : « à éviter » (trop peu pour le risque d'un contrôle ou d'une casse)
+
+# ------------------------------------------------------------------ France → Maroc
+
+[sens.france_maroc]
+label = "France → Maroc"
+devise_achat = "EUR"
+devise_vente = "DH"
+kg_bagage = 23          # un bagage en soute payé en plus pour la marchandise
+part_bagage = 1.0       # part de ce bagage remplie de marchandise
+prix_bagage = 50        # € l'aller, bagage de 23 kg ajouté à l'avance (hypothèse, à vérifier sur votre vol)
+budget = 300            # € pris sur la réserve de la première commande : un test, pas un canal d'achat
+taxe_parafiscale = 0.0025   # taxe parafiscale à l'importation, 0,25 % de la valeur en douane
+tva_import = 0.20
+tva_recuperable = false     # vrai seulement si la société du magasin déduit la TVA payée en douane
+commission = 0.0            # vente au magasin ; Jumia ajoute 15 à 17 % (voir config/achats.toml)
+canal = "magasin de Fès (Jumia possible)"
+frais_fixes = 500           # DH par voyage : déclaration en détail par un transitaire à l'aéroport (hypothèse)
+gratuite = "aucune pour une marchandise à revendre : la franchise des voyageurs ne couvre que les effets personnels et les cadeaux. Droit nul seulement pour une marchandise d'origine européenne prouvée (accord d'association UE–Maroc) ; livres exonérés de TVA"
+gratuite_piece = "aucune : fabriqué hors d'Europe, droit et TVA dus"
+documents = "facture d'achat au nom de la société (ICE), preuve d'origine si la marchandise est européenne"
+etapes = [
+  "Avant le départ : acheter sur facture au nom de la société du magasin (avec son ICE), en séparant les produits par catégorie ; garder les tickets.",
+  "En France : pour acheter hors TVA française, il faut une déclaration d'export visée par la douane au départ ; sinon la TVA française reste payée.",
+  "Mettre la marchandise dans un bagage à part, avec la facture sur le dessus.",
+  "À l'arrivée au Maroc : prendre le couloir rouge (« marchandises à déclarer ») et présenter la facture.",
+  "La douane calcule le droit, la taxe parafiscale et la TVA ; une quantité commerciale passe par une déclaration en détail (transitaire présent à l'aéroport).",
+  "Payer et garder la quittance : elle prouve l'origine régulière du stock en cas de contrôle au magasin ou sur Jumia.",
+]
+
+# ------------------------------------------------------------------ Maroc → France
+
+[sens.maroc_france]
+label = "Maroc → France"
+devise_achat = "DH"
+devise_vente = "EUR"
+kg_bagage = 23
+part_bagage = 1.0
+prix_bagage = 550       # DH le retour, bagage de 23 kg ajouté à l'avance (hypothèse, à vérifier sur votre vol)
+budget = 4000           # DH : un premier lot de test
+taxe_parafiscale = 0.0
+tva_import = 0.20
+tva_recuperable = false     # micro-entreprise en franchise de TVA : la TVA payée en douane est un coût
+commission = 0.12           # vente en ligne (place de marché d'artisanat : commission, paiement, mise en ligne)
+canal = "vente en ligne et marchés de créateurs en France"
+frais_fixes = 40            # € par voyage : déclaration d'export et preuve d'origine au départ du Maroc (hypothèse)
+gratuite = "droit de douane nul pour un produit d'origine marocaine prouvée (accord d'association UE–Maroc : certificat EUR.1 ou déclaration d'origine sur la facture) ; TVA de 20 % toujours due. Aucune franchise de voyageur (430 € en avion) pour une marchandise à revendre"
+gratuite_piece = "droit nul si l'origine marocaine est prouvée (EUR.1) ; TVA due"
+documents = "facture du vendeur marocain, preuve d'origine (EUR.1 ou déclaration sur facture), statut de vendeur en France"
+etapes = [
+  "Avant d'acheter : avoir un statut de vendeur en France (micro-entreprise au moins) ; demander au vendeur une facture détaillée.",
+  "Au départ du Maroc : déclarer la marchandise à l'export à la douane de l'aéroport et faire viser la preuve d'origine (EUR.1).",
+  "Mettre la marchandise dans un bagage à part, avec la facture et l'EUR.1.",
+  "À l'arrivée en France : prendre le couloir rouge ; sous 1 000 € de marchandise, la déclaration peut être orale.",
+  "Payer la TVA (et le droit si l'origine n'est pas prouvée) ; garder la quittance pour la comptabilité.",
+  "Avant de vendre : poser les étiquettes obligatoires (composition du textile, matières de la chaussure).",
+]
+
+# ------------------------------------------------------------------ produits
+# « gratuite_piece » : la gratuité courte affichée sur chaque produit, sauf s'il a la sienne.
+#
+# Par produit : sens, produit, categorie, code_sh (position tarifaire), poids_kg, achat, vente, droit
+# (taux à l'arrivée), tva (si différente du sens), commission (si différente), gratuite (si différente du
+# sens), controle (ce que la douane ou la loi demande), bloque (raison pour laquelle le produit est à
+# éviter quelle que soit la marge), tendance (sujet du relevé villes) ou concept (produit du relevé
+# assortiment), qte_max, sources, note.
+
+# France → Maroc
+
+[[produit]]
+sens = "france_maroc"
+produit = "raquettes de pickleball"
+categorie = "sport (tendance installée à Paris)"
+code_sh = "9506.59"
+poids_kg = 0.3
+achat = 9
+vente = 249
+droit = 0.30
+tendance = "pickleball"
+qte_max = 10
+controle = "aucun contrôle de conformité connu pour un article de sport sans électronique"
+sources = "ADII, tarif des droits d'importation (douane.gov.ma, ADIL) ; prix d'achat : grossistes en ligne, hypothèse"
+note = "Une enseigne de sport vend déjà des raquettes d'entrée de gamme au Maroc : vérifier son prix avant d'acheter."
+
+[[produit]]
+sens = "france_maroc"
+produit = "balles de pickleball (lot de 3)"
+categorie = "sport (tendance installée à Paris)"
+code_sh = "9506.69"
+poids_kg = 0.08
+achat = 3
+vente = 79
+droit = 0.30
+tendance = "pickleball"
+qte_max = 15
+sources = "ADII, tarif des droits d'importation (douane.gov.ma, ADIL) ; prix d'achat : hypothèse"
+
+[[produit]]
+sens = "france_maroc"
+produit = "pinces et accessoires cheveux"
+categorie = "accessoires de mode"
+code_sh = "9615.19"
+poids_kg = 0.03
+achat = 0.8
+vente = 49
+droit = 0.30
+qte_max = 36
+sources = "ADII, tarif des droits d'importation (douane.gov.ma, ADIL) ; prix d'achat : grossistes d'Aubervilliers à la douzaine, hypothèse"
+note = "Les mêmes articles importés arrivent chez les grossistes de Casablanca : l'intérêt est d'avoir les modèles vus à Paris avant eux."
+
+[[produit]]
+sens = "france_maroc"
+produit = "bijoux fantaisie en acier"
+categorie = "accessoires de mode"
+code_sh = "7117.19"
+poids_kg = 0.02
+achat = 1.5
+vente = 79
+droit = 0.30
+qte_max = 30
+sources = "ADII, tarif des droits d'importation (douane.gov.ma, ADIL) ; prix d'achat : grossistes d'Aubervilliers, hypothèse"
+
+[[produit]]
+sens = "france_maroc"
+produit = "tote bags en toile imprimée"
+categorie = "cadeaux"
+code_sh = "4202.22"
+poids_kg = 0.15
+achat = 2.5
+vente = 99
+droit = 0.30
+qte_max = 15
+controle = "textile : étiquette de composition ; au-delà d'un petit lot, certificat de conformité (contrôle des textiles importés)"
+sources = "ADII, tarif des droits d'importation (douane.gov.ma, ADIL) ; prix d'achat : hypothèse"
+
+[[produit]]
+sens = "france_maroc"
+produit = "beaux livres et livres de cuisine en français"
+categorie = "cadeaux"
+code_sh = "4901.99"
+poids_kg = 0.6
+achat = 15
+vente = 220
+droit = 0.0
+tva = 0.0
+qte_max = 6
+gratuite = "livres : droit nul et TVA exonérée à l'import"
+sources = "ADII, tarif des droits d'importation ; Code général des impôts du Maroc, exonération de TVA des livres"
+note = "Acheté au prix public (prix unique du livre en France), la marge est mince ; chez un soldeur ou avec une remise de libraire, elle dépasse 40 %."
+
+[[produit]]
+sens = "france_maroc"
+produit = "gourde Stanley authentique"
+categorie = "tendance de marque"
+code_sh = "9617.00"
+poids_kg = 0.6
+achat = 45
+vente = 650
+droit = 0.30
+tendance = "gourde stanley"
+sources = "ADII, tarif des droits d'importation ; prix d'achat : prix public en France"
+controle = "marque très copiée : garder la facture du distributeur officiel"
+
+[[produit]]
+sens = "france_maroc"
+produit = "soins de pharmacie français (crèmes, sérums)"
+categorie = "cosmétique"
+code_sh = "3304.99"
+poids_kg = 0.2
+achat = 12
+vente = 250
+droit = 0.025
+bloque = "cosmétique : déclaration d'établissement et enregistrement de chaque produit à l'AMMPS avant toute vente ; acheter chez un distributeur marocain"
+tendance = "skincare coréenne"
+sources = "AMMPS (plateforme TARKHISS) ; voir config/achats.toml"
+
+[[produit]]
+sens = "france_maroc"
+produit = "parfums « dupe » et parfums arabes copiés"
+categorie = "parfum"
+code_sh = "3303.00"
+poids_kg = 0.3
+achat = 8
+vente = 199
+droit = 0.025
+bloque = "contrefaçon et cosmétique : saisie en douane, amende et poursuites ; 12 000 faux parfums saisis à Aubervilliers en novembre 2025"
+tendance = "dupe parfum"
+sources = "voir config/achats.toml (refus « contrefaçon ») ; AMMPS"
+
+[[produit]]
+sens = "france_maroc"
+produit = "matcha"
+categorie = "aliment"
+code_sh = "0902.10"
+poids_kg = 0.1
+achat = 9
+vente = 180
+droit = 0.30
+bloque = "aliment : autorisation de l'ONSSA pour l'importateur et le produit ; acheter au Maroc"
+tendance = "matcha"
+sources = "ONSSA ; voir config/achats.toml"
+
+[[produit]]
+sens = "france_maroc"
+produit = "figurines Labubu et Pop Mart"
+categorie = "jouet de collection"
+code_sh = "9503.00"
+poids_kg = 0.15
+achat = 18
+vente = 350
+droit = 0.30
+bloque = "jouet : marquage et certificat de conformité marocain ; copies très répandues (contrefaçon)"
+tendance = "labubu"
+sources = "voir config/achats.toml (refus « jouet », « contrefaçon »)"
+
+# Maroc → France
+
+[[produit]]
+sens = "maroc_france"
+produit = "babouches en cuir"
+categorie = "chaussures artisanales"
+code_sh = "6403.59"
+poids_kg = 0.4
+achat = 90
+vente = 39
+droit = 0.0
+qte_max = 12
+controle = "étiquette des matières de la chaussure (dessus, doublure, semelle) ; cuir : chrome VI sous 3 mg/kg (REACH)"
+sources = "Accord d'association UE–Maroc, protocole origine ; TARIC (Commission européenne) ; directive 94/11/CE ; règlement REACH, annexe XVII"
+
+[[produit]]
+sens = "maroc_france"
+produit = "paniers et sacs en palmier"
+categorie = "vannerie"
+code_sh = "4602.19"
+poids_kg = 0.4
+achat = 70
+vente = 32
+droit = 0.0
+qte_max = 8
+sources = "Accord d'association UE–Maroc, protocole origine ; TARIC (Commission européenne)"
+note = "Léger mais encombrant : le volume du bagage limite avant le poids."
+
+[[produit]]
+sens = "maroc_france"
+produit = "poufs en cuir (vides, à rembourrer)"
+categorie = "maison"
+code_sh = "4205.00"
+poids_kg = 1.2
+achat = 300
+vente = 89
+droit = 0.0
+qte_max = 3
+sources = "Accord d'association UE–Maroc, protocole origine ; TARIC (Commission européenne)"
+
+[[produit]]
+sens = "maroc_france"
+produit = "plateaux en laiton ciselé (décoration)"
+categorie = "maison"
+code_sh = "8306.29"
+poids_kg = 1.0
+achat = 150
+vente = 49
+droit = 0.0
+concept = "plateau cuivre"
+qte_max = 4
+controle = "vendu comme décoration ; pour servir des aliments, l'aptitude au contact alimentaire du métal est à prouver"
+sources = "Accord d'association UE–Maroc, protocole origine ; TARIC ; règlement (CE) 1935/2004 (contact alimentaire)"
+
+[[produit]]
+sens = "maroc_france"
+produit = "lanternes en métal ajouré (sans électricité)"
+categorie = "maison"
+code_sh = "9405.50"
+poids_kg = 0.8
+achat = 120
+vente = 45
+droit = 0.0
+concept = "lanterne marocaine"
+qte_max = 4
+controle = "avec une douille ou un câble, il faut le marquage CE et la sécurité électrique : la vendre sans électricité"
+sources = "Accord d'association UE–Maroc, protocole origine ; TARIC ; directive basse tension 2014/35/UE"
+
+[[produit]]
+sens = "maroc_france"
+produit = "petits kilims (60 × 90 cm)"
+categorie = "tapis"
+code_sh = "5702.10"
+poids_kg = 1.5
+achat = 350
+vente = 95
+droit = 0.0
+concept = "tapis berbere"
+qte_max = 3
+sources = "Accord d'association UE–Maroc, protocole origine ; TARIC (Commission européenne)"
+
+[[produit]]
+sens = "maroc_france"
+produit = "housses de coussin brodées"
+categorie = "textile de maison"
+code_sh = "6304.92"
+poids_kg = 0.25
+achat = 80
+vente = 29
+droit = 0.0
+qte_max = 10
+controle = "étiquette de composition des fibres en français (règlement (UE) 1007/2011)"
+sources = "Accord d'association UE–Maroc, protocole origine ; TARIC ; règlement (UE) 1007/2011"
+
+[[produit]]
+sens = "maroc_france"
+produit = "céramique de Fès décorative (vases, zellige)"
+categorie = "décoration"
+code_sh = "6913.90"
+poids_kg = 0.8
+achat = 80
+vente = 35
+droit = 0.0
+concept = "poterie"
+qte_max = 4
+controle = "fragile : emballer pièce par pièce ; mention « décoratif, ne convient pas au contact alimentaire »"
+sources = "Accord d'association UE–Maroc, protocole origine ; TARIC (Commission européenne)"
+
+[[produit]]
+sens = "maroc_france"
+produit = "bols, assiettes et tajines émaillés pour la table"
+categorie = "vaisselle"
+code_sh = "6912.00"
+poids_kg = 1.0
+achat = 90
+vente = 35
+droit = 0.0
+bloque = "contact alimentaire : plomb et cadmium des émaux à prouver par une analyse de laboratoire et une déclaration de conformité ; sinon les vendre comme objets décoratifs"
+concept = "vaisselle"
+sources = "Directive 84/500/CEE (céramiques au contact des aliments) ; règlement (CE) 1935/2004"
+
+[[produit]]
+sens = "maroc_france"
+produit = "huile d'argan, ghassoul, savon noir et musc (soin)"
+categorie = "cosmétique"
+code_sh = "3304.99"
+poids_kg = 0.3
+achat = 60
+vente = 25
+droit = 0.0
+bloque = "cosmétique : personne responsable dans l'Union, rapport de sécurité, notification CPNP et étiquetage en français avant toute vente"
+concept = "huile d'argan"
+sources = "Règlement (CE) 1223/2009 relatif aux produits cosmétiques"
+
+[[produit]]
+sens = "maroc_france"
+produit = "amlou, épices et huile d'argan alimentaire"
+categorie = "aliment"
+code_sh = "2007.99"
+poids_kg = 0.4
+achat = 50
+vente = 15
+droit = 0.0
+bloque = "aliment : déclaration de l'activité aux services vétérinaires et de la concurrence, étiquetage en français, traçabilité ; hors de portée d'une valise"
+sources = "Règlement (UE) 1169/2011 (information du consommateur) ; règlement (CE) 178/2002 (traçabilité)"
