@@ -8,6 +8,7 @@ Rapport de recherche pour le cahier des charges, rédigé le 4 décembre 2026.
 > - Le filtre des sites pour adultes déjà prévu au cahier (section 7.5) reste en V1 : filtre du système sur iOS, guide vers un DNS privé filtrant sur Android (section 6.8).
 > - Ce rapport sert à reprendre le sujet après l'Aïd. Il archive ce qui est faisable, ce qui ne l'est pas et ce que la recherche a trouvé. Ce n'est pas un plan : rien de ce qui touche au flou n'est à construire maintenant, et rien n'est à déposer chez Apple ou Google pour ce sujet.
 > - Une seule partie appelle une action avant la V1, et elle ne concerne pas le flou : la **section 5**.
+> - Complément du 6 décembre 2026 : les extensions de navigateur, existantes ou faites par Mahla (**section 9**). Conclusion inchangée.
 
 **Méthode.** Deux lots de recherche (« flou-ios » ; « flou-android-science »), puis un contrôle contradictoire de chaque constat par un vérificateur. Chaque constat porte le verdict du vérificateur : confirmé ou corrigé. Quand il est corrigé, ce rapport donne la version corrigée. Aucun constat n'a été réfuté en entier ; les affirmations écartées à l'intérieur d'un constat sont retirées ou signalées.
 
@@ -40,7 +41,7 @@ Aucune citation religieuse n'est reproduite ici. Le texte coranique est désign�
 | | Dans les autres apps | Dans le navigateur | Dans la messagerie du système |
 |---|---|---|---|
 | **iOS** | Non (aucune API) | Safari seulement, par extension (V2 au plus tôt) | Oui, par le réglage d'Apple (Messages, AirDrop, FaceTime) |
-| **Android** | Par accessibilité seulement, Android 11 et plus | Firefox seulement, par une extension tierce ; Chrome sans extensions | Oui, par Google Messages |
+| **Android** | Par accessibilité seulement, Android 11 et plus | Firefox seulement, par une extension tierce ; Chrome sans extensions (mise à jour et autres navigateurs : section 9.2) | Oui, par Google Messages |
 
 ---
 
@@ -227,7 +228,7 @@ Chaque constat donne la version contrôlée. « Contrôle » indique le verdict 
 
 ### F7. Le filtre « Limiter les sites pour adultes » : couverture non documentée
 - **Constat.** [LU] `webContent` en `.auto` (iOS 15) : « The system blocks adult content », sans détail. Actif par défaut pour les moins de 18 ans (assistance 105121, 26/10/2026 ; l'âge varie selon le pays d'après le guide de sécurité des enfants). [SECONDAIRE] SlashGear : blocage aussi dans Chrome et en navigation privée ; 9to5Mac (2018) disait l'inverse. Navigateurs intégrés (WKWebView) : NON VÉRIFIÉ.
-- **Contrôle : confirmé.** Le test sur appareil reste indispensable. **Sources :** [FilterPolicy](https://developer.apple.com/documentation/managedsettings/webcontentsettings/filterpolicy) ; [Apple 105121](https://support.apple.com/en-us/105121) ; [Guide de sécurité des enfants](https://support.apple.com/guide/child-safety/jymj24zqwaek/web) ; [SlashGear](https://www.slashgear.com/1664851/how-to-block-websites-iphone-safari-chrome) ; [9to5Mac, 2018](https://9to5mac.com/2018/01/09/limit-adult-content-block-private-browsing-safari-iphone-ipad/).
+- **Contrôle : confirmé.** Le test sur appareil reste indispensable. Complément du 6 décembre : le filtre est codé dans WebKit et ne juge que les pages et les cadres, jamais les images (section 9.1, point 6). **Sources :** [FilterPolicy](https://developer.apple.com/documentation/managedsettings/webcontentsettings/filterpolicy) ; [Apple 105121](https://support.apple.com/en-us/105121) ; [Guide de sécurité des enfants](https://support.apple.com/guide/child-safety/jymj24zqwaek/web) ; [SlashGear](https://www.slashgear.com/1664851/how-to-block-websites-iphone-safari-chrome) ; [9to5Mac, 2018](https://9to5mac.com/2018/01/09/limit-adult-content-block-private-browsing-safari-iphone-ipad/).
 
 ### F8. Une extension web Safari est possible, avec des contraintes
 - **Constat.** [LU] iOS 15 et plus ; manifeste v3 ; arrière-plan non persistant ; `webRequest` non pris en charge ; les scripts de contenu ne parlent pas au code natif ; l'app ne peut pas écrire au JavaScript (partage par App Group). L'utilisateur active l'extension ; le contrat interdit d'automatiser cette activation (annexe 7).
@@ -333,7 +334,7 @@ Chaque constat donne la version contrôlée. « Contrôle » indique le verdict 
 
 ### AND-12. Navigateurs Android et extensions
 - **Constat.** [SECONDAIRE] Chrome sur téléphone n'accepte pas d'extensions. [LU] Firefox accepte HaramBlur : version 0.4.1, mise à jour le 20/08/2025, 2 174 utilisateurs par jour, aucun badge, permissions `<all_urls>` et `webRequest`. Samsung Internet : extensions en bêta fermée.
-- **Contrôle : corrigé.** Licence contradictoire (AGPL sur GitHub, « all-rights-reserved » chez Mozilla). L'extension floute aussi les visages (Human). Le chiffre de 5 bloqueurs chez Samsung n'est pas confirmé. Edge et Yandex : non évalués. **Sources :** [Mozilla, API](https://addons.mozilla.org/api/v5/addons/addon/haramblur/) ; [Mozilla, fiche](https://addons.mozilla.org/firefox/addon/haramblur/) ; [HaramBlur](https://github.com/alganzory/HaramBlur) ; [Samsung, développeurs](https://developer.samsung.com/internet/android/extension-guide.html) ; [Samsung, aide](https://www.samsung.com/us/support/answer/ANS10010468/) ; [Android Authority](https://www.androidauthority.com/try-new-chrome-for-android-with-extensions-3569268).
+- **Contrôle : corrigé.** Licence contradictoire (AGPL sur GitHub, « all-rights-reserved » chez Mozilla). L'extension floute aussi les visages (Human). Le chiffre de 5 bloqueurs chez Samsung n'est pas confirmé. Edge et Yandex : non évalués. Mis à jour le 6 décembre : section 9.2. **Sources :** [Mozilla, API](https://addons.mozilla.org/api/v5/addons/addon/haramblur/) ; [Mozilla, fiche](https://addons.mozilla.org/firefox/addon/haramblur/) ; [HaramBlur](https://github.com/alganzory/HaramBlur) ; [Samsung, développeurs](https://developer.samsung.com/internet/android/extension-guide.html) ; [Samsung, aide](https://www.samsung.com/us/support/answer/ANS10010468/) ; [Android Authority](https://www.androidauthority.com/try-new-chrome-for-android-with-extensions-3569268).
 
 ### AND-13. Modèles de détection : licences et qualité
 - **Constat.** [LU] NudeNet est sous AGPL-3.0, et ses détecteurs v3 reposent sur Ultralytics YOLOv8, lui aussi AGPL-3.0. nsfwjs est sous MIT mais classe l'image entière. UnsafeBench v3 (ACM CCS 2025), catégorie Sexual, F1 : images réelles, NSFW_Detector 0,783, NudeNet 0,650 ; images générées, 0,678 et 0,596. nsfwjs non testé. NudeNet renvoie aussi FACE_FEMALE, FACE_MALE et des classes « COVERED ».
@@ -447,3 +448,72 @@ Les liens de chaque constat sont donnés en section 6, et ceux des pistes du vé
 - Les recherches de littérature (essais sur le flou, ressources cliniques francophones, polémiques) ne sont pas exhaustives.
 - Aucun test sur appareil n'a été fait : tout ce qui touche à Android Go, à la mémoire des extensions et à la couverture du filtre `.auto` reste à mesurer.
 - Les fiches des stores et les politiques changent vite : relire les points marqués [LU] avant de reprendre le sujet après l'Aïd.
+
+---
+
+## 9. Complément du 6 décembre 2026 : les extensions de navigateur
+
+**Question du décideur.** « Et des plugins de navigateur pour flouter ou bloquer les images impudiques ? Chrome, Safari, etc. » Deux sens possibles : recommander des extensions qui existent déjà, ou faire une extension Mahla. Les deux sont traités.
+
+**Méthode.** Trois lots de recherche : les extensions existantes, les navigateurs qui acceptent des extensions, et le coût d'une extension Mahla. Un vérificateur a ensuite contrôlé chaque lot. Même convention de traçabilité que le reste du rapport. Aucune extension n'a été installée : les réglages réels n'ont pas été vus.
+
+### 9.1 Réponse courte
+
+1. **Sur téléphone, une extension touche peu de monde.** Chrome n'accepte aucune extension, ni sur Android ni sur iPhone (NAV-3). Seuls Safari sur iPhone et Firefox sur Android les acceptent vraiment. Edge, Vivaldi Android et Orion les acceptent aussi, mais ils sont marginaux. En pages vues mobiles (novembre 2026), Safari et Firefox réunis pèsent environ 30 % en France, 42 % en Belgique, 18 % au Maroc, et 11 % en Algérie comme en Tunisie. La part réelle sera plus basse, et on ne peut pas la chiffrer.
+2. **Sur ordinateur, c'est possible** dans Chrome, Edge, Firefox et Safari sur Mac. Mais Mahla est une app de téléphone, et une extension d'ordinateur ne peut pas parler à l'app sans compte ni serveur.
+3. **Aucune extension existante ne respecte les règles de Mahla** : nudité seulement, analyse sur l'appareil, aucun compteur, aucune promesse de protection (9.3).
+4. **Une extension faite par Mahla coûterait 17 à 26 jours** pour Chrome et Edge, et 23 à 37 jours en ajoutant Firefox et Safari sur Mac. C'est une estimation de l'agent, non vérifiée. L'attente des boutiques et l'entretien ne sont pas comptés (9.4).
+5. **Rien n'est à faire avant le Ramadan.** La décision D-18 ne change pas.
+6. **Un point utile pour la V1, hors flou.** Le filtre de contenu adulte d'iOS que Mahla pose déjà (`.auto`) est codé dans WebKit, le moteur de Safari. WebKit ne juge que les pages entières et les cadres, jamais les images d'une page autorisée. Il agit donc sans doute aussi dans Chrome sur iPhone et dans les navigateurs intégrés aux apps. C'est une déduction tirée du code : Apple ne le documente pas. Ajouté au jour 1 du prototype (`risques.md`, section 4).
+
+### 9.2 Les navigateurs de téléphone
+
+| Navigateur | Extensions en décembre 2026 | Part des pages vues mobiles, novembre 2026 (France, Belgique, Maroc) |
+|---|---|---|
+| Chrome, Android et iPhone | Non (NAV-3). Sur iPhone, le code de Chrome utilise l'API d'extensions de WebKit, mais pour une seule extension intégrée | 63 %, 51 %, 77 % |
+| Safari, iPhone | Oui : extensions web depuis iOS 15, et bloqueurs de contenu | 28 %, 41 %, 18 % |
+| Firefox, Android | Oui, de tout éditeur, depuis le 14 décembre 2023 | 1,7 %, 0,8 %, 0,3 % |
+| Edge, Android et iPhone | Catalogue choisi par Microsoft. État exact en décembre 2026 non vérifié | marginal |
+| Samsung Internet, renommé « Samsung Browser » en mars 2026 | Extensions en bêta fermée ; bloqueurs au format Adblock Plus validés par Samsung | non isolé |
+| Vivaldi, Android | Extensions du Chrome Web Store depuis la version 8.2 (10 septembre 2026) | marginal |
+| Orion, iPhone | Extensions Chrome et Firefox en bêta, avec des API limitées | marginal |
+| Kiwi | Arrêté en janvier 2025 | — |
+
+Les parts de StatCounter comptent des pages vues, pas des personnes. Elles mélangent Android et iPhone pour Firefox et Edge, et rangent certains navigateurs Chromium dans « Chrome ». Au Maghreb, Chrome pèse 85 à 86 % en Algérie et en Tunisie.
+
+### 9.3 Les extensions existantes
+
+| Famille | Exemples | Pourquoi Mahla ne peut pas la citer |
+|---|---|---|
+| Faites pour un public musulman | HaramBlur (80 000 utilisateurs sur Chrome), PordaAI, SafeGaze, NoHaram, HaramBlock, Haya Shield, PureSight | Toutes floutent aussi selon le genre, le visage ou la « awrah ». Dans le code public de HaramBlur, le réglage par défaut floute les visages de femmes (`blurFemale: true`). HaramBlur collecte aussi des données, alors que son site dit le contraire. Le code de ses versions en ligne n'est pas public |
+| Génériques, avec un modèle local | NSFW Filter (Chrome et Edge sur ordinateur, GPL-3.0, gratuite), Wingman Jr. (Firefox) | Les plus proches des règles. Mais toutes deux affichent un compteur d'images bloquées. NSFW Filter est en anglais seulement. Son modèle par défaut (Marqo) signale plus souvent des femmes habillées : 7,5 % des photos de femmes seules contre 1,1 % des photos d'hommes seuls, sur 1 488 photos ordinaires (mesure d'un tiers, petit échantillon) |
+| Outils de « censure » | DeniedPixels, Serenfix, PixelBlocker | Deux d'entre elles servent ouvertement une pratique fétichiste, et la troisième sans doute aussi. Ne jamais les nommer |
+| Responsabilité | Covenant Eyes, Ever Accountable, Accountable2You, Truple, Canopy | Elles envoient des rapports ou des captures à un tiers, ou analysent sur un serveur |
+| Bloqueurs par liste | BlockerX, BlockSite, QUITTR, Al-Hudud, BlockNSFW | Séries, statistiques, badges ou « ami qui garde la clé » |
+
+**Option neutre sans extension.** Chrome sur ordinateur peut masquer toutes les images, sur tous les sites ou site par site (réglage « Images » des autorisations de site). Il ne fait aucun tri et ne compte rien. Chrome Android n'a pas ce réglage.
+
+**Précaution pour un guide.** Plusieurs copies aux noms presque identiques circulent sur Firefox (« Haram Blur – AI NSFW Image Blocker », « Halal View »). Un guide qui cite un nom générique risque d'envoyer vers une copie.
+
+### 9.4 Une extension faite par Mahla
+
+- **Technique : faisable.** Un modèle local (nsfwjs, licence MIT) tourne dans un document offscreen de Chrome. Pour lire les pixels d'une image d'un autre site, l'extension doit la télécharger une seconde fois. La vidéo reste partielle. HaramBlur procède déjà ainsi, mais son code (AGPL) ne peut pas être repris. Une seule base de code (WXT) peut viser Chrome, Edge, Firefox et Safari.
+- **Entretien.** TensorFlow.js, sur lequel repose nsfwjs, n'a plus de version stable depuis octobre 2024 ; Google présente LiteRT.js comme son successeur. Sur Firefox et Safari, le modèle est déchargé après une période d'inactivité et doit être rechargé.
+- **Boutiques.** Le Chrome Web Store admet ce type d'extension. Il faut déclarer les données, même traitées sur l'appareil, publier une politique de confidentialité et justifier l'accès à tous les sites. L'examen prend de quelques jours à quelques semaines. Firefox exige un code source qu'il peut reconstruire, et la fiche d'Edge ne doit citer aucun autre navigateur.
+- **Discrétion.** D-2 publie sur Google avec le compte personnel du décideur. Une extension déclarée « trader » afficherait son adresse et son téléphone personnels sur la fiche.
+- **Lien avec l'app.** Sans compte ni serveur, aucun : ce serait un produit séparé, avec son propre nom.
+- **Public.** Les avis récents de HaramBlur saluent le flou « des femmes » et des « visages non mahram ». Une extension qui floute seulement la nudité s'expose à des avis négatifs et à des demandes contraires aux règles de Mahla.
+
+### 9.5 Ce qui reste au décideur, après l'Aïd
+
+- Citer une extension dans un guide : aucune ne passe. Si le décideur le veut malgré tout, NSFW Filter est la moins éloignée, avec une mise en garde sur son compteur et sur son modèle, et une décision écrite.
+- Une phrase neutre qui explique pourquoi Mahla ne recommande aucune extension « anti-haram », sans en nommer aucune : à décider avec les textes du module Regard.
+- Une extension Mahla : seulement si le flou est repris (D-18), et après l'extension Safari sur iPhone, qui touche plus de monde.
+
+### 9.6 Sources principales
+
+- Navigateurs : [Mozilla, extensions sur Firefox Android](https://blog.mozilla.org/addons/2023/12/14/a-new-world-of-open-extensions-on-firefox-for-android-has-arrived/) [LU] ; [Android Police, mars 2026](https://www.androidpolice.com/chrome-doesnt-have-extensions-on-android-so-i-found-a-browser-that-does/) [SECONDAIRE] ; [Android Authority, Edge Android](https://www.androidauthority.com/microsoft-edge-extensions-android-3535402/) [SECONDAIRE] ; [Vivaldi 8.2](https://vivaldi.com/blog/vivaldi-on-mobile-8-2/) [LU] ; [Samsung, bloqueurs](https://developer.samsung.com/internet/android/adblockers-guide.html) [LU] ; [Kagi, Orion iOS](https://help.kagi.com/orion/browser-extensions/ios-ipados-extensions.html) [LU] ; [Apple, extensions web Safari](https://developer.apple.com/documentation/safariservices/safari-web-extensions) [LU] ; [Apple, WKWebExtension](https://developer.apple.com/documentation/webkit/wkwebextension) [LU].
+- Parts de marché : StatCounter, [France](https://gs.statcounter.com/browser-market-share/mobile/france), [Belgique](https://gs.statcounter.com/browser-market-share/mobile/belgium), [Maroc](https://gs.statcounter.com/browser-market-share/mobile/morocco), [Algérie](https://gs.statcounter.com/browser-market-share/mobile/algeria), [Tunisie](https://gs.statcounter.com/browser-market-share/mobile/tunisia), [FAQ](https://gs.statcounter.com/faq) [LU].
+- Filtre d'iOS : [Apple, blockedByFilter](https://developer.apple.com/documentation/managedsettings/webcontentsettings/blockedbyfilter-swift.property) [LU] ; [WebKit, NetworkResourceLoader.cpp](https://github.com/WebKit/WebKit/blob/main/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp) [LU] ; [WebKit, ParentalControlsContentFilter.mm](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/platform/cocoa/ParentalControlsContentFilter.mm) [LU].
+- Extensions : [HaramBlur, Chrome Web Store](https://chromewebstore.google.com/detail/haramblur-blur-haram-nsfw/pbcoegikffnadpahojjhgdladmmddeji) [LU] ; [HaramBlur, réglages par défaut du code public](https://raw.githubusercontent.com/alganzory/HaramBlur/main/src/constants.js) [LU] ; [HaramBlur, API Mozilla](https://addons.mozilla.org/api/v5/addons/addon/haramblur/) [LU] ; [NSFW Filter](https://chromewebstore.google.com/detail/nsfw-filter/kmgagnlkckiamnenbpigfaljmanlbbhh) et [son compteur](https://raw.githubusercontent.com/nsfw-filter/nsfw-filter/master/src/popup/components/Production/index.tsx) [LU] ; [Wingman Jr.](https://addons.mozilla.org/api/v5/addons/addon/wingman-jr-filter/) [LU] ; [NoHaram, mesure du modèle Marqo par genre](https://raw.githubusercontent.com/mohamedsadiqaguenaou/NoHaram/main/README.md) [LU] ; [Aide Chrome, images](https://support.google.com/chrome/answer/114662?hl=en&co=GENIE.Platform%3DDesktop) [LU].
+- Extension Mahla : [Chrome, offscreen](https://developer.chrome.com/docs/extensions/reference/api/offscreen) [LU] ; [nsfwjs](https://github.com/infinitered/nsfwjs) [LU] ; [Google, LiteRT.js](https://developers.googleblog.com/en/litertjs-googles-high-performance-web-ai-inference/) [LU] ; [WXT](https://wxt.dev/guide/essentials/target-different-browsers.html) [LU] ; [Chrome Web Store, règles](https://developer.chrome.com/docs/webstore/program-policies/policies) [LU] ; [Chrome Web Store, vendeurs](https://developer.chrome.com/docs/webstore/program-policies/trader-verification-faq) [LU] ; [Chrome Web Store, examen](https://developer.chrome.com/docs/webstore/review-process) [LU] ; [Microsoft, publier sur Edge](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension) [LU].

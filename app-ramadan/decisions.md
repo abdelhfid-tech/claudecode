@@ -213,6 +213,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 - **Question.** L'app floute-t-elle les images de nudité dans les autres apps et le navigateur ?
 - **Décision du 4 décembre 2026.** Reporté (« une autre fois »). Le filtre de contenu adulte du module Regard reste en V1.
 - **Pourquoi.** Sur iOS, aucune app ne peut flouter le contenu d'une autre app. Une extension Safari est possible, en V2 au plus tôt. Sur Android, il faudrait le service d'accessibilité, que Google examine longuement, pour un bénéfice que rien ne démontre et deux effets indésirables possibles : la curiosité et les scrupules.
+- **Complément du 6 décembre 2026 : les extensions de navigateur.** Aucune extension existante ne respecte les règles de Mahla : elles floutent aussi selon le genre, ou affichent un compteur, ou envoient des données. Chrome n'accepte aucune extension sur téléphone. Une extension Mahla coûterait 17 à 26 jours pour Chrome et Edge sur ordinateur, sans lien avec l'app. La décision ne change pas (`recherche/flou-nudite.md`, section 9).
 - **Fichiers.** `recherche/flou-nudite.md`, `cahier-des-charges.md` section 22.
 
 ## 3. Journal des décisions
