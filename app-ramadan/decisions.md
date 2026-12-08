@@ -9,7 +9,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 
 | ID | Question | Recommandation | Qui tranche | Échéance | Statut |
 |---|---|---|---|---|---|
-| D-2 | Comptes des stores et statut de l'éditeur | Apple : compte organisation de la SARL marocaine, compte individuel en secours le 11 décembre sans D-U-N-S ; Google : compte personnel du décideur | décideur | **11 décembre** | **tranchée le 4 décembre** |
+| D-2 | Comptes des stores et statut de l'éditeur | Apple : compte organisation de la SARL marocaine ; compte individuel de secours ouvert le 9 décembre (D-U-N-S demandé le 8, trop tard) ; Google : compte personnel du décideur | décideur | **11 décembre** | **tranchée le 4 décembre** |
 | D-4 | Nom de l'app | garder « Mahla » comme nom de travail, identifiants techniques neutres, recherche de marque avant toute campagne | décideur | **identifiants : dès l'ouverture du compte Apple ; nom public : 18 décembre** | ouverte |
 | D-1 | Plateformes pour le Ramadan 2027 | iOS et Android | décideur | 11 décembre | ouverte |
 | D-8 | Stack | React Native avec Expo ; repli SwiftUI si le prototype du jour 1 échoue | décideur, après le prototype | 11 décembre | ouverte |
@@ -48,6 +48,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   - **Google** : compte personnel du décideur, qui réside en France. Une société marocaine peut publier sur Google Play mais pas y vendre : le Maroc n'admet pas l'inscription comme marchand ([tableau de Google](https://support.google.com/googleplay/android-developer/answer/9306917?hl=en)). Le test fermé de 12 testeurs pendant 14 jours démarre au plus tard le 26 décembre.
   - **Adresse publique** (statut « trader » du DSA) : celle de la SARL sur l'App Store ; l'adresse personnelle du décideur sur Google Play, choix du décideur.
   - La SASU n'est plus nécessaire pour le lancement.
+- **Mise à jour du 8 décembre 2026.** Le D-U-N-S n'avait pas encore été demandé ; il l'est le 8 décembre. D&B met jusqu'à 5 jours ouvrés, puis Apple le reçoit en 2 jours ouvrés au plus ([Apple](https://developer.apple.com/help/account/membership/D-U-N-S/)) : vers le 15 à 17 décembre, sans compter la vérification d'Apple, dont le délai n'est pas publié. Le compte de la SARL ne sera donc pas prêt le 18 décembre. Le décideur ouvre le compte Apple individuel de secours **le 9 décembre**, sans attendre le 11. Les identifiants et les demandes Family Controls partent de ce compte ; la question du transfert vers la SARL reste D-14. Pour le compte de la SARL, Apple demande aussi un site public sur un domaine de la société et un e-mail professionnel sur ce domaine ([Apple](https://developer.apple.com/programs/enroll/)).
 - **Conséquences et points à vérifier.** **[Relecture : juriste et expert-comptable]**
   - Le numéro D-U-N-S pourrait passer au Maroc par un représentant de D&B, avec des frais : une source non officielle l'affirme ([source](https://intercom.help/bsport-helpcenter/en/articles/9471946-how-to-obtain-a-duns-number)). Délai à surveiller.
   - Le versement des ventes d'Apple sur une banque marocaine n'est pas vérifié : le voir dans App Store Connect, informations bancaires, avant D-9.
@@ -224,5 +225,6 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | 2026-12-04 | D-17 | Le temps d'écran entre dans le suivi, avec des objectifs de réduction, en V1. Les valeurs restent à trancher. | décideur | cahier 7.8, architecture, registre (RM-BUD), risques R1 et R7 |
 | 2026-12-04 | D-18 | Flou de la nudité reporté ; filtre de contenu adulte maintenu. | décideur | cahier 22, `recherche/flou-nudite.md` |
 | 2026-12-04 | D-2 | Apple : compte organisation de la SARL marocaine ; compte individuel en secours le 11 décembre sans D-U-N-S. Google : compte personnel du décideur, en France. Adresse publique sur Google : adresse personnelle. | décideur | risques R5 et section 5, cahier 20, D-14, `lancement.md` S0 à S4 |
+| 2026-12-08 | D-2 | D-U-N-S demandé le 8 décembre, attendu vers le 15 à 17 ; compte Apple individuel de secours ouvert dès le 9 décembre. | décideur | risques R5, `lancement.md` S1 |
 | 2026-12-04 | D-16 | Motif par défaut : Grenade, puis Grenade seul, sans choix pour l'utilisateur ; icône et logo en Grenade ; Fès, Séville et Bursa en réserve. | décideur | cahier 4.10, 12 et 16.2, `charte.md` 2, 2.1, 7 et 9, risques R7, `AGENTS.md` 4.5, `design/` (planches redessinées, 17 et 18 retirées, `motifs.json`) |
 | 2026-12-04 | D-17 | Budget suggéré à − 20 % ; journée de Maghrib à Maghrib, repli à minuit si le prototype échoue ; rangs 11 et 12 de l'ordre de coupe. | décideur | cahier 7.8, registre (RM-BUD-02, RM-BUD-08), architecture 4.2, risques section 4, note de statut de `recherche/temps-ecran-objectifs.md` |
