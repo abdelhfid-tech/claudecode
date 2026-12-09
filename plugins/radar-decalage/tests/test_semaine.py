@@ -276,4 +276,6 @@ def test_the_plan_reminds_to_check_tiktok_once_a_week(tmp_path, monkeypatch):
     _, plan = built(tmp_path, monkeypatch)
     assert "Rappel TikTok (5 minutes)" in txt(plan) and "radar saisie" in txt(plan)
     calme = {"releve": True, "age_releve_jours": 0}
-    assert semaine.ACTION_TIKTOK in [a["action"] for a in semaine.actions(calme, date(2026, 12, 7))]
+    todo = [a["action"] for a in semaine.actions(calme, date(2026, 12, 7))]
+    assert semaine.action_a_la_main() in todo and "TikTok" in semaine.action_a_la_main()
+    assert "Palmarès Amazon.fr contre Jumia : aucune liste notée" in txt(plan)

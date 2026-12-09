@@ -1,6 +1,6 @@
 ---
 name: radar-saisie
-description: Noter un repérage fait à la main (TikTok, Instagram, boutique) ou une idée de produit, et le faire chercher chaque lundi à Fès, à Casablanca et au Maroc. À utiliser quand l'utilisateur dit avoir vu un produit, une tendance ou un hashtag, ou veut voir ses repérages et ses idées.
+description: Noter un repérage fait à la main (TikTok, Instagram, boutique), une idée de produit, ou les 10 meilleures ventes d'Amazon.fr et de Jumia (palmarès du lundi), et le faire chercher ou comparer. À utiliser quand l'utilisateur dit avoir vu un produit, une tendance ou un hashtag, donne un palmarès Amazon ou Jumia, ou veut voir ses repérages et ses idées.
 argument-hint: "<ce que vous avez vu> [tiktok|instagram|boutique|autre] [pays]"
 ---
 
@@ -38,6 +38,19 @@ sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" idee "<produit en français>" --ar "
 ```
 
 Au relevé du lundi suivant, l'idée est cherchée à Fès, à Casablanca et au Maroc, puis montrée dans le plan. `sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" idee` liste les idées notées.
+
+## Le palmarès Amazon.fr contre Jumia (le lundi)
+
+Ni Amazon ni Jumia n'ouvrent leurs meilleures ventes, et le radar ne lit pas leurs pages. L'utilisateur donne les 10 premiers d'un site pour un rayon (maison, beaute, cadeaux) ; note-les dans l'ordre, en 2 ou 3 mots par produit :
+
+```
+sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" palmares amazon maison "bougie parfumée, plaid, diffuseur"
+sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" palmares jumia maison --liste <fichier>
+```
+
+- Une nouvelle liste pour un site et un rayon remplace la précédente. `palmares --rayons` dit où regarder sur chaque site.
+- `palmares` sans site donne la comparaison : pistes (en tête sur Amazon.fr, absentes de Jumia), en avance en France, déjà au Maroc, propres au Maroc.
+- Ne recopie pas une liste lue en ligne par toi-même : le radar ne collecte rien sur Amazon ni Jumia.
 
 ## Règles
 

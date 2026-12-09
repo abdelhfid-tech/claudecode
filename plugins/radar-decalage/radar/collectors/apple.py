@@ -63,6 +63,7 @@ def parse_lookup(payload: dict[str, Any]) -> dict[str, dict[str, Any]]:
             "current_version_date": (r.get("currentVersionReleaseDate") or "")[:10],
             "release_date": (r.get("releaseDate") or "")[:10],
             "genre": r.get("primaryGenreName", ""),
+            "genre_id": r.get("primaryGenreId"),
             "price": r.get("price"),
         }
     return out
@@ -207,7 +208,7 @@ class AppleLookup(Collector):
                 for app_id in chunk:
                     info = found.get(app_id)
                     meta = {"version": info["version"], "current_version_date": info["current_version_date"],
-                            "release_date": info["release_date"]} if info else {}
+                            "release_date": info["release_date"], "genre_id": info["genre_id"]} if info else {}
                     res.records.append(make_record(self.name, code, "availability",
                                                    f"ios:{app_id}", 1 if info else 0, meta, ts=ctx.now))
             for app_id, k in carried:

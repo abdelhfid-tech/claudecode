@@ -35,6 +35,8 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import achats as achats_mod
+from . import descriptions as descriptions_mod
+from . import palmares as palmares_mod
 from . import signaux as signaux_mod
 from . import valise as valise_mod
 from . import __version__, analysis, assortiment, demande, health, incitations, initiatives, instantane, paths
@@ -109,6 +111,9 @@ JEUX: dict[str, tuple[str, str, str]] = {
                 "du dernier relevé, les sources encore à brancher et le rappel TikTok du lundi.",
                 "radar collect, sources par API avec clé (gtrends_dataforseo, youtube_tendances, pinterest_tendances, "
                 "instagram_hashtags, meta_publicites)"),
+    "palmares": ("Amazon.fr contre Jumia", "Les meilleures ventes d'Amazon.fr et de Jumia Maroc, notées à la main chaque lundi, "
+                 "rayon par rayon : pistes (en tête en France, absentes de Jumia), en avance en France, déjà au Maroc.",
+                 "radar palmares (config/palmares.toml), listes notées à la main"),
     "etat": ("État des jeux", "Date du relevé, nombre de jours relevés et nombre de lignes de chaque jeu.", "radar export"),
 }
 
@@ -121,6 +126,7 @@ SOURCES_DES_JEUX: dict[str, tuple[str, ...]] = {
     "apps": ("apple_lookup", "apple_charts"), "candidats": ("gtrends_daily", "apple_lookup", "apple_charts"),
     "demande": ("autocomplete",),
     "signaux": tuple(s for s in signaux_mod.SOURCES if s not in signaux_mod.PRIVEES),
+    "palmares": (palmares_mod.SOURCE,),
 }
 
 
@@ -260,6 +266,7 @@ def apps(store: RawStore) -> list[dict[str, Any]]:
             "vitrines": g["available_count"], "france": g["target_status"].get("FR", ""), "maroc": g["target_status"].get("MA", ""),
             "age_jours": g["age_days"], "classe": g["class"], "alerte": " ; ".join(g["flags"]),
         })
+    descriptions_mod.pour_les_apps(rows, store)
     return rows
 
 
@@ -276,6 +283,7 @@ def produits(store: RawStore) -> list[dict[str, Any]]:
         r["a_saisir_fes"] = OUI_NON[bool(r.get("a_saisir_fes"))]
         r["nouveau"] = "" if before is None else OUI_NON[r["produit"] not in before]
         r["total"] = r["alignement"] + r["rentabilite"] + r["faisabilite"]
+    descriptions_mod.pour_les_produits(rows)
     return rows
 
 
@@ -421,8 +429,11 @@ def a_saisir(villes_rows: list[dict[str, Any]], produits_rows: list[dict[str, An
     chosen = sorted((p for p in produits_rows if p.get("a_saisir_fes") == "oui"), key=lambda p: (-p.get("total", 0), p["produit"]))
     rows += [{"genre": "Produit", "titre": p["produit"],
               "raison": f"{names.get(leader, leader)} {p['casablanca']}, {names.get(city, city)} {p['fes']}, cité {p['citations']} fois",
-              "detail": p.get("precisions_casablanca", ""), "risque": p.get("risques", ""), "nouveau": p.get("nouveau", "")}
+              "detail": p.get("precisions_casablanca", ""), "risque": p.get("risques", ""), "nouveau": p.get("nouveau", ""),
+              "description": p.get("description", "")}
              for p in chosen]
+    for r in rows:
+        r.setdefault("description", "")
     return rows
 
 
@@ -563,6 +574,7 @@ def build(store: RawStore, today: date, runs: list[dict[str, Any]], precedent: d
     jeux["achats"] = _etape("achats", lambda: achats_mod.pour_le_tableau(vue, today, mag))
     jeux["valise"] = _etape("valise", lambda: valise_mod.pour_le_tableau(jeux))
     jeux["signaux"] = _etape("signaux", lambda: signaux_mod.pour_le_tableau(vue))
+    jeux["palmares"] = _etape("palmares", lambda: palmares_mod.pour_le_tableau(vue, today))
 
     releves, jours = _releves(vue)
     data_days = [d for d in releves.values() if d]

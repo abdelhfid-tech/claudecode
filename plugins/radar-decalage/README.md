@@ -71,6 +71,8 @@ python3 -m radar sources                          sources actives et coupées, s
 python3 -m radar watchlist                        apps et termes interrogés
 python3 -m radar termes --statut "installé au Maroc"   termes suivis : en avance ailleurs, installés au Maroc, à réexaminer
 python3 -m radar saisie "pyjama satin" --origine tiktok --zone FR   noter un repérage fait à la main (--suivre pour le chercher chaque lundi)
+python3 -m radar palmares amazon maison "bougie parfumée, plaid, diffuseur"   noter les 10 premiers d'Amazon.fr ou de Jumia (--liste pour coller ; sans site : la comparaison)
+python3 -m radar descriptions --app-store         apps et produits venus d'ailleurs sans description en français (--noter fichier.json pour les écrire)
 python3 -m radar verrous                          pages officielles des plateformes et des paiements : changements à relire
 ```
 
@@ -141,7 +143,7 @@ Tests, sans aucun appel réseau : `python3 -m pytest -q`.
 | `google_play` | classements Google Play | — | — | coupée : robots.txt l'interdit |
 | `wikimedia_country` | pages vues par pays | — | — | coupée : sport et célébrités, rien de transposable |
 
-`radar sources` donne aussi les sources prévues sans collecteur (Jumia, fiches Google Play), les sources abandonnées et leur raison (Google News : robots.txt ; Bluesky et Mastodon ; vues Wikipedia par article), et les angles morts (TikTok, volumes de ventes, sources sans clé). TikTok n'ouvre ses tendances à aucune API : le plan du lundi rappelle de passer 5 minutes sur son Creative Center et de noter ce qui compte avec `radar saisie`. Origines suivies : USA, Golfe (App Store et tendances du jour aux Émirats et en Arabie saoudite, suggestions aux Émirats) et Chine (App Store seulement : Google y est bloqué).
+`radar sources` donne aussi les sources prévues sans collecteur (Jumia, fiches Google Play), les sources abandonnées et leur raison (Google News : robots.txt ; Bluesky et Mastodon ; vues Wikipedia par article), et les angles morts (TikTok, volumes de ventes, sources sans clé). TikTok n'ouvre ses tendances à aucune API : le plan du lundi rappelle de passer 5 minutes sur son Creative Center et de noter ce qui compte avec `radar saisie`. Amazon et Jumia n'ouvrent pas non plus leurs meilleures ventes, et le radar ne lit pas leurs pages : le même lundi, vous notez les 10 premiers de chaque site dans trois rayons (maison, beauté, cadeaux, voir `config/palmares.toml`) avec `radar palmares`, et le radar sort les pistes, ces produits en tête sur Amazon.fr et absents du palmarès Jumia. Les apps et produits « qui marchent ailleurs » portent une description en français (`config/descriptions.toml`) ; `radar descriptions` liste ceux qui n'en ont pas encore, avec le début de leur fiche App Store. Origines suivies : USA, Golfe (App Store et tendances du jour aux Émirats et en Arabie saoudite, suggestions aux Émirats) et Chine (App Store seulement : Google y est bloqué).
 
 Mettre en service une source coupée par défaut, sur le serveur : `sudo radar-run collect --only veille_verrous --dry-run`, puis `enabled = true` sous `[source.veille_verrous]` dans `<espace>/config/sources.toml`. Même chose pour `rss_medias`.
 

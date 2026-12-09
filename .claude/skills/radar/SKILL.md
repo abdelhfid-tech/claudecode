@@ -21,7 +21,7 @@ Le radar est le plugin `plugins/radar-decalage/`. Une session ouverte sur ce dé
 | Professionnels à appeler, noter un appel | `plugins/radar-decalage/skills/radar-pros/SKILL.md` |
 | Initiatives digitales, notes sur 100, aides et freins | `plugins/radar-decalage/skills/radar-digital/SKILL.md` |
 | Apps absentes, arrivées, prédictions, journal | `plugins/radar-decalage/skills/radar-detection/SKILL.md` |
-| Repérage TikTok ou Instagram, idée de produit | `plugins/radar-decalage/skills/radar-saisie/SKILL.md` |
+| Repérage TikTok ou Instagram, idée de produit, palmarès Amazon.fr contre Jumia | `plugins/radar-decalage/skills/radar-saisie/SKILL.md` |
 | Santé des relevés, panne, rattrapage, liaison n8n | `plugins/radar-decalage/skills/radar-sante/SKILL.md` |
 | Relevé frais à la demande | `plugins/radar-decalage/skills/radar-scan/SKILL.md` |
 | Brief d'une piste | `plugins/radar-decalage/skills/radar-brief/SKILL.md` |

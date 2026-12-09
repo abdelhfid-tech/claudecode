@@ -8,6 +8,8 @@ Relevés et santé
   watchlist    liste de suivi des apps et termes interrogés
   termes       termes suivis : cherchés à Dubaï ou aux USA, installés au Maroc, à réexaminer
   saisie       noter un repérage fait à la main (TikTok, Instagram, boutique), le suivre chaque lundi
+  palmares     noter et comparer les 10 meilleures ventes d'Amazon.fr et de Jumia Maroc, rayon par rayon
+  descriptions descriptions en français des apps et produits venus d'ailleurs : ce qui manque, les écrire
 
 Le magasin
   semaine      plan de la semaine : actions datées, magasin, vue d'ensemble, état du relevé (et envoi au flux n8n)

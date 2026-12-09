@@ -27,6 +27,8 @@
   .rd-muted { color: var(--color-fg-muted); }
   .rd-msg { color: var(--color-fg-muted); padding: var(--cds-pad-md) 0; }
   .rd-small { font-size: var(--cds-font-size-caption); margin-top: 6px; }
+  .rd-pal-head { margin: 12px 0 2px; }
+  .rd-desc { font-size: 13px; line-height: 1.4; color: var(--color-fg-muted); font-weight: 400; margin: 4px 0 0; white-space: normal; min-width: 22ch; max-width: 48ch; }
 
   /* En-tête */
   .rd-hero {
@@ -775,6 +777,19 @@
       <details class="rd-fold">
         <summary>Les sources, branchées ou à brancher, et ce qu'il faut pour chacune</summary>
         <ul class="rd-out dash-skeleton" data-draw="signaux-sources" data-source="signaux"></ul>
+      </details>
+    </section>
+
+    <section class="rd-sec" id="palmares">
+      <div class="rd-head">
+        <span class="rd-eyebrow">Amazon.fr contre Jumia</span>
+        <h2 class="rd-h2">Ce qui se vend en France et pas encore sur Jumia</h2>
+        <p class="rd-sub">Les 10 meilleures ventes de chaque site, notées à la main chaque lundi avec « radar palmares », rayon par rayon. Une piste est en tête sur Amazon.fr et absente du palmarès Jumia : un prix d'achat à demander, pas une vente assurée.</p>
+      </div>
+      <div class="rd-grid dash-skeleton" data-draw="palmares-cartes" data-source="palmares"></div>
+      <details class="rd-fold">
+        <summary>Où regarder sur chaque site, rayon par rayon</summary>
+        <ul class="rd-out dash-skeleton" data-draw="palmares-rayons" data-source="palmares"></ul>
       </details>
     </section>
 
@@ -2090,7 +2105,9 @@
         top.append(R.mark(R.node('strong', '', r.titre), 'a_saisir', 'titre', w));
         if (r.nouveau === 'oui') top.append(R.pill('nouveau : à valider', 'warn'));
         else if (!produit && r.genre !== 'Tendance') top.append(R.pill(r.genre));
-        card.append(top, R.mark(R.node('div', 'rd-muted', r.raison), 'a_saisir', 'raison', w));
+        card.append(top);
+        if (r.description) card.append(R.mark(R.node('p', 'rd-desc', r.description), 'a_saisir', 'description', w));
+        card.append(R.mark(R.node('div', 'rd-muted', r.raison), 'a_saisir', 'raison', w));
         if (r.detail) card.append(R.mark(R.tags(r.detail, 4), 'a_saisir', 'detail', w));
         if (r.risque) card.append(R.risk(`À vérifier : ${r.risque}`, 'a_saisir', 'risque', w));
         return card;
@@ -2284,6 +2301,7 @@
       tr.dataset.key = R.key(r.produit);
       const name = R.node('td', '', r.produit);
       if (r.nouveau === 'oui') name.append(document.createTextNode(' '), R.node('span', 'rd-badge', 'nouveau'));
+      if (r.description) name.append(R.mark(R.node('div', 'rd-desc', r.description), 'produits', 'description', R.where({ produit: r.produit })));
       const casa = R.node('td');
       casa.append(R.statut(r.casablanca));
       if (r.precisions_casablanca) casa.append(R.node('div', 'rd-muted', r.precisions_casablanca));
@@ -2353,7 +2371,10 @@
     el.replaceChildren(...rows.map((r) => {
       const tr = document.createElement('tr');
       tr.dataset.key = R.key(r.app);
-      tr.append(R.node('td', '', r.nom), R.node('td', '', r.origine), R.node('td', 'rd-muted', r.editeur), R.node('td', '', r.petit_editeur),
+      const nom = R.node('td', '', r.nom);
+      const quoi = r.description || (r.categorie ? `App de la catégorie « ${r.categorie} » de l'App Store ; description à venir.` : '');
+      if (quoi) nom.append(R.mark(R.node('div', 'rd-desc', quoi), 'apps', r.description ? 'description' : 'categorie', R.where({ app: r.app })));
+      tr.append(nom, R.node('td', '', r.origine), R.node('td', 'rd-muted', r.editeur), R.node('td', '', r.petit_editeur),
         state(r.france), state(r.maroc),
         R.node('td', 'rd-num', r.age_jours == null ? '' : R.nf0.format(Number(r.age_jours))), R.node('td', 'rd-muted', r.alerte));
       return tr;
@@ -3180,6 +3201,88 @@
         R.mark(R.pill(r.etat, r.etat === 'à brancher' ? 'warn' : 'ok'), 'signaux', 'etat', w));
       if (r.pour_brancher) li.append(R.node('div', 'rd-muted rd-small', `Il faut : ${r.pour_brancher}`));
       else if (r.dernier_releve) li.append(R.node('div', 'rd-muted rd-small', `Dernier relevé : ${jourFr(r.dernier_releve)}`));
+      return li;
+    }));
+  });
+  // ---------- Palmarès Amazon.fr contre Jumia (listes notées à la main)
+  const palmaresRows = (genre) => (dash.data('palmares').data || []).filter((r) => r.genre === genre);
+  const rangFr = (n) => (n === '' || n == null ? '' : (Number(n) === 1 ? '1er' : `${n}e`));
+  const PALMARES_GROUPES = [
+    ['piste', 'Pistes : en tête en France, absentes de Jumia', 'ok'],
+    ['en avance en France', 'En avance en France', 'a'],
+    ['déjà au Maroc', 'Déjà au Maroc', null],
+    ['propre au Maroc', 'Propres au Maroc', null],
+    ['en attente du palmarès Jumia', 'En attente du palmarès Jumia', null],
+  ];
+
+  const PALMARES_EXEMPLES = { maison: 'bougie parfumée, plaid, diffuseur', beaute: "sérum, crème solaire, huile d'argan", cadeaux: 'coffret, carte cadeau, mug' };
+
+  dash.draw('palmares-cartes', (el) => {
+    const R = window.rd;
+    const s = R.ready(el, ['palmares']);
+    if (s === 'loading') return;
+    if (s !== 'ok') { R.message(el, "Le palmarès n'a pas pu être chargé."); return; }
+    const rayons = palmaresRows('rayon');
+    const produits = palmaresRows('produit');
+    if (!rayons.length) { R.message(el, 'Aucun rayon dans config/palmares.toml.'); return; }
+    el.replaceChildren(...rayons.map((ray) => {
+      const card = R.node('div', 'rd-card rd-c');
+      const top = R.node('div', 'rd-c-top');
+      const dates = [ray.releve_amazon && `Amazon.fr du ${jourFr(ray.releve_amazon)}`, ray.releve_jumia && `Jumia du ${jourFr(ray.releve_jumia)}`].filter(Boolean);
+      top.append(R.node('strong', '', ray.rayon));
+      if (ray.ancien === 'oui') top.append(R.pill('liste ancienne', 'warn'));
+      else if (!ray.releve_amazon || !ray.releve_jumia) top.append(R.pill('à relever', 'warn'));
+      card.append(top);
+      if (dates.length) card.append(R.node('div', 'rd-muted rd-small', dates.join(' · ')));
+      const mine = produits.filter((r) => r.categorie === ray.categorie);
+      for (const [verdict, titre, tone] of PALMARES_GROUPES) {
+        const rows = mine.filter((r) => r.verdict === verdict);
+        if (!rows.length) continue;
+        if (verdict === 'déjà au Maroc' || verdict === 'propre au Maroc') {
+          // Ce qui n'est pas une piste tient sur une ligne.
+          const p = R.node('p', 'rd-muted rd-small');
+          p.append(R.node('strong', '', `${titre} : `), document.createTextNode(rows.map((r) => r.produit).join(', ')));
+          card.append(p);
+          continue;
+        }
+        const head = R.node('div', 'rd-pal-head');
+        head.append(tone ? R.pill(titre, tone) : R.node('span', 'rd-muted', titre));
+        const ul = R.node('ul', 'rd-out');
+        for (const r of rows) {
+          const w = R.where({ genre: 'produit', categorie: r.categorie, produit: r.produit });
+          const li = R.node('li');
+          li.append(R.mark(R.node('strong', '', r.produit), 'palmares', 'produit', w));
+          const rangs = [r.rang_amazon !== '' && `${rangFr(r.rang_amazon)} en France`, r.rang_jumia !== '' && `${rangFr(r.rang_jumia)} sur Jumia`].filter(Boolean);
+          if (rangs.length) li.append(R.node('span', 'rd-muted', ` (${rangs.join(', ')})`));
+          if (r.detail) li.append(R.node('div', 'rd-muted rd-small', r.detail));
+          ul.append(li);
+        }
+        card.append(head, ul);
+      }
+      if (!mine.length) {
+        const miss = String(ray.detail || '').replace(/^.*à relever : /, '');
+        const ex = PALMARES_EXEMPLES[ray.categorie] || 'produit 1, produit 2, produit 3';
+        card.append(R.node('p', 'rd-muted', `À noter ce lundi${miss ? ` (${miss})` : ''} : les 10 premiers de chaque site, en 2 ou 3 mots par produit.`),
+          R.node('p', 'rd-muted rd-small', `Dites-les à Claude, ou : radar palmares amazon ${ray.categorie} "${ex}"`));
+      } else if (ray.detail) {
+        card.append(R.node('p', 'rd-muted rd-small', ray.detail.replace(/^ ; /, '')));
+      }
+      return card;
+    }));
+  });
+
+  dash.draw('palmares-rayons', (el) => {
+    const R = window.rd;
+    const s = R.ready(el, ['palmares']);
+    if (s === 'loading') return;
+    if (s !== 'ok') { el.replaceChildren(R.node('li', 'rd-msg', "La liste n'a pas pu être chargée.")); return; }
+    const rows = palmaresRows('rayon');
+    if (!rows.length) { el.replaceChildren(R.node('li', 'rd-msg', 'Aucun rayon.')); return; }
+    el.replaceChildren(...rows.map((r) => {
+      const li = R.node('li');
+      li.append(R.node('strong', '', r.rayon),
+        R.node('div', 'rd-muted rd-small', `Amazon.fr : ${r.ou_amazon}`),
+        R.node('div', 'rd-muted rd-small', `Jumia : ${r.ou_jumia}`));
       return li;
     }));
   });

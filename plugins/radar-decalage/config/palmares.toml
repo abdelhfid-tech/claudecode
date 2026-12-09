@@ -1,0 +1,35 @@
+# Palmarès Amazon.fr contre Jumia : les meilleures ventes, relevées à la main chaque lundi (radar palmares).
+#
+# Ni Amazon ni Jumia n'ouvrent leurs meilleures ventes à une API gratuite, et le radar ne lit pas leurs pages.
+# Vous notez les 10 premiers de chaque rayon, en 2 ou 3 mots par produit ; le radar compare les deux sites.
+# Pour ajouter un rayon, copiez un bloc [rayons.*] dans <espace>/config/palmares.toml.
+
+[reglages]
+produits_par_liste = 10      # le nombre conseillé ; jusqu'à max_par_liste sont gardés
+max_par_liste = 30
+ecart_rang = 5               # « en avance en France » : au moins 5 places de mieux sur Amazon.fr que sur Jumia
+vieille_liste_jours = 14     # au-delà, la liste est signalée comme ancienne
+a_jour_jours = 6             # le relevé de la semaine est fait si chaque liste a moins de 6 jours
+
+[sites.amazon]
+libelle = "Amazon.fr"
+zone = "FR"
+
+[sites.jumia]
+libelle = "Jumia Maroc"
+zone = "MA"
+
+[rayons.maison]
+libelle = "Maison"
+amazon = "Meilleures ventes d'Amazon.fr, rayon « Cuisine et Maison »"
+jumia = "Jumia Maroc, rayon « Maison », trié par popularité"
+
+[rayons.beaute]
+libelle = "Beauté"
+amazon = "Meilleures ventes d'Amazon.fr, rayon « Beauté et Parfum »"
+jumia = "Jumia Maroc, rayon « Beauté », trié par popularité"
+
+[rayons.cadeaux]
+libelle = "Cadeaux"
+amazon = "Meilleures ventes d'Amazon.fr, le rayon le plus proche des cadeaux (bougies, coffrets, papeterie)"
+jumia = "Jumia Maroc, le rayon le plus proche des cadeaux, trié par popularité"

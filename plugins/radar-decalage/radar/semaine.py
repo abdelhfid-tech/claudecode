@@ -218,7 +218,7 @@ def vision(store: RawStore, today: date, limit: int = 6, scenario: str | None = 
     `instantane_semaine` : l'instantané de la semaine déjà calculé (run), comparé à celui d'une semaine
     précédente ; sans lui, les deux derniers instantanés de <espace>/instantanes.
     """
-    from . import (demande, detection, initiatives, instantane, medias, produits, reactive, rules, saisie,
+    from . import (demande, detection, initiatives, instantane, medias, palmares, produits, reactive, rules, saisie,
                    termes, verrous, villes)
 
     part = parties if parties is not None else Parties()
@@ -293,6 +293,7 @@ def vision(store: RawStore, today: date, limit: int = 6, scenario: str | None = 
     out["demande_ancien"] = bool(asked) and (today - asked[-1]).days > termes.STALE_DAYS
     out["presse"] = part("presse métier", lambda: medias.pour_le_plan(store, today), None)
     out["reperages"] = part("repérages", lambda: saisie.pour_le_plan(store, today), None)
+    out["palmares"] = part("palmarès Amazon.fr et Jumia", lambda: palmares.pour_le_plan(store, today), None)
 
     # Règles et plateformes : fiches à relire, échéances, pages officielles des verrous.
     out["regles"] = part("règles", lambda: rules.pour_le_plan(today), None)
@@ -326,6 +327,15 @@ def vision(store: RawStore, today: date, limit: int = 6, scenario: str | None = 
 RAPPEL_TIKTOK = ("Rappel TikTok (5 minutes) : hashtags et produits populaires en France sur le Creative Center "
                  "de TikTok ; notez ce qui touche le magasin avec « radar saisie ».")
 ACTION_TIKTOK = "5 minutes sur le Creative Center de TikTok (France), puis noter avec radar saisie"
+# Ni Amazon ni Jumia n'ouvrent leurs meilleures ventes : le palmarès se note à la main, le même lundi.
+RAYONS_PALMARES = ["maison", "beauté", "cadeaux"]
+
+
+def action_a_la_main(rayons: list[str] | None = None) -> str:
+    """Le relevé à la main du lundi : palmarès Amazon.fr et Jumia (radar palmares), puis TikTok (radar saisie)."""
+    noms = [r.lower() for r in (rayons or RAYONS_PALMARES)]
+    return ("relevé à la main (15 minutes) : les 10 premiers d'Amazon.fr et de Jumia Maroc "
+            f"({', '.join(noms)}) avec radar palmares, puis le Creative Center de TikTok (France) avec radar saisie")
 
 
 def actions(plan: dict[str, Any], today: date) -> list[dict[str, Any]]:
@@ -389,10 +399,33 @@ def actions(plan: dict[str, Any], today: date) -> list[dict[str, Any]]:
         tete.insert(0, action(today, consignes["vieux_releve"], "relevé"))
     elif plan.get("releve") and alerts and len(tete) + len(out) < 5:
         add(today, f"vérifier le relevé du radar ({_nb(len(alerts), 'alerte')} dans « État du relevé »)", "relevé")
+    pal = (plan.get("vision") or {}).get("palmares") or {}
+    pistes = [p["produit"] for p in pal.get("pistes") or []][:3]
+    if pistes and len(tete) + len(out) < 5:
+        add(next(workdays), f"demander un prix d'achat pour {_et(pistes)} (en tête sur Amazon.fr, absents de Jumia), "
+                            "à Casablanca ou à Aubervilliers", "piste")
     if len(tete) + len(out) < 5:
-        add(today, ACTION_TIKTOK, "repérage")
+        add(today, ACTION_TIKTOK if pal.get("a_jour") else action_a_la_main(pal.get("rayons")), "repérage")
     out.sort(key=lambda a: (a["quand"], a["genre"] != "commander"))    # tri stable : l'ordre d'ajout reste
     return (tete + out)[:5]
+
+
+def _ligne_palmares(pal: dict[str, Any]) -> str:
+    """Une phrase pour le palmarès Amazon.fr contre Jumia (radar palmares)."""
+    head = "Palmarès Amazon.fr contre Jumia"
+    if not pal.get("releve"):
+        return f"{head} : aucune liste notée ; 10 minutes ce lundi avec « radar palmares »."
+    head += f" (relevé du {jour(pal['releve'])}{', listes anciennes' if pal.get('ancien') else ''})"
+    bits = []
+    if pal.get("pistes"):
+        bits.append("pistes, en tête en France et absentes de Jumia : " + _liste([p["produit"] for p in pal["pistes"]], 4))
+    if pal.get("en_avance"):
+        bits.append("en avance en France : " + _liste([p["produit"] for p in pal["en_avance"]], 3))
+    if not bits:
+        bits.append("aucune piste cette semaine")
+    if pal.get("manque"):
+        bits.append("à relever : " + ", ".join(pal["manque"]))
+    return f"{head} : " + " ; ".join(bits) + "."
 
 
 def _quand(a: dict[str, Any], today: date) -> str:
@@ -633,6 +666,9 @@ def _bloc_vision(plan: dict[str, Any]) -> list[str]:
         lines += _wrap(f"Vos repérages (TikTok, Instagram, boutique) : {text}"
                        + (f" ; {_nb(len(follow), 'suivi')} chaque lundi" if follow else "") + ".")
     lines += _wrap(RAPPEL_TIKTOK)
+    pal = v.get("palmares")
+    if pal is not None:
+        lines += _wrap(_ligne_palmares(pal))
     bits = []
     reg = v.get("regles") or {}
     if reg.get("a_relire"):
