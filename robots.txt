@@ -1,0 +1,3 @@
+# le site ne demande pas d’être indexé tant que le décideur ne l’a pas décidé (plateformes/site/site.json : indexable)
+User-agent: *
+Disallow: /
