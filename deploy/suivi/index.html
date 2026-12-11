@@ -308,6 +308,7 @@ function messageErreur(e) {
     const m = String(e.message || "").match(/ERROR:\s*(?:[0-9A-Z]{5}:\s*)?([^\n"\\]+)/);
     return "La base a refusé : " + (m ? m[1].trim() : String(e.message || "erreur inconnue").slice(0, 200));
   }
+  if (e && e.code === "lecture") return e.message;
   if (e && e.code === "held_export" && e.message) return e.message;
   if (e && MESSAGES[e.code]) return MESSAGES[e.code];
   if (e && (e.code === "server_unavailable" || e.code === "upstream_error")) return "Supabase n'a pas répondu à temps.";
@@ -320,8 +321,15 @@ function lignes(res) {
   if (Array.isArray(p)) return p;
   let t = typeof p === "string" ? p : (p && typeof p.result === "string" ? p.result : null);
   if (t == null) t = ((res && res.content) || []).filter(b => b.type === "text").map(b => b.text).join("\n");
-  const m = t.match(/<untrusted-data-([\w-]+)>([\s\S]*?)<\/untrusted-data-\1>/);
-  return JSON.parse((m ? m[2] : t).trim());
+  // Supabase nomme la balise une première fois dans sa mise en garde, avant les données :
+  // les lignes sont entre la dernière ouverture et la dernière fermeture de cette balise.
+  const id = (t.match(/<untrusted-data-([\w-]+)>/) || [])[1];
+  if (id) {
+    const ouvre = `<untrusted-data-${id}>`, fin = t.lastIndexOf(`</untrusted-data-${id}>`), debut = t.lastIndexOf(ouvre, fin);
+    if (debut >= 0 && fin > debut) t = t.slice(debut + ouvre.length, fin);
+  }
+  try { return JSON.parse(t.trim()); }
+  catch { throw {code: "lecture", message: "Réponse de Supabase illisible : " + t.trim().slice(0, 80)}; }
 }
 function jsonSql(obj) {
   const s = JSON.stringify(obj); let tag;
@@ -337,7 +345,9 @@ async function trouverProjet() {
 }
 
 async function demarrer() {
-  [mcp, downloads] = await Promise.all([window.claude?.use?.("mcp") ?? null, window.claude?.use?.("downloads") ?? null]);
+  // Le téléchargement s'allume quand il répond : la page n'attend pas après lui pour lire la base.
+  if (!demarrer.dl) { demarrer.dl = 1; Promise.resolve(window.claude?.use?.("downloads")).then(d => { downloads = d || null; $("copie").disabled = !(downloads && projet); }, () => {}); }
+  mcp = await (window.claude?.use?.("mcp") ?? null);
   if (!mcp) { $("etat").textContent = "Hors connexion"; alerte("Cette page lit et écrit dans votre base Supabase par votre connecteur Supabase : ouvrez-la dans claude.ai, avec votre compte."); vider(); return; }
   try {
     projet = await trouverProjet();
