@@ -72,6 +72,8 @@ textarea{min-height:84px;resize:vertical}
 .chiffres{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;font-variant-numeric:tabular-nums}
 .chiffres b{white-space:nowrap}
 .notes{font-size:14px;color:var(--muted);white-space:pre-line;overflow-wrap:anywhere}
+.notes.replie{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;cursor:pointer}
+.notes.replie:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .boutons{display:flex;gap:8px;flex-wrap:wrap}
 select.statut{width:auto;font-weight:600;padding:7px 9px;border-color:var(--blue);color:var(--blue)}
 .tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
@@ -412,6 +414,11 @@ function derniersStatuts() {
   for (const j of donnees.journal) if (!m[j.piste_id] && j.statut === statut[j.piste_id]) m[j.piste_id] = j;
   return m;
 }
+// Les notes longues tiennent sur 3 lignes : un toucher (ou Entrée) les déplie.
+const noteRepliee = t => t.length > 160 ? `<div class="notes replie" role="button" tabindex="0" aria-expanded="false" title="Toucher pour tout lire">${esc(t)}</div>` : `<div class="notes">${esc(t)}</div>`;
+const deplier = n => { const ouvert = n.classList.toggle("replie") === false; n.setAttribute("aria-expanded", ouvert); };
+document.addEventListener("click", e => { const n = e.target.closest(".notes[role=button]"); if (n && !getSelection().toString()) deplier(n); });
+document.addEventListener("keydown", e => { const n = e.target.closest?.(".notes[role=button]"); if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); deplier(n); } });
 function pistes() {
   const P = donnees.pistes, dern = derniersStatuts();
   const compte = s => P.filter(p => p.statut === s).length;
@@ -427,9 +434,9 @@ function pistes() {
     const j = dern[p.id], coef = p.devise_achat === "MAD" && p.prix_achat > 0 && p.prix_vente > 0 ? p.prix_vente / p.prix_achat : null;
     return `<article class="carte" data-id="${p.id}">
       <div class="l1"><div class="nom">${esc(p.produit)}</div><select class="statut" data-statut="${p.id}" aria-label="Statut">${STATUTS.map(([v, l]) => `<option value="${v}"${v === p.statut ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
-      <div class="meta">${[p.rayon, lib(ORIGINES, p.origine), [p.fournisseur, p.ville].filter(Boolean).join(", "), p.canal ? "vendu en " + CANAUX[p.canal].toLowerCase() : ""].filter(Boolean).map(esc).join(" · ")}</div>
+      <div class="meta">${[p.rayon, lib(ORIGINES, p.origine), [p.fournisseur, p.ville].filter(Boolean).join(", "), p.canal ? "vendu en " + CANAUX[p.canal].replace(/^M/, "m") : ""].filter(Boolean).map(esc).join(" · ")}</div>
       <div class="chiffres">${p.prix_achat != null ? `<span>Achat <b>${argent(p.prix_achat, p.devise_achat)}</b></span>` : ""}${p.prix_vente != null ? `<span>Vente <b>${argent(p.prix_vente, "MAD")}</b></span>` : ""}${coef ? `<span>Coefficient <b>×${nf.format(Math.round(coef * 10) / 10)}</b></span>` : ""}${p.quantite != null ? `<span>Quantité <b>${nf.format(p.quantite)}</b></span>` : ""}${j ? `<span class="meta">à cette étape ${depuis(joursDepuis(j.le))}</span>` : ""}</div>
-      ${p.notes ? `<div class="notes">${esc(p.notes)}</div>` : ""}
+      ${p.notes ? noteRepliee(p.notes) : ""}
       <div class="boutons"><button type="button" class="petit" data-modif="${p.id}">Modifier</button><button type="button" class="petit" data-suppr="${p.id}">Supprimer</button></div>
     </article>`;
   }).join("") : `<p class="vide">${P.length ? "Aucune piste à cette étape." : "Aucune piste pour l'instant. Ajoutez-en une avec le formulaire, ou suivez un produit retenu par le radar."}</p>`;
@@ -510,7 +517,7 @@ function appels() {
     return `<article class="carte"><div class="l1"><div class="nom">${esc(a.qui)}</div><select class="statut" data-resultat="${a.id}" aria-label="Résultat">${RESULTATS.map(([v, l]) => `<option value="${v}"${v === a.resultat ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
       <div class="meta">${[a.objet, "noté le " + dateFr(iso(new Date(a.le)))].filter(Boolean).map(esc).join(" · ")}</div>
       ${a.rappeler_le ? `<div><span class="tag${retard != null && retard >= 0 ? " retard" : ""}">${retard == null ? "rappelé le " + dateFr(a.rappeler_le) : retard > 0 ? `à rappeler depuis ${retard} jour${retard > 1 ? "s" : ""}` : retard === 0 ? "à rappeler aujourd'hui" : "à rappeler le " + dateFr(a.rappeler_le)}</span></div>` : ""}
-      ${a.notes ? `<div class="notes">${esc(a.notes)}</div>` : ""}
+      ${a.notes ? noteRepliee(a.notes) : ""}
       <div class="boutons"><button type="button" class="petit" data-amodif="${a.id}">Modifier</button><button type="button" class="petit" data-asuppr="${a.id}">Supprimer</button></div></article>`;
   };
   $("liste-appels").innerHTML = A.length ? `<h2>À faire (${ouverts.length})</h2>${ouverts.map(carte).join("") || '<p class="vide">Rien à faire.</p>'}${faits.length ? `<h2>Faits (${faits.length})</h2>${faits.map(carte).join("")}` : ""}` : '<p class="vide">Aucun appel noté. Notez ici chaque pro ou fournisseur à appeler, avec la date de relance.</p>';

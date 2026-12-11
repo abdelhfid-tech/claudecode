@@ -235,7 +235,7 @@ end $$;
 create or replace function suivi.tout(complet boolean default false) returns jsonb
 language sql stable set search_path = '' as $$
   select jsonb_build_object(
-    'pistes', coalesce((select jsonb_agg(to_jsonb(p) order by p.maj_le desc) from suivi.pistes p), '[]'::jsonb),
+    'pistes', coalesce((select jsonb_agg(to_jsonb(p) order by p.maj_le desc, p.id) from suivi.pistes p), '[]'::jsonb),
     'journal', coalesce((select jsonb_agg(to_jsonb(j) order by j.le desc)
                          from (select * from suivi.pistes_journal order by le desc
                                limit case when complet then null else 300 end) j), '[]'::jsonb),
@@ -243,7 +243,7 @@ language sql stable set search_path = '' as $$
                           from suivi.palmares p
                           where complet or p.saisi_le = (select max(x.saisi_le) from suivi.palmares x
                                                          where x.site = p.site and x.rayon = p.rayon)), '[]'::jsonb),
-    'appels', coalesce((select jsonb_agg(to_jsonb(a) order by a.rappeler_le nulls last, a.le desc)
+    'appels', coalesce((select jsonb_agg(to_jsonb(a) order by a.rappeler_le nulls last, a.le desc, a.id)
                         from suivi.appels a), '[]'::jsonb),
     'ventes', coalesce((select jsonb_agg(to_jsonb(v) order by v.jour desc, v.id desc) from suivi.ventes v
                         where complet or v.jour >= current_date - 400), '[]'::jsonb),
