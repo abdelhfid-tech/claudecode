@@ -144,3 +144,47 @@ def test_cli_palmares(workspace, capsys):
 def test_each_rayon_says_where_to_look_on_both_sites(rayon):
     r = palmares.config()["rayons"][rayon]
     assert r["amazon"].startswith("Meilleures ventes d'Amazon.fr") and r["jumia"].startswith("Jumia Maroc")
+
+
+def _base_de_suivi():
+    """La réponse de suivi.tout() (page Suivi, base Supabase) : la dernière liste de chaque site et rayon."""
+    lignes = [{"id": i, "site": "amazon", "rayon": "maison", "rang": i, "produit": p, "releve_le": "2026-12-06",
+               "saisi_le": "2026-12-07T08:12:40.511822+00:00"} for i, p in enumerate(AMAZON_MAISON, start=1)]
+    lignes += [{"id": 100 + i, "site": "jumia", "rayon": "maison", "rang": i, "produit": p, "releve_le": "2026-12-07",
+                "saisi_le": "2026-12-07T08:20:03.004+00:00"} for i, p in enumerate(reversed(JUMIA_MAISON), start=1)]
+    return {"pistes": [], "journal": [], "appels": [], "ventes": [], "palmares": lignes, "lu_le": "2026-12-07T09:00:00+00:00"}
+
+
+def test_lists_from_the_tracking_base_are_imported_once(tmp_path):
+    store, cfg = RawStore(tmp_path / "data"), palmares.config()
+    data = _base_de_suivi()
+    data["palmares"].sort(key=lambda r: -r["rang"])                     # l'ordre des lignes ne compte pas
+    assert palmares.importer(store, data, cfg) == {"listes": 2, "deja": 0, "produits": 20}
+    assert palmares.importer(store, data, cfg) == {"listes": 0, "deja": 2, "produits": 0}
+    ls = palmares.listes(store, TODAY)
+    assert [p["produit"] for p in ls[("amazon", "maison")]["produits"]] == AMAZON_MAISON
+    assert ls[("amazon", "maison")]["jour"] == date(2026, 12, 6)          # le jour du relevé, pas celui de la saisie
+    assert ls[("jumia", "maison")]["produits"][0]["produit"] == "Plaid"
+    # Une liste plus récente notée dans la page remplace la précédente ; la copie complète passe aussi.
+    data["palmares"] = [dict(r, saisi_le="2026-12-07T10:00:00Z", produit=r["produit"].upper())
+                        for r in data["palmares"] if r["site"] == "amazon"] + data["palmares"]
+    assert palmares.importer(store, data["palmares"], cfg) == {"listes": 1, "deja": 2, "produits": 10}
+    assert palmares.listes(store, TODAY)[("amazon", "maison")]["produits"][0]["produit"] == "BOUGIE PARFUMÉE"
+
+
+def test_cli_palmares_importer(workspace, capsys):
+    f = workspace / "suivi.json"
+    f.write_text(json.dumps(_base_de_suivi()), encoding="utf-8")
+    assert cli.main(["palmares", "--importer", str(f)]) == 0
+    assert "2 listes reprises de la base de suivi (20 produits). Comparaison : radar palmares" in capsys.readouterr().out
+    assert cli.main(["palmares", "--importer", str(f), "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"listes": 0, "deja": 2, "produits": 0}
+    f.write_text('{"palmares": [{"site": "ebay", "rayon": "maison", "rang": 1, "produit": "x", "saisi_le": "2026-12-07T08:00:00Z"}]}',
+                 encoding="utf-8")
+    assert cli.main(["palmares", "--importer", str(f)]) == 2
+    assert "Site « ebay » inconnu" in capsys.readouterr().err
+    f.write_text("pas du json", encoding="utf-8")
+    assert cli.main(["palmares", "--importer", str(f)]) == 2
+    assert "Fichier JSON illisible" in capsys.readouterr().err
+    assert cli.main(["palmares", "--importer", str(workspace / "absent.json")]) == 2
+    assert "Fichier introuvable" in capsys.readouterr().err

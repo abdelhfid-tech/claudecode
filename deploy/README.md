@@ -26,6 +26,8 @@ Le lundi, le radar complet tourne en plus (voir « Le lundi » plus bas) et le p
 
 Pas de serveur ? L'agent de la Claude Console fait le travail du lundi : [console/README.md](console/README.md).
 
+Le suivi des pistes, du palmarès, des appels et des ventes se tient à part, dans une base Supabase et sa page Suivi : [supabase/README.md](supabase/README.md).
+
 Durée d'installation : 30 à 45 minutes la première fois.
 
 ---

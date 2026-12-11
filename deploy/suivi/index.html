@@ -1,0 +1,591 @@
+<title>Suivi du radar</title>
+<meta name="claude:search" content="Carnet de suivi d'un petit commerce, relié à une base Supabase. On y note les pistes produits de l'idée à la vente, les meilleures ventes Amazon.fr et Jumia relevées à la main, les appels aux professionnels et les ventes. Un parcours en cinq étapes en tête, des fiches à modifier, des formulaires pensés pour le téléphone.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, everyday : le carnet d'un commerçant, sobre et dense
+   IDEA le bon de commande et le parcours d'un produit, de l'idée au rayon
+   PICTURE le parcours des pistes en cinq étapes, chaque étape un compteur qui filtre la liste
+   COLOUR blanc, encre bleu nuit, bleu de Fès qui mène, vert zellige pour ce qui est fait, safran pour les relances
+   TYPE Reem Kufi pour le titre et les étapes, Inter pour le reste
+   LAYOUT laptop : titre et actions sur une ligne, onglets, parcours pleine largeur, liste à gauche et formulaire à droite ; téléphone : parcours, relances, bouton du formulaire, liste */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1322);--ink:light-dark(#14213d,#e9eef8);--muted:light-dark(#566178,#9aa6bd);--line:light-dark(#dfe4ee,#24324d);--panel:light-dark(#f3f6fb,#111c30);--blue:light-dark(#1d4fa3,#79a3f2);--blue-ink:light-dark(#ffffff,#0b1322);--green:light-dark(#0d7353,#45c99c);--saffron:light-dark(#9a5b00,#f2b544);--saffron-bg:light-dark(#fff4dc,#2b2210);--red:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{padding-top:clamp(18px,3vw,36px)}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font:700 clamp(32px,5vw,46px)/1.05 "Reem Kufi",Inter,sans-serif;letter-spacing:-.02em;margin:0;color:var(--blue)}
+h2{font:700 20px/1.2 Inter,sans-serif;margin:0 0 12px}
+h3{font:600 16px/1.3 Inter,sans-serif;margin:0}
+.sub{margin:6px 0 0;color:var(--muted);font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:600 15px/1 Inter,sans-serif;border-radius:10px;border:1.5px solid var(--blue);background:var(--bg);color:var(--blue);padding:11px 14px;min-height:44px;cursor:pointer}
+button.plein{background:var(--blue);color:var(--blue-ink)}
+button.petit{min-height:36px;padding:7px 10px;font-size:14px;border-color:var(--line);color:var(--ink)}
+button.danger{border-color:var(--red);color:var(--red)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:2px}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-top:18px;display:flex;gap:4px;overflow-x:auto}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+nav.tabs a{flex:0 0 auto;padding:12px 12px 11px;color:var(--muted);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a[aria-current=page]{color:var(--blue);border-bottom-color:var(--blue)}
+nav.tabs .n{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+main{padding-block:20px 48px}
+.alerte{background:var(--saffron-bg);border:1px solid color-mix(in srgb,var(--saffron) 40%,transparent);border-radius:12px;padding:14px 16px;margin:0 auto 18px;max-width:1240px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.alerte p{margin:0}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:9}
+.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;margin:4px 0 8px}
+.route::before{content:"";position:absolute;left:10%;right:10%;top:29px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--green))}
+.st{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0 2px;min-height:0;color:var(--ink);font:600 14px/1.2 Inter,sans-serif}
+.st b{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:700 22px/1 Inter,sans-serif;background:var(--bg);border:3px solid var(--blue);color:var(--blue);font-variant-numeric:tabular-nums}
+.st:last-child b{border-color:var(--green);color:var(--green)}
+.st[aria-pressed=true] b{background:var(--blue);color:var(--blue-ink)}
+.st:last-child[aria-pressed=true] b{background:var(--green);color:var(--blue-ink)}
+.st span{text-align:center}
+.filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 18px;color:var(--muted);font-size:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:24px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+details.panel>summary{cursor:pointer;font-weight:700;color:var(--blue);list-style:none;min-height:28px}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::before{content:"+ "}
+details.panel[open]>summary::before{content:"– "}
+form{display:grid;gap:12px;margin-top:12px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+label small{font-weight:400;color:var(--muted)}
+input,select,textarea{font:16px/1.3 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 11px;width:100%}
+textarea{min-height:84px;resize:vertical}
+.radios{display:flex;gap:8px;flex-wrap:wrap}
+.radios label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;font-weight:600;background:var(--bg)}
+.radios input{width:auto}
+.cartes{display:grid;gap:12px}
+.carte{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg);display:grid;gap:8px}
+.carte .l1{display:flex;gap:10px;align-items:start;justify-content:space-between;flex-wrap:wrap}
+.carte .nom{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:14px}
+.chiffres{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;font-variant-numeric:tabular-nums}
+.chiffres b{white-space:nowrap}
+.notes{font-size:14px;color:var(--muted);white-space:pre-line;overflow-wrap:anywhere}
+.boutons{display:flex;gap:8px;flex-wrap:wrap}
+select.statut{width:auto;font-weight:600;padding:7px 9px;border-color:var(--blue);color:var(--blue)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.tag.retard{background:var(--saffron-bg);border-color:color-mix(in srgb,var(--saffron) 45%,transparent);color:var(--saffron)}
+.tag.ok{color:var(--green);border-color:color-mix(in srgb,var(--green) 40%,transparent)}
+.relances{border-left:4px solid var(--saffron);background:var(--saffron-bg);border-radius:0 12px 12px 0;padding:12px 14px;margin-bottom:16px}
+.relances ul{margin:6px 0 0;padding-left:18px}
+.vide{color:var(--muted);border:1.5px dashed var(--line);border-radius:14px;padding:18px;text-align:center}
+.sugg{display:grid;gap:8px;margin-top:8px}
+.sugg div{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px}
+.sugg span{font-size:14px}
+.sugg small{display:block;color:var(--muted)}
+aside{display:grid;gap:16px}
+.pal{display:grid;gap:18px}
+.pal-rayon{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.pal-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:10px}
+.pal-cols ol{margin:6px 0 0;padding-left:26px;font-size:15px}
+.pal-cols li{padding:3px 0}
+.pal-cols li .tag{margin-left:6px}
+.pal-head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;justify-content:space-between}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:18px}
+.fig-n{border-top:3px solid var(--blue);padding-top:8px}
+.fig-n b{display:block;font:700 clamp(26px,4vw,34px)/1.1 Inter,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig-n span{font-size:14px;color:var(--muted)}
+.barres{display:grid;gap:6px;margin:8px 0 20px}
+.barre{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.barre i{display:block;height:14px;border-radius:0 7px 7px 0;background:var(--blue);min-width:2px}
+.barre em{font-style:normal;text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}aside{display:contents}aside>details{order:-1}aside>#suggestions{order:2}}
+@media(max-width:600px){.st b{width:50px;height:50px;font-size:20px}.route::before{top:23px}.st{font-size:12px}.pal-cols{grid-template-columns:minmax(0,1fr)}.duo{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--muted)}.barre{grid-template-columns:5.5em minmax(0,1fr) 5.5em}nav.tabs a{padding:11px 8px 10px;font-size:15px}}
+@media(prefers-reduced-motion:no-preference){.st b{transition:background .15s,color .15s}}
+</style>
+
+<header class="band">
+  <div class="wrap head">
+    <div>
+      <h1>Suivi du radar</h1>
+      <p class="sub" id="etat">Connexion à votre base Supabase…</p>
+    </div>
+    <div class="actions">
+      <button type="button" id="actualiser" disabled>Actualiser</button>
+      <button type="button" id="copie" disabled>Télécharger une copie</button>
+    </div>
+  </div>
+  <nav class="tabs wrap" aria-label="Rubriques">
+    <a href="#pistes" data-v="pistes">Pistes <span class="n" id="n-pistes"></span></a>
+    <a href="#palmares" data-v="palmares">Palmarès <span class="n" id="n-palmares"></span></a>
+    <a href="#appels" data-v="appels">Appels <span class="n" id="n-appels"></span></a>
+    <a href="#ventes" data-v="ventes">Ventes <span class="n" id="n-ventes"></span></a>
+  </nav>
+</header>
+
+<main class="band">
+  <div class="alerte" id="alerte" hidden><p id="alerte-texte"></p><button type="button" id="alerte-bouton" class="plein" hidden></button></div>
+
+  <section class="wrap vue" id="v-pistes">
+    <div class="route" id="route"></div>
+    <div class="filtres" id="filtres"></div>
+    <div class="grid2">
+      <div>
+        <div class="relances" id="relances" hidden></div>
+        <div class="cartes" id="liste-pistes"><p class="vide">Chargement des pistes…</p></div>
+      </div>
+      <aside>
+        <details class="panel" id="d-piste">
+          <summary id="t-piste">Nouvelle piste</summary>
+          <form id="f-piste" autocomplete="off">
+            <input type="hidden" id="p-id">
+            <label>Produit<input id="p-produit" required maxlength="200" placeholder="Bougie parfumée en verre"></label>
+            <div class="duo">
+              <label>Statut<select id="p-statut"></select></label>
+              <label>Origine<select id="p-origine"></select></label>
+            </div>
+            <div class="duo">
+              <label>Rayon<input id="p-rayon" maxlength="60" placeholder="Maison"></label>
+              <label>Vendu en<select id="p-canal"><option value="">Pas encore décidé</option><option value="magasin">Magasin</option><option value="jumia">Jumia</option><option value="les_deux">Les deux</option></select></label>
+            </div>
+            <div class="duo">
+              <label>Fournisseur<input id="p-fournisseur" maxlength="200"></label>
+              <label>Ville<input id="p-ville" maxlength="80" placeholder="Casablanca"></label>
+            </div>
+            <div class="duo">
+              <label>Prix d'achat <small>à l'unité</small><input id="p-achat" inputmode="decimal" placeholder="12,50"></label>
+              <label>Devise d'achat<select id="p-devise"><option value="MAD">Dirhams</option><option value="EUR">Euros</option></select></label>
+            </div>
+            <div class="duo">
+              <label>Prix de vente <small>en DH</small><input id="p-vente" inputmode="decimal" placeholder="49"></label>
+              <label>Quantité<input id="p-quantite" inputmode="numeric" placeholder="20"></label>
+            </div>
+            <label>Notes<textarea id="p-notes" maxlength="2000"></textarea></label>
+            <div class="boutons"><button class="plein" id="p-ok">Ajouter la piste</button><button type="button" id="p-annuler" hidden>Annuler</button></div>
+          </form>
+        </details>
+        <div class="panel" id="suggestions" hidden></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="wrap vue" id="v-palmares" hidden>
+    <div class="grid2">
+      <div class="pal" id="pal-listes"><p class="vide">Chargement du palmarès…</p></div>
+      <aside>
+        <details class="panel" id="d-pal">
+          <summary>Noter une liste</summary>
+          <form id="f-pal" autocomplete="off">
+            <div class="radios" role="radiogroup" aria-label="Site">
+              <label><input type="radio" name="site" value="amazon" checked>Amazon.fr</label>
+              <label><input type="radio" name="site" value="jumia">Jumia Maroc</label>
+            </div>
+            <div class="duo">
+              <label>Rayon<select id="pal-rayon"><option value="maison">Maison</option><option value="beaute">Beauté</option><option value="cadeaux">Cadeaux</option></select></label>
+              <label>Relevé le<input type="date" id="pal-jour"></label>
+            </div>
+            <label>Les meilleures ventes <small>un produit par ligne, en 2 ou 3 mots, du n° 1 au n° 10</small><textarea id="pal-texte" rows="8" placeholder="Plaid polaire&#10;Bougie parfumée&#10;Diffuseur d'huiles"></textarea></label>
+            <p class="meta" id="pal-aide">Amazon.fr : Meilleures ventes, rayon « Cuisine et Maison ». Jumia Maroc : rayon « Maison », trié par popularité.</p>
+            <button class="plein" id="pal-ok">Enregistrer la liste</button>
+          </form>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <section class="wrap vue" id="v-appels" hidden>
+    <div class="grid2">
+      <div class="cartes" id="liste-appels"><p class="vide">Chargement des appels…</p></div>
+      <aside>
+        <details class="panel" id="d-appel">
+          <summary id="t-appel">Nouvel appel</summary>
+          <form id="f-appel" autocomplete="off">
+            <input type="hidden" id="a-id">
+            <label>Qui <small>le commerce ou le fournisseur</small><input id="a-qui" required maxlength="200" placeholder="Hôtel, pharmacie, grossiste…"></label>
+            <label>Objet<input id="a-objet" maxlength="200" placeholder="Coffrets de fin d'année"></label>
+            <div class="duo">
+              <label>Résultat<select id="a-resultat"></select></label>
+              <label>Rappeler le<input type="date" id="a-rappel"></label>
+            </div>
+            <label>Notes<textarea id="a-notes" maxlength="2000"></textarea></label>
+            <div class="boutons"><button class="plein" id="a-ok">Ajouter l'appel</button><button type="button" id="a-annuler" hidden>Annuler</button></div>
+          </form>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <section class="wrap vue" id="v-ventes" hidden>
+    <div class="figs" id="ventes-figs"></div>
+    <div class="grid2">
+      <div>
+        <h2>Les 8 dernières semaines</h2>
+        <div class="barres" id="ventes-barres"></div>
+        <h2>Dernières ventes</h2>
+        <div class="scroll" id="ventes-table"><p class="vide">Chargement des ventes…</p></div>
+      </div>
+      <aside>
+        <details class="panel" id="d-vente">
+          <summary>Noter une vente</summary>
+          <form id="f-vente" autocomplete="off">
+            <div class="duo">
+              <label>Jour<input type="date" id="v-jour" required></label>
+              <label>Canal<select id="v-canal"><option value="magasin">Magasin</option><option value="jumia">Jumia</option><option value="autre">Autre</option></select></label>
+            </div>
+            <label>Produit<input id="v-produit" required maxlength="200" list="v-produits"></label>
+            <datalist id="v-produits"></datalist>
+            <div class="duo">
+              <label>Quantité<input id="v-quantite" inputmode="numeric" value="1" required></label>
+              <label>Montant total <small>en DH</small><input id="v-montant" inputmode="decimal" required placeholder="180"></label>
+            </div>
+            <label>Notes <small>jamais le nom ni le numéro d'un client</small><input id="v-notes" maxlength="500"></label>
+            <button class="plein" id="v-ok">Enregistrer la vente</button>
+          </form>
+        </details>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const SERVEUR = "Supabase", PROJET = "radar-decalage";
+const STATUTS = [["a_etudier","À étudier"],["prix_demande","Prix demandé"],["commande","Commandé"],["en_vente","En vente"],["vendu","Vendu"],["abandonne","Abandonné"]];
+const ORIGINES = [["radar","Radar"],["palmares","Palmarès"],["reperage","Repérage"],["autre","Autre"]];
+const RESULTATS = [["a_faire","À faire"],["a_rappeler","À rappeler"],["interesse","Intéressé"],["commande","Commande"],["pas_interesse","Pas intéressé"],["sans_reponse","Sans réponse"]];
+const SITES = {amazon:"Amazon.fr", jumia:"Jumia Maroc"};
+const RAYONS = [["maison","Maison"],["beaute","Beauté"],["cadeaux","Cadeaux"]];
+const AIDE = {maison:["« Cuisine et Maison »","« Maison »"], beaute:["« Beauté et Parfum »","« Beauté »"], cadeaux:["le rayon le plus proche des cadeaux (bougies, coffrets, papeterie)","le rayon le plus proche des cadeaux"]};
+const CANAUX = {magasin:"Magasin", jumia:"Jumia", les_deux:"Magasin et Jumia", autre:"Autre"};
+const lib = (liste, v) => (liste.find(x => x[0] === v) || [v, v || ""])[1];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf = new Intl.NumberFormat("fr-FR", {maximumFractionDigits: 2});
+const argent = (v, d) => v == null ? "" : nf.format(Number(v)) + (d === "EUR" ? " €" : " DH");
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const jourLocal = s => { const [y, m, d] = String(s).slice(0, 10).split("-").map(Number); return new Date(y, m - 1, d); };
+const aujourdhui = () => jourLocal(iso(new Date()));
+const joursDepuis = t => Math.floor((aujourdhui() - jourLocal(iso(new Date(t)))) / 864e5);
+const dateFr = s => jourLocal(s).toLocaleDateString("fr-FR", {day: "numeric", month: "short"});
+const dateLong = s => jourLocal(s).toLocaleDateString("fr-FR", {day: "numeric", month: "long"});
+const depuis = n => n <= 0 ? "depuis aujourd'hui" : n === 1 ? "depuis hier" : `depuis ${n} jours`;
+const ilya = n => n <= 0 ? "aujourd'hui" : n === 1 ? "hier" : `il y a ${n} jours`;
+const nombre = s => { const t = String(s ?? "").trim().replace(/\s/g, "").replace(",", "."); if (!t) return null; const n = Number(t); return Number.isFinite(n) && n >= 0 ? n : NaN; };
+const texte = s => { const t = String(s ?? "").trim(); return t || null; };
+const mots = s => new Set(String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2 && !["les","des","pour","avec","une","sur"].includes(w)).map(w => w.length > 3 ? w.replace(/[sx]$/, "") : w));
+const memeProduit = (a, b) => { const A = mots(a), B = mots(b); if (!A.size || !B.size) return false; let n = 0; A.forEach(w => { if (B.has(w)) n++; }); return n / Math.min(A.size, B.size) > .5; };
+
+let mcp = null, downloads = null, projet = null, donnees = null, filtre = null, voirAbandons = false, suggestions = [];
+
+function options(sel, liste) { sel.innerHTML = liste.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(""); }
+options($("p-statut"), STATUTS); options($("p-origine"), ORIGINES); options($("a-resultat"), RESULTATS);
+$("p-origine").value = "autre";
+
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); }
+function alerte(t, bouton, action) {
+  $("alerte").hidden = !t; $("alerte-texte").textContent = t || "";
+  const b = $("alerte-bouton"); b.hidden = !bouton; b.textContent = bouton || ""; b.onclick = action || null;
+}
+
+const MESSAGES = {
+  needs_reauth: "Votre connecteur Supabase doit être reconnecté : claude.ai, Réglages, Connecteurs.",
+  server_not_connected: "Le connecteur Supabase n'est pas branché sur votre compte claude.ai : Réglages, Connecteurs.",
+  selection_required: "Vous avez plusieurs connecteurs Supabase : choisissez celui à utiliser quand claude.ai vous le demande.",
+  not_in_manifest: "Cette page n'a pas l'autorisation d'utiliser Supabase. Autorisez-la dans le menu Autorisations de la page.",
+  blocked_by_policy: "Cet outil Supabase n'est pas disponible pour cette page.",
+  approval_required: "Claude attend votre accord pour que la page écrive dans Supabase.",
+  response_too_large: "La réponse de la base est trop grosse pour la page.",
+  held_export: "Les connecteurs ne fonctionnent pas sur cette copie de la page.",
+};
+function messageErreur(e) {
+  if (e && e.code === "tool_error") {
+    const m = String(e.message || "").match(/ERROR:\s*(?:[0-9A-Z]{5}:\s*)?([^\n"\\]+)/);
+    return "La base a refusé : " + (m ? m[1].trim() : String(e.message || "erreur inconnue").slice(0, 200));
+  }
+  if (e && e.code === "held_export" && e.message) return e.message;
+  if (e && MESSAGES[e.code]) return MESSAGES[e.code];
+  if (e && (e.code === "server_unavailable" || e.code === "upstream_error")) return "Supabase n'a pas répondu à temps.";
+  if (e && ["not_granted", "capability_disabled", "capability_removed"].includes(e.code)) return "Cette page ne peut pas joindre Supabase ici : ouvrez-la dans claude.ai.";
+  return "Erreur inattendue : " + String((e && (e.message || e.code)) || e).slice(0, 200);
+}
+
+function lignes(res) {
+  const p = res && res.payload;
+  if (Array.isArray(p)) return p;
+  let t = typeof p === "string" ? p : (p && typeof p.result === "string" ? p.result : null);
+  if (t == null) t = ((res && res.content) || []).filter(b => b.type === "text").map(b => b.text).join("\n");
+  const m = t.match(/<untrusted-data-([\w-]+)>([\s\S]*?)<\/untrusted-data-\1>/);
+  return JSON.parse((m ? m[2] : t).trim());
+}
+function jsonSql(obj) {
+  const s = JSON.stringify(obj); let tag;
+  do { tag = "$j" + Math.random().toString(36).slice(2, 9) + "$"; } while (s.includes(tag));
+  return tag + s + tag + "::jsonb";
+}
+async function sql(q) { return lignes(await mcp.callTool(SERVEUR, "execute_sql", {project_id: projet.id, query: q}, {cache: false})); }
+
+async function trouverProjet() {
+  const res = await mcp.callTool(SERVEUR, "list_projects", {}, {cache: false});
+  let p = res.payload; if (!p || !Array.isArray(p.projects)) p = {projects: lignes(res)};
+  return (p.projects || []).find(x => x.name === PROJET) || null;
+}
+
+async function demarrer() {
+  [mcp, downloads] = await Promise.all([window.claude?.use?.("mcp") ?? null, window.claude?.use?.("downloads") ?? null]);
+  if (!mcp) { $("etat").textContent = "Hors connexion"; alerte("Cette page lit et écrit dans votre base Supabase par votre connecteur Supabase : ouvrez-la dans claude.ai, avec votre compte."); vider(); return; }
+  try {
+    projet = await trouverProjet();
+  } catch (e) { $("etat").textContent = "Base injoignable"; alerte(messageErreur(e), "Réessayer", () => { alerte(""); demarrer(); }); vider(); return; }
+  if (!projet) { $("etat").textContent = "Base introuvable"; alerte(`Votre compte Supabase n'a pas de projet « ${PROJET} ». Demandez à Claude de le recréer.`); vider(); return; }
+  if (projet.status === "INACTIVE") {
+    $("etat").textContent = "Base en pause";
+    alerte("Supabase a mis la base en pause, faute d'activité pendant 7 jours. Vos données sont gardées.", "Relancer la base", relancer);
+    vider(); return;
+  }
+  $("actualiser").disabled = false; $("copie").disabled = !downloads;
+  await charger();
+}
+async function relancer() {
+  $("alerte-bouton").disabled = true;
+  try { await mcp.callTool(SERVEUR, "restore_project", {project_id: projet.id}); alerte("Relance demandée. Comptez quelques minutes, puis touchez Actualiser."); $("actualiser").disabled = false; }
+  catch (e) { alerte(messageErreur(e)); }
+  finally { $("alerte-bouton").disabled = false; }
+}
+async function charger() {
+  $("actualiser").disabled = true;
+  try {
+    if (projet && projet.status !== "ACTIVE_HEALTHY") { projet = await trouverProjet() || projet; if (projet.status !== "ACTIVE_HEALTHY") { alerte("La base démarre encore. Réessayez dans une minute."); return; } }
+    const r = await sql("select suivi.tout() as t");
+    donnees = r[0].t; alerte("");
+    $("etat").textContent = "Base Supabase lue à " + new Date(donnees.lu_le).toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
+    tout();
+  } catch (e) {
+    alerte(messageErreur(e), e.code === "approval_required" || e.retryable ? "Réessayer" : null, charger);
+    if (["needs_reauth", "server_not_connected", "not_in_manifest", "blocked_by_policy"].includes(e.code)) { donnees = null; vider(); }
+  } finally { $("actualiser").disabled = false; }
+}
+async function ecrire(q, bouton, ok) {
+  if (bouton) bouton.disabled = true;
+  try { const r = await sql(q); toast(ok); await charger(); return r; }
+  catch (e) {
+    const ambigu = e.code === "server_unavailable" || e.code === "upstream_error";
+    alerte(ambigu ? "Supabase n'a pas répondu : l'enregistrement a peut-être eu lieu. Touchez Actualiser pour vérifier avant de recommencer." : messageErreur(e), ambigu ? "Actualiser" : null, charger);
+    return null;
+  } finally { if (bouton) bouton.disabled = false; }
+}
+const enregistrer = (table, ligne, bouton, ok) => ecrire(`select suivi.enregistrer('${table}', ${jsonSql(ligne)}) as r`, bouton, ok);
+const supprimer = (table, id, ok) => Number.isInteger(id) ? ecrire(`select suivi.supprimer('${table}', ${id}) as n`, null, ok) : null;
+
+function vider() {
+  for (const [id, t] of [["liste-pistes", "Les pistes s'afficheront ici."], ["pal-listes", "Le palmarès s'affichera ici."], ["liste-appels", "Les appels s'afficheront ici."], ["ventes-table", "Les ventes s'afficheront ici."]]) $(id).innerHTML = `<p class="vide">${t}</p>`;
+  $("route").innerHTML = ""; $("filtres").innerHTML = ""; $("relances").hidden = true; $("ventes-figs").innerHTML = ""; $("ventes-barres").innerHTML = "";
+}
+function tout() { pistes(); palmares(); appels(); ventes(); }
+
+function confirmer(bouton, texteOui, action) {
+  const zone = bouton.parentElement, avant = zone.innerHTML;
+  zone.innerHTML = `<span class="meta">Supprimer pour de bon ?</span><button type="button" class="petit danger">${esc(texteOui)}</button><button type="button" class="petit">Non</button>`;
+  const [oui, non] = zone.querySelectorAll("button");
+  oui.onclick = action; non.onclick = () => { zone.innerHTML = avant; brancher(zone.closest(".vue")); };
+}
+
+/* Pistes */
+function derniersStatuts() {
+  const statut = {}, m = {};
+  for (const p of donnees.pistes) statut[p.id] = p.statut;
+  for (const j of donnees.journal) if (!m[j.piste_id] && j.statut === statut[j.piste_id]) m[j.piste_id] = j;
+  return m;
+}
+function pistes() {
+  const P = donnees.pistes, dern = derniersStatuts();
+  const compte = s => P.filter(p => p.statut === s).length;
+  $("route").innerHTML = STATUTS.slice(0, 5).map(([s, l]) => `<button type="button" class="st" data-filtre="${s}" aria-pressed="${filtre === s}"><b>${compte(s)}</b><span>${esc(l)}</span></button>`).join("");
+  const ab = compte("abandonne");
+  $("filtres").innerHTML = `<span>${filtre ? "Filtre : " + esc(lib(STATUTS, filtre)) : P.length ? "Toutes les pistes en cours" : ""}</span>${filtre ? '<button type="button" class="petit" data-filtre="">Tout voir</button>' : ""}${ab ? `<button type="button" class="petit" id="voir-ab">${voirAbandons ? "Cacher" : "Voir"} les ${ab} abandonnée${ab > 1 ? "s" : ""}</button>` : ""}`;
+  const relances = P.filter(p => p.statut === "prix_demande").map(p => ({p, n: joursDepuis((dern[p.id] || {}).le || p.maj_le)})).filter(x => x.n >= 7).sort((a, b) => b.n - a.n);
+  $("relances").hidden = !relances.length;
+  $("relances").innerHTML = `<h3>À relancer</h3><ul>${relances.map(({p, n}) => `<li><b>${esc(p.produit)}</b> : prix demandé ${ilya(n)}${p.fournisseur ? " à " + esc(p.fournisseur) : ""}</li>`).join("")}</ul>`;
+  const liste = P.filter(p => filtre ? p.statut === filtre : (voirAbandons || p.statut !== "abandonne"));
+  $("n-pistes").textContent = P.filter(p => p.statut !== "abandonne" && p.statut !== "vendu").length || "";
+  $("liste-pistes").innerHTML = liste.length ? liste.map(p => {
+    const j = dern[p.id], coef = p.devise_achat === "MAD" && p.prix_achat > 0 && p.prix_vente > 0 ? p.prix_vente / p.prix_achat : null;
+    return `<article class="carte" data-id="${p.id}">
+      <div class="l1"><div class="nom">${esc(p.produit)}</div><select class="statut" data-statut="${p.id}" aria-label="Statut">${STATUTS.map(([v, l]) => `<option value="${v}"${v === p.statut ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
+      <div class="meta">${[p.rayon, lib(ORIGINES, p.origine), [p.fournisseur, p.ville].filter(Boolean).join(", "), p.canal ? "vendu en " + CANAUX[p.canal].toLowerCase() : ""].filter(Boolean).map(esc).join(" · ")}</div>
+      <div class="chiffres">${p.prix_achat != null ? `<span>Achat <b>${argent(p.prix_achat, p.devise_achat)}</b></span>` : ""}${p.prix_vente != null ? `<span>Vente <b>${argent(p.prix_vente, "MAD")}</b></span>` : ""}${coef ? `<span>Coefficient <b>×${nf.format(Math.round(coef * 10) / 10)}</b></span>` : ""}${p.quantite != null ? `<span>Quantité <b>${nf.format(p.quantite)}</b></span>` : ""}${j ? `<span class="meta">à cette étape ${depuis(joursDepuis(j.le))}</span>` : ""}</div>
+      ${p.notes ? `<div class="notes">${esc(p.notes)}</div>` : ""}
+      <div class="boutons"><button type="button" class="petit" data-modif="${p.id}">Modifier</button><button type="button" class="petit" data-suppr="${p.id}">Supprimer</button></div>
+    </article>`;
+  }).join("") : `<p class="vide">${P.length ? "Aucune piste à cette étape." : "Aucune piste pour l'instant. Ajoutez-en une avec le formulaire, ou suivez un produit retenu par le radar."}</p>`;
+  $("v-produits").innerHTML = P.map(p => `<option value="${esc(p.produit)}">`).join("");
+  const suivis = P.map(p => p.produit);
+  const libres = suggestions.filter(s => !suivis.some(n => memeProduit(n, s.produit)));
+  $("suggestions").hidden = !libres.length;
+  $("suggestions").innerHTML = `<h3>Retenus par le radar</h3><p class="meta">Les produits de la page Achats du tableau de bord. Un toucher les ajoute « à étudier ».</p><div class="sugg">${libres.map((s, i) => `<div><span>${esc(s.produit)}<small>${esc([s.rayon, s.pourquoi].filter(Boolean).join(" · "))}</small></span><button type="button" class="petit" data-sugg="${suggestions.indexOf(s)}">Suivre</button></div>`).join("")}</div>`;
+  brancher($("v-pistes"));
+}
+function remplirPiste(p) {
+  $("p-id").value = p ? p.id : ""; $("p-produit").value = p ? p.produit : ""; $("p-statut").value = p ? p.statut : "a_etudier"; $("p-origine").value = p ? p.origine : "autre";
+  $("p-rayon").value = p?.rayon || ""; $("p-canal").value = p?.canal || ""; $("p-fournisseur").value = p?.fournisseur || ""; $("p-ville").value = p?.ville || "";
+  $("p-achat").value = p?.prix_achat != null ? String(p.prix_achat).replace(".", ",") : ""; $("p-devise").value = p?.devise_achat || "MAD";
+  $("p-vente").value = p?.prix_vente != null ? String(p.prix_vente).replace(".", ",") : ""; $("p-quantite").value = p?.quantite ?? ""; $("p-notes").value = p?.notes || "";
+  $("p-ok").textContent = p ? "Enregistrer les changements" : "Ajouter la piste"; $("t-piste").textContent = p ? "Modifier : " + p.produit : "Nouvelle piste"; $("p-annuler").hidden = !p;
+}
+$("p-annuler").onclick = () => remplirPiste(null);
+$("f-piste").addEventListener("submit", async ev => {
+  ev.preventDefault(); if (!donnees) return;
+  const achat = nombre($("p-achat").value), vente = nombre($("p-vente").value), q = nombre($("p-quantite").value);
+  if ([achat, vente].some(Number.isNaN) || Number.isNaN(q) || (q != null && !Number.isInteger(q))) { alerte("Prix et quantité : des nombres, par exemple 12,50 et 20."); return; }
+  const id = Number($("p-id").value) || null;
+  const ligne = {produit: texte($("p-produit").value), statut: $("p-statut").value, origine: $("p-origine").value, rayon: texte($("p-rayon").value), canal: $("p-canal").value || null,
+    fournisseur: texte($("p-fournisseur").value), ville: texte($("p-ville").value), prix_achat: achat, devise_achat: $("p-devise").value, prix_vente: vente, quantite: q, notes: texte($("p-notes").value)};
+  if (!ligne.produit) return;
+  if (id) ligne.id = id;
+  if (await enregistrer("pistes", ligne, $("p-ok"), id ? "Piste modifiée" : "Piste ajoutée")) remplirPiste(null);
+});
+
+/* Palmarès */
+function palmares() {
+  const L = donnees.palmares, par = {};
+  for (const r of L) (par[r.site + ":" + r.rayon] ||= []).push(r);
+  const nb = Object.keys(par).length;
+  $("n-palmares").textContent = nb ? nb + "/6" : "";
+  $("pal-listes").innerHTML = RAYONS.map(([ry, nom]) => {
+    const a = par["amazon:" + ry] || [], j = par["jumia:" + ry] || [];
+    const col = (site, rows, autre) => {
+      if (!rows.length) return `<div><h3>${SITES[site]}</h3><p class="meta">Pas encore relevé.</p></div>`;
+      const n = joursDepuis(rows[0].saisi_le), vieux = n > 14;
+      return `<div><div class="pal-head"><h3>${SITES[site]}</h3><span class="tag${vieux ? " retard" : ""}">relevé le ${dateFr(rows[0].releve_le)}</span></div>
+        <ol>${rows.map(r => { const absent = site === "amazon" && autre.length && !autre.some(o => memeProduit(o.produit, r.produit)); const suivi = donnees.pistes.some(p => memeProduit(p.produit, r.produit));
+          return `<li>${esc(r.produit)}${absent ? `<span class="tag retard">absent de Jumia</span>${suivi ? '<span class="tag ok">suivi</span>' : ` <button type="button" class="petit" data-pal-suivre="${r.id}">Suivre</button>`}` : ""}</li>`; }).join("")}</ol>
+        <div class="boutons"><button type="button" class="petit" data-pal-suppr="${rows[0].id}">Supprimer la liste</button></div></div>`;
+    };
+    return `<div class="pal-rayon"><h2>${nom}</h2><div class="pal-cols">${col("amazon", a, j)}${col("jumia", j, a)}</div></div>`;
+  }).join("") + `<p class="meta">Relevez les 10 premiers de chaque site une fois par semaine. Un produit en tête sur Amazon.fr et absent de Jumia est une piste.</p>`;
+  brancher($("v-palmares"));
+}
+function aidePal() { const ry = $("pal-rayon").value, site = document.querySelector("input[name=site]:checked").value, [a, j] = AIDE[ry]; $("pal-aide").textContent = site === "amazon" ? `Amazon.fr : Meilleures ventes, ${a}.` : `Jumia Maroc : ${j}, trié par popularité.`; }
+$("pal-rayon").onchange = aidePal; document.querySelectorAll("input[name=site]").forEach(r => r.onchange = aidePal);
+function lireListe(t) {
+  const lignesT = t.includes("\n") ? t.split("\n") : t.split(/[,;]/), vus = new Set(), out = [];
+  for (let l of lignesT) {
+    l = l.replace(/^\s*(?:n°\s*|#)?\d{1,2}\s*[.)\-:–]?\s+/i, "").replace(/^[\s•*\-–]+/, "").split(/\s[|–-]\s/)[0].replace(/\s*\d+(?:[.,]\d+)?\s*(?:€|\b(?:dh|mad)\b).*$/i, "").trim();
+    const k = l.toLowerCase(); if (l && !vus.has(k)) { vus.add(k); out.push(l.slice(0, 200)); }
+  }
+  return out.slice(0, 30);
+}
+$("f-pal").addEventListener("submit", async ev => {
+  ev.preventDefault(); if (!donnees) return;
+  const produits = lireListe($("pal-texte").value);
+  if (!produits.length) { alerte("Liste vide : écrivez les produits, un par ligne, du n° 1 au n° 10."); return; }
+  const site = document.querySelector("input[name=site]:checked").value, ry = $("pal-rayon").value, jour = $("pal-jour").value || iso(new Date());
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(jour)) return;
+  const q = `select jsonb_array_length(suivi.noter_palmares('${site}', '${ry}', ${jsonSql(produits)}, '${jour}'::date)) as n`;
+  if (await ecrire(q, $("pal-ok"), `${produits.length} produits notés pour ${SITES[site]}`)) $("pal-texte").value = "";
+});
+
+/* Appels */
+function appels() {
+  const A = donnees.appels, auj = aujourdhui();
+  const ouverts = A.filter(a => a.resultat === "a_faire" || a.resultat === "a_rappeler"), faits = A.filter(a => !ouverts.includes(a));
+  $("n-appels").textContent = ouverts.length || "";
+  const carte = a => {
+    const retard = a.rappeler_le && ouverts.includes(a) ? Math.round((auj - jourLocal(a.rappeler_le)) / 864e5) : null;
+    return `<article class="carte"><div class="l1"><div class="nom">${esc(a.qui)}</div><select class="statut" data-resultat="${a.id}" aria-label="Résultat">${RESULTATS.map(([v, l]) => `<option value="${v}"${v === a.resultat ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
+      <div class="meta">${[a.objet, "noté le " + dateFr(iso(new Date(a.le)))].filter(Boolean).map(esc).join(" · ")}</div>
+      ${a.rappeler_le ? `<div><span class="tag${retard != null && retard >= 0 ? " retard" : ""}">${retard == null ? "rappelé le " + dateFr(a.rappeler_le) : retard > 0 ? `à rappeler depuis ${retard} jour${retard > 1 ? "s" : ""}` : retard === 0 ? "à rappeler aujourd'hui" : "à rappeler le " + dateFr(a.rappeler_le)}</span></div>` : ""}
+      ${a.notes ? `<div class="notes">${esc(a.notes)}</div>` : ""}
+      <div class="boutons"><button type="button" class="petit" data-amodif="${a.id}">Modifier</button><button type="button" class="petit" data-asuppr="${a.id}">Supprimer</button></div></article>`;
+  };
+  $("liste-appels").innerHTML = A.length ? `<h2>À faire (${ouverts.length})</h2>${ouverts.map(carte).join("") || '<p class="vide">Rien à faire.</p>'}${faits.length ? `<h2>Faits (${faits.length})</h2>${faits.map(carte).join("")}` : ""}` : '<p class="vide">Aucun appel noté. Notez ici chaque pro ou fournisseur à appeler, avec la date de relance.</p>';
+  brancher($("v-appels"));
+}
+function remplirAppel(a) {
+  $("a-id").value = a ? a.id : ""; $("a-qui").value = a?.qui || ""; $("a-objet").value = a?.objet || ""; $("a-resultat").value = a?.resultat || "a_faire"; $("a-rappel").value = a?.rappeler_le || ""; $("a-notes").value = a?.notes || "";
+  $("a-ok").textContent = a ? "Enregistrer les changements" : "Ajouter l'appel"; $("t-appel").textContent = a ? "Modifier : " + a.qui : "Nouvel appel"; $("a-annuler").hidden = !a;
+}
+$("a-annuler").onclick = () => remplirAppel(null);
+$("f-appel").addEventListener("submit", async ev => {
+  ev.preventDefault(); if (!donnees) return;
+  const id = Number($("a-id").value) || null;
+  const ligne = {qui: texte($("a-qui").value), objet: texte($("a-objet").value), resultat: $("a-resultat").value, rappeler_le: $("a-rappel").value || null, notes: texte($("a-notes").value)};
+  if (!ligne.qui) return;
+  if (id) ligne.id = id;
+  if (await enregistrer("appels", ligne, $("a-ok"), id ? "Appel modifié" : "Appel noté")) remplirAppel(null);
+});
+
+/* Ventes */
+function ventes() {
+  const V = donnees.ventes, auj = aujourdhui(), mois = iso(auj).slice(0, 7);
+  const duMois = V.filter(v => v.jour.slice(0, 7) === mois), somme = l => l.reduce((t, v) => t + Number(v.montant), 0);
+  const parCanal = c => somme(duMois.filter(v => v.canal === c));
+  $("n-ventes").textContent = duMois.length || "";
+  $("ventes-figs").innerHTML = [[argent(somme(duMois), "MAD"), "encaissés ce mois-ci"], [nf.format(duMois.reduce((t, v) => t + v.quantite, 0)), "articles vendus ce mois-ci"], [argent(parCanal("magasin"), "MAD"), "au magasin"], [argent(parCanal("jumia"), "MAD"), "sur Jumia"]]
+    .map(([n, l]) => `<div class="fig-n"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join("");
+  const lundi = new Date(auj); lundi.setDate(lundi.getDate() - ((lundi.getDay() + 6) % 7));
+  const semaines = Array.from({length: 8}, (_, i) => { const d = new Date(lundi); d.setDate(d.getDate() - 7 * (7 - i)); const f = new Date(d); f.setDate(f.getDate() + 7); return {d, total: somme(V.filter(v => { const x = jourLocal(v.jour); return x >= d && x < f; }))}; });
+  const max = Math.max(...semaines.map(s => s.total), 1);
+  $("ventes-barres").innerHTML = V.length ? semaines.map(s => `<div class="barre"><span>${s.d.toLocaleDateString("fr-FR", {day: "numeric", month: "short"})}</span><i style="width:${(s.total / max * 100).toFixed(1)}%"></i><em>${argent(s.total, "MAD")}</em></div>`).join("") : "";
+  $("ventes-table").innerHTML = V.length ? `<table class="stack"><thead><tr><th>Jour</th><th>Canal</th><th>Produit</th><th class="num">Qté</th><th class="num">Montant</th><th></th></tr></thead><tbody>${V.slice(0, 60).map(v => `<tr><td data-l="Jour">${dateFr(v.jour)}</td><td data-l="Canal">${esc(CANAUX[v.canal])}</td><td data-l="Produit">${esc(v.produit)}</td><td data-l="Qté" class="num">${nf.format(v.quantite)}</td><td data-l="Montant" class="num">${argent(v.montant, "MAD")}</td><td><span class="boutons"><button type="button" class="petit" data-vsuppr="${v.id}">Supprimer</button></span></td></tr>`).join("")}</tbody></table>` : '<p class="vide">Aucune vente notée. Notez les totaux par produit, jamais de nom de client.</p>';
+  brancher($("v-ventes"));
+}
+$("f-vente").addEventListener("submit", async ev => {
+  ev.preventDefault(); if (!donnees) return;
+  const q = nombre($("v-quantite").value), m = nombre($("v-montant").value);
+  if (!q || !Number.isInteger(q) || m == null || Number.isNaN(m)) { alerte("Quantité : un nombre entier. Montant : le total en DH, par exemple 180."); return; }
+  const produit = texte($("v-produit").value); if (!produit) return;
+  const piste = donnees.pistes.find(p => p.produit.toLowerCase() === produit.toLowerCase());
+  const ligne = {jour: $("v-jour").value || iso(new Date()), canal: $("v-canal").value, produit, quantite: q, montant: m, notes: texte($("v-notes").value), piste_id: piste ? piste.id : null};
+  if (await enregistrer("ventes", ligne, $("v-ok"), "Vente notée")) { $("v-produit").value = ""; $("v-quantite").value = "1"; $("v-montant").value = ""; $("v-notes").value = ""; }
+});
+
+/* Boutons des listes */
+function brancher(zone) {
+  zone.querySelectorAll("[data-filtre]").forEach(b => b.onclick = () => { const f = b.dataset.filtre; filtre = !f || filtre === f ? null : f; pistes(); });
+  const ab = zone.querySelector("#voir-ab"); if (ab) ab.onclick = () => { voirAbandons = !voirAbandons; filtre = null; pistes(); };
+  zone.querySelectorAll("[data-statut]").forEach(s => s.onchange = () => enregistrer("pistes", {id: Number(s.dataset.statut), statut: s.value}, s, "Statut : " + lib(STATUTS, s.value)));
+  zone.querySelectorAll("[data-resultat]").forEach(s => s.onchange = () => enregistrer("appels", {id: Number(s.dataset.resultat), resultat: s.value}, s, "Résultat : " + lib(RESULTATS, s.value)));
+  zone.querySelectorAll("[data-modif]").forEach(b => b.onclick = () => { remplirPiste(donnees.pistes.find(p => p.id === Number(b.dataset.modif))); ouvrir("d-piste"); });
+  zone.querySelectorAll("[data-amodif]").forEach(b => b.onclick = () => { remplirAppel(donnees.appels.find(a => a.id === Number(b.dataset.amodif))); ouvrir("d-appel"); });
+  zone.querySelectorAll("[data-suppr]").forEach(b => b.onclick = () => confirmer(b, "Oui, supprimer", () => supprimer("pistes", Number(b.dataset.suppr), "Piste supprimée")));
+  zone.querySelectorAll("[data-asuppr]").forEach(b => b.onclick = () => confirmer(b, "Oui, supprimer", () => supprimer("appels", Number(b.dataset.asuppr), "Appel supprimé")));
+  zone.querySelectorAll("[data-vsuppr]").forEach(b => b.onclick = () => confirmer(b, "Oui", () => supprimer("ventes", Number(b.dataset.vsuppr), "Vente supprimée")));
+  zone.querySelectorAll("[data-pal-suppr]").forEach(b => b.onclick = () => confirmer(b, "Oui, supprimer la liste", () => supprimer("palmares", Number(b.dataset.palSuppr), "Liste supprimée")));
+  zone.querySelectorAll("[data-pal-suivre]").forEach(b => b.onclick = () => { const r = donnees.palmares.find(x => x.id === Number(b.dataset.palSuivre)); if (r) enregistrer("pistes", {produit: r.produit, origine: "palmares", rayon: lib(RAYONS, r.rayon), notes: `${r.rang}e des ventes Amazon.fr (${lib(RAYONS, r.rayon)}), absent du palmarès Jumia au ${dateLong(r.releve_le)}`}, b, "Piste ajoutée"); });
+  zone.querySelectorAll("[data-sugg]").forEach(b => b.onclick = () => { const s = suggestions[Number(b.dataset.sugg)]; if (s) enregistrer("pistes", {produit: s.produit, origine: "radar", rayon: s.rayon || null, notes: s.pourquoi ? "Radar : " + s.pourquoi : null}, b, "Piste ajoutée"); });
+}
+function ouvrir(id) { const d = $(id); d.open = true; d.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }
+
+/* Copie */
+$("copie").onclick = async () => {
+  const b = $("copie"); b.disabled = true;
+  try {
+    const r = await sql("select suivi.tout(true) as t");
+    await downloads.save({filename: `suivi-radar-${iso(new Date())}.json`, data: JSON.stringify(r[0].t, null, 2)});
+    toast("Copie enregistrée");
+  } catch (e) {
+    if (e && e.code === "declined") return;
+    alerte(e && e.code === "host_unavailable" ? "Cette appli ne sait pas enregistrer de fichier : ouvrez la page dans un navigateur." : e && ("server" in e || e.code === "tool_error") ? messageErreur(e) : "La copie n'a pas pu être enregistrée.");
+  } finally { b.disabled = false; }
+};
+$("actualiser").onclick = () => projet ? charger() : demarrer();
+
+/* Rubriques */
+function vue() {
+  const v = (location.hash || "#pistes").slice(1), ok = ["pistes", "palmares", "appels", "ventes"].includes(v) ? v : "pistes";
+  document.querySelectorAll(".vue").forEach(s => s.hidden = s.id !== "v-" + ok);
+  document.querySelectorAll("nav.tabs a").forEach(a => a.dataset.v === ok ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+}
+addEventListener("hashchange", () => { vue(); document.querySelector("nav.tabs a[aria-current]")?.scrollIntoView({block: "nearest", inline: "nearest"}); }); vue();
+$("pal-jour").value = iso(new Date()); $("v-jour").value = iso(new Date()); aidePal();
+if (matchMedia("(min-width: 901px)").matches) ["d-piste", "d-pal", "d-appel", "d-vente"].forEach(id => $(id).open = true);
+fetch("suggestions.json").then(r => r.ok ? r.json() : []).then(s => { suggestions = Array.isArray(s) ? s.filter(x => x && typeof x.produit === "string").slice(0, 30) : []; if (donnees) pistes(); }).catch(() => {});
+demarrer();
+}
+</script>

@@ -50,6 +50,8 @@ Dans cet ordre, comme le rapport de l'agent Console (`deploy/console/agents/rada
 
 S'il le demande : `sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" export <dossier>`, puis republie l'artifact comme le dit `deploy/tableau-de-bord/README.md`. Son adresse ne va jamais dans le dépôt.
 
+Avant l'export, si le connecteur Supabase est là, reprends le palmarès noté dans la page Suivi : `select suivi.tout()` dans le projet `radar-decalage`, la réponse dans un fichier, puis `sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" palmares --importer <fichier>`.
+
 Avant l'export, `sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" descriptions --app-store` liste les apps et produits venus d'ailleurs sans description en français. Écris une phrase courte pour chacun, d'après le début de la fiche App Store ou les exemples de recherche, jamais de mémoire ; si le sens n'est pas sûr, écris « à vérifier » ; si ce n'est pas un produit (indice boursier, salon, nom de boutique), dis-le. Puis `descriptions --noter <fichier.json>` avec `{"apps": {"<id>": "<phrase>"}, "produits": {"<nom>": "<phrase>"}}`.
 
 ## Règles

@@ -51,6 +51,7 @@ sh "${CLAUDE_PLUGIN_ROOT}/scripts/radar.sh" palmares jumia maison --liste <fichi
 - Une nouvelle liste pour un site et un rayon remplace la précédente. `palmares --rayons` dit où regarder sur chaque site.
 - `palmares` sans site donne la comparaison : pistes (en tête sur Amazon.fr, absentes de Jumia), en avance en France, déjà au Maroc, propres au Maroc.
 - Ne recopie pas une liste lue en ligne par toi-même : le radar ne collecte rien sur Amazon ni Jumia.
+- Les listes notées dans la page Suivi (base Supabase `radar-decalage`) se reprennent avec `palmares --importer <fichier>`, le fichier étant la réponse de `select suivi.tout()` ou la copie téléchargée depuis la page. Une liste déjà reprise ne l'est pas deux fois.
 
 ## Règles
 

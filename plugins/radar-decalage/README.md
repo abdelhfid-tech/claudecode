@@ -72,6 +72,7 @@ python3 -m radar watchlist                        apps et termes interrogés
 python3 -m radar termes --statut "installé au Maroc"   termes suivis : en avance ailleurs, installés au Maroc, à réexaminer
 python3 -m radar saisie "pyjama satin" --origine tiktok --zone FR   noter un repérage fait à la main (--suivre pour le chercher chaque lundi)
 python3 -m radar palmares amazon maison "bougie parfumée, plaid, diffuseur"   noter les 10 premiers d'Amazon.fr ou de Jumia (--liste pour coller ; sans site : la comparaison)
+python3 -m radar palmares --importer suivi.json                          reprendre les listes notées dans la page Suivi (base Supabase, deploy/supabase)
 python3 -m radar descriptions --app-store         apps et produits venus d'ailleurs sans description en français (--noter fichier.json pour les écrire)
 python3 -m radar verrous                          pages officielles des plateformes et des paiements : changements à relire
 ```

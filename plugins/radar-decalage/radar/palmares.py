@@ -8,6 +8,7 @@ pages. Une fois par semaine (10 minutes), vous notez les 10 premiers de chaque s
   radar palmares jumia beaute --liste      (collez la liste, une ligne par produit, puis Ctrl-D)
   radar palmares                           (la comparaison, rayon par rayon)
   radar palmares --rayons                  (où regarder sur chaque site)
+  radar palmares --importer suivi.json     (les listes notées dans la page Suivi, base Supabase)
 
 Verdict de chaque produit :
   - piste : dans le palmarès d'Amazon.fr, absent de celui de Jumia (à chercher chez un fournisseur) ;
@@ -139,8 +140,9 @@ def lire_liste(texte: str, maxi: int = REGLAGES["max_par_liste"]) -> list[str]:
 # ------------------------------------------------------------------ relevé
 
 def noter(store: RawStore, site: str, rayon: str, produits: list[str], now: datetime,
-          cfg: dict[str, Any] | None = None) -> list[dict[str, Any]]:
-    """Écrit la liste d'un site pour un rayon (elle remplace la précédente) ; renvoie les lignes écrites."""
+          cfg: dict[str, Any] | None = None, jour: date | None = None) -> list[dict[str, Any]]:
+    """Écrit la liste d'un site pour un rayon (elle remplace la précédente) ; renvoie les lignes écrites.
+    `jour` : le jour du relevé, s'il n'est pas celui de la saisie."""
     cfg = cfg or config()
     if not produits:
         raise PalmaresInvalide("Liste vide : écrivez les produits, du n° 1 au n° 10.")
@@ -148,8 +150,50 @@ def noter(store: RawStore, site: str, rayon: str, produits: list[str], now: date
     rows = [make_record(SOURCE, cfg["sites"][site]["zone"], KIND, f"{site}:{rayon}:{n}", n,
                         {"site": site, "categorie": rayon, "produit": p, "rang": n, "saisie": saisie}, ts=now)
             for n, p in enumerate(produits, start=1)]
-    store.append(SOURCE, rows, now.date())
+    store.append(SOURCE, rows, jour or now.date())
     return rows
+
+
+def _date_ou_heure(texte: Any, quoi: str) -> datetime:
+    try:
+        dt = datetime.fromisoformat(str(texte).replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise PalmaresInvalide(f"{quoi} illisible dans le fichier : {texte!r}") from exc
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+def importer(store: RawStore, data: Any, cfg: dict[str, Any] | None = None) -> dict[str, int]:
+    """Reprend les listes notées dans la base de suivi (page Suivi, Supabase).
+
+    `data` : la réponse de `select suivi.tout()`, la copie téléchargée depuis la page, ou la seule liste
+    de lignes {site, rayon, rang, produit, releve_le, saisi_le}. Une liste déjà reprise (même site, rayon
+    et heure de saisie) ne l'est pas deux fois. Renvoie {"listes", "deja", "produits"}."""
+    cfg = cfg or config()
+    lignes = data.get("palmares") if isinstance(data, dict) else data
+    if not isinstance(lignes, list):
+        raise PalmaresInvalide("Fichier sans palmarès : attendu la réponse de suivi.tout() ou la copie de la page Suivi.")
+    groupes: dict[tuple[str, str, datetime], list[dict[str, Any]]] = {}
+    for r in lignes:
+        if not isinstance(r, dict) or not str(r.get("produit") or "").strip():
+            continue
+        site = site_de(str(r.get("site") or ""))
+        rayon = rayon_de(str(r.get("rayon") or ""), cfg)
+        groupes.setdefault((site, rayon, _date_ou_heure(r.get("saisi_le"), "Heure de saisie")), []).append(r)
+    deja = {(m.get("site"), m.get("categorie"), m.get("saisie"))
+            for day in store.days(SOURCE) for m in (x.get("meta") or {} for x in store.read(SOURCE, day))}
+    maxi = int(cfg["reglages"]["max_par_liste"])
+    compte = {"listes": 0, "deja": 0, "produits": 0}
+    for (site, rayon, quand), rows in sorted(groupes.items(), key=lambda kv: kv[0][2]):
+        if (site, rayon, iso(quand)) in deja:
+            compte["deja"] += 1
+            continue
+        rows.sort(key=lambda r: int(r.get("rang") or 0))
+        produits = [nom_court(str(r["produit"])) for r in rows][:maxi]
+        jour = _date_ou_heure(rows[0].get("releve_le") or quand.date().isoformat(), "Date de relevé").date()
+        noter(store, site, rayon, [p for p in produits if p], quand, cfg, jour=jour)
+        compte["listes"] += 1
+        compte["produits"] += len(produits)
+    return compte
 
 
 def listes(store: RawStore, today: date) -> dict[tuple[str, str], dict[str, Any]]:
@@ -329,6 +373,19 @@ def cmd_palmares(args: argparse.Namespace) -> int:
     store = RawStore(paths.data_dir())
     try:
         cfg = config()
+        if args.importer:
+            try:
+                data = json.loads(_lire(args.importer))
+            except json.JSONDecodeError as exc:
+                raise PalmaresInvalide(f"Fichier JSON illisible : {args.importer}") from exc
+            c = importer(store, data, cfg)
+            if args.json:
+                print(json.dumps(c, ensure_ascii=False))
+            else:
+                print(f"{c['listes']} liste{'s' if c['listes'] > 1 else ''} reprise{'s' if c['listes'] > 1 else ''} "
+                      f"de la base de suivi ({c['produits']} produits)"
+                      + (f", {c['deja']} déjà dans le radar" if c["deja"] else "") + ". Comparaison : radar palmares")
+            return 0
         if args.rayons:
             for k, r in cfg["rayons"].items():
                 print(f"{r['libelle']} ({k})\n  Amazon.fr : {r['amazon']}\n  Jumia : {r['jumia']}")
@@ -379,5 +436,7 @@ def register(sub) -> None:
     p.add_argument("--liste", nargs="?", const="-", metavar="FICHIER",
                    help="liste collée, un produit par ligne (sans fichier : lue au clavier, finir par Ctrl-D)")
     p.add_argument("--rayons", action="store_true", help="où regarder sur chaque site, rayon par rayon")
+    p.add_argument("--importer", metavar="FICHIER",
+                   help="reprendre les listes de la base de suivi : la réponse de suivi.tout() ou la copie de la page Suivi")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_palmares)

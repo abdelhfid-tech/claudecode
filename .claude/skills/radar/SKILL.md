@@ -22,6 +22,7 @@ Le radar est le plugin `plugins/radar-decalage/`. Une session ouverte sur ce dé
 | Initiatives digitales, notes sur 100, aides et freins | `plugins/radar-decalage/skills/radar-digital/SKILL.md` |
 | Apps absentes, arrivées, prédictions, journal | `plugins/radar-decalage/skills/radar-detection/SKILL.md` |
 | Repérage TikTok ou Instagram, idée de produit, palmarès Amazon.fr contre Jumia | `plugins/radar-decalage/skills/radar-saisie/SKILL.md` |
+| Suivi des pistes, appels, ventes dans la base Supabase, page Suivi | `deploy/supabase/README.md` |
 | Santé des relevés, panne, rattrapage, liaison n8n | `plugins/radar-decalage/skills/radar-sante/SKILL.md` |
 | Relevé frais à la demande | `plugins/radar-decalage/skills/radar-scan/SKILL.md` |
 | Brief d'une piste | `plugins/radar-decalage/skills/radar-brief/SKILL.md` |
@@ -41,3 +42,4 @@ sh plugins/radar-decalage/scripts/radar.sh semaine --dry-run
 - L'espace de travail est `./workspace`, à la racine. Il est exclu de git. Dans une session cloud, il part vide : les vrais relevés sont sur le serveur (`/var/lib/radar-decalage`) ou dans la mémoire de l'agent Console. Ne conclus rien sur un espace vide : dis « pas de relevé récent ici » et demande le plan du serveur ou de la Console (étape 0 de `radar-review`).
 - Rien de l'espace de travail ne va dans le dépôt, qu'il soit public ou privé.
 - La liste de toutes les commandes, avec un exemple chacune, est dans `plugins/radar-decalage/README.md`.
+- Le suivi (pistes, palmarès, appels, ventes) est dans la base Supabase `radar-decalage`, schéma `suivi`, tenue depuis la page Suivi. Avec le connecteur Supabase, lis-la par `select suivi.tout()` et écris par les fonctions de `deploy/supabase/README.md`, jamais dans les tables. Avant un relevé ou un export, reprends le palmarès : enregistre la réponse de `suivi.tout()` dans un fichier, puis `palmares --importer <fichier>`.
