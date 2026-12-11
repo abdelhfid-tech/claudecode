@@ -9,12 +9,12 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 
 | ID | Question | Recommandation | Qui tranche | Échéance | Statut |
 |---|---|---|---|---|---|
-| D-2 | Comptes des stores et statut de l'éditeur | Apple : compte organisation de la SARL marocaine ; compte individuel de secours ouvert le 9 décembre (D-U-N-S demandé le 8, trop tard) ; Google : compte personnel du décideur | décideur | **11 décembre** | **tranchée le 4 décembre** |
+| D-2 | Comptes des stores et statut de l'éditeur | Apple : compte organisation de la SARL marocaine ; compte individuel de secours à ouvrir le week-end du 12-13 décembre, D-U-N-S à demander en même temps ; Google : compte personnel du décideur | décideur | **11 décembre** | **tranchée le 4 décembre** |
 | D-4 | Nom de l'app | garder « Mahla » comme nom de travail, identifiants techniques neutres, recherche de marque avant toute campagne | décideur | **identifiants : dès l'ouverture du compte Apple ; nom public : 18 décembre** | ouverte |
-| D-1 | Plateformes pour le Ramadan 2027 | iOS et Android | décideur | 11 décembre | ouverte |
-| D-8 | Stack | React Native avec Expo ; repli SwiftUI si le prototype du jour 1 échoue | décideur, après le prototype | 11 décembre | ouverte |
-| D-5 | Durées de la pause Stop | 10 minutes par défaut, ou 5, 20, 30 ; passer à 15, 20, 30 si le prototype montre une gêne | décideur, après le prototype | 11 décembre | ouverte |
-| D-13 | Versions minimales | iOS 18, Android 8.0 (API 26) | décideur | 11 décembre | ouverte |
+| D-1 | Plateformes pour le Ramadan 2027 | iOS et Android | décideur | 11 décembre | **tranchée le 11 décembre** |
+| D-8 | Stack | natif : SwiftUI (iOS) et Kotlin avec Jetpack Compose (Android) | décideur | 11 décembre | **tranchée le 11 décembre** |
+| D-5 | Durées de la pause Stop | 10 minutes par défaut, ou 5, 20, 30 ; passer à 15, 20, 30 si le prototype montre une gêne | décideur | 11 décembre | **tranchée le 11 décembre, sous condition du prototype** |
+| D-13 | Versions minimales | iOS 18, Android 10 (API 29) | décideur | 11 décembre | **tranchée le 11 décembre** |
 | D-3 | Âge minimum et mode parental | 16 ans et plus ; Alcool et Regard à 18 ans ; aucun mode parental | décideur, juriste | 18 décembre | ouverte |
 | D-6 | Méthode de calcul présélectionnée | aucune : la question est obligatoire | décideur, référent religieux | 18 décembre | ouverte |
 | D-11 | Repérage de sécurité alcool | quatre questions sans score | décideur, addictologue, juriste | 18 décembre | ouverte |
@@ -38,6 +38,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   - iOS seul : moins de travail, mais un public francophone et maghrébin où Android pèse lourd est laissé de côté.
   - Android seul : aucune dépendance à l'autorisation d'Apple, mais la presse et les créateurs sont surtout sur iPhone.
 - **Recommandation : les deux.** Android a aussi des verrous de prière (Prayr y dépasse 50 000 téléchargements). Il porte le verrou complet si l'autorisation d'Apple tarde (plan B de R1).
+- **Décision du 11 décembre 2026.** iOS et Android.
 - **Conséquence.** Deux moteurs de blocage à tester ; le test fermé de Google Play doit démarrer au plus tard le 26 décembre.
 - **Fichiers.** `architecture.md` section 1, `cahier-des-charges.md` section 6.8.
 
@@ -48,7 +49,8 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   - **Google** : compte personnel du décideur, qui réside en France. Une société marocaine peut publier sur Google Play mais pas y vendre : le Maroc n'admet pas l'inscription comme marchand ([tableau de Google](https://support.google.com/googleplay/android-developer/answer/9306917?hl=en)). Le test fermé de 12 testeurs pendant 14 jours démarre au plus tard le 26 décembre.
   - **Adresse publique** (statut « trader » du DSA) : celle de la SARL sur l'App Store ; l'adresse personnelle du décideur sur Google Play, choix du décideur.
   - La SASU n'est plus nécessaire pour le lancement.
-- **Mise à jour du 8 décembre 2026.** Le D-U-N-S n'avait pas encore été demandé ; il l'est le 8 décembre. D&B met jusqu'à 5 jours ouvrés, puis Apple le reçoit en 2 jours ouvrés au plus ([Apple](https://developer.apple.com/help/account/membership/D-U-N-S/)) : vers le 15 à 17 décembre, sans compter la vérification d'Apple, dont le délai n'est pas publié. Le compte de la SARL ne sera donc pas prêt le 18 décembre. Le décideur ouvre le compte Apple individuel de secours **le 9 décembre**, sans attendre le 11. Les identifiants et les demandes Family Controls partent de ce compte ; la question du transfert vers la SARL reste D-14. Pour le compte de la SARL, Apple demande aussi un site public sur un domaine de la société et un e-mail professionnel sur ce domaine ([Apple](https://developer.apple.com/programs/enroll/)).
+- **Mise à jour du 8 décembre 2026.** Le D-U-N-S n'avait pas encore été demandé ; il l'est le 8 décembre. D&B met jusqu'à 5 jours ouvrés, puis Apple le reçoit en 2 jours ouvrés au plus ([Apple](https://developer.apple.com/help/account/membership/D-U-N-S/)) : vers le 15 à 17 décembre, sans compter la vérification d'Apple, dont le délai n'est pas publié. Le compte de la SARL ne sera donc pas prêt le 18 décembre. Le décideur ouvre le compte Apple individuel de secours **le 9 décembre**, sans attendre le 11.
+- **Point du 11 décembre 2026.** Ni le compte individuel ni la demande de D-U-N-S ne sont faits : c'est le signal d'alerte de R5. Le décideur les fait le week-end du 12-13 décembre. Chaque jour de retard raccourcit le délai de l'autorisation Family Controls (R1). Les identifiants et les demandes Family Controls partent de ce compte ; la question du transfert vers la SARL reste D-14. Pour le compte de la SARL, Apple demande aussi un site public sur un domaine de la société et un e-mail professionnel sur ce domaine ([Apple](https://developer.apple.com/programs/enroll/)).
 - **Conséquences et points à vérifier.** **[Relecture : juriste et expert-comptable]**
   - Le numéro D-U-N-S pourrait passer au Maroc par un représentant de D&B, avec des frais : une source non officielle l'affirme ([source](https://intercom.help/bsport-helpcenter/en/articles/9471946-how-to-obtain-a-duns-number)). Délai à surveiller.
   - Le versement des ventes d'Apple sur une banque marocaine n'est pas vérifié : le voir dans App Store Connect, informations bancaires, avant D-9.
@@ -104,6 +106,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   - **15, 20 ou 30 minutes**, 15 par défaut, sans imprécision.
 - **Recommandation.** Garder 10 minutes par défaut si le prototype (jour 3) montre que la levée par « Rouvrir » est fluide. Sinon, passer à 15, 20 et 30.
 - **Conséquence.** Le registre (RM-STP-01) est mis à jour par le décideur.
+- **Décision du 11 décembre 2026.** 5, 10, 20 ou 30 minutes, 10 par défaut. Si le prototype (jour 3) montre une gêne, 15, 20 ou 30, avec 15 par défaut.
 
 ### D-6. Méthode de calcul présélectionnée
 
@@ -120,8 +123,13 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 
 ### D-8. Stack
 
-- **Recommandation : React Native avec Expo**, extensions Swift et service Kotlin natifs.
-- **Condition.** Le prototype du jour 1 doit poser et lever un bouclier à la minute près, depuis un client de développement Expo, sur trois iPhone. Sinon, iOS passe en SwiftUI natif et Android passe en périmètre réduit.
+- **Recommandation de l'agent (4 décembre).** React Native avec Expo, extensions Swift et service Kotlin natifs ; repli SwiftUI si le prototype du jour 1 échouait.
+- **Décision du 11 décembre 2026 : natif dès maintenant.** SwiftUI pour l'app iOS et ses extensions, Kotlin avec Jetpack Compose pour l'app Android et son service.
+- **Conséquences.**
+  - Deux interfaces à écrire au lieu d'une : le risque R7 (périmètre) monte. L'ordre de coupe de R7 s'applique aux deux apps.
+  - Deux cœurs (Swift et Kotlin), tenus identiques par des cas de test communs (`architecture.md`, sections 1 et 4.5).
+  - Plus de dépendance à `react-native-device-activity`, dont la dernière version date du 19 février 2026. Les suffixes des identifiants sont choisis par Mahla (`architecture.md`, section 3.2).
+  - Le prototype du jour 1 se fait en SwiftUI ; il valide le moteur, plus la stack.
 - **Fichiers.** `architecture.md` section 1, `risques.md` section 4.
 
 ### D-9. Formule payante
@@ -154,8 +162,9 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 
 ### D-13. Versions minimales
 
-- **Recommandation : iOS 18 ; Android 8.0 (API 26)**, API cible 36 (targetSdkVersion), [exigée par Google Play](https://support.google.com/googleplay/android-developer/answer/11926878) depuis le 31 août 2026.
+- **Recommandation de l'agent : iOS 18 ; Android 8.0 (API 26)**, API cible 36 (targetSdkVersion), [exigée par Google Play](https://support.google.com/googleplay/android-developer/answer/11926878) depuis le 31 août 2026.
 - **Raison.** iOS 18 apporte les contrôles du Centre de contrôle, qui portent Stop. Le public visé garde des téléphones Android anciens.
+- **Décision du 11 décembre 2026 : iOS 18 ; Android 10 (API 29).** Moins de cas à tester sur Android ; les téléphones sous Android 8 et 9 sont exclus. La fiche Google Play et la FAQ le disent.
 
 ### D-14. Transfert de l'app vers le compte de la société
 
@@ -204,7 +213,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   - Journée de Fajr à Fajr, comme la Pause (proposée si le prototype la valide ; non retenue : Maghrib à Maghrib décidé), ou de minuit à minuit, plus simple et plus fiable sur iOS.
   - Rangs 11 et 12 de l'ordre de coupe (proposés : ce sont les derniers ajouts et le Report coûte 6 à 8 jours de travail), ou plus haut, au détriment des motifs ou de la carte de l'Aïd.
 - **Recommandation.** Les valeurs proposées du registre (RM-BUD-01 à 10), et les rangs 11 et 12. Le meilleur essai connu sur des limites d'apps quotidiennes (Allcott et al., 2022) mesure environ 16 % de temps en moins sur les apps visées, dont une partie se reporte sur d'autres apps. Mais ses limites fermaient l'app et se levaient mal sur le moment ; le budget de Mahla se prolonge après 2 minutes d'attente. L'effet attendu est donc plus faible, et incertain.
-- **Question technique liée.** Comment générer l'extension Report : plugin maison à partir du code d'`expo-screen-time` (licence MIT), recommandé, ou second plugin de cibles (`architecture.md`, section 3.2).
+- **Question technique liée.** Réglée par D-8 (natif) : l'extension Report est une cible Xcode ordinaire (`architecture.md`, section 3.2).
 - **Conséquence.** Le budget et la vue détaillée peuvent arriver en mise à jour pendant le Ramadan. Une extension de plus (Report) demande son identifiant et son autorisation Family Controls, dès l'ouverture du compte Apple (D-2 : compte de la SARL dès son D-U-N-S, ou compte individuel de secours le 11 décembre), au plus tard le 18 décembre.
 - **Fichiers.** `cahier-des-charges.md` section 7.8, `architecture.md` sections 3.2 et 4.2, `registre-des-modeles.md` (RM-BUD, RM-KS-05), `risques.md` R1 et R7, `recherche/temps-ecran-objectifs.md`.
 - **Échéance.** 18 décembre.
@@ -226,5 +235,10 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | 2026-12-04 | D-18 | Flou de la nudité reporté ; filtre de contenu adulte maintenu. | décideur | cahier 22, `recherche/flou-nudite.md` |
 | 2026-12-04 | D-2 | Apple : compte organisation de la SARL marocaine ; compte individuel en secours le 11 décembre sans D-U-N-S. Google : compte personnel du décideur, en France. Adresse publique sur Google : adresse personnelle. | décideur | risques R5 et section 5, cahier 20, D-14, `lancement.md` S0 à S4 |
 | 2026-12-08 | D-2 | D-U-N-S demandé le 8 décembre, attendu vers le 15 à 17 ; compte Apple individuel de secours ouvert dès le 9 décembre. | décideur | risques R5, `lancement.md` S1 |
+| 2026-12-11 | D-2 | Compte Apple individuel et demande de D-U-N-S reportés au week-end du 12-13 décembre (signal d'alerte de R5). | décideur | risques R5, `lancement.md` S1 |
+| 2026-12-11 | D-1 | iOS et Android. | décideur | `architecture.md` 1 |
+| 2026-12-11 | D-13 | iOS 18 ; Android 10 (API 29), au lieu d'Android 8 recommandé. | décideur | `architecture.md` 1 et 9, `AGENTS.md` 3 |
+| 2026-12-11 | D-8 | Natif : SwiftUI et Kotlin avec Jetpack Compose, au lieu de React Native avec Expo recommandé. | décideur | `architecture.md`, `AGENTS.md` 3, risques R7 et section 4, `profil-du-projet.md` |
+| 2026-12-11 | D-5 | 10 minutes par défaut (5, 20, 30) ; 15, 20, 30 si le prototype montre une gêne. | décideur | registre RM-STP-01 |
 | 2026-12-04 | D-16 | Motif par défaut : Grenade, puis Grenade seul, sans choix pour l'utilisateur ; icône et logo en Grenade ; Fès, Séville et Bursa en réserve. | décideur | cahier 4.10, 12 et 16.2, `charte.md` 2, 2.1, 7 et 9, risques R7, `AGENTS.md` 4.5, `design/` (planches redessinées, 17 et 18 retirées, `motifs.json`) |
 | 2026-12-04 | D-17 | Budget suggéré à − 20 % ; journée de Maghrib à Maghrib, repli à minuit si le prototype échoue ; rangs 11 et 12 de l'ordre de coupe. | décideur | cahier 7.8, registre (RM-BUD-02, RM-BUD-08), architecture 4.2, risques section 4, note de statut de `recherche/temps-ecran-objectifs.md` |

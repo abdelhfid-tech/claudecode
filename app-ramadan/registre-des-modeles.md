@@ -80,7 +80,7 @@ Module M2 du framework (« Maîtrise des modèles et équité »). La V1 ne cont
 
 | ID | Élément | Valeur | Statut |
 |---|---|---|---|
-| RM-STP-01 | Durée de pause des apps | 10 min par défaut ; 5, 20 ou 30 au choix. Peut devenir 15, 20 ou 30 (D-5). | Proposé |
+| RM-STP-01 | Durée de pause des apps | 10 min par défaut ; 5, 20 ou 30 au choix. Devient 15, 20 ou 30 (15 par défaut) si le prototype montre une gêne (D-5, 11 décembre 2026). | Validé sous condition du prototype |
 | RM-STP-02 | Étapes | Respirer 60 s ; Observer 60 à 120 s ; Changer de geste 2 à 5 min (motif 3 min au plus) ; Prévoir 30 s. | Proposé |
 | RM-STP-03 | Délai avant « Rouvrir mes apps » | 5 s. | Proposé |
 | RM-STP-04 | Prolongation « Toujours là » | + 10 min. | Proposé |
@@ -159,3 +159,4 @@ Le framework demande de vérifier qu'un composant décisionnel ne traite pas dif
 | 2026-12-04 | RM-FRI-03 | plafond de la sélection d'apps : 50 | plafond des sélections d'apps : 50 en tout (Stop, verrou, friction), compté après le choix (cahier EX-STP-08) | décideur (via l'assistant) | en attente |
 | 2026-12-04 | RM-BUD-07, RM-BUD-10 | RM-BUD-07 : « de J28 à J37 » ; RM-BUD-10 : — | RM-BUD-07 : « de J28 au sixième jour après l'Aïd », pour un Ramadan de 29 ou 30 jours ; RM-BUD-10 : création du seuil d'alerte (rapport `recherche/temps-ecran-objectifs.md`) | décideur (via l'assistant) | en attente |
 | 2026-12-04 | RM-BUD-02, RM-BUD-08 | RM-BUD-08 : « De Fajr à Fajr » | RM-BUD-02 inchangé ; RM-BUD-08 : « De Maghrib à Maghrib », repli à minuit (D-17) | décideur | décideur, 4 décembre 2026 |
+| 2026-12-11 | RM-STP-01 | 10 min par défaut ; peut devenir 15, 20 ou 30 (D-5) | 10 min par défaut ; 15, 20 ou 30 (15 par défaut) si le prototype du jour 3 montre une gêne (D-5) | décideur | décideur, 11 décembre 2026 |

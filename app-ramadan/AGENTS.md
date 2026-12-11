@@ -24,23 +24,20 @@ Le produit agit sur des personnes : il bloque des apps et oriente vers un médec
 
 ## 3. Stack et commandes
 
-- **App** : React Native avec Expo (client de développement, prebuild), TypeScript strict.
-- **iOS** : extensions Swift dans `targets/ios/`, ajoutées par plugin de configuration (`react-native-device-activity`). Version minimale : iOS 18.
-- **Android** : module Expo en Kotlin dans `modules/verrou-android/`. API minimale 26, API cible 36 (`targetSdkVersion`), [exigée par Google Play](https://support.google.com/googleplay/android-developer/answer/11926878) depuis le 31 août 2026.
-- **Logique pure** : `core/`, sans dépendance à React Native.
+- **iOS** : projet Xcode dans `ios/`. App en SwiftUI, extensions en Swift (Monitor, ShieldConfiguration, ShieldAction, Report, widgets), cœur Swift dans le paquet `Core`. Version minimale : iOS 18.
+- **Android** : projet Gradle dans `android/`. App en Kotlin avec Jetpack Compose, service de premier plan, cœur Kotlin dans le module `core`. API minimale 29 (Android 10), API cible 36 (`targetSdkVersion`), [exigée par Google Play](https://support.google.com/googleplay/android-developer/answer/11926878) depuis le 31 août 2026.
+- **Cœurs** : un par plateforme, sans dépendance à l'interface. Les deux passent les mêmes cas de test, dans `core-tests/` (JSON). Une règle ajoutée à un cœur l'est aussi à l'autre, dans le même changement, avec son cas commun.
 - **Serveur du cercle** : `serveur/` (migrations SQL, fonctions HTTP), Supabase région Paris.
 
 | Action | Commande |
 |---|---|
-| Installer | `npm ci` |
-| Générer les projets natifs | `npx expo prebuild --clean` |
-| Lancer sur iPhone branché | `npx expo run:ios --device` |
-| Lancer sur Android branché | `npx expo run:android --device` |
-| Tests de `core/` | `npm test` |
-| Contrôles de la CI en local | `npm run ci` |
-| Vérification des types | `npm run typecheck` |
+| Tests du cœur Swift | `swift test --package-path ios/Core` |
+| Tests du cœur Kotlin | `./gradlew :core:test` (dans `android/`) |
+| Construire l'app iOS | `xcodebuild -project ios/<Projet>.xcodeproj -scheme <App> build` |
+| Lancer sur Android branché | `./gradlew :app:installDebug` (dans `android/`) |
+| Contrôles de la CI en local | `./ci/run.sh` |
 
-Les commandes sont à créer à l'initialisation du dépôt avec ces noms. Le simulateur iOS ne fait pas tourner les API Temps d'écran : le verrou se teste sur appareil réel, sans Xcode branché pour les tests d'endurance.
+Les commandes sont à créer à l'initialisation du dépôt avec ces noms ; `<Projet>` et `<App>` sont fixés à ce moment-là. Le build iOS demande un Mac avec Xcode. Le simulateur iOS ne fait pas tourner les API Temps d'écran : le verrou se teste sur appareil réel, sans Xcode branché pour les tests d'endurance.
 
 ## 4. Règles qui ne se discutent pas
 
@@ -49,7 +46,7 @@ Les commandes sont à créer à l'initialisation du dépôt avec ces noms. Le si
 - **En cas de doute, le blocage s'ouvre.** Tout bouclier a une heure de fin inscrite dans la table partagée ; tout réveil d'extension, tout passage du service Android et toute ouverture de l'app lèvent les boucliers expirés (`architecture.md`, section 4.3).
 - Le bouton « Mes apps restent bloquées » fonctionne hors ligne et lève tout en moins de 2 secondes.
 - Jamais de `denyAppRemoval`, de service d'accessibilité Android ni de VPN en V1.
-- Le moteur JavaScript n'est jamais sur le chemin du blocage Android.
+- L'interface (Compose) n'est jamais sur le chemin du blocage Android : seul le service le porte.
 - Les extensions et le service ne calculent pas d'horaires : ils lisent la table partagée.
 
 ### 4.2 Données
@@ -91,7 +88,7 @@ Les commandes sont à créer à l'initialisation du dépôt avec ces noms. Le si
 1. **Plan d'abord.** Avant chaque lot, écris un plan court : fichiers touchés, exigences couvertes (identifiants EX-…), tests ajoutés. Attends l'accord du décideur.
 2. **Placeholders d'abord, branchement ensuite** : écrans avec données de démonstration, puis la logique réelle.
 3. **Un lot, un commit**, avec un message qui cite les identifiants d'exigences. Pousse sur la branche de travail ; jamais sur la branche principale sans accord.
-4. **Tests** : chaque exigence de `core/` a son test unitaire. Les dates de test sont celles du cahier (Paris, 12°, 19/02/2027).
+4. **Tests** : chaque exigence des cœurs a son cas dans `core-tests/`, exécuté par les deux cœurs. Les dates de test sont celles du cahier (Paris, 12°, 19/02/2027).
 5. **Revue humaine obligatoire** pour tout changement qui touche au stockage, au chiffrement, au moteur de planification, aux boucliers et au serveur du cercle.
 6. **Ordre de construction** : celui de `risques.md`, R7. On ne commence un rang qu'une fois le précédent testé.
 

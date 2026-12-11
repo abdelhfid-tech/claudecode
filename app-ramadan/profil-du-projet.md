@@ -33,7 +33,7 @@ Le Ramadan fait déjà ce que la science du changement d'habitude recommande : i
 | Élément | Réponse | À confirmer |
 |---|---|---|
 | Commanditaire | Porteur de projet indépendant ou jeune entreprise. | Tranché le 4 décembre 2026 (D-2) : la SARL marocaine du décideur publie sur l'App Store (compte individuel en secours), le décideur en personne sur Google Play. Points juridiques et fiscaux ouverts : `decisions.md`, D-2. |
-| Équipe et niveau technique | Le décideur, travaillant avec des agents d'IA. | Y a-t-il un développeur iOS confirmé ? La stack recommandée est React Native avec Expo pour les deux plateformes ; le repli est SwiftUI natif pour iOS (voir `architecture.md` et D-8). |
+| Équipe et niveau technique | Le décideur, travaillant avec des agents d'IA. | Y a-t-il un développeur iOS confirmé ? Stack tranchée le 11 décembre 2026 : natif, SwiftUI pour iOS et Kotlin avec Jetpack Compose pour Android (D-8, `architecture.md`). |
 | Budgets | Temps : **neuf semaines** avant le Ramadan, dont cinq au plus pour construire si l'on veut une soumission à l'App Store début janvier. Budget financier non communiqué. | Budget pour les comptes, trois iPhone et quatre Android de test, les relectures expertes (addictologue, référent religieux, juriste) et un éventuel petit budget de lancement. Estimation dans `risques.md`, section 5. |
 | Existant et contraintes imposées | Aucun code existant. Un Mac est indispensable pour iOS. Données des utilisateurs hébergées dans l'Union européenne, et de préférence sur leur appareil. | |
 

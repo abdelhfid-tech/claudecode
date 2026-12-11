@@ -11,21 +11,21 @@
 | Choix | Décision recommandée | Raison |
 |---|---|---|
 | Local ou distant | **Tout sur l'appareil**, sauf le cercle (chiffré de bout en bout) et un fichier de configuration public en lecture seule. | Données religieuses et de santé (article 9 du RGPD) ; objectif « Données non collectées » ; fonctionnement en mode avion (EX-DON-05). |
-| Plateformes | iOS et Android pour le Ramadan 2027 **[D-1]**. | Public francophone et maghrébin où Android pèse lourd ; peu de concurrents sérieux sur Android. |
-| Stack **[D-8]** | **React Native avec Expo** (client de développement, prebuild, plugins de configuration), en TypeScript. Le blocage est natif : Swift pour les extensions iOS, Kotlin pour le service Android. | Une seule interface pour deux plateformes en cinq semaines ; `react-native-device-activity` emballe déjà les extensions Temps d'écran ; `adhan-js` est la bibliothèque officielle de calcul des horaires. |
-| Repli | iOS en **SwiftUI natif** si le prototype du jour 1 échoue, ou si un développeur iOS confirmé rejoint le projet. | Accès direct aux API, sans couche intermédiaire. Coût : une seconde interface, donc Android en périmètre réduit ou en mise à jour. |
-| Version minimale **[D-13]** | **iOS 18** ; **Android 8.0 (API 26)**, API cible 36 (`targetSdkVersion`), exigée par Google Play depuis le 31 août 2026 ([Google Play](https://support.google.com/googleplay/android-developer/answer/11926878)). | iOS 18 apporte les contrôles du Centre de contrôle, qui portent Stop ; AlarmKit (iOS 26) et l'ouverture de l'app depuis le bouclier (iOS 26.5) sont conditionnels. Le public visé garde des téléphones Android anciens. |
+| Plateformes | iOS et Android pour le Ramadan 2027 **[D-1]**, tranché le 11 décembre 2026. | Public francophone et maghrébin où Android pèse lourd ; peu de concurrents sérieux sur Android. Android porte le verrou complet si l'autorisation d'Apple tarde. |
+| Stack **[D-8]** | **Natif**, tranché le 11 décembre 2026 : **SwiftUI** pour l'app iOS et ses extensions (Swift), **Kotlin avec Jetpack Compose** pour l'app Android et son service. | Accès direct aux API de Temps d'écran et d'Android, sans couche intermédiaire ; la dernière version de `react-native-device-activity` date du 19 février 2026. Coût : deux interfaces à écrire, et deux implémentations du cœur (ligne suivante). |
+| Cœur | **Un cœur par plateforme**, en Swift et en Kotlin, tenus identiques par des cas de test communs (`core-tests/`, section 4.5), dont les horaires de référence d'[adhan-testdata](https://github.com/batoulapps/adhan-testdata). Recommandation de l'agent. | Chaque app se construit avec ses seuls outils (Xcode, Gradle). Kotlin Multiplatform donnerait un seul cœur, mais ajouterait un cadriciel Kotlin dans le projet Xcode : écarté en V1. |
+| Version minimale **[D-13]** | **iOS 18** ; **Android 10 (API 29)**, tranché le 11 décembre 2026 ; API cible 36 (`targetSdkVersion`), exigée par Google Play depuis le 31 août 2026 ([Google Play](https://support.google.com/googleplay/android-developer/answer/11926878)). | iOS 18 apporte les contrôles du Centre de contrôle, qui portent Stop ; AlarmKit (iOS 26) et l'ouverture de l'app depuis le bouclier (iOS 26.5) sont conditionnels. Android 10 : moins de cas à tester ; les téléphones sous Android 8 et 9 sont exclus. |
 | Serveur | **Supabase**, région **Paris (`eu-west-3`)**, pour le cercle seulement. | Postgres standard, remplaçable (section 6.6). La région « Europe » générique peut tomber hors de l'UE. ([Supabase](https://supabase.com/docs/guides/platform/regions)) |
-| Kits tiers | **Aucun** kit d'analyse, de publicité, d'attribution ni de rapport de plantage. **Pas de RevenueCat ni de mise à jour à distance du code (EAS Update) en V1.** | Ces services reçoivent des identifiants d'installation ou des historiques d'achat, ce qui contredit l'étiquette visée. Les achats passent directement par StoreKit 2 et Google Play Billing (section 10.2). |
+| Kits tiers | **Aucun** kit d'analyse, de publicité, d'attribution ni de rapport de plantage. **Pas de RevenueCat ni de mise à jour à distance du code en V1.** | Ces services reçoivent des identifiants d'installation ou des historiques d'achat, ce qui contredit l'étiquette visée. Les achats passent directement par StoreKit 2 et Google Play Billing (section 10.2). |
 
 ## 2. Schéma d'ensemble
 
 ```mermaid
 flowchart LR
   subgraph Tel["Téléphone de l'utilisateur"]
-    subgraph App["App (React Native, TypeScript)"]
+    subgraph App["App (SwiftUI sur iOS, Compose sur Android)"]
       UI["Écrans, programme, mosaïque, Stop"]
-      Core["Cœur : horaires (adhan-js), fenêtres, compteurs"]
+      Core["Cœur Swift ou Kotlin : horaires (Adhan), fenêtres, compteurs"]
       DB[("Base locale chiffrée\nhabitudes, espace discret, plans")]
       Crypto["Chiffrement du cercle\n(libsodium)"]
     end
@@ -66,7 +66,7 @@ Version texte, pour les lecteurs qui n'affichent pas le schéma :
 
 ```
           ┌─────────────────────────── téléphone ───────────────────────────┐
-          │  App (RN/TS) ── cœur : horaires, fenêtres ──► table partagée      │
+          │  App (Swift/Kotlin) ── cœur : horaires, fenêtres ──► table partagée│
           │     │  base locale chiffrée (sensible)            │                │
           │     │                                    iOS : Monitor, Shield*,  │
           │     │                                    widgets ─► ManagedSettings│
@@ -85,10 +85,9 @@ Un seul dépôt, créé sur un compte du décideur.
 
 | Dossier | Contenu |
 |---|---|
-| `app/` | L'app Expo : écrans, navigation, état, chaînes. |
-| `core/` | La logique pure en TypeScript, sans dépendance à React Native : horaires, fenêtres, compteurs, objectif du jour, règles du verrou, plafond de notifications. Testée seule. |
-| `targets/ios/` | Le Swift des extensions (Monitor, ShieldConfiguration, ShieldAction, Report, widgets), ajouté par plugin de configuration. |
-| `modules/verrou-android/` | Le module Expo en Kotlin : service, écran superposé, tuile, santé du verrou. |
+| `ios/` | Le projet Xcode : l'app SwiftUI, les extensions (Monitor, ShieldConfiguration, ShieldAction, Report, widgets) et le cœur Swift (paquet `Core`, testé seul). |
+| `android/` | Le projet Gradle : l'app Compose, le service, l'écran superposé, la tuile, la santé du verrou, et le cœur Kotlin (module `core`, testé seul). |
+| `core-tests/` | Les cas de test communs aux deux cœurs, en JSON : horaires de référence, fenêtres, compteurs, objectif du jour, règles du verrou, plafond de notifications. Les deux cœurs les passent tous. |
 | `contenus/` | `corpus.json`, les leçons, les chaînes de l'interface (`fr.json`). |
 | `config/` | `registre.json` (copie du registre, hors de portée de l'agent), le schéma du fichier de configuration public, la clé publique de signature. |
 | `serveur/` | Migrations SQL et fonctions du cercle. |
@@ -108,9 +107,8 @@ Un seul dépôt, créé sur un compte du décideur.
 
 - Un **App Group** commun porte la table partagée.
 - Les identifiants sont créés tous ensemble dès l'ouverture du compte Apple (D-2 : compte de la SARL dès son D-U-N-S, ou compte individuel de secours le 11 décembre), au plus tard le 18 décembre, puis l'autorisation est demandée pour chacun (risque R1). Le Report a son propre identifiant, à créer avec les autres.
-- **Génération de la cible Report** : ni `react-native-device-activity` ni son fork de cibles (`@kingstinct/expo-apple-targets`) n'ont de type Report. Proposition : un plugin de configuration maison qui reprend le code du plugin Report d'`expo-screen-time` 0.4.0 (licence MIT), en gardant l'orthographe exacte du point d'extension `com.apple.deviceactivityui.report-extension`. Ajouter un second plugin de cibles risquerait de lire deux fois `targets/` (non vérifié). Décision d'architecture à prendre au démarrage (D-17).
-- **Noms des identifiants** : la bibliothèque `react-native-device-activity` génère les cibles Monitor, ShieldConfiguration et ShieldAction avec des suffixes qui lui sont propres (`<base>.ActivityMonitorExtension`, `.ShieldConfiguration`, `.ShieldAction`). Avant de créer les identifiants chez Apple, lancer `expo prebuild` une fois et relever chaque `PRODUCT_BUNDLE_IDENTIFIER` dans le projet Xcode généré. Sa commande de préparation recopie aussi ses fichiers dans `targets/` : régler `copyToTargetFolder: false` pour ne pas écraser le code de Mahla.
-- **Relevé du 9 décembre 2026** (`react-native-device-activity` 0.6.1, Expo SDK 58, `expo prebuild` sur un projet d'essai) : `<base>.ActivityMonitorExtension`, `<base>.ShieldAction`, `<base>.ShieldConfiguration`. Le README de la bibliothèque écrit `.ActivityMonitor`, à tort. Le Report et les widgets sont des cibles de Mahla : leurs suffixes sont fixés à `<base>.Report` et `<base>.Widgets`. App Group : `group.<base>`. La demande Family Controls est faite aussi pour les widgets, au cas où Stop écrirait lui-même dans ManagedSettings (section 5.2). Seul le titulaire du compte peut déposer les demandes ([Apple](https://developer.apple.com/documentation/familycontrols/requesting-the-family-controls-entitlement)). La dernière version de la bibliothèque date du 19 février 2026 : à surveiller au démarrage (D-8).
+- **Cible Report** : une cible Xcode ordinaire, avec le point d'extension `com.apple.deviceactivityui.report-extension`.
+- **Noms des identifiants** : sans bibliothèque intermédiaire, Mahla choisit les suffixes. `<base>` = `com.<nom-de-la-sarl>.fenetres` (choix du décideur, 9 décembre 2026 ; nom exact de la SARL à fournir) ; extensions `<base>.Monitor`, `<base>.ShieldConfiguration`, `<base>.ShieldAction`, `<base>.Report`, `<base>.Widgets` ; App Group `group.<base>`. Les suffixes imposés par `react-native-device-activity` (`.ActivityMonitorExtension`, relevés le 9 décembre) ne servent plus depuis D-8. La demande Family Controls est faite aussi pour les widgets, au cas où Stop écrirait lui-même dans ManagedSettings (section 5.2). Seul le titulaire du compte peut déposer les demandes ([Apple](https://developer.apple.com/documentation/familycontrols/requesting-the-family-controls-entitlement)).
 - L'extension Monitor a une limite de mémoire basse : 6 Mo selon un développeur, chiffre non officiel. Elle ne lit que la table partagée, au format compact, et n'embarque aucune bibliothèque lourde.
 
 ### 3.3 Le module Android
@@ -123,11 +121,11 @@ Un seul dépôt, créé sur un compte du décideur.
 | Tuile des réglages rapides | Stop. |
 | Récepteur de démarrage | Relance le service après un redémarrage. La compatibilité du type `specialUse` avec un lancement au démarrage sur Android 15 est **à vérifier**. |
 | Battement de cœur | Le service écrit l'heure de son dernier passage. Si elle date de plus de 2 minutes quand l'app s'ouvre, l'accueil affiche « Verrou inactif : réparer » (EX-AND-03). |
-| Relevé du temps d'écran | Totaux par app et par fenêtre de prière, à la minute, dans la base chiffrée, exclus de la sauvegarde, gardés 40 jours (cahier, section 7.8). Sur Android 8 et 8.1, le système ne donne pas les événements d'écran éteint : le service écoute `ACTION_SCREEN_OFF`. La ligne de base vient de `queryUsageStats`, sur les jours disponibles. |
+| Relevé du temps d'écran | Totaux par app et par fenêtre de prière, à la minute, dans la base chiffrée, exclus de la sauvegarde, gardés 40 jours (cahier, section 7.8). La ligne de base vient de `queryUsageStats`, sur les jours disponibles. |
 
 **Téléphones à faible mémoire.** Depuis Android 10, `SYSTEM_ALERT_WINDOW` ne peut pas être accordée sur les téléphones Android Go et à faible mémoire : `canDrawOverlays()` y reste faux ([changements de comportement d'Android 10](https://developer.android.com/about/versions/10/behavior-changes-all)). L'app le détecte avec `ActivityManager.isLowRamDevice()` et le dit à l'accueil (EX-AND-05). Sur ces téléphones, l'accueil ne propose pas « Verrou inactif : réparer » (EX-AND-03) : aucune réparation n'existe. Le comportement des versions Go 11 à 16 et du Tecno de test reste à vérifier (`risques.md`, R6).
 
-**Pas de service d'accessibilité ni de VPN en V1** (EX-AND-04). Le moteur JavaScript n'est jamais sur le chemin du blocage : la configuration passe par la table partagée (SharedPreferences), et le service est autonome.
+**Pas de service d'accessibilité ni de VPN en V1** (EX-AND-04). L'interface n'est jamais sur le chemin du blocage : la configuration passe par la table partagée (SharedPreferences), et le service est autonome.
 
 ## 4. Le moteur de planification
 
@@ -135,9 +133,9 @@ C'est le composant le plus risqué (risque R4). Il est isolé, testé seul, puis
 
 ### 4.1 La table partagée
 
-- L'app calcule les horaires avec `adhan-js` pour les **30 jours à venir**, à chaque ouverture, à chaque changement de lieu, de méthode ou de fuseau, et une fois par jour en tâche de fond quand le système le permet.
+- L'app calcule les horaires avec Adhan (`adhan-swift` sur iOS, `adhan-kotlin` sur Android, licence MIT) pour les **30 jours à venir**, à chaque ouverture, à chaque changement de lieu, de méthode ou de fuseau, et une fois par jour en tâche de fond quand le système le permet.
 - Elle écrit une table compacte dans l'App Group (iOS) ou les SharedPreferences (Android) : pour chaque jour, les instants Fajr, lever du soleil, Dhuhr, Asr, Maghrib, Isha et milieu de la nuit, en secondes UTC, plus le fuseau. Elle y ajoute les réglages du verrou (niveau, prières actives, iqama, vendredi) et les jetons opaques des apps à mettre en pause. Depuis iOS 26.5, ces jetons peuvent expirer. L'app écoute `TokenExpiryMessage`, rafraîchit les jetons avec `refresh` et réécrit la table ([Apple](https://developer.apple.com/documentation/managedsettings/managedsettingsstore/tokenexpirymessage)).
-- **Les extensions et le service ne calculent jamais d'horaires.** Ils lisent la table. Il n'existe donc qu'une implémentation du calcul.
+- **Les extensions et le service ne calculent jamais d'horaires.** Ils lisent la table. Il existe donc une implémentation du calcul par plateforme, pas davantage, et les cas communs de `core-tests/` les tiennent identiques.
 - **La table ne contient aucune donnée sensible** : ni habitude, ni espace discret, ni écart. Elle est lisible tant que l'appareil a été déverrouillé une fois depuis le démarrage (`completeUntilFirstUserAuthentication`), car l'extension doit pouvoir poser un bouclier à Fajr, téléphone verrouillé. L'état du verrou du jour y figure et s'efface au Fajr suivant (EX-REL-03).
 - Si l'app n'a pas été ouverte depuis 30 jours, la table est épuisée : le verrou s'arrête (ouverture en cas de panne) et une notification invite à ouvrir l'app.
 
@@ -186,7 +184,7 @@ Le principe vaut sur les deux plateformes : **en cas de doute, le blocage s'ouvr
 
 | Niveau | Cas |
 |---|---|
-| Tests unitaires de `core/` | Paris, 12°, 19/02/2027 : 06 h 43, 13 h 04, 15 h 48, 18 h 17, 19 h 26 ; Asr hanafite 16 h 30 (EX-VER-07). Passage de minuit. Changement d'heure du 28 mars 2027. Assouplir à 14 h, durcir à 14 h (EX-VER-03). Journée en Pause (EX-VER-10). Compteur qui ne décroît jamais, en tests de propriétés (EX-FEN-03). |
+| Tests des deux cœurs sur `core-tests/` | Horaires de référence d'adhan-testdata. Paris, 12°, 19/02/2027 : 06 h 43, 13 h 04, 15 h 48, 18 h 17, 19 h 26 ; Asr hanafite 16 h 30 (EX-VER-07). Passage de minuit. Changement d'heure du 28 mars 2027. Assouplir à 14 h, durcir à 14 h (EX-VER-03). Journée en Pause (EX-VER-10). Compteur qui ne décroît jamais, en tests de propriétés (EX-FEN-03). Un cas ajouté à `core-tests/` est exécuté par les deux cœurs. |
 | Appareils réels | 3 iPhone (iOS 18, 26.5, 27) et 4 Android (Samsung, Xiaomi, Tecno, Pixel), 7 jours d'usage normal, sans Xcode branché : aucun bouclier coincé, chaque pause posée et levée à la minute près. Budget du jour : seuil atteint à 5 minutes près, deux jours de suite ; un iPhone couplé à un Mac sous macOS 27, partage entre appareils activé, pour voir si l'usage du Mac compte. |
 
 ## 5. Le bouton Stop
@@ -212,7 +210,7 @@ Le principe vaut sur les deux plateformes : **en cas de doute, le blocage s'ouvr
   - l'app, si elle est au premier plan à l'heure de fin ;
   - le bouclier lui-même : passé l'heure de fin, son bouton principal devient « Rouvrir » et ShieldAction lève le magasin `stop` ;
   - une activité de garde de 15 minutes, dont la fin lève tout bouclier expiré ;
-  - à tester au jour 3, avant de trancher D-5 : une activité de garde de 15 minutes avec un `warningTime` de 5 ou 10 minutes. L'extension reçoit `intervalWillEndWarning` 10 ou 5 minutes après le début et lève le magasin `stop` ([Apple](https://developer.apple.com/documentation/deviceactivity/deviceactivityschedule/warningtime)).
+  - à tester au jour 3, pour confirmer D-5 : une activité de garde de 15 minutes avec un `warningTime` de 5 ou 10 minutes. L'extension reçoit `intervalWillEndWarning` 10 ou 5 minutes après le début et lève le magasin `stop` ([Apple](https://developer.apple.com/documentation/deviceactivity/deviceactivityschedule/warningtime)).
 - **Conséquence** : si le quatrième moyen échoue et que l'utilisateur n'agit pas, une pause de 10 minutes peut durer jusqu'à 15 minutes. Si le prototype montre que c'est gênant, les durées proposées deviennent 15, 20 et 30 minutes. Le décideur tranche, puis le registre (RM-STP-01) est mis à jour.
 
 ## 6. Le cercle chiffré de bout en bout
@@ -293,9 +291,9 @@ Le serveur n'utilise que du Postgres standard et trois fonctions HTTP sans dépe
 | Minutes d'usage par app et par fenêtre (Android) | base SQLite chiffrée | exclues de la sauvegarde ; effacées après 40 jours |
 | Réglages ordinaires | stockage clé-valeur | exclus de la sauvegarde |
 
-- **Bibliothèques** : `expo-sqlite` avec SQLCipher, et `expo-secure-store` pour la clé. La prise en charge de SQLCipher par `expo-sqlite` est **à vérifier** au démarrage du projet. Sinon, une bibliothèque équivalente sera proposée au décideur.
-- **Clé sur Android** : la restriction « appareil déverrouillé » (`setUnlockedDeviceRequired`) n'existe qu'à partir d'Android 9. Google signale des bogues jusqu'à Android 14, et `expo-secure-store` ne l'expose pas. Module natif ou autre protection à proposer au décideur ([KeyGenParameterSpec.Builder](https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec.Builder)).
-- **Sauvegarde** : exclusion de la sauvegarde iCloud et de la sauvegarde Android (`dataExtractionRules` pour Android 12 et plus, `fullBackupContent` pour Android 8 à 11 ; [Android](https://developer.android.com/identity/data/autobackup)).
+- **Bibliothèques** : SQLCipher Community Edition (licence de type BSD), par `SQLCipher.swift` (Swift Package Manager) sur iOS et `net.zetetic:sqlcipher-android` sur Android ([Zetetic](https://www.zetetic.net/sqlcipher/ios-tutorial/), [SQLCipher Android](https://github.com/sqlcipher/sqlcipher-android)). Clé dans le trousseau (iOS) et le Keystore (Android).
+- **Clé sur Android** : la restriction « appareil déverrouillé » (`setUnlockedDeviceRequired`, Android 9 et plus) est toujours disponible avec Android 10 minimum. Le code Kotlin l'appelle directement. Google signale des bogues jusqu'à Android 14 : comportement à vérifier sur les quatre téléphones de test ([KeyGenParameterSpec.Builder](https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec.Builder)).
+- **Sauvegarde** : exclusion de la sauvegarde iCloud et de la sauvegarde Android (`dataExtractionRules` pour Android 12 et plus, `fullBackupContent` pour Android 10 et 11 ; [Android](https://developer.android.com/identity/data/autobackup)).
 - **Export** : un fichier chiffré par une phrase choisie (dérivation Argon2id, chiffrement XChaCha20-Poly1305), partagé par la feuille de partage du système.
 - **Tout effacer** : supprime la base et la clé, vide la table partagée et les magasins de réglages, quitte les cercles (EX-DON-04).
 
@@ -310,7 +308,7 @@ Le serveur n'utilise que du Postgres standard et trois fonctions HTTP sans dépe
 
 ### 10.2 Achats
 
-- **StoreKit 2** et **Google Play Billing**, appelés par une bibliothèque libre sans serveur (`expo-iap` ou `react-native-iap`, à choisir avec le décideur).
+- **StoreKit 2** et **Google Play Billing Library**, appelés directement, sans bibliothèque tierce ni serveur.
 - Vérification des achats sur l'appareil. Aucune vérification serveur n'est nécessaire : « Je ne peux pas payer » débloque le Pass sans condition (EX-VAL-03), une fraude n'a donc pas d'enjeu.
 - **Produits** : trois achats non renouvelables (Pass 60 jours à 4,99 €, 9,99 € et 14,99 €), et des codes d'offre pour « Offrir un Pass ». Côté Apple, les codes d'offre couvrent ces achats depuis iOS 16.3. Mais c'est l'éditeur qui crée les codes dans App Store Connect : un utilisateur ne peut pas en acheter un ([Apple](https://developer.apple.com/documentation/storekit/supporting-offer-codes-in-your-app)). Le chemin qui remet un code à celui qui offre est **à décrire** avec D-9. Côté Google, **à vérifier**.
 
@@ -318,7 +316,7 @@ Le serveur n'utilise que du Postgres standard et trois fonctions HTTP sans dépe
 
 | Flux (section du cahier) | Chemin |
 |---|---|
-| Horaires et fenêtres (4, 5.8) | `core/` (adhan-js) → base locale et table partagée |
+| Horaires et fenêtres (4, 5.8) | cœur Swift ou Kotlin (Adhan) → base locale et table partagée |
 | Verrou des prières (5) | table partagée → Monitor et ManagedSettings (iOS) ; service et écran superposé (Android) |
 | J'ai prié, téléphone posé, secours (5.4, 5.5) | ShieldAction ou écran superposé → app → table partagée ; capteur d'orientation app ouverte |
 | Stop (6.1 à 6.4) | section 5 |
@@ -348,20 +346,20 @@ Le serveur n'utilise que du Postgres standard et trois fonctions HTTP sans dépe
 | Dates de vérification de l'annuaire de moins de 60 jours avant soumission | EX-SEC-02 |
 | Aucune dépendance réseau hors liste autorisée (analyse des dépendances et des domaines contactés) | EX-DON-02 |
 | Aucun texte en dur dans le code de l'interface | EX-LNG-01 |
-| Tests unitaires et de propriétés de `core/` | section 4.5 |
+| Tests des deux cœurs sur les cas communs de `core-tests/` | section 4.5 |
 
 ## 13. Coûts de base
 
-Estimations à confirmer ; ce ne sont pas des devis. Sources : [Supabase](https://supabase.com/pricing), [Expo](https://expo.dev/pricing), [Apple](https://developer.apple.com/programs/), rapport Android, section O.
+Estimations à confirmer ; ce ne sont pas des devis. Sources : [Supabase](https://supabase.com/pricing), [Apple](https://developer.apple.com/programs/), rapport Android, section O.
 
 | Poste | 1 000 utilisateurs actifs | 10 000 | 100 000 |
 |---|---|---|---|
 | Supabase (cercle) | 0 à 25 USD par mois | 25 USD | 25 à 110 USD |
-| Builds EAS | 0 à 19 USD par mois | 19 USD | 19 à 199 USD |
+| Builds iOS (Xcode Cloud : 25 heures par mois incluses dans l'abonnement Apple) ; builds Android sur l'ordinateur du décideur | 0 USD par mois | 0 USD | à vérifier au-delà de 25 heures |
 | Hébergement statique (site, configuration) | 0 à 10 € par mois | idem | idem |
 | Comptes développeur | 99 USD par an (Apple) ; 25 USD une fois (Google) | idem | idem |
 | Commission des stores sur le Pass | 15 % (programmes pour petites entreprises) | idem | idem |
-| **Total hors commission** | **environ 10 à 50 USD par mois** | **environ 45 à 60 USD** | **environ 60 à 320 USD** |
+| **Total hors commission** | **environ 0 à 35 USD par mois** | **environ 25 à 35 USD** | **environ 25 à 120 USD** |
 
 Sans analyse ni mise à jour à distance, les deux postes les plus chers du rapport Android disparaissent.
 
@@ -370,5 +368,5 @@ Sans analyse ni mise à jour à distance, les deux postes les plus chers du rapp
 - [x] Chaque flux du cahier a un chemin (section 11).
 - [x] Le choix local ou distant est justifié (section 1).
 - [x] Aucun service ne dépend d'un fournisseur non remplaçable pour des données de personnes (section 6.6 ; aucune donnée personnelle en clair hors de l'appareil).
-- [ ] Stack confirmée par le prototype du jour 1 et par le décideur (D-8).
-- [ ] Version minimale confirmée (D-13).
+- [x] Stack tranchée par le décideur le 11 décembre 2026 : natif (D-8).
+- [x] Version minimale tranchée le 11 décembre 2026 : iOS 18, Android 10 (D-13).

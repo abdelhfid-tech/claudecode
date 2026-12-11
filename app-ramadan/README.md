@@ -6,7 +6,7 @@ Ce dossier contient les livrables des étapes 0 à 3 du framework « De l'idée 
 
 ## Par où commencer
 
-1. **`decisions.md`** : quatorze questions encore ouvertes, dont quatre d'ici le 11 décembre (D-1, D-5, D-8, D-13) ; D-2, D-16, D-17 et D-18 sont tranchées.
+1. **`decisions.md`** : dix questions encore ouvertes, dont six d'ici le 18 décembre (D-3, D-4, D-6, D-11, D-12, D-14) ; D-1, D-2, D-5, D-8, D-13, D-16, D-17 et D-18 sont tranchées.
 2. **`risques.md`** : ce qui peut empêcher un lancement avant le Ramadan, et les démarches de la semaine.
 3. **`lancement.md`** : le plan semaine par semaine jusqu'à l'Aïd, avec ses portes.
 4. **`design/`** : les écrans.
