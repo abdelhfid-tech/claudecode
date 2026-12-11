@@ -61,6 +61,36 @@ sh plugins/radar-decalage/scripts/radar.sh palmares --importer suivi.json
 
 La copie téléchargée depuis la page passe aussi. Une liste déjà reprise ne l'est pas deux fois. Le plan du lundi et le tableau de bord montrent ensuite la comparaison.
 
+## Remettre la base à jour après un relevé
+
+La base a d'abord été remplie depuis le tableau de bord : les produits retenus et écartés de la page Achats, les fournisseurs, les marques et les secteurs de professionnels. Après un nouveau relevé, [alimenter.py](alimenter.py) ajoute ce qui est nouveau, et rien d'autre.
+
+1. Exportez le radar (`radar export <dossier>`). Si vous avez des jeux privés (`fournisseurs.json`, `marques.json`), relisez-les vers un dossier hors du dépôt, comme le dit [../tableau-de-bord/README.md](../tableau-de-bord/README.md).
+2. Avec le connecteur Supabase, Claude lit `select suivi.tout() as t` dans le projet `radar-decalage` et enregistre la réponse dans un fichier. La copie téléchargée depuis la page passe aussi.
+3. Puis :
+
+   ```
+   python3 deploy/supabase/alimenter.py <dossier> --prive <dossier privé> --base suivi.json --sortie suivi-sql
+   ```
+
+4. Le script écrit `pistes.sql` et `appels.sql` (ou `appels-1.sql`, `appels-2.sql`… pour un gros ajout) dans `suivi-sql`. Claude les exécute dans l'ordre avec le connecteur. Chacun répond par le nombre de lignes ajoutées.
+
+Ce qui est repris :
+
+- **Pistes.** Un produit retenu devient une piste « à étudier ». Ses notes reprennent le rang, le verdict, le prix visé, la marge, où acheter et quoi vérifier. Le coût du radar est une hypothèse : il reste dans les notes, jamais dans le prix d'achat. Un produit écarté devient une piste « abandonnée », avec la raison.
+- **Appels.** Les fournisseurs, du plus fiable au moins fiable, puis les marques de priorité A, les secteurs de professionnels, et enfin les marques B et C.
+- **Ventes.** Aucune vente n'est créée.
+
+Une piste ou un appel déjà dans la base n'est jamais réécrit. La comparaison se fait sur le nom, sans tenir compte des accents ni des majuscules. Ce que vous avez changé dans la page reste donc, et le SQL revérifie avant chaque ajout : rejouer un fichier n'ajoute rien. Si rien n'est nouveau, le script le dit et n'écrit aucun fichier.
+
+Les fichiers SQL et la réponse de `suivi.tout()` contiennent vos données. Gardez-les hors du dépôt.
+
+## Les liens entre les pages
+
+La page Suivi montre, sous son état, une rangée de liens vers vos autres pages : le tableau de bord, le dossier du magasin… Ils viennent d'un fichier `liens.json` publié à côté de la page, avec des lignes `{"titre": …, "url": …}`. Seules les adresses en `https://` sont gardées, 8 au plus. Ce fichier n'est pas dans le dépôt, puisque ces adresses sont privées. Sans lui, la rangée reste cachée.
+
+Dans l'autre sens, le jeu `liens` du tableau de bord contient l'adresse de la page Suivi.
+
 ## L'offre gratuite
 
 - **Mise en pause.** Supabase met en pause une base trop peu utilisée pendant 7 jours. Un e-mail prévient une semaine avant. Les données sont gardées : la page propose « Relancer la base », ou bien, dans Supabase, *Resume project*. Une base en pause depuis plus de 90 jours ne se relance plus d'un clic.

@@ -24,6 +24,8 @@ h1{font:700 clamp(32px,5vw,46px)/1.05 "Reem Kufi",Inter,sans-serif;letter-spacin
 h2{font:700 20px/1.2 Inter,sans-serif;margin:0 0 12px}
 h3{font:600 16px/1.3 Inter,sans-serif;margin:0}
 .sub{margin:6px 0 0;color:var(--muted);font-size:14px}
+.liens{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;padding:0;list-style:none;font-size:14px}
+.liens a{color:var(--blue);font-weight:600;text-decoration:none;border-bottom:1px solid currentColor;display:inline-block;padding:4px 0}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 button,.btn{font:600 15px/1 Inter,sans-serif;border-radius:10px;border:1.5px solid var(--blue);background:var(--bg);color:var(--blue);padding:11px 14px;min-height:44px;cursor:pointer}
 button.plein{background:var(--blue);color:var(--blue-ink)}
@@ -117,6 +119,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
     <div>
       <h1>Suivi du radar</h1>
       <p class="sub" id="etat">Connexion à votre base Supabase…</p>
+      <ul class="liens" id="liens" aria-label="Vos autres pages" hidden></ul>
     </div>
     <div class="actions">
       <button type="button" id="actualiser" disabled>Actualiser</button>
@@ -602,6 +605,13 @@ function vue() {
 addEventListener("hashchange", () => { vue(); document.querySelector("nav.tabs a[aria-current]")?.scrollIntoView({block: "nearest", inline: "nearest"}); }); vue();
 $("pal-jour").value = iso(new Date()); $("v-jour").value = iso(new Date()); aidePal();
 if (matchMedia("(min-width: 901px)").matches) ["d-piste", "d-pal", "d-appel", "d-vente"].forEach(id => $(id).open = true);
+// Liens vers vos autres pages (tableau de bord, dossier du magasin…) : fichier liens.json publié avec la
+// page, jamais dans le dépôt. Lignes {titre, url} ; seules les adresses https:// sont affichées.
+fetch("liens.json").then(r => r.ok ? r.json() : []).then(l => {
+  const rows = (Array.isArray(l) ? l : l && Array.isArray(l.rows) ? l.rows : []).filter(x => x && typeof x.titre === "string" && /^https:\/\//.test(x.url || "")).slice(0, 8);
+  $("liens").replaceChildren(...rows.map(x => { const li = document.createElement("li"), a = document.createElement("a"); a.href = x.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = x.titre + " ↗"; li.append(a); return li; }));
+  $("liens").hidden = !rows.length;
+}).catch(() => {});
 fetch("suggestions.json").then(r => r.ok ? r.json() : []).then(s => { suggestions = Array.isArray(s) ? s.filter(x => x && typeof x.produit === "string").slice(0, 30) : []; if (donnees) pistes(); }).catch(() => {});
 demarrer();
 }

@@ -10,3 +10,8 @@ __pycache__/
 
 # Copies de travail des agents (worktrees) : jamais dans le dépôt
 .claude/worktrees/
+
+# Suivi : la réponse de suivi.tout() et le SQL écrit par deploy/supabase/alimenter.py
+# contiennent vos données. Jamais dans le dépôt.
+suivi-sql/
+suivi.json
