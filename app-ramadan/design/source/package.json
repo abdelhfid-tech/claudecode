@@ -1,0 +1,16 @@
+{
+  "name": "mahla-planches",
+  "private": true,
+  "description": "Génère les planches de design/ (HTML autonome, fichiers du canevas, captures PNG).",
+  "scripts": {
+    "motifs": "node motif-sheet.js --check",
+    "build": "node build.js ./screens1 ./screens2 ./screens3 ./screens4",
+    "shots": "node shots.js 2",
+    "json": "node export-motifs.js ../motifs.json"
+  },
+  "dependencies": {
+    "@fontsource-variable/readex-pro": "^5.0.0",
+    "@fontsource-variable/reem-kufi": "^5.0.0",
+    "adhan": "^4.4.6"
+  }
+}

@@ -1,0 +1,199 @@
+# Charte
+
+Étape 3 du framework. Ce fichier suffit à un agent codeur pour reproduire les planches de `design/`. Les valeurs sont celles des planches ; si une planche et ce fichier divergent, c'est ce fichier qui est corrigé, après accord du décideur.
+
+- **Nom de travail** : Mahla (مَهْلاً), à confirmer (D-4).
+- **Signature** : « Cinq départs par jour ».
+- **Planche de référence** : `design/00-charte.png`.
+
+## 1. L'idée visuelle
+
+**Le zellige.** Un jour est un carreau ; les cinq pièces du carreau sont les cinq fenêtres entre deux prières. Les coins suivent la course du soleil, et la nuit occupe le cœur. Trente carreaux posés côte à côte forment la mosaïque du mois, et le dessin du zellige apparaît à mesure que les fenêtres sont tenues.
+
+C'est le seul élément fort de l'interface. Le reste est calme : fonds de chaux, encre profonde, aucune décoration qui ne porte une information.
+
+## 2. Le carreau
+
+| Pièce | Fenêtre | Couleur | Hex |
+|---|---|---|---|
+| coin haut gauche | Fajr à Dhuhr | turquoise | `#2FA7A0` |
+| coin haut droit | Dhuhr à Asr | miel | `#E3A72F` |
+| coin bas droit | Asr à Maghrib | émeraude | `#1F7A5A` |
+| coin bas gauche | Maghrib à Isha | aubergine | `#6B2D5C` |
+| pièce centrale | Isha à Fajr | cobalt | `#2743B8` |
+
+**Géométrie.**
+- La forme des pièces vient de `design/motifs.json`, motif Grenade (section 2.1). Le centre est une étoile régulière à huit pointes, faite de deux carrés de côté 0,6 (en fraction du côté du carreau), l'un droit, l'autre tourné de 45° ; ses pointes d'axe s'arrêtent à 0,076 du bord. Chaque coin est une équerre dont les bras, larges de 0,2, longent les bords jusqu'au milieu du côté et finissent par un bout franc. Aires : 14,5 % par coin, 42,2 % pour le centre.
+- Les pièces sont séparées par un joint de 3,5 % du côté, au moins 1,2 point, multiplié par le facteur de joint du motif. Chaque pièce est décalée vers l'intérieur de la moitié du joint.
+- Un léger émail s'ajoute aux pièces tenues dès 24 points de côté : un dégradé blanc, d'opacité 0,30 au coin haut-gauche de la pièce, qui s'éteint avant son milieu. Il ne redessine jamais la forme de la pièce à l'intérieur d'elle-même.
+- **Gouttière.** Dans une mosaïque dont les carreaux font 30 points ou plus, les carreaux sont séparés d'un point de plus que le joint, pour que chaque jour se lise seul. Aucune gouttière sur la carte de l'Aïd ni sur un fond décoratif : le motif y forme un pavage continu.
+
+**Les six états**, qui se distinguent aussi sans la couleur (EX-ACC-02) :
+
+| État | Rendu | Sens |
+|---|---|---|
+| Tenue | pleine, à sa couleur, émaillée | la fenêtre s'est terminée sans écart |
+| En terre | terre cuite `#C8A98C`, semis de points `#8F6F52` (opacité 0,8 sous 60 points de côté, 0,55 au-delà) | un écart a été déclaré ; jamais de rouge |
+| Reprise | terre cuite avec un filet d'or `#D9A93A`, doublé à l'intérieur d'un trait d'or sombre `#7A5A16` (`#A07A1E` sur fond de nuit) | la fenêtre suivante a été tenue |
+| En cours | couleur de la fenêtre à 30 % d'opacité, contour de la couleur pleine | la fenêtre ouverte maintenant |
+| À venir | contour seul `#808B88` | pas encore commencée |
+| Dispense | presque blanc `#FBFCFC`, hachures fines | journée en Pause, aucune raison demandée |
+
+**Sur les images partagées**, seules deux apparences existent : tenue ou non tenue (EX-PAR-01).
+
+### 2.1 Le motif Grenade
+
+Le carreau a un seul dessin, le motif Grenade : une étoile à huit pointes, d'après les mosaïques de céramique nasrides de l'Alhambra, au XIVe siècle. Le décideur l'a choisi le 4 décembre 2026, sans choix laissé à l'utilisateur (D-16 ; cahier, section 4.10).
+
+- **Pourquoi Grenade** (avis du jury des motifs) : l'étoile à huit pointes est un signe de l'art islamique que le public reconnaît comme le sien, quelle que soit son origine ; ses pièces sont équilibrées, donc les fenêtres du jour se voient autant que la nuit ; elle reste nette à 24 points.
+- **Partout le même dessin** : carreau du jour, mosaïque, widget, bouclier, carte de l'Aïd, icône et logo (section 7). L'icône neutre et le bouton Stop restent un octogone.
+- **En mosaïque**, les équerres des coins voisins forment un réseau continu de cadres : chaque jour se lit comme une étoile dans son cadre.
+- **En réserve**, hors de l'app, dans `design/source/motifs/reserve/` : Fès, Séville et Bursa, retenus par le jury mais écartés par le choix d'un seul motif ; Kairouan, Tolède et Cordoue, écartés par le jury. Un motif ne revient qu'après le contrôle de sa géométrie (`node motif-sheet.js --check`), sa feuille d'essai et l'accord du décideur.
+
+## 3. Couleurs
+
+| Nom | Hex | Usage |
+|---|---|---|
+| Chaux | `#F1F3F2` | fond clair |
+| Chaux profonde | `#E3E8E6` | séparateurs, boutons discrets, fond de segment |
+| Blanc | `#FFFFFF` | cartes |
+| Encre | `#13203A` | texte, fonds sombres, bouton Stop |
+| Encre douce | `#4D586B` | texte secondaire |
+| Trait | `#CBD3D0` | contours, interrupteur éteint |
+| Nuit | `#101C3D` | fond des écrans de nuit, bouclier, Stop |
+| Texte de nuit | `#D7DCE8` | texte sur Nuit |
+| Texte de nuit doux | `#9AA6BF` | texte secondaire sur Nuit |
+| Turquoise, miel, émeraude, aubergine, cobalt | voir section 2 | fenêtres |
+| Turquoise texte | `#1B6E7A` | texte de la couleur de Fajr sur fond clair |
+| Miel texte | `#8A5A00` | texte de la couleur de Dhuhr sur fond clair |
+| Terre | `#C8A98C` | fenêtre en terre ; ne porte jamais de texte |
+| Or | `#D9A93A` | filet de reprise |
+
+**Contrastes mesurés** (rapport WCAG) :
+
+| Texte sur fond | Rapport | Usage permis |
+|---|---|---|
+| Encre sur Chaux | 14,55 | tout texte |
+| Encre douce sur Chaux | 6,44 | tout texte |
+| Blanc sur Encre | 16,21 | tout texte |
+| Blanc sur Émeraude | 5,26 | tout texte |
+| Blanc sur Cobalt | 8,14 | tout texte |
+| Blanc sur Aubergine | 9,74 | tout texte |
+| Encre sur Turquoise | 5,52 | tout texte |
+| Encre sur Miel | 7,59 | tout texte |
+| Texte de nuit doux sur Nuit | 6,83 | tout texte |
+| Émeraude sur Chaux | 4,72 | tout texte |
+| Turquoise texte sur Chaux | 5,30 | tout texte |
+| Miel texte sur Chaux | 5,32 | tout texte |
+| **Blanc sur Turquoise** | **2,93** | **interdit** |
+| **Terre sur Chaux** | **1,98** | **interdit pour du texte** ; la pièce en terre se lit par sa forme et sa texture |
+
+**Règles.**
+- Aucun rouge dans l'app : une fenêtre manquée n'est pas une alerte.
+- Les couleurs des fenêtres servent aux fenêtres, pas à la décoration.
+- Le mode sombre reprend Nuit et ses textes.
+
+## 4. Typographie
+
+| Police | Rôle | Graisses | Licence |
+|---|---|---|---|
+| **Reem Kufi** | titres, chiffres mis en avant, bouton Stop, mots arabes en titre | 600, 700 | SIL Open Font License (Google Fonts) |
+| **Readex Pro** | interface et lecture, en français comme en arabe | 400, 500, 600 | SIL Open Font License (Google Fonts) |
+
+Une seule famille de lecture pour les deux écritures ; ses chiffres réguliers conviennent aux horaires (« 18 h 17 »).
+
+**Échelle, en points** :
+
+| Rôle | Taille | Interligne | Graisse |
+|---|---|---|---|
+| Titre d'écran | 30 | 1,15 | Reem Kufi 600 |
+| Grand chiffre (compteur) | 26 à 48 | 1 | Reem Kufi 700 |
+| Titre de section | 20 | 1,25 | Readex Pro 600 |
+| Texte | 16 | 1,5 | Readex Pro 400 |
+| Texte secondaire | 14 | 1,4 | Readex Pro 400, Encre douce |
+| Légende, onglets | 12 | 1,3 | Readex Pro 400, 600 pour l'onglet actif |
+
+- Toutes les tailles suivent le texte dynamique du système, jusqu'à AX3 (EX-ACC-04).
+- L'arabe est toujours balisé `lang="ar"` et `dir="rtl"`, isolé du français, et affiché avec une police qui le prend en charge (EX-LNG-02).
+
+## 5. Mise en page et composants
+
+**Écran.** 390 × 844 points. Marges latérales de 24 points. Haut de contenu à 60 points.
+
+| Composant | Mesures |
+|---|---|
+| Bouton principal | hauteur 52, rayon 14, Encre sur fond clair (Blanc sur Nuit), texte 16 en 600 |
+| Bouton secondaire | même gabarit, fond transparent, bordure de 1,5 point |
+| Bouton discret | même gabarit, fond Chaux profonde |
+| Bouton texte | hauteur 44, souligné, décalage de 3 points |
+| Carte | fond Blanc, rayon 24 pour les cartes principales (Stop de l'accueil), 18 à 20 pour les autres, ombre limitée à un filet de 1 point en Chaux profonde |
+| Segment (niveaux du verrou) | hauteur 44, rayon 11, segment actif Blanc avec une ombre légère |
+| Interrupteur | 50 × 30, rayon 15, Émeraude allumé, Trait éteint |
+| Barre d'onglets | hauteur 84, quatre onglets : Aujourd'hui, Mosaïque, Cercle, Moi ; icônes de 24 points |
+| Bouton Stop | octogone Encre (104 points sur l'accueil) ; sur la Nuit, octogone blanc dans un cercle translucide de 54 points |
+| Zone tactile | 44 × 44 points au minimum (EX-ACC-06) |
+
+**Le bouton Stop** est le seul élément qui a toujours la même forme, l'octogone, partout où il apparaît. Le mot arabe « قف » (arrête-toi) peut y figurer en Reem Kufi 700.
+
+**Le bouclier** (iOS) n'accepte que des champs fixes : icône, titre, sous-titre, deux boutons et un sous-menu. Fond Nuit, titre blanc, icône du carreau de la fenêtre.
+
+## 6. Mouvement
+
+- Un seul mouvement continu : la respiration du Stop, lente (une inspiration de 4 secondes, une expiration de 6).
+- Le changement d'état d'une pièce s'anime une fois, en 300 millisecondes : la pièce se remplit, ou reçoit son filet d'or.
+- Aucune animation de rupture, de chute ou de secousse.
+- Avec « Réduire les animations », la respiration devient un décompte en texte (EX-ACC-05).
+
+## 7. Icône de l'app
+
+- Le carreau entier, motif Grenade, les cinq pièces tenues, sur fond Chaux.
+- **Icône neutre de remplacement** (option « Verrou de l'app ») : un simple octogone Encre, sans texte, pour qui ne veut pas qu'on devine l'usage de l'app.
+
+## 8. Langage
+
+| On dit | On évite |
+|---|---|
+| un écart | une rechute |
+| tenir une fenêtre | être clean |
+| une reprise | un reset, recommencer à zéro |
+| une envie, une habitude | accro, addict (pour parler de la personne) |
+| pause discrète | règles, maladie (à l'écran) |
+| garder son regard | porno, NoFap, reboot |
+| ta prière reste entre toi et Allah | prouve que tu as prié |
+| reprendre la main sur une habitude | traiter, soigner, guérir |
+| traverser une envie | sevrage, symptômes de manque |
+| fondé sur des études publiées | cliniquement prouvé |
+| un effort | un jihad |
+| la sortie de secours | l'échec, l'abandon |
+
+- Tutoiement neutre, sans genre ; pas de « frère ».
+- Phrases courtes, verbes simples, à la voix active.
+- Pas de point d'exclamation de victoire.
+- Un bouton dit ce qu'il fait : « J'ai prié », « Rouvrir mes apps », « Préparer la fenêtre de Maghrib ».
+- Jamais de honte, jamais de défi chiffré sur l'alcool, aucune citation religieuse hors du corpus relu.
+
+La grille complète des termes interdits, contrôlée en CI, est dans le cahier des charges, sections 15 et 20.
+
+## 9. Les planches
+
+| Fichier | Écran |
+|---|---|
+| `00-charte.png` | charte en une page |
+| `01-accueil.png` | accueil, fenêtre en cours |
+| `02-stop-respirer.png` | Stop, étape 1 |
+| `03-stop-tracer.png` | Stop, étape 3 |
+| `04-apres-ecart.png` | après un écart |
+| `05-bouclier-priere.png` | bouclier de prière |
+| `06-pose.png` | téléphone posé |
+| `07-intention.png` | intention à l'ouverture |
+| `08-ecran-verrouille.png` | écran verrouillé, widget et notification |
+| `09-mosaique.png` | mosaïque du mois |
+| `10-carte-aid.png` | carte de l'Aïd, 9:16 |
+| `11-cercle.png` | cercle |
+| `12-lecon.png` | leçon du jour |
+| `13-accueil-fenetres.png` | accueil 1 sur 6 |
+| `14-choix-habitudes.png` | accueil 3 sur 6, habitudes |
+| `15-reglages-verrou.png` | réglages du verrou |
+| `16-securite-alcool.png` | sécurité alcool |
+
+Captures au double de la résolution : 780 × 1688 pixels pour les écrans, 780 × 1386 pour la carte de l'Aïd, 2560 × 2784 pour la charte. Toutes les planches sont dessinées dans le motif Grenade. Le dossier ne contient que des planches validées par le décideur ; une planche refusée en sort (les planches 17 et 18 du choix du motif en sont sorties le 4 décembre).
