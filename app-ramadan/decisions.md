@@ -9,7 +9,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 
 | ID | Question | Recommandation | Qui tranche | Échéance | Statut |
 |---|---|---|---|---|---|
-| D-2 | Comptes des stores et statut de l'éditeur | Apple : compte organisation de la SARL marocaine ; compte individuel de secours à ouvrir le week-end du 12-13 décembre, D-U-N-S à demander en même temps ; Google : compte personnel du décideur | décideur | **11 décembre** | **tranchée le 4 décembre** |
+| D-2 | Comptes des stores et statut de l'éditeur | Apple : compte organisation de la SARL marocaine ; compte individuel du décideur, déjà actif (constaté le 12 décembre) ; D-U-N-S encore à demander ; Google : compte personnel du décideur | décideur | **11 décembre** | **tranchée le 4 décembre** |
 | D-4 | Nom de l'app | garder « Mahla » comme nom de travail, identifiants techniques neutres, recherche de marque avant toute campagne | décideur | **identifiants : dès l'ouverture du compte Apple ; nom public : 18 décembre** | ouverte |
 | D-1 | Plateformes pour le Ramadan 2027 | iOS et Android | décideur | 11 décembre | **tranchée le 11 décembre** |
 | D-8 | Stack | natif : SwiftUI (iOS) et Kotlin avec Jetpack Compose (Android) | décideur | 11 décembre | **tranchée le 11 décembre** |
@@ -51,6 +51,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   - La SASU n'est plus nécessaire pour le lancement.
 - **Mise à jour du 8 décembre 2026.** Le D-U-N-S n'avait pas encore été demandé ; il l'est le 8 décembre. D&B met jusqu'à 5 jours ouvrés, puis Apple le reçoit en 2 jours ouvrés au plus ([Apple](https://developer.apple.com/help/account/membership/D-U-N-S/)) : vers le 15 à 17 décembre, sans compter la vérification d'Apple, dont le délai n'est pas publié. Le compte de la SARL ne sera donc pas prêt le 18 décembre. Le décideur ouvre le compte Apple individuel de secours **le 9 décembre**, sans attendre le 11.
 - **Point du 11 décembre 2026.** Ni le compte individuel ni la demande de D-U-N-S ne sont faits : c'est le signal d'alerte de R5. Le décideur les fait le week-end du 12-13 décembre. Chaque jour de retard raccourcit le délai de l'autorisation Family Controls (R1). Les identifiants et les demandes Family Controls partent de ce compte ; la question du transfert vers la SARL reste D-14. Pour le compte de la SARL, Apple demande aussi un site public sur un domaine de la société et un e-mail professionnel sur ce domaine ([Apple](https://developer.apple.com/programs/enroll/)).
+- **Point du 12 décembre 2026.** Le décideur a déjà un compte Apple Developer individuel, à son nom personnel, et il est actif. Ce compte sert pour les identifiants et les demandes Family Controls, sans attendre. Sur l'App Store, le vendeur affiché est le nom du décideur. Restent : la demande de D-U-N-S de la SARL et la question du transfert (D-14).
 - **Conséquences et points à vérifier.** **[Relecture : juriste et expert-comptable]**
   - Le numéro D-U-N-S pourrait passer au Maroc par un représentant de D&B, avec des frais : une source non officielle l'affirme ([source](https://intercom.help/bsport-helpcenter/en/articles/9471946-how-to-obtain-a-duns-number)). Délai à surveiller.
   - Le versement des ventes d'Apple sur une banque marocaine n'est pas vérifié : le voir dans App Store Connect, informations bancaires, avant D-9.
@@ -238,6 +239,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | 2026-12-11 | D-2 | Compte Apple individuel et demande de D-U-N-S reportés au week-end du 12-13 décembre (signal d'alerte de R5). | décideur | risques R5, `lancement.md` S1 |
 | 2026-12-11 | D-1 | iOS et Android. | décideur | `architecture.md` 1 |
 | 2026-12-11 | D-13 | iOS 18 ; Android 10 (API 29), au lieu d'Android 8 recommandé. | décideur | `architecture.md` 1 et 9, `AGENTS.md` 3 |
+| 2026-12-12 | D-2 | Compte Apple individuel du décideur déjà actif : il sert pour les identifiants et Family Controls. | décideur | risques R5, `lancement.md` S1 |
 | 2026-12-11 | D-8 | Natif : SwiftUI et Kotlin avec Jetpack Compose, au lieu de React Native avec Expo recommandé. | décideur | `architecture.md`, `AGENTS.md` 3, risques R7 et section 4, `profil-du-projet.md` |
 | 2026-12-11 | D-5 | 10 minutes par défaut (5, 20, 30) ; 15, 20, 30 si le prototype montre une gêne. | décideur | registre RM-STP-01 |
 | 2026-12-04 | D-16 | Motif par défaut : Grenade, puis Grenade seul, sans choix pour l'utilisateur ; icône et logo en Grenade ; Fès, Séville et Bursa en réserve. | décideur | cahier 4.10, 12 et 16.2, `charte.md` 2, 2.1, 7 et 9, risques R7, `AGENTS.md` 4.5, `design/` (planches redessinées, 17 et 18 retirées, `motifs.json`) |
