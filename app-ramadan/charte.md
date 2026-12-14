@@ -8,25 +8,25 @@
 
 ## 1. L'idée visuelle
 
-**Le zellige.** Un jour est un carreau ; les cinq pièces du carreau sont les cinq fenêtres entre deux prières. Les coins suivent la course du soleil, et la nuit occupe le cœur. Trente carreaux posés côte à côte forment la mosaïque du mois, et le dessin du zellige apparaît à mesure que les fenêtres sont tenues.
+**Le carreau de faïence.** Un jour est un carreau ; les cinq parts du carreau sont les cinq fenêtres entre deux prières. Les coins suivent la course du soleil, et la nuit occupe le cœur. Trente carreaux posés côte à côte forment le mois, et le dessin des carreaux apparaît à mesure que les fenêtres sont tenues.
 
 C'est le seul élément fort de l'interface. Le reste est calme : fonds de chaux, encre profonde, aucune décoration qui ne porte une information.
 
 ## 2. Le carreau
 
-| Pièce | Fenêtre | Couleur | Hex |
+| Part | Fenêtre | Couleur | Hex |
 |---|---|---|---|
 | coin haut gauche | Fajr à Dhuhr | turquoise | `#2FA7A0` |
 | coin haut droit | Dhuhr à Asr | miel | `#E3A72F` |
 | coin bas droit | Asr à Maghrib | émeraude | `#1F7A5A` |
 | coin bas gauche | Maghrib à Isha | aubergine | `#6B2D5C` |
-| pièce centrale | Isha à Fajr | cobalt | `#2743B8` |
+| part centrale | Isha à Fajr | cobalt | `#2743B8` |
 
 **Géométrie.**
-- La forme des pièces vient de `design/motifs.json`, motif Grenade (section 2.1). Le centre est une étoile régulière à huit pointes, faite de deux carrés de côté 0,6 (en fraction du côté du carreau), l'un droit, l'autre tourné de 45° ; ses pointes d'axe s'arrêtent à 0,076 du bord. Chaque coin est une équerre dont les bras, larges de 0,2, longent les bords jusqu'au milieu du côté et finissent par un bout franc. Aires : 14,5 % par coin, 42,2 % pour le centre.
-- Les pièces sont séparées par un joint de 3,5 % du côté, au moins 1,2 point, multiplié par le facteur de joint du motif. Chaque pièce est décalée vers l'intérieur de la moitié du joint.
-- Un léger émail s'ajoute aux pièces tenues dès 24 points de côté : un dégradé blanc, d'opacité 0,30 au coin haut-gauche de la pièce, qui s'éteint avant son milieu. Il ne redessine jamais la forme de la pièce à l'intérieur d'elle-même.
-- **Gouttière.** Dans une mosaïque dont les carreaux font 30 points ou plus, les carreaux sont séparés d'un point de plus que le joint, pour que chaque jour se lise seul. Aucune gouttière sur la carte de l'Aïd ni sur un fond décoratif : le motif y forme un pavage continu.
+- La forme des parts vient de `design/motifs.json`, motif Grenade (section 2.1). Le centre est une étoile régulière à huit pointes, faite de deux carrés de côté 0,6 (en fraction du côté du carreau), l'un droit, l'autre tourné de 45° ; ses pointes d'axe s'arrêtent à 0,076 du bord. Chaque coin est une équerre dont les bras, larges de 0,2, longent les bords jusqu'au milieu du côté et finissent par un bout franc. Aires : 14,5 % par coin, 42,2 % pour le centre.
+- Les parts sont séparées par un joint de 3,5 % du côté, au moins 1,2 point, multiplié par le facteur de joint du motif. Chaque part est décalée vers l'intérieur de la moitié du joint.
+- Un léger émail s'ajoute aux parts tenues dès 24 points de côté : un dégradé blanc, d'opacité 0,30 au coin haut-gauche de la part, qui s'éteint avant son milieu. Il ne redessine jamais la forme de la part à l'intérieur d'elle-même.
+- **Gouttière.** Dans une vue du mois dont les carreaux font 30 points ou plus, les carreaux sont séparés d'un point de plus que le joint, pour que chaque jour se lise seul. Aucune gouttière sur la carte de l'Aïd ni sur un fond décoratif : le motif y forme un pavage continu.
 
 **Les six états**, qui se distinguent aussi sans la couleur (EX-ACC-02) :
 
@@ -45,9 +45,9 @@ C'est le seul élément fort de l'interface. Le reste est calme : fonds de chaux
 
 Le carreau a un seul dessin, le motif Grenade : une étoile à huit pointes, d'après les mosaïques de céramique nasrides de l'Alhambra, au XIVe siècle. Le décideur l'a choisi le 4 décembre 2026, sans choix laissé à l'utilisateur (D-16 ; cahier, section 4.10).
 
-- **Pourquoi Grenade** (avis du jury des motifs) : l'étoile à huit pointes est un signe de l'art islamique que le public reconnaît comme le sien, quelle que soit son origine ; ses pièces sont équilibrées, donc les fenêtres du jour se voient autant que la nuit ; elle reste nette à 24 points.
-- **Partout le même dessin** : carreau du jour, mosaïque, widget, bouclier, carte de l'Aïd, icône et logo (section 7). L'icône neutre et le bouton Stop restent un octogone.
-- **En mosaïque**, les équerres des coins voisins forment un réseau continu de cadres : chaque jour se lit comme une étoile dans son cadre.
+- **Pourquoi Grenade** (avis du jury des motifs) : l'étoile à huit pointes est un signe de l'art islamique que le public reconnaît comme le sien, quelle que soit son origine ; ses parts sont équilibrées, donc les fenêtres du jour se voient autant que la nuit ; elle reste nette à 24 points.
+- **Partout le même dessin** : carreau du jour, trente carreaux du mois, widget, bouclier, carte de l'Aïd, icône et logo (section 7). L'icône neutre et le bouton Stop restent un octogone.
+- **Dans le mois**, les équerres des coins voisins forment un réseau continu de cadres : chaque jour se lit comme une étoile dans son cadre.
 - **En réserve**, hors de l'app, dans `design/source/motifs/reserve/` : Fès, Séville et Bursa, retenus par le jury mais écartés par le choix d'un seul motif ; Kairouan, Tolède et Cordoue, écartés par le jury. Un motif ne revient qu'après le contrôle de sa géométrie (`node motif-sheet.js --check`), sa feuille d'essai et l'accord du décideur.
 
 ## 3. Couleurs
@@ -86,7 +86,7 @@ Le carreau a un seul dessin, le motif Grenade : une étoile à huit pointes, d'a
 | Turquoise texte sur Chaux | 5,30 | tout texte |
 | Miel texte sur Chaux | 5,32 | tout texte |
 | **Blanc sur Turquoise** | **2,93** | **interdit** |
-| **Terre sur Chaux** | **1,98** | **interdit pour du texte** ; la pièce en terre se lit par sa forme et sa texture |
+| **Terre sur Chaux** | **1,98** | **interdit pour du texte** ; la fenêtre en terre se lit par sa forme et sa texture |
 
 **Règles.**
 - Aucun rouge dans l'app : une fenêtre manquée n'est pas une alerte.
@@ -129,7 +129,7 @@ Une seule famille de lecture pour les deux écritures ; ses chiffres réguliers 
 | Carte | fond Blanc, rayon 24 pour les cartes principales (Stop de l'accueil), 18 à 20 pour les autres, ombre limitée à un filet de 1 point en Chaux profonde |
 | Segment (niveaux du verrou) | hauteur 44, rayon 11, segment actif Blanc avec une ombre légère |
 | Interrupteur | 50 × 30, rayon 15, Émeraude allumé, Trait éteint |
-| Barre d'onglets | hauteur 84, quatre onglets : Aujourd'hui, Mosaïque, Cercle, Moi ; icônes de 24 points |
+| Barre d'onglets | hauteur 84, quatre onglets : Aujourd'hui, Mon mois, Cordée, Moi ; icônes de 24 points |
 | Bouton Stop | octogone Encre (104 points sur l'accueil) ; sur la Nuit, octogone blanc dans un cercle translucide de 54 points |
 | Zone tactile | 44 × 44 points au minimum (EX-ACC-06) |
 
@@ -140,13 +140,13 @@ Une seule famille de lecture pour les deux écritures ; ses chiffres réguliers 
 ## 6. Mouvement
 
 - Un seul mouvement continu : la respiration du Stop, lente (une inspiration de 4 secondes, une expiration de 6).
-- Le changement d'état d'une pièce s'anime une fois, en 300 millisecondes : la pièce se remplit, ou reçoit son filet d'or.
+- Le changement d'état d'une fenêtre s'anime une fois, en 300 millisecondes : la fenêtre se remplit, ou reçoit son filet d'or.
 - Aucune animation de rupture, de chute ou de secousse.
 - Avec « Réduire les animations », la respiration devient un décompte en texte (EX-ACC-05).
 
 ## 7. Icône de l'app
 
-- Le carreau entier, motif Grenade, les cinq pièces tenues, sur fond Chaux.
+- Le carreau entier, motif Grenade, les cinq fenêtres tenues, sur fond Chaux.
 - **Icône neutre de remplacement** (option « Verrou de l'app ») : un simple octogone Encre, sans texte, pour qui ne veut pas qu'on devine l'usage de l'app.
 
 ## 8. Langage
@@ -187,9 +187,9 @@ La grille complète des termes interdits, contrôlée en CI, est dans le cahier 
 | `06-pose.png` | téléphone posé |
 | `07-intention.png` | intention à l'ouverture |
 | `08-ecran-verrouille.png` | écran verrouillé, widget et notification |
-| `09-mosaique.png` | mosaïque du mois |
+| `09-mosaique.png` | Ton mois |
 | `10-carte-aid.png` | carte de l'Aïd, 9:16 |
-| `11-cercle.png` | cercle |
+| `11-cercle.png` | Cordée |
 | `12-lecon.png` | leçon du jour |
 | `13-accueil-fenetres.png` | accueil 1 sur 6 |
 | `14-choix-habitudes.png` | accueil 3 sur 6, habitudes |
