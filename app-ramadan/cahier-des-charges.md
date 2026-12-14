@@ -18,13 +18,13 @@
 
 **Le problème.** Pendant le Ramadan, beaucoup de musulmans veulent reprendre la main sur une habitude : le téléphone et les vidéos courtes, la cigarette ou la chicha, l'alcool, la pornographie, les paris. Ils ont la motivation, un repère collectif et cinq rendez-vous quotidiens. Les outils existants leur offrent soit un compteur de jours qui s'effondre au premier écart, soit un blocage rigide qu'ils finissent par désactiver.
 
-**La promesse.** « Cinq départs par jour. » La journée est découpée en cinq fenêtres entre deux prières. Chaque fenêtre tenue colore une pièce du carreau du jour ; trente carreaux forment la mosaïque du mois. Une fenêtre manquée ne casse rien : la suivante est un nouveau départ, et si on la tient, la pièce manquée reçoit un filet d'or.
+**La promesse.** « Cinq départs par jour. » La journée est découpée en cinq fenêtres entre deux prières. Chaque fenêtre tenue colore sa part du carreau du jour ; trente carreaux forment le mois. Une fenêtre manquée ne casse rien : la suivante est un nouveau départ, et si on la tient, la fenêtre manquée reçoit un filet d'or.
 
 **Les trois gestes du produit.**
 
 1. **Le verrou des prières** : à l'heure de la prière, les apps choisies se mettent en pause jusqu'à ce que l'utilisateur ait prié. C'est un engagement qu'il prend envers lui-même, réglable, et qui ne dépasse jamais la fin du temps de la prière.
 2. **Le bouton Stop** : quand on se sent glisser, un geste depuis n'importe où met les apps à risque en pause et lance un protocole de quelques minutes pour traverser l'envie.
-3. **Le parcours de 90 jours** : le Ramadan amorce le changement, les deux mois suivants l'installent. Une leçon de deux minutes par jour, des plans écrits à froid, un cercle de proches qui tient un engagement commun.
+3. **Le parcours de 90 jours** : le Ramadan amorce le changement, les deux mois suivants l'installent. Une leçon de deux minutes par jour, des plans écrits à froid, une cordée de proches qui tient un engagement commun.
 
 **Ce que le produit n'est pas.** Ni un traitement, ni un dispositif de soin, ni un outil de surveillance d'autrui, ni une application qui vérifie la prière. Il ne promet ni guérison ni « 30 jours pour changer de vie ».
 
@@ -47,14 +47,14 @@ Ces mots sont les seuls autorisés dans l'interface pour ces notions. Le nom de 
 | Mot dans l'interface | Nom de code | Définition |
 |---|---|---|
 | fenêtre | `Window` | Intervalle entre deux prières consécutives. Cinq par jour. |
-| tenue | `WindowState.held` | Fenêtre achevée sans écart déclaré sur les habitudes qui comptent dans la mosaïque. |
+| tenue | `WindowState.held` | Fenêtre achevée sans écart déclaré sur les habitudes qui comptent dans le mois. |
 | en terre | `WindowState.missed` | Fenêtre où un écart a été déclaré. Jamais « échec », jamais en rouge. |
 | reprise | `WindowState.regained` | Fenêtre en terre suivie d'une fenêtre tenue. Elle reçoit un filet d'or. |
 | en cours | `WindowState.current` | La fenêtre qui court maintenant. |
 | à venir | `WindowState.upcoming` | Fenêtre future du jour. |
 | dispense | `WindowState.exempt` | Fenêtre couverte par une Pause de la journée. |
-| carreau | `DayTile` | Les cinq fenêtres d'un jour, dessinées en zellige. |
-| mosaïque | `Mosaic` | Les carreaux du mois, côte à côte. |
+| carreau | `DayTile` | Les cinq fenêtres d'un jour, dessinées en carreau de faïence, motif Grenade. |
+| Mon mois, Ton mois | `Mosaic` | Les carreaux du mois, côte à côte. « Mon mois » nomme l'onglet, « Ton mois » le titre de l'écran. |
 | motif | `TileMotif` | Le dessin du carreau : Grenade, seul motif de l'app (section 4.10). |
 | écart | `Lapse` | Ce que l'utilisateur déclare quand il n'a pas tenu. Jamais « rechute », « craquage » ni « série brisée ». |
 | habitude | `Habit` | Ce que l'utilisateur veut changer. Jamais « addiction », « accro » ni « vice ». |
@@ -63,9 +63,9 @@ Ces mots sont les seuls autorisés dans l'interface pour ces notions. Le nom de 
 | bouclier | `Shield` | L'écran système qui s'affiche à la place d'une app en pause. |
 | Stop | `Stop` | Le bouton et le protocole. |
 | tunnel | `Tunnel` | L'état où l'on continue sans l'avoir décidé. |
-| cercle | `Circle` | Groupe de 5 à 12 proches qui tiennent un engagement commun. |
+| cordée | `Circle` | Groupe de 5 à 12 proches qui tiennent un engagement commun. |
 | binôme | `Buddy` | Une personne de confiance choisie par l'utilisateur, hors de l'app. |
-| gardien | `Guardian` | Proche à qui l'on confie le code Temps d'écran. |
+| proche de confiance | `Guardian` | Proche à qui l'on confie le code Temps d'écran. |
 | espace discret | `PrivateSpace` | Partie de l'app verrouillée par Face ID, pour l'alcool et le regard. |
 | Pause | `DayPause` | Suspension du verrou et du compte pour une journée, sans motif. |
 
@@ -75,7 +75,7 @@ Ces mots sont les seuls autorisés dans l'interface pour ces notions. Le nom de 
 
 Les cinq fenêtres d'un jour :
 
-| Fenêtre | Début | Fin | Pièce du carreau | Couleur |
+| Fenêtre | Début | Fin | Part du carreau | Couleur |
 |---|---|---|---|---|
 | w1 | Fajr | Dhuhr | haut gauche | turquoise |
 | w2 | Dhuhr | Asr | haut droit | miel |
@@ -108,34 +108,34 @@ L'objectif quotidien est de **5 fenêtres sur 5, avec une fenêtre de réserve**
 
 ### 4.5 Compteur cumulatif et remise à zéro asymétrique
 
-- Le compteur « fenêtres tenues » **ne descend jamais**. Il se lit sur l'accueil (écran 01), la mosaïque (09) et la carte de l'Aïd (10).
+- Le compteur « fenêtres tenues » **ne descend jamais**. Il se lit sur l'accueil (écran 01), l'écran « Ton mois » (09) et la carte de l'Aïd (10).
 - Après un écart, la fenêtre suivante repart de zéro : c'est un nouveau départ.
 - Après une fenêtre tenue, rien n'est remis à zéro : l'acquis reste.
 - Pendant une fenêtre en cours, aucun compte à rebours vers la prochaine fenêtre n'est affiché à la suite d'un écart déclaré. Ce choix évite le « je reprendrai à la prochaine prière ». L'écran 04 indique l'heure de début de la nouvelle fenêtre, pas le temps restant.
 
 ### 4.6 La nuit
 
-La fenêtre Isha → Fajr est la plus longue et la plus fragile. Elle reste une seule pièce, la pièce centrale, mais elle porte trois rendez-vous internes, réglables :
+La fenêtre Isha → Fajr est la plus longue et la plus fragile. Elle reste une seule fenêtre, la part centrale du carreau, mais elle porte trois rendez-vous internes, réglables :
 
 - **après tarawih** : par défaut Isha plus 75 minutes ;
 - **coucher** : heure choisie par l'utilisateur ;
 - **suhoor** : Fajr moins 45 minutes, pendant le Ramadan seulement.
 
-Ces rendez-vous servent aux engagements du cercle, aux notifications et aux propositions de Stop. Ils ne créent pas de pièces supplémentaires.
+Ces rendez-vous servent aux engagements de la cordée, aux notifications et aux propositions de Stop. Ils ne créent pas de fenêtres supplémentaires.
 
-### 4.7 Ce qui compte dans la mosaïque
+### 4.7 Ce qui compte dans le mois
 
-- Les **habitudes visibles** (défilement, tabac, paris) comptent dans la mosaïque.
-- Les **habitudes discrètes** (alcool, regard) ont leur propre compte cumulatif dans l'espace discret. Elles ne comptent dans la mosaïque que si l'utilisateur l'active (désactivé par défaut).
-- **La mosaïque ne dit jamais si l'utilisateur a prié.** Elle montre seulement les fenêtres tenues sur ses habitudes.
-- Si aucune habitude visible n'est active et que l'option ci-dessus est désactivée, l'accueil montre la fenêtre en cours sans pièces colorées et propose d'ajouter une habitude.
+- Les **habitudes visibles** (défilement, tabac, paris) comptent dans le mois.
+- Les **habitudes discrètes** (alcool, regard) ont leur propre compte cumulatif dans l'espace discret. Elles ne comptent dans le mois que si l'utilisateur l'active (désactivé par défaut).
+- **Les trente carreaux ne disent jamais si l'utilisateur a prié.** Ils montrent seulement les fenêtres tenues sur ses habitudes.
+- Si aucune habitude visible n'est active et que l'option ci-dessus est désactivée, l'accueil montre la fenêtre en cours sans parts colorées et propose d'ajouter une habitude.
 
 ### 4.8 Pause
 
 - La Pause s'active depuis l'accueil ou les réglages, en un geste, **sans motif demandé**. Elle vaut pour la journée en cours, de Fajr à Fajr.
-- Une journée en Pause suspend le verrou des prières et passe les pièces en « dispense ».
+- Une journée en Pause suspend le verrou des prières et passe les fenêtres en « dispense ».
 - La Pause ne casse rien : elle n'entre ni dans le compteur, ni dans l'objectif du jour, ni dans le bilan, et elle est neutralisée sur toute image partagée.
-- **Option** : pendant une Pause, l'utilisateur peut garder ses habitudes en cours. Les cinq moments restent alors des repères horaires, le Stop et la friction restent actifs, et les pièces se colorent normalement. Le texte d'aide l'explique en termes neutres.
+- **Option** : pendant une Pause, l'utilisateur peut garder ses habitudes en cours. Les cinq moments restent alors des repères horaires, le Stop et la friction restent actifs, et les fenêtres se colorent normalement. Le texte d'aide l'explique en termes neutres.
 - Le décompte des jours de jeûne à rattraper est une option de la Pause, désactivée par défaut, stockée seulement sur l'appareil.
 
 ### 4.9 Exigences
@@ -146,24 +146,24 @@ Ces rendez-vous servent aux engagements du cercle, aux notifications et aux prop
 | EX-FEN-02 | Une fenêtre sans écart déclaré devient tenue à sa fin, sans action de l'utilisateur. | Simuler une fenêtre sans interaction : état final « tenue ». |
 | EX-FEN-03 | Le compteur cumulatif ne décroît jamais, même après un écart déclaré après coup. | Après 10 fenêtres tenues, déclarer un écart sur la dernière : le compteur affiche 9. Le cas est prévu car l'écart rétroactif retire une fenêtre qui n'aurait pas dû compter. Ensuite, aucune action ne le fait baisser. Voir aussi EX-FEN-04. |
 | EX-FEN-04 | Un écart rétroactif n'est possible que sur les deux dernières fenêtres achevées. | L'option n'apparaît pas pour la troisième fenêtre en arrière. |
-| EX-FEN-05 | Une fenêtre en terre suivie d'une fenêtre tenue passe en reprise. | Séquence en terre, tenue : la première pièce porte le filet d'or. |
+| EX-FEN-05 | Une fenêtre en terre suivie d'une fenêtre tenue passe en reprise. | Séquence en terre, tenue : la première fenêtre porte le filet d'or. |
 | EX-FEN-06 | Aucune série de jours n'est affichée ni calculée pour l'interface. | Recherche dans les chaînes de l'interface : aucune occurrence de « série », « streak » ou « jours d'affilée ». |
-| EX-FEN-07 | Les habitudes discrètes ne comptent pas dans la mosaïque par défaut. | Activer seulement l'alcool, déclarer un écart : la mosaïque ne change pas. |
-| EX-FEN-08 | Une journée en Pause n'apparaît sur aucune image partagée. | Carte de l'Aïd générée avec un jour en Pause : les pièces de ce jour sont identiques à des pièces non tenues. |
+| EX-FEN-07 | Les habitudes discrètes ne comptent pas dans le mois par défaut. | Activer seulement l'alcool, déclarer un écart : les trente carreaux ne changent pas. |
+| EX-FEN-08 | Une journée en Pause n'apparaît sur aucune image partagée. | Carte de l'Aïd générée avec un jour en Pause : les fenêtres de ce jour sont identiques à des fenêtres non tenues. |
 | EX-FEN-09 | La Pause ne demande aucun motif. | Parcours d'activation : aucun champ ni choix de motif. |
 
 ### 4.10 Le motif du carreau
 
 Le carreau a un seul dessin, le motif **Grenade** : une étoile à huit pointes au centre, d'après les mosaïques nasrides de l'Alhambra, et quatre coins en équerre (`charte.md`, section 2.1). Le décideur l'a choisi le 4 décembre 2026, sans choix laissé à l'utilisateur (`decisions.md`, D-16).
 
-- Le même dessin sert au carreau du jour, à la mosaïque, au widget, au bouclier, à la carte de l'Aïd, à l'icône et au logo. L'icône neutre et le bouton Stop restent un octogone.
+- Le même dessin sert au carreau du jour, à l'écran « Ton mois », au widget, au bouclier, à la carte de l'Aïd, à l'icône et au logo. L'icône neutre et le bouton Stop restent un octogone.
 - La géométrie vient de `design/motifs.json`. Elle n'est ni modifiée ni remplacée sans la vérification de la géométrie et l'accord du décideur. Trois autres motifs vérifiés (Fès, Séville, Bursa) restent en réserve dans `design/source/motifs/reserve/`, hors de l'app.
 
 | ID | Exigence | Test |
 |---|---|---|
-| EX-MOT-02 | Les six états se distinguent sans la couleur (EX-ACC-02) et chaque pièce reste visible à 24 points. | Capture en niveaux de gris des six états, capture du widget à 24 points. |
-| EX-MOT-03 | La carte de l'Aïd utilise le motif Grenade et respecte EX-PAR-01. | Générer la carte pour un mois avec écarts, reprises et dispenses : deux apparences de pièce seulement. |
-| EX-MOT-06 | Les pièces reproduisent `design/motifs.json` : cinq pièces qui pavent le carreau sans trou ni recouvrement. | Test unitaire : somme des aires égale à 1 à 0,5 % près, aucun point hors du carré. |
+| EX-MOT-02 | Les six états se distinguent sans la couleur (EX-ACC-02) et chaque part reste visible à 24 points. | Capture en niveaux de gris des six états, capture du widget à 24 points. |
+| EX-MOT-03 | La carte de l'Aïd utilise le motif Grenade et respecte EX-PAR-01. | Générer la carte pour un mois avec écarts, reprises et dispenses : deux apparences de fenêtre seulement. |
+| EX-MOT-06 | Les parts reproduisent `design/motifs.json` : cinq parts qui pavent le carreau sans trou ni recouvrement. | Test unitaire : somme des aires égale à 1 à 0,5 % près, aucun point hors du carré. |
 
 EX-MOT-01, EX-MOT-04 et EX-MOT-05 portaient sur le choix du motif ; elles sont supprimées avec lui.
 
@@ -215,7 +215,7 @@ Fins retenues pour le point 4 :
 
 **[Relecture : référent religieux]** pour la fin d'Isha au milieu de la nuit.
 
-Quand le temps est écoulé sans « J'ai prié », la pause se lève en silence. L'utilisateur peut recevoir, s'il l'a activé, un rappel neutre : « Le temps de Dhuhr est passé. Tes apps sont rouvertes. » Aucune pièce de la mosaïque ne change.
+Quand le temps est écoulé sans « J'ai prié », la pause se lève en silence. L'utilisateur peut recevoir, s'il l'a activé, un rappel neutre : « Le temps de Dhuhr est passé. Tes apps sont rouvertes. » Aucune fenêtre du mois ne change.
 
 ### 5.5 Le téléphone posé
 
@@ -301,9 +301,9 @@ Quand le temps est écoulé sans « J'ai prié », la pause se lève en silence.
   - 1er Ramadan 1448 : lundi 8 février 2027, peut-être le 9.
   - Aïd al-Fitr : mardi 9 ou mercredi 10 mars 2027.
 
-### 5.10 Mode Gardien
+### 5.10 Mode Confiance
 
-Option des réglages. L'utilisateur crée un code Temps d'écran dans les Réglages d'iOS et le confie à un proche. Selon une source tierce ([Tech Lockdown, avril 2026](https://www.techlockdown.com/articles/ios26-update-screen-time-protected-app-permissions)), depuis iOS 26.4, ce code protège la révocation de l'accès de l'app, si les restrictions « Contenu et confidentialité » sont activées. Apple ne le documente pas : à vérifier au prototype avant de rédiger la démarche. L'app explique la démarche pas à pas. **Elle ne connaît jamais le code et ne contacte jamais le gardien.**
+Option des réglages. L'utilisateur crée un code Temps d'écran dans les Réglages d'iOS et le confie à un proche. Selon une source tierce ([Tech Lockdown, avril 2026](https://www.techlockdown.com/articles/ios26-update-screen-time-protected-app-permissions)), depuis iOS 26.4, ce code protège la révocation de l'accès de l'app, si les restrictions « Contenu et confidentialité » sont activées. Apple ne le documente pas : à vérifier au prototype avant de rédiger la démarche. L'app explique la démarche pas à pas. **Elle ne connaît jamais le code et ne contacte jamais le proche de confiance.**
 
 ### 5.11 Exigences
 
@@ -439,7 +439,7 @@ Les deux plateformes sont visées pour le Ramadan 2027 **[D-1]**. Les fonctions 
 
 ### 7.1 Choisir
 
-L'utilisateur choisit **une ou deux habitudes** (écran 14) et peut en ajouter plus tard, jusqu'à quatre. Les choix sont stockés sur l'appareil. Personne ne les voit, pas même le cercle.
+L'utilisateur choisit **une ou deux habitudes** (écran 14) et peut en ajouter plus tard, jusqu'à quatre. Les choix sont stockés sur l'appareil. Personne ne les voit, pas même la cordée.
 
 ### 7.2 Défilement sans fin
 
@@ -447,7 +447,7 @@ L'utilisateur choisit **une ou deux habitudes** (écran 14) et peut en ajouter p
 |---|---|
 | Cible | Reprendre la main sur les réseaux, les vidéos courtes et les notifications. |
 | Ligne de base | Trois jours avant J1 : l'utilisateur relève sa moyenne quotidienne sur ses apps à risque et ses fenêtres à risque. Il ne l'estime jamais de mémoire (section 7.8). Hors de l'Union européenne, l'app iOS ne lit pas le temps d'écran : la vue « Mon temps d'écran » l'affiche sans que l'app en voie les chiffres. |
-| Outils | Friction à l'ouverture, Stop, invitation tunnel, budget du jour (7.8), verrou des prières, engagement du cercle. |
+| Outils | Friction à l'ouverture, Stop, invitation tunnel, budget du jour (7.8), verrou des prières, engagement de la cordée. |
 | Plans types | « Après le salam de Maghrib, je pose le téléphone dans l'entrée. » « Si j'ouvre TikTok en me couchant, je le pose sur le bureau et je prends un livre. » |
 | Aide | Aucune ligne spécialisée. |
 
@@ -457,7 +457,7 @@ L'utilisateur choisit **une ou deux habitudes** (écran 14) et peut en ajouter p
 |---|---|
 | Cible | Arrêter ou réduire. Le jeûne impose déjà l'arrêt de jour ; le risque se concentre de l'iftar au Fajr, et d'abord sur la première cigarette après l'iftar. |
 | Ligne de base | Nombre par jour et moments, sur trois jours. |
-| Outils | Plan pour l'iftar, Stop avec mouvement de 5 à 10 minutes en premier choix, après l'iftar et d'intensité modérée. Pièces de la nuit suivies avec attention. |
+| Outils | Plan pour l'iftar, Stop avec mouvement de 5 à 10 minutes en premier choix, après l'iftar et d'intensité modérée. Fenêtres de la nuit suivies avec attention. |
 | Substituts nicotiniques | L'app n'en parle qu'en renvoyant au pharmacien ou au médecin, et à Tabac Info Service. Aucun dosage, aucun conseil médical. La question des substituts pendant le jeûne relève du référent religieux : l'app ne tranche pas. |
 | Aide | Tabac Info Service, 39 89, du lundi au samedi de 8 h à 20 h. |
 
@@ -489,7 +489,7 @@ Chaque question se répond par oui, non ou « Je ne sais pas ». « Je ne sais p
 **Discrétion.**
 - Le module vit dans l'espace discret, derrière Face ID.
 - Son nom n'apparaît ni sur l'accueil, ni dans une notification, ni dans un widget.
-- Il n'a aucune fonction sociale : pas de cercle, pas de carte, pas de compteur public.
+- Il n'a aucune fonction sociale : pas de cordée, pas de carte, pas de compteur public.
 
 **Calendrier.** La communication sur l'alcool commence 3 à 4 semaines avant le Ramadan, pour laisser le temps de consulter (voir `lancement.md`).
 
@@ -548,7 +548,7 @@ Chaque question se répond par oui, non ou « Je ne sais pas ». « Je ne sais p
 | EX-HAB-03 | Les réponses question par question ne sont pas conservées. | Inspection du stockage après le repérage : seuls « positif ou non » et la date sont présents. |
 | EX-HAB-08 | Aucun score, aucun niveau de dépendance n'est calculé ni affiché nulle part dans l'app. | Revue du code et des écrans. |
 | EX-HAB-09 | Le module Alcool est fermé à qui a déclaré moins de 18 ans. | Choisir « 16-17 ans » : l'option Alcool n'apparaît pas à l'écran 14. |
-| EX-HAB-04 | Ni le mot « alcool » ni le nom du module Regard n'apparaissent hors de l'espace discret, du choix des habitudes (écran 14) et du repérage alcool (écran 16 compris). | Revue des notifications, widgets, écran 01, carte de l'Aïd, cercle. |
+| EX-HAB-04 | Ni le mot « alcool » ni le nom du module Regard n'apparaissent hors de l'espace discret, du choix des habitudes (écran 14) et du repérage alcool (écran 16 compris). | Revue des notifications, widgets, écran 01, carte de l'Aïd, cordée. |
 | EX-HAB-05 | L'espace discret exige Face ID, Touch ID ou le code de l'appareil à chaque ouverture, et se reverrouille après 60 secondes en arrière-plan. | Ouvrir l'espace, passer 61 s dans une autre app, revenir : authentification demandée. |
 | EX-HAB-06 | Le module Regard est fermé à qui a déclaré moins de 18 ans. | Déclarer 17 ans : l'option n'apparaît pas à l'écran 14. |
 | EX-HAB-07 | Le module Regard ne propose aucun suivi de la masturbation. | Revue des écrans et du modèle de données. |
@@ -557,7 +557,7 @@ Chaque question se répond par oui, non ou « Je ne sais pas ». « Je ne sais p
 
 Le 4 décembre 2026, le décideur a demandé que le temps d'écran entre dans le suivi, avec des objectifs de réduction **[D-17]**. Le flou de la nudité est reporté **[D-18]**. Preuves, limites et sources : `recherche/temps-ecran-objectifs.md`.
 
-**Principe.** Le temps d'écran sert un objectif choisi par l'utilisateur, le **budget du jour**. Ce n'est pas un tableau de bord : un chiffre seul ne change pas l'usage et peut nourrir la culpabilité. Le budget ne change jamais l'état d'une fenêtre ni la mosaïque (section 4.3) : un budget utilisé n'est pas un écart.
+**Principe.** Le temps d'écran sert un objectif choisi par l'utilisateur, le **budget du jour**. Ce n'est pas un tableau de bord : un chiffre seul ne change pas l'usage et peut nourrir la culpabilité. Le budget ne change jamais l'état d'une fenêtre ni les trente carreaux (section 4.3) : un budget utilisé n'est pas un écart.
 
 | Élément | Contenu |
 |---|---|
@@ -584,17 +584,17 @@ Le 4 décembre 2026, le décideur a demandé que le temps d'écran entre dans le
   - pied d'écran : « Données de Temps d'écran, visibles seulement ici. Deen4grands ne les lit pas et ne les envoie nulle part. » Sur Android : « Deen4grands les garde sur ton téléphone et ne les envoie nulle part. »
   - Sur iOS, la vue est rendue par l'extension Report : l'app ne voit jamais les chiffres. Le rapport couvre un mois environ ; il ne montre peut-être que les jours qui suivent l'autorisation (non vérifié, à tester au prototype). Si l'extension n'est pas autorisée à temps, un guide vers Réglages, Temps d'écran la remplace (`risques.md`, R1). Si les données du système sont incohérentes (jour vide, total impossible), la vue le dit au lieu d'afficher le chiffre.
   - Les apps et sites choisis dans le module Regard n'y figurent jamais hors de l'espace discret.
-- **Nulle part ailleurs** : ni mosaïque, ni widget, ni écran verrouillé, ni cercle, ni carte de partage, ni texte de notification chiffré. Le contrat d'Apple interdit de partager les données d'usage obtenues par Temps d'écran (DPLA, 3.3.3(P)) ; l'information « budget utilisé » en fait partie.
+- **Nulle part ailleurs** : ni écran « Ton mois », ni widget, ni écran verrouillé, ni cordée, ni carte de partage, ni texte de notification chiffré. Le contrat d'Apple interdit de partager les données d'usage obtenues par Temps d'écran (DPLA, 3.3.3(P)) ; l'information « budget utilisé » en fait partie.
 
-**Limites du téléphone.** Un écran d'aide, « Ajouter une limite du téléphone », donne les étapes pour les limites d'apps d'iOS et le Bien-être numérique d'Android. Aucun lien direct vers ces réglages n'est public : le guide est un pas-à-pas en texte et en captures. Il dit honnêtement que, sur iOS, une limite d'app peut être ignorée d'un geste ; un code Temps d'écran gardé par un proche (mode Gardien, section 5.10) peut l'empêcher, ce qu'Apple ne documente pas clairement (à vérifier au prototype).
+**Limites du téléphone.** Un écran d'aide, « Ajouter une limite du téléphone », donne les étapes pour les limites d'apps d'iOS et le Bien-être numérique d'Android. Aucun lien direct vers ces réglages n'est public : le guide est un pas-à-pas en texte et en captures. Il dit honnêtement que, sur iOS, une limite d'app peut être ignorée d'un geste ; un code Temps d'écran gardé par un proche (mode Confiance, section 5.10) peut l'empêcher, ce qu'Apple ne documente pas clairement (à vérifier au prototype).
 
 **Gratuit.** Le budget et ses vues sont gratuits (section 19).
 
 | ID | Exigence | Test |
 |---|---|---|
-| EX-BUD-01 | Le budget ne change l'état d'aucune fenêtre ni la mosaïque. | Utiliser tout le budget pendant une fenêtre : fenêtre toujours en cours, aucun écart, mosaïque inchangée. |
+| EX-BUD-01 | Le budget ne change l'état d'aucune fenêtre ni les trente carreaux. | Utiliser tout le budget pendant une fenêtre : fenêtre toujours en cours, aucun écart, carreaux inchangés. |
 | EX-BUD-02 | « Prolonger » reste toujours disponible ; la séance s'ouvre après l'attente de 2 minutes. | Toucher « Prolonger » : rien à 1 min 50 ; séance ouverte à 2 min, de 15 min. |
-| EX-BUD-03 | Aucun chiffre de temps d'écran n'apparaît sur l'accueil (hors la ligne fixe du budget choisi), la mosaïque, le widget, l'écran verrouillé, le cercle, les cartes de partage ni dans une notification. | Revue des écrans et des chaînes. |
+| EX-BUD-03 | Aucun chiffre de temps d'écran n'apparaît sur l'accueil (hors la ligne fixe du budget choisi), l'écran « Ton mois », le widget, l'écran verrouillé, la cordée, les cartes de partage ni dans une notification. | Revue des écrans et des chaînes. |
 | EX-BUD-04 | Aucune donnée de temps d'écran, ni l'information « budget utilisé », ne quitte l'appareil. | Capture du trafic sur 7 jours avec le budget actif. |
 | EX-BUD-05 | « Ce chiffre me semble faux » lève le bouclier du budget pour la journée en moins de 2 secondes. | Chronométrer sur un iPhone et un Android. |
 | EX-BUD-06 | Sur iOS, l'app ne lit aucune minute d'usage en V1 ; la vue détaillée vient de l'extension Report. | Revue du code : aucun appel à `activityData`. |
@@ -608,7 +608,7 @@ La séquence dure moins d'une minute :
 
 1. **Déclarer.** Deux gestes : bouton « J'ai fait un écart » de l'accueil, puis l'habitude concernée si plusieurs sont actives. Aucun texte n'est obligatoire.
 2. **Message fixe.**
-   - Écran 04 : « La fenêtre d'Asr est passée. Celle de Maghrib a commencé à 18 h 17. Les 43 fenêtres que tu as tenues ce mois-ci restent tenues : un écart n'efface rien. Tiens celle-ci, et la pièce d'Asr recevra un filet d'or. »
+   - Écran 04 : « La fenêtre d'Asr est passée. Celle de Maghrib a commencé à 18 h 17. Les 43 fenêtres que tu as tenues ce mois-ci restent tenues : un écart n'efface rien. Tiens celle-ci, et la fenêtre d'Asr recevra un filet d'or. »
    - Si l'écart est déclaré pendant la fenêtre en cours, le message dit : « Cette fenêtre est en terre. La prochaine commence à [heure]. »
 3. **Vérification de sécurité.** « Comment te sens-tu, là ? » propose trois réponses : Ça va, Lourd, Très mal. « Très mal » ouvre l'écran d'aide (section 17).
 4. **Le geste de retour.** « Préparer la fenêtre de Maghrib » ouvre un plan si-alors prérempli. Pour le module Regard, un texte validé rappelle que la prière reste la porte de retour. **[Relecture : référent religieux]**
@@ -628,7 +628,7 @@ La séquence dure moins d'une minute :
 
 | Phase | Jours | Objectif | Ce qui change dans l'app |
 |---|---|---|---|
-| 0. Préparer | de l'installation à J−1 (idéal : J−10) | Arriver à J1 avec un plan. | Choix des habitudes, ligne de base sur trois jours, deux plans si-alors, un WOOP, deux scènes futures (matin de l'Aïd, dans trois mois), réglage du verrou, invitation du cercle, dépistage alcool. Une action réelle par jour : tenir une seule fenêtre. Une installation pendant le Ramadan réduit la phase 0 à une séance de 5 minutes. |
+| 0. Préparer | de l'installation à J−1 (idéal : J−10) | Arriver à J1 avec un plan. | Choix des habitudes, ligne de base sur trois jours, deux plans si-alors, un WOOP, deux scènes futures (matin de l'Aïd, dans trois mois), réglage du verrou, invitation de la cordée, dépistage alcool. Une action réelle par jour : tenir une seule fenêtre. Une installation pendant le Ramadan réduit la phase 0 à une séance de 5 minutes. |
 | 1. Stabiliser | J1 à J10 | Rendre le geste automatique. | Leçons 1 à 10. Stop à froid les jours 1 à 3. |
 | 2. Traverser le creux | J11 à J20 | Tenir quand la nouveauté s'use et que la fatigue monte. | Leçons plus courtes, notifications réduites, effort sur la nuit, révision des plans, deuxième WOOP à J14. |
 | 3. Ancrer | J21 à J30 | Préparer l'après pendant que la motivation est forte. | Plan Chawwal, plan « si ça repart », réglage des blocages de l'après-Aïd **avant** l'Aïd, bilan cumulé. |
@@ -692,29 +692,29 @@ Si le Ramadan compte 29 jours, le jour où s'affiche la leçon 30 reste à fixer
 - **Muhasaba du soir** : facultative, trois questions, inspirée de la parole de 'Umar et présentée comme telle (pas comme un hadith).
 - Aucun bilan ne compare l'utilisateur à d'autres personnes.
 
-## 10. Le cercle et le binôme
+## 10. La cordée et le binôme
 
-### 10.1 Le cercle (écran 11)
+### 10.1 La cordée (écran 11)
 
-- **Composition.** Il réunit de **5 à 12 personnes**, sur invitation par lien.
-  - Il ne s'active qu'à partir de 5 membres : « Actif : il fallait 5 membres, vous êtes 6. » Dans un groupe plus petit, un total suffirait à deviner qui n'a pas tenu.
+- **Composition.** Elle réunit de **5 à 12 personnes**, sur invitation par lien.
+  - Elle ne s'active qu'à partir de 5 membres : « Actif : il fallait 5 membres, vous êtes 6. » Dans un groupe plus petit, un total suffirait à deviner qui n'a pas tenu.
   - Chaque membre choisit un pseudonyme, et seules les initiales s'affichent.
-  - Le pseudonyme et les réponses circulent **chiffrés de bout en bout**. La clé du cercle voyage dans le lien d'invitation, dans la partie que le navigateur n'envoie pas au serveur. Le serveur ne stocke que des messages chiffrés, rattachés à un jeton aléatoire propre au cercle, jamais à un appareil ou à une personne. Ce sont les téléphones des membres qui comptent les réponses (voir `architecture.md`).
-- **Widget du cercle.** Un widget d'écran d'accueil affiche « 5 sur 6 ont tenu la nuit » et l'engagement du soir. C'est le geste montrable du produit, sur le modèle de Locket. Le widget n'affiche ni les initiales, ni l'habitude de l'utilisateur.
-  - Rejoindre un cercle demande une case de consentement non précochée.
-- **Engagement.** Le cercle tient **un engagement commun**, choisi parmi des modèles qui portent seulement sur le téléphone :
+  - Le pseudonyme et les réponses circulent **chiffrés de bout en bout**. La clé de la cordée voyage dans le lien d'invitation, dans la partie que le navigateur n'envoie pas au serveur. Le serveur ne stocke que des messages chiffrés, rattachés à un jeton aléatoire propre à la cordée, jamais à un appareil ou à une personne. Ce sont les téléphones des membres qui comptent les réponses (voir `architecture.md`).
+- **Widget de la cordée.** Un widget d'écran d'accueil affiche « 5 sur 6 ont tenu la nuit » et l'engagement du soir. C'est le geste montrable du produit, sur le modèle de Locket. Le widget n'affiche ni les initiales, ni l'habitude de l'utilisateur.
+  - Rejoindre une cordée demande une case de consentement non précochée.
+- **Engagement.** La cordée tient **un engagement commun**, choisi parmi des modèles qui portent seulement sur le téléphone :
   - « Après tarawih, pas de réseaux jusqu'au suhoor. »
   - « Pas de téléphone à table pendant l'iftar. »
   - « Le téléphone dort hors de la chambre. »
 
   Jamais sur l'alcool, le regard, le tabac ou la prière.
-- **Ce que voit le cercle.**
+- **Ce que voit la cordée.**
   - Seulement le **nombre** de membres qui ont tenu l'engagement : « 5 sur 6 ont tenu la nuit dernière ».
   - Jamais qui.
   - Jamais ce que chacun combat par ailleurs.
 - **Encourager** envoie à tous un message fixe, choisi dans une liste : « Courage pour ce soir », « On tient ensemble ». La V1 n'a ni discussion libre ni photo.
-- **Quitter le cercle** efface l'appartenance sur le téléphone tout de suite, et sur le serveur sous 24 heures.
-- **Fin du cercle.** Il s'efface 30 jours après la fin de Chawwal, ou plus tôt si le dernier membre le quitte.
+- **Quitter la cordée** efface l'appartenance sur le téléphone tout de suite, et sur le serveur sous 24 heures.
+- **Fin de la cordée.** Elle s'efface 30 jours après la fin de Chawwal, ou plus tôt si le dernier membre la quitte.
 
 ### 10.2 Le binôme
 
@@ -727,11 +727,11 @@ Une personne de confiance, hors de l'app. L'app ne lui envoie rien d'elle-même.
 
 | ID | Exigence | Test |
 |---|---|---|
-| EX-CER-01 | Un cercle de moins de 5 membres n'affiche aucun résultat. | Cercle de 4 : l'écran indique « il faut 5 membres ». |
-| EX-CER-02 | Le serveur ne reçoit que des messages chiffrés, accompagnés d'un jeton aléatoire propre au cercle (sans lien avec l'appareil ni avec la personne), et ne détient jamais la clé du cercle. | Capture du trafic réseau pendant une semaine de test ; revue du schéma de la base ; tentative de lecture des messages depuis le serveur : impossible. |
-| EX-CER-05 | Rejoindre un cercle exige une case de consentement non précochée ; quitter se fait en 2 gestes ; les messages du membre sont purgés du serveur sous 24 heures. | Test de l'interface et vérification côté serveur. |
+| EX-CER-01 | Une cordée de moins de 5 membres n'affiche aucun résultat. | Cordée de 4 : l'écran indique « il faut 5 membres ». |
+| EX-CER-02 | Le serveur ne reçoit que des messages chiffrés, accompagnés d'un jeton aléatoire propre à la cordée (sans lien avec l'appareil ni avec la personne), et ne détient jamais la clé de la cordée. | Capture du trafic réseau pendant une semaine de test ; revue du schéma de la base ; tentative de lecture des messages depuis le serveur : impossible. |
+| EX-CER-05 | Rejoindre une cordée exige une case de consentement non précochée ; quitter se fait en 2 gestes ; les messages du membre sont purgés du serveur sous 24 heures. | Test de l'interface et vérification côté serveur. |
 | EX-CER-03 | L'interface n'indique jamais quel membre a tenu ou non l'engagement. | Revue de l'écran 11 et de ses états. |
-| EX-CER-04 | Les engagements de cercle ne portent que sur le téléphone. | La liste des modèles ne contient aucune autre habitude. |
+| EX-CER-04 | Les engagements de cordée ne portent que sur le téléphone. | La liste des modèles ne contient aucune autre habitude. |
 
 ## 11. Partager
 
@@ -739,29 +739,29 @@ Toutes les images sont générées **sur l'appareil** et partagées par la feuil
 
 | Carte | Contenu | Interdit |
 |---|---|---|
-| **Carte de l'Aïd** (écran 10) | Format 9:16. « Mon Ramadan 1448 », nombre de fenêtres tenues, mosaïque où seules les pièces tenues sont colorées, nom de l'app, « Cinq départs par jour ». | Reprises, pièces en terre, dispenses, noms d'habitudes, nombre d'écarts. |
-| **Carte d'invitation** | « Rejoins mon cercle pour le Ramadan », engagement choisi, lien d'invitation. | Toute donnée personnelle. |
+| **Carte de l'Aïd** (écran 10) | Format 9:16. « Mon Ramadan 1448 », nombre de fenêtres tenues, carreaux du mois où seules les fenêtres tenues sont colorées, nom de l'app, « Cinq départs par jour ». | Reprises, fenêtres en terre, dispenses, noms d'habitudes, nombre d'écarts. |
+| **Carte d'invitation** | « Rejoins ma cordée pour le Ramadan », engagement choisi, lien d'invitation. | Toute donnée personnelle. |
 | **Carte de leçon** | Un mot arabe, son sens, une phrase de la leçon. | Citation religieuse hors corpus. |
 
 Aucune carte n'existe pour les modules Alcool et Regard, ni pour la prière.
 
 | ID | Exigence | Test |
 |---|---|---|
-| EX-PAR-01 | Sur la carte de l'Aïd, toute pièce non tenue a le même rendu, quelle que soit sa raison. | Générer la carte pour un mois comprenant écarts, reprises et dispenses : seules deux apparences de pièce existent. |
+| EX-PAR-01 | Sur la carte de l'Aïd, toute fenêtre non tenue a le même rendu, quelle que soit sa raison. | Générer la carte pour un mois comprenant écarts, reprises et dispenses : seules deux apparences de fenêtre existent. |
 | EX-PAR-02 | La génération d'une carte n'émet aucune requête réseau. | Mode avion : la carte se génère et la feuille de partage s'ouvre. |
 
 ## 12. Les écrans
 
-Les planches validées sont dans `design/`, en 390 × 844 points. Les textes ci-dessous sont ceux des planches. La navigation compte quatre onglets : **Aujourd'hui, Mosaïque, Cercle, Moi**.
+Les planches validées sont dans `design/`, en 390 × 844 points. Les textes ci-dessous sont ceux des planches. La navigation compte quatre onglets : **Aujourd'hui, Mon mois, Cordée, Moi**.
 
 ### 12.1 Écrans dessinés
 
 | N° | Écran | Contenu et actions | Règles |
 |---|---|---|---|
-| 01 | Accueil, fenêtre en cours | Jour du Ramadan, date, ville. Carreau du jour avec la fenêtre en cours. Prochaine prière et iftar. État du verrou. « 2 fenêtres tenues aujourd'hui, 43 depuis le début du mois. » Bouton Stop. Leçon du jour. Résumé du cercle. | 4, 5, 6, 9, 10 |
+| 01 | Accueil, fenêtre en cours | Jour du Ramadan, date, ville. Carreau du jour avec la fenêtre en cours. Prochaine prière et iftar. État du verrou. « 2 fenêtres tenues aujourd'hui, 43 depuis le début du mois. » Bouton Stop. Leçon du jour. Résumé de la cordée. | 4, 5, 6, 9, 10 |
 | 02 | Stop, étape 1 | Respiration, décompte, rappel des apps en pause et de la durée, bouton « Étape suivante ». | 6.3 |
 | 03 | Stop, étape 3 | Quatre gestes au choix, motif à tracer, minuterie, « Toujours là » et « C'est passé ». | 6.3 |
-| 04 | Après un écart | Carreau avec la pièce en terre et la fenêtre en cours, message fixe, question « Comment te sens-tu, là ? », « Préparer la fenêtre de Maghrib », « Plus tard ». | 8 |
+| 04 | Après un écart | Carreau avec la fenêtre en terre et la fenêtre en cours, message fixe, question « Comment te sens-tu, là ? », « Préparer la fenêtre de Maghrib », « Plus tard ». | 8 |
 | 05 | Bouclier de prière | « C'est l'heure de Maghrib. Instagram est en pause jusqu'à ta prière. Pose le téléphone, il t'attendra. Les appels et l'urgence restent disponibles. » Boutons « Fermer Instagram » et « J'ai prié ». Sous-menu dès iOS 26.4 : J'ai prié, Poser le téléphone, Sortie de secours. | 5 |
 | 06 | Téléphone posé | Compte de 6 minutes, rappel « Il n'y a rien à prouver », sortie de secours. | 5.5 |
 | 07 | Intention | Quatre intentions, « Je n'y vais pas », « Continuer » après 5 secondes. | 6.6 |

@@ -27,7 +27,7 @@ Le produit agit sur des personnes : il bloque des apps et oriente vers un médec
 - **iOS** : projet Xcode dans `ios/`. App en SwiftUI, extensions en Swift (Monitor, ShieldConfiguration, ShieldAction, Report, widgets), cœur Swift dans le paquet `Core`. Version minimale : iOS 18.
 - **Android** : projet Gradle dans `android/`. App en Kotlin avec Jetpack Compose, service de premier plan, cœur Kotlin dans le module `core`. API minimale 29 (Android 10), API cible 36 (`targetSdkVersion`), [exigée par Google Play](https://support.google.com/googleplay/android-developer/answer/11926878) depuis le 31 août 2026.
 - **Cœurs** : un par plateforme, sans dépendance à l'interface. Les deux passent les mêmes cas de test, dans `core-tests/` (JSON). Une règle ajoutée à un cœur l'est aussi à l'autre, dans le même changement, avec son cas commun.
-- **Serveur du cercle** : `serveur/` (migrations SQL, fonctions HTTP), Supabase région Paris.
+- **Serveur de la cordée** : `serveur/` (migrations SQL, fonctions HTTP), Supabase région Paris.
 
 | Action | Commande |
 |---|---|
@@ -51,7 +51,7 @@ Les commandes sont à créer à l'initialisation du dépôt avec ces noms ; `<Pr
 
 ### 4.2 Données
 
-- Aucune donnée de l'inventaire du cahier (section 16.2) ne quitte l'appareil, sauf les messages chiffrés du cercle.
+- Aucune donnée de l'inventaire du cahier (section 16.2) ne quitte l'appareil, sauf les messages chiffrés de la cordée.
 - **Aucun kit tiers** d'analyse, de publicité, d'attribution, de rapport de plantage, de mise à jour à distance ou de gestion des achats. Une nouvelle dépendance qui ouvre une connexion réseau exige l'accord écrit du décideur.
 - Aucune donnée personnelle dans les journaux, même en développement : ni habitude, ni horaire de prière déclaré, ni pseudonyme, ni contenu de l'espace discret.
 - La table partagée (App Group, SharedPreferences) ne contient aucune donnée sensible.
@@ -68,12 +68,13 @@ Les commandes sont à créer à l'initialisation du dépôt avec ces noms ; `<Pr
 
 - **Aucun texte en dur** : toutes les chaînes vont dans `contenus/fr.json`. Tu reprends mot pour mot les textes du cahier et des planches ; pour un texte manquant, tu écris un brouillon marqué `[BROUILLON]` et tu le signales.
 - **Grille de vocabulaire** (cahier, sections 15 et 20) : jamais traiter, soigner, guérir, sevrage, thérapie, thérapeutique, cliniquement, diagnostic, dépendance, rechute, addict, accro, ni série, streak, jours d'affilée, ni impossible, inviolable, incontournable à propos du verrou. La CI échoue sur ces mots.
+- **Mots de Deen4kids, jamais dans Deen4grands** : cercle → cordée ; mosaïque → mon mois, les trente carreaux ; pièce (d'un carreau) → la fenêtre ; zellige → carreau ; gardien, témoin → proche de confiance ; espace parent → espace discret.
 - Tutoiement neutre, sans genre. Pas de point d'exclamation de victoire. Pas de rouge.
 
 ### 4.5 Interface
 
 - Couleurs, typographies, rayons et espacements viennent de `charte.md`. Aucun nouveau composant sans accord.
-- Le carreau se dessine à partir de `design/motifs.json`, qui ne contient que le motif Grenade : cinq polygones dans le carré unité, toujours dans l'ordre Fajr, Dhuhr, Asr, Maghrib, nuit. Le joint s'obtient en décalant chaque pièce vers l'intérieur, comme `inset` dans `design/source/motifs/geom.js`. Ne le redessine pas à la main, n'ajoute aucun motif et n'en propose aucun choix à l'utilisateur sans accord (cahier, section 4.10).
+- Le carreau se dessine à partir de `design/motifs.json`, qui ne contient que le motif Grenade : cinq polygones dans le carré unité, toujours dans l'ordre Fajr, Dhuhr, Asr, Maghrib, nuit. Le joint s'obtient en décalant chaque part vers l'intérieur, comme `inset` dans `design/source/motifs/geom.js`. Ne le redessine pas à la main, n'ajoute aucun motif et n'en propose aucun choix à l'utilisateur sans accord (cahier, section 4.10).
 - Accessibilité : contrastes AA, tailles de texte dynamiques jusqu'à AX3, libellés VoiceOver et TalkBack (« Fenêtre Asr à Maghrib, tenue »), zones tactiles de 44 points, et une alternative en texte à toute animation continue.
 - L'arabe s'affiche avec une police qui le prend en charge, en `dir="rtl"`, isolé du texte français.
 - Heures au format français : « 18 h 17 ».
@@ -89,7 +90,7 @@ Les commandes sont à créer à l'initialisation du dépôt avec ces noms ; `<Pr
 2. **Placeholders d'abord, branchement ensuite** : écrans avec données de démonstration, puis la logique réelle.
 3. **Un lot, un commit**, avec un message qui cite les identifiants d'exigences. Pousse sur la branche de travail ; jamais sur la branche principale sans accord.
 4. **Tests** : chaque exigence des cœurs a son cas dans `core-tests/`, exécuté par les deux cœurs. Les dates de test sont celles du cahier (Paris, 12°, 19/02/2027).
-5. **Revue humaine obligatoire** pour tout changement qui touche au stockage, au chiffrement, au moteur de planification, aux boucliers et au serveur du cercle.
+5. **Revue humaine obligatoire** pour tout changement qui touche au stockage, au chiffrement, au moteur de planification, aux boucliers et au serveur de la cordée.
 6. **Ordre de construction** : celui de `risques.md`, R7. On ne commence un rang qu'une fois le précédent testé.
 
 ## 6. Ce qu'on attend d'une session

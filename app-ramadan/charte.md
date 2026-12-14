@@ -172,6 +172,17 @@ Une seule famille de lecture pour les deux écritures ; ses chiffres réguliers 
 - Un bouton dit ce qu'il fait : « J'ai prié », « Rouvrir mes apps », « Préparer la fenêtre de Maghrib ».
 - Jamais de honte, jamais de défi chiffré sur l'alcool, aucune citation religieuse hors du corpus relu.
 
+**Mots de Deen4kids, jamais dans Deen4grands.**
+
+| On dit | On évite |
+|---|---|
+| la cordée | le cercle |
+| mon mois, les trente carreaux | la mosaïque |
+| la fenêtre | la pièce (d'un carreau) |
+| le carreau | le zellige |
+| le proche de confiance | le gardien, le témoin |
+| l'espace discret | l'espace parent |
+
 La grille complète des termes interdits, contrôlée en CI, est dans le cahier des charges, sections 15 et 20.
 
 ## 9. Les planches
