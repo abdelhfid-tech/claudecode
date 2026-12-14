@@ -244,6 +244,7 @@ L'app ne vérifie pas la prière. Elle ne demande ni caméra, ni micro, ni preuv
 - Par défaut, les **apps à risque** (sélection Stop) ou une sélection propre au verrou, au choix de l'utilisateur.
 - Option « tout sauf l'essentiel » : toutes les catégories, sauf la liste des apps toujours ouvertes (section 5.7).
 - Jamais le téléphone entier.
+- Jamais Deen4kids, quelle que soit la sélection ; sur iOS, dès qu'elle est ajoutée (section 5.7).
 
 ### 5.4 Fin de la pause
 
@@ -283,8 +284,12 @@ Quand le temps est écoulé sans « J'ai prié », la pause se lève en silence.
 ### 5.7 Apps toujours ouvertes
 
 - Téléphone, Messages, Plans et Réglages ne sont jamais mis en pause. Cette app non plus, car elle contient le Coran et les invocations du corpus.
-  - Sur iOS, Apple ne documente que l'exemption de cette app. Pour Messages et Plans, l'accueil demande de les choisir comme apps toujours ouvertes, sauf si le prototype montre qu'iOS ne les bloque jamais. Téléphone et Réglages : à vérifier au prototype.
+  - Sur iOS, Apple ne documente que l'exemption de cette app. Pour Messages et Plans, l'accueil demande de les choisir comme apps toujours ouvertes (accueil 4/6, section 12.2), sauf si le prototype montre qu'iOS ne les bloque jamais. Téléphone et Réglages : à vérifier au prototype.
 - L'utilisateur peut ajouter jusqu'à 10 apps à la liste : banque, transports, santé, messagerie professionnelle.
+- **Deen4kids** est toujours ouverte elle aussi (choix du décideur, 14 décembre 2026, **[D-4]**). C'est l'app des enfants du même porteur ; elle s'utilise sur le téléphone d'un parent. Son rituel, « le cercle du soir » de Deen4kids, a lieu le soir, souvent après l'iftar : donc pendant la pause de Maghrib ou d'Isha. Rien ne la met en pause : ni le verrou, même avec « tout sauf l'essentiel », ni Stop, ni la friction, ni le budget du jour.
+  - Sur Android, l'exemption est automatique si Deen4kids est installée. L'app la reconnaît à son identifiant de paquet, à reporter quand il sera fixé : il suivra le domaine de Deen4kids (`architecture.md`, section 4.4).
+  - Sur iOS, Apple ne donne à l'app que des jetons opaques, choisis par l'utilisateur dans le sélecteur du système ([Apple, FamilyActivityPicker](https://developer.apple.com/documentation/familycontrols/familyactivitypicker)) : l'app ne peut pas désigner Deen4kids d'elle-même. L'étape de l'accueil qui demande Messages et Plans propose donc : « Deen4kids est sur ce téléphone ? Ajoute-la : elle restera toujours ouverte. » Le bouton « Ajouter Deen4kids » ouvre le sélecteur ; l'utilisateur y coche Deen4kids. Le même bouton reste dans Réglages, avec les apps toujours ouvertes, pour qui l'installe plus tard. Une fois Deen4kids ajoutée, l'app retire son jeton de tout ce qu'elle met en pause : verrou, Stop, friction, budget du jour (`architecture.md`, section 4.2).
+  - Deen4kids a sa propre place : elle ne compte pas dans le plafond de 10 apps. Choix de l'agent, à confirmer par le décideur.
 - Le bouclier rappelle : « Les appels et l'urgence restent disponibles. »
 
 ### 5.8 Horaires de prière
@@ -376,6 +381,8 @@ Option des réglages. L'utilisateur crée un code Temps d'écran dans les Régla
 | EX-VER-12 | Le début de chaque mois suit l'autorité de référence ; le décalage réglé par l'utilisateur prime sur le fichier. | Fichier de test qui fixe le 1er d'un mois hors Ramadan, après un mois de 29 jours : la grille commence au Maghrib qui ouvre ce jour ; avec un décalage d'un jour plus tard, au Maghrib suivant. |
 | EX-VER-13 | La question du soir du 29 n'est posée que pour le Ramadan et l'Aïd. | Simuler le soir du 29 Sha'ban, du 29 Ramadan et du 29 Rajab : la question apparaît les deux premiers soirs seulement. |
 | EX-VER-14 | Aucun décalage ne donne à un mois moins de 29 jours ni plus de 30. | Mois de 30 jours selon le fichier : le décalage d'un jour plus tard du mois suivant n'est pas proposé. |
+| EX-VER-15 | Deen4kids n'est jamais mise en pause : ni par le verrou, option « tout sauf l'essentiel » comprise, ni par Stop, ni par la friction, ni par le budget du jour. Sur Android, sans aucun réglage ; sur iOS, dès qu'elle est ajoutée (section 5.7). | Android, avec une app de test qui porte l'identifiant de paquet de Deen4kids (à reporter quand il sera fixé) : pendant une pause de Maghrib en « tout sauf l'essentiel », pendant un Stop, friction active, puis budget utilisé, elle s'ouvre sans écran superposé. iPhone : ajouter une app par « Ajouter Deen4kids », la mettre aussi dans la sélection des apps à risque, seule puis par sa catégorie ; même parcours : aucun bouclier. |
+| EX-VER-16 | Sur iOS, l'étape de l'accueil qui demande Messages et Plans propose d'ajouter Deen4kids. Deen4kids ne compte pas dans le plafond de 10 apps ajoutées par l'utilisateur. | Installation neuve sur iPhone, accueil 4/6 : la phrase « Deen4kids est sur ce téléphone ? Ajoute-la : elle restera toujours ouverte. » et le bouton « Ajouter Deen4kids » apparaissent ; le bouton ouvre le sélecteur du système. Ajouter 10 apps à la liste, puis Deen4kids : aucun message de plafond. |
 
 ## 6. Le bouton Stop
 
@@ -396,6 +403,7 @@ L'accueil (étape 6 de l'intégration) propose : « Choisis ton geste Stop ». I
 ### 6.2 Ce que fait Stop
 
 1. **Pause des apps à risque** pendant la durée choisie : 10 minutes par défaut, ou 5, 20 ou 30.
+   - Deen4kids n'en fait jamais partie ; sur iOS, dès qu'elle est ajoutée (section 5.7).
    - Sur iOS, une surveillance dure au moins 15 minutes. Une pause plus courte se lève à l'heure prévue si l'app est ouverte ou si l'utilisateur touche « Rouvrir » sur le bouclier ; sinon, elle se lève au plus tard 15 minutes après le geste (`architecture.md`, section 5.3). Si le prototype montre que c'est gênant, les durées deviennent 15, 20 et 30 minutes. **[D-5]**
    - Si le prototype de la semaine 1 confirme que l'app peut poser le bouclier sans s'ouvrir, la pause commence dès le geste.
    - Sinon, elle commence à l'ouverture de l'app.
@@ -617,7 +625,7 @@ Le 4 décembre 2026, le décideur a demandé que le temps d'écran entre dans le
 
 | Élément | Contenu |
 |---|---|
-| Périmètre | Les apps et sites à risque déjà choisis pour la friction et l'invitation tunnel. Jamais le temps d'écran total, qui compte aussi la messagerie, le Coran, les cours et le GPS. |
+| Périmètre | Les apps et sites à risque déjà choisis pour la friction et l'invitation tunnel, sans Deen4kids (section 5.7). Sur iOS, si l'utilisateur choisit une catégorie entière qui contient Deen4kids, son temps compte encore, car le seuil d'iOS n'accepte aucune exception (`architecture.md`, section 4.2). Elle n'est pas mise en pause pour autant. Jamais le temps d'écran total, qui compte aussi la messagerie, le Coran, les cours et le GPS. |
 | Ligne de base | La moyenne quotidienne des 7 derniers jours sur ces apps. Android : mesurée par l'app sur les jours disponibles, modifiable. iOS : l'utilisateur la lit dans Réglages, Temps d'écran, puis la recopie, guidé par des captures ; « Mon temps d'écran » la montre aussi quand la vue est en ligne et a assez de jours. Elle n'est jamais estimée de mémoire. Facultative. |
 | Budget du jour | Le temps que l'utilisateur s'accorde chaque jour sur ces apps. Suggestion : la ligne de base moins 20 %, arrondie aux 5 minutes inférieures, jamais sous 30 minutes. Choix libre par pas de 5 minutes, à partir de 15. Sans ligne de base, rien n'est prérempli. Le budget est désactivé tant que l'utilisateur ne l'a pas choisi. |
 | Journée du budget | De Maghrib à Maghrib, comme le jour du calendrier hégirien : le budget repart au Maghrib, l'heure de l'iftar pendant le Ramadan. La journée qui commence au Maghrib du dimanche est celle du lundi. Si le prototype (jour 2) ne valide pas sur iOS le réarmement quotidien à Maghrib, de minuit à minuit, sur les deux plateformes pour garder une seule règle. **[D-17]** |
@@ -841,7 +849,7 @@ L'agent codeur les construit avec les composants des planches existantes. Aucun 
 | Écran | Contenu |
 |---|---|
 | Accueil 2/6 : lieu et méthode | Ville ou localisation ; « Quelle mosquée ou quelle méthode suis-tu ? » ; école d'Asr ; autorité de référence. Texte d'aide sur l'écart des méthodes. |
-| Accueil 4/6 : Temps d'écran | Explication en trois phrases, puis demande d'autorisation du système. Sélecteur d'apps et de sites à risque, avec un rappel de choisir aussi les sites. Mention : « Tu pourras tout désactiver à tout moment. » |
+| Accueil 4/6 : Temps d'écran | Explication en trois phrases, puis demande d'autorisation du système. Sélecteur d'apps et de sites à risque, avec un rappel de choisir aussi les sites. Sur iOS, ensuite, les apps toujours ouvertes (section 5.7) : choix de Messages et Plans, puis « Deen4kids est sur ce téléphone ? Ajoute-la : elle restera toujours ouverte. » avec le bouton « Ajouter Deen4kids ». Mention : « Tu pourras tout désactiver à tout moment. » |
 | Accueil 5/6 : verrou | Version simplifiée de l'écran 15 ; possibilité de passer. |
 | Accueil 6/6 : ton geste Stop | Ajouter le contrôle au Centre de contrôle (animation), bouton Action si disponible, autorisation des notifications. |
 | Âge | Une question à l'accueil : « Quel âge as-tu ? » Tranches : moins de 16 ans, 16-17 ans, 18 ans et plus. « Moins de 16 ans » affiche : « Deen4grands est réservé aux 16 ans et plus. Parles-en à un adulte de confiance si une habitude te pèse. » L'app s'arrête là et ne stocke rien. Effets des autres tranches : sections 2 et 7.5. |
