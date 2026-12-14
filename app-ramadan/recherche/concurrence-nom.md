@@ -1,5 +1,7 @@
 # Analyse concurrentielle et disponibilité du nom — projet « Junna »
 
+> **Archive.** Rapport daté, conservé tel quel. Le nom public est « Deen4grands », tranché le 14 décembre 2026 : voir `decisions.md`, D-4.
+
 *Rapport de recherche, 4 décembre 2026. Domaine : concurrence (partie A) et noms (partie B).*
 
 > **Méthode et limites.** J'ai fait 20 recherches web abouties, puis le quota de recherche partagé de la session a été épuisé : 3 recherches sur les noms (Junna, Waqfa, Fitra) ont été refusées. J'ai ensuite lu directement des pages connues : fiches App Store via WebFetch ou curl, sites d'éditeurs, PNAS/PMC, Wikipédia, documentation Apple. J'ai aussi vérifié les noms de domaine dans les registres officiels (RDAP, via rdap.org). Je n'ai **pas** interrogé le moteur de recherche de l'App Store ni celui de Google Play. Pour les noms candidats, les **homonymes sur les stores** ne sont donc établis que lorsque je les ai croisés par ailleurs. Sinon, c'est indiqué « NON VÉRIFIÉ ».

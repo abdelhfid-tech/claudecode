@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Consignes permanentes pour tout agent qui écrit le code de Mahla (nom de travail). Lis ce fichier en entier avant chaque session. Si ton outil a son propre fichier de consignes, il contient une seule ligne qui renvoie ici.
+Consignes permanentes pour tout agent qui écrit le code de Deen4grands. Lis ce fichier en entier avant chaque session. Si ton outil a son propre fichier de consignes, il contient une seule ligne qui renvoie ici.
 
 ## 1. Ce qui fait foi
 

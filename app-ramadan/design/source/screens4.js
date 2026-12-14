@@ -90,7 +90,7 @@ function verrouReglages() {
   <div style="${s({ background: C.blanc, borderRadius: '18px', padding: '4px 16px' })}">${rows}</div>
   <div style="${s({ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '14px', lineHeight: '1.45', color: C.encre2 })}">
     <span>${L('Méthode : 12° (Musulmans de France), Asr selon la majorité.', 'Method: 12° (Muslims of France), Asr per the majority view.')} <a href="#" style="${s({ color: C.encre, fontWeight: '500' })}">${L('Changer de méthode ou de mosquée', 'Change method or mosque')}</a></span>
-    <span>${L('Toujours ouverts : Téléphone, Messages, Plans, Réglages, Mahla.', `Always open: Phone, Messages, Maps, Settings, ${APP.name}.`)}</span>
+    <span>${L(`Toujours ouverts : Téléphone, Messages, Plans, Réglages, ${APP.name}.`, `Always open: Phone, Messages, Maps, Settings, ${APP.name}.`)}</span>
   </div>
 </div>`;
   return screen(inner);
@@ -173,8 +173,8 @@ function charte() {
     <div style="${s({ display: 'flex', alignItems: 'center', gap: '20px' })}">
       ${tile(72, ['tenue', 'tenue', 'tenue', 'tenue', 'tenue'], { label: L('Carreau, signe de l’app', 'Tile, the app’s mark') })}
       <div style="${s({ display: 'flex', flexDirection: 'column' })}">
-        <h1 style="${s({ margin: '0', fontFamily: F.kufi, fontWeight: '700', fontSize: '48px', lineHeight: '1', wordSpacing: '0.08em' })}">${APP.name} <span lang="ar" dir="rtl" style="${s({ fontWeight: '600', color: C.w5 })}">${APP.ar}</span></h1>
-        <span style="${s({ marginTop: '8px', fontSize: '17px', color: C.encre2 })}">${L('Charte visuelle et de langage. Nom de travail, à confirmer.', 'Visual and language guidelines. Working name, to be confirmed.')}</span>
+        <h1 style="${s({ margin: '0', fontFamily: F.kufi, fontWeight: '700', fontSize: '48px', lineHeight: '1', wordSpacing: '0.08em' })}">${APP.name}${APP.ar ? ` <span lang="ar" dir="rtl" style="${s({ fontWeight: '600', color: C.w5 })}">${APP.ar}</span>` : ''}</h1>
+        <span style="${s({ marginTop: '8px', fontSize: '17px', color: C.encre2 })}">${L('Charte visuelle et de langage. L’app des grands, en complément de Deen4kids.', 'Visual and language guidelines. The grown-ups’ app, alongside Deen4kids.')}</span>
       </div>
     </div>
     <span style="${s({ fontFamily: F.kufi, fontWeight: '600', fontSize: '22px', color: C.encre2 })}">${L('Cinq départs par jour', 'Five fresh starts a day')}</span>

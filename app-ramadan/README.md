@@ -1,4 +1,4 @@
-# Mahla (nom de travail)
+# Deen4grands
 
 Une app pour reprendre la main sur son téléphone et ses habitudes pendant le Ramadan 1448 (février et mars 2027) : verrou à l'heure des prières, bouton Stop quand on se sent pris dans un tunnel, et cinq départs par jour au lieu d'une série qui casse au premier écart.
 
@@ -23,7 +23,7 @@ Ce dossier contient les livrables des étapes 0 à 3 du framework « De l'idée 
 | `architecture.md` | 2 | Stack, moteur de blocage iOS et Android, cercle chiffré, stockage, achats, coûts. |
 | `AGENTS.md` | 2 | Consignes permanentes pour l'agent qui écrira le code. |
 | `charte.md` | 3 | Le carreau de zellige, couleurs, typographie, composants, mouvement, vocabulaire. |
-| `design/` | 3 | 17 planches au double de la résolution, toutes dans le motif Grenade : charte, accueil, Stop, après un écart, bouclier, mosaïque, carte de l'Aïd, cercle, leçon, réglages, sécurité alcool. `motifs.json` porte la géométrie du motif pour le code. Leur source est dans `design/source/`, et un canevas en ligne les rassemble : [Mahla, écrans](https://claude.ai/artifact/5JMQneaxX7PS6PGvdXm4pb) (privé, à partager depuis sa page). |
+| `design/` | 3 | 17 planches au double de la résolution, toutes dans le motif Grenade : charte, accueil, Stop, après un écart, bouclier, mosaïque, carte de l'Aïd, cercle, leçon, réglages, sécurité alcool. `motifs.json` porte la géométrie du motif pour le code. Leur source est dans `design/source/`, et un canevas en ligne les rassemble : [Deen4grands, écrans](https://claude.ai/artifact/5JMQneaxX7PS6PGvdXm4pb) (privé, à partager depuis sa page). |
 | `lancement.md` | 8 et 9, préparées | Positionnement, portes, calendrier, mesure sans kit, créateurs, presse. |
 | `decisions.md` | — | Questions ouvertes, recommandations, échéances, journal. |
 | `recherche/` | — | Les douze rapports de recherche d'où viennent les constats, avec leurs sources. |
@@ -43,7 +43,7 @@ Ce dossier contient les livrables des étapes 0 à 3 du framework « De l'idée 
 | `recherche/croissance-viralite.md` | Saisonnalité, cas viraux, canaux, stores, calendrier. |
 | `recherche/concurrence-nom.md` | Concurrents et disponibilité des noms. |
 
-Les rapports ont été écrits quand le nom de travail était encore « Junna », abandonné depuis (`decisions.md`, D-4). Ils sont conservés tels quels.
+Les rapports ont été écrits quand le nom de travail était encore « Junna », puis « Mahla », abandonnés depuis : le nom public est « Deen4grands » (`decisions.md`, D-4). Ils sont conservés tels quels.
 
 ## Ordre de priorité entre les fichiers
 

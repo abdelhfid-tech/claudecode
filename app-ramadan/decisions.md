@@ -10,7 +10,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | ID | Question | Recommandation | Qui tranche | Échéance | Statut |
 |---|---|---|---|---|---|
 | D-2 | Comptes des stores et statut de l'éditeur | Apple : compte organisation de la SARL marocaine ; compte individuel du décideur, déjà actif (constaté le 12 décembre) ; D-U-N-S encore à demander ; Google : compte personnel du décideur | décideur | **11 décembre** | **tranchée le 4 décembre** |
-| D-4 | Nom de l'app | garder « Mahla » comme nom de travail, identifiants techniques neutres, recherche de marque avant toute campagne | décideur | **identifiants : dès l'ouverture du compte Apple ; nom public : 18 décembre** | ouverte |
+| D-4 | Nom de l'app | « Cinq départs » (jury) ; identifiants techniques neutres ; recherche de marque avant toute campagne | décideur | **identifiants : dès l'ouverture du compte Apple ; nom public : 18 décembre** | **tranchée le 14 décembre : « Deen4grands »** |
 | D-1 | Plateformes pour le Ramadan 2027 | iOS et Android | décideur | 11 décembre | **tranchée le 11 décembre** |
 | D-8 | Stack | natif : SwiftUI (iOS) et Kotlin avec Jetpack Compose (Android) | décideur | 11 décembre | **tranchée le 11 décembre** |
 | D-5 | Durées de la pause Stop | 10 minutes par défaut, ou 5, 20, 30 ; passer à 15, 20, 30 si le prototype montre une gêne | décideur | 11 décembre | **tranchée le 11 décembre, sous condition du prototype** |
@@ -55,7 +55,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 - **Conséquences et points à vérifier.** **[Relecture : juriste et expert-comptable]**
   - Le numéro D-U-N-S pourrait passer au Maroc par un représentant de D&B, avec des frais : une source non officielle l'affirme ([source](https://intercom.help/bsport-helpcenter/en/articles/9471946-how-to-obtain-a-duns-number)). Délai à surveiller.
   - Le versement des ventes d'Apple sur une banque marocaine n'est pas vérifié : le voir dans App Store Connect, informations bancaires, avant D-9.
-  - Google exige un compte organisation pour certaines apps de santé (cahier, section 20). Si le support de Google répond que la déclaration de Mahla l'impose, le repli est un compte organisation de la SARL sur Google Play, sans vente du Pass sur Android.
+  - Google exige un compte organisation pour certaines apps de santé (cahier, section 20). Si le support de Google répond que la déclaration de Deen4grands l'impose, le repli est un compte organisation de la SARL sur Google Play, sans vente du Pass sur Android.
   - Deux éditeurs : la SARL sur iOS, le décideur en personne sur Android. La politique de confidentialité et les mentions légales doivent nommer le bon responsable sur chaque plateforme, et dire qui est responsable du serveur du cercle.
   - Loi marocaine 09-08 : un traitement de données sensibles (santé, religion) par une société marocaine demande une autorisation préalable de la CNDP, et l'hébergement à Paris est un transfert vers l'étranger ([résumé CMS](https://cms.law/fr/mar/legal-updates/flash-info-maroc-etat-des-lieux-de-la-protection-des-donnees-a-caractere-personnel-au-maroc-loi-n-09-08)). Le RGPD s'applique aussi aux utilisateurs en France, et une société sans établissement dans l'Union doit sans doute désigner un représentant dans l'Union (RGPD, art. 27).
   - Une société marocaine dirigée depuis la France peut être imposable en France : à vérifier avec un expert-comptable.
@@ -98,6 +98,21 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   2. **Avant le 18 décembre** : recherche de marque en classes 9 et 42 (et 41, 44 selon le contenu), par un conseil en propriété industrielle ou sur les bases publiques ; vérification sur les deux stores.
   3. Nom public tranché le 18 décembre, avant toute vidéo ou tout compte qui montre le nom de l'app, et avant toute nomination auprès d'Apple. Le compte du fondateur peut ouvrir avant, sans le nom.
 - **Fichiers.** `cahier-des-charges.md` en-tête, `profil-du-projet.md`, `charte.md`, `risques.md` section 3.
+- **14 décembre 2026.** Le décideur veut une app complémentaire de Deen4kids, son app pour les enfants, pour les parents et les adultes. Il choisit **« Deen4grands »**.
+  - **Recommandation du jury** (trois jurés, 20 candidats, 10 éliminés) : « Cinq départs », seul nom libre partout où l'on a vérifié et sans lien public avec la marque des enfants. Autres options : « Mahla » sous quatre conditions, « Deen4grands ».
+  - **Ce qui a été vérifié pour « Deen4grands ».** deen4grands.app, .com et .fr sont libres ; aucune app de ce nom sur l'App Store ni sur Google Play.
+  - **Risques acceptés.**
+    - La racine « Deen4 » n'appartient pas au décideur : un tiers tient deen4kids.com depuis le 6 novembre 2022, et des comptes « Deen 4 Kids » existent. Si un tiers dépose DEEN4KIDS, les deux apps changent de nom ensemble.
+    - Le nom relie publiquement la marque des enfants à une app pour adultes qui parle d'alcool et de pornographie. Google Play peut juger la fiche « attirante pour les enfants » (règles Familles) : la fiche reste sobre, sans personnage ni couleur de l'app des enfants.
+    - « grands » ne se traduit pas en anglais (« grands » y veut dire des milliers de dollars) : le nom de la fiche anglaise reste à trancher.
+    - Le nom ne doit jamais dire « par Deen4kids » dans les champs du store (règle Apple 2.3.8).
+  - **Pas de nom arabe affiché** tant qu'un arabophone et le référent ne l'ont pas validé.
+  - **À faire avant toute annonce.**
+    1. Acheter deen4grands.app, .fr et .com, et deen4kids.app et .fr : **deen4kids.app n'est pas enregistré**, alors que la page de Deen4kids donne une adresse en @deen4kids.app.
+    2. Recherche de marque à l'INPI, à l'EUIPO et à l'OMPIC, en classes 9 et 42, sur DEEN4GRANDS et DEEN4KIDS ; dépôt avant l'annonce.
+    3. Vérifier le nom exact en créant les fiches dans App Store Connect et la Play Console.
+  - **Repris dans** : `README.md`, `profil-du-projet.md`, `cahier-des-charges.md`, `charte.md`, `lancement.md`, `risques.md`, `AGENTS.md`, `design/` (planches, canevas, vidéo). `recherche/concurrence-nom.md` reste tel quel, comme archive.
+  - **Ajustements proposés** (vocabulaire, icône, lien public avec Deen4kids…) : soumis un par un au décideur.
 
 ### D-5. Durées de la pause Stop
 
@@ -129,7 +144,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 - **Conséquences.**
   - Deux interfaces à écrire au lieu d'une : le risque R7 (périmètre) monte. L'ordre de coupe de R7 s'applique aux deux apps.
   - Deux cœurs (Swift et Kotlin), tenus identiques par des cas de test communs (`architecture.md`, sections 1 et 4.5).
-  - Plus de dépendance à `react-native-device-activity`, dont la dernière version date du 19 février 2026. Les suffixes des identifiants sont choisis par Mahla (`architecture.md`, section 3.2).
+  - Plus de dépendance à `react-native-device-activity`, dont la dernière version date du 19 février 2026. Les suffixes des identifiants sont choisis par Deen4grands (`architecture.md`, section 3.2).
   - Le prototype du jour 1 se fait en SwiftUI ; il valide le moteur, plus la stack.
 - **Fichiers.** `architecture.md` section 1, `risques.md` section 4.
 
@@ -213,7 +228,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   - Suggestion à − 20 % de la ligne de base (proposée), ou − 10 % pour un départ plus doux, ou aucune suggestion.
   - Journée de Fajr à Fajr, comme la Pause (proposée si le prototype la valide ; non retenue : Maghrib à Maghrib décidé), ou de minuit à minuit, plus simple et plus fiable sur iOS.
   - Rangs 11 et 12 de l'ordre de coupe (proposés : ce sont les derniers ajouts et le Report coûte 6 à 8 jours de travail), ou plus haut, au détriment des motifs ou de la carte de l'Aïd.
-- **Recommandation.** Les valeurs proposées du registre (RM-BUD-01 à 10), et les rangs 11 et 12. Le meilleur essai connu sur des limites d'apps quotidiennes (Allcott et al., 2022) mesure environ 16 % de temps en moins sur les apps visées, dont une partie se reporte sur d'autres apps. Mais ses limites fermaient l'app et se levaient mal sur le moment ; le budget de Mahla se prolonge après 2 minutes d'attente. L'effet attendu est donc plus faible, et incertain.
+- **Recommandation.** Les valeurs proposées du registre (RM-BUD-01 à 10), et les rangs 11 et 12. Le meilleur essai connu sur des limites d'apps quotidiennes (Allcott et al., 2022) mesure environ 16 % de temps en moins sur les apps visées, dont une partie se reporte sur d'autres apps. Mais ses limites fermaient l'app et se levaient mal sur le moment ; le budget de Deen4grands se prolonge après 2 minutes d'attente. L'effet attendu est donc plus faible, et incertain.
 - **Question technique liée.** Réglée par D-8 (natif) : l'extension Report est une cible Xcode ordinaire (`architecture.md`, section 3.2).
 - **Conséquence.** Le budget et la vue détaillée peuvent arriver en mise à jour pendant le Ramadan. Une extension de plus (Report) demande son identifiant et son autorisation Family Controls, dès l'ouverture du compte Apple (D-2 : compte de la SARL dès son D-U-N-S, ou compte individuel de secours le 11 décembre), au plus tard le 18 décembre.
 - **Fichiers.** `cahier-des-charges.md` section 7.8, `architecture.md` sections 3.2 et 4.2, `registre-des-modeles.md` (RM-BUD, RM-KS-05), `risques.md` R1 et R7, `recherche/temps-ecran-objectifs.md`.
@@ -224,7 +239,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 - **Question.** L'app floute-t-elle les images de nudité dans les autres apps et le navigateur ?
 - **Décision du 4 décembre 2026.** Reporté (« une autre fois »). Le filtre de contenu adulte du module Regard reste en V1.
 - **Pourquoi.** Sur iOS, aucune app ne peut flouter le contenu d'une autre app. Une extension Safari est possible, en V2 au plus tôt. Sur Android, il faudrait le service d'accessibilité, que Google examine longuement, pour un bénéfice que rien ne démontre et deux effets indésirables possibles : la curiosité et les scrupules.
-- **Complément du 6 décembre 2026 : les extensions de navigateur.** Aucune extension existante ne respecte les règles de Mahla : elles floutent aussi selon le genre, ou affichent un compteur, ou envoient des données. Chrome n'accepte aucune extension sur téléphone. Une extension Mahla coûterait 17 à 26 jours pour Chrome et Edge sur ordinateur, sans lien avec l'app. La décision ne change pas (`recherche/flou-nudite.md`, section 9).
+- **Complément du 6 décembre 2026 : les extensions de navigateur.** Aucune extension existante ne respecte les règles de Deen4grands : elles floutent aussi selon le genre, ou affichent un compteur, ou envoient des données. Chrome n'accepte aucune extension sur téléphone. Une extension Deen4grands coûterait 17 à 26 jours pour Chrome et Edge sur ordinateur, sans lien avec l'app. La décision ne change pas (`recherche/flou-nudite.md`, section 9).
 - **Fichiers.** `recherche/flou-nudite.md`, `cahier-des-charges.md` section 22.
 
 ## 3. Journal des décisions
@@ -242,5 +257,6 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | 2026-12-12 | D-2 | Compte Apple individuel du décideur déjà actif : il sert pour les identifiants et Family Controls. | décideur | risques R5, `lancement.md` S1 |
 | 2026-12-11 | D-8 | Natif : SwiftUI et Kotlin avec Jetpack Compose, au lieu de React Native avec Expo recommandé. | décideur | `architecture.md`, `AGENTS.md` 3, risques R7 et section 4, `profil-du-projet.md` |
 | 2026-12-11 | D-5 | 10 minutes par défaut (5, 20, 30) ; 15, 20, 30 si le prototype montre une gêne. | décideur | registre RM-STP-01 |
+| 2026-12-14 | D-4 | Nom public : « Deen4grands », l'app des grands, en complément de Deen4kids, au lieu de « Cinq départs » recommandé par le jury. Aucun nom arabe affiché. Domaines et recherche de marque avant toute annonce. | décideur | `README.md`, `profil-du-projet.md`, `cahier-des-charges.md`, `charte.md`, `lancement.md`, `risques.md`, `AGENTS.md`, `design/` |
 | 2026-12-04 | D-16 | Motif par défaut : Grenade, puis Grenade seul, sans choix pour l'utilisateur ; icône et logo en Grenade ; Fès, Séville et Bursa en réserve. | décideur | cahier 4.10, 12 et 16.2, `charte.md` 2, 2.1, 7 et 9, risques R7, `AGENTS.md` 4.5, `design/` (planches redessinées, 17 et 18 retirées, `motifs.json`) |
 | 2026-12-04 | D-17 | Budget suggéré à − 20 % ; journée de Maghrib à Maghrib, repli à minuit si le prototype échoue ; rangs 11 et 12 de l'ordre de coupe. | décideur | cahier 7.8, registre (RM-BUD-02, RM-BUD-08), architecture 4.2, risques section 4, note de statut de `recherche/temps-ecran-objectifs.md` |

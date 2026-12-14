@@ -3,7 +3,7 @@
 Étape 0 du framework « De l'idée à la production » (v1.1). Ce fichier fixe le niveau d'exigence du projet et la liste des modules activés. Il se relit à chaque changement de périmètre.
 
 - **Projet** : application mobile pour se libérer d'habitudes qui prennent trop de place (défilement, pornographie, tabac et chicha, alcool, jeux d'argent) pendant le Ramadan et les deux mois qui suivent, avec un verrou à l'heure des prières et un bouton Stop.
-- **Nom** : nom de travail « Mahla » (مَهْلاً, « doucement, attends »). Le premier nom de travail, « Junna », est abandonné : une app concurrente de verrou de prière l'annonce déjà, avec le même hadith. Le choix définitif est une décision du décideur, voir `decisions.md`, D-4.
+- **Nom** : « Deen4grands », tranché le 14 décembre 2026 : l'app des parents et des adultes, en complément de Deen4kids, l'app familiale des enfants du même porteur. Les noms de travail « Junna » puis « Mahla » sont abandonnés (une app concurrente annonce « Junna » ; deux apps « Mahlan » occupent le même mot arabe). Voir `decisions.md`, D-4.
 - **Date du profil** : 4 décembre 2026.
 - **Échéance qui commande tout** : le début du Ramadan 1448, attendu vers le 8 février 2027 selon l'observation du croissant. L'Aïd al-Fitr est attendu vers le 9 ou le 10 mars 2027.
 

@@ -9,7 +9,7 @@ Plan semaine par semaine, du 4 décembre 2026 à la fin du Pass (J90). Il compl�
 ## 1. Les trois idées qui commandent le plan
 
 1. **Être en ligne et noté avant le 25 janvier, pas le 8 février.** Au Pakistan en 2023, les téléchargements de six apps islamiques ont été multipliés par 1,6 pendant le Ramadan, et l'une d'elles a culminé les deux jours où le mois a commencé ([Data Darbar, 2023](https://insights.datadarbar.io/ramzan-rush-how-religious-apps-get-more-popular-during-ramzan/)). Selon un article d'Ipsos et de TikTok sur les achats au Moyen-Orient et en Turquie, 36 % des conversions liées au Ramadan ont lieu dans les deux semaines qui précèdent le Ramadan et la semaine qui suit l'Aïd ([Ipsos × TikTok, 2024](https://www.ipsos.com/sites/default/files/ct/news/documents/2024-03/TikTok%20Ramadan%20Article.pdf)). Une app qui sort le 8 février arrive sans notes au moment du pic.
-2. **Ne pas vendre le verrou.** Plus de vingt apps iOS bloquent déjà le téléphone à l'heure de la prière (`recherche/concurrence-nom.md`, A1). Plusieurs ont des milliers de notes aux États-Unis : Just Pray 5 779, Prayr 1 486, Aqimo 1 401, au 4 décembre 2026. Un géant du marché peut ajouter un verrou en quelques semaines. Ce qui manque à la catégorie, et que Mahla apporte, est dans la section 2.
+2. **Ne pas vendre le verrou.** Plus de vingt apps iOS bloquent déjà le téléphone à l'heure de la prière (`recherche/concurrence-nom.md`, A1). Plusieurs ont des milliers de notes aux États-Unis : Just Pray 5 779, Prayr 1 486, Aqimo 1 401, au 4 décembre 2026. Un géant du marché peut ajouter un verrou en quelques semaines. Ce qui manque à la catégorie, et que Deen4grands apporte, est dans la section 2.
 3. **La viralité vient d'abord d'un geste montrable en quelques secondes et d'un canal amorcé.** Un budget a souvent aidé : BeReal payait ses ambassadeurs, one sec a acheté de la publicité, et les apps chrétiennes de verrou paient pour amplifier leurs vidéos (`recherche/concurrence-nom.md`, A2). Les cas comparables (Locket, BeReal, one sec, Opal) reposent sur une mécanique visible (widget, écran d'interruption) et un compte de fondateur, des ambassadeurs ou un message viral (`recherche/croissance-viralite.md`, B).
 
 ## 2. Le positionnement
@@ -31,7 +31,7 @@ Plan semaine par semaine, du 4 décembre 2026 à la fin du Pass (J90). Il compl�
 | **Gratuit pendant le Ramadan** | « Tout le Ramadan est gratuit. » | La plupart des concurrents vendent un abonnement, parfois obligatoire. |
 
 **Fiche des stores, à tester.**
-- Nom : « Mahla : cinq départs par jour » (29 caractères), sous réserve de D-4. Le nom composé distingue aussi l'app de « Mahlan: One Minute a Day » (App Store) et de « Mahlan: Short Screen Breaks » (Google Play), voir D-4.
+- Nom : « Deen4grands » (11 caractères), tranché le 14 décembre 2026 (D-4). Il ne se confond plus avec « Mahlan: One Minute a Day » (App Store) ni avec « Mahlan: Short Screen Breaks » (Google Play). À vérifier avant toute annonce : la marque (INPI, EUIPO, OMPIC) et la disponibilité du nom à la création des fiches App Store Connect et Play Console.
 - Sous-titre (App Store) : « Ramadan, prière et écrans », dès la soumission iOS de P4. Le sous-titre ne change qu'avec une nouvelle version relue par Apple.
 - Mots-clés à mesurer avec un outil d'ASO avant le 15 décembre : ramadan, prière, salat, adhan, écran, scroll, habitudes, tabac, focus. Les volumes de recherche en français ne sont pas connus.
 - Pas de vocabulaire explicite (« porno ») ni médical dans les champs visibles (`cahier-des-charges.md`, section 15).

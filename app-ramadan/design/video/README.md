@@ -19,7 +19,7 @@
 
 Pour une autre voix : générer le même texte, remplacer le MP3, puis reprendre les temps du JSON (début de chaque phrase, en secondes).
 
-**Nom.** « Mahla » apparaît sur l'écran verrouillé, la carte de l'Aïd et la carte de fin. La voix ne le prononce pas. C'est un nom de travail (D-4, nom public le 18 décembre) : à changer dans `../source/lib.js` (`APP`), puis reconstruire.
+**Nom.** « Deen4grands » (D-4, tranché le 14 décembre 2026) apparaît sur l'écran verrouillé, la carte de l'Aïd et la carte de fin. La voix ne le prononce pas. Il vient de `../source/lib.js` (`APP`) : le changer là, puis reconstruire.
 
 **Reconstruire.**
 

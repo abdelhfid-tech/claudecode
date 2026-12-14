@@ -3,7 +3,7 @@
 Étape 1 du framework « De l'idée à la production » (v1.1). Ce fichier est la **source de vérité** du produit. L'agent codeur ne doit rien avoir à inventer : si une question n'a pas de réponse ici, il s'arrête et la pose.
 
 - **Version** : 0.1, 4 décembre 2026. Brouillon à relire par le décideur.
-- **Nom** : « Mahla » (مَهْلاً, « doucement, attends »), nom de travail. Le premier nom de travail, « Junna », est abandonné : une app concurrente l'annonce déjà sur le même concept. Voir `decisions.md`, D-4.
+- **Nom** : « Deen4grands », l'app des grands (parents ou adultes), en complément de Deen4kids, l'app des enfants du même porteur. Tranché le 14 décembre 2026 ; les noms de travail « Junna » et « Mahla » sont abandonnés. Voir `decisions.md`, D-4.
 - **Ordre de priorité entre les fichiers** : ce cahier des charges, puis `registre-des-modeles.md` pour les seuils, puis les planches de `design/`, puis `charte.md`. Si une planche contredit ce fichier, ce fichier gagne et la planche est corrigée.
 
 ## 0. Comment lire ce document
@@ -566,7 +566,7 @@ Le 4 décembre 2026, le décideur a demandé que le temps d'écran entre dans le
 | Budget du jour | Le temps que l'utilisateur s'accorde chaque jour sur ces apps. Suggestion : la ligne de base moins 20 %, arrondie aux 5 minutes inférieures, jamais sous 30 minutes. Choix libre par pas de 5 minutes, à partir de 15. Sans ligne de base, rien n'est prérempli. Le budget est désactivé tant que l'utilisateur ne l'a pas choisi. |
 | Journée du budget | De Maghrib à Maghrib, comme le jour du calendrier hégirien : le budget repart au Maghrib, l'heure de l'iftar pendant le Ramadan. La journée qui commence au Maghrib du dimanche est celle du lundi. Si le prototype (jour 2) ne valide pas sur iOS le réarmement quotidien à Maghrib, de minuit à minuit, sur les deux plateformes pour garder une seule règle. **[D-17]** |
 | Avant la fin | Une notification passive, 5 minutes avant : « Il te reste 5 minutes de ton budget du jour. » |
-| Budget utilisé | Les apps à risque affichent le bouclier de friction (écran 07) dans une variante : « Ton budget du jour est utilisé. Ce n'est pas un écart : il repart au Maghrib. » (« il repart demain » si la journée va de minuit à minuit). Deux choix : « Je m'arrête là » et « Prolonger ». « Prolonger » ouvre Mahla sur une attente de 2 minutes, avec Stop à portée de main, puis ouvre une séance de 15 minutes. On peut prolonger autant de fois qu'on veut. |
+| Budget utilisé | Les apps à risque affichent le bouclier de friction (écran 07) dans une variante : « Ton budget du jour est utilisé. Ce n'est pas un écart : il repart au Maghrib. » (« il repart demain » si la journée va de minuit à minuit). Deux choix : « Je m'arrête là » et « Prolonger ». « Prolonger » ouvre Deen4grands sur une attente de 2 minutes, avec Stop à portée de main, puis ouvre une séance de 15 minutes. On peut prolonger autant de fois qu'on veut. |
 | « Ce chiffre me semble faux » | Sur le bouclier. Lève le budget pour la journée et compte une fausse alerte, sur l'appareil. Sur iOS, le seuil peut se déclencher trop tôt, et l'usage d'un iPad ou d'un Mac relié au même compte peut compter (`architecture.md`, section 4.2). La journée est comptée comme tenue. |
 | Changer son budget | Le nouveau budget s'applique au début de la journée suivante, qu'on le resserre ou qu'on l'élargisse. Sur iOS, changer un seuil en cours de journée remet son compteur à zéro. Le premier jour, le budget compte à partir de son activation. |
 | Paliers | Le bilan du vendredi propose, sans imposer : budget tenu au moins 5 jours sur 7, 10 % de moins ; 3 ou 4 jours, le même ; 2 jours ou moins, 10 % de plus. Aucune proposition de resserrer de J28 au sixième jour après l'Aïd (section 9.1). |
@@ -581,7 +581,7 @@ Le 4 décembre 2026, le décideur a demandé que le temps d'écran entre dans le
   - aujourd'hui, depuis le début de la journée du budget (le dernier Maghrib, ou minuit en repli) : barres par heure, fenêtres de prière en bandes de fond. Sur Android, le total exact de chaque fenêtre. Sur iOS, la vue commence à l'heure entière qui contient ce début, et ne donne pas de total par fenêtre : iOS compte par heures entières, si bien qu'une fenêtre de 69 minutes serait mesurée sur 2 heures ;
   - les 7 derniers jours sur les apps à risque, avec le budget en trait, et le temps d'écran total en ligne fine, car une partie du temps évité se reporte sur d'autres apps ;
   - la première semaine : « Pas encore assez de jours pour comparer. » ;
-  - pied d'écran : « Données de Temps d'écran, visibles seulement ici. Mahla ne les lit pas et ne les envoie nulle part. » Sur Android : « Mahla les garde sur ton téléphone et ne les envoie nulle part. »
+  - pied d'écran : « Données de Temps d'écran, visibles seulement ici. Deen4grands ne les lit pas et ne les envoie nulle part. » Sur Android : « Deen4grands les garde sur ton téléphone et ne les envoie nulle part. »
   - Sur iOS, la vue est rendue par l'extension Report : l'app ne voit jamais les chiffres. Le rapport couvre un mois environ ; il ne montre peut-être que les jours qui suivent l'autorisation (non vérifié, à tester au prototype). Si l'extension n'est pas autorisée à temps, un guide vers Réglages, Temps d'écran la remplace (`risques.md`, R1). Si les données du système sont incohérentes (jour vide, total impossible), la vue le dit au lieu d'afficher le chiffre.
   - Les apps et sites choisis dans le module Regard n'y figurent jamais hors de l'espace discret.
 - **Nulle part ailleurs** : ni mosaïque, ni widget, ni écran verrouillé, ni cercle, ni carte de partage, ni texte de notification chiffré. Le contrat d'Apple interdit de partager les données d'usage obtenues par Temps d'écran (DPLA, 3.3.3(P)) ; l'information « budget utilisé » en fait partie.
@@ -785,8 +785,8 @@ L'agent codeur les construit avec les composants des planches existantes. Aucun 
 | Accueil 4/6 : Temps d'écran | Explication en trois phrases, puis demande d'autorisation du système. Sélecteur d'apps et de sites à risque, avec un rappel de choisir aussi les sites. Mention : « Tu pourras tout désactiver à tout moment. » |
 | Accueil 5/6 : verrou | Version simplifiée de l'écran 15 ; possibilité de passer. |
 | Accueil 6/6 : ton geste Stop | Ajouter le contrôle au Centre de contrôle (animation), bouton Action si disponible, autorisation des notifications. |
-| Âge | Une question à l'accueil : « Quel âge as-tu ? » Tranches : moins de 16 ans, 16-17 ans, 18 ans et plus. « Moins de 16 ans » affiche : « Mahla est réservé aux 16 ans et plus. Parles-en à un adulte de confiance si une habitude te pèse. » L'app s'arrête là et ne stocke rien. Effets des autres tranches : sections 2 et 7.5. |
-| Verrou de l'app | Option des réglages : ouvrir Mahla demande Face ID, Touch ID ou le code. Option d'icône neutre parmi les icônes de remplacement d'iOS et d'Android. |
+| Âge | Une question à l'accueil : « Quel âge as-tu ? » Tranches : moins de 16 ans, 16-17 ans, 18 ans et plus. « Moins de 16 ans » affiche : « Deen4grands est réservé aux 16 ans et plus. Parles-en à un adulte de confiance si une habitude te pèse. » L'app s'arrête là et ne stocke rien. Effets des autres tranches : sections 2 et 7.5. |
+| Verrou de l'app | Option des réglages : ouvrir Deen4grands demande Face ID, Touch ID ou le code. Option d'icône neutre parmi les icônes de remplacement d'iOS et d'Android. |
 | Pause | Un interrupteur, une phrase, l'option « garder mes habitudes en cours », l'option « compter les jeûnes à rattraper ». |
 | Espace discret | Authentification, liste des modules discrets, compte propre à chaque module, carte d'urgence, réglage « compter dans ma mosaïque ». |
 | Accueil du module Regard | Trois questions (section 7.5), choix du nom du module, filtre web. |
@@ -887,7 +887,7 @@ La table complète des « on dit / on évite » est dans `charte.md`.
 ### 16.1 Principes
 
 - **Tout reste sur l'appareil**, sauf le cercle, facultatif et chiffré de bout en bout.
-- **Objectif : l'étiquette « Données non collectées »** sur l'App Store, et une déclaration équivalente sur Google Play. Selon Apple, les données traitées seulement sur l'appareil ne sont pas « collectées ». Selon la CNIL, le RGPD ne s'applique pas au logiciel d'une app qui garde les données sur l'appareil, sans connexion extérieure ni service à distance ([recommandation « applications mobiles »](https://www.cnil.fr/sites/cnil/files/2024-09/recommandation-applications-mobiles.pdf), section 3.3). Mahla a un cercle : ce cas ne s'applique pas tel quel. Le juriste dit si le noyau local en relève. Sinon, l'AIPD couvre toute l'app. **[Relecture : juriste]**
+- **Objectif : l'étiquette « Données non collectées »** sur l'App Store, et une déclaration équivalente sur Google Play. Selon Apple, les données traitées seulement sur l'appareil ne sont pas « collectées ». Selon la CNIL, le RGPD ne s'applique pas au logiciel d'une app qui garde les données sur l'appareil, sans connexion extérieure ni service à distance ([recommandation « applications mobiles »](https://www.cnil.fr/sites/cnil/files/2024-09/recommandation-applications-mobiles.pdf), section 3.3). Deen4grands a un cercle : ce cas ne s'applique pas tel quel. Le juriste dit si le noyau local en relève. Sinon, l'AIPD couvre toute l'app. **[Relecture : juriste]**
 - **Pas de compte obligatoire.** Pas de publicité. Aucun kit tiers d'analyse, d'attribution, de publicité ou de rapport de plantage : seuls ceux d'Apple et de Google sont utilisés.
 - **Chiffrement.**
   - Les données sensibles sont chiffrées, avec la protection de fichier complète d'iOS.
@@ -1085,7 +1085,7 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 | Règle | Conséquence |
 |---|---|
 | Apple 4.10 | Blocage, budget du jour et « Mon temps d'écran » gratuits (section 19). |
-| Apple, contrat développeur (DPLA, 3.3.3(P)) | L'app doit avoir pour objet principal la gestion de son propre usage du téléphone : la demande d'autorisation Family Controls et la fiche de l'App Store présentent Mahla d'abord ainsi, pas d'abord comme une app de contenus religieux. Les données d'usage obtenues par Temps d'écran ou autrement, « budget utilisé » compris, restent sur l'appareil, ne sont partagées avec personne, cercle compris, et ne servent qu'à la finalité annoncée (EX-BUD-04). |
+| Apple, contrat développeur (DPLA, 3.3.3(P)) | L'app doit avoir pour objet principal la gestion de son propre usage du téléphone : la demande d'autorisation Family Controls et la fiche de l'App Store présentent Deen4grands d'abord ainsi, pas d'abord comme une app de contenus religieux. Les données d'usage obtenues par Temps d'écran ou autrement, « budget utilisé » compris, restent sur l'appareil, ne sont partagées avec personne, cercle compris, et ne servent qu'à la finalité annoncée (EX-BUD-04). |
 | Apple 2.5.1 | API publiques seulement. La description de l'App Store mentionne l'intégration avec Temps d'écran. |
 | Apple 1.4.1, 5.1.3 | Rappel de l'avis médical ; aucune donnée de santé dans iCloud ni à des fins publicitaires. |
 | Apple, classification d'âge | Questionnaire rempli honnêtement (sujets médicaux ou de bien-être, alcool, tabac, sexualité) ; âge fixé à **16+**. Si la note calculée est plus élevée, elle prime : le barème d'Apple classe 18+ les références fréquentes à l'alcool, au tabac ou aux drogues (D-3). |
@@ -1121,7 +1121,7 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 | ID | Exigence | Test |
 |---|---|---|
 | EX-CNF-01 | Aucun des termes interdits n'apparaît dans l'app, la fiche des stores, le site ou les notifications : traiter, soigner, guérir, sevrage, thérapie, thérapeutique, cliniquement, diagnostic, dépendance, rechute, addict, accro. Seul l'écran de sécurité alcool peut nommer un risque médical. | Recherche automatique en CI sur les fichiers de chaînes, la fiche et le site. |
-| EX-CNF-02 | La mention « Mahla ne remplace pas un avis médical » est visible sur l'accueil, dans Moi et sur les fiches. | Revue. |
+| EX-CNF-02 | La mention « Deen4grands ne remplace pas un avis médical » est visible sur l'accueil, dans Moi et sur les fiches. | Revue. |
 | EX-CNF-03 | Les déclarations App Privacy et Data safety correspondent à la capture réseau. | Comparaison avant chaque soumission. |
 | EX-CNF-04 | Politique de confidentialité, mentions légales, CGU et conditions de vente sont accessibles en deux gestes. | Revue. |
 | EX-CNF-05 | Aucun texte ne présente le niveau Strict comme impossible à contourner. | Recherche de « impossible », « inviolable », « incontournable ». |

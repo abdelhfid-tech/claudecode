@@ -122,7 +122,7 @@ ${SCENES.map((sc, i) => `<div class="sc" id="sc${i}" style="background:${sc.bg |
 <svg class="fx" id="ring" width="390" height="844" viewBox="0 0 390 844"><polygon id="ringp" fill="none" stroke="${C.w3}" stroke-width="3"/></svg>
 </div></div>
 <div id="end"><div id="endtile">${tileSvg('et', 500)}</div><div id="endcap">${capHtml(endLines)}</div>
-<div id="brand"><span class="n">${APP.name}</span><span class="a" lang="ar" dir="rtl">${APP.ar}</span></div></div>
+<div id="brand"><span class="n">${APP.name}</span>${APP.ar ? `<span class="a" lang="ar" dir="rtl">${APP.ar}</span>` : ''}</div></div>
 </div>
 <script>
 const SC = ${JSON.stringify(SCENES.map(({ t0, t1, fx, piece, cues }) => ({ t0, t1, fx, piece, cues })))};

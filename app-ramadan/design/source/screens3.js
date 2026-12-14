@@ -81,7 +81,7 @@ function carteAid() {
   <div style="${s({ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: '10px' })}">
     ${tile(30, ['tenue', 'tenue', 'tenue', 'tenue', 'tenue'], { dark: true, label: 'Logo', glaze: false })}
     <span style="${s({ fontFamily: F.kufi, fontWeight: '600', fontSize: '22px' })}">${APP.name}</span>
-    <span style="${s({ marginLeft: 'auto', fontSize: '14px', color: C.nuitTexte2 })}">${L('Cinq départs par jour', 'Five fresh starts a day')}</span>
+    <span style="${s({ marginLeft: 'auto', fontSize: '14px', color: C.nuitTexte2, whiteSpace: 'nowrap' })}">${L('Cinq départs par jour', 'Five fresh starts a day')}</span>
   </div>
 </div>`;
   return { html: screen(inner, { bg: C.nuit, fg: '#FFFFFF' }).replace('height: 844px', 'height: 693px'), counts: n };
