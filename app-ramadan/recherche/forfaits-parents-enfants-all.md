@@ -4,13 +4,14 @@
 - **Statut** : proposition. Rien n'est tranché. Le porteur décide. Ce document ne change ni le dépôt de Deen4kids, ni son canevas, ni les autres fichiers de ce dépôt.
 - **Demande du porteur** : « Imagine qu'on a plusieurs forfait (parents, enfants, all) propose une approche / Propose la meilleure approche. » Avant : « Imagine 3 abonnements différents (kids, parents, family) ». Puis, le même jour : Deen4grands aura des comptes, obligatoires pour tout le monde, et ses données iront sur un serveur (« Tout, compte obligatoire »).
 - **Méthode** : trois propositions écrites sous trois angles (vie privée, revenu, rituel de la famille), notées par un jury, puis fondues en une seule. Elles reposent sur trois recherches du 14 décembre 2026 : règles des stores, contraintes des deux dépôts, marché.
-- **Conventions** : un prix est une proposition. « (calcul) » : calculé ici, avec 20 % de TVA et 15 % de commission des stores (programmes pour petites entreprises). « à vérifier » : pas de source lue.
+- **Conventions** : un prix est une proposition. « (calcul) » : calculé ici, avec 20 % de TVA et 15 % de commission des stores (programmes pour petites entreprises, dont celui d'[Apple](https://developer.apple.com/app-store/small-business-program/)). « à vérifier » : pas de source lue.
+- **Nom de l'app** : ce document dit encore « Deen4grands », comme les autres fichiers du dépôt. Le 14 décembre, le porteur a choisi un nom unique, « Deen4parents », en français comme en anglais ([D-4, ajustement 7](../decisions.md#L124)). Le renommage viendra après la décision sur les comptes. « Pass grands » n'est qu'un nom de travail : le nom affiché reste « Pass ».
 - **Sources du côté Deen4kids** : le canevas partagé par le porteur le 14 décembre 2026 (« voici l'approche deen4kids »), cité par planche. Il décrit l'approche actuelle. L'ancien dépôt `carnet-de-ramadan` est cité pour mémoire ; quand il contredit le canevas, l'écart est signalé, pas tranché.
 
 ## En bref
 
 1. Trois Pass d'une année lunaire, sans renouvellement automatique : le **Pass grands** (forfait parents), **Famille+** (forfait enfants) et le **Pass foyer** (forfait all). Une seule règle : « Le Ramadan est offert ; le reste de l'année se prend en Pass. »
-2. Au Ramadan 2027, seul le forfait parents existe : c'est le Pass de 60 jours de [D-9](../decisions.md#L159). Famille+ et le Pass foyer arrivent avec la 2.0 de Deen4kids, vers le 15 octobre 2027.
+2. Au Ramadan 2027, seul le forfait parents existe : c'est le Pass de 60 jours de [D-9](../decisions.md#L160). Famille+ et le Pass foyer arrivent avec la 2.0 de Deen4kids, vers le 15 octobre 2027.
 3. Deux comptes séparés, deux bases séparées. Le Pass foyer se vend seulement dans Deen4grands. Il donne un « bon Famille+ » que le parent administrateur active dans Deen4kids. Rien ne va de Deen4kids vers Deen4grands.
 4. Deen4kids ne garde jamais l'origine d'un Famille+. La vue enfant ne montre rien de payant. Le Pass foyer couvre Deen4grands pour le payeur seul.
 5. Préalables du Pass foyer : un même éditeur pour les deux apps sur chaque store, et l'accord écrit d'Apple et de Google.
@@ -30,9 +31,9 @@
 
 | Idée de départ | Pourquoi elle ne tient pas | La forme qui la sauve |
 |---|---|---|
-| Un abonnement « all » unique, vendu dans les deux apps, comme Apple One. | Apple ne décrit qu'un chemin pour plusieurs apps : un abonnement auto-renouvelable « séparé et équivalent » dans chaque app, un même compte développeur, un compte qui relie l'utilisateur d'une app à l'autre, et un serveur ([Apple](https://developer.apple.com/documentation/storekit/offering-a-subscription-across-multiple-apps)). Deen4kids devrait alors vendre une offre qui nomme Deen4grands (règle 3.1.2(c)) : c'est contraire à la règle « aucun lien de Deen4kids vers Deen4grands », et à la politique Familles de Google, qui exclut l'alcool de ce qui est montré aux enfants ([Google](https://support.google.com/googleplay/android-developer/answer/9893335?hl=en)). Les Suites d'Apple demandent iOS 27, alors que Deen4grands vise iOS 18 ([D-13](../decisions.md#L187)) ; un pack d'apps prend la note d'âge la plus haute et montre le lien en public ([Apple](https://developer.apple.com/app-store/app-bundles/)). | Le **Pass foyer**, vendu seulement dans Deen4grands, qui remet un bon Famille+ activé dans Deen4kids. Un achat, deux apps, et aucun lien dans l'autre sens. |
+| Un abonnement « all » unique, vendu dans les deux apps, comme Apple One. | Apple ne décrit qu'un chemin pour plusieurs apps : un abonnement auto-renouvelable « séparé et équivalent » dans chaque app, un même compte développeur ([Apple, abonnements](https://developer.apple.com/app-store/subscriptions/)), un compte qui relie l'utilisateur d'une app à l'autre, et un serveur ([Apple](https://developer.apple.com/documentation/storekit/offering-a-subscription-across-multiple-apps)). Deen4kids devrait alors vendre une offre qui nomme Deen4grands (règle 3.1.2(c)) : c'est contraire à la règle « aucun lien de Deen4kids vers Deen4grands », et à la politique Familles de Google, qui exclut l'alcool de ce qui est montré aux enfants ([Google](https://support.google.com/googleplay/android-developer/answer/9893335?hl=en)). Les Suites d'Apple ne s'achètent qu'à partir d'iOS 27 ([Apple](https://developer.apple.com/app-store/subscriptions/bundles-and-suites/)), alors que Deen4grands accepte iOS 18 ([D-13](../decisions.md#L188)) ; un pack d'apps prend la note d'âge la plus haute et montre le lien en public ([Apple](https://developer.apple.com/app-store/app-bundles/)). | Le **Pass foyer**, vendu seulement dans Deen4grands, qui remet un bon Famille+ activé dans Deen4kids. Un achat, deux apps, et aucun lien dans l'autre sens. |
 | Un forfait « all » pour toute la famille, Deen4grands compris pour le conjoint et les adolescents. | [D-3](../decisions.md#L74) : aucun mode parental, aucun droit d'un parent sur le Deen4grands d'un autre. Si le payeur couvrait son conjoint, il saurait s'il utilise une app qui parle de porno et d'alcool (données de l'article 9 du RGPD). | Le Pass foyer couvre Deen4grands **pour le payeur seul**. L'autre adulte prend son propre Pass, ou reçoit un Pass offert, sans que personne sache s'il s'en sert. |
-| « Forfait parents ». | En anglais, il se lit « Deen4parents plan » et fait attendre un contrôle parental que l'app n'a pas ([D-4](../decisions.md#L109)). Il ne couvre pas l'autre parent. | Le nom affiché est « Pass ». Le contrôle parental payant prévu en 2.x par le canevas n'y entre jamais. |
+| « Forfait parents ». | Avec le nom unique « Deen4parents » ([D-4, ajustement 7](../decisions.md#L124)), il se lit « forfait Deen4parents », en français comme en anglais. Il fait attendre un contrôle parental que l'app n'a pas ([D-4](../decisions.md#L109)). Il ne couvre pas l'autre parent. | Le nom affiché est « Pass ». Le contrôle parental payant prévu en 2.x par le canevas n'y entre jamais. |
 | « Forfait enfants ». | On ne vend rien à l'enfant. Famille+ n'existe pas avant la 2.0 (canevas, planche FeuilleRoute). Le parcours du Ramadan 2027 est promis gratuit (campagne LaunchGood), et Deen4kids est gelée du 14 janvier au lendemain de l'Aïd. | Famille+, acheté et géré par le parent administrateur, à partir d'octobre 2027, avec le Ramadan gratuit chaque année. |
 | Des « abonnements ». | Un renouvellement automatique oblige les deux serveurs à suivre l'état d'un abonnement d'une app à l'autre. Il ajoute la résiliation électronique (article L215-1-1). Le cahier dit « abonnement annuel à tester après le Ramadan, pas avant » ([cahier, l. 1109](../cahier-des-charges.md#L1109)). | Des Pass non renouvelables, qui reviennent à chaque Aïd. L'abonnement reste une option, à tester si le taux de rachat mesuré est trop bas. |
 | « Offrir un Pass » par code d'offre. | Un code d'offre ne se vend pas et ne se remet pas contre un paiement ([Apple, Schedule 2, article 3.13](https://developer.apple.com/support/downloads/terms/schedules/Schedule-2-and-3-English.pdf) ; [conditions des codes promo de Google](https://play.google/promo-code-developer-terms/)). | Un achat intégré « Pass à offrir », puis un lien cadeau à usage unique. Apple permet d'offrir un article vendu en achat intégré (règle 3.1.1). Les codes restent gratuits : associations, presse. |
@@ -43,11 +44,11 @@
 **Pour qui.**
 - Une personne de 16 ans et plus, pour ses propres habitudes, sur son propre compte Deen4grands.
 - Un Pass couvre une seule personne. Il ne couvre ni l'autre parent, ni un adolescent du foyer (D-3).
-- Il suit le compte : il vaut sur tous les appareils de la personne, iPhone et Android.
+- En 2027, le Pass de 60 jours est vérifié sur l'appareil : il vaut sur les appareils du même compte Apple ou Google, pas d'iPhone à Android. À partir du Pass d'un an, il suit le compte Deen4grands : il vaut sur tous les appareils de la personne, iPhone et Android.
 
 **Ce qu'il ouvre.**
 - « La suite » du [cahier, section 19](../cahier-des-charges.md#L1082) : Chawwal, la consolidation jusqu'à J90, les nouveaux cycles, les bilans approfondis, les scènes futures audio.
-- Proposition : les « nouveaux cycles » suivent les mois lunaires. Le soir où la grille du mois suivant commence ([D-19](../decisions.md#L253)), un cycle court s'ouvre pour le mois. Son contenu reste à écrire, puis à faire relire par le référent religieux.
+- Proposition : les « nouveaux cycles » suivent les mois lunaires. Le soir où la grille du mois suivant commence ([D-19](../decisions.md#L254)), un cycle court s'ouvre pour le mois. Son contenu reste à écrire, puis à faire relire par le référent religieux.
 - C'est cette valeur, mois après mois, qui justifie un Pass d'un an. L'écran d'achat dit ce qu'il ouvre (règle 3.1.2(c)).
 
 **Ce qui reste gratuit.**
@@ -68,7 +69,7 @@
   - Il revient au moment du rituel : la veille de l'Aïd, quand la personne découvre son mois.
   - Pas de tacite reconduction, donc pas de résiliation électronique à prévoir (L215-1-1). L'accord exprès pour renoncer à la rétractation reste dû (L221-28).
   - Le bon du Pass foyer reste simple : une date, sans renouvellement à suivre entre deux serveurs.
-  - Sur Google Play, un produit ponctuel peut servir de récompense de préinscription ; un abonnement ne le peut pas ([recherche, croissance](croissance-viralite.md#L298)).
+  - Sur Google Play, la récompense de préinscription doit être un produit ponctuel créé pour l'occasion ; un abonnement ne le peut pas ([recherche, croissance](croissance-viralite.md#L298)). Un « Pass Sha'ban » offert reste possible.
   - Le prix de ce choix : il faut racheter. Chez [Slopes](https://blog.curtisherbert.com/slopes-diaries-29-a-disappearing-trick/), 62 % des acheteurs d'un pass de saison n'ont rien racheté la saison suivante (un seul cas, non musulman, 2019). Pour un abonnement annuel, le premier renouvellement va de 23 à 40 % selon la catégorie (médiane, [RevenueCat 2026](https://www.revenuecat.com/state-of-subscription-apps-2026/)). Les deux sont du même ordre.
   - L'abonnement auto-renouvelable reste une option, à tester si le taux de rachat mesuré dans les consoles à l'Aïd 2028 est trop bas.
 - Prix régionaux pour le Maghreb et l'Afrique de l'Ouest (D-9).
@@ -83,13 +84,13 @@
 
 **Comment ça marche.**
 - **iPhone.** StoreKit 2, sans kit tiers ([AGENTS 4.2](../AGENTS.md#L52)).
-  - Produits : trois Pass de 60 jours et trois Pass d'un an en « abonnement non renouvelable », et « Pass à offrir » en consommable. Apple ne demande pas de durée pour ce type de produit ([Apple](https://developer.apple.com/help/app-store-connect/manage-subscriptions/create-non-renewing-subscriptions)) : l'app, puis le serveur, fixe la date de fin.
+  - Produits : trois Pass de 60 jours et trois Pass d'un an en « abonnement non renouvelable », et « Pass à offrir » en consommable. La page de création d'Apple n'a aucun champ de durée pour ce type de produit ([Apple](https://developer.apple.com/help/app-store-connect/manage-subscriptions/create-non-renewing-subscriptions)) : l'app, puis le serveur, fixe la date de fin.
   - L'achat porte l'identifiant aléatoire du compte dans `appAccountToken`, qu'Apple renvoie dans la transaction ([Apple](https://developer.apple.com/documentation/storekit/product/purchaseoption/appaccounttoken(_:))).
   - En 2027 : vérification sur l'appareil, comme prévu ([architecture 10.2](../architecture.md#L346)). `Transaction.currentEntitlements` rend aussi les achats non renouvelables, même terminés ([Apple](https://developer.apple.com/documentation/storekit/transaction/currententitlements)) : l'app calcule la fin à partir de la date d'achat.
   - À partir du Pass d'un an : le serveur de Deen4grands vérifie la preuve signée, inscrit la date de fin dans le registre des droits et suit les remboursements par les [notifications du serveur d'Apple](https://developer.apple.com/documentation/appstoreservernotifications).
 - **Android.** Google Play Billing.
   - En 2027 : un produit ponctuel par saison (« Pass 2027 »), jamais consommé, pour que la bibliothèque le rende encore sans serveur après une réinstallation (à vérifier).
-  - Ensuite : des produits ponctuels consommables, rachetables chaque année. `setObfuscatedAccountId` porte une empreinte du compte ([Android](https://developer.android.com/reference/com/android/billingclient/api/BillingFlowParams.Builder)). Le serveur vérifie l'achat avec l'API Google Play Developer et suit les achats annulés ([notifications en temps réel](https://developer.android.com/google/play/billing/rtdn-reference) ; cas des produits ponctuels à vérifier).
+  - Ensuite : des produits ponctuels consommables, rachetables chaque année. `setObfuscatedAccountId` porte une empreinte du compte ([Android](https://developer.android.com/reference/com/android/billingclient/api/BillingFlowParams.Builder)). Le serveur vérifie l'achat avec l'API Google Play Developer et suit les achats annulés : pour un produit ponctuel, Google envoie un avis d'achat annulé (`voidedPurchaseNotification`) ([notifications en temps réel](https://developer.android.com/google/play/billing/rtdn-reference)).
 - **D'une plateforme à l'autre.** À partir du Pass d'un an, un Pass pris sur iPhone vaut sur Android, et l'inverse, grâce au compte. C'est permis parce que le Pass est aussi vendu dans l'app de chaque plateforme (règle 3.1.3(b) ; [Google](https://support.google.com/googleplay/android-developer/answer/10281818?hl=en)).
 - **Hors ligne.** L'app garde le dernier droit connu et sa date. Aucune fonction gratuite n'attend le réseau (EX-DON-05).
 - **« Je ne peux pas payer ».** Un drapeau sur le téléphone, recopié dans la copie chiffrée. Le serveur ne sait pas qui n'a pas pu payer.
@@ -102,14 +103,14 @@
 - Rien n'est vendu à l'enfant. Famille+ ne contient jamais Deen4grands, ni pour un enfant, ni pour un adolescent de 16 ou 17 ans (D-3).
 - Nom affiché : « Famille+ ». Jamais « enfants » dans un nom de produit visible sur une fiche (règles 2.3.8 et 5.1.4 ; à vérifier).
 
-**Ce qu'il ouvre.** Le canevas place « Famille+ et Ma bibliothèque » en 2.0 (briques B24 et B25). Son contenu n'est pas fixé (note de cadrage, question 4). Proposition, à fixer par le porteur :
+**Ce qu'il ouvre.** Le canevas place « Famille+ et Ma bibliothèque » en 2.0 (briques B24 et B25). Son contenu n'est pas fixé (note de cadrage, section 9, point 4, citée dans `carnet-de-ramadan/deen4kids-extrait.md`). Proposition, à fixer par le porteur :
 1. « Ma bibliothèque » : les histoires en voix humaine et les quiz de l'année, à réécouter.
 2. Le rendez-vous de chaque mois lunaire : une halaqa de la nouvelle lune pour toute la famille, relue par le comité. Il suit le même calendrier que les grilles de Deen4grands, sans jamais les nommer.
-3. Un quota élevé de vérification de la récitation par IA et de conseils à la demande. Ce sont les fonctions qui coûtent chaque mois (serveur de voix, API Claude).
+3. Un quota élevé de vérification de la récitation par IA et de conseils à la demande. La vérification coûte chaque mois (serveur de voix dans l'UE) ; le coût des conseils dépend de la façon dont l'API Claude sert (à vérifier).
 4. Les récits et les templates : gratuits ou dans Famille+, question déjà ouverte dans la note de cadrage.
-5. Les temps de la saison 2 qui tombent hors du parcours du Ramadan (Rajab, début de Sha'ban, Chawwal, version 2.1) : gratuits ou dans Famille+, à trancher.
+5. Les temps de la saison 2 qui tombent hors du parcours du Ramadan (Rajab, début de Sha'ban, Chawwal, version 2.1) : gratuits ou dans Famille+, à trancher. La campagne LaunchGood annonce cette initiation comme la suite que financera le surplus des dons (canevas, planche LgCampagneFR) : la mettre dans Famille+ est à dire clairement aux donateurs.
 
-Règle proposée : **Famille+ n'ajoute que du neuf.** Il ne reprend rien de ce qui était gratuit avant la 2.0. Le quota gratuit de vérification par IA est annoncé dès la 1.2, pour ne rien retirer ensuite.
+Règle proposée : **Famille+ n'ajoute que du neuf.** Il ne reprend rien de ce qui était gratuit avant la 2.0. Le quota gratuit de vérification par IA est annoncé dès la 1.2, et celui des conseils à la demande dès la 1.3, pour ne rien retirer ensuite.
 
 N'en font pas partie :
 - les étoiles, les niveaux ou les parures, qui ne se vendent jamais (D-03 de l'ancien dépôt ; règle à écrire dans le canevas) ;
@@ -118,7 +119,7 @@ N'en font pas partie :
 **Ce qui reste gratuit.**
 - Tout ce qui sort avant la 2.0 : le MVP (se préparer, la halaqa du soir, le jeûne adapté, les prières, les gestes, les qualités, la lanterne, le Coran à écouter, lire et réciter avec le parent témoin, la zakat al-fitr expliquée, la carte de l'Aïd, le kit imprimable) ; le cercle familial (1.1) ; les histoires, quiz, cartes, arabe et anglais (1.2) ; le wird (1.3).
 - Le parcours du Ramadan : gratuit en 2027, comme le promet la campagne LaunchGood. Proposition : gratuit chaque année, dans les deux apps. C'est déjà la réponse publique de Deen4grands, « Tout le Ramadan est gratuit, à vie » ([lancement](../lancement.md#L144)), et la meilleure parade commune au reproche de « monétiser la foi » ([R10](../risques.md#L158)).
-- Le quota de base de vérification par IA, l'export, la suppression.
+- Le quota de base de vérification par IA et de conseils à la demande, l'export, la suppression.
 - « Je ne peux pas payer » : proposé, un par foyer et par an, sans question.
 
 **Prix et durée.**
@@ -132,7 +133,7 @@ N'en font pas partie :
 
 **Où on l'achète.**
 - Dans Deen4kids seulement : espace parent > Réglages du foyer > Famille+. Seul le parent administrateur voit le bouton d'achat (et, si le porteur l'accepte, le bouton « Offrir » pour le cercle familial).
-- Pour passer de la vue enfant à l'espace parent : la porte parentale, une tâche d'adulte (règle 1.3 d'Apple ; « action d'adulte » de la politique Familles de Google), même hors catégorie Enfants. Ensuite, la feuille de paiement du store.
+- Pour passer de la vue enfant à l'espace parent : la porte parentale, une tâche d'adulte. La règle 1.3 d'Apple ne l'exige que dans la catégorie Enfants ; la proposition l'applique dans tous les cas. Ensuite, la feuille de paiement du store.
 - Vue enfant : ni prix, ni cadenas, ni badge. Un contenu non compris est absent ; il n'est pas affiché grisé.
 - Moments : une fois après l'Aïd, mais jamais sur l'écran des cartes de l'Aïd que le parent montre aux enfants (canevas, planche MvpAid) ; puis à l'arrivée de la 2.0. Aucune proposition du premier jour du Ramadan à l'Aïd.
 - Une notification au seul parent administrateur, jamais entre Icha et Fajr.
@@ -143,9 +144,9 @@ N'en font pas partie :
 - Le foyer porte une seule date : `famille_plus_jusqu_au`. Règles d'accès : le parent administrateur lit et gère ; le second parent lit ; l'enfant et le cercle familial n'ont aucun accès ; la console lit le statut.
 - **iPhone et Android.** Un module d'achat de Flutter (à choisir) appelle StoreKit 2 et Google Play Billing. Produits non renouvelables sur l'App Store, ponctuels consommables sur Google Play ; « Offrir Famille+ » en consommable. L'identifiant aléatoire du parent administrateur va dans `appAccountToken` et `obfuscatedAccountId`.
 - Une fonction du serveur de Deen4kids vérifie l'achat, avec sa propre clé de l'API du serveur d'Apple et l'API Google Play Developer. Elle suit les remboursements.
-- **Toute entrée de Famille+ s'écrit de la même façon** : un identifiant aléatoire, et un nombre de jours ajoutés après la fin en cours. Achat sur place, cadeau d'un proche ou bon du Pass foyer : rien ne les distingue, rien ne se perd, l'origine n'est jamais gardée.
+- **Toute entrée de Famille+ s'écrit de la même façon dans la table du foyer** : un identifiant aléatoire, et un nombre de jours ajoutés après la fin en cours. Achat sur place, cadeau d'un proche ou bon du Pass foyer : la table ne les distingue pas, rien ne se perd, l'origine n'y est jamais gardée. Les preuves d'achat de Deen4kids (achat sur place, cadeau) sont gardées à part pour suivre les remboursements ; le lien entre un cadeau et son acheteur est effacé après le délai de remboursement (durée à vérifier).
 - Le second parent profite de Famille+ sur son téléphone sans payer une seconde fois : c'est le serveur qui ouvre l'accès. Le partage familial des stores ne sert à rien ici (Google ne partage aucun achat intégré, [Google Play](https://support.google.com/googleplay/answer/7007852?hl=en)).
-- Construction : la brique B24 naît éteinte (PR-06), sa partie console est construite et allumée d'abord (PR-08) (canevas, planche OrdreConstruction).
+- Construction : la brique B24 naît éteinte (PR-06). Le canevas ne lui donne pas encore de brique de console ; s'il en faut une (statut, remboursements), elle est construite et allumée d'abord (PR-08) (canevas, planche OrdreConstruction).
 - Avec la vente, les déclarations des stores changent (questionnaire IARC, achats de biens numériques). La catégorie Enfants d'Apple et le public cible déclaré chez Google sont à trancher avant la soumission de la 2.0.
 
 ### Forfait all : le Pass foyer
@@ -178,7 +179,7 @@ N'en font pas partie :
 
 **Conditions avant de le construire.**
 - Un même éditeur pour les deux apps sur chaque store. Sinon, le bon vend le service d'une autre société : il faudrait un contrat entre les deux et l'accord d'Apple (à vérifier).
-- L'accord écrit d'Apple et de Google sur le bon. Le chemin écrit d'Apple pour plusieurs apps ne parle que d'abonnements auto-renouvelables, avec un équivalent dans chaque app ([Apple](https://developer.apple.com/documentation/storekit/offering-a-subscription-across-multiple-apps)).
+- L'accord écrit d'Apple et de Google sur le bon. Le chemin écrit d'Apple pour plusieurs apps ne parle que d'abonnements auto-renouvelables, avec un équivalent dans chaque app ([Apple](https://developer.apple.com/documentation/storekit/offering-a-subscription-across-multiple-apps)). Chez Google, le chemin écrit est la vente croisée : même compte de développeur, un serveur, et un accord de Google pour chaque paire d'apps, demandé à un « partner manager » ([Google](https://developer.android.com/google/play/billing/cross-sell)). Elle montre le nom et l'icône de l'app qui possède le produit.
 - Le domaine de Deen4kids pour les liens universels : deen4kids.app n'est pas enregistré ([D-4](../decisions.md#L113)).
 - **Repli** si Apple ou Google refuse : deux Pass séparés, sans aucun lien technique. Les trois prix au choix permettent déjà à une famille qui paie les deux de prendre le palier bas. Un vrai abonnement commun obligerait Deen4kids à le vendre aussi et à nommer Deen4grands : la règle du 14 décembre l'interdit.
 
@@ -187,19 +188,19 @@ N'en font pas partie :
 ### Le principe
 
 - Deux comptes, deux bases, aucune table commune.
-- Un seul passage : un bon signé, de Deen4grands vers Deen4kids.
+- Un seul passage : un bon signé, de Deen4grands vers Deen4kids. C'est le seul élément présent des deux côtés (limite et parade dans « Le bon Famille+ »).
 - Deen4kids n'appelle jamais Deen4grands. Deen4grands ne connaît pas le foyer. Deen4kids ne connaît ni le compte Deen4grands, ni le produit acheté.
 
 ### Le compte Deen4grands (proposition, conçue en parallèle)
 
 - **Obligatoire, sans écran de connexion.** Chaque personne a un compte dès le premier lancement. Il naît en silence : un identifiant aléatoire et une clé propre au téléphone. Aucune donnée personnelle n'est demandée. C'est la forme qui tient face à la règle 5.1.1(v) : « Apps may not require users to enter personal information to function, except when directly relevant to the core functionality of the app or required by law » ([Apple](https://developer.apple.com/app-store/review/guidelines/)).
 - **Pour changer de téléphone** : « Protéger mon compte », avec « Se connecter avec Apple » sur iPhone, Google sur Android, ou une clé de secours à noter (utile pour passer d'iPhone à Android). La connexion par lien envoyé par courriel reste possible, mais elle met un courriel dans la boîte du téléphone partagé : expéditeur et objet neutres si le porteur la garde.
-- **Identifiant d'Apple.** Sign in with Apple donne le même identifiant à toutes les apps d'une même équipe ([WWDC 2022](https://developer.apple.com/videos/play/wwdc2022/10122/)). Sous un même éditeur, chaque serveur n'en garde donc qu'une empreinte, calculée avec son propre secret : on ne peut pas rapprocher les deux bases.
+- **Identifiant d'Apple.** Sign in with Apple donne le même identifiant à toutes les apps d'une même équipe ([WWDC 2022](https://developer.apple.com/videos/play/wwdc2022/10122/)). Sous un même éditeur, chaque serveur n'en garde donc qu'une empreinte, calculée avec son propre secret : sans les deux secrets, on ne peut pas rapprocher les deux bases par cet identifiant. Deen4kids se connecte par courriel et n'utilise pas Sign in with Apple, d'après le canevas.
 - **Chiffrement de bout en bout du contenu** : habitudes, espace discret, plans, mois clos, scènes, clé de la cordée. La clé des données naît sur le téléphone et n'en sort jamais en clair. Elle se retrouve par le trousseau synchronisé d'Apple ou de Google (à vérifier), ou par la clé de secours. Le serveur garde une copie illisible.
 - **Ce que le serveur lit en clair** : seulement ce dont les forfaits ont besoin. L'identifiant aléatoire, l'empreinte de l'identifiant Apple ou Google, le registre des droits, des dates. L'hébergeur voit aussi l'adresse IP des requêtes (durée de ses journaux à vérifier).
 - **Ce qui reste sur l'appareil, par contrainte technique** :
   - les jetons d'apps de Temps d'écran, opaques et liés à l'appareil (à refaire sur un nouveau téléphone, à vérifier) ;
-  - les données d'usage : budget, ligne de base, « budget utilisé », minutes par app sur Android. Le contrat d'Apple (DPLA 3.3.3(P)) interdit de les partager (EX-BUD-04, [cahier 20](../cahier-des-charges.md#L1126)) ;
+  - les données d'usage : budget, ligne de base, « budget utilisé », minutes par app sur Android. Le contrat d'Apple (DPLA 3.3.3(P)) interdit de partager les données de Temps d'écran (EX-BUD-04, [cahier 7.8](../cahier-des-charges.md#L651)) ;
   - l'autorisation Family Controls, propre à l'appareil ;
   - la table partagée entre l'app et ses extensions ;
   - la case « Orienter vite » du module Regard, jamais conservée.
@@ -208,13 +209,13 @@ N'en font pas partie :
 - **Où.** Dans le projet Supabase de Deen4grands, à Paris (celui de la cordée), dans un schéma séparé. Jamais dans le projet de Deen4kids. Vérifier soi-même les jetons d'Apple et de Google dans les fonctions HTTP garde le serveur remplaçable ([architecture 6.6](../architecture.md#L269)) ; l'authentification de Supabase irait plus vite. Décision du porteur.
 - **Mode avion.** Tout marche (EX-DON-05). La copie part quand le réseau revient.
 - **Suppression.** « Tout effacer » supprime aussi le compte, la copie et le registre des droits, depuis l'app (règle 5.1.1(v)). L'écran prévient qu'un Pass en cours peut se perdre sur Android, où un produit consommé n'est plus rendu par la bibliothèque (à vérifier).
-- **Étiquettes de confidentialité.** « Données non collectées » tombe : l'identifiant du compte est une donnée collectée, et les achats sont liés au compte. Google n'oblige pas à déclarer les données chiffrées de bout en bout ([Google](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en)) ; Apple ne dit rien de ce cas ([Apple](https://developer.apple.com/app-store/app-privacy-details/)). À voir avec le juriste.
+- **Étiquettes de confidentialité.** « Données non collectées » tombe : l'identifiant du compte est une donnée collectée, et les achats sont liés au compte. Google n'oblige pas à déclarer des données chiffrées de bout en bout, illisibles par le développeur ([Google](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en)). Apple ne parle pas du chiffrement ; sa définition de « collecter » vise des données gardées « in a readable form » ([Apple](https://developer.apple.com/app-store/app-privacy-details/)). Que la copie chiffrée échappe à la déclaration est à voir avec le juriste.
 
 ### Le registre des droits de Deen4grands
 
 - Une ligne par droit : compte, produit, date de fin, plateforme, empreinte de la transaction d'origine.
 - Il est rempli par la vérification des achats, puis tenu à jour par les notifications d'Apple et de Google (remboursements, annulations).
-- Il garde aussi les bons émis (identifiant aléatoire, empreinte de la transaction) et les liens cadeaux (identifiant, utilisé ou non). Le lien entre celui qui offre et celui qui reçoit est effacé après le délai de remboursement (durée à vérifier).
+- Il garde aussi les bons émis (identifiant aléatoire, empreinte de la transaction) et les liens cadeaux (identifiant, utilisé ou non). Le lien entre celui qui offre et celui qui reçoit, comme le lien entre un bon et le compte du payeur, est effacé après le délai de remboursement (durée à vérifier).
 - Il ne garde jamais le foyer Deen4kids qui a reçu un bon.
 
 ### Le bon Famille+ (Pass foyer vers Deen4kids)
@@ -223,11 +224,13 @@ N'en font pas partie :
 2. **Passage.** Deen4grands affiche « Activer Famille+ dans Deen4kids ». L'app ouvre Deen4kids par lien universel (iPhone) ou lien d'app (Android) : `https://<domaine de Deen4kids>/bon#<bon signé>`. Le chemin ne nomme pas Deen4grands. Le bon est après le « # » : aucun navigateur ne l'envoie à un serveur, comme pour l'invitation à la cordée ([architecture 6.1](../architecture.md#L230)). Si Deen4kids n'est pas sur ce téléphone, le payeur partage le lien au parent administrateur.
 3. **Porte.** Deen4kids ouvre l'espace parent derrière la porte parentale, jamais la vue enfant. Seul le parent administrateur valide. L'écran est neutre et identique à celui d'un cadeau d'un proche : « Un Famille+ offert pour ce foyer. L'activer ? »
 4. **Vérification.** Le serveur de Deen4kids vérifie la signature avec la clé publique des bons, sans appeler Deen4grands. Il refuse un bon déjà utilisé. Il ajoute 355 jours après la fin en cours.
-5. **Ce qu'il garde.** L'identifiant du bon et la date. Ni le produit, ni le compte, ni la clé qui a signé.
-6. **Remboursement.** Le serveur de Deen4grands publie une liste signée des bons annulés, en fichier statique. Le serveur de Deen4kids la lit une fois par jour et retire les jours restants. Aucun serveur n'appelle l'autre, et rien ne remonte du foyer. (Proposition de la synthèse ; à faire relire par un spécialiste de sécurité.)
+5. **Ce qu'il garde.** Une empreinte de l'identifiant du bon, calculée avec un secret propre à Deen4kids, et la date. Ni le produit, ni le compte, ni la clé qui a signé.
+6. **Remboursement.** Le serveur de Deen4grands publie une liste signée des bons annulés, en fichier statique. Le serveur de Deen4kids la lit une fois par jour, calcule l'empreinte de chaque bon de la liste et retire les jours restants. Aucun serveur n'appelle l'autre, et rien ne remonte du foyer. (Proposition de la synthèse ; à faire relire par un spécialiste de sécurité.)
 7. **Suppression du compte.** Si le payeur efface son compte Deen4grands, Famille+ reste au foyer jusqu'à sa date.
 
-Comme Deen4kids écrit de la même façon un achat sur place, un cadeau d'un proche et un bon du Pass foyer, quelqu'un qui lit sa base ne peut pas en déduire qu'un parent utilise Deen4grands. Cela suppose que « Offrir Famille+ » existe : sans lui, tout bon reçu viendrait forcément du Pass foyer.
+Comme Deen4kids écrit de la même façon un achat sur place, un cadeau d'un proche et un bon du Pass foyer, quelqu'un qui lit sa base ne peut pas en déduire qu'un parent utilise Deen4grands. Cela suppose deux choses : que « Offrir Famille+ » existe, sinon tout bon reçu viendrait forcément du Pass foyer ; et que le lien entre un cadeau et son acheteur soit effacé dans Deen4kids après le délai de remboursement, sinon un bon se distingue d'un cadeau parce qu'il n'a pas d'acheteur.
+
+**Limite.** Le bon est le seul élément présent dans les deux bases. Qui lit les deux, avec leurs secrets (l'éditeur, ou une fuite des deux), peut relier un compte Deen4grands à un foyer, tant que Deen4grands garde le lien entre le bon et le compte. Parade proposée : ce lien est effacé après le délai de remboursement (durée à vérifier). Ensuite, seul le fait qu'un bon a été émis reste.
 
 ### Pourquoi pas un compte commun
 
@@ -240,7 +243,7 @@ Comme Deen4kids écrit de la même façon un achat sur place, un cadeau d'un pro
 
 | | Serveur de Deen4grands | Serveur de Deen4kids | Apple et Google |
 |---|---|---|---|
-| **Sait** | identifiant aléatoire, empreinte de l'identifiant Apple ou Google, droits et dates, bons émis et annulés, adresse IP dans les journaux de l'hébergeur | foyer, rôles, prénoms ou surnoms (canevas), date de fin de Famille+, identifiants des bons utilisés | les achats et les comptes de store |
+| **Sait** | identifiant aléatoire, empreinte de l'identifiant Apple ou Google, droits et dates, bons émis et annulés (le lien entre un bon et le compte, jusqu'à la fin du délai de remboursement), adresse IP dans les journaux de l'hébergeur | foyer, rôles, prénoms ou surnoms (canevas), date de fin de Famille+, empreintes des bons utilisés | les achats et les comptes de store |
 | **Ne sait pas** | le contenu (chiffré), le foyer, les enfants, qui n'a pas pu payer | le compte Deen4grands, le produit acheté, l'origine d'un Famille+ | le contenu des apps |
 
 ## Le téléphone partagé avec les enfants
@@ -263,7 +266,7 @@ Les enfants de 7 à 10 ans utilisent Deen4kids sur le téléphone du parent (vue
 
 **Ce qu'on ne peut pas cacher, et qu'on dit.**
 - L'historique d'achats du compte Apple ou Google, et les reçus envoyés par courriel.
-- Avec le partage familial d'Apple et le partage des achats, c'est l'organisateur de la famille qui paie ([Apple](https://support.apple.com/108774)) ; ce qu'il voit de l'achat est à vérifier. Avec « Demander l'autorisation », l'achat d'un adolescent est soumis à l'organisateur. « Je ne peux pas payer » évite ce passage.
+- Avec le partage familial d'Apple, c'est l'organisateur de la famille qui paie les achats de tous, sauf si le partage des achats est coupé ; il peut consulter l'historique d'achats ([Apple](https://support.apple.com/108774)). Avec « Demander l'autorisation », l'achat d'un adolescent est soumis à l'organisateur. « Je ne peux pas payer » évite ce passage.
 - Un Pass non renouvelable n'apparaît probablement pas dans la liste « Abonnements » des réglages de l'iPhone (à vérifier) ; il reste dans l'historique d'achats.
 - Une ligne avant l'achat le dit : « Si tu fais partie d'un partage familial avec partage des achats, l'organisateur paie et peut voir cet achat. »
 
@@ -275,9 +278,9 @@ Les enfants de 7 à 10 ans utilisent Deen4kids sur le téléphone du parent (vue
 | 25 janvier (P6) | D-9 tranchée : Pass de 60 jours, « Pass à offrir », gratuité après J90. Produits créés. | — |
 | Vers le 8 février (J1, S10) | Version avec le Pass soumise, le Pass caché jusqu'à sa date ([lancement, S10](../lancement.md#L81)). | Parcours du Ramadan gratuit. |
 | Avant le 7 mars (P9) | Pass de 60 jours en ligne ; offre de la veille de l'Aïd. « Offrir un Pass » si le serveur est prêt, sinon après l'Aïd. | Rien à vendre. |
-| 15 avril 2027 (1.2) | — | Annonce du quota gratuit de vérification par IA. Rien de payant. |
+| Vers le 15 avril 2027 (1.2) | — | Annonce du quota gratuit de vérification par IA. Rien de payant. |
 | 8 mai 2027 (J90) | Fin du Pass de 60 jours. Gratuité élargie (« Mes mois », grille de chaque mois). Pass d'un an en vente si les premiers cycles sont écrits et relus. | — |
-| 15 juin 2027 (1.3) | — | Rien de payant (option : avancer Famille+ si les coûts l'imposent). |
+| Vers le 15 juin 2027 (1.3) | — | Annonce du quota gratuit de conseils à la demande. Rien de payant (option : avancer Famille+ si les coûts l'imposent). |
 | Vers le 15 octobre 2027 (2.0) | Pass foyer ouvert, seulement avec un éditeur commun et l'accord écrit d'Apple et de Google. | Famille+ (B24, console d'abord), « Offrir Famille+ », bons. |
 | Ramadan 2028 (vers la fin janvier 2028, à vérifier) | Ramadan gratuit. Veille de l'Aïd : Pass d'un an, et une ligne vers le Pass foyer. | Parcours gratuit. Après l'Aïd : une proposition de Famille+. |
 | Aïd 2028 | Mesure du taux de rachat dans les consoles ; décider s'il faut tester un abonnement. | Idem pour Famille+. |
@@ -288,7 +291,7 @@ Tout ce qui suit est à proposer au porteur. Rien n'est modifié dans ce dépôt
 
 ### Deen4grands
 
-- **[D-9](../decisions.md#L159) et le Pass.**
+- **[D-9](../decisions.md#L160) et le Pass.**
   - Le Pass de 60 jours de 2027 ne change pas : J31 à J90, 4,99, 9,99 ou 14,99 €.
   - « Offrir un Pass » ne passe plus par un code d'offre vendu : un achat intégré « Pass à offrir », puis un lien cadeau. Les codes d'offre restent gratuits (associations, presse).
   - Après J90 : « Mes mois », les fenêtres et la grille de chaque mois restent gratuits ; le cycle de chaque mois, les bilans approfondis et l'audio sont payants.
@@ -296,11 +299,11 @@ Tout ce qui suit est à proposer au porteur. Rien n'est modifié dans ce dépôt
 - **[Cahier 19, l. 1109](../cahier-des-charges.md#L1109).** « Un abonnement annuel pour les cycles suivants est à tester après le Ramadan » devient « Un Pass d'un an, non renouvelable, après le Ramadan ; un abonnement seulement si le taux de rachat mesuré le justifie ».
 - **[Architecture 10.2](../architecture.md#L346).** « Vérification des achats sur l'appareil, sans serveur » reste vrai pour 2027. À partir du Pass d'un an, la vérification passe par le serveur, liée au compte. Les codes d'offre ne servent plus à « Offrir ».
 - **Les textes qui disent « tout reste sur l'appareil » ou « pas de compte »**, à réécrire avec la décision du 14 décembre : [cahier 16.1](../cahier-des-charges.md#L957) et 16.2, [cahier 22](../cahier-des-charges.md#L1217) (« contraire au principe »), EX-DON-01, [architecture 1](../architecture.md#L9), [AGENTS 4.2](../AGENTS.md#L52), la parade de [R9](../risques.md#L144), la réponse « Que faites-vous des données ? » ([lancement](../lancement.md#L143)), la page « Ce que nous ne faisons pas ». Phrase proposée : « Tes données sont chiffrées sur ton téléphone avant de partir. Nous ne pouvons pas les lire. »
-- **[D-10](../decisions.md#L170).** Avec des comptes et des données sur le serveur, l'AIPD couvre toute l'app, et elle doit être prête avant la version qui porte le compte.
-- **[D-12](../decisions.md#L182).** Les comptes n'obligent à aucun indicateur d'usage : la recommandation tient. On mesure les ventes dans les consoles et par le nombre de Pass dans le registre.
-- **[D-2](../decisions.md#L46) et [D-14](../decisions.md#L193).** Le Pass foyer suppose le même éditeur pour les deux apps sur chaque store. À décider tôt : l'identifiant Sign in with Apple, l'App Group et l'autorisation Family Controls sont liés à l'équipe.
+- **[D-10](../decisions.md#L171).** Avec des comptes et des données sur le serveur, l'AIPD couvre toute l'app, et elle doit être prête avant la version qui porte le compte.
+- **[D-12](../decisions.md#L183).** Les comptes n'obligent à aucun indicateur d'usage : la recommandation tient. On mesure les ventes dans les consoles et par le nombre de Pass dans le registre.
+- **[D-2](../decisions.md#L46) et [D-14](../decisions.md#L194).** Le Pass foyer suppose le même éditeur pour les deux apps sur chaque store. À décider tôt : l'identifiant Sign in with Apple, l'App Group et l'autorisation Family Controls sont liés à l'équipe.
 - **[D-4, point 6](../decisions.md#L123) et architecture 4.2 et 4.4.** Ils disent que Deen4kids n'est qu'une app web jusqu'à l'Aïd. Le canevas décrit une app Flutter publiée dans les stores dès le 10 décembre 2026. Les achats, les bons et les liens universels ne valent que pour l'app native.
-- **decisions.md.** Écrire les décisions du 14 décembre qui n'y sont pas encore : Deen4kids app compagnon ; aucun lien de Deen4kids vers Deen4grands ; compte obligatoire et données sur un serveur ; règles de prudence (rien de Deen4grands visible par le foyer Deen4kids, aucune mention dans la vue enfant, données de l'article 9).
+- **decisions.md.** Écrire les décisions du 14 décembre qui n'y sont pas encore : Deen4kids app compagnon ; aucun lien de Deen4kids vers Deen4grands ; compte obligatoire et données sur un serveur (la « décision sur les comptes », D-20, que cite déjà [D-4, ajustement 7](../decisions.md#L124)) ; règles de prudence (rien de Deen4grands visible par le foyer Deen4kids, aucune mention dans la vue enfant, données de l'article 9).
 
 ### Deen4kids (à proposer au porteur)
 
@@ -333,7 +336,7 @@ Signalées sans les trancher. Le canevas décrit l'approche actuelle.
 | Technique | App web (PWA) sans serveur, Capacitor pour les stores après l'Aïd (D-32) | App Flutter (iPhone, Android), Supabase à Paris, MVP le 10 décembre 2026 |
 | Comptes | Aucun ; second parent sur le même téléphone avec le même code | Lien par courriel, foyers, rôles, console Deen4admins |
 | Diffusion | Web jusqu'à l'Aïd ; France seule au lancement « pour rester hors de COPPA » | Stores dès le MVP ; « parents musulmans du monde entier » ; arabe et anglais en 1.2 |
-| Recette | 2027 gratuit, sans abonnement ; puis achat unique d'environ 4,99 € ; juriste non requis pour la V1 (D-30) | Abonnements Famille+ vendus par les stores à partir de la 2.0 ; contrôle parental payant en 2.x |
+| Recette | 2027 gratuit, sans abonnement ; puis achat unique d'environ 4,99 € ; pas de juriste pour la V1, mais un juriste requis avant toute vente (D-30 ; cahier 11.2) | Abonnements Famille+ vendus par les stores à partir de la 2.0 ; contrôle parental payant en 2.x |
 | Boutique d'impression | Oui, après l'Aïd (D-48, D-49) | Absente ; carte de l'Aïd à l'écran ou imprimée, kit imprimable |
 | « Rien à vendre à l'enfant » | Écrit : aucun lien, aucun achat, aucun partage dans la vue enfant (RO-14, EX-02, D-03) | Non écrit ; découle des rôles (l'enfant ne voit rien de l'abonnement) |
 | Kit imprimable | Gratuit sur le site | Dans le MVP, et contrepartie du palier LaunchGood de 25 € |
@@ -360,6 +363,7 @@ Les documents de Deen4grands citent encore l'ancien dépôt comme « dépôt de 
 - **Contenus.** Un cycle par mois lunaire, ce sont onze cycles par an à écrire et à faire relire, avec des validateurs déjà rares ([R8](../risques.md#L135)). Parade : des cycles courts, repris d'une année à l'autre.
 - **« Monétiser la foi » (R10).** Des Pass dans deux apps religieuses. Parade : le Ramadan gratuit chaque année dans les deux, « Je ne peux pas payer », aucun compte à rebours.
 - **Catégorie Enfants de Deen4kids** non tranchée. Hors de cette catégorie, le nom risque la règle 5.1.4 ; dedans, Sentry et Firebase sont à revoir. Dans tous les cas, l'achat se fait derrière une porte parentale.
+- **Diffusion mondiale de Deen4kids.** La campagne vise les « parents musulmans du monde entier ». Aux États-Unis, la loi COPPA s'applique aussi à un éditeur étranger dont le service vise des enfants ; elle demande l'accord vérifiable d'un parent avant de collecter une donnée d'un enfant de moins de 13 ans, et un enregistrement de sa voix en est une ([FTC](https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions)). L'ancien dépôt limitait la diffusion à la France pour cette raison. À trancher avec le juriste avant de vendre Famille+ hors de l'UE.
 - **Licences.** Accord écrit de la Quran Foundation pour un usage payant ; la traduction Hamidullah n'est permise qu'en usage non commercial, si elle est utilisée (à vérifier).
 
 ## Décisions à prendre par le porteur
@@ -382,7 +386,7 @@ Les documents de Deen4grands citent encore l'ancien dépôt comme « dépôt de 
 | Partage familial d'Apple sur les produits ? | Jamais activé, dans les deux apps (choix définitif chez Apple). | avant de créer les produits |
 | Famille+ : contenu, prix, format et date ? | Ma bibliothèque, rendez-vous de la nouvelle lune, quota élevé d'IA ; 24,99, 39,99 ou 59,99 € par foyer ; une année lunaire ; 2.0. Règle « que du neuf ». | avant la 2.0 |
 | Le parcours du Ramadan de Deen4kids gratuit chaque année, pas seulement en 2027 ? | Oui, comme dans Deen4grands. | avant le lancement LaunchGood, 4 janvier |
-| Les temps de la saison 2 hors du parcours (Rajab, Chawwal) : gratuits ou dans Famille+ ? | Dans Famille+ ; la préparation et le mois restent gratuits. | avant la 2.1 |
+| Les temps de la saison 2 hors du parcours (Rajab, Chawwal) : gratuits ou dans Famille+ ? | Dans Famille+ ; la préparation et le mois restent gratuits. Le dire aux donateurs LaunchGood, dont le surplus doit financer cette initiation. | avant la 2.1 |
 | « Je ne peux pas payer » dans Deen4kids ? | Oui, un par foyer et par an, sans question. | avant la 2.0 |
 | « Offrir Famille+ » : parent administrateur seul, ou aussi le second parent et le cercle familial ? | Tout adulte du foyer ou du cercle ; activation par le parent administrateur seul. | avant la 2.0 |
 | Le forfait all : nom, contenu, prix ? | « Pass foyer », avec sa ligne ; Pass grands du payeur et bon Famille+ ; 34,99, 59,99 ou 84,99 € ; le second adulte n'est pas couvert. | avant la 2.0 |
@@ -443,15 +447,13 @@ Trois propositions, chacune notée sur 10 pour cinq critères.
 - [Offering a subscription across multiple apps](https://developer.apple.com/documentation/storekit/offering-a-subscription-across-multiple-apps)
 - [Auto-renewable subscriptions](https://developer.apple.com/app-store/subscriptions/)
 - [App Bundles](https://developer.apple.com/app-store/app-bundles/)
-- [Bundles et Suites](https://developer.apple.com/app-store/subscriptions/bundles-and-suites/) ; [nouvelle du 16 septembre 2026](https://developer.apple.com/news/?id=likeohx4)
-- [Supporting multiseat purchases in your app](https://developer.apple.com/documentation/storekit/supporting-multiseat-purchases-in-your-app)
+- [Bundles et Suites](https://developer.apple.com/app-store/subscriptions/bundles-and-suites/)
 - [Create non-renewing subscriptions](https://developer.apple.com/help/app-store-connect/manage-subscriptions/create-non-renewing-subscriptions)
 - [appAccountToken](https://developer.apple.com/documentation/storekit/product/purchaseoption/appaccounttoken(_:)) ; [Transaction.currentEntitlements](https://developer.apple.com/documentation/storekit/transaction/currententitlements) ; [App Store Server Notifications](https://developer.apple.com/documentation/appstoreservernotifications)
 - [Supporting Family Sharing in your app](https://developer.apple.com/documentation/storekit/supporting-family-sharing-in-your-app) ; [partage des achats, organisateur](https://support.apple.com/108774)
-- [Supporting offer codes in your app](https://developer.apple.com/documentation/storekit/supporting-offer-codes-in-your-app) ; [Schedule 2 and 3, article 3.13](https://developer.apple.com/support/downloads/terms/schedules/Schedule-2-and-3-English.pdf)
+- [Schedule 2 and 3, article 3.13](https://developer.apple.com/support/downloads/terms/schedules/Schedule-2-and-3-English.pdf) (version 127 du 13 octobre 2026)
 - [App privacy details](https://developer.apple.com/app-store/app-privacy-details/)
 - [Sign in with Apple, WWDC 2022](https://developer.apple.com/videos/play/wwdc2022/10122/)
-- [Age ratings values and definitions](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions)
 - [Small Business Program](https://developer.apple.com/app-store/small-business-program/)
 - [Verrouiller une app avec Face ID sous iOS 18, MacRumors](https://www.macrumors.com/how-to/ios-18-how-to-lock-and-hide-iphone-apps/)
 
@@ -459,15 +461,13 @@ Trois propositions, chacune notée sur 10 pour cinq critères.
 - [Families Policies](https://support.google.com/googleplay/android-developer/answer/9893335?hl=en)
 - [Understanding Google Play's Payments policy](https://support.google.com/googleplay/android-developer/answer/10281818?hl=en)
 - [Sell products across apps with cross-sell](https://developer.android.com/google/play/billing/cross-sell)
-- [Understanding subscriptions](https://support.google.com/googleplay/android-developer/answer/12154973?hl=en)
 - [Bibliothèque familiale de Google Play](https://support.google.com/googleplay/answer/7007852?hl=en)
 - [Promo code developer terms](https://play.google/promo-code-developer-terms/)
 - [BillingFlowParams.Builder (obfuscatedAccountId)](https://developer.android.com/reference/com/android/billingclient/api/BillingFlowParams.Builder) ; [Real-time developer notifications](https://developer.android.com/google/play/billing/rtdn-reference)
 - [Data safety, données chiffrées de bout en bout](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en)
 
 **Droit**
-- Code de la consommation, articles L215-1-1 et L221-28 (cités dans [cahier 20](../cahier-des-charges.md#L1126))
-- [CNIL, recommandation 4 (consentement des moins de 15 ans)](https://www.cnil.fr/fr/recommandation-4-rechercher-le-consentement-dun-parent-pour-les-mineurs-de-moins-de-15-ans)
+- Code de la consommation, articles L215-1-1 et L221-28 (cités dans [cahier 20](../cahier-des-charges.md#L1177))
 - [FTC, COPPA FAQ](https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions)
 
 **Marché** (relevés du 14 décembre 2026, App Store France sauf mention)
@@ -482,7 +482,7 @@ Trois propositions, chacune notée sur 10 pour cinq critères.
 
 **Ce dépôt (Deen4grands)**
 - [decisions.md](../decisions.md) : D-2, D-3, D-4, D-9, D-10, D-12, D-13, D-14, D-19
-- [cahier-des-charges.md](../cahier-des-charges.md) : sections 16, 19, 20, 22
+- [cahier-des-charges.md](../cahier-des-charges.md) : sections 7.8, 16, 19, 20, 22
 - [architecture.md](../architecture.md) : sections 1, 6, 10.2, 13
 - [risques.md](../risques.md) : R7, R8, R9, R10
 - [lancement.md](../lancement.md) : portes P4, P6, P9 ; réponses préparées
