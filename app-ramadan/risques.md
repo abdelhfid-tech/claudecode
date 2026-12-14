@@ -135,7 +135,7 @@
 
 | Rang | Bloc | Sort si le temps manque |
 |---|---|---|
-| 1 | Fenêtres, trente carreaux, horaires, Pause, écart, aide immédiate ; depuis D-20, le compte minimal : adresse et code, coffre (bloc 0), clé de secours, suppression du compte (proposé, D-20, question 10) | jamais coupé ; si le compte n'est pas prêt le 8 janvier, le socle part sans compte et le compte arrive avant P5 (proposé ; exception temporaire à D-20, acceptée d'avance par le porteur le 14 décembre) |
+| 1 | Fenêtres, trente carreaux, horaires, Pause, écart, aide immédiate ; depuis D-20, le compte minimal : adresse et code, coffre (bloc 0), clé de secours, suppression du compte (proposé, D-20, question 10) | jamais coupé ; si le compte n'est pas prêt le 8 janvier, le socle part sans compte et le compte arrive avant P5 (D-20, question 10 ; exception temporaire à D-20, acceptée d'avance par le porteur le 14 décembre) |
 | 2 | Stop et son protocole, contrôle Stop | jamais coupé |
 | 3 | Verrou des prières (Ferme seulement, puis Doux et Strict) | Strict et Doux passent en mise à jour pendant le Ramadan |
 | 4 | Habitudes Défilement et Tabac ; leçons J1 à J10 | les leçons J11 à J30 sont livrées par paquets de contenu signés pendant le Ramadan (architecture, section 8) |
@@ -148,6 +148,7 @@
 | 11 | Budget du jour et ligne de base (cahier 7.8) | mise à jour pendant le Ramadan ; la friction et l'invitation tunnel restent |
 | 12 | « Mon temps d'écran » (extension Report sur iOS, écran sur Android) | mise à jour soumise vers le 25 janvier, sans garantie d'être en ligne avant J1 ; en attendant, le guide vers Réglages, Temps d'écran |
 
+- **Cadre de l'Aïd (proposé, D-21).** Pas de rang propre. Le bouton de l'écran 10 suit le rang 8, avec la carte. La page et ses PDF sont hors de l'app : aucune coupe ne les touche. Si le rang 8 est coupé, la page reste en ligne, sans la mention de Deen4parents (cahier, section 11.1).
 - **Dans le compte, si le temps manque (proposé, D-20).** Le transfert par QR code passe en 1.1. Sur un Android où Block Store n'offre pas le chiffrement de bout en bout, seule la clé de secours sert. Plusieurs téléphones actifs, la passkey et le Pass commun avec Deen4kids viennent après l'Aïd. On ne coupe jamais la clé de secours, la suppression du compte ni le test des mots surveillés (cahier, EX-DIS-04).
 - **Responsable.** Décideur.
 
@@ -315,7 +316,8 @@ Risque ajouté le 14 décembre 2026 (D-20).
   - deux comptes séparés, dans deux organisations Supabase : aucun identifiant, aucune session, aucune table, aucune clé, aucun service tiers en commun (cahier, EX-CPT-20, testé par pgTAP) ;
   - Deen4parents ne cherche pas si Deen4kids est installée ; rien de Deen4parents n'est dans la base de Deen4kids ;
   - en 2.0, un bon signé passe par le téléphone, jamais d'un serveur à l'autre ; le lien entre le bon et le compte est effacé après le délai de remboursement (durée à vérifier) ; question écrite à Apple avant de construire ;
-  - la première ligne des fiches dit « pour tes propres habitudes, jamais pour surveiller quelqu'un » ; la réponse préparée « Et les enfants ? » le redit (`lancement.md`, section 7).
+  - la première ligne des fiches dit « pour tes propres habitudes, jamais pour surveiller quelqu'un » ; la réponse préparée « Et les enfants ? » le redit (`lancement.md`, section 7) ;
+  - le cadre de l'Aïd (D-21) nomme Deen4kids sur sa page et dans son PDF, sans lien cliquable, sans identifiant ni service commun : rien ne passe d'une app à l'autre, et il n'ajoute aucune donnée (cahier, section 11.1, EX-PAR-04 et EX-PAR-05). La carte collée sur le cadre ne colore que les fenêtres tenues (EX-PAR-01), et c'est la personne qui choisit de l'imprimer.
 - **Signal d'alerte.** Une demande de faire un seul compte pour les deux apps avant la 2.0 ; un test pgTAP qui échoue sur l'accès d'un compte à un autre.
 - **Responsable.** Décideur (question 1) ; agent codeur pour les tests.
 

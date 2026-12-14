@@ -190,6 +190,7 @@ Une seule famille de lecture pour les deux écritures ; ses chiffres réguliers 
 - Un bouton dit ce qu'il fait : « J'ai prié », « Rouvrir mes apps », « Préparer la fenêtre de Maghrib ».
 - Jamais de honte, jamais de défi chiffré sur l'alcool, aucune citation religieuse hors du corpus relu.
 - **Les mois** : « Ton mois », « Mes mois » (en anglais « My months »), « ton mois est complet », « le mois clos ». Aucun texte ne parle d'un manque, même pour un mois de 29 jours.
+- **Le cadre de l'Aïd** (D-21, proposé) : « le cadre de l'Aïd » (en anglais « Eid frame ») désigne la page à imprimer (section 9.1). Le « réseau continu de cadres » du motif (section 2.1) est un mot de la charte, jamais un texte d'interface.
 - **Rien de visible ne parle de porno ni d'alcool** (règle du porteur, 14 décembre 2026 ; cahier, section 7.9). Hors de l'espace discret et de l'écran 16, l'interface ne nomme pas ces habitudes. Dans l'espace discret, chaque module est décrit en clair : la personne doit savoir ce qu'elle choisit. Les textes publics suivent la même règle.
 - **Courriels du compte** (D-20, proposé) : forme impersonnelle, sans « tu » ni « vous », car ils peuvent s'afficher dans une boîte partagée ou sur un écran verrouillé. C'est la seule exception au tutoiement. Expéditeur « Deen4parents », objet « Code de connexion ». Exemple : « Code de connexion : 482 913. Valable une fois, pendant 15 minutes. Demande inattendue ? Ce message peut être ignoré. » Aucune habitude, aucun module, aucune prière nommés (cahier, EX-DIS-03).
 
@@ -231,7 +232,7 @@ Depuis D-20 (14 décembre 2026), le compte et le Pass commun prévu avec Deen4ki
 | `15-reglages-verrou.png` | réglages du verrou |
 | `16-securite-alcool.png` | sécurité alcool |
 
-Captures au double de la résolution : 780 × 1688 pixels pour les écrans, 780 × 1386 pour la carte de l'Aïd, 2560 × 2784 pour la charte. Toutes les planches sont dessinées dans le motif Grenade. Le dossier ne contient que des planches validées par le décideur ; une planche refusée en sort (les planches 17 et 18 du choix du motif en sont sorties le 4 décembre).
+Captures au double de la résolution : 780 × 1688 pixels pour les écrans, 780 × 1386 pour la carte de l'Aïd, 2560 × 2784 pour la charte. Toutes les planches sont dessinées dans le motif Grenade. Le dossier ne contient que des planches validées par le décideur ; une planche refusée en sort (les planches 17 et 18 du choix du motif en sont sorties le 4 décembre). Une seule exception, le temps de la validation : `19-cadre-aid.png`, proposée par D-21 (plus bas). Elle ne fait pas foi tant qu'elle n'est pas dans le tableau ci-dessus.
 
 La planche 09 montre le Ramadan ; « Ton mois » garde cette mise en page pour chaque mois. Aucune planche ne montre encore l'emboîtement, un mois clos, la trentième case d'un mois de 29 jours, « Mes mois » ni le lien qui y mène (D-19) : elles sont à dessiner, puis à valider par le décideur.
 
@@ -243,3 +244,108 @@ Le jour va de Maghrib à Maghrib (D-19 ; cahier, sections 4.1 et 4.11) : la soir
 - **À créer.** Ton compte, Code reçu, Ce que ton compte garde, Ta clé de secours, Retrouver tes données, Ajouter ce téléphone, Moi, Mon compte, Mes données, Supprimer mon compte, et le parcours d'arrivée d'une invitation de cordée, qui gagne l'âge et le compte. Mêmes règles que les autres planches : motif Grenade, tutoiement, aucun mot de la colonne « On évite ».
 - **Captures des fiches** : planches 01, 02, 05, 09, 10 et 11. Jamais la 14 dans sa forme actuelle, jamais la 16, jamais l'espace discret ouvert.
 - Après chaque planche validée : reconstruire en français et en anglais, puis copier les PNG dans `design/`.
+
+**Planche proposée par D-21** (14 décembre 2026 ; à valider par le décideur avant le 1er février, P7). Le tableau ci-dessus garde l'état validé jusqu'à l'accord du décideur.
+
+| Fichier | Écran |
+|---|---|
+| `19-cadre-aid.png` | carte de l'Aïd avec le bouton du cadre, et la page 1 du cadre à imprimer |
+
+- **Numéro.** 17 et 18 ont déjà servi : planches du choix du motif, sorties de `design/` le 4 décembre. Les écrans de D-20 n'ont pas encore de numéro.
+- **Taille.** 1600 × 940, au lieu de 390 × 844 ; capture au double, 3200 × 1880 (`node shots.js 2`). Source : un nouveau module `design/source/screens5.js`, ajouté au script `build` de `package.json`, avec une enveloppe propre, comme `00-charte`, qui commence par `<div style="width:1600px;height:940px">` (lu par `shots.js`).
+- **Fond** : Chaux profonde.
+- **À gauche (x 48, y 48)** : l'écran 10 entier, 390 × 844, fond Chaux, dans le motif Grenade.
+  - y 60 : retour.
+  - y 100 : titre « Carte de l'Aïd » (EN « Eid card »), Reem Kufi 600, 30.
+  - y 148 : la carte de la planche 10 (`carteAid()`), réduite à 252 × 448, centrée, rayon 20.
+  - y 620 : bouton principal « Partager ma carte » (EN « Share my card »), 342 × 52.
+  - y 684 : bouton texte « Cadre de l'Aïd à imprimer » (EN « Printable Eid frame »), hauteur 44, souligné, centré.
+  - y 730 : texte secondaire, centré, sur deux lignes (cahier, section 11.1).
+  - y 773 : texte secondaire « deen4parents.app/cadre » (EN « deen4parents.app/frame »), centré.
+- **À droite (x 502)** :
+  - y 56 : légende, Readex Pro 500, 16, Encre douce : « Page 1 sur 3 · A4 paysage, 297 × 210 mm » (EN « Page 1 of 3 · US Letter landscape, 11 × 8.5 in »).
+  - y 102 : la page 1 du cadre, à 3,5 pixels par mm : A4 en français (1040 × 735), Lettre US en anglais (978 × 756). Fond Blanc, ombre d'un filet de 1 point en Chaux profonde.
+  - Dans la place A : un tirage 10 × 15 cm (EN 4 × 6 in) de la carte de la planche 10, image entière, avec ses bandes blanches et un filet Trait autour du tirage.
+  - La place B reste vide. Les lignes restent sans prénom.
+- **Interdit sur la planche** : aucune fausse carte de Deen4kids, aucun prénom, aucun nom de famille.
+- **État au 14 décembre** : construite en français et en anglais ; le PNG français est déjà copié dans `design/`, hors du tableau ci-dessus.
+- **Après validation** : l'ajouter au tableau ci-dessus et au canevas, en français et en anglais. Si le décideur la change : reconstruire en français et en anglais, puis recopier `19-cadre-aid.png` dans `design/`. Si elle est refusée, le PNG sort de `design/`.
+
+### 9.1 Le cadre imprimé
+
+D-21, tranchée le 14 décembre 2026 : un cadre à imprimer, sans version intégrée (cahier, section 11.1). Les mesures et le dessin ci-dessous sont proposés, à figer le 15 janvier. Le PDF n'est pas une planche : un script de `design/source/` le fabrique, et le site le sert. Les textes sont dans le cahier, section 11.1.
+
+**Les trois pages**, en paysage. La zone utile est centrée sur la feuille. Le dessin est le même en A4 et en Lettre US : seules les marges changent.
+
+| Page | Contenu | Zone utile (mm) | Usage |
+|---|---|---|---|
+| 1 | colonne du titre, places A et B | 264 × 190 | toujours imprimée, une fois |
+| 2 | places C et D, sans texte | 232 × 190 | imprimée une fois par paire de cartes en plus |
+| 3 | « Comment faire » | 264 × 190 | à lire, pas à afficher |
+
+| Papier, paysage | Feuille (mm) | Pages 1 et 3 : marges gauche et droite / haut et bas | Page 2 : marges gauche et droite / haut et bas |
+|---|---|---|---|
+| A4 ([ISO 216](https://en.wikipedia.org/wiki/ISO_216)) | 297 × 210 | 16,5 / 10 | 32,5 / 10 |
+| Lettre US ([Letter](https://en.wikipedia.org/wiki/Letter_(paper_size))) | 279,4 × 215,9 | 7,7 / 12,95 | 23,7 / 12,95 |
+
+En points PDF : A4 841,89 × 595,28 ; Lettre US 792 × 612.
+
+**Cotes**, en mm, depuis le coin haut gauche ; « zone » = coordonnées dans la zone utile.
+
+Page 1 :
+
+| Élément | Zone | A4 | Lettre US |
+|---|---|---|---|
+| Zone utile | 0 ; 0 ; 264 × 190 | x 16,5 ; y 10 | x 7,7 ; y 12,95 |
+| Colonne du titre | x 0 à 30 ; textes centrés sur x 15 | x 16,5 à 46,5 | x 7,7 à 37,7 |
+| Place A | x 35 à 145 ; y 6 à 166 | x 51,5 à 161,5 ; y 16 à 176 | x 42,7 à 152,7 ; y 18,95 à 178,95 |
+| Place B | x 151 à 261 ; y 6 à 166 | x 167,5 à 277,5 ; y 16 à 176 | x 158,7 à 268,7 ; y 18,95 à 178,95 |
+| Écart entre deux places | 6 | 6 | 6 |
+| Ligne sous A | x 47 à 133 ; y 178 | x 63,5 à 149,5 ; y 188 | x 54,7 à 140,7 ; y 190,95 |
+| Ligne sous B | x 163 à 249 ; y 178 | x 179,5 à 265,5 ; y 188 | x 170,7 à 256,7 ; y 190,95 |
+| Repère de coupe | x 264 ; y 0 à 4 et 186 à 190 | x 280,5 | x 271,7 |
+
+Page 2 :
+
+| Élément | Zone | A4 | Lettre US |
+|---|---|---|---|
+| Zone utile | 0 ; 0 ; 232 × 190 | x 32,5 ; y 10 | x 23,7 ; y 12,95 |
+| Place C | x 3 à 113 ; y 6 à 166 | x 35,5 à 145,5 ; y 16 à 176 | x 26,7 à 136,7 ; y 18,95 à 178,95 |
+| Place D | x 119 à 229 ; y 6 à 166 | x 151,5 à 261,5 ; y 16 à 176 | x 142,7 à 252,7 ; y 18,95 à 178,95 |
+| Ligne sous C | x 15 à 101 ; y 178 | x 47,5 à 133,5 ; y 188 | x 38,7 à 124,7 ; y 190,95 |
+| Ligne sous D | x 131 à 217 ; y 178 | x 163,5 à 249,5 ; y 188 | x 154,7 à 240,7 ; y 190,95 |
+| Repères de coupe | x 0 et x 232 ; y 0 à 4 et 186 à 190 | x 32,5 et 264,5 | x 23,7 et 255,7 |
+
+Colonne du titre (page 1, dans la zone, centrée sur x 15) :
+
+| Élément | Position | Dessin |
+|---|---|---|
+| Étoile à huit pointes du motif Grenade | y 60 à 74, inscrite dans 14 mm | Encre `#13203A`, pleine ; forme de l'étoile centrale de `design/motifs.json` (deux carrés, l'un tourné de 45° ; section 2) |
+| « Notre » / « Ramadan » | lignes de base y 85 et 91,5 | Reem Kufi 600, 16 pt, Encre, interligne 1,15 |
+| « 1448 » | ligne de base y 103 | Reem Kufi 700, 22 pt, Encre |
+| « Aïd al-Fitr » | ligne de base y 111 | Readex Pro 400, 11 pt, Encre douce `#4D586B` |
+
+Si un mot dépasse 28 mm de large, tout le bloc passe à 14 pt (et « 1448 » à 20 pt). Le bloc est centré en hauteur sur le milieu des places (y 86).
+
+**La frise.** Une fois coupés aux repères, les bords blancs laissent 3 mm de chaque côté. Deux pages bord à bord donnent donc 3 + 3 = 6 mm entre deux places, comme dans une même page. On les assemble avec du ruban adhésif au dos. La page 1 n'a pas de repère à gauche : c'est le début de la frise. Une page 1 fait 26,4 cm, chaque page 2 en ajoute 23,2 : 72,8 cm pour six places.
+
+**Le dessin.**
+- **Fond** : le papier blanc, sans aplat. Le cadre use peu d'encre.
+- **Places** : un filet Trait `#CBD3D0` de 0,3 mm sur le bord. Dans chaque coin, une équerre Encre douce `#4D586B`, à l'intérieur de la place, son bord extérieur sur le coin : bras de 10 mm, épaisseur 0,8 mm, bouts francs. Elle reprend la forme des équerres du motif Grenade, sans couleur de fenêtre.
+- **Lignes pour écrire** : Encre douce, 0,3 mm, 86 mm de long, 12 mm sous la place.
+- **Repères de coupe** : Encre douce, 0,3 mm, 4 mm de long.
+- **Couleurs permises** : Blanc (le papier), Encre, Encre douce, Trait. Aucun rouge. Aucune couleur de fenêtre (section 3, règles). Pas d'Or : il est réservé au filet de reprise.
+- **Ni carreau, ni compteur, ni case à cocher, ni classement.** La seule date est l'année hégirienne 1448.
+- **Polices** : Reem Kufi et Readex Pro, incorporées au PDF. Leur licence OFL le permet ([FAQ OFL, 1.12](https://openfontlicense.org/ofl-faq/)).
+- **Marque** : aucun nom ni logo sur les pages 1 et 2 (proposé). La page 3 porte « Deen4parents · deen4parents.app/cadre ».
+
+**La page 3, « Comment faire ».**
+- Même zone que la page 1 : 264 × 190 mm.
+- Titre « Comment faire » : Reem Kufi 600, 20 pt, Encre, en haut à gauche.
+- Deux colonnes de 124 mm, 16 mm d'écart.
+  - Colonne de gauche : les étapes 1 à 6, Readex Pro 400, 11 pt, interligne 1,4, Encre ; numéros en Readex Pro 600.
+  - Colonne de droite : « Bon à savoir » (Readex Pro 600, 11 pt), puis les cinq mentions, Readex Pro 400, 10 pt, Encre douce.
+- Pied, en bas à gauche, ligne de base y 186 : Readex Pro 400, 9 pt, Encre douce.
+- Aucun texte du PDF sous 9 pt.
+
+**Fabrication** (proposé). Un script `design/source/cadre.js` écrit les trois pages en HTML, en mm (`@page { size: 297mm 210mm; margin: 0 }`, ou 279,4 × 215,9 mm). Il les exporte en PDF avec Playwright (`page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: true })` ; option `tagged` à vérifier sur la version installée), puis réécrit les métadonnées (cahier, section 11.1). Sortie dans `out/cadre/` et `out-en/cadre/`, copiée dans `site/cadre/` et `site/frame/` après validation. `shots.js` ne fait que des PNG.

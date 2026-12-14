@@ -110,7 +110,7 @@ Un seul dépôt, créé sur un compte du décideur.
 | `contenus/` | `corpus.json`, les leçons, les chaînes de l'interface (`fr.json`). |
 | `config/` | `registre.json` (copie du registre, hors de portée de l'agent), le schéma du fichier de configuration public, la clé publique de signature. |
 | `serveur/` | Migrations SQL et fonctions de la cordée. Depuis D-20 : aussi les fonctions du compte, du coffre, des droits du Pass et de la suppression, et les tests pgTAP des droits d'accès (section 15.3). |
-| `site/` | Le site statique : page d'invitation, politique de confidentialité, mentions légales, CGU, « Ce que nous ne faisons pas », `security.txt`. Depuis D-20 : la page web de suppression du compte, exigée par Google Play (section 15.8), et les CGU qui couvrent le compte. |
+| `site/` | Le site statique : page d'invitation, politique de confidentialité, mentions légales, CGU, « Ce que nous ne faisons pas », `security.txt`. Depuis D-20 : la page web de suppression du compte, exigée par Google Play (section 15.8), et les CGU qui couvrent le compte. Depuis D-21 : les pages `cadre/` et `frame/` et leurs 4 PDF fixes (cahier, section 11.1). |
 | `ci/` | Les contrôles automatiques (section 12). |
 
 ### 3.2 Les cibles iOS
@@ -409,6 +409,7 @@ Le mois de l'app est le mois hégirien en cours, et plus seulement le Ramadan (D
 | Programme et leçons (9) | contenus embarqués et paquets signés (section 8) |
 | Cordée et widget (10) | section 6 |
 | Cartes partagées (11) | rendu sur l'appareil → feuille de partage ; aucune requête (EX-PAR-02) |
+| Cadre de l'Aïd (11.1, D-21) | fichier fixe du site ; l'app ouvre l'adresse dans le navigateur du système ; ni requête de l'app, ni code d'impression (EX-PAR-05) |
 | Notifications (13) | planificateur local (section 10.1) |
 | Dates des mois hégiriens, Ramadan et Aïd compris ; annuaire, interrupteurs (5.9, 17, 18) | fichier de configuration public (section 7) ; bornes des mois par le cœur (section 9.1) |
 | Mesure (18) | consoles des stores ; cohorte de bêta ; formulaire prérempli envoyé par l'utilisateur |
@@ -431,6 +432,8 @@ Le mois de l'app est le mois hégirien en cours, et plus seulement le Ramadan (D
 | Tests pgTAP : aucun rôle `anon` ou `authenticated` ne lit ni n'écrit une table | D-20, section 15.3 |
 | Test réseau : aucune requête de la cordée ni du fichier de configuration ne porte de jeton de session ; aucune donnée de la liste « reste sur le téléphone » ne part, même chiffrée | EX-CER-02, D-20, section 15.4 |
 | Vecteurs de test communs du coffre : un bloc écrit par iOS se lit sur Android, et l'inverse ; un bloc rejoué ou échangé est refusé | D-20, section 15.5 |
+| Texte des 4 PDF du cadre de l'Aïd (`pdftotext`) et des pages `cadre` et `frame` dans la recherche des termes interdits, des mots surveillés et des mots de Deen4kids | EX-PAR-08 (D-21) |
+| Contrôle `qpdf` des 4 PDF du cadre : ni formulaire, ni script, ni lien, ni fichier joint ; empreinte SHA-256 du fichier servi égale à celle du fichier validé | EX-PAR-04 (D-21) |
 
 ## 13. Coûts de base
 
@@ -678,6 +681,8 @@ Règle du porteur, le 14 décembre 2026 : « On n'est pas obligé de parler de p
 - **Préalables** : un même éditeur pour les deux apps sur chaque store ; l'accord écrit d'Apple et de Google. Le seul chemin écrit d'Apple pour plusieurs apps est un abonnement auto-renouvelable équivalent dans chaque app ([Apple](https://developer.apple.com/documentation/storekit/offering-a-subscription-across-multiple-apps)) ; tout achat reconnu doit aussi être en vente dans l'app qui le reconnaît (règle 3.1.3(b)). Une question écrite à App Review avant de construire.
 - **Limite.** Qui lit les deux bases avec leurs secrets peut relier un payeur à un foyer, tant que Deen4parents garde le lien entre le bon et le compte. Ce lien est effacé après le délai de remboursement (durée à vérifier). À écrire dans l'AIPD.
 - **À vérifier.** La section 4.2 dit que Deen4kids n'est qu'une app web jusqu'à l'Aïd (ancien dépôt, D-32). Le canevas Deen4kids partagé le 14 décembre 2026 décrit une app mobile Flutter (iPhone, Android). L'écart touche la règle « toujours ouverte » (sections 4.2 et 4.4), pas les comptes.
+
+**Le cadre de l'Aïd (D-21).** Le cadre de l'Aïd nomme Deen4kids sur une page publique, sans lien cliquable, sans identifiant, sans service commun. Rien ne passe d'une app à l'autre (cahier, section 11.1). Que Deen4kids soit une app web ou une app Flutter à l'Aïd (« À vérifier », plus haut) ne change rien au cadre.
 
 ### 15.11 Ce qui sort pour le Ramadan 2027
 

@@ -24,6 +24,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | D-17 | Budget du jour : valeurs et rang dans l'ordre de coupe | suggestion à − 20 % de la ligne de base ; journée de Maghrib à Maghrib si le prototype la valide ; rangs 11 et 12 de l'ordre de coupe | décideur | 18 décembre | **tranchée le 4 décembre** |
 | D-10 | Cordée au lancement ou en mise à jour | au lancement si l'AIPD est prête avant la première soumission iOS, sinon en mise à jour ; depuis D-20, AIPD de toute l'app avant P4 (proposé) | décideur, juriste | 4 janvier | ouverte |
 | D-16 | Motif du carreau | Grenade seul, sans choix pour l'utilisateur ; icône et logo en Grenade | décideur | 8 janvier | **tranchée le 4 décembre** |
+| D-21 | Œuvre commune parent et enfants à la fin du Ramadan | « Cadre 2027, puis intégré » (agent) | décideur | principe : 14 décembre ; textes et mesures : 15 janvier | **tranchée le 14 décembre : « Cadre à imprimer seulement »** ; mise en œuvre proposée, à trancher |
 | D-9 | Formule payante | Pass de 60 jours, « paie ce que tu peux » | décideur | 25 janvier | ouverte |
 | D-7 | Partenariat Mawaqit | prendre contact, sans en dépendre | décideur | sans échéance bloquante | ouverte |
 | D-15 | Étude volontaire après le Ramadan | oui, avec une équipe universitaire | décideur | 25 janvier pour la prise de contact | ouverte |
@@ -350,7 +351,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   - **Calendrier** : environ 2 à 3 semaines d'agent en plus, sur environ 5 (à vérifier). Faisable pour le Ramadan 2027 en version minimale (un seul téléphone actif, sans forfait « all » ni passkey), si les questions 1 à 12 sont tranchées avant le 18 décembre.
   - **Coût** : environ 35 à 45 USD par mois jusqu'à 10 000 utilisateurs (calcul ; `architecture.md`, section 13).
   - **Perte** : le coffre est perdu si la personne perd tout ; personne ne peut l'aider.
-- **À trancher** (recommandation entre parenthèses). Les 29 questions sont dans `recherche/comptes-deen4parents.md`, section « À trancher par le porteur ». Avant le 18 décembre :
+- **À trancher** (recommandation entre parenthèses). Les 29 questions sont dans `recherche/comptes-deen4parents.md`, section « À trancher par le porteur ». Avant le 18 décembre (questions 1 à 12 toutes tranchées le 14 décembre ; la question 4 découle de la question 1) :
   1. Un seul compte pour les deux apps, ou deux comptes séparés ? **Tranchée le 14 décembre : deux comptes séparés** (choix du décideur, comme recommandé, contre « un seul compte »). Chaque app a son compte, sa base et son organisation Supabase ; le forfait « all » passe en 2.0 par un bon signé, à usage unique, qui va de Deen4parents vers Deen4kids par le téléphone (`recherche/comptes-deen4parents.md`, « Deux comptes séparés »).
   2. Adresse e-mail et code, ou compte sans adresse créé en silence ? **Tranchée le 14 décembre : adresse e-mail et code à 6 chiffres** (choix du décideur, comme recommandé, contre « compte sans adresse »). Le compte sans adresse reste le repli si Apple refuse au titre de 5.1.1(v).
   3. Fournisseur de courriel ? **Tranchée le 14 décembre : Scaleway Transactional Email** (choix du décideur, comme recommandé, contre Resend, le service de Deen4kids), sous réserve de vérifier par écrit le lieu des données avant de signer. Resend garde métadonnées et journaux aux États-Unis ([Resend](https://resend.com/docs/dashboard/domains/regions)).
@@ -361,12 +362,60 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   8. CryptoKit seul sur iOS, ou libsodium aussi ? **Tranchée le 14 décembre : CryptoKit seul sur iOS** pour le coffre et le transfert (choix du décideur, comme recommandé, contre « ajouter libsodium »). Reste à vérifier : si la cordée et l'export peuvent passer au système, et ce que SQLCipher demande pour la conformité à l'export.
   9. Qui dépose la déclaration ANSSI, et quand ? **Tranchée le 14 décembre : le porteur la dépose lui-même, d'ici le 16 décembre**, en ligne, avec une demande d'attestation anticipée (choix du décideur, comme recommandé, contre « la SARL, plus tard »). Elle couvre la cordée, SQLCipher et le coffre. À refaire au nom de la SARL après le transfert (D-4, ajustement 10).
   10. Place du compte dans l'ordre de coupe R7, et repli s'il n'est pas prêt à P4 ? **Tranchée le 14 décembre : compte minimal dans le socle, jamais coupé ; repli accepté par le porteur.** Si le compte, l'AIPD ou l'avis du juriste n'est pas prêt le 8 janvier (P4), le socle part sans compte, et le compte arrive dans une mise à jour avant le 20 janvier (P5). Exception temporaire à D-20, acceptée d'avance par le décideur (choix du décideur, comme recommandé, contre « attendre le compte »).
-  11. D-10 : AIPD de toute l'app avant P4 ? (oui)
-  12. D-12 : calculer des indicateurs à partir des comptes ? (non ; seulement des totaux techniques)
+  11. D-10 : AIPD de toute l'app avant P4 ? **Tranchée le 14 décembre : oui, AIPD de toute l'app avant P4**, avec le juriste et l'outil PIA de la CNIL, commencée cette semaine (choix du décideur, comme recommandé, contre « seulement la cordée »). Sans elle le 8 janvier : aucun compte réel, et le repli de la question 10 s'applique.
+  12. D-12 : calculer des indicateurs à partir des comptes ? **Tranchée le 14 décembre : non.** Seulement des totaux techniques, sans personne derrière (nombre de comptes, de Pass, erreurs du serveur) ; aucun suivi de qui revient ni quand (choix du décideur, comme recommandé, contre « des indicateurs d'usage »).
 
   Puis, parmi les autres : noms « Mon cap » et « Mon choix », et EX-HAB-04 réécrite (oui, avant les captures de P4) ; phrase neutre en fin de fiche et mots-clés sans terme sensible (oui, P3) ; mentions génériques de classification (oui, P3) ; App Privacy pour le coffre (demander à Apple ; sans réponse avant P4, ne pas déclarer le coffre, avec l'avis du juriste) ; un seul téléphone actif en V1 (oui). Et la lecture de la précision ci-dessus : les deux règles ensemble (à confirmer par le porteur).
 - **Pas tranché, et pas pris ici : retirer les modules discrets de l'app.** Ce serait une décision produit. Recommandation : non ; le chiffrement et la discrétion suffisent. L'option ne redevient utile que si Apple refuse au titre de 5.1.1(ix) ou de la classification.
 - **Fichiers.** Reporté le 14 décembre dans ce fichier (D-2, D-3, D-4, D-9, D-10, D-11, D-12, D-14, D-15, D-17, D-18, D-19) et dans `architecture.md` (sections 1, 2, 3, 4.1, 4.3, 6, 7, 9, 9.1, 10, 11 à 14, et nouvelle section 15). Reporté aussi le même jour (la décision telle quelle, le moyen en « proposé ») : `AGENTS.md` (sections 2, 3, 4.1, 4.2, 5), `cahier-des-charges.md` (dont les nouvelles sections 7.9 et 16.4, EX-DIS et EX-CPT), `registre-des-modeles.md` (entrées RM-CPT, RM-KS-06), `risques.md` (R2, R5, R7 à R9 revus ; R11 à R17 ajoutés), `lancement.md`, `charte.md`, `profil-du-projet.md` et `design/video/README.md`. Restent à faire, à part : une note D-20 en tête de `recherche/conformite-securite.md` et `recherche/flou-nudite.md` ; les textes des planches 06, 13 et 14 et leurs sources (`design/source/`), les nouveaux écrans du compte, le canevas ; `README.md` (liste des fichiers). Fait le 14 décembre : la phrase « Nothing leaves your phone » retirée de la vidéo anglaise (sans nouvelle prise de voix), et le renommage en « Deen4parents » (documents, planches, canevas ; le fichier d'étude s'appelle maintenant `recherche/comptes-deen4parents.md`).
+
+### D-21. Œuvre commune de l'Aïd : un cadre à imprimer
+
+- **Question du porteur, le 14 décembre 2026, mot pour mot.** « Mais est-ce qu'à la fin du mois ils peuvent imprimer une œuvre commune ? »
+- **Contexte.** Deen4parents fait une carte de l'Aïd pour la personne (cahier, section 11 ; écran 10). Deen4kids fait une carte de l'Aïd par enfant (« a grandi en patience »), que le parent montre à l'écran ou imprime (canevas de Deen4kids, écran M5). Les deux apps ont deux comptes séparés et aucun lien technique (D-20, question 1 ; `AGENTS.md` 4.2). Aucun document ne décrivait d'impression.
+- **Question posée au porteur.** « Œuvre commune parent et enfants à la fin du Ramadan : que fait-on ? »
+- **Options.**
+  - « Cadre 2027, puis intégré » : la recommandation de l'agent.
+  - « Cadre à imprimer seulement ».
+  - « Pas d'œuvre commune ».
+- **Décision du 14 décembre 2026 : « Cadre à imprimer seulement ».** Une page à imprimer, où l'on assemble à la main la carte de l'Aïd de l'adulte et celles des enfants. « Cadre 2027, puis intégré » et « Pas d'œuvre commune » sont écartées.
+- **Ce qui est tranché.**
+  - Aucune version intégrée : ni pour l'Aïd 2027, ni prévue ensuite.
+  - Aucun échange de données entre Deen4parents et Deen4kids.
+  - Rien ne change dans Deen4kids.
+  - Les cartes s'assemblent à la main, sur papier.
+- **Lecture retenue par l'agent principal** (le porteur peut la corriger). « Seulement » veut dire : un fichier fixe, sans code d'impression ni de PDF dans l'app. Un jury a comparé deux propositions : une feuille fabriquée par l'app (59 sur 80) et un cadre fixe, sans code (60 sur 80). Le cadre fixe sert de base : il suit la décision à la lettre, coûte 0,5 jour dans l'app Deen4parents, sur iOS et Android, et ne dépend pas de l'ordre de coupe. Il reprend de l'autre proposition les textes neutres de l'app, la règle de discrétion et les tests.
+- **Le moyen proposé, à trancher** (détail : cahier, section 11.1 ; `charte.md`, section 9.1 ; planche 19).
+  - Un PDF fixe de trois pages, le même pour tout le monde, en paysage, en A4 et en Lettre US, en français et en anglais. Page 1 : le titre et deux places. Page 2 : deux places de plus. Page 3 : « Comment faire ».
+  - Une place mesure 110 × 160 mm. Elle reçoit un tirage photo 10 × 15 cm de n'importe quelle carte, image entière. Une carte A6 y tient aussi.
+  - Plus de deux cartes : une page 2 par paire. Les pages se coupent aux repères et forment une frise.
+  - Le fichier est sur `deen4parents.app/cadre` (`/frame` en anglais). Dans l'app, un bouton texte de l'écran 10, « Cadre de l'Aïd à imprimer », ouvre cette adresse dans le navigateur.
+  - Aucune place ne dit « parent » ni « enfant ». Aucun prénom n'entre dans l'app : on l'écrit à la main sous la carte.
+- **Ce qui ne change pas.**
+  - La carte de l'Aïd et ses règles (EX-PAR-01 à 03, EX-FEN-08, EX-MOT-03).
+  - L'inventaire des données (cahier, section 16.2) : le cadre n'ajoute aucune donnée.
+  - L'ordre de coupe : le cadre n'a pas de rang ; le bouton suit la carte (rang 8).
+  - Deen4kids : son code, ses écrans, ses textes et ses données.
+- **Ce que la décision coûte.**
+  - Environ 4 jours d'agent, dont 0,5 dans l'app Deen4parents, sur iOS et Android. Rien dans Deen4kids.
+  - Pour la famille, chaque carte passe par un tirage photo 10 × 15 cm. Sans code, l'app ne règle pas la taille d'impression : une carte imprimée en pleine page n'entre dans aucune place.
+  - La carte de l'adulte montre ses fenêtres non tenues en contour, sous les yeux des enfants. Elle est faite pour être partagée (EX-PAR-01), et c'est la personne qui choisit de l'imprimer.
+- **À trancher** (recommandation entre parenthèses). Avant le 15 janvier :
+  1. Le nom pour l'utilisateur : « Cadre de l'Aïd », EN « Eid frame » (oui ; le « réseau de cadres » du motif reste un mot de la charte, absent de l'interface).
+  2. La forme : une frise de feuilles à deux places de 110 × 160 mm, ou une feuille unique à six petites places (la frise ; la feuille unique demande un ordinateur pour réduire chaque carte).
+  3. La consigne principale : un tirage photo 10 × 15 cm, image entière (oui ; repli « Échelle » sur ordinateur, ou capture d'écran).
+  4. Le titre imprimé : « Notre Ramadan · 1448 · Aïd al-Fitr » (oui). « Aïd moubarak » seulement après avis du référent religieux et entrée au corpus (`AGENTS.md` 4.3 ; cahier, section 14).
+  5. Nommer Deen4kids sur la page et à la page 3 du PDF, par son nom seul, sans lien (oui).
+  6. Les adresses `deen4parents.app/cadre` et `/frame` (oui).
+  7. La mention sur les prénoms : « Garde-le à la maison, hors des réseaux sociaux. Pour les cartes des enfants, évite les services de tirage en ligne. » (la garder).
+  8. L'année imprimée, 1448 (oui ; un fichier par an, refait depuis la source).
+  9. Les couleurs du dessin : Encre, Encre douce et Trait (oui ; pas d'Or, réservé au filet de reprise).
+  10. La planche 19, avec les libellés « Carte de l'Aïd » et « Partager ma carte », qui n'existent encore nulle part (à valider avant le 1er février, P7).
+  11. La place du bouton si la carte s'ouvre ailleurs que sur l'écran 10 (le bouton suit la carte ; question ouverte de D-19).
+  12. La page reste en ligne si le rang 8 est coupé (oui, sans la mention de Deen4parents dans le chapeau).
+  13. Les six questions à l'équipe de Deen4kids (cahier, section 11.1), des informations seulement (les envoyer cette semaine ; réponse avant le 15 janvier).
+  14. La mise en ligne de la page et des PDF (au plus tard le 27 février, J20 ; aucune mise en avant avant la vague des cartes, S14).
+- **Fichiers.** Reporté le 14 décembre : `cahier-des-charges.md` (sections 7.9, 11.1, 12.1 et 19) ; `charte.md` (sections 8 et 9) ; `architecture.md` (`site/`, CI, tableau des flux, section 15.10) ; `risques.md` (R7, R17) ; `lancement.md` (S10, S12, S14, section 6) ; `AGENTS.md` 4.2 ; `README.md`. Fait aussi le 14 décembre, à valider : la planche 19 (`design/source/screens5.js`, `package.json`, `README.md`), construite en français et en anglais ; le PNG français est dans `design/`, hors du tableau des planches validées (`charte.md`, section 9). Restent à faire : `design/source/cadre.js` (les 4 PDF), les pages `cadre` et `frame` du site, et la planche 19 au canevas, en français et en anglais, après validation.
 
 ## 3. Journal des décisions
 
@@ -402,5 +451,8 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | 2026-12-14 | D-20 | Question 8 : CryptoKit seul sur iOS pour le coffre et le transfert, sans libsodium ; cordée, export et SQLCipher à vérifier. | décideur | D-20, question 8 ; `recherche/comptes-deen4parents.md` |
 | 2026-12-14 | D-20 | Question 9 : le porteur dépose la déclaration de chiffrement à l'ANSSI d'ici le 16 décembre, avec une demande d'attestation anticipée. | décideur | D-20, question 9 ; `recherche/comptes-deen4parents.md` |
 | 2026-12-14 | D-20 | Question 10 : compte minimal dans le socle ; s'il n'est pas prêt le 8 janvier, le socle part sans compte et le compte suit avant le 20 janvier (exception temporaire à D-20, acceptée d'avance). | décideur | D-20, question 10 ; `recherche/comptes-deen4parents.md` |
+| 2026-12-14 | D-20 | Question 11 : AIPD de toute l'app avant P4 (8 janvier), et plus seulement de la cordée ; sans elle, repli de la question 10. | décideur | D-20, question 11 ; `recherche/comptes-deen4parents.md` |
+| 2026-12-14 | D-20 | Question 12 : aucun indicateur d'usage calculé à partir des comptes ; seulement des totaux techniques. | décideur | D-20, question 12 ; `recherche/comptes-deen4parents.md` |
+| 2026-12-14 | D-21 | Œuvre commune de l'Aïd : « Cadre à imprimer seulement ». Une page à imprimer où l'on assemble à la main la carte de l'Aïd de l'adulte et celles des enfants ; aucune version intégrée, aucun échange de données avec Deen4kids, rien de changé dans Deen4kids ; au lieu de « Cadre 2027, puis intégré » recommandé par l'agent ; « Pas d'œuvre commune » écarté. | décideur | D-21 ; cahier 7.9, 11.1, 12.1 et 19 ; `charte.md` 8 et 9 ; architecture (site, CI, flux, 15.10) ; risques R7 et R17 ; `lancement.md` S10, S12, S14 et section 6 ; `AGENTS.md` 4.2 ; planche 19, proposée (`design/source/screens5.js`) |
 | 2026-12-04 | D-16 | Motif par défaut : Grenade, puis Grenade seul, sans choix pour l'utilisateur ; icône et logo en Grenade ; Fès, Séville et Bursa en réserve. | décideur | cahier 4.10, 12 et 16.2, `charte.md` 2, 2.1, 7 et 9, risques R7, `AGENTS.md` 4.5, `design/` (planches redessinées, 17 et 18 retirées, `motifs.json`) |
 | 2026-12-04 | D-17 | Budget suggéré à − 20 % ; journée de Maghrib à Maghrib, repli à minuit si le prototype échoue ; rangs 11 et 12 de l'ordre de coupe. | décideur | cahier 7.8, registre (RM-BUD-02, RM-BUD-08), architecture 4.2, risques section 4, note de statut de `recherche/temps-ecran-objectifs.md` |

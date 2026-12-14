@@ -57,6 +57,7 @@ Les commandes sont à créer à l'initialisation du dépôt avec ces noms ; `<Pr
 - Aucune donnée personnelle dans les journaux, même en développement : ni habitude, ni horaire de prière déclaré, ni pseudonyme, ni contenu de l'espace discret, ni adresse e-mail, ni code de connexion, ni jeton de session, ni clé.
 - La table partagée (App Group, SharedPreferences) ne contient aucune donnée sensible, ni jeton de session, ni identifiant de compte, ni adresse e-mail.
 - **Cloisonnement avec Deen4kids.** Deux comptes séparés (D-20, question 1, tranchée le 14 décembre 2026) : tu ne crées aucun lien avec Deen4kids : ni identifiant, ni session, ni table, ni clé, ni domaine, ni groupe d'apps ou de trousseau, ni service tiers commun. Le compte ne cherche pas si Deen4kids est installée ; seule l'exemption du verrou la reconnaît, sur le téléphone (cahier, section 5.7).
+- **Cadre de l'Aïd [D-21].** Le bouton de l'écran 10 ouvre une adresse fixe du site dans le navigateur du système. Tu n'écris ni code d'impression ni code de PDF pour le cadre, et tu n'ajoutes aucun paramètre à l'adresse (cahier, section 11.1).
 - Aucune clé secrète dans le code ni dans le dépôt. Les secrets vivent dans le coffre du service de build.
 
 ### 4.3 Contenus religieux

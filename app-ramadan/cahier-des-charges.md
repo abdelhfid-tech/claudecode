@@ -723,7 +723,7 @@ Le mot n'apparaît qu'une fois que la personne a choisi d'ouvrir cet écran. **[
 
 | ID | Exigence | Test |
 |---|---|---|
-| EX-DIS-01 | Aucun texte public ne nomme le porno ni l'alcool : nom, sous-titre, mots-clés, description, captures, notes de version, site, politique de confidentialité, page « Ce que nous ne faisons pas », page de suppression. Seule reste la mention générique de la classification, imposée par les stores. | Recherche automatique des mots surveillés dans les fichiers des fiches et du site, en CI ; revue des captures avant chaque soumission. |
+| EX-DIS-01 | Aucun texte public ne nomme le porno ni l'alcool : nom, sous-titre, mots-clés, description, captures, notes de version, site, politique de confidentialité, page « Ce que nous ne faisons pas », page de suppression, page et PDF du cadre de l'Aïd. Seule reste la mention générique de la classification, imposée par les stores. | Recherche automatique des mots surveillés dans les fichiers des fiches et du site, en CI ; revue des captures avant chaque soumission. |
 | EX-DIS-02 | Les achats ont un nom, un identifiant et une description neutres. | Revue des fiches d'achat dans App Store Connect et la console Play : aucun mot surveillé. |
 | EX-DIS-03 | Les courriels du compte sont neutres et impersonnels : ni « tu » ni « vous », aucune habitude, aucun module, aucune prière nommés ; ni image chargée à distance, ni suivi des ouvertures et des clics ; aucun ne parle de la clé de secours. | Revue des modèles. Ouverture d'un courriel de test : aucune requête vers un serveur d'images ou de suivi. |
 | EX-DIS-04 | Aucun mot surveillé dans ce que le serveur ou le système peut lire : tables, colonnes, valeurs, chemins d'API, fonctions, identifiants de produits, liens profonds, identifiants d'extensions et de groupes d'apps, catégories de notifications, modèles de courriels, fichiers des fiches. | Test en CI qui cherche les mots surveillés dans ces fichiers et fait échouer le build. |
@@ -885,6 +885,126 @@ Les carreaux suivent chaque mois hégirien (section 4.11), mais seule la carte d
 | EX-PAR-02 | La génération d'une carte n'émet aucune requête réseau. | Mode avion : la carte se génère et la feuille de partage s'ouvre. |
 | EX-PAR-03 | En V1, aucun mois autre que le Ramadan n'a de carte de partage. | Revue de « Ton mois » hors Ramadan et des mois clos autres que le Ramadan dans « Mes mois » : aucun bouton de partage. |
 
+### 11.1 Cadre de l'Aïd à imprimer [D-21]
+
+**Décision du 14 décembre 2026 : « Cadre à imprimer seulement » [D-21].** Le porteur a demandé : « Mais est-ce qu'à la fin du mois ils peuvent imprimer une œuvre commune ? ». Il a choisi une page à imprimer, où l'on assemble à la main la carte de l'Aïd de l'adulte et celles des enfants. Aucune version intégrée, ni pour l'Aïd 2027, ni prévue ensuite. Aucun échange de données entre Deen4parents et Deen4kids. Rien ne change dans Deen4kids. Les options « Cadre 2027, puis intégré » (recommandée par l'agent) et « Pas d'œuvre commune » sont écartées.
+
+**Statut.** Le principe est décidé. Tout le reste de cette section est **proposé, à trancher** avant le 15 janvier (`decisions.md`, D-21, points 1 à 14).
+
+Le cadre de l'Aïd est une page à imprimer. On y colle à la main sa carte de l'Aïd, les cartes des enfants faites avec Deen4kids, celles de proches, des dessins ou des photos. C'est une option, jamais une étape.
+
+- Un PDF fixe, le même pour tout le monde, sur `deen4parents.app/cadre` (en anglais `/frame`). L'app ne le fabrique pas et ne l'imprime pas.
+- Trois pages en paysage, en A4 et en Lettre US : page 1, le titre et deux places ; page 2, deux places ; page 3, « Comment faire ».
+- Une place mesure 110 × 160 mm. Elle reçoit un tirage photo 10 × 15 cm d'une carte, image entière. Plus de cartes : une page 2 par paire, et les pages forment une frise.
+- Aucune place n'a d'étiquette. Aucun prénom n'entre dans l'app : on l'écrit à la main.
+- Aucun lien technique avec Deen4kids, et rien ne change dans Deen4kids. La page nomme Deen4kids, sans lien cliquable.
+- Seule entrée dans l'app : le bouton texte « Cadre de l'Aïd à imprimer », sur l'écran 10, sous le bouton de partage.
+- Mise en page et dessin : `charte.md`, section 9.1 ; planche 19. Textes : plus bas.
+
+**Ce qui est exclu.**
+- L'app ne compose aucune image, ne fabrique aucun PDF et n'appelle aucune fonction d'impression pour le cadre.
+- Rien ne passe entre Deen4parents et Deen4kids : ni identifiant, ni lien profond, ni QR code, ni import d'image, ni service commun (EX-CPT-20 ; `AGENTS.md` 4.2).
+- Aucune donnée d'enfant dans Deen4parents : ni champ, ni prénom, ni âge.
+- Aucune étape imposée : ni notification, ni étape d'accueil, ni rappel, ni pastille.
+- Aucun achat : le cadre est gratuit, comme la carte (section 19).
+- Aucune donnée nouvelle, aucune requête réseau de l'app, aucune permission nouvelle. L'inventaire (section 16.2) ne change pas.
+
+**Pourquoi un tirage photo 10 × 15 cm.** Sans code, l'app ne règle pas la taille d'impression. La carte de l'Aïd est en 9:16 : imprimée « ajustée à la page » sur A4, elle mesure environ 160 × 285 mm et n'entre dans aucune place. Le 10 × 15 cm, ou 4 × 6 in, est le format photo le plus courant ([PetaPixel](https://petapixel.com/how-big-is-a-4x6-photo/) ; [Wikipédia](https://en.wikipedia.org/wiki/Photo_print_sizes)), sur une imprimante ou à une borne en magasin. Tirée en 10 × 15 cm, image entière, la carte de Deen4parents mesure 84,4 × 150 mm, avec une bande blanche de chaque côté, et elle se lit encore. Le piège est le recadrage : en mode « remplir », une borne coupe environ 14 mm en haut et en bas, et le titre et le pied disparaissent. D'où la consigne « image entière, sans recadrage ». Le format de la carte de Deen4kids n'est écrit nulle part : la place est une taille maximale, pas la forme d'une carte précise (questions à l'équipe de Deen4kids, plus bas).
+
+**Dans l'app, écran 10.**
+- **Où** : sous le bouton « Partager ma carte », le bouton texte « Cadre de l'Aïd à imprimer », puis deux textes secondaires. Composants existants seulement (`charte.md`, section 5).
+- **Quand** : dès que la carte existe, au Maghrib qui ouvre Chawwal. Le bouton suit la carte là où elle s'ouvrira ensuite (question ouverte plus haut ; D-19).
+- **Geste** : le bouton ouvre le navigateur du système (`Link` ou `openURL` en SwiftUI ; `Intent.ACTION_VIEW` sur Android). Aucune vue web dans l'app. L'adresse est fixe et suit la langue de l'app : `https://deen4parents.app/cadre` ou `https://deen4parents.app/frame`. Ni paramètre, ni identifiant, ni `#`.
+- **Nulle part ailleurs** : ni l'accueil, ni une notification, ni un rappel, ni « Mes mois », ni un écran d'achat.
+- **Hors ligne** : la carte se génère et se partage comme avant (EX-PAR-02). L'adresse reste écrite en clair, pour la taper plus tard, par exemple sur un ordinateur. Le navigateur affiche sa propre erreur ; l'app n'affiche aucune erreur et ne met rien en attente.
+- **Sans compte, sans session** : le bouton marche aussi si le socle part sans compte (D-20, question 10).
+- Les textes de l'écran 10 ne parlent ni d'enfant ni de famille : la personne n'a pas forcément d'enfant.
+
+| Rôle | FR | EN |
+|---|---|---|
+| Bouton texte | Cadre de l'Aïd à imprimer | Printable Eid frame |
+| Texte secondaire | Pour coller ta carte à côté d'autres cartes, de photos ou de dessins. | To glue your card next to other cards, photos or drawings. |
+| Texte secondaire (adresse) | deen4parents.app/cadre | deen4parents.app/frame |
+| Indication VoiceOver et TalkBack | Ouvre une page web. | Opens a web page. |
+| Titre de l'écran (absent jusqu'ici, à valider avec la planche 19) | Carte de l'Aïd | Eid card |
+| Bouton principal (absent jusqu'ici, à valider avec la planche 19) | Partager ma carte | Share my card |
+
+**Le PDF.** Page 1, colonne du titre : « Notre », « Ramadan », « 1448 », « Aïd al-Fitr » (EN « Our », « Ramadan », « 1448 », « Eid al-Fitr »). Sous chaque place des pages 1 et 2 : une ligne, sans mot. Page 2 : aucun texte. Page 3 :
+
+| Élément | FR | EN |
+|---|---|---|
+| Titre | Comment faire | How to |
+| Étape 1 | Imprime la page 1 en taille réelle (100 %), en paysage. | Print page 1 at actual size (100%), in landscape. |
+| Étape 2 | Pour chaque paire de cartes en plus, imprime une page 2. | For every two extra cards, print one page 2. |
+| Étape 3 | Imprime chaque carte en photo 10 × 15 cm, image entière, sans recadrage : sur ton imprimante ou à une borne photo en magasin. | Print each card as a 4 × 6 in (10 × 15 cm) photo, whole picture, no cropping: on your printer or at a photo kiosk in a store. |
+| Étape 4 | Colle une carte par place, dans l'ordre que tu veux. | Glue one card in each space, in any order. |
+| Étape 5 | Écris un prénom sous chaque carte, si tu veux. | Write a name under each card, if you like. |
+| Étape 6 | Pour une seule longue frise, coupe les bords blancs le long des petits traits. Puis assemble les pages bord à bord, avec du ruban adhésif au dos. | For one long frieze, trim the white edges along the small marks. Then join the pages edge to edge, with tape on the back. |
+| Intertitre | Bon à savoir | Good to know |
+| Mention 1 | Une place peut rester vide, ou recevoir un dessin, une photo de l'Aïd ou un mot. | A space can stay empty, or hold a drawing, an Eid photo or a note. |
+| Mention 2 | Ta carte Deen4parents : enregistre-la en image depuis le bouton de partage, puis imprime-la en 10 × 15 cm. | Your Deen4parents card: save it as an image from the share button, then print it as a 4 × 6 in photo. |
+| Mention 3 | Les cartes de l'Aïd des enfants s'impriment depuis Deen4kids. Les deux apps restent séparées : rien ne passe de l'une à l'autre. | Children's Eid cards are printed from Deen4kids. The two apps stay separate: nothing passes from one to the other. |
+| Mention 4 | Une carte ne sort qu'en pleine page ? Sur un ordinateur, réduis-la avec le réglage « Échelle ». Sur un téléphone, fais une capture d'écran de la carte, recadre-la, puis imprime-la en 10 × 15 cm. | A card only prints full page? On a computer, shrink it with the Scale setting. On a phone, take a screenshot of the card, crop it, then print it as a 4 × 6 in photo. |
+| Mention 5 | Une fois les cartes collées, le cadre porte des prénoms. Garde-le à la maison, hors des réseaux sociaux. Pour les cartes des enfants, évite les services de tirage en ligne. | Once the cards are glued on, the frame shows first names. Keep it at home, off social media. For the children's cards, avoid online photo services. |
+| Pied | Deen4parents · deen4parents.app/cadre | Deen4parents · deen4parents.app/frame |
+
+Si l'écran M5 de Deen4kids n'est pas en ligne le 27 février, la mention 3 devient : « Les cartes des enfants peuvent être des dessins faits pour l'Aïd. » (EN « Children's cards can be drawings made for Eid. »). Le PDF et la page se refont sans mise à jour de l'app.
+
+| Élément | FR | EN |
+|---|---|---|
+| Fichier A4 | cadre-aid-1448-a4.pdf | eid-frame-1448-a4.pdf |
+| Fichier Lettre US | cadre-aid-1448-lettre.pdf | eid-frame-1448-letter.pdf |
+| Titre du PDF | Cadre de l'Aïd 1448 | Eid frame 1448 |
+| Langue du PDF | fr | en |
+| Créateur | Deen4parents | Deen4parents |
+| Auteur | aucun | none |
+
+**La page web** (`deen4parents.app/cadre`, `deen4parents.app/frame`). Publique : ni connexion, ni formulaire, ni adresse e-mail. Domaine de Deen4parents seulement : aucune police, aucun script, aucune mesure d'audience d'un tiers, aucun cookie, aucun lien cliquable vers Deen4kids. En ligne au plus tard le samedi 27 février 2027 (J20), sans mise en avant avant la vague des cartes (`lancement.md`, S14).
+
+| Élément | FR | EN |
+|---|---|---|
+| Titre de l'onglet | Le cadre de l'Aïd · Deen4parents | The Eid frame · Deen4parents |
+| Titre | Le cadre de l'Aïd | The Eid frame |
+| Chapeau | Une page à imprimer pour réunir les cartes de l'Aïd de la famille : la tienne, faite avec Deen4parents, celles des enfants, faites avec Deen4kids, ou celles de tes proches. Tu colles les cartes et tu écris les prénoms à la main. | A page to print that brings your family's Eid cards together: yours, made with Deen4parents, the children's, made with Deen4kids, or those of people close to you. You glue the cards on and write the names by hand. |
+| Phrase | Le fichier est le même pour tout le monde. Il ne contient aucune donnée. Aucun compte n'est demandé. | The file is the same for everyone. It holds no data. No account is needed. |
+| Premier bouton | Télécharger le cadre · A4 (PDF, 3 pages) | Download the frame · US Letter (PDF, 3 pages) |
+| Second bouton | Télécharger le cadre · Lettre US (PDF, 3 pages) | Download the frame · A4 (PDF, 3 pages) |
+| Aide au choix | A4 : la plupart des pays. Lettre US : États-Unis, Canada, Mexique. | US Letter: United States, Canada, Mexico. A4: most other countries. |
+| Intertitre | Ce qu'il te faut | What you need |
+| Liste, 1 | La page 1 imprimée en taille réelle (100 %), et une page 2 pour chaque paire de cartes en plus. | Page 1 printed at actual size (100%), plus one page 2 for every two extra cards. |
+| Liste, 2 | Un tirage photo 10 × 15 cm de chaque carte, image entière, sans recadrage. | A 4 × 6 in (10 × 15 cm) photo print of each card, whole picture, no cropping. |
+| Liste, 3 | De la colle en bâton, et du ruban adhésif pour assembler les pages. | A glue stick, and tape to join the pages. |
+| Mesure | Chaque place mesure 11 × 16 cm. Elle reçoit aussi une carte A6. | Each space is 110 × 160 mm (4.3 × 6.3 in). It also takes an A6 card. |
+| Intertitre | Comment faire | How to |
+| Étapes | les étapes 1 à 6 de la page 3, mot pour mot | steps 1 to 6 of page 3, word for word |
+| Intertitre | Bon à savoir | Good to know |
+| Mentions | les mentions 1 à 5 de la page 3, mot pour mot | notes 1 to 5 of page 3, word for word |
+| Image | aperçu de la page 1, places vides, sans prénom ; texte de remplacement « Aperçu de la page 1 : un titre et deux places vides. » | preview of page 1, empty spaces, no names; alt text "Preview of page 1: a title and two empty spaces." |
+
+L'ordre des boutons suit la langue : A4 d'abord en français, Lettre US d'abord en anglais. Si le rang 8 de l'ordre de coupe est coupé (pas de carte de l'Aïd cette année ; `risques.md`, R7), la page reste en ligne et le chapeau perd « la tienne, faite avec Deen4parents, » ; « tes proches » devient « proches » : « … celles des enfants, faites avec Deen4kids, ou celles de proches. ». En anglais, « yours, made with Deen4parents, » disparaît.
+
+**Questions à l'équipe de Deen4kids** (`decisions.md`, D-21, point 13). Des informations seulement : la décision exclut tout changement dans Deen4kids. À envoyer cette semaine, réponse avant le 15 janvier.
+1. Quand on touche « Imprimer la carte », ou qu'on ouvre le PDF du kit imprimable, quelle est la taille de la carte imprimée, en mm, sur A4 et sur Lettre US ? En hauteur ou en largeur ? Combien de cartes par feuille ?
+2. La carte a-t-elle un fond jusqu'au bord, une marge blanche, des traits de coupe ? Quelles couleurs ?
+3. Que porte exactement la carte imprimée (titre, prénom, « a grandi en … », « Aïd moubarak », « Famille [Nom] », logo) ? Où sont le prénom et la qualité, la zone à ne jamais couper ?
+4. Peut-on enregistrer la carte comme image ? « Montrer à [prénom] » affiche-t-il la carte seule, en plein écran ?
+5. L'écran M5 sera-t-il en ligne à l'Aïd 2027, en 1.0 ou en 1.1 (repli AR-19 de Deen4kids) ? Deen4kids est-elle une app web ou une app Flutter à l'Aïd (`architecture.md`, sections 4.2 et 15.10) ? L'impression marche-t-elle depuis un iPhone ?
+6. Le format de la carte est-il figé au gel du 14 janvier ?
+
+Si la carte de Deen4kids est en largeur et plus large que 110 mm : une « page 2 bis » en hauteur, avec deux places de 160 × 110 mm (proposé, seulement si la réponse l'exige). Si M5 n'est pas en ligne, la mention 3 change (plus haut).
+
+| ID | Exigence | Test |
+|---|---|---|
+| EX-PAR-04 | Le cadre de l'Aïd est un PDF fixe, le même pour tout le monde. Il ne contient aucune donnée de personne, aucun champ à remplir, aucun script, aucun fichier joint et aucun lien cliquable. | En CI, sur les 4 fichiers : `qpdf --qdf`, puis recherche de `/AcroForm`, `/JavaScript`, `/JS`, `/OpenAction`, `/AA`, `/URI`, `/Launch`, `/EmbeddedFile` : aucun résultat. L'empreinte SHA-256 du fichier servi est celle du fichier validé. |
+| EX-PAR-05 | L'app ne fabrique, n'imprime ni ne garde le cadre. Sur l'écran 10, un bouton texte ouvre dans le navigateur du système une adresse fixe, selon la langue de l'app, sans paramètre ni identifiant. Aucune vue web dans l'app. | Revue du code de l'écran 10 : aucun appel d'impression ni de PDF (`UIPrintInteractionController`, `UIGraphicsPDFRenderer`, `PDFKit`, `PrintManager`, `PrintHelper`, `PdfDocument`), aucune `WKWebView` ni `WebView`. Deux comptes différents ouvrent exactement la même adresse, sans `?` ni `#`. Capture du trafic de l'app pendant le geste : aucune requête. |
+| EX-PAR-06 | Hors ligne, sans session ou sans compte, l'écran 10 reste entier : la carte, le partage et l'adresse du cadre, écrite en clair. L'app n'affiche aucune erreur liée au cadre et ne met rien en attente. | Mode avion : la carte se génère et se partage, l'adresse se lit, le bouton ouvre le navigateur, qui seul signale l'absence de réseau. Même test avec une session expirée, puis avec un build sans compte (D-20, question 10). |
+| EX-PAR-07 | Le cadre est une option. Sa seule entrée dans l'app est l'écran 10, quand la carte existe. Aucune notification, étape d'accueil, rappel, pastille ni écran d'achat n'y renvoie. Hors du PDF et de sa page web, aucun texte ne suppose que la personne a des enfants. | Recherche des clés de chaînes du cadre : seul l'écran 10 les emploie. Revue des notifications et de l'accueil. Les chaînes de l'écran 10 ne contiennent ni « enfant » ni « famille ». Avant la clôture du Ramadan : aucun bouton. |
+| EX-PAR-08 | Les textes du PDF et de sa page web passent la même grille que l'app : termes interdits (EX-CNF-01), mots surveillés (section 7.9), mots de Deen4kids, ni « foyer » ni « Famille+ », aucun « ! ». Seul le nom de marque « Deen4kids » est permis, sans lien. | En CI, le texte des 4 PDF (`pdftotext`) et celui des pages `cadre` et `frame` entrent dans la recherche automatique : aucun résultat. |
+| EX-PAR-09 | Le cadre ne porte ni compteur, ni carreau, ni couleur de fenêtre, ni case à cocher, ni classement. Toutes ses places ont la même taille et aucune étiquette. Ses couleurs sont Blanc, Encre, Encre douce et Trait. | Extraction des couleurs des 4 PDF : aucune hors de la liste. Tailles des places égales à 0,5 mm près. Revue de la planche 19 et des PDF. |
+| EX-PAR-10 | Imprimée à 100 % sur A4 et sur Lettre US, en paysage, chaque place mesure 110 × 160 mm, à 1 mm près. Une photo 10 × 15 cm y tient encore si l'impression réduit la page jusqu'à 95 %. | Impression des 4 fichiers à 100 %, puis « ajustée à la page », sur une jet d'encre et une laser ; mesure à la règle ; pose d'un tirage 10 × 15 cm de la planche 10 et d'une carte A6. Même test depuis un iPhone et un Android. |
+| EX-PAR-11 | La page du cadre est servie par le domaine de Deen4parents, sans compte, sans cookie et sans rien charger d'un tiers. Elle ne propose aucun achat ni don. Le PDF incorpore ses polices. | Capture réseau à l'ouverture de la page : un seul domaine, aucun `Set-Cookie`. `pdffonts` : toutes les polices incorporées. Revue de la page. |
+| EX-PAR-12 | Le bouton a un libellé, l'indication « Ouvre une page web » et une zone tactile de 44 points. Le PDF contient du vrai texte, un titre et une langue, et aucun texte sous 9 pt. | VoiceOver et TalkBack sur l'écran 10. `pdfinfo` montre le titre ; le catalogue du PDF porte `/Lang` ; `pdftotext` extrait le texte. Tailles relevées dans la source. |
+
 ## 12. Les écrans
 
 Les planches validées sont dans `design/`, en 390 × 844 points. Les textes ci-dessous sont ceux des planches. La navigation compte quatre onglets : **Aujourd'hui, Mon mois, Cordée, Moi**.
@@ -902,7 +1022,7 @@ Les planches validées sont dans `design/`, en 390 × 844 points. Les textes ci-
 | 07 | Intention | Quatre intentions, « Je n'y vais pas », « Continuer » après 5 secondes. | 6.6 |
 | 08 | Écran verrouillé | Widget : fenêtre en cours, prochaine prière ou iftar, contrôle Stop. Notification neutre de début de fenêtre. | 6.1, 13 |
 | 09 | Ton mois | Le mois hégirien en cours : son nom et l'année (« Ramadan 1448, un carreau par jour »). Trente cases sur cinq colonnes, séparées par la gouttière. Compteurs du mois : tenues, reprises, jours de dispense. Légende. Observation : « La nuit est ta fenêtre la plus fragile : 6 sur 10. » Lien vers « Mes mois ». Fin du mois, emboîtement et mois de 29 jours : section 4.11. | 4.7, 4.11, 9.4 |
-| 10 | Carte de l'Aïd | Voir section 11. | 11 |
+| 10 | Carte de l'Aïd | Voir section 11. Sous le bouton de partage, le bouton texte « Cadre de l'Aïd à imprimer » ouvre la page du cadre (section 11.1) **[D-21]**. | 11, 11.1 |
 | 11 | Cordée | Initiales, engagement, état d'activation, résultat de la nuit, sept derniers jours, « La cordée voit combien ont tenu, jamais qui », boutons « Encourager » et « Inviter ». | 10 |
 | 12 | Leçon du jour | Question de rappel, idée, mot arabe, phrase à transmettre, « Écrire à Sara ». | 9.2 |
 | 13 | Accueil 1/7 | « Cinq nouveaux départs par jour. » Carreau légendé. L'accueil comptait 6 étapes jusqu'au 14 décembre 2026 ; l'étape « Ton compte » s'ajoute avec D-20 (section 12.2). | 4, 16.4 |
@@ -1328,7 +1448,7 @@ Avec D-20 (14 décembre 2026), deux interrupteurs de plus sont envisagés :
 
 **Ce qui est gratuit, à vie et sans limite :**
 - verrou, Stop, friction, invitation tunnel, budget du jour, « Mon temps d'écran », filtre ;
-- « Ton mois », cordée et son widget, carte de l'Aïd ;
+- « Ton mois », cordée et son widget, carte de l'Aïd, cadre de l'Aïd à imprimer (section 11.1, **[D-21]**) ;
 - écran de sécurité alcool, aide immédiate ;
 - **tout le programme du Ramadan**, de la phase 0 à J30.
 

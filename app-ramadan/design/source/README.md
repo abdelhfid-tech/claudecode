@@ -8,6 +8,7 @@ Ces scripts génèrent les planches de `design/`. Ils servent à corriger une pl
 | `motifs/` | `grenade.js`, le seul motif de l'app (cinq parts dans le carré unité, D-16), `geom.js` pour la géométrie commune (décalage du joint, contrôle du pavage), `index.js` pour le registre. Le registre ne lit ni les sous-dossiers ni les fichiers dont le nom commence par `_`. |
 | `motifs/reserve/` | Les motifs hors de l'app : Fès, Séville et Bursa (vérifiés, écartés par le choix de Grenade seul), Kairouan, Tolède et Cordoue (écartés par le jury). Raisons dans `LISEZ-MOI.md`. |
 | `screens1.js` à `screens4.js` | Un écran par entrée ; la clé est le nom du fichier PNG. |
+| `screens5.js` | Planche 19, `19-cadre-aid` : cadre de l'Aïd à imprimer (D-21, proposée, à valider). L'écran 10 avec le bouton texte du cadre, et la page 1 du PDF à 3,5 pixels par mm (A4 en français, Lettre US en anglais), avec un tirage 10 × 15 cm de la carte de la planche 10 dans la première place. Planche de 1600 × 940. |
 | `motif-sheet.js` | Feuille d'essai d'un motif : tailles de 18 à 136 points, six états, le mois en clair et de nuit, carte de l'Aïd, niveaux de gris et trois simulations de daltonisme. `--check` contrôle la géométrie de tous les motifs, `--all` les compare. |
 | `export-motifs.js` | Écrit `motifs.json`, la géométrie que lit l'app (Grenade seul). |
 | `build.js` | Écrit une page HTML autonome par écran dans `out/html/`, et le fichier du canevas dans `out/canvas/project/`. |
