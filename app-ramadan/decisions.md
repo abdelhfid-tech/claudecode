@@ -15,7 +15,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | D-8 | Stack | natif : SwiftUI (iOS) et Kotlin avec Jetpack Compose (Android) | décideur | 11 décembre | **tranchée le 11 décembre** |
 | D-5 | Durées de la pause Stop | 10 minutes par défaut, ou 5, 20, 30 ; passer à 15, 20, 30 si le prototype montre une gêne | décideur | 11 décembre | **tranchée le 11 décembre, sous condition du prototype** |
 | D-13 | Versions minimales | iOS 18, Android 10 (API 29) | décideur | 11 décembre | **tranchée le 11 décembre** |
-| D-3 | Âge minimum et mode parental | 16 ans et plus ; Alcool et Regard à 18 ans ; aucun mode parental | décideur, juriste | 18 décembre | ouverte |
+| D-3 | Âge minimum et mode parental | 16 ans et plus ; Alcool et Regard à 18 ans ; aucun mode parental | décideur, juriste | 18 décembre | **tranchée le 14 décembre** ; le juriste vérifie |
 | D-6 | Méthode de calcul présélectionnée | aucune : la question est obligatoire | décideur, référent religieux | 18 décembre | ouverte |
 | D-11 | Repérage de sécurité alcool | quatre questions sans score | décideur, addictologue, juriste | 18 décembre | ouverte |
 | D-12 | Indicateurs d'usage | aucun indicateur envoyé par l'app | décideur | 18 décembre | ouverte |
@@ -78,6 +78,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   - Modules **Alcool** et **Garder mon regard** réservés aux 18 ans et plus.
   - **Aucun mode parental** : le verrou est toujours choisi par la personne qui l'utilise. C'est aussi la meilleure réponse à l'accusation d'« outil de pression communautaire » (R10).
 - **À vérifier.** Si le questionnaire de classification d'Apple donne une note plus élevée, elle prime. Le [barème d'Apple](https://developer.apple.com/help/app-store-connect/reference/age-ratings-values-and-definitions) classe 18+ les références fréquentes à l'alcool, au tabac ou aux drogues. [Smoke Free](https://apps.apple.com/us/app/smoke-free-quit-smoking-now/id577767592), une app d'arrêt du tabac, est classée 18+. Remplir le questionnaire en décembre, avant la soumission et avant d'annoncer 16 ans et plus.
+- **14 décembre 2026.** Le décideur garde la recommandation : 16 ans et plus, Alcool et « Garder mon regard » à 18 ans, aucun mode parental. Il écarte « 18+ partout », proposé pour tracer une frontière nette avec Deen4kids, afin de servir les lycéens de 16 et 17 ans. Le juriste vérifie la porte d'âge et le blocage des deux modules. Si le questionnaire d'Apple donne 18+, la note d'Apple prime et la fiche le dira ; la règle de l'app ne change pas.
 - **Fichiers.** `cahier-des-charges.md` section 2, `registre-des-modeles.md` RM-REG-04 et RM-ALC-08.
 
 ### D-4. Nom de l'app
@@ -103,7 +104,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   - **Ce qui a été vérifié pour « Deen4grands ».** deen4grands.app, .com et .fr sont libres ; aucune app de ce nom sur l'App Store ni sur Google Play.
   - **Risques acceptés.**
     - La racine « Deen4 » n'appartient pas au décideur : un tiers tient deen4kids.com depuis le 6 novembre 2022, et des comptes « Deen 4 Kids » existent. Si un tiers dépose DEEN4KIDS, les deux apps changent de nom ensemble.
-    - Le nom relie publiquement la marque des enfants à une app pour adultes qui parle d'alcool et de pornographie. Google Play peut juger la fiche « attirante pour les enfants » (règles Familles) : la fiche reste sobre, sans personnage ni couleur de l'app des enfants.
+    - Le nom relie publiquement la marque des enfants à une app 16+ qui parle d'alcool et de pornographie (ces deux modules sont réservés aux 18 ans et plus). Google Play peut juger la fiche « attirante pour les enfants » (règles Familles) : la fiche reste sobre, sans personnage ni couleur de l'app des enfants.
     - « grands » ne se traduit pas en anglais (« grands » y veut dire des milliers de dollars). **Nom anglais tranché le même jour : « Deen4parents »** (fiches des stores en anglais, écrans et vidéo en anglais). deen4parents.app, .com et .fr sont libres ; aucune app de ce nom sur l'App Store (France, États-Unis, Royaume-Uni). Risque relevé par le jury (notes 3, 1,5 et 4) : le mot « parents » fait attendre un contrôle parental, que l'app n'a pas (autorisation Family Controls individuelle, aucun mode parental). Parade : la fiche anglaise dit dès sa première ligne que l'app sert à ses propres habitudes, « for parents and other adults, for your own habits », et jamais à surveiller quelqu'un ; la demande d'autorisation Family Controls le dit aussi.
     - Le nom ne doit jamais dire « par Deen4kids » dans les champs du store (règle Apple 2.3.8).
   - **Pas de nom arabe affiché** tant qu'un arabophone et le référent ne l'ont pas validé.
@@ -115,6 +116,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   - **Ajustements**, soumis un par un au décideur le 14 décembre :
     1. Nom anglais : « Deen4parents » (voir plus haut). Aucun nom arabe affiché au lancement.
     2. Signature gardée : « Cinq départs par jour », « Five fresh starts a day ». Le référent relit le lien avec les cinq prières : ce n'est pas un compteur de prières.
+    3. Âge : 16 ans et plus, Alcool et Regard à 18 ans (D-3, tranchée le même jour).
 
 ### D-5. Durées de la pause Stop
 
@@ -260,5 +262,6 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | 2026-12-11 | D-8 | Natif : SwiftUI et Kotlin avec Jetpack Compose, au lieu de React Native avec Expo recommandé. | décideur | `architecture.md`, `AGENTS.md` 3, risques R7 et section 4, `profil-du-projet.md` |
 | 2026-12-11 | D-5 | 10 minutes par défaut (5, 20, 30) ; 15, 20, 30 si le prototype montre une gêne. | décideur | registre RM-STP-01 |
 | 2026-12-14 | D-4 | Nom public : « Deen4grands », l'app des grands, en complément de Deen4kids, au lieu de « Cinq départs » recommandé par le jury. En anglais : « Deen4parents ». Aucun nom arabe affiché. Domaines et recherche de marque avant toute annonce. | décideur | `README.md`, `profil-du-projet.md`, `cahier-des-charges.md`, `charte.md`, `lancement.md`, `risques.md`, `AGENTS.md`, `design/` |
+| 2026-12-14 | D-3 | 16 ans et plus ; Alcool et « Garder mon regard » à 18 ans ; aucun mode parental. « 18+ partout » écarté pour servir les lycéens. Le juriste vérifie. | décideur | cahier section 2, registre RM-REG-04 et RM-ALC-08 |
 | 2026-12-04 | D-16 | Motif par défaut : Grenade, puis Grenade seul, sans choix pour l'utilisateur ; icône et logo en Grenade ; Fès, Séville et Bursa en réserve. | décideur | cahier 4.10, 12 et 16.2, `charte.md` 2, 2.1, 7 et 9, risques R7, `AGENTS.md` 4.5, `design/` (planches redessinées, 17 et 18 retirées, `motifs.json`) |
 | 2026-12-04 | D-17 | Budget suggéré à − 20 % ; journée de Maghrib à Maghrib, repli à minuit si le prototype échoue ; rangs 11 et 12 de l'ordre de coupe. | décideur | cahier 7.8, registre (RM-BUD-02, RM-BUD-08), architecture 4.2, risques section 4, note de statut de `recherche/temps-ecran-objectifs.md` |
