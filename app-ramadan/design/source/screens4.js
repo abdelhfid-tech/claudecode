@@ -174,7 +174,7 @@ function charte() {
       ${tile(72, ['tenue', 'tenue', 'tenue', 'tenue', 'tenue'], { label: L('Carreau, signe de l’app', 'Tile, the app’s mark') })}
       <div style="${s({ display: 'flex', flexDirection: 'column' })}">
         <h1 style="${s({ margin: '0', fontFamily: F.kufi, fontWeight: '700', fontSize: '48px', lineHeight: '1', wordSpacing: '0.08em' })}">${APP.name}${APP.ar ? ` <span lang="ar" dir="rtl" style="${s({ fontWeight: '600', color: C.w5 })}">${APP.ar}</span>` : ''}</h1>
-        <span style="${s({ marginTop: '8px', fontSize: '17px', color: C.encre2 })}">${L('Charte visuelle et de langage. L’app des grands, en complément de Deen4kids.', 'Visual and language guidelines. For parents and other adults, alongside Deen4kids.')}</span>
+        <span style="${s({ marginTop: '8px', fontSize: '17px', color: C.encre2 })}">${L('Charte visuelle et de langage. L’app des parents et des adultes, en complément de Deen4kids.', 'Visual and language guidelines. For parents and other adults, alongside Deen4kids.')}</span>
       </div>
     </div>
     <span style="${s({ fontFamily: F.kufi, fontWeight: '600', fontSize: '22px', color: C.encre2 })}">${L('Cinq départs par jour', 'Five fresh starts a day')}</span>

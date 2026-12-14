@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Consignes permanentes pour tout agent qui écrit le code de Deen4grands. Lis ce fichier en entier avant chaque session. Si ton outil a son propre fichier de consignes, il contient une seule ligne qui renvoie ici.
+Consignes permanentes pour tout agent qui écrit le code de Deen4parents. Lis ce fichier en entier avant chaque session. Si ton outil a son propre fichier de consignes, il contient une seule ligne qui renvoie ici.
 
 ## 1. Ce qui fait foi
 
@@ -56,7 +56,7 @@ Les commandes sont à créer à l'initialisation du dépôt avec ces noms ; `<Pr
 - **Aucun kit tiers** d'analyse, de publicité, d'attribution, de rapport de plantage, de mise à jour à distance ou de gestion des achats. Une nouvelle dépendance qui ouvre une connexion réseau exige l'accord écrit du décideur.
 - Aucune donnée personnelle dans les journaux, même en développement : ni habitude, ni horaire de prière déclaré, ni pseudonyme, ni contenu de l'espace discret, ni adresse e-mail, ni code de connexion, ni jeton de session, ni clé.
 - La table partagée (App Group, SharedPreferences) ne contient aucune donnée sensible, ni jeton de session, ni identifiant de compte, ni adresse e-mail.
-- **Cloisonnement avec Deen4kids.** Sauf décision contraire du porteur (question 1 de `recherche/comptes-deen4grands.md`, recommandation : deux comptes séparés), tu ne crées aucun lien avec Deen4kids : ni identifiant, ni session, ni table, ni clé, ni domaine, ni groupe d'apps ou de trousseau, ni service tiers commun. Le compte ne cherche pas si Deen4kids est installée ; seule l'exemption du verrou la reconnaît, sur le téléphone (cahier, section 5.7).
+- **Cloisonnement avec Deen4kids.** Deux comptes séparés (D-20, question 1, tranchée le 14 décembre 2026) : tu ne crées aucun lien avec Deen4kids : ni identifiant, ni session, ni table, ni clé, ni domaine, ni groupe d'apps ou de trousseau, ni service tiers commun. Le compte ne cherche pas si Deen4kids est installée ; seule l'exemption du verrou la reconnaît, sur le téléphone (cahier, section 5.7).
 - Aucune clé secrète dans le code ni dans le dépôt. Les secrets vivent dans le coffre du service de build.
 
 ### 4.3 Contenus religieux
@@ -70,7 +70,7 @@ Les commandes sont à créer à l'initialisation du dépôt avec ces noms ; `<Pr
 
 - **Aucun texte en dur** : toutes les chaînes vont dans `contenus/fr.json`. Tu reprends mot pour mot les textes du cahier et des planches ; pour un texte manquant, tu écris un brouillon marqué `[BROUILLON]` et tu le signales.
 - **Grille de vocabulaire** (cahier, sections 15 et 20) : jamais traiter, soigner, guérir, sevrage, thérapie, thérapeutique, cliniquement, diagnostic, dépendance, rechute, addict, accro, ni série, streak, jours d'affilée, ni impossible, inviolable, incontournable à propos du verrou. La CI échoue sur ces mots.
-- **Mots de Deen4kids, jamais dans Deen4grands** : cercle → cordée ; mosaïque → mon mois, les trente carreaux ; pièce (d'un carreau) → la fenêtre ; zellige → carreau ; gardien, témoin → proche de confiance ; espace parent → espace discret.
+- **Mots de Deen4kids, jamais dans Deen4parents** : cercle → cordée ; mosaïque → mon mois, les trente carreaux ; pièce (d'un carreau) → la fenêtre ; zellige → carreau ; gardien, témoin → proche de confiance ; espace parent → espace discret.
 - Tutoiement neutre, sans genre. Pas de point d'exclamation de victoire. Pas de rouge.
 
 ### 4.5 Interface

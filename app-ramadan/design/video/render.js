@@ -68,7 +68,7 @@ const TOTAL = +opt('seconds', VO ? VO.total : acc + END);
 const endLines = [
   ['h', T('Five fresh starts a day.', 'Cinq départs par jour.')],
   ['s', T('Free for all of Ramadan.', 'Gratuite pendant tout le Ramadan.')],
-  ['s', T('Nothing leaves your phone.', 'Rien ne quitte ton téléphone.')],
+  // Retiré le 14 décembre 2026 (D-20) : « Nothing leaves your phone. » était faux avec le compte obligatoire.
   ['s', T('iPhone and Android, before Ramadan 2027.', 'iPhone et Android, avant le Ramadan 2027.')],
   ['w', T('Join the waitlist: link in bio', 'Liste d’attente : lien en bio')],
 ];

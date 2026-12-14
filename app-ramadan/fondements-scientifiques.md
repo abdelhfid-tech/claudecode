@@ -60,7 +60,7 @@ Pour chaque fonction du produit : ce que disent les études, avec quel niveau de
 - « cliniquement prouvé », « méthode prouvée », « traiter l'addiction » (et toute la grille du cahier, section 15) ;
 - « 21 jours », « recâbler le cerveau », « détox de dopamine », « reboot » ;
 - « l'IA détecte ton tunnel » ;
-- tout chiffre d'efficacité qui n'a pas été mesuré sur Deen4grands. Le « −57 % » de one sec, par exemple, ne se cite jamais comme un effet.
+- tout chiffre d'efficacité qui n'a pas été mesuré sur Deen4parents. Le « −57 % » de one sec, par exemple, ne se cite jamais comme un effet.
 
 ## 4. Ce qui reste une hypothèse
 

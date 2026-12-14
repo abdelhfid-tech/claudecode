@@ -1,4 +1,4 @@
-# Deen4grands
+# Deen4parents
 
 Une app pour reprendre la main sur son téléphone et ses habitudes pendant le Ramadan 1448 (février et mars 2027) : verrou à l'heure des prières, bouton Stop quand on se sent pris dans un tunnel, et cinq départs par jour au lieu d'une série qui casse au premier écart.
 
@@ -20,13 +20,13 @@ Ce dossier contient les livrables des étapes 0 à 3 du framework « De l'idée 
 | `cahier-des-charges.md` | 1 | La source de vérité du produit : mécanique des fenêtres, verrou, Stop, habitudes, cordée, données, sécurité, conformité. Chaque exigence a un identifiant et un test. |
 | `registre-des-modeles.md` | 1 (M2) | Tous les seuils et règles de décision, avec leur source, leur validateur et leur statut. Hors de portée de l'agent codeur. |
 | `fondements-scientifiques.md` | 1 | Pour chaque fonction, les études qui la fondent et leur niveau de preuve ; formulations permises et interdites. |
-| `architecture.md` | 2 | Stack, moteur de blocage iOS et Android, cordée chiffrée, stockage, achats, coûts. |
+| `architecture.md` | 2 | Stack, moteur de blocage iOS et Android, cordée chiffrée, stockage, achats, coûts ; depuis D-20, le compte et son coffre chiffré de bout en bout (section 15). |
 | `AGENTS.md` | 2 | Consignes permanentes pour l'agent qui écrira le code. |
 | `charte.md` | 3 | Le carreau de faïence, couleurs, typographie, composants, mouvement, vocabulaire. |
-| `design/` | 3 | 17 planches au double de la résolution, toutes dans le motif Grenade : charte, accueil, Stop, après un écart, bouclier, « Ton mois », carte de l'Aïd, cordée, leçon, réglages, sécurité alcool. `motifs.json` porte la géométrie du motif pour le code. Leur source est dans `design/source/`, et un canevas en ligne les rassemble : [Deen4grands, écrans](https://claude.ai/artifact/5JMQneaxX7PS6PGvdXm4pb) (privé, à partager depuis sa page). |
+| `design/` | 3 | 17 planches au double de la résolution, toutes dans le motif Grenade : charte, accueil, Stop, après un écart, bouclier, « Ton mois », carte de l'Aïd, cordée, leçon, réglages, sécurité alcool. `motifs.json` porte la géométrie du motif pour le code. Leur source est dans `design/source/`, et un canevas en ligne les rassemble : [Deen4parents, écrans](https://claude.ai/artifact/5JMQneaxX7PS6PGvdXm4pb) (privé, à partager depuis sa page). |
 | `lancement.md` | 8 et 9, préparées | Positionnement, portes, calendrier, mesure sans kit, créateurs, presse. |
 | `decisions.md` | — | Questions ouvertes, recommandations, échéances, journal. |
-| `recherche/` | — | Les douze rapports de recherche d'où viennent les constats, avec leurs sources. |
+| `recherche/` | — | Les quatorze rapports de recherche d'où viennent les constats, avec leurs sources. |
 
 ## Les rapports de recherche
 
@@ -42,8 +42,12 @@ Ce dossier contient les livrables des étapes 0 à 3 du framework « De l'idée 
 | `recherche/conformite-securite.md` | Conformité, vie privée, sécurité des personnes, règles des stores. |
 | `recherche/croissance-viralite.md` | Saisonnalité, cas viraux, canaux, stores, calendrier. |
 | `recherche/concurrence-nom.md` | Concurrents et disponibilité des noms. |
+| `recherche/flou-nudite.md` | Flouter la nudité sur iOS et Android (archive, D-18). |
+| `recherche/temps-ecran-objectifs.md` | Temps d'écran dans le suivi et objectifs de réduction (D-17). |
+| `recherche/forfaits-parents-enfants-all.md` | Forfaits parents, enfants et « all » avec Deen4kids (proposition, 14 décembre 2026). |
+| `recherche/comptes-deen4parents.md` | Comptes obligatoires, chiffrement de bout en bout et discrétion (D-20). |
 
-Les rapports ont été écrits quand le nom de travail était encore « Junna », puis « Mahla », abandonnés depuis : le nom public est « Deen4grands » (`decisions.md`, D-4). Ils sont conservés tels quels.
+Les rapports ont été écrits quand le nom de travail était encore « Junna », puis « Mahla », abandonnés depuis : le nom public est « Deen4parents » (`decisions.md`, D-4). Ils sont conservés tels quels.
 
 ## Ordre de priorité entre les fichiers
 

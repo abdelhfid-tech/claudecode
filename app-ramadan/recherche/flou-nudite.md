@@ -3,12 +3,12 @@
 Rapport de recherche pour le cahier des charges, rédigé le 4 décembre 2026.
 
 > **Statut.**
-> - Question posée le 4 décembre 2026 : Deen4grands peut-elle flouter la nudité, y compris dans les autres apps ?
+> - Question posée le 4 décembre 2026 : Deen4parents peut-elle flouter la nudité, y compris dans les autres apps ?
 > - Décision du décideur : **reporté** (« on laisse pour une autre fois »).
 > - Le filtre des sites pour adultes déjà prévu au cahier (section 7.5) reste en V1 : filtre du système sur iOS, guide vers un DNS privé filtrant sur Android (section 6.8).
 > - Ce rapport sert à reprendre le sujet après l'Aïd. Il archive ce qui est faisable, ce qui ne l'est pas et ce que la recherche a trouvé. Ce n'est pas un plan : rien de ce qui touche au flou n'est à construire maintenant, et rien n'est à déposer chez Apple ou Google pour ce sujet.
 > - Une seule partie appelle une action avant la V1, et elle ne concerne pas le flou : la **section 5**.
-> - Complément du 6 décembre 2026 : les extensions de navigateur, existantes ou faites par Deen4grands (**section 9**). Conclusion inchangée.
+> - Complément du 6 décembre 2026 : les extensions de navigateur, existantes ou faites par Deen4parents (**section 9**). Conclusion inchangée.
 
 **Méthode.** Deux lots de recherche (« flou-ios » ; « flou-android-science »), puis un contrôle contradictoire de chaque constat par un vérificateur. Chaque constat porte le verdict du vérificateur : confirmé ou corrigé. Quand il est corrigé, ce rapport donne la version corrigée. Aucun constat n'a été réfuté en entier ; les affirmations écartées à l'intérieur d'un constat sont retirées ou signalées.
 
@@ -47,11 +47,11 @@ Aucune citation religieuse n'est reproduite ici. Le texte coranique est désign�
 
 ## 3. À faible coût, plus tard : guider vers des réglages qui existent déjà
 
-Si le sujet est repris, la voie la moins chère est un écran de guidage dans le module Regard (18+, espace discret). Deen4grands ne lit rien et ne vérifie rien : elle explique et ouvre les Réglages quand c'est possible. Effort estimé après contrôle : 0,5 à 1 jour sur iOS, 2 à 3 jours sur Android (captures sur quatre marques, cas d'Android 8, vérification de la disponibilité sur place, paragraphe « comment l'enlever »).
+Si le sujet est repris, la voie la moins chère est un écran de guidage dans le module Regard (18+, espace discret). Deen4parents ne lit rien et ne vérifie rien : elle explique et ouvre les Réglages quand c'est possible. Effort estimé après contrôle : 0,5 à 1 jour sur iOS, 2 à 3 jours sur Android (captures sur quatre marques, cas d'Android 8, vérification de la disponibilité sur place, paragraphe « comment l'enlever »).
 
 | Réglage | Ce qu'il couvre | Ce qu'il ne couvre pas | Points d'attention |
 |---|---|---|---|
-| **Apple, « Avertissements relatifs au contenu sensible »** (Réglages > Confidentialité et sécurité), iOS 17 et plus | Photos et vidéos de nudité dans Messages, AirDrop, affiches de contact, FaceTime, albums partagés, sélecteur de photos de certaines apps, Apple Watch | Safari, fils d'Instagram et de TikTok | Aucun lien direct : `openSettingsURLString` ouvre la page de Deen4grands, le texte dit de revenir à l'accueil de Réglages. Pour les 13 à 17 ans, la Sécurité des communications est active par défaut depuis iOS 26 (F1, F5, F6) |
+| **Apple, « Avertissements relatifs au contenu sensible »** (Réglages > Confidentialité et sécurité), iOS 17 et plus | Photos et vidéos de nudité dans Messages, AirDrop, affiches de contact, FaceTime, albums partagés, sélecteur de photos de certaines apps, Apple Watch | Safari, fils d'Instagram et de TikTok | Aucun lien direct : `openSettingsURLString` ouvre la page de Deen4parents, le texte dit de revenir à l'accueil de Réglages. Pour les 13 à 17 ans, la Sécurité des communications est active par défaut depuis iOS 26 (F1, F5, F6) |
 | **Google Messages, avertissements de contenu sensible** | Images et vidéos de nudité reçues dans Google Messages, analysées sur l'appareil | WhatsApp, Instagram, Snapchat | Désactivé par défaut chez l'adulte. Disponibilité en France, en Belgique et au Maghreb, libellés français : NON VÉRIFIÉ (AND-9) |
 | **SafeSearch sur « Filtrer »** | Résultats explicites de la recherche Google | Le reste du web, les apps | Un adulte le défait en deux gestes ; varie selon le pays (AND-10) |
 | **DNS privé filtrant**, Android 9 et plus (`adult-filter-dns.cleanbrowsing.org`) | Sites pour adultes ; SafeSearch imposé sur Google et Bing | Images dans les apps ; apps qui ont leur propre résolveur | Le fournisseur voit le nom des sites. Niveau gratuit bridé. Un résolveur injoignable coupe toute résolution DNS. Carte masquée sous Android 9 (AND-11) |
@@ -71,7 +71,7 @@ Deux compléments possibles : passer l'écran en noir et blanc le soir (gain mod
 - citation religieuse éventuelle : seulement Coran 24:30-31, tirée de `contenus/corpus.json` (`[[CITATION À FOURNIR : baisser le regard]]`), jamais le hadith contesté dit du « premier regard ».
 
 Textes proposés par la recherche, à garder comme brouillons :
-- iOS [BROUILLON] : « Ce réglage d'Apple floute les photos et vidéos qui pourraient montrer de la nudité, avant que tu les voies, dans Messages, AirDrop, FaceTime et les albums partagés. Tu restes libre de les afficher. Il ne floute rien dans Safari, Instagram ou TikTok. Apple ne sait pas ce qui a été flouté, et Deen4grands non plus. Aucun filtre n'est complet. »
+- iOS [BROUILLON] : « Ce réglage d'Apple floute les photos et vidéos qui pourraient montrer de la nudité, avant que tu les voies, dans Messages, AirDrop, FaceTime et les albums partagés. Tu restes libre de les afficher. Il ne floute rien dans Safari, Instagram ou TikTok. Apple ne sait pas ce qui a été flouté, et Deen4parents non plus. Aucun filtre n'est complet. »
 - Android, pied d'écran [BROUILLON] : « Ces réglages ralentissent. Ils ne protègent pas de tout. Si une image passe, ce n'est pas un échec : détourne les yeux, change d'écran ou appuie sur Stop. »
 
 ---
@@ -83,13 +83,13 @@ Textes proposés par la recherche, à garder comme brouillons :
 | Option | Plateforme | Faisable | Effort après contrôle | Avis du vérificateur | Classement |
 |---|---|---|---|---|---|
 | A. Guide vers le réglage d'Apple | iOS 17+ | oui | 0,5 à 1 j | Juste. « C'est fait » à inscrire en 16.2 | Section 3 |
-| B. Lire l'état du réglage par l'entitlement SCA | iOS 17+ | partiel | 0,5 à 1 j | Ajoute un interrupteur visible dans Réglages > Deen4grands ; doc contradictoire | À écarter |
+| B. Lire l'état du réglage par l'entitlement SCA | iOS 17+ | partiel | 0,5 à 1 j | Ajoute un interrupteur visible dans Réglages > Deen4parents ; doc contradictoire | À écarter |
 | C. Bloqueur de contenu Safari « images coupées » | Safari | oui | 3 à 5 j avec tests sur appareil | Annexe 7 du DPLA et règle 4.4 s'appliquent ; laisse passer `data:`, `blob:`, canvas | V2, à comparer avec D |
 | D. Extension Safari de flou, modèle local | Safari, iOS 18+ | partiel | 15 à 25 j avec l'évaluation | Mémoire et accès aux pixels moins bloquants que prévu ; vidéo sous-estimée | V2 sous conditions |
-| E. Navigateur intégré à Deen4grands | iOS | partiel | 10 à 15 j | Personne ne quittera Instagram pour lui | À écarter |
+| E. Navigateur intégré à Deen4parents | iOS | partiel | 10 à 15 j | Personne ne quittera Instagram pour lui | À écarter |
 | F. SCA dans le gestionnaire natif de l'extension | iOS 17+ | NON VÉRIFIÉ | sans objet | Plausible, déconseillé (DPLA, règle 2.5.1) | À écarter |
 | G. Flou dans les apps tierces | iOS | non | sans objet | Aucune API | Impossible |
-| H. VPN, MDM, ReplayKit | iOS | non pour Deen4grands | sans objet | Juste ; le filtre d'URL d'iOS 26 n'est pas un VPN (4.3) | À écarter |
+| H. VPN, MDM, ReplayKit | iOS | non pour Deen4parents | sans objet | Juste ; le filtre d'URL d'iOS 26 n'est pas un VPN (4.3) | À écarter |
 | Guide « Réglages qui aident » | Android | oui | 2 à 3 j | Ajouter Instagram ; dire que CleanBrowsing gratuit est bridé | Section 3 |
 | Pause de nuit et Stop (déjà en V1) | Android, iOS | oui, sauf téléphones à faible mémoire | nul | « Meilleure disponible » trop fort : la preuve sur la friction porte sur le numérique en général | V1 (section 5) |
 | Flou par zones via accessibilité | Android 11+ | partiel | 4 à 8 sem., plus 2 à 4 sem. d'examen ; détecteur à entraîner ou acheter | Risque Play « moyen, délais imprévisibles » ; 3 captures par seconde au plus | Déconseillé |
@@ -183,7 +183,7 @@ Sources : [Android 10, changements de comportement](https://developer.android.co
 
 - [LU] Le barème actuel d'App Store Connect classe 18+ « Frequent alcohol, tobacco, or drug use or references ». Il classe 16+ l'accès web non restreint, et 18+ la nudité ou le contenu sexuel fréquents.
 - D-3 vise une classification 16+ sur les deux stores. Les modules 7.3 (Cigarette, chicha, vape) et 7.4 (Alcool) pourraient suffire à classer l'app 18+, indépendamment du flou.
-- NON VÉRIFIÉ : si les références de Deen4grands comptent comme « fréquentes » au sens d'Apple. La classification sur Google Play n'a pas été étudiée.
+- NON VÉRIFIÉ : si les références de Deen4parents comptent comme « fréquentes » au sens d'Apple. La classification sur Google Play n'a pas été étudiée.
 - Action proposée : remplir le questionnaire d'âge d'App Store Connect avant l'échéance de D-3 (18 décembre). D-3 prévoit déjà que la note d'Apple prime si elle est plus élevée.
 
 Source : [App Store Connect, valeurs de classification d'âge](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions/).
@@ -214,13 +214,13 @@ Chaque constat donne la version contrôlée. « Contrôle » indique le verdict 
 - **Constat.** [LU] SCA ne voit que ce que l'app lui passe : rien de ce qu'affichent Instagram, TikTok ou Safari. iOS n'offre aucune API pour lire l'écran sans action visible de l'utilisateur (F21). Le contrat interdit de faire sortir de l'appareil le résultat d'une analyse (DPLA, 3.3.3 N).
 - **Contrôle : corrigé.** Le constat initial disait que le contrat « réserve » SCA aux médias envoyés et reçus dans l'app. C'est une définition, pas une clause d'usage. La doc d'Apple vise plus large (« externally sourced images or video »). L'impossibilité vient de l'absence d'accès au contenu des autres apps, pas du contrat. **Sources :** [DPLA](https://developer.apple.com/programs/apple-developer-program-license-agreement/) ; [SCA](https://developer.apple.com/documentation/sensitivecontentanalysis) ; [Détecter la nudité](https://developer.apple.com/documentation/sensitivecontentanalysis/detecting-nudity-in-media-and-providing-intervention-options).
 
-### F4. Deen4grands n'a pas d'usage évident de SCA aujourd'hui
+### F4. Deen4parents n'a pas d'usage évident de SCA aujourd'hui
 - **Constat.** [LU] Le cercle ne transporte que du texte chiffré (cahier 16.2). Ajouter SCA seulement pour lire l'état du réglage s'écarterait de l'usage prévu des API (règle 2.5.1, mise à jour du 16/10/2026). C'est une interprétation : aucun refus documenté.
 - **Contrôle : confirmé.** Si le cercle acceptait un jour des images, SCA deviendrait un usage prévu par Apple. **Sources :** [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) ; [DPLA](https://developer.apple.com/programs/apple-developer-program-license-agreement/) ; [SCA](https://developer.apple.com/documentation/sensitivecontentanalysis).
 
 ### F5. L'état du réglage ne se lit qu'indirectement, et la doc se contredit
 - **Constat.** [LU] Seul l'entitlement permet de déduire l'état (`analysisPolicy` différent de `disabled`). Aucun lien profond documenté vers le panneau : `openSettingsURLString` n'ouvre que la page de l'app ; `App-Prefs:` et `prefs:root` ne sont pas publics et exposent à un refus. La doc se contredit sur le sens de `simpleInterventions` et `descriptiveInterventions`.
-- **Contrôle : confirmé.** La page `disabled` mentionne un interrupteur « Sensitive Content Warnings » dans les réglages de l'app : il apparaîtrait dans Réglages > Deen4grands, visible sur un téléphone partagé. Forum 691712 non lu (anti-robot). **Sources :** [SCSensitivityAnalysisPolicy](https://developer.apple.com/documentation/sensitivecontentanalysis/scsensitivityanalysispolicy) ; [analysisPolicy](https://developer.apple.com/documentation/sensitivecontentanalysis/scsensitivityanalyzer/analysispolicy) ; [disabled](https://developer.apple.com/documentation/sensitivecontentanalysis/scsensitivityanalysispolicy/disabled) ; [openSettingsURLString](https://developer.apple.com/documentation/uikit/uiapplication/opensettingsurlstring) ; [Forum 100471](https://developer.apple.com/forums/thread/100471) ; [Forum 691712](https://developer.apple.com/forums/thread/691712) (non lu).
+- **Contrôle : confirmé.** La page `disabled` mentionne un interrupteur « Sensitive Content Warnings » dans les réglages de l'app : il apparaîtrait dans Réglages > Deen4parents, visible sur un téléphone partagé. Forum 691712 non lu (anti-robot). **Sources :** [SCSensitivityAnalysisPolicy](https://developer.apple.com/documentation/sensitivecontentanalysis/scsensitivityanalysispolicy) ; [analysisPolicy](https://developer.apple.com/documentation/sensitivecontentanalysis/scsensitivityanalyzer/analysispolicy) ; [disabled](https://developer.apple.com/documentation/sensitivecontentanalysis/scsensitivityanalysispolicy/disabled) ; [openSettingsURLString](https://developer.apple.com/documentation/uikit/uiapplication/opensettingsurlstring) ; [Forum 100471](https://developer.apple.com/forums/thread/100471) ; [Forum 691712](https://developer.apple.com/forums/thread/691712) (non lu).
 
 ### F6. Le réglage d'Apple vers lequel guider
 - **Constat.** [LU] « Avertissements relatifs au contenu sensible » (Réglages > Confidentialité et sécurité), iOS 17 et plus, activé par l'utilisateur. Il floute la nudité possible dans Messages, AirDrop, les affiches de contact, FaceTime, les albums partagés, le sélecteur de photos de certaines apps et l'Apple Watch jumelée. Violence : iOS 27, pas en appel FaceTime en direct. Ni Safari, ni les fils d'Instagram ou de TikTok, sauf adoption du framework (aucune liste publique). Apple ne reçoit aucune indication.
@@ -280,7 +280,7 @@ Chaque constat donne la version contrôlée. « Contrôle » indique le verdict 
 
 ### F20. Intégration à Expo
 - **Constat.** [LU] Une extension Safari est une cible iOS à part, avec son bundle ID, sans Family Controls ni approbation. `expo-apple-targets` propose les types `safari` et `content-blocker`, avec l'avertissement « I haven't tested all of these and they may not work ».
-- **Contrôle : confirmé.** L'empaquetage par App Store Connect crée sa propre fiche d'app : hors sujet pour Deen4grands. Cohabitation avec react-native-device-activity : NON VÉRIFIÉ. **Sources :** [expo-apple-targets](https://github.com/EvanBacon/expo-apple-targets) ; [@kingstinct/expo-apple-targets](https://www.npmjs.com/package/@kingstinct/expo-apple-targets) ; [Empaquetage](https://developer.apple.com/documentation/safariservices/packaging-and-distributing-safari-web-extensions-with-app-store-connect) ; [Family Controls](https://developer.apple.com/documentation/familycontrols/requesting-the-family-controls-entitlement).
+- **Contrôle : confirmé.** L'empaquetage par App Store Connect crée sa propre fiche d'app : hors sujet pour Deen4parents. Cohabitation avec react-native-device-activity : NON VÉRIFIÉ. **Sources :** [expo-apple-targets](https://github.com/EvanBacon/expo-apple-targets) ; [@kingstinct/expo-apple-targets](https://www.npmjs.com/package/@kingstinct/expo-apple-targets) ; [Empaquetage](https://developer.apple.com/documentation/safariservices/packaging-and-distributing-safari-web-extensions-with-app-store-connect) ; [Family Controls](https://developer.apple.com/documentation/familycontrols/requesting-the-family-controls-entitlement).
 
 ### F21. Pistes écartées : ReplayKit, VPN, MDM
 - **Constat.** [SECONDAIRE] Une extension de diffusion ReplayKit reçoit l'écran, mais l'utilisateur la lance lui-même, un indicateur reste visible, la mémoire plafonne vers 50 Mo (témoignages de 2020) et elle ne superpose rien. [LU] Règle 2.5.14 : consentement et indication visible. Le VPN est exclu en V1 (AGENTS.md 4.1).
@@ -453,18 +453,18 @@ Les liens de chaque constat sont donnés en section 6, et ceux des pistes du vé
 
 ## 9. Complément du 6 décembre 2026 : les extensions de navigateur
 
-**Question du décideur.** « Et des plugins de navigateur pour flouter ou bloquer les images impudiques ? Chrome, Safari, etc. » Deux sens possibles : recommander des extensions qui existent déjà, ou faire une extension Deen4grands. Les deux sont traités.
+**Question du décideur.** « Et des plugins de navigateur pour flouter ou bloquer les images impudiques ? Chrome, Safari, etc. » Deux sens possibles : recommander des extensions qui existent déjà, ou faire une extension Deen4parents. Les deux sont traités.
 
-**Méthode.** Trois lots de recherche : les extensions existantes, les navigateurs qui acceptent des extensions, et le coût d'une extension Deen4grands. Un vérificateur a ensuite contrôlé chaque lot. Même convention de traçabilité que le reste du rapport. Aucune extension n'a été installée : les réglages réels n'ont pas été vus.
+**Méthode.** Trois lots de recherche : les extensions existantes, les navigateurs qui acceptent des extensions, et le coût d'une extension Deen4parents. Un vérificateur a ensuite contrôlé chaque lot. Même convention de traçabilité que le reste du rapport. Aucune extension n'a été installée : les réglages réels n'ont pas été vus.
 
 ### 9.1 Réponse courte
 
 1. **Sur téléphone, une extension touche peu de monde.** Chrome n'accepte aucune extension, ni sur Android ni sur iPhone (NAV-3). Seuls Safari sur iPhone et Firefox sur Android les acceptent vraiment. Edge, Vivaldi Android et Orion les acceptent aussi, mais ils sont marginaux. En pages vues mobiles (novembre 2026), Safari et Firefox réunis pèsent environ 30 % en France, 42 % en Belgique, 18 % au Maroc, et 11 % en Algérie comme en Tunisie. La part réelle sera plus basse, et on ne peut pas la chiffrer.
-2. **Sur ordinateur, c'est possible** dans Chrome, Edge, Firefox et Safari sur Mac. Mais Deen4grands est une app de téléphone, et une extension d'ordinateur ne peut pas parler à l'app sans compte ni serveur.
-3. **Aucune extension existante ne respecte les règles de Deen4grands** : nudité seulement, analyse sur l'appareil, aucun compteur, aucune promesse de protection (9.3).
-4. **Une extension faite par Deen4grands coûterait 17 à 26 jours** pour Chrome et Edge, et 23 à 37 jours en ajoutant Firefox et Safari sur Mac. C'est une estimation de l'agent, non vérifiée. L'attente des boutiques et l'entretien ne sont pas comptés (9.4).
+2. **Sur ordinateur, c'est possible** dans Chrome, Edge, Firefox et Safari sur Mac. Mais Deen4parents est une app de téléphone, et une extension d'ordinateur ne peut pas parler à l'app sans compte ni serveur.
+3. **Aucune extension existante ne respecte les règles de Deen4parents** : nudité seulement, analyse sur l'appareil, aucun compteur, aucune promesse de protection (9.3).
+4. **Une extension faite par Deen4parents coûterait 17 à 26 jours** pour Chrome et Edge, et 23 à 37 jours en ajoutant Firefox et Safari sur Mac. C'est une estimation de l'agent, non vérifiée. L'attente des boutiques et l'entretien ne sont pas comptés (9.4).
 5. **Rien n'est à faire avant le Ramadan.** La décision D-18 ne change pas.
-6. **Un point utile pour la V1, hors flou.** Le filtre de contenu adulte d'iOS que Deen4grands pose déjà (`.auto`) est codé dans WebKit, le moteur de Safari. WebKit ne juge que les pages entières et les cadres, jamais les images d'une page autorisée. Il agit donc sans doute aussi dans Chrome sur iPhone et dans les navigateurs intégrés aux apps. C'est une déduction tirée du code : Apple ne le documente pas. Ajouté au jour 1 du prototype (`risques.md`, section 4).
+6. **Un point utile pour la V1, hors flou.** Le filtre de contenu adulte d'iOS que Deen4parents pose déjà (`.auto`) est codé dans WebKit, le moteur de Safari. WebKit ne juge que les pages entières et les cadres, jamais les images d'une page autorisée. Il agit donc sans doute aussi dans Chrome sur iPhone et dans les navigateurs intégrés aux apps. C'est une déduction tirée du code : Apple ne le documente pas. Ajouté au jour 1 du prototype (`risques.md`, section 4).
 
 ### 9.2 Les navigateurs de téléphone
 
@@ -483,7 +483,7 @@ Les parts de StatCounter comptent des pages vues, pas des personnes. Elles méla
 
 ### 9.3 Les extensions existantes
 
-| Famille | Exemples | Pourquoi Deen4grands ne peut pas la citer |
+| Famille | Exemples | Pourquoi Deen4parents ne peut pas la citer |
 |---|---|---|
 | Faites pour un public musulman | HaramBlur (80 000 utilisateurs sur Chrome), PordaAI, SafeGaze, NoHaram, HaramBlock, Haya Shield, PureSight | Toutes floutent aussi selon le genre, le visage ou la « awrah ». Dans le code public de HaramBlur, le réglage par défaut floute les visages de femmes (`blurFemale: true`). HaramBlur collecte aussi des données, alors que son site dit le contraire. Le code de ses versions en ligne n'est pas public |
 | Génériques, avec un modèle local | NSFW Filter (Chrome et Edge sur ordinateur, GPL-3.0, gratuite), Wingman Jr. (Firefox) | Les plus proches des règles. Mais toutes deux affichent un compteur d'images bloquées. NSFW Filter est en anglais seulement. Son modèle par défaut (Marqo) signale plus souvent des femmes habillées : 7,5 % des photos de femmes seules contre 1,1 % des photos d'hommes seuls, sur 1 488 photos ordinaires (mesure d'un tiers, petit échantillon) |
@@ -495,20 +495,20 @@ Les parts de StatCounter comptent des pages vues, pas des personnes. Elles méla
 
 **Précaution pour un guide.** Plusieurs copies aux noms presque identiques circulent sur Firefox (« Haram Blur – AI NSFW Image Blocker », « Halal View »). Un guide qui cite un nom générique risque d'envoyer vers une copie.
 
-### 9.4 Une extension faite par Deen4grands
+### 9.4 Une extension faite par Deen4parents
 
 - **Technique : faisable.** Un modèle local (nsfwjs, licence MIT) tourne dans un document offscreen de Chrome. Pour lire les pixels d'une image d'un autre site, l'extension doit la télécharger une seconde fois. La vidéo reste partielle. HaramBlur procède déjà ainsi, mais son code (AGPL) ne peut pas être repris. Une seule base de code (WXT) peut viser Chrome, Edge, Firefox et Safari.
 - **Entretien.** TensorFlow.js, sur lequel repose nsfwjs, n'a plus de version stable depuis octobre 2024 ; Google présente LiteRT.js comme son successeur. Sur Firefox et Safari, le modèle est déchargé après une période d'inactivité et doit être rechargé.
 - **Boutiques.** Le Chrome Web Store admet ce type d'extension. Il faut déclarer les données, même traitées sur l'appareil, publier une politique de confidentialité et justifier l'accès à tous les sites. L'examen prend de quelques jours à quelques semaines. Firefox exige un code source qu'il peut reconstruire, et la fiche d'Edge ne doit citer aucun autre navigateur.
 - **Discrétion.** D-2 publie sur Google avec le compte personnel du décideur. Une extension déclarée « trader » afficherait son adresse et son téléphone personnels sur la fiche.
 - **Lien avec l'app.** Sans compte ni serveur, aucun : ce serait un produit séparé, avec son propre nom.
-- **Public.** Les avis récents de HaramBlur saluent le flou « des femmes » et des « visages non mahram ». Une extension qui floute seulement la nudité s'expose à des avis négatifs et à des demandes contraires aux règles de Deen4grands.
+- **Public.** Les avis récents de HaramBlur saluent le flou « des femmes » et des « visages non mahram ». Une extension qui floute seulement la nudité s'expose à des avis négatifs et à des demandes contraires aux règles de Deen4parents.
 
 ### 9.5 Ce qui reste au décideur, après l'Aïd
 
 - Citer une extension dans un guide : aucune ne passe. Si le décideur le veut malgré tout, NSFW Filter est la moins éloignée, avec une mise en garde sur son compteur et sur son modèle, et une décision écrite.
-- Une phrase neutre qui explique pourquoi Deen4grands ne recommande aucune extension « anti-haram », sans en nommer aucune : à décider avec les textes du module Regard.
-- Une extension Deen4grands : seulement si le flou est repris (D-18), et après l'extension Safari sur iPhone, qui touche plus de monde.
+- Une phrase neutre qui explique pourquoi Deen4parents ne recommande aucune extension « anti-haram », sans en nommer aucune : à décider avec les textes du module Regard.
+- Une extension Deen4parents : seulement si le flou est repris (D-18), et après l'extension Safari sur iPhone, qui touche plus de monde.
 
 ### 9.6 Sources principales
 
@@ -516,4 +516,4 @@ Les parts de StatCounter comptent des pages vues, pas des personnes. Elles méla
 - Parts de marché : StatCounter, [France](https://gs.statcounter.com/browser-market-share/mobile/france), [Belgique](https://gs.statcounter.com/browser-market-share/mobile/belgium), [Maroc](https://gs.statcounter.com/browser-market-share/mobile/morocco), [Algérie](https://gs.statcounter.com/browser-market-share/mobile/algeria), [Tunisie](https://gs.statcounter.com/browser-market-share/mobile/tunisia), [FAQ](https://gs.statcounter.com/faq) [LU].
 - Filtre d'iOS : [Apple, blockedByFilter](https://developer.apple.com/documentation/managedsettings/webcontentsettings/blockedbyfilter-swift.property) [LU] ; [WebKit, NetworkResourceLoader.cpp](https://github.com/WebKit/WebKit/blob/main/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp) [LU] ; [WebKit, ParentalControlsContentFilter.mm](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/platform/cocoa/ParentalControlsContentFilter.mm) [LU].
 - Extensions : [HaramBlur, Chrome Web Store](https://chromewebstore.google.com/detail/haramblur-blur-haram-nsfw/pbcoegikffnadpahojjhgdladmmddeji) [LU] ; [HaramBlur, réglages par défaut du code public](https://raw.githubusercontent.com/alganzory/HaramBlur/main/src/constants.js) [LU] ; [HaramBlur, API Mozilla](https://addons.mozilla.org/api/v5/addons/addon/haramblur/) [LU] ; [NSFW Filter](https://chromewebstore.google.com/detail/nsfw-filter/kmgagnlkckiamnenbpigfaljmanlbbhh) et [son compteur](https://raw.githubusercontent.com/nsfw-filter/nsfw-filter/master/src/popup/components/Production/index.tsx) [LU] ; [Wingman Jr.](https://addons.mozilla.org/api/v5/addons/addon/wingman-jr-filter/) [LU] ; [NoHaram, mesure du modèle Marqo par genre](https://raw.githubusercontent.com/mohamedsadiqaguenaou/NoHaram/main/README.md) [LU] ; [Aide Chrome, images](https://support.google.com/chrome/answer/114662?hl=en&co=GENIE.Platform%3DDesktop) [LU].
-- Extension Deen4grands : [Chrome, offscreen](https://developer.chrome.com/docs/extensions/reference/api/offscreen) [LU] ; [nsfwjs](https://github.com/infinitered/nsfwjs) [LU] ; [Google, LiteRT.js](https://developers.googleblog.com/en/litertjs-googles-high-performance-web-ai-inference/) [LU] ; [WXT](https://wxt.dev/guide/essentials/target-different-browsers.html) [LU] ; [Chrome Web Store, règles](https://developer.chrome.com/docs/webstore/program-policies/policies) [LU] ; [Chrome Web Store, vendeurs](https://developer.chrome.com/docs/webstore/program-policies/trader-verification-faq) [LU] ; [Chrome Web Store, examen](https://developer.chrome.com/docs/webstore/review-process) [LU] ; [Microsoft, publier sur Edge](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension) [LU].
+- Extension Deen4parents : [Chrome, offscreen](https://developer.chrome.com/docs/extensions/reference/api/offscreen) [LU] ; [nsfwjs](https://github.com/infinitered/nsfwjs) [LU] ; [Google, LiteRT.js](https://developers.googleblog.com/en/litertjs-googles-high-performance-web-ai-inference/) [LU] ; [WXT](https://wxt.dev/guide/essentials/target-different-browsers.html) [LU] ; [Chrome Web Store, règles](https://developer.chrome.com/docs/webstore/program-policies/policies) [LU] ; [Chrome Web Store, vendeurs](https://developer.chrome.com/docs/webstore/program-policies/trader-verification-faq) [LU] ; [Chrome Web Store, examen](https://developer.chrome.com/docs/webstore/review-process) [LU] ; [Microsoft, publier sur Edge](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension) [LU].

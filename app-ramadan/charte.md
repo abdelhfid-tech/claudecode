@@ -2,7 +2,7 @@
 
 Étape 3 du framework. Ce fichier suffit à un agent codeur pour reproduire les planches de `design/`. Les valeurs sont celles des planches ; si une planche et ce fichier divergent, c'est ce fichier qui est corrigé, après accord du décideur.
 
-- **Nom** : Deen4grands, l'app des grands, en complément de Deen4kids (D-4, tranchée le 14 décembre 2026). En anglais : Deen4parents. Aucun nom arabe affiché tant qu'il n'est pas validé.
+- **Nom** : Deen4parents, l'app des parents et des adultes, en complément de Deen4kids (D-4, tranchée le 14 décembre 2026). Le même nom en français et en anglais. Aucun nom arabe affiché tant qu'il n'est pas validé.
 - **Signature** : « Cinq départs par jour » ; en anglais « Five fresh starts a day ». Gardée le 14 décembre 2026 (D-4) ; le référent relit le lien avec les cinq prières, car ce n'est pas un compteur de prières.
 - **Planche de référence** : `design/00-charte.png`.
 
@@ -195,7 +195,7 @@ Une seule famille de lecture pour les deux écritures ; ses chiffres réguliers 
 
 La grille complète des termes interdits, contrôlée en CI, est dans le cahier des charges, sections 15 et 20.
 
-**Mots de Deen4kids, jamais dans Deen4grands.**
+**Mots de Deen4kids, jamais dans Deen4parents.**
 
 | On dit | On évite |
 |---|---|
@@ -237,7 +237,7 @@ La planche 09 montre le Ramadan ; « Ton mois » garde cette mise en page pour c
 
 Le jour va de Maghrib à Maghrib (D-19 ; cahier, sections 4.1 et 4.11) : la soirée ouvre le carreau du jour suivant. Les planches 01, 04 et 09 ont été corrigées le 14 décembre en ce sens, en français et en anglais. À Asr, le carreau de l'accueil porte déjà la soirée de la veille ; après un écart à Asr, l'écran 04 montre deux carreaux, celui qui se ferme et celui que le Maghrib ouvre.
 
-**Planches touchées par D-20** (14 décembre 2026 ; proposé, à dessiner puis à valider par le décideur ; liste complète dans `recherche/comptes-deen4grands.md`, section « Écrans à créer ou à changer »). Le tableau ci-dessus garde l'état validé ; rien n'est redessiné tant que le décideur n'a pas tranché.
+**Planches touchées par D-20** (14 décembre 2026 ; proposé, à dessiner puis à valider par le décideur ; liste complète dans `recherche/comptes-deen4parents.md`, section « Écrans à créer ou à changer »). Le tableau ci-dessus garde l'état validé ; rien n'est redessiné tant que le décideur n'a pas tranché.
 
 - **À changer.** Planche 13 : accueil 1 sur 7, car une étape de compte s'ajoute. Planche 14 : accueil 4 sur 7, une seule ligne « Une habitude discrète » à la place des deux habitudes nommées, et la phrase « Tes choix restent sur ton téléphone » devient fausse : proposé, « Tes choix sont chiffrés avant de quitter ton téléphone. Personne d'autre ne peut les lire, pas même nous. » Planche 06 : « Le compte avance… » devient « Le décompte avance… » (question 26).
 - **À créer.** Ton compte, Code reçu, Ce que ton compte garde, Ta clé de secours, Retrouver tes données, Ajouter ce téléphone, Moi, Mon compte, Mes données, Supprimer mon compte, et le parcours d'arrivée d'une invitation de cordée, qui gagne l'âge et le compte. Mêmes règles que les autres planches : motif Grenade, tutoiement, aucun mot de la colonne « On évite ».

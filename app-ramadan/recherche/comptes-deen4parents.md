@@ -2,7 +2,7 @@
 
 - **Date** : 14 décembre 2026.
 - **Statut** : décision prise sur le principe (D-20, comptes obligatoires et données sur un serveur), détails à trancher. Ce document propose ; le porteur décide. Il ne modifie aucun autre fichier du dépôt, ni Deen4kids, ni son canevas.
-- **Nom** : ce document écrit « Deen4parents », le nom unique choisi le 14 décembre ([D-4, ajustement 7](../decisions.md#L124)). Le nom du fichier et les citations gardent « Deen4grands » : le renommage se fera à part, après ce document.
+- **Nom** : ce document écrit « Deen4parents », le nom unique choisi le 14 décembre ([D-4, ajustement 7](../decisions.md#L124)). Les citations gardent « Deen4grands » ; le reste du dépôt et le nom de ce fichier ont été renommés le 14 décembre.
 - **Méthode** : un inventaire des textes touchés ; deux recherches du 14 décembre (cadre légal et stores ; chiffrement et discrétion) ; deux architectures écrites sous deux angles (« un seul compte » avec Deen4kids ; « comptes séparés »), notées par un jury sur sept critères, puis fondues en une seule.
 - **Conventions** : « à vérifier » = pas de source lue, ou source ambiguë. « À trancher » = proposition qui attend le porteur. « (calcul) » = calculé ici. Les liens vers le dépôt donnent la ligne citée telle qu'elle était au commit `f441f4c`, avant le report de D-20 dans les autres fichiers le 14 décembre. Ces lignes ont bougé depuis : chercher l'identifiant (EX-, D-, R) ou le texte cité plutôt que le numéro.
 

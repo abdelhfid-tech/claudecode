@@ -1,5 +1,5 @@
 {
-  "name": "deen4grands-planches",
+  "name": "deen4parents-planches",
   "private": true,
   "description": "Génère les planches de design/ (HTML autonome, fichiers du canevas, captures PNG).",
   "scripts": {

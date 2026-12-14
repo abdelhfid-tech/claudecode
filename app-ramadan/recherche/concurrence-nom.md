@@ -1,6 +1,6 @@
 # Analyse concurrentielle et disponibilité du nom — projet « Junna »
 
-> **Archive.** Rapport daté, conservé tel quel. Le nom public est « Deen4grands », tranché le 14 décembre 2026 : voir `decisions.md`, D-4.
+> **Archive.** Rapport daté, conservé tel quel. Le nom public est « Deen4parents », tranché le 14 décembre 2026 : voir `decisions.md`, D-4.
 
 *Rapport de recherche, 4 décembre 2026. Domaine : concurrence (partie A) et noms (partie B).*
 
