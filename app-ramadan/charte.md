@@ -224,4 +224,4 @@ Captures au double de la résolution : 780 × 1688 pixels pour les écrans, 780 
 
 La planche 09 montre le Ramadan ; « Ton mois » garde cette mise en page pour chaque mois. Aucune planche ne montre encore l'emboîtement, un mois clos, la trentième case d'un mois de 29 jours, « Mes mois » ni le lien qui y mène (D-19) : elles sont à dessiner, puis à valider par le décideur.
 
-Les planches 01, 04 et 09 rangent dans un même carreau les fenêtres de Fajr à Maghrib et la soirée qui les suit. Le jour allant de Maghrib à Maghrib (cahier, sections 4.1 et 4.11), cette soirée ouvre le carreau suivant : ces trois planches sont à corriger, puis à valider par le décideur.
+Le jour va de Maghrib à Maghrib (D-19 ; cahier, sections 4.1 et 4.11) : la soirée ouvre le carreau du jour suivant. Les planches 01, 04 et 09 ont été corrigées le 14 décembre en ce sens, en français et en anglais. À Asr, le carreau de l'accueil porte déjà la soirée de la veille ; après un écart à Asr, l'écran 04 montre deux carreaux, celui qui se ferme et celui que le Maghrib ouvre.

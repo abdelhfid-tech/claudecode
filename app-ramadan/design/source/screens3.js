@@ -2,7 +2,9 @@ const lib = require('./lib');
 const { APP, L, C, F, s, tile, mosaic, octagon, icon, tabBar, btn, screen, h1, p } = lib;
 
 // Mois simulé, cohérent avec l'accueil : jours 1 à 11 passés (jour 5 en dispense),
-// jour 12 en cours, 41 fenêtres tenues avant aujourd'hui, 2 aujourd'hui = 43.
+// jour 12 en cours. Le jour va de Maghrib à Maghrib (D-19) : la soirée d'hier (w4, w5)
+// a ouvert le carreau du jour 12. 39 fenêtres tenues avant ce carreau, 4 depuis hier soir = 43.
+// Nuits : 6 tenues sur les 10 dernières (jours 2 à 4 et 6 à 12), comme l'observation de l'écran.
 function moisCourant() {
   const days = [];
   for (let d = 1; d <= 30; d++) days.push(d <= 11 ? ['tenue', 'tenue', 'tenue', 'tenue', 'tenue'] : ['avenir', 'avenir', 'avenir', 'avenir', 'avenir']);
@@ -10,9 +12,10 @@ function moisCourant() {
   const ecarts = [
     [1, 4, 'terre'], [2, 4, 'reprise'], [3, 4, 'reprise'], [6, 4, 'terre'],
     [2, 2, 'reprise'], [4, 3, 'reprise'], [7, 1, 'reprise'], [9, 3, 'terre'], [3, 0, 'reprise'],
+    [8, 4, 'terre'], [10, 1, 'reprise'],
   ];
   for (const [d, w, st] of ecarts) days[d - 1][w] = st;
-  days[11] = ['tenue', 'tenue', 'encours', 'avenir', 'avenir'];
+  days[11] = ['tenue', 'tenue', 'encours', 'tenue', 'tenue'];
   return days;
 }
 function moisFini() {

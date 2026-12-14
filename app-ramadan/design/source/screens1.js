@@ -5,7 +5,8 @@ const { APP, L, C, F, s, px, tile, octagon, octPoints, icon, tabBar, btn, screen
 // Méthode 12° : Fajr 06:43, Dhuhr 13:04, Asr 15:48, Maghrib 18:17, Isha 19:26.
 
 function accueil() {
-  const today = ['tenue', 'tenue', 'encours', 'avenir', 'avenir'];
+  // Le jour va de Maghrib à Maghrib (D-19) : la soirée d'hier (w4, w5) a ouvert le carreau du jour 12.
+  const today = ['tenue', 'tenue', 'encours', 'tenue', 'tenue'];
   const inner = `
 <div style="${s({ padding: '64px 24px 0', display: 'flex', flexDirection: 'column', gap: '28px' })}">
   <header style="${s({ display: 'flex', flexDirection: 'column', gap: '2px' })}">
@@ -14,7 +15,7 @@ function accueil() {
   </header>
 
   <section aria-label="${L('Fenêtre en cours', 'Current window')}" style="${s({ display: 'flex', gap: '20px', alignItems: 'center' })}">
-    ${tile(136, today, { label: L("Carreau du jour : deux fenêtres tenues, la fenêtre d'Asr en cours", "Today's tile: two windows held, the Asr window in progress") })}
+    ${tile(136, today, { label: L("Carreau du jour : quatre fenêtres tenues depuis hier soir, la fenêtre d'Asr en cours", "Today's tile: four windows held since yesterday evening, the Asr window in progress") })}
     <div style="${s({ display: 'flex', flexDirection: 'column', gap: '6px' })}">
       <h2 style="${s({ margin: '0', fontFamily: F.kufi, fontWeight: '600', fontSize: '24px', lineHeight: '1.15', wordSpacing: '0.08em', color: C.w3 })}">${L('Asr à Maghrib', 'Asr to Maghrib')}</h2>
       ${p(L('Iftar à 18 h 17, dans 1 h 38', 'Iftar 6:17 pm, in 1h 38m'), { size: 15 })}
@@ -22,7 +23,7 @@ function accueil() {
     </div>
   </section>
 
-  ${p(L('2 fenêtres tenues aujourd’hui, 43 depuis le début du mois.', '2 windows held today, 43 so far this month.'), { size: 15, color: C.encre2, margin: '-8px 0 0' })}
+  ${p(L('4 fenêtres tenues depuis hier soir, 43 depuis le début du mois.', '4 windows held since yesterday evening, 43 so far this month.'), { size: 15, color: C.encre2, margin: '-8px 0 0' })}
 
   <button type="button" style="${s({ display: 'flex', alignItems: 'center', gap: '18px', padding: '18px', background: C.blanc, border: 'none', borderRadius: '24px', textAlign: 'left', cursor: 'pointer', fontFamily: F.texte, color: C.encre, boxShadow: '0 1px 0 ' + C.chauxProfond })}">
     <span style="${s({ position: 'relative', width: '104px', height: '104px', flexShrink: '0' })}">
@@ -128,22 +129,26 @@ function stopTracer() {
 }
 
 function apresEcart() {
-  const st = ['tenue', 'tenue', 'terre', 'encours', 'avenir'];
+  // Vendredi 19 février, 18 h 17 : la fenêtre d'Asr du jour 12 est restée en terre ; le Maghrib ouvre le carreau du jour 13 (D-19).
+  const hier = ['tenue', 'tenue', 'terre', 'tenue', 'tenue'];
+  const neuf = ['avenir', 'avenir', 'avenir', 'encours', 'avenir'];
   const feel = [[L('Ça va', 'Okay'), false], [L('Lourd', 'Heavy'), true], [L('Très mal', 'Really bad'), false]];
   const pills = feel.map(([t, on]) => `<button type="button" aria-pressed="${on}" style="${s({ flex: '1', height: '48px', borderRadius: '12px', border: on ? '2px solid ' + C.encre : '1.5px solid ' + C.trait, background: on ? C.blanc : 'transparent', fontFamily: F.texte, fontSize: '15.5px', fontWeight: on ? '600' : '400', color: C.encre, cursor: 'pointer' })}">${t}</button>`).join('');
+  const col = (tl, jour, swatch, txt) => `<div style="${s({ flex: '1', display: 'flex', flexDirection: 'column', gap: '8px' })}">
+      ${tl}
+      <span style="${s({ fontWeight: '600', fontSize: '14px', color: C.encre })}">${jour}</span>
+      <span style="${s({ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', color: C.encre2, marginTop: '-6px' })}">${swatch}${txt}</span>
+    </div>`;
   const inner = `
 <div style="${s({ padding: '60px 24px 0', display: 'flex', flexDirection: 'column', height: '100%', boxSizing: 'border-box' })}">
-  <div style="${s({ display: 'flex', gap: '20px', alignItems: 'center' })}">
-    ${tile(120, st, { label: L("Carreau du jour : la fenêtre d'Asr est restée en terre, la fenêtre de Maghrib est en cours", "Today's tile: the Asr window was left as clay, the Maghrib window is in progress") })}
-    <div style="${s({ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '14px', color: C.encre2 })}">
-      <span style="${s({ display: 'flex', alignItems: 'center', gap: '8px' })}"><span style="${s({ width: '14px', height: '14px', background: C.terre, borderRadius: '3px' })}"></span>${L('Asr : en terre', 'Asr: left as clay')}</span>
-      <span style="${s({ display: 'flex', alignItems: 'center', gap: '8px' })}"><span style="${s({ width: '14px', height: '14px', background: 'rgba(107,45,92,0.3)', border: '2px solid ' + C.w4, borderRadius: '3px', boxSizing: 'border-box' })}"></span>${L('Maghrib : en cours', 'Maghrib: in progress')}</span>
-    </div>
+  <div style="${s({ display: 'flex', gap: '20px', alignItems: 'flex-start' })}">
+    ${col(tile(104, hier, { label: L("Carreau du jour 12 : la fenêtre d'Asr est restée en terre", "Day 12 tile: the Asr window was left as clay") }), L('Jour 12', 'Day 12'), `<span style="${s({ width: '14px', height: '14px', background: C.terre, borderRadius: '3px', flexShrink: '0' })}"></span>`, L('Asr : en terre', 'Asr: left as clay'))}
+    ${col(tile(104, neuf, { label: L('Carreau du jour 13 : la fenêtre de Maghrib est en cours', 'Day 13 tile: the Maghrib window is in progress') }), L('Jour 13', 'Day 13'), `<span style="${s({ width: '14px', height: '14px', background: 'rgba(107,45,92,0.3)', border: '2px solid ' + C.w4, borderRadius: '3px', boxSizing: 'border-box', flexShrink: '0' })}"></span>`, L('Maghrib : en cours', 'Maghrib: in progress'))}
   </div>
 
   <div style="${s({ marginTop: '28px', display: 'flex', flexDirection: 'column', gap: '12px' })}">
     ${h1(L('La fenêtre d’Asr est passée.', 'The Asr window is over.'), { size: 28 })}
-    ${p(L('Celle de Maghrib a commencé à 18 h 17. Les 43 fenêtres que tu as tenues ce mois-ci restent tenues : un écart n’efface rien.', 'The Maghrib window began at 6:17 pm. The 43 windows you held this month stay held: a slip erases nothing.'), { size: 16.5 })}
+    ${p(L('Celle de Maghrib a commencé à 18 h 17 et ouvre un nouveau carreau. Les 43 fenêtres que tu as tenues ce mois-ci restent tenues : un écart n’efface rien.', 'The Maghrib window began at 6:17 pm and opens a new tile. The 43 windows you held this month stay held: a slip erases nothing.'), { size: 16.5 })}
     ${p(L('Tiens celle-ci, et la fenêtre d’Asr recevra un filet d’or.', 'Hold this one, and the Asr window will get a gold edge.'), { size: 16.5, color: C.w4, weight: '500' })}
   </div>
 

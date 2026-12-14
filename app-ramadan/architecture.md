@@ -304,7 +304,7 @@ Le mois de l'app est le mois hégirien en cours, et plus seulement le Ramadan (D
 
 **Bornes du mois.** Le cœur les calcule ; les cas communs sont dans `core-tests/` (section 4.5).
 - Un jour du mois va de Maghrib à Maghrib, comme la journée du budget (D-17). Le mois commence au Maghrib qui ouvre son premier jour : pour un 1er Ramadan 1448 le lundi 8 février 2027, au Maghrib du dimanche 7 février. Le Maghrib vient des horaires calculés (section 4.1).
-- Une fenêtre appartient au jour où elle commence (cahier, section 4.1). Avec des jours de Maghrib à Maghrib, la fenêtre de Maghrib à Isha et la nuit ouvrent donc le carreau, et les fenêtres de Fajr à Maghrib le ferment. Le dernier carreau est complet au Maghrib qui ouvre le mois suivant (cahier, sections 4.1 et 4.11). Les planches qui rangent la soirée dans le carreau du jour qui la précède sont à corriger (`charte.md`, section 9). L'accord avec la Pause, qui va de Fajr à Fajr, est **à trancher** (cahier, section 4.11).
+- Une fenêtre appartient au jour où elle commence (cahier, section 4.1). Avec des jours de Maghrib à Maghrib, la fenêtre de Maghrib à Isha et la nuit ouvrent donc le carreau, et les fenêtres de Fajr à Maghrib le ferment. Le dernier carreau est complet au Maghrib qui ouvre le mois suivant (cahier, sections 4.1 et 4.11). Le décideur a choisi cette borne le 14 décembre 2026, et les planches 01, 04 et 09 la suivent (`charte.md`, section 9). L'accord avec la Pause, qui va de Fajr à Fajr, est **à trancher** (cahier, section 4.11).
 - Le repli de minuit à minuit prévu pour le budget (D-17, section 4.2) vient d'une limite des activités de surveillance d'iOS. Les bornes des mois ne passent par aucune activité : le cœur les calcule seul.
 
 **Début de chaque mois.**

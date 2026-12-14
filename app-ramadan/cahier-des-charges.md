@@ -178,7 +178,7 @@ Décision du 14 décembre 2026 : « Ce n'est pas juste le Ramadan, c'est chaque 
 
 **Le mois de l'app.**
 - C'est le mois hégirien en cours. Le Ramadan est l'un de ces mois. Il garde sa carte de l'Aïd (section 11) et son parcours : leçons et phases restent indexées sur le jour n du Ramadan de l'utilisateur (sections 5.9 et 9).
-- Le jour, donc le carreau, va de Maghrib à Maghrib, comme le jour du calendrier hégirien et la journée du budget (section 7.8). La journée qui commence au Maghrib du dimanche est celle du lundi. Comme une fenêtre appartient au jour où elle commence (section 4.1), w4 et w5 ouvrent le carreau ; w1, w2 et w3 le ferment.
+- Le jour, donc le carreau, va de Maghrib à Maghrib, comme le jour du calendrier hégirien et la journée du budget (section 7.8). Choix du décideur, le 14 décembre 2026, contre Fajr à Fajr. La journée qui commence au Maghrib du dimanche est celle du lundi. Comme une fenêtre appartient au jour où elle commence (section 4.1), w4 et w5 ouvrent le carreau ; w1, w2 et w3 le ferment.
 - Le mois commence au Maghrib qui ouvre son premier jour. La date de ce premier jour suit l'autorité de référence de l'utilisateur (section 5.9). Si le 1er Ramadan 1448 est le lundi 8 février 2027, le mois commence au Maghrib du dimanche 7 février.
 - **À trancher [D-19].** La Pause vaut de Fajr à Fajr (section 4.8) : elle couvre la fin d'un carreau et le début du suivant. Le rendu de la dispense dans les carreaux et le compte des « jours de dispense » (écran 09) restent à fixer par le décideur.
 
@@ -664,7 +664,7 @@ La séquence dure moins d'une minute :
 
 1. **Déclarer.** Deux gestes : bouton « J'ai fait un écart » de l'accueil, puis l'habitude concernée si plusieurs sont actives. Aucun texte n'est obligatoire.
 2. **Message fixe.**
-   - Écran 04 : « La fenêtre d'Asr est passée. Celle de Maghrib a commencé à 18 h 17. Les 43 fenêtres que tu as tenues ce mois-ci restent tenues : un écart n'efface rien. Tiens celle-ci, et la fenêtre d'Asr recevra un filet d'or. »
+   - Écran 04 : « La fenêtre d'Asr est passée. Celle de Maghrib a commencé à 18 h 17 et ouvre un nouveau carreau. Les 43 fenêtres que tu as tenues ce mois-ci restent tenues : un écart n'efface rien. Tiens celle-ci, et la fenêtre d'Asr recevra un filet d'or. »
    - Si l'écart est déclaré pendant la fenêtre en cours, le message dit : « Cette fenêtre est en terre. La prochaine commence à [heure]. »
 3. **Vérification de sécurité.** « Comment te sens-tu, là ? » propose trois réponses : Ça va, Lourd, Très mal. « Très mal » ouvre l'écran d'aide (section 17).
 4. **Le geste de retour.** « Préparer la fenêtre de Maghrib » ouvre un plan si-alors prérempli. Pour le module Regard, un texte validé rappelle que la prière reste la porte de retour. **[Relecture : référent religieux]**
@@ -817,10 +817,10 @@ Les planches validées sont dans `design/`, en 390 × 844 points. Les textes ci-
 
 | N° | Écran | Contenu et actions | Règles |
 |---|---|---|---|
-| 01 | Accueil, fenêtre en cours | Mois hégirien en cours et jour (« Ramadan, jour 12 »), date, ville. Carreau du jour avec la fenêtre en cours. Prochaine prière et iftar. État du verrou. « 2 fenêtres tenues aujourd'hui, 43 depuis le début du mois. » Bouton Stop. Leçon du jour. Résumé de la cordée. | 4, 5, 6, 9, 10 |
+| 01 | Accueil, fenêtre en cours | Mois hégirien en cours et jour (« Ramadan, jour 12 »), date, ville. Carreau du jour avec la fenêtre en cours : à Asr, il porte déjà la soirée de la veille (section 4.11). Prochaine prière et iftar. État du verrou. « 4 fenêtres tenues depuis hier soir, 43 depuis le début du mois. » Bouton Stop. Leçon du jour. Résumé de la cordée. | 4, 5, 6, 9, 10 |
 | 02 | Stop, étape 1 | Respiration, décompte, rappel des apps en pause et de la durée, bouton « Étape suivante ». | 6.3 |
 | 03 | Stop, étape 3 | Quatre gestes au choix, motif à tracer, minuterie, « Toujours là » et « C'est passé ». | 6.3 |
-| 04 | Après un écart | Carreau avec la fenêtre en terre et la fenêtre en cours, message fixe, question « Comment te sens-tu, là ? », « Préparer la fenêtre de Maghrib », « Plus tard ». | 8 |
+| 04 | Après un écart | Deux carreaux : celui du jour qui se ferme, avec la fenêtre d'Asr en terre, et celui que le Maghrib ouvre, avec la fenêtre en cours (section 4.11). Message fixe, question « Comment te sens-tu, là ? », « Préparer la fenêtre de Maghrib », « Plus tard ». | 8 |
 | 05 | Bouclier de prière | « C'est l'heure de Maghrib. Instagram est en pause jusqu'à ta prière. Pose le téléphone, il t'attendra. Les appels et l'urgence restent disponibles. » Boutons « Fermer Instagram » et « J'ai prié ». Sous-menu dès iOS 26.4 : J'ai prié, Poser le téléphone, Sortie de secours. | 5 |
 | 06 | Téléphone posé | Compte de 6 minutes, rappel « Il n'y a rien à prouver », sortie de secours. | 5.5 |
 | 07 | Intention | Quatre intentions, « Je n'y vais pas », « Continuer » après 5 secondes. | 6.6 |
