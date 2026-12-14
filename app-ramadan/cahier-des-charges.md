@@ -926,8 +926,8 @@ Le cadre de l'Aïd est une page à imprimer. On y colle à la main sa carte de l
 | Texte secondaire | Pour coller ta carte à côté d'autres cartes, de photos ou de dessins. | To glue your card next to other cards, photos or drawings. |
 | Texte secondaire (adresse) | deen4parents.app/cadre | deen4parents.app/frame |
 | Indication VoiceOver et TalkBack | Ouvre une page web. | Opens a web page. |
-| Titre de l'écran (absent jusqu'ici, à valider avec la planche 19) | Carte de l'Aïd | Eid card |
-| Bouton principal (absent jusqu'ici, à valider avec la planche 19) | Partager ma carte | Share my card |
+| Titre de l'écran (validé avec la planche 19, le 14 décembre) | Carte de l'Aïd | Eid card |
+| Bouton principal (validé avec la planche 19, le 14 décembre) | Partager ma carte | Share my card |
 
 **Le PDF.** Page 1, colonne du titre : « Notre », « Ramadan », « 1448 », « Aïd al-Fitr » (EN « Our », « Ramadan », « 1448 », « Eid al-Fitr »). Sous chaque place des pages 1 et 2 : une ligne, sans mot. Page 2 : aucun texte. Page 3 :
 

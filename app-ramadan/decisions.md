@@ -402,7 +402,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   - La carte de l'adulte montre ses fenêtres non tenues en contour, sous les yeux des enfants. Elle est faite pour être partagée (EX-PAR-01), et c'est la personne qui choisit de l'imprimer.
 - **À trancher** (recommandation entre parenthèses). Avant le 15 janvier :
   1. Le nom pour l'utilisateur : « Cadre de l'Aïd », EN « Eid frame » (oui ; le « réseau de cadres » du motif reste un mot de la charte, absent de l'interface).
-  2. La forme : une frise de feuilles à deux places de 110 × 160 mm, ou une feuille unique à six petites places (la frise ; la feuille unique demande un ordinateur pour réduire chaque carte).
+  2. La forme : une frise de feuilles à deux places de 110 × 160 mm, ou une feuille unique à six petites places ? **Tranchée le 14 décembre : la frise** (choix du décideur, comme recommandé, contre « une feuille, six places »).
   3. La consigne principale : un tirage photo 10 × 15 cm, image entière (oui ; repli « Échelle » sur ordinateur, ou capture d'écran).
   4. Le titre imprimé : « Notre Ramadan · 1448 · Aïd al-Fitr » (oui). « Aïd moubarak » seulement après avis du référent religieux et entrée au corpus (`AGENTS.md` 4.3 ; cahier, section 14).
   5. Nommer Deen4kids sur la page et à la page 3 du PDF, par son nom seul, sans lien (oui).
@@ -410,7 +410,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   7. La mention sur les prénoms : « Garde-le à la maison, hors des réseaux sociaux. Pour les cartes des enfants, évite les services de tirage en ligne. » (la garder).
   8. L'année imprimée, 1448 (oui ; un fichier par an, refait depuis la source).
   9. Les couleurs du dessin : Encre, Encre douce et Trait (oui ; pas d'Or, réservé au filet de reprise).
-  10. La planche 19, avec les libellés « Carte de l'Aïd » et « Partager ma carte », qui n'existent encore nulle part (à valider avant le 1er février, P7).
+  10. La planche 19, avec les libellés « Carte de l'Aïd » et « Partager ma carte » ? **Tranchée le 14 décembre : validée** par le décideur ; ajoutée aux deux canevas.
   11. La place du bouton si la carte s'ouvre ailleurs que sur l'écran 10 (le bouton suit la carte ; question ouverte de D-19).
   12. La page reste en ligne si le rang 8 est coupé (oui, sans la mention de Deen4parents dans le chapeau).
   13. Les six questions à l'équipe de Deen4kids (cahier, section 11.1), des informations seulement (les envoyer cette semaine ; réponse avant le 15 janvier).
@@ -454,5 +454,6 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | 2026-12-14 | D-20 | Question 11 : AIPD de toute l'app avant P4 (8 janvier), et plus seulement de la cordée ; sans elle, repli de la question 10. | décideur | D-20, question 11 ; `recherche/comptes-deen4parents.md` |
 | 2026-12-14 | D-20 | Question 12 : aucun indicateur d'usage calculé à partir des comptes ; seulement des totaux techniques. | décideur | D-20, question 12 ; `recherche/comptes-deen4parents.md` |
 | 2026-12-14 | D-21 | Œuvre commune de l'Aïd : « Cadre à imprimer seulement ». Une page à imprimer où l'on assemble à la main la carte de l'Aïd de l'adulte et celles des enfants ; aucune version intégrée, aucun échange de données avec Deen4kids, rien de changé dans Deen4kids ; au lieu de « Cadre 2027, puis intégré » recommandé par l'agent ; « Pas d'œuvre commune » écarté. | décideur | D-21 ; cahier 7.9, 11.1, 12.1 et 19 ; `charte.md` 8 et 9 ; architecture (site, CI, flux, 15.10) ; risques R7 et R17 ; `lancement.md` S10, S12, S14 et section 6 ; `AGENTS.md` 4.2 ; planche 19, proposée (`design/source/screens5.js`) |
+| 2026-12-14 | D-21 | Questions 2 et 10 : forme en frise (deux places de 110 × 160 mm par feuille, tirages photo 10 × 15) ; planche 19 validée, avec les libellés « Carte de l'Aïd » et « Partager ma carte ». | décideur | D-21 ; `charte.md` 9 ; canevas FR et EN |
 | 2026-12-04 | D-16 | Motif par défaut : Grenade, puis Grenade seul, sans choix pour l'utilisateur ; icône et logo en Grenade ; Fès, Séville et Bursa en réserve. | décideur | cahier 4.10, 12 et 16.2, `charte.md` 2, 2.1, 7 et 9, risques R7, `AGENTS.md` 4.5, `design/` (planches redessinées, 17 et 18 retirées, `motifs.json`) |
 | 2026-12-04 | D-17 | Budget suggéré à − 20 % ; journée de Maghrib à Maghrib, repli à minuit si le prototype échoue ; rangs 11 et 12 de l'ordre de coupe. | décideur | cahier 7.8, registre (RM-BUD-02, RM-BUD-08), architecture 4.2, risques section 4, note de statut de `recherche/temps-ecran-objectifs.md` |

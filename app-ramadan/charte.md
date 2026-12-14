@@ -231,8 +231,9 @@ Depuis D-20 (14 décembre 2026), le compte et le Pass commun prévu avec Deen4ki
 | `14-choix-habitudes.png` | accueil 3 sur 6, habitudes |
 | `15-reglages-verrou.png` | réglages du verrou |
 | `16-securite-alcool.png` | sécurité alcool |
+| `19-cadre-aid.png` | carte de l'Aïd avec le bouton du cadre, et la page 1 du cadre à imprimer (D-21, validée le 14 décembre 2026) |
 
-Captures au double de la résolution : 780 × 1688 pixels pour les écrans, 780 × 1386 pour la carte de l'Aïd, 2560 × 2784 pour la charte. Toutes les planches sont dessinées dans le motif Grenade. Le dossier ne contient que des planches validées par le décideur ; une planche refusée en sort (les planches 17 et 18 du choix du motif en sont sorties le 4 décembre). Une seule exception, le temps de la validation : `19-cadre-aid.png`, proposée par D-21 (plus bas). Elle ne fait pas foi tant qu'elle n'est pas dans le tableau ci-dessus.
+Captures au double de la résolution : 780 × 1688 pixels pour les écrans, 780 × 1386 pour la carte de l'Aïd, 2560 × 2784 pour la charte. Toutes les planches sont dessinées dans le motif Grenade. Le dossier ne contient que des planches validées par le décideur ; une planche refusée en sort (les planches 17 et 18 du choix du motif en sont sorties le 4 décembre).
 
 La planche 09 montre le Ramadan ; « Ton mois » garde cette mise en page pour chaque mois. Aucune planche ne montre encore l'emboîtement, un mois clos, la trentième case d'un mois de 29 jours, « Mes mois » ni le lien qui y mène (D-19) : elles sont à dessiner, puis à valider par le décideur.
 
@@ -245,11 +246,7 @@ Le jour va de Maghrib à Maghrib (D-19 ; cahier, sections 4.1 et 4.11) : la soir
 - **Captures des fiches** : planches 01, 02, 05, 09, 10 et 11. Jamais la 14 dans sa forme actuelle, jamais la 16, jamais l'espace discret ouvert.
 - Après chaque planche validée : reconstruire en français et en anglais, puis copier les PNG dans `design/`.
 
-**Planche proposée par D-21** (14 décembre 2026 ; à valider par le décideur avant le 1er février, P7). Le tableau ci-dessus garde l'état validé jusqu'à l'accord du décideur.
-
-| Fichier | Écran |
-|---|---|
-| `19-cadre-aid.png` | carte de l'Aïd avec le bouton du cadre, et la page 1 du cadre à imprimer |
+**Planche 19, ajoutée par D-21** (validée par le décideur le 14 décembre 2026, avec la forme en frise et les libellés « Carte de l'Aïd » et « Partager ma carte »).
 
 - **Numéro.** 17 et 18 ont déjà servi : planches du choix du motif, sorties de `design/` le 4 décembre. Les écrans de D-20 n'ont pas encore de numéro.
 - **Taille.** 1600 × 940, au lieu de 390 × 844 ; capture au double, 3200 × 1880 (`node shots.js 2`). Source : un nouveau module `design/source/screens5.js`, ajouté au script `build` de `package.json`, avec une enveloppe propre, comme `00-charte`, qui commence par `<div style="width:1600px;height:940px">` (lu par `shots.js`).
@@ -268,8 +265,7 @@ Le jour va de Maghrib à Maghrib (D-19 ; cahier, sections 4.1 et 4.11) : la soir
   - Dans la place A : un tirage 10 × 15 cm (EN 4 × 6 in) de la carte de la planche 10, image entière, avec ses bandes blanches et un filet Trait autour du tirage.
   - La place B reste vide. Les lignes restent sans prénom.
 - **Interdit sur la planche** : aucune fausse carte de Deen4kids, aucun prénom, aucun nom de famille.
-- **État au 14 décembre** : construite en français et en anglais ; le PNG français est déjà copié dans `design/`, hors du tableau ci-dessus.
-- **Après validation** : l'ajouter au tableau ci-dessus et au canevas, en français et en anglais. Si le décideur la change : reconstruire en français et en anglais, puis recopier `19-cadre-aid.png` dans `design/`. Si elle est refusée, le PNG sort de `design/`.
+- **État au 14 décembre** : validée ; dans le tableau ci-dessus et dans les deux canevas, en français et en anglais. Si elle change : reconstruire en français et en anglais, recopier `19-cadre-aid.png` dans `design/` et republier les canevas.
 
 ### 9.1 Le cadre imprimé
 
