@@ -1,5 +1,6 @@
 // Vidéo verticale de présentation (1080 × 1920, 30 images/s), version anglaise.
-// Usage : node render.js [--lang en|fr] [--seconds N] [--frames a,b,c] [--out fichier.mp4]
+// Usage : node render.js [--lang en|fr] [--vo voix/short-en.json] [--seconds N] [--frames a,b,c] [--out fichier.mp4]
+//   --vo : cale les scènes et les légendes sur une voix off (minutage dans le JSON, son dans le MP3 voisin) et la mixe.
 //   --frames : n'écrit que ces images (en secondes) en PNG dans out/frames/, pour vérifier la mise en page.
 // Les écrans viennent des planches : ../source/out-en/png (APP_LANG=en npm run build && shots) ou ../*.png (français).
 const fs = require('fs');
@@ -48,10 +49,21 @@ const SCENES = [
     cap: [['h', T('On Eid, share your mosaic.', 'À l’Aïd, partage ta mosaïque.')]] },
 ];
 const END = 5.2; // carte de fin
+// Voix off : le JSON donne le début de chaque scène, de chaque ligne de légende (là où la voix la dit) et de la carte de fin.
+const voPath = opt('vo', null);
+const VO = voPath ? JSON.parse(fs.readFileSync(path.resolve(voPath), 'utf8')) : null;
+if (VO) {
+  VO.file = path.join(path.dirname(path.resolve(voPath)), VO.audio);
+  if (VO.lang !== LANG) throw new Error('voix off en ' + VO.lang + ', vidéo en ' + LANG);
+  if (VO.starts.length !== SCENES.length || VO.cues.some((c, i) => c.length !== SCENES[i].cap.length)) throw new Error('minutage de la voix off incomplet');
+}
 let acc = 0;
-for (const sc of SCENES) { sc.t0 = acc; acc += sc.d; sc.t1 = acc; }
-const TOTAL = +opt('seconds', acc + END);
-const END_T0 = acc;
+SCENES.forEach((sc, i) => {
+  if (VO) { sc.t0 = VO.starts[i]; sc.t1 = i + 1 < SCENES.length ? VO.starts[i + 1] : VO.end; sc.cues = VO.cues[i]; }
+  else { sc.t0 = acc; acc += sc.d; sc.t1 = acc; }
+});
+const END_T0 = VO ? VO.end : acc;
+const TOTAL = +opt('seconds', VO ? VO.total : acc + END);
 
 const endLines = [
   ['h', T('Five fresh starts a day.', 'Cinq départs par jour.')],
@@ -113,8 +125,9 @@ ${SCENES.map((sc, i) => `<div class="sc" id="sc${i}" style="background:${sc.bg |
 <div id="brand"><span class="n">${APP.name}</span><span class="a" lang="ar" dir="rtl">${APP.ar}</span></div></div>
 </div>
 <script>
-const SC = ${JSON.stringify(SCENES.map(({ t0, t1, fx, piece }) => ({ t0, t1, fx, piece })))};
+const SC = ${JSON.stringify(SCENES.map(({ t0, t1, fx, piece, cues }) => ({ t0, t1, fx, piece, cues })))};
 const END_T0 = ${END_T0};
+const VO = ${VO ? JSON.stringify({ endCues: VO.endCues, tile: VO.tile, tileStep: VO.tileStep, tapLead: VO.tapLead }) : 'null'};
 const cl = (x) => Math.max(0, Math.min(1, x));
 const pr = (t, a, b) => cl((t - a) / (b - a));
 const eo = (x) => 1 - Math.pow(1 - x, 3);
@@ -123,10 +136,12 @@ const $ = (id) => document.getElementById(id);
 function octa(cx, cy, r) { const p = []; for (let k = 0; k < 8; k++) { const a = Math.PI / 8 + k * Math.PI / 4; p.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1)); } return p.join(' '); }
 // Coordonnées des gestes, en points de l'écran (390 × 844), relevées sur les planches.
 const POS = window.POS = { stop: [73, 771], breath: [195, 296] };
-function lines(el, t, tin, tout) {
+function lines(el, t, tin, tout, cues) {
   el.querySelectorAll('.ln').forEach((ln) => {
     const j = +ln.dataset.j;
-    const a = eo(pr(t, tin + 0.12 + j * 0.32, tin + 0.62 + j * 0.32));
+    // sans voix off, les lignes arrivent l'une après l'autre ; avec, chacune juste avant que la voix la dise
+    const st = cues ? Math.max(tin + 0.05, cues[j] - 0.1) : tin + 0.12 + j * 0.32;
+    const a = eo(pr(t, st, st + 0.5));
     const b = tout == null ? 1 : 1 - pr(t, tout - 0.28, tout);
     ln.style.opacity = (a * b).toFixed(3);
     ln.style.transform = 'translateY(' + ((1 - a) * 28).toFixed(1) + 'px)';
@@ -142,7 +157,7 @@ window.renderAt = function (t) {
   $('mark').style.opacity = (1 - endP).toFixed(3);
   SC.forEach((s, i) => {
     const last = i === SC.length - 1;
-    lines($('cap' + i), t, s.t0, last ? END_T0 + 0.3 : s.t1);
+    lines($('cap' + i), t, s.t0, last ? END_T0 + 0.3 : s.t1, s.cues);
     // écran : fondu enchaîné de 0,35 s au début de la scène
     const a = i === 0 ? 1 : eio(pr(t, s.t0 - 0.2, s.t0 + 0.15));
     const b = t < s.t0 - 0.2 ? 0 : 1;
@@ -157,7 +172,7 @@ window.renderAt = function (t) {
   const up = eo(pr(t, 0, 0.7)), down = eio(pr(t, END_T0, END_T0 + 0.7));
   $('phone').style.transform = 'translateY(' + ((1 - up) * 500 + down * 1400).toFixed(1) + 'px)';
   // gestes
-  const s0 = SC[0], tapT = s0.t1 - 1.0;
+  const s0 = SC[0], tapT = s0.t1 - (VO ? VO.tapLead : 1.0);
   const tp = pr(t, tapT - 0.35, tapT + 0.45);
   $('tap').style.left = POS.stop[0] + 'px'; $('tap').style.top = POS.stop[1] + 'px';
   $('tap').style.opacity = (tp > 0 && tp < 1 ? Math.sin(Math.PI * tp) : 0).toFixed(3);
@@ -168,9 +183,10 @@ window.renderAt = function (t) {
   $('ringp').setAttribute('points', octa(POS.breath[0], POS.breath[1], r));
   $('ring').style.opacity = (t > s1.t0 && t < s1.t1 ? 0.9 * Math.min(1, pr(t, s1.t0 + 0.2, s1.t0 + 0.6)) * (1 - pr(t, s1.t1 - 0.3, s1.t1)) : 0).toFixed(3);
   // carte de fin : le grand carreau se remplit pièce par pièce, puis le texte
-  for (let k2 = 0; k2 < 5; k2++) $('et-p' + k2).setAttribute('opacity', eo(pr(t, END_T0 + 0.6 + k2 * 0.22, END_T0 + 1.0 + k2 * 0.22)).toFixed(3));
+  const t5 = VO ? VO.tile : END_T0 + 0.6, step = VO ? VO.tileStep : 0.22;
+  for (let k2 = 0; k2 < 5; k2++) $('et-p' + k2).setAttribute('opacity', eo(pr(t, t5 + k2 * step, t5 + 0.4 + k2 * step)).toFixed(3));
   $('endtile').style.opacity = eo(pr(t, END_T0 + 0.3, END_T0 + 0.8)).toFixed(3);
-  lines($('endcap'), t, END_T0 + 1.3, null);
+  lines($('endcap'), t, VO ? END_T0 : END_T0 + 1.3, null, VO && VO.endCues);
   $('brand').style.opacity = eo(pr(t, END_T0 + 2.9, END_T0 + 3.4)).toFixed(3);
 };
 </script></body></html>`;
@@ -198,8 +214,12 @@ window.renderAt = function (t) {
   }
   const out = opt('out', path.join(outDir, `short-${LANG}.mp4`));
   const n = Math.round(TOTAL * FPS);
+  // son : la voix off ramenée à -16 LUFS (niveau courant pour la parole sur mobile), sinon une piste muette
+  const audio = VO
+    ? ['-i', VO.file, '-filter_complex', '[1:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo,apad[a]', '-map', '0:v', '-map', '[a]']
+    : ['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo'];
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-',
-    '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-shortest',
+    ...audio, '-shortest', '-t', TOTAL.toFixed(3),
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(FPS),
     '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   for (let i = 0; i < n; i++) {

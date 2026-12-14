@@ -1,0 +1,23 @@
+{
+  "lang": "en",
+  "audio": "short-en.mp3",
+  "voice": "ElevenLabs, Connor DeLeon (voice_id TS1Emh17hL9ySqC8yfIr), modèle eleven_v4, prise 2tYKlSU8XBggQKpgK7M6",
+  "starts": [0, 4.3, 8.15, 12.4, 16.05, 19.25, 23.25, 27.05, 30.2],
+  "end": 32.2,
+  "total": 39.0,
+  "cues": [
+    [0.08, 1.46, 2.89],
+    [4.3, 5.12, 7.06],
+    [8.33, 9.59],
+    [12.57, 14.41],
+    [16.25, 17.24],
+    [19.45, 21.38],
+    [23.45, 25.26],
+    [27.27, 29.37],
+    [30.39]
+  ],
+  "endCues": [32.62, 34.29, 34.75, 35.2, 36.01],
+  "tile": 32.62,
+  "tileStep": 0.27,
+  "tapLead": 0.3
+}
