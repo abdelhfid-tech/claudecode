@@ -925,11 +925,11 @@ La table complète des « on dit / on évite » est dans `charte.md`.
 
 | ID | Exigence | Test |
 |---|---|---|
-| EX-DON-01 | Hors cercle, l'app n'émet aucune requête réseau contenant une donnée de l'inventaire. | Capture du trafic sur 7 jours d'usage, sans cercle : seules restent les requêtes vers le fichier de configuration public et vers les services d'Apple ou de Google. |
-| EX-DON-05 | En mode avion, toutes les fonctions hors cercle marchent : horaires, verrou, Stop, leçons de la phase en cours, mosaïque, aide immédiate. | Une journée complète en mode avion. |
+| EX-DON-01 | Hors cordée, l'app n'émet aucune requête réseau contenant une donnée de l'inventaire. | Capture du trafic sur 7 jours d'usage, sans cordée : seules restent les requêtes vers le fichier de configuration public et vers les services d'Apple ou de Google. |
+| EX-DON-05 | En mode avion, toutes les fonctions hors cordée marchent : horaires, verrou, Stop, leçons de la phase en cours, « Ton mois », aide immédiate. | Une journée complète en mode avion. |
 | EX-DON-02 | Aucun kit tiers n'est intégré, hors bibliothèques sans réseau listées dans `architecture.md`. | Revue des dépendances en CI. |
 | EX-DON-03 | Les fichiers sensibles sont exclus de la sauvegarde et protégés par la protection complète. | Inspection des attributs de fichiers sur l'appareil. |
-| EX-DON-04 | « Tout effacer » supprime les données de l'appareil, retire le membre de ses cercles et lève tous les boucliers. | Après effacement : stockage vide, membre absent côté serveur, aucune app en pause. |
+| EX-DON-04 | « Tout effacer » supprime les données de l'appareil, retire le membre de ses cordées et lève tous les boucliers. | Après effacement : stockage vide, membre absent côté serveur, aucune app en pause. |
 
 ## 17. Sécurité et orientation
 
@@ -1011,7 +1011,7 @@ La surveillance repose sur quatre sources :
 
 **Ce qui est gratuit, à vie et sans limite :**
 - verrou, Stop, friction, invitation tunnel, budget du jour, « Mon temps d'écran », filtre ;
-- mosaïque, cercle et son widget, carte de l'Aïd ;
+- « Ton mois », cordée et son widget, carte de l'Aïd ;
 - écran de sécurité alcool, aide immédiate ;
 - **tout le programme du Ramadan**, de la phase 0 à J30.
 
@@ -1027,7 +1027,7 @@ La surveillance repose sur quatre sources :
 - bilans approfondis ;
 - scènes futures audio.
 
-La proposition arrive au moment où la motivation est la plus forte : quand l'utilisateur découvre sa mosaïque, la veille de l'Aïd.
+La proposition arrive au moment où la motivation est la plus forte : quand l'utilisateur découvre son mois, la veille de l'Aïd.
 
 **Formule recommandée** **[D-9]** : un **Pass de 60 jours**, de J31 à J90, vendu comme achat intégré non renouvelable.
 - Trois prix au choix, « paie ce que tu peux » : 4,99 €, 9,99 €, 14,99 €.
@@ -1055,7 +1055,7 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 - **Décision du 4 décembre 2026 (D-2).** App Store : compte « organisation » de la SARL marocaine du décideur, avec son numéro D-U-N-S ; sans D-U-N-S le 11 décembre, un compte individuel sert de secours. Google Play : compte personnel du décideur, qui réside en France ; une société marocaine ne peut pas y vendre.
 - Un développeur qui agit dans un but commercial est « trader » au sens du DSA, même avant la vente du Pass : les stores affichent une adresse, un téléphone et un e-mail. Sur l'App Store, ceux de la SARL ; sur Google Play, l'adresse personnelle du décideur, son choix.
 - Le compte personnel Google impose un test fermé de 12 testeurs pendant 14 jours, lancé au plus tard le 26 décembre.
-- Deux éditeurs selon la plateforme : la politique de confidentialité et les mentions légales nomment le bon responsable sur chacune, et disent qui est responsable du serveur du cercle. Pour la SARL s'ajoutent la loi marocaine 09-08 (autorisation de la CNDP pour les données sensibles, transfert vers le serveur de Paris) et sans doute la désignation d'un représentant dans l'Union (RGPD, art. 27). **[Relecture : juriste]**
+- Deux éditeurs selon la plateforme : la politique de confidentialité et les mentions légales nomment le bon responsable sur chacune, et disent qui est responsable du serveur de la cordée. Pour la SARL s'ajoutent la loi marocaine 09-08 (autorisation de la CNDP pour les données sensibles, transfert vers le serveur de Paris) et sans doute la désignation d'un représentant dans l'Union (RGPD, art. 27). **[Relecture : juriste]**
 
 **Matrice par pays.**
 
@@ -1064,14 +1064,14 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 | Texte applicable | RGPD et loi Informatique et Libertés | RGPD | nLPD (loi fédérale révisée, en vigueur depuis le 1er septembre 2023) | Lois 09-08 (Maroc), 18-07 (Algérie), 2004-63 (Tunisie) : détails non vérifiés |
 | Données religieuses et de santé | catégories particulières, art. 9 | idem | données sensibles | autorisation préalable probable pour les données sensibles (Maroc ; santé en Tunisie), non vérifié |
 | Noyau local, sans échange avec l'éditeur | à trancher par le juriste | idem | à confirmer | à confirmer |
-| Cercle (serveur dans l'UE) | consentement explicite, AIPD, registre, contrat de sous-traitance avec Supabase (société hors UE), transferts possibles analysés dans l'AIPD | idem | transfert vers l'UE admis, à confirmer | à confirmer avant ouverture du cercle dans ces pays |
+| Cordée (serveur dans l'UE) | consentement explicite, AIPD, registre, contrat de sous-traitance avec Supabase (société hors UE), transferts possibles analysés dans l'AIPD | idem | transfert vers l'UE admis, à confirmer | à confirmer avant ouverture de la cordée dans ces pays |
 | Âge de consentement seul | 15 ans | 13 ans (non vérifié) | non fixé (discernement) | non vérifié |
 | Lignes d'aide | vérifiées | partielles | vérifiées | lacunes |
 
 **Analyse d'impact (AIPD).**
-- Une AIPD courte (outil PIA de la CNIL) est faite **avant l'ouverture des cercles**.
+- Une AIPD courte (outil PIA de la CNIL) est faite **avant l'ouverture des cordées**.
 - Le registre des traitements est tenu dès que le serveur existe.
-- Si l'AIPD n'est pas prête avant la première soumission iOS (P4, entre le 4 et le 8 janvier), ou si la SARL est responsable du cercle sans avoir l'autorisation de la CNDP (D-2), les cercles sortent dans une mise à jour. **[D-10]**
+- Si l'AIPD n'est pas prête avant la première soumission iOS (P4, entre le 4 et le 8 janvier), ou si la SARL est responsable de la cordée sans avoir l'autorisation de la CNDP (D-2), les cordées sortent dans une mise à jour. **[D-10]**
 
 **Frontière avec le dispositif médical.**
 - La destination revendiquée est le **bien-être, les habitudes et la spiritualité**.
@@ -1085,7 +1085,7 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 | Règle | Conséquence |
 |---|---|
 | Apple 4.10 | Blocage, budget du jour et « Mon temps d'écran » gratuits (section 19). |
-| Apple, contrat développeur (DPLA, 3.3.3(P)) | L'app doit avoir pour objet principal la gestion de son propre usage du téléphone : la demande d'autorisation Family Controls et la fiche de l'App Store présentent Deen4grands d'abord ainsi, pas d'abord comme une app de contenus religieux. Les données d'usage obtenues par Temps d'écran ou autrement, « budget utilisé » compris, restent sur l'appareil, ne sont partagées avec personne, cercle compris, et ne servent qu'à la finalité annoncée (EX-BUD-04). |
+| Apple, contrat développeur (DPLA, 3.3.3(P)) | L'app doit avoir pour objet principal la gestion de son propre usage du téléphone : la demande d'autorisation Family Controls et la fiche de l'App Store présentent Deen4grands d'abord ainsi, pas d'abord comme une app de contenus religieux. Les données d'usage obtenues par Temps d'écran ou autrement, « budget utilisé » compris, restent sur l'appareil, ne sont partagées avec personne, cordée comprise, et ne servent qu'à la finalité annoncée (EX-BUD-04). |
 | Apple 2.5.1 | API publiques seulement. La description de l'App Store mentionne l'intégration avec Temps d'écran. |
 | Apple 1.4.1, 5.1.3 | Rappel de l'avis médical ; aucune donnée de santé dans iCloud ni à des fins publicitaires. |
 | Apple, classification d'âge | Questionnaire rempli honnêtement (sujets médicaux ou de bien-être, alcool, tabac, sexualité) ; âge fixé à **16+**. Si la note calculée est plus élevée, elle prime : le barème d'Apple classe 18+ les références fréquentes à l'alcool, au tabac ou aux drogues (D-3). |
@@ -1114,7 +1114,7 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 - **AI Act** : sans objet en V1, qui n'a pas d'assistant conversationnel.
 - **Acte européen sur l'accessibilité** : les microentreprises en sont exemptées pour les services, mais la section 21 s'applique quand même.
 - **Cyber Resilience Act** : une adresse de signalement de sécurité est publiée (`security.txt` sur le site). Depuis le 11 septembre 2026, une vulnérabilité activement exploitée ou un incident grave se signale sous 24 heures au CSIRT national, par la plateforme unique de l'ENISA (règlement 2024/2847, art. 14).
-- **Violation de données** : une violation de données du cercle se notifie à la CNIL sous 72 heures, sauf risque improbable (RGPD, art. 33). Les deux marches à suivre, incident et violation, sont écrites avant la sortie. **[Relecture : juriste]**
+- **Violation de données** : une violation de données de la cordée se notifie à la CNIL sous 72 heures, sauf risque improbable (RGPD, art. 33). Les deux marches à suivre, incident et violation, sont écrites avant la sortie. **[Relecture : juriste]**
 
 **Communication.** Toute collaboration avec un créateur porte la mention « Publicité » ou « Collaboration commerciale » (loi n° 2023-451). Ni faux comptes, ni avis payés.
 
@@ -1131,8 +1131,8 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 | ID | Exigence | Test |
 |---|---|---|
 | EX-ACC-01 | Contrastes de texte AA au minimum, mesurés sur les couleurs de `charte.md`. | Outil de contraste sur chaque paire texte et fond. |
-| EX-ACC-02 | Les états des pièces se distinguent sans la couleur : tenue pleine, en terre texturée, reprise avec filet, dispense hachurée, à venir en contour. | Capture en niveaux de gris : six états distincts. |
-| EX-ACC-03 | Chaque pièce a une étiquette VoiceOver : « Fenêtre Asr à Maghrib, tenue ». | Parcours VoiceOver complet de l'accueil et de la mosaïque. |
+| EX-ACC-02 | Les états des fenêtres se distinguent sans la couleur : tenue pleine, en terre texturée, reprise avec filet, dispense hachurée, à venir en contour. | Capture en niveaux de gris : six états distincts. |
+| EX-ACC-03 | Chaque fenêtre a une étiquette VoiceOver : « Fenêtre Asr à Maghrib, tenue ». | Parcours VoiceOver complet de l'accueil et de l'écran « Ton mois ». |
 | EX-ACC-04 | Toutes les tailles de texte dynamiques jusqu'à AX3 restent lisibles sans troncature des actions. | Captures en AX3 de chaque écran. |
 | EX-ACC-05 | Avec « Réduire les animations », la respiration et la vague deviennent un décompte en texte. | Réglage activé : aucune animation continue. |
 | EX-ACC-06 | Zones tactiles de 44 × 44 points au minimum. | Inspection de la hiérarchie des vues. |
@@ -1148,7 +1148,7 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 | Anglais, arabe complet | Le français d'abord. | Après l'Aïd |
 | Vérification de la prière par caméra, NFC ou capteurs | Intrusive, déjà prise par des concurrents, contraire au principe. | Jamais pour la caméra ; NFC à étudier |
 | Toute fonction d'IA générative | Risque de citations inventées et de conseils de santé non validés. | Pas avant une évaluation dédiée |
-| Discussion libre dans le cercle | Modération impossible pour une petite équipe. | À étudier |
+| Discussion libre dans la cordée | Modération impossible pour une petite équipe. | À étudier |
 | Live Activity, Apple Watch | Effort moyen ; la V1 a d'abord besoin d'un Stop fiable. | V1.1 |
 | Données réelles de temps d'écran dans l'app iOS (UE, iOS 26.4 et plus) | Autorisation incertaine, délais ; une seule app par appareil peut les recevoir ; appareil et compte de l'UE seulement, accès perdu hors de l'UE (Omra par exemple) ; clause 3.3.3(P) ; les domaines visités peuvent relever de l'article 9 du RGPD (AIPD). | V2 |
 | Flou de la nudité dans les apps et le navigateur | Impossible dans les autres apps sur iOS. Extension Safari ou accessibilité Android : examen des magasins long, aucun bénéfice démontré, effets indésirables possibles. Reporté le 4 décembre 2026 **[D-18]** ; `recherche/flou-nudite.md`. Extensions de navigateur examinées le 6 décembre : aucune à recommander, et Chrome n'en accepte aucune sur téléphone (section 9 du même rapport). Le filtre de contenu adulte reste en V1. | Après l'Aïd, à réétudier |

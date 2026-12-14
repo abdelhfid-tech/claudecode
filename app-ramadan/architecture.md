@@ -10,12 +10,12 @@
 
 | Choix | Décision recommandée | Raison |
 |---|---|---|
-| Local ou distant | **Tout sur l'appareil**, sauf le cercle (chiffré de bout en bout) et un fichier de configuration public en lecture seule. | Données religieuses et de santé (article 9 du RGPD) ; objectif « Données non collectées » ; fonctionnement en mode avion (EX-DON-05). |
+| Local ou distant | **Tout sur l'appareil**, sauf la cordée (chiffrée de bout en bout) et un fichier de configuration public en lecture seule. | Données religieuses et de santé (article 9 du RGPD) ; objectif « Données non collectées » ; fonctionnement en mode avion (EX-DON-05). |
 | Plateformes | iOS et Android pour le Ramadan 2027 **[D-1]**, tranché le 11 décembre 2026. | Public francophone et maghrébin où Android pèse lourd ; peu de concurrents sérieux sur Android. Android porte le verrou complet si l'autorisation d'Apple tarde. |
 | Stack **[D-8]** | **Natif**, tranché le 11 décembre 2026 : **SwiftUI** pour l'app iOS et ses extensions (Swift), **Kotlin avec Jetpack Compose** pour l'app Android et son service. | Accès direct aux API de Temps d'écran et d'Android, sans couche intermédiaire ; la dernière version de `react-native-device-activity` date du 19 février 2026. Coût : deux interfaces à écrire, et deux implémentations du cœur (ligne suivante). |
 | Cœur | **Un cœur par plateforme**, en Swift et en Kotlin, tenus identiques par des cas de test communs (`core-tests/`, section 4.5), dont les horaires de référence d'[adhan-testdata](https://github.com/batoulapps/adhan-testdata). Recommandation de l'agent. | Chaque app se construit avec ses seuls outils (Xcode, Gradle). Kotlin Multiplatform donnerait un seul cœur, mais ajouterait un cadriciel Kotlin dans le projet Xcode : écarté en V1. |
 | Version minimale **[D-13]** | **iOS 18** ; **Android 10 (API 29)**, tranché le 11 décembre 2026 ; API cible 36 (`targetSdkVersion`), exigée par Google Play depuis le 31 août 2026 ([Google Play](https://support.google.com/googleplay/android-developer/answer/11926878)). | iOS 18 apporte les contrôles du Centre de contrôle, qui portent Stop ; AlarmKit (iOS 26) et l'ouverture de l'app depuis le bouclier (iOS 26.5) sont conditionnels. Android 10 : moins de cas à tester ; les téléphones sous Android 8 et 9 sont exclus. |
-| Serveur | **Supabase**, région **Paris (`eu-west-3`)**, pour le cercle seulement. | Postgres standard, remplaçable (section 6.6). La région « Europe » générique peut tomber hors de l'UE. ([Supabase](https://supabase.com/docs/guides/platform/regions)) |
+| Serveur | **Supabase**, région **Paris (`eu-west-3`)**, pour la cordée seulement. | Postgres standard, remplaçable (section 6.6). La région « Europe » générique peut tomber hors de l'UE. ([Supabase](https://supabase.com/docs/guides/platform/regions)) |
 | Kits tiers | **Aucun** kit d'analyse, de publicité, d'attribution ni de rapport de plantage. **Pas de RevenueCat ni de mise à jour à distance du code en V1.** | Ces services reçoivent des identifiants d'installation ou des historiques d'achat, ce qui contredit l'étiquette visée. Les achats passent directement par StoreKit 2 et Google Play Billing (section 10.2). |
 
 ## 2. Schéma d'ensemble
@@ -24,17 +24,17 @@
 flowchart LR
   subgraph Tel["Téléphone de l'utilisateur"]
     subgraph App["App (SwiftUI sur iOS, Compose sur Android)"]
-      UI["Écrans, programme, mosaïque, Stop"]
+      UI["Écrans, programme, Ton mois, Stop"]
       Core["Cœur Swift ou Kotlin : horaires (Adhan), fenêtres, compteurs"]
       DB[("Base locale chiffrée\nhabitudes, espace discret, plans")]
-      Crypto["Chiffrement du cercle\n(libsodium)"]
+      Crypto["Chiffrement de la cordée\n(libsodium)"]
     end
     Shared[("Table partagée\nhoraires 30 j, pauses,\nheures de fin")]
     subgraph iOS["iOS (Swift)"]
       Mon["Extension Monitor\nplanification glissante"]
       ShC["Extension ShieldConfiguration\ntextes du bouclier"]
       ShA["Extension ShieldAction\nJ'ai prié, posé, secours"]
-      Wid["Extension widgets\nécran verrouillé, cercle, contrôle Stop"]
+      Wid["Extension widgets\nécran verrouillé, cordée, contrôle Stop"]
       Rep["Extension Report\nMon temps d'écran, lecture seule"]
       MS["ManagedSettings\nmagasins nommés"]
     end
@@ -45,7 +45,7 @@ flowchart LR
     end
   end
   Cfg["Fichier de configuration public signé\ndates, annuaire, interrupteurs, paquets de leçons"]
-  Srv[("Serveur du cercle\nSupabase Paris\nmessages chiffrés seulement")]
+  Srv[("Serveur de la cordée\nSupabase Paris\nmessages chiffrés seulement")]
   Store["App Store, Google Play\nachats"]
 
   UI --> Core --> Shared
@@ -58,7 +58,7 @@ flowchart LR
   Shared --> Svc --> Ovl
   Tile --> Svc
   App -- "lecture seule, sans donnée personnelle" --> Cfg
-  Crypto -- "messages chiffrés, jeton de cercle" --> Srv
+  Crypto -- "messages chiffrés, jeton de cordée" --> Srv
   UI -- "StoreKit 2, Play Billing" --> Store
 ```
 
@@ -73,7 +73,7 @@ Version texte, pour les lecteurs qui n'affichent pas le schéma :
           │     │                                    Android : service ─► écran│
           └─────┼──────────────────────────────────────────────────────────────┘
                 ├─► config publique signée (lecture seule)
-                ├─► serveur du cercle, Paris (messages chiffrés)
+                ├─► serveur de la cordée, Paris (messages chiffrés)
                 └─► stores (achats)
 ```
 
@@ -90,7 +90,7 @@ Un seul dépôt, créé sur un compte du décideur.
 | `core-tests/` | Les cas de test communs aux deux cœurs, en JSON : horaires de référence, fenêtres, compteurs, objectif du jour, règles du verrou, plafond de notifications. Les deux cœurs les passent tous. |
 | `contenus/` | `corpus.json`, les leçons, les chaînes de l'interface (`fr.json`). |
 | `config/` | `registre.json` (copie du registre, hors de portée de l'agent), le schéma du fichier de configuration public, la clé publique de signature. |
-| `serveur/` | Migrations SQL et fonctions du cercle. |
+| `serveur/` | Migrations SQL et fonctions de la cordée. |
 | `site/` | Le site statique : page d'invitation, politique de confidentialité, mentions légales, CGU, « Ce que nous ne faisons pas », `security.txt`. |
 | `ci/` | Les contrôles automatiques (section 12). |
 
@@ -103,7 +103,7 @@ Un seul dépôt, créé sur un compte du décideur.
 | ShieldConfiguration | Textes et couleurs des boucliers, lus dans la table partagée. | oui |
 | ShieldAction | Boutons du bouclier : « J'ai prié », « Poser le téléphone », « Sortie de secours », « Continuer » (friction), « Prolonger » et « Ce chiffre me semble faux » (budget). | oui |
 | Report (`DeviceActivityReport`) | Dessine la vue « Mon temps d'écran » (cahier, section 7.8) à partir des données du système. Lit l'App Group (jetons des apps à risque, budget, fenêtres du jour) ; ne peut rien écrire, rien envoyer, et l'app ne voit pas ce qu'elle affiche. Données à l'heure près, sur un mois environ ; peut-être seulement depuis l'autorisation (non vérifié). Filtre `users: .all` (autorisation individuelle) ; un filtre `.iPhone` garde tous les iPhone du compte. | oui |
-| Widgets (WidgetKit) | Widget d'écran verrouillé, widget du cercle, contrôle Stop (iOS 18). | non, sauf si Stop écrit lui-même dans ManagedSettings (voir 5.2) |
+| Widgets (WidgetKit) | Widget d'écran verrouillé, widget de la cordée, contrôle Stop (iOS 18). | non, sauf si Stop écrit lui-même dans ManagedSettings (voir 5.2) |
 
 - Un **App Group** commun porte la table partagée.
 - Les identifiants sont créés tous ensemble dès l'ouverture du compte Apple (D-2 : compte de la SARL dès son D-U-N-S, ou compte individuel de secours le 11 décembre), au plus tard le 18 décembre, puis l'autorisation est demandée pour chacun (risque R1). Le Report a son propre identifiant, à créer avec les autres.
@@ -213,52 +213,52 @@ Le principe vaut sur les deux plateformes : **en cas de doute, le blocage s'ouvr
   - à tester au jour 3, pour confirmer D-5 : une activité de garde de 15 minutes avec un `warningTime` de 5 ou 10 minutes. L'extension reçoit `intervalWillEndWarning` 10 ou 5 minutes après le début et lève le magasin `stop` ([Apple](https://developer.apple.com/documentation/deviceactivity/deviceactivityschedule/warningtime)).
 - **Conséquence** : si le quatrième moyen échoue et que l'utilisateur n'agit pas, une pause de 10 minutes peut durer jusqu'à 15 minutes. Si le prototype montre que c'est gênant, les durées proposées deviennent 15, 20 et 30 minutes. Le décideur tranche, puis le registre (RM-STP-01) est mis à jour.
 
-## 6. Le cercle chiffré de bout en bout
+## 6. La cordée chiffrée de bout en bout
 
-Conception de l'auteur, à faire relire par un spécialiste de sécurité avant l'ouverture des cercles (risque R9).
+Conception de l'auteur, à faire relire par un spécialiste de sécurité avant l'ouverture des cordées (risque R9).
 
 ### 6.1 Clés et lien d'invitation
 
-- Le créateur génère, sur son téléphone, un identifiant de cercle aléatoire (128 bits) et une **clé de cercle** aléatoire (256 bits).
+- Le créateur génère, sur son téléphone, un identifiant de cordée aléatoire (128 bits) et une **clé de cordée** aléatoire (256 bits).
 - Le lien d'invitation a la forme `https://<domaine>/c/#<identifiant>.<clé>`. La partie après `#` n'est jamais envoyée au serveur par le navigateur.
 - Le lien ouvre l'app par lien universel (iOS) ou lien d'app (Android). Si l'app n'est pas installée, la page statique explique comment l'installer, puis demande de rouvrir le lien : sans kit d'attribution, le lien ne survit pas à l'installation.
 - Une **capacité d'accès** est dérivée de la clé (HKDF, étiquette `acces`). Le serveur n'en garde qu'une empreinte. Il ne voit jamais la clé.
 
 ### 6.2 Ce qui est envoyé
 
-| Message | Contenu chiffré (XChaCha20-Poly1305, clé du cercle) | Ce que le serveur voit en clair |
+| Message | Contenu chiffré (XChaCha20-Poly1305, clé de la cordée) | Ce que le serveur voit en clair |
 |---|---|---|
-| Fiche de membre | pseudonyme | identifiant du cercle, jeton de membre aléatoire propre au cercle, empreinte d'un jeton de suppression |
-| Réponse du matin | engagement tenu : oui ou non ; date | identifiant du cercle, date, empreinte d'un jeton de suppression ; **aucun jeton de membre** |
-| Encouragement | identifiant d'un message fixe | identifiant du cercle, date |
+| Fiche de membre | pseudonyme | identifiant de la cordée, jeton de membre aléatoire propre à la cordée, empreinte d'un jeton de suppression |
+| Réponse du matin | engagement tenu : oui ou non ; date | identifiant de la cordée, date, empreinte d'un jeton de suppression ; **aucun jeton de membre** |
+| Encouragement | identifiant d'un message fixe | identifiant de la cordée, date |
 
 - **Les réponses ne portent aucun identifiant de membre.** Ni le serveur ni les autres membres ne peuvent relier une réponse à une fiche.
-- Le serveur refuse plus de réponses par jour qu'il n'y a de fiches dans le cercle.
-- Les téléphones téléchargent les messages des 7 derniers jours, les déchiffrent et comptent. Le total ne s'affiche que si le cercle compte **au moins 5 membres** (EX-CER-01, registre RM-CER-01) et si **au moins 5 ont répondu** pour la nuit. Ce second seuil n'est ni dans le registre ni dans le cahier : il y entre après accord du décideur.
-- **Quitter** : le téléphone envoie les jetons de suppression de tous ses messages, gardés localement. Le serveur les efface sous 24 heures (EX-CER-05). Un téléphone perdu ne peut pas le faire : ses messages partent avec la purge de fin de cercle.
-- **Purge** : une tâche quotidienne (`pg_cron`) efface les cercles 30 jours après la fin de Chawwal (RM-CER-03).
+- Le serveur refuse plus de réponses par jour qu'il n'y a de fiches dans la cordée.
+- Les téléphones téléchargent les messages des 7 derniers jours, les déchiffrent et comptent. Le total ne s'affiche que si la cordée compte **au moins 5 membres** (EX-CER-01, registre RM-CER-01) et si **au moins 5 ont répondu** pour la nuit. Ce second seuil n'est ni dans le registre ni dans le cahier : il y entre après accord du décideur.
+- **Quitter** : le téléphone envoie les jetons de suppression de tous ses messages, gardés localement. Le serveur les efface sous 24 heures (EX-CER-05). Un téléphone perdu ne peut pas le faire : ses messages partent avec la purge de fin de cordée.
+- **Purge** : une tâche quotidienne (`pg_cron`) efface les cordées 30 jours après la fin de Chawwal (RM-CER-03).
 
-### 6.3 Notifications du cercle
+### 6.3 Notifications de la cordée
 
 - Pas de notification envoyée par le serveur en V1 : un jeton de notification identifierait l'appareil.
 - Le téléphone récupère les messages à l'ouverture et pendant les rafraîchissements en arrière-plan que le système accorde. La notification « 5 sur 6 ont tenu la nuit » est locale, et n'arrive que si un rafraîchissement a eu lieu.
-- Le widget du cercle se met à jour selon le calendrier de WidgetKit, ou du widget Android.
+- Le widget de la cordée se met à jour selon le calendrier de WidgetKit, ou du widget Android.
 
 ### 6.4 Limites, dites honnêtement
 
-- Le serveur voit le **nombre** de messages par cercle et par jour.
+- Le serveur voit le **nombre** de messages par cordée et par jour.
 - L'hébergeur voit l'adresse IP de chaque requête. Elle n'est stockée dans aucune table. La durée de conservation des journaux de l'hébergeur est **à vérifier** et doit figurer dans l'AIPD.
-- Quiconque possède le lien d'invitation peut lire les totaux du cercle. Le lien se partage donc en privé, et un cercle peut être recréé.
+- Quiconque possède le lien d'invitation peut lire les totaux de la cordée. Le lien se partage donc en privé, et une cordée peut être recréée.
 
 ### 6.5 Interface du serveur
 
-- Trois fonctions HTTP (Edge Functions) : créer un cercle, déposer un message, lire les messages d'un cercle depuis une date.
+- Trois fonctions HTTP (Edge Functions) : créer une cordée, déposer un message, lire les messages d'une cordée depuis une date.
 - Chaque appel présente la capacité d'accès. Les tables ne sont pas exposées directement : la clé anonyme de Supabase n'a aucun droit sur elles.
-- Délai d'expiration de 10 secondes. En cas de panne, l'écran du cercle affiche le dernier état connu, avec sa date, et rien d'autre ne change dans l'app.
+- Délai d'expiration de 10 secondes. En cas de panne, l'écran de la cordée affiche le dernier état connu, avec sa date, et rien d'autre ne change dans l'app.
 
 ### 6.6 Remplaçabilité
 
-Le serveur n'utilise que du Postgres standard et trois fonctions HTTP sans dépendance propre à Supabase (ni authentification Supabase, ni temps réel). Il peut être déplacé chez un autre hébergeur européen (Scaleway, OVHcloud) en une journée. Les données étant chiffrées et éphémères, il n'y a rien à migrer d'autre que les cercles en cours.
+Le serveur n'utilise que du Postgres standard et trois fonctions HTTP sans dépendance propre à Supabase (ni authentification Supabase, ni temps réel). Il peut être déplacé chez un autre hébergeur européen (Scaleway, OVHcloud) en une journée. Les données étant chiffrées et éphémères, il n'y a rien à migrer d'autre que les cordées en cours.
 
 ## 7. Le fichier de configuration public
 
@@ -295,7 +295,7 @@ Le serveur n'utilise que du Postgres standard et trois fonctions HTTP sans dépe
 - **Clé sur Android** : la restriction « appareil déverrouillé » (`setUnlockedDeviceRequired`, Android 9 et plus) est toujours disponible avec Android 10 minimum. Le code Kotlin l'appelle directement. Google signale des bogues jusqu'à Android 14 : comportement à vérifier sur les quatre téléphones de test ([KeyGenParameterSpec.Builder](https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec.Builder)).
 - **Sauvegarde** : exclusion de la sauvegarde iCloud et de la sauvegarde Android (`dataExtractionRules` pour Android 12 et plus, `fullBackupContent` pour Android 10 et 11 ; [Android](https://developer.android.com/identity/data/autobackup)).
 - **Export** : un fichier chiffré par une phrase choisie (dérivation Argon2id, chiffrement XChaCha20-Poly1305), partagé par la feuille de partage du système.
-- **Tout effacer** : supprime la base et la clé, vide la table partagée et les magasins de réglages, quitte les cercles (EX-DON-04).
+- **Tout effacer** : supprime la base et la clé, vide la table partagée et les magasins de réglages, quitte les cordées (EX-DON-04).
 
 ## 10. Notifications, alarmes, achats
 
@@ -327,7 +327,7 @@ Le serveur n'utilise que du Postgres standard et trois fonctions HTTP sans dépe
 | Habitudes, espace discret (7) | base locale chiffrée |
 | Après un écart (8) | app → base locale ; aucune sortie |
 | Programme et leçons (9) | contenus embarqués et paquets signés (section 8) |
-| Cercle et widget (10) | section 6 |
+| Cordée et widget (10) | section 6 |
 | Cartes partagées (11) | rendu sur l'appareil → feuille de partage ; aucune requête (EX-PAR-02) |
 | Notifications (13) | planificateur local (section 10.1) |
 | Dates du Ramadan, annuaire, interrupteurs (5.9, 17, 18) | fichier de configuration public (section 7) |
@@ -354,7 +354,7 @@ Estimations à confirmer ; ce ne sont pas des devis. Sources : [Supabase](https:
 
 | Poste | 1 000 utilisateurs actifs | 10 000 | 100 000 |
 |---|---|---|---|
-| Supabase (cercle) | 0 à 25 USD par mois | 25 USD | 25 à 110 USD |
+| Supabase (cordée) | 0 à 25 USD par mois | 25 USD | 25 à 110 USD |
 | Builds iOS (Xcode Cloud : 25 heures par mois incluses dans l'abonnement Apple) ; builds Android sur l'ordinateur du décideur | 0 USD par mois | 0 USD | à vérifier au-delà de 25 heures |
 | Hébergement statique (site, configuration) | 0 à 10 € par mois | idem | idem |
 | Comptes développeur | 99 USD par an (Apple) ; 25 USD une fois (Google) | idem | idem |

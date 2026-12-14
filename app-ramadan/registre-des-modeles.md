@@ -88,7 +88,7 @@ Module M2 du framework (« Maîtrise des modèles et équité »). La V1 ne cont
 | RM-FRI-02 | Séance après « Continuer » | 10 min. | Proposé |
 | RM-FRI-03 | Plafond des sélections d'apps | 50 en tout (Stop, verrou, friction), limite d'iOS. Le sélecteur ne peut pas refuser une app : l'app compte après le choix (EX-STP-08). | Gelé par la plateforme |
 
-## 7. Fenêtres, objectifs et cercle
+## 7. Fenêtres, objectifs et cordée
 
 | ID | Élément | Valeur | Statut |
 |---|---|---|---|
@@ -116,7 +116,7 @@ Module M2 du framework (« Maîtrise des modèles et équité »). La V1 ne cont
 
 | ID | Élément | Valeur | Statut |
 |---|---|---|---|
-| RM-NOT-01 | Plafond quotidien | 6 notifications, alarmes non comprises. Priorité : pause de prière imminente, invitation tunnel, nouvelle fenêtre après un écart, budget du jour bientôt utilisé, cercle, leçon, début de fenêtre. | Proposé |
+| RM-NOT-01 | Plafond quotidien | 6 notifications, alarmes non comprises. Priorité : pause de prière imminente, invitation tunnel, nouvelle fenêtre après un écart, budget du jour bientôt utilisé, cordée, leçon, début de fenêtre. | Proposé |
 | RM-NOT-02 | Semaine de l'Aïd | 1 notification par jour au plus, hors préavis de pause. | Proposé |
 
 ## 9. Interrupteurs à distance
@@ -128,7 +128,7 @@ Ils sont lus dans le fichier de configuration public (voir `architecture.md`, se
 | RM-KS-01 | Verrou des prières désactivé | global, par plateforme, par version du système | Proposé |
 | RM-KS-02 | Invitation tunnel désactivée | idem | Proposé |
 | RM-KS-03 | Friction à l'ouverture désactivée | idem | Proposé |
-| RM-KS-04 | Cercles en lecture seule | global | Proposé |
+| RM-KS-04 | Cordées en lecture seule | global | Proposé |
 | RM-KS-05 | Budget du jour désactivé (le bouclier du budget n'est plus posé ; la vue « Mon temps d'écran » reste) | global, par plateforme, par version du système | Proposé |
 
 ## 10. Équité

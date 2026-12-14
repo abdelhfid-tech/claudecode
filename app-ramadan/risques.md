@@ -33,7 +33,7 @@
   1. Créer, dès l'ouverture du compte Apple (D-2 : compte de la SARL dès son D-U-N-S, ou compte individuel de secours ouvert le week-end du 12-13 décembre), au plus tard le 18 décembre, tous les identifiants définitifs (app, Monitor, ShieldConfiguration, ShieldAction, Report, widget) et l'App Group. Un identifiant changé plus tard relance la procédure. Depuis D-8 (natif), Deen4grands choisit elle-même les suffixes : `<base>.Monitor`, `<base>.ShieldConfiguration`, `<base>.ShieldAction`, `<base>.Report`, `<base>.Widgets` (`architecture.md`, section 3.2).
   2. Déposer une demande par identifiant, avec une description détaillée qui présente Deen4grands d'abord comme un outil pour gérer son propre usage du téléphone (objet principal exigé par le contrat d'Apple, clause 3.3.3(P)) : usage individuel et volontaire, verrou à l'heure des prières, budget du jour, captures des planches de `design/`.
   3. Sans réponse au bout de 10 jours : ticket au support technique d'Apple avec l'identifiant de l'équipe.
-  4. **Plan B « iOS doux »** : si l'autorisation n'est pas là le 8 janvier, l'app iOS sort sans bouclier. Elle garde les fenêtres, la mosaïque, Stop (qui ouvre l'app sur le protocole), les rappels de prière, le programme et le cercle. Le verrou complet arrive par une mise à jour pendant le Ramadan. Android porte le verrou complet dès le départ.
+  4. **Plan B « iOS doux »** : si l'autorisation n'est pas là le 8 janvier, l'app iOS sort sans bouclier. Elle garde les fenêtres, les trente carreaux, Stop (qui ouvre l'app sur le protocole), les rappels de prière, le programme et la cordée. Le verrou complet arrive par une mise à jour pendant le Ramadan. Android porte le verrou complet dès le départ.
   5. **Report seul en retard** : si l'extension Report n'est pas autorisée vers le 28 décembre, elle est retirée de la version du 8 janvier. « Mon temps d'écran » est remplacé par le guide vers Réglages, Temps d'écran, et la vue arrive par une mise à jour soumise vers le 25 janvier, qui peut ne pas être en ligne avant J1. La ligne de base se lit donc dans Réglages, Temps d'écran (cahier, section 7.8). Le budget du jour, qui passe par Monitor et ShieldAction, n'en dépend pas.
 - **Signal d'alerte.** Pas de réponse au 18 décembre.
 - **Responsable.** Décideur (titulaire du compte Apple).
@@ -102,7 +102,7 @@
   - **Téléphones Android Go.** Sur Android 10 édition Go, l'autorisation d'afficher par-dessus les autres apps (`SYSTEM_ALERT_WINDOW`) ne peut pas être accordée : `canDrawOverlays()` renvoie toujours faux ([Android 10, changements de comportement](https://developer.android.com/about/versions/10/behavior-changes-all)). L'écran superposé du verrou et de Stop ne s'y affiche donc pas. Le relecteur indique que le code actuel d'Android l'interdit sur tous les appareils à faible mémoire ; pour les éditions Go d'Android 11 à 16, c'est **non vérifié**. La part de ces téléphones dans le public visé est inconnue (`recherche/flou-nudite.md`).
 - **Parade.**
   - Pas d'accessibilité ni de VPN en V1.
-  - Téléphones à faible mémoire : vérifier en semaine 1 si le Tecno de test est une édition Go, et en emprunter une sinon. L'app détecte `ActivityManager.isLowRamDevice()` ; l'accueil le dit honnêtement, et le décideur choisit entre exclure ces appareils et un mode réduit (fenêtres, mosaïque, Stop par notification, sans verrou).
+  - Téléphones à faible mémoire : vérifier en semaine 1 si le Tecno de test est une édition Go, et en emprunter une sinon. L'app détecte `ActivityManager.isLowRamDevice()` ; l'accueil le dit honnêtement, et le décideur choisit entre exclure ces appareils et un mode réduit (fenêtres, trente carreaux, Stop par notification, sans verrou).
   - Écran d'aide par marque pour exclure l'app de l'économie de batterie.
   - Écran « Verrou inactif : réparer » quand une autorisation manque ou que le service a été arrêté.
   - Tests d'endurance de 24 heures sur quatre appareils.
@@ -111,19 +111,19 @@
 
 ### R7. Le périmètre ne tient pas en cinq semaines de construction
 
-- **Constat.** Le cahier décrit deux plateformes, cinq habitudes, un programme de 90 jours, un cercle chiffré de bout en bout et deux espaces discrets. Il reste environ cinq semaines de construction avant la soumission.
+- **Constat.** Le cahier décrit deux plateformes, cinq habitudes, un programme de 90 jours, une cordée chiffrée de bout en bout et deux espaces discrets. Il reste environ cinq semaines de construction avant la soumission.
 - **Mise à jour du 11 décembre 2026.** Avec D-8 (natif), il y a deux interfaces et deux cœurs à écrire : la probabilité monte. L'ordre de coupe s'applique aux deux apps, rang par rang.
 - **Parade : un ordre de coupe fixé à l'avance.** On coupe depuis le bas de la liste, sans discussion :
 
 | Rang | Bloc | Sort si le temps manque |
 |---|---|---|
-| 1 | Fenêtres, mosaïque, horaires, Pause, écart, aide immédiate | jamais coupé |
+| 1 | Fenêtres, trente carreaux, horaires, Pause, écart, aide immédiate | jamais coupé |
 | 2 | Stop et son protocole, contrôle Stop | jamais coupé |
 | 3 | Verrou des prières (Ferme seulement, puis Doux et Strict) | Strict et Doux passent en mise à jour pendant le Ramadan |
 | 4 | Habitudes Défilement et Tabac ; leçons J1 à J10 | les leçons J11 à J30 sont livrées par paquets de contenu signés pendant le Ramadan (architecture, section 8) |
 | 5 | Friction à l'ouverture, invitation tunnel | mise à jour à J10 |
 | 6 | Espace discret, Alcool et Regard | sortie à la mi-Ramadan, **seulement** avec la relecture de l'addictologue |
-| 7 | Cercle chiffré et widget | mise à jour si l'AIPD n'est pas prête (D-10) |
+| 7 | Cordée chiffrée et widget | mise à jour si l'AIPD n'est pas prête (D-10) |
 | 8 | Carte de l'Aïd | doit être livrée avant J25 |
 | 9 | Pass, programme Chawwal | doit être livré avant J28 |
 | 10 | — (motifs au choix, supprimé le 4 décembre : Grenade seul, D-16) | — |
@@ -138,7 +138,7 @@
 - **Parade.**
   - Contacter les trois **cette semaine**, avec un périmètre écrit et borné : la liste des passages marqués **[Relecture]** du cahier et les entrées « sécurité » du registre.
   - Pour l'addictologue : un CSAPA, ou un médecin du réseau d'Addict'Aide. Pour le référent : deux personnes d'écoles différentes plutôt qu'une, ce qui protège aussi de R10. Pour le juriste : un avocat en droit du numérique, pour une revue forfaitaire.
-  - **Si un validateur manque**, la partie qui dépend de lui ne sort pas : le module Alcool et Regard sans l'addictologue ; les citations sans le référent ; le cercle sans le juriste. Le socle (rangs 1 à 5 de R7) contient lui aussi des passages **[Relecture]** : étape 1 du Stop pendant le jeûne, textes du verrou, fin d'Isha, mode voyage, annuaire d'aide, contenus religieux des leçons J1 à J10. Leur relecture passe en premier.
+  - **Si un validateur manque**, la partie qui dépend de lui ne sort pas : le module Alcool et Regard sans l'addictologue ; les citations sans le référent ; la cordée sans le juriste. Le socle (rangs 1 à 5 de R7) contient lui aussi des passages **[Relecture]** : étape 1 du Stop pendant le jeûne, textes du verrou, fin d'Isha, mode voyage, annuaire d'aide, contenus religieux des leçons J1 à J10. Leur relecture passe en premier.
 - **Responsable.** Décideur.
 
 ### R9. Perte de confiance
@@ -149,10 +149,10 @@
   - ([Vice](https://www.vice.com/en/article/muslim-pro-location-data-military-xmode), [404 Media](https://404media.co/viral-quittr-porn-addiction-app-exposed-the-masturbation-habits-of-hundreds-of-thousands-of-users))
 - **Parade.** Elle est dans l'architecture :
   - tout reste sur l'appareil, sans compte obligatoire, sans kit tiers ni indicateur d'usage ;
-  - le cercle est chiffré de bout en bout. Le serveur voit des jetons aléatoires, l'adresse IP des requêtes et le nombre de messages, jamais leur contenu ;
+  - la cordée est chiffrée de bout en bout. Le serveur voit des jetons aléatoires, l'adresse IP des requêtes et le nombre de messages, jamais leur contenu ;
   - l'objectif est l'étiquette « Données non collectées », vérifiée par une capture réseau avant chaque soumission ;
   - une page publique « Ce que nous ne faisons pas » ;
-  - un audit de sécurité externe du cercle avant son ouverture, si le budget le permet.
+  - un audit de sécurité externe de la cordée avant son ouverture, si le budget le permet.
 - **Responsable.** Agent codeur pour le code ; décideur pour l'audit.
 
 ### R10. Controverse religieuse ou politique
@@ -180,11 +180,11 @@ Ils ne menacent pas le calendrier, mais une erreur aurait un coût humain ou jur
 | Basculer dans le dispositif médical | Grille de vocabulaire contrôlée en CI, aucun score interprété, relecture du juriste | cahier 15 et 20 |
 | Personne en détresse sans recours | Écran « Besoin d'aide maintenant » en deux gestes depuis partout, annuaire vérifié au moins tous les 60 jours | cahier 17 |
 | Seuils fantômes d'iOS 26 | L'invitation tunnel ne sanctionne jamais ; garde-fous ; le budget utilisé n'est jamais un écart et « Ce chiffre me semble faux » le lève ; interrupteurs par version | cahier 6.5 et 7.8, registre RM-TUN, RM-KS-05 |
-| Partage de données d'usage, interdit par le contrat d'Apple (DPLA, 3.3.3(P)) | Le budget et « Mon temps d'écran » restent sur l'appareil ; rien n'est envoyé, même au cercle | cahier 7.8, EX-BUD-04 |
+| Partage de données d'usage, interdit par le contrat d'Apple (DPLA, 3.3.3(P)) | Le budget et « Mon temps d'écran » restent sur l'appareil ; rien n'est envoyé, même à la cordée | cahier 7.8, EX-BUD-04 |
 | Rejet pour la règle 4.10 (blocage payant) | Tout ce qui utilise Temps d'écran est gratuit ; le Pass porte sur le programme après l'Aïd | cahier 19 |
 | Classification d'âge plus élevée que 16+ | Questionnaire rempli honnêtement avant la première soumission, le 4 janvier 2027 ; la note calculée prime | cahier 20 |
 | Nom déjà pris ou contesté. « Junna » est abandonné : GMBR Ltd l'annonce sur getjunna.com pour une app de verrou de prière, avec le même hadith. | Nom public « Deen4grands » (D-4, 14 décembre 2026). « Mahla » est abandonné : une app de bien-être « Mahlan: One Minute a Day » (مهلًا, même mot arabe) est sortie sur l'App Store le 11 novembre 2026, et « Mahlan: Short Screen Breaks » (pauses d'écran guidées) est sur Google Play. Risque propre au nouveau nom : la racine « Deen4 » n'appartient pas au porteur (deen4kids.com est enregistré par un tiers depuis le 6 novembre 2022, et des comptes @Deen4kids existent). Le nom anglais « Deen4parents » fait attendre un contrôle parental que l'app n'a pas : la fiche anglaise et la demande Family Controls disent dès la première ligne « pour tes propres habitudes ». Recherche de marque (INPI, EUIPO, OMPIC) sur DEEN4GRANDS, DEEN4PARENTS et DEEN4KIDS, et achat des domaines, avant toute campagne (D-4) | `decisions.md` |
-| Un géant du marché (Muslim Pro, Mawaqit) ajoute un verrou pour le Ramadan 2027 | Ne pas vendre le verrou, devenu banal (plus de 20 apps) : vendre Stop, les fenêtres, le cercle anonyme, le français, Android et la confidentialité vérifiable | `lancement.md` |
+| Un géant du marché (Muslim Pro, Mawaqit) ajoute un verrou pour le Ramadan 2027 | Ne pas vendre le verrou, devenu banal (plus de 20 apps) : vendre Stop, les fenêtres, la cordée anonyme, le français, Android et la confidentialité vérifiable | `lancement.md` |
 | Numéros d'aide erronés | Chaque numéro appelé avant la soumission ; date de vérification en CI | cahier 17, EX-SEC-02 |
 | Scrupules religieux aggravés par le suivi | Signal « scrupules » qui suspend le compte du module | registre RM-ORI-04 |
 
@@ -228,7 +228,7 @@ Estimations à confirmer : ce ne sont pas des devis.
 | Mac | si le décideur n'en a pas | indispensable pour iOS |
 | Téléphones de test d'occasion | environ 1 500 à 2 500 € pour 3 iPhone et 4 Android | une partie peut venir de proches |
 | Relectures (addictologue, référent, juriste) | à négocier au forfait | le poste le plus incertain |
-| Serveur du cercle (Supabase Pro, Paris) | 25 USD par mois | ([Supabase](https://supabase.com/pricing)) |
+| Serveur de la cordée (Supabase Pro, Paris) | 25 USD par mois | ([Supabase](https://supabase.com/pricing)) |
 | Abonnement à un agent de code | selon l'outil | |
 | Campagne de lancement | 0 à quelques milliers d'euros | voir `lancement.md` |
 

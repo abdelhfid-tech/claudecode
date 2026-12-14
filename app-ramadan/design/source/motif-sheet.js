@@ -67,7 +67,7 @@ ${etatsEtJours(key)}
 <div style="display:flex;gap:28px;align-items:flex-start;margin-top:8px">
   <div>${h2('Mois en cours, 68 px')}${mosaic(mois, 5, 68, { motif: key })}</div>
   <div>${h2('Mois fini, 40 px')}${mosaic(fini, 6, 40, { motif: key })}${h2('Widget, 24 px')}${mosaic(fini.slice(0, 10), 10, 24, { motif: key, glaze: false })}</div>
-  <div style="background:${C.nuit};padding:4px 22px 22px;border-radius:14px">${h2('Nuit : bouclier 84 et 46 px, mosaïque 48 px', true)}
+  <div style="background:${C.nuit};padding:4px 22px 22px;border-radius:14px">${h2('Nuit : bouclier 84 et 46 px, mois 48 px', true)}
     ${row(tile(84, JOURS[0], { motif: key, dark: true }) + tile(46, JOURS[0], { motif: key, dark: true }) + tile(46, JOURS[1], { motif: key, dark: true }))}
     <div style="margin-top:14px">${mosaic(mois, 5, 48, { motif: key, dark: true })}</div>
     ${h2("Carte de l'Aïd : tenu ou non", true)}${mosaic(aid, 6, 36, { motif: key, dark: true, gouttiere: 0 })}

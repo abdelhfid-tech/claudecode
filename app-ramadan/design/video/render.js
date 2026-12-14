@@ -42,11 +42,11 @@ const SCENES = [
   { key: '04-apres-ecart', d: 4.0, piece: 2,
     cap: [['h', T('A slip erases nothing.', 'Un écart n’efface rien.')], ['s', T('The next window is a fresh start.', 'La fenêtre suivante est un nouveau départ.')]] },
   { key: '09-mosaique', d: 3.8, fx: 'drift', piece: 3,
-    cap: [['h', T('One day, one tile.', 'Un jour, un carreau.')], ['h', T('One month, one mosaic.', 'Un mois, une mosaïque.')]] },
+    cap: [['h', T('One day, one tile.', 'Un jour, un carreau.')], ['h', T('One month, thirty tiles.', 'Un mois, trente carreaux.')]] },
   { key: '11-cercle', d: 3.8,
-    cap: [['h', T('Your circle sees how many held.', 'Ton cercle voit combien ont tenu.')], ['h', T('Never who.', 'Jamais qui.')]] },
+    cap: [['h', T('Your group sees how many held.', 'Ta cordée voit combien ont tenu.')], ['h', T('Never who.', 'Jamais qui.')]] },
   { key: '10-carte-aid', d: 3.4, piece: 4, bg: C.nuit,
-    cap: [['h', T('On Eid, share your mosaic.', 'À l’Aïd, partage ta mosaïque.')]] },
+    cap: [['h', T('On Eid, share your Ramadan.', 'À l’Aïd, partage ton Ramadan.')]] },
 ];
 const END = 5.2; // carte de fin
 // Voix off : le JSON donne le début de chaque scène, de chaque ligne de légende (là où la voix la dit) et de la carte de fin.

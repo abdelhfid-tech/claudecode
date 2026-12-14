@@ -47,7 +47,7 @@ Le carreau a un seul dessin, le motif Grenade : une étoile à huit pointes, d'a
 
 - **Pourquoi Grenade** (avis du jury des motifs) : l'étoile à huit pointes est un signe de l'art islamique que le public reconnaît comme le sien, quelle que soit son origine ; ses parts sont équilibrées, donc les fenêtres du jour se voient autant que la nuit ; elle reste nette à 24 points.
 - **Partout le même dessin** : carreau du jour, trente carreaux du mois, widget, bouclier, carte de l'Aïd, icône et logo (section 7). L'icône neutre et le bouton Stop restent un octogone.
-- **Dans le mois**, les équerres des coins voisins forment un réseau continu de cadres : chaque jour se lit comme une étoile dans son cadre.
+- **Dans les trente carreaux du mois**, les équerres des coins voisins forment un réseau continu de cadres : chaque jour se lit comme une étoile dans son cadre.
 - **En réserve**, hors de l'app, dans `design/source/motifs/reserve/` : Fès, Séville et Bursa, retenus par le jury mais écartés par le choix d'un seul motif ; Kairouan, Tolède et Cordoue, écartés par le jury. Un motif ne revient qu'après le contrôle de sa géométrie (`node motif-sheet.js --check`), sa feuille d'essai et l'accord du décideur.
 
 ## 3. Couleurs
@@ -172,6 +172,8 @@ Une seule famille de lecture pour les deux écritures ; ses chiffres réguliers 
 - Un bouton dit ce qu'il fait : « J'ai prié », « Rouvrir mes apps », « Préparer la fenêtre de Maghrib ».
 - Jamais de honte, jamais de défi chiffré sur l'alcool, aucune citation religieuse hors du corpus relu.
 
+La grille complète des termes interdits, contrôlée en CI, est dans le cahier des charges, sections 15 et 20.
+
 **Mots de Deen4kids, jamais dans Deen4grands.**
 
 | On dit | On évite |
@@ -182,8 +184,6 @@ Une seule famille de lecture pour les deux écritures ; ses chiffres réguliers 
 | le carreau | le zellige |
 | le proche de confiance | le gardien, le témoin |
 | l'espace discret | l'espace parent |
-
-La grille complète des termes interdits, contrôlée en CI, est dans le cahier des charges, sections 15 et 20.
 
 ## 9. Les planches
 

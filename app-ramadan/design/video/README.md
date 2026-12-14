@@ -2,7 +2,7 @@
 
 `short-en.mp4` : 1080 × 1920, 30 images/s, 39 s, version anglaise, avec voix off anglaise. Une musique peut s'ajouter dans TikTok, Instagram ou YouTube, depuis leur bibliothèque sous licence, à volume bas sous la voix.
 
-**Scénario.** Écran verrouillé après tarawih → Stop et respiration → changer de geste → cinq départs par jour → bouclier à l'heure de la prière → après un écart → mosaïque → cercle → carte de l'Aïd → carte de fin (« Five fresh starts a day », gratuit pendant tout le Ramadan, rien ne quitte le téléphone, iPhone et Android avant le Ramadan 2027, liste d'attente). Les légendes suivent les textes des planches et le positionnement de `lancement.md`, section 2 ; elles évitent le vocabulaire interdit (`AGENTS.md`, 4.4) et ne nomment aucune habitude explicite.
+**Scénario.** Écran verrouillé après tarawih → Stop et respiration → changer de geste → cinq départs par jour → bouclier à l'heure de la prière → après un écart → « Ton mois » → cordée → carte de l'Aïd → carte de fin (« Five fresh starts a day », gratuit pendant tout le Ramadan, rien ne quitte le téléphone, iPhone et Android avant le Ramadan 2027, liste d'attente). Les légendes suivent les textes des planches et le positionnement de `lancement.md`, section 2 ; elles évitent le vocabulaire interdit (`AGENTS.md`, 4.4) et ne nomment aucune habitude explicite.
 
 **Voix off.** `voix/short-en.mp3`, générée avec ElevenLabs (voix « Connor DeLeon », modèle eleven_v4), ramenée à -16 LUFS au montage. `voix/short-en.json` cale chaque scène et chaque ligne de légende sur le moment où la voix la dit. Texte lu :
 
@@ -12,9 +12,9 @@
 > Each prayer opens a window. Five fresh starts a day.
 > At prayer time, put your phone down. It'll wait for you.
 > A slip erases nothing. The next window is a fresh start.
-> One day, one tile. One month, one mosaic.
-> Your circle sees how many held. Never who.
-> And on Eid, share your mosaic.
+> One day, one tile. One month, thirty tiles.
+> Your group sees how many held. Never who.
+> And on Eid, share your Ramadan.
 > Five fresh starts a day. Free for all of Ramadan. Join the waitlist, link in bio.
 
 Pour une autre voix : générer le même texte, remplacer le MP3, puis reprendre les temps du JSON (début de chaque phrase, en secondes).

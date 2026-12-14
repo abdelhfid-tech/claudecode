@@ -17,13 +17,13 @@ Ce dossier contient les livrables des étapes 0 à 3 du framework « De l'idée 
 |---|---|---|
 | `profil-du-projet.md` | 0 | Profil D1 à D5, modules M1 à M9 activés, rôles, échéance. |
 | `risques.md` | 0.5 | Dix risques majeurs, ordre de coupe du périmètre, prototype de cinq jours, budget. |
-| `cahier-des-charges.md` | 1 | La source de vérité du produit : mécanique des fenêtres, verrou, Stop, habitudes, cercle, données, sécurité, conformité. Chaque exigence a un identifiant et un test. |
+| `cahier-des-charges.md` | 1 | La source de vérité du produit : mécanique des fenêtres, verrou, Stop, habitudes, cordée, données, sécurité, conformité. Chaque exigence a un identifiant et un test. |
 | `registre-des-modeles.md` | 1 (M2) | Tous les seuils et règles de décision, avec leur source, leur validateur et leur statut. Hors de portée de l'agent codeur. |
 | `fondements-scientifiques.md` | 1 | Pour chaque fonction, les études qui la fondent et leur niveau de preuve ; formulations permises et interdites. |
-| `architecture.md` | 2 | Stack, moteur de blocage iOS et Android, cercle chiffré, stockage, achats, coûts. |
+| `architecture.md` | 2 | Stack, moteur de blocage iOS et Android, cordée chiffrée, stockage, achats, coûts. |
 | `AGENTS.md` | 2 | Consignes permanentes pour l'agent qui écrira le code. |
-| `charte.md` | 3 | Le carreau de zellige, couleurs, typographie, composants, mouvement, vocabulaire. |
-| `design/` | 3 | 17 planches au double de la résolution, toutes dans le motif Grenade : charte, accueil, Stop, après un écart, bouclier, mosaïque, carte de l'Aïd, cercle, leçon, réglages, sécurité alcool. `motifs.json` porte la géométrie du motif pour le code. Leur source est dans `design/source/`, et un canevas en ligne les rassemble : [Deen4grands, écrans](https://claude.ai/artifact/5JMQneaxX7PS6PGvdXm4pb) (privé, à partager depuis sa page). |
+| `charte.md` | 3 | Le carreau de faïence, couleurs, typographie, composants, mouvement, vocabulaire. |
+| `design/` | 3 | 17 planches au double de la résolution, toutes dans le motif Grenade : charte, accueil, Stop, après un écart, bouclier, « Ton mois », carte de l'Aïd, cordée, leçon, réglages, sécurité alcool. `motifs.json` porte la géométrie du motif pour le code. Leur source est dans `design/source/`, et un canevas en ligne les rassemble : [Deen4grands, écrans](https://claude.ai/artifact/5JMQneaxX7PS6PGvdXm4pb) (privé, à partager depuis sa page). |
 | `lancement.md` | 8 et 9, préparées | Positionnement, portes, calendrier, mesure sans kit, créateurs, presse. |
 | `decisions.md` | — | Questions ouvertes, recommandations, échéances, journal. |
 | `recherche/` | — | Les douze rapports de recherche d'où viennent les constats, avec leurs sources. |

@@ -155,7 +155,7 @@ function mosaic(days, cols, c, opt) {
   let inner = '';
   days.forEach((st, i) => { inner += tileSvgInner((i % cols) * (c + g), Math.floor(i / cols) * (c + g), c, st, opt); });
   const w = cols * (c + g) - g, h = rows * (c + g) - g;
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${opt.label || L('Mosaïque du mois', "This month's mosaic")}" style="display: block">${inner}</svg>`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${opt.label || L('Les carreaux du mois', "This month's tiles")}" style="display: block">${inner}</svg>`;
 }
 
 // octogone plein (bouton Stop, avatars, pastilles)
@@ -242,7 +242,7 @@ function icon(name, size, color, sw) {
 // ---------- Composants ----------
 function tabBar(active, dark) {
   const items = [
-    ['tile', L("Aujourd'hui", 'Today')], ['grid', L('Mosaïque', 'Mosaic')], ['cercle', L('Cercle', 'Circle')], ['moi', L('Moi', 'Me')],
+    ['tile', L("Aujourd'hui", 'Today')], ['grid', L('Mon mois', 'My month')], ['cercle', L('Cordée', 'Group')], ['moi', L('Moi', 'Me')],
   ];
   const bg = dark ? C.nuit : C.blanc;
   const off = dark ? C.nuitTexte2 : C.encre2;

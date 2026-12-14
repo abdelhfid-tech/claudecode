@@ -134,7 +134,7 @@ function apresEcart() {
   const inner = `
 <div style="${s({ padding: '60px 24px 0', display: 'flex', flexDirection: 'column', height: '100%', boxSizing: 'border-box' })}">
   <div style="${s({ display: 'flex', gap: '20px', alignItems: 'center' })}">
-    ${tile(120, st, { label: L("Carreau du jour : la pièce d'Asr est restée en terre, la fenêtre de Maghrib est en cours", "Today's tile: the Asr piece was left as clay, the Maghrib window is in progress") })}
+    ${tile(120, st, { label: L("Carreau du jour : la fenêtre d'Asr est restée en terre, la fenêtre de Maghrib est en cours", "Today's tile: the Asr window was left as clay, the Maghrib window is in progress") })}
     <div style="${s({ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '14px', color: C.encre2 })}">
       <span style="${s({ display: 'flex', alignItems: 'center', gap: '8px' })}"><span style="${s({ width: '14px', height: '14px', background: C.terre, borderRadius: '3px' })}"></span>${L('Asr : en terre', 'Asr: left as clay')}</span>
       <span style="${s({ display: 'flex', alignItems: 'center', gap: '8px' })}"><span style="${s({ width: '14px', height: '14px', background: 'rgba(107,45,92,0.3)', border: '2px solid ' + C.w4, borderRadius: '3px', boxSizing: 'border-box' })}"></span>${L('Maghrib : en cours', 'Maghrib: in progress')}</span>
@@ -144,7 +144,7 @@ function apresEcart() {
   <div style="${s({ marginTop: '28px', display: 'flex', flexDirection: 'column', gap: '12px' })}">
     ${h1(L('La fenêtre d’Asr est passée.', 'The Asr window is over.'), { size: 28 })}
     ${p(L('Celle de Maghrib a commencé à 18 h 17. Les 43 fenêtres que tu as tenues ce mois-ci restent tenues : un écart n’efface rien.', 'The Maghrib window began at 6:17 pm. The 43 windows you held this month stay held: a slip erases nothing.'), { size: 16.5 })}
-    ${p(L('Tiens celle-ci, et la pièce d’Asr recevra un filet d’or.', 'Hold this one, and the Asr piece will get a gold edge.'), { size: 16.5, color: C.w4, weight: '500' })}
+    ${p(L('Tiens celle-ci, et la fenêtre d’Asr recevra un filet d’or.', 'Hold this one, and the Asr window will get a gold edge.'), { size: 16.5, color: C.w4, weight: '500' })}
   </div>
 
   <fieldset style="${s({ margin: '30px 0 0', padding: '0', border: 'none', display: 'flex', flexDirection: 'column', gap: '12px' })}">

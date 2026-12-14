@@ -17,7 +17,7 @@ function onboarding() {
   ${etapes(1, 6)}
   <div style="${s({ marginTop: '44px', display: 'flex', justifyContent: 'center' })}">
     <div style="${s({ position: 'relative', width: '342px', height: '268px' })}">
-      <div style="${s({ position: 'absolute', left: '73px', top: '36px' })}">${tile(T, ['tenue', 'tenue', 'tenue', 'tenue', 'tenue'], { label: L('Un carreau : cinq pièces, une par fenêtre entre deux prières', 'One tile: five pieces, one for each window between two prayers') })}</div>
+      <div style="${s({ position: 'absolute', left: '73px', top: '36px' })}">${tile(T, ['tenue', 'tenue', 'tenue', 'tenue', 'tenue'], { label: L('Un carreau : cinq parts, une par fenêtre entre deux prières', 'One tile: five parts, one for each window between two prayers') })}</div>
       ${lab(L('Fajr à Dhuhr', 'Fajr to Dhuhr'), C.w1Texte, { left: '0', top: '6px' })}
       ${lab(L('Dhuhr à Asr', 'Dhuhr to Asr'), C.w2Texte, { right: '0', top: '6px' })}
       ${lab(L('Asr à Maghrib', 'Asr to Maghrib'), C.w3, { right: '0', bottom: '6px' })}
@@ -27,7 +27,7 @@ function onboarding() {
   </div>
   <div style="${s({ marginTop: '36px', display: 'flex', flexDirection: 'column', gap: '12px' })}">
     ${h1(L('Cinq nouveaux départs par jour.', 'Five fresh starts a day.'), { size: 30 })}
-    ${p(L('Chaque prière ouvre une fenêtre. Tiens-la jusqu’à la prière suivante et sa pièce prend sa couleur. Un jour fait un carreau, le mois fait une mosaïque.', 'Each prayer opens a window. Hold it until the next prayer and its piece takes on its colour. A day makes a tile, the month makes a mosaic.'), { size: 16.5 })}
+    ${p(L('Chaque prière ouvre une fenêtre. Tiens-la jusqu’à la prière suivante et sa part du carreau prend sa couleur. Un jour fait un carreau, trente carreaux font le mois.', 'Each prayer opens a window. Hold it until the next prayer and its part of the tile takes on its colour. A day makes a tile, thirty tiles make the month.'), { size: 16.5 })}
     ${p(L('Une fenêtre manquée ne casse rien. La suivante est un nouveau départ.', 'A missed window breaks nothing. The next one is a fresh start.'), { size: 16.5, color: C.encre2 })}
   </div>
   <div style="${s({ marginTop: 'auto', paddingBottom: '40px' })}">${btn(L('Continuer', 'Continue'))}</div>
@@ -63,7 +63,7 @@ function cibles() {
     <legend style="${s({ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)' })}">${L('Habitudes à travailler', 'Habits to work on')}</legend>
     ${rows}
   </fieldset>
-  <div style="${s({ marginTop: '18px', display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '14px', lineHeight: '1.45', color: C.encre2 })}">${icon('lock', 18, C.encre2, 2)}<span>${L('Tes choix restent sur ton téléphone. Personne, pas même ton cercle, ne les voit.', 'Your choices stay on your phone. No one sees them, not even your circle.')}</span></div>
+  <div style="${s({ marginTop: '18px', display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '14px', lineHeight: '1.45', color: C.encre2 })}">${icon('lock', 18, C.encre2, 2)}<span>${L('Tes choix restent sur ton téléphone. Personne, pas même ta cordée, ne les voit.', 'Your choices stay on your phone. No one sees them, not even your group.')}</span></div>
   <div style="${s({ marginTop: 'auto', paddingBottom: '40px' })}">${btn(L('Continuer avec 2 habitudes', 'Continue with 2 habits'))}</div>
 </div>`;
   return screen(inner);
@@ -156,7 +156,7 @@ function charte() {
     [L('Un écart n’efface rien.', 'A slip erases nothing.'), L('Ce qui est tenu reste tenu. La fenêtre suivante peut devenir une reprise.', 'What’s held stays held. The next window can win back the missed one.')],
     [L('Rien à prouver.', 'Nothing to prove.'), L('Aucune preuve de prière n’est demandée. Le verrou se lève sur parole, ou téléphone posé.', 'No proof of prayer is asked for. The lock lifts on your word, or with the phone face down.')],
     [L('La friction se choisit à froid.', 'Friction is chosen with a cool head.'), L('Assouplir attend le lendemain, durcir s’applique tout de suite.', 'Loosening waits until the next day, tightening applies right away.')],
-    [L('Discret par défaut.', 'Private by default.'), L('Le cercle voit combien ont tenu, jamais qui, ni quoi.', 'The circle sees how many held, never who, or what.')],
+    [L('Discret par défaut.', 'Private by default.'), L('La cordée voit combien ont tenu, jamais qui, ni quoi.', 'The group sees how many held, never who, or what.')],
   ];
   const prHtml = principes.map(([t, d], i) => `<div style="${s({ display: 'flex', gap: '14px', padding: '12px 0', borderTop: i ? '1px solid ' + C.chauxProfond : 'none' })}"><span style="${s({ marginTop: '4px', flexShrink: '0' })}">${tile(18, ['tenue', 'tenue', 'tenue', 'tenue', 'tenue'], { glaze: false, gap: 0.8, label: L('Principe', 'Principle') })}</span><div style="${s({ display: 'flex', flexDirection: 'column', gap: '2px' })}"><span style="${s({ fontWeight: '600', fontSize: '16px' })}">${t}</span><span style="${s({ fontSize: '14.5px', color: C.encre2, lineHeight: '1.45' })}">${d}</span></div></div>`).join('');
 
@@ -193,7 +193,7 @@ function charte() {
           <span style="${s({ color: C.w5, fontWeight: '600' })}">${L('Centre : Isha à Fajr', 'Centre: Isha to Fajr')}</span>
         </div>
       </div>
-      ${p(L('Les coins suivent la course du soleil ; la nuit occupe le cœur. Un jour, un carreau ; trente carreaux font la mosaïque du mois. Le dessin est l’étoile de Grenade, d’après les mosaïques nasrides de l’Alhambra.', 'The corners follow the path of the sun; night sits at the heart. One day, one tile; thirty tiles make the month’s mosaic. The pattern is the Granada star, after the Nasrid mosaics of the Alhambra.'), { size: 14.5, color: C.encre2, margin: '16px 0 22px' })}
+      ${p(L('Les coins suivent la course du soleil ; la nuit occupe le cœur. Un jour, un carreau ; trente carreaux font le mois. Le dessin est l’étoile de Grenade, d’après les mosaïques nasrides de l’Alhambra.', 'The corners follow the path of the sun; night sits at the heart. One day, one tile; thirty tiles make the month. The pattern is the Granada star, after the Nasrid mosaics of the Alhambra.'), { size: 14.5, color: C.encre2, margin: '16px 0 22px' })}
       <div style="${s({ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px 18px' })}">${etatsHtml}</div>
     </section>
 

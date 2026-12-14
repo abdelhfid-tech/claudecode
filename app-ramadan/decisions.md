@@ -21,7 +21,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | D-12 | Indicateurs d'usage | aucun indicateur envoyé par l'app | décideur | 18 décembre | ouverte |
 | D-14 | Transfert de l'app vers le compte de la société | ne se pose que si le compte Apple individuel de secours sert (D-2) : demander alors à Apple | décideur | 18 décembre | ouverte |
 | D-17 | Budget du jour : valeurs et rang dans l'ordre de coupe | suggestion à − 20 % de la ligne de base ; journée de Maghrib à Maghrib si le prototype la valide ; rangs 11 et 12 de l'ordre de coupe | décideur | 18 décembre | **tranchée le 4 décembre** |
-| D-10 | Cercle au lancement ou en mise à jour | au lancement si l'AIPD est prête avant la première soumission iOS, sinon en mise à jour | décideur, juriste | 4 janvier | ouverte |
+| D-10 | Cordée au lancement ou en mise à jour | au lancement si l'AIPD est prête avant la première soumission iOS, sinon en mise à jour | décideur, juriste | 4 janvier | ouverte |
 | D-16 | Motif du carreau | Grenade seul, sans choix pour l'utilisateur ; icône et logo en Grenade | décideur | 8 janvier | **tranchée le 4 décembre** |
 | D-9 | Formule payante | Pass de 60 jours, « paie ce que tu peux » | décideur | 25 janvier | ouverte |
 | D-7 | Partenariat Mawaqit | prendre contact, sans en dépendre | décideur | sans échéance bloquante | ouverte |
@@ -56,7 +56,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   - Le numéro D-U-N-S pourrait passer au Maroc par un représentant de D&B, avec des frais : une source non officielle l'affirme ([source](https://intercom.help/bsport-helpcenter/en/articles/9471946-how-to-obtain-a-duns-number)). Délai à surveiller.
   - Le versement des ventes d'Apple sur une banque marocaine n'est pas vérifié : le voir dans App Store Connect, informations bancaires, avant D-9.
   - Google exige un compte organisation pour certaines apps de santé (cahier, section 20). Si le support de Google répond que la déclaration de Deen4grands l'impose, le repli est un compte organisation de la SARL sur Google Play, sans vente du Pass sur Android.
-  - Deux éditeurs : la SARL sur iOS, le décideur en personne sur Android. La politique de confidentialité et les mentions légales doivent nommer le bon responsable sur chaque plateforme, et dire qui est responsable du serveur du cercle.
+  - Deux éditeurs : la SARL sur iOS, le décideur en personne sur Android. La politique de confidentialité et les mentions légales doivent nommer le bon responsable sur chaque plateforme, et dire qui est responsable du serveur de la cordée.
   - Loi marocaine 09-08 : un traitement de données sensibles (santé, religion) par une société marocaine demande une autorisation préalable de la CNDP, et l'hébergement à Paris est un transfert vers l'étranger ([résumé CMS](https://cms.law/fr/mar/legal-updates/flash-info-maroc-etat-des-lieux-de-la-protection-des-donnees-a-caractere-personnel-au-maroc-loi-n-09-08)). Le RGPD s'applique aussi aux utilisateurs en France, et une société sans établissement dans l'Union doit sans doute désigner un représentant dans l'Union (RGPD, art. 27).
   - Une société marocaine dirigée depuis la France peut être imposable en France : à vérifier avec un expert-comptable.
 
@@ -117,6 +117,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
     1. Nom anglais : « Deen4parents » (voir plus haut). Aucun nom arabe affiché au lancement.
     2. Signature gardée : « Cinq départs par jour », « Five fresh starts a day ». Le référent relit le lien avec les cinq prières : ce n'est pas un compteur de prières.
     3. Âge : 16 ans et plus, Alcool et Regard à 18 ans (D-3, tranchée le même jour).
+    4. Vocabulaire : les mots de Deen4kids sortent de Deen4grands. Le Cercle devient la **Cordée** (anglais « Group ») ; la Mosaïque devient **Mon mois** pour l'onglet et **Ton mois** pour l'écran (anglais « My month », « Your month »), et « les trente carreaux » dans la communication ; plus de « pièce » (on nomme la fenêtre) ni de « zellige » ; le mode Gardien devient le **mode Confiance**, avec un « proche de confiance ». Repris dans tous les documents, les planches, les deux canevas, la vidéo anglaise et sa voix (nouvelle prise ElevenLabs). Les noms de fichiers et de code (`09-mosaique`, `11-cercle`, `Mosaic`, `Circle`, `Guardian`) restent. La liste des mots réservés à Deen4kids est dans `AGENTS.md` 4.4 et `charte.md` 8.
 
 ### D-5. Durées de la pause Stop
 
@@ -163,10 +164,10 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 - **Échéance.** Le 25 janvier, pour que les produits d'achat soient créés et relus avec une mise à jour livrée avant J28 (`risques.md`, R7, rang 9).
 - **Fichiers.** `cahier-des-charges.md` section 19.
 
-### D-10. Cercle au lancement ou en mise à jour
+### D-10. Cordée au lancement ou en mise à jour
 
-- **Constat.** Le cercle est la seule fonction qui envoie des données (chiffrées) à un serveur. Il exige une analyse d'impact (AIPD) et un registre des traitements. Si le juriste juge que le noyau local relève aussi du RGPD, l'AIPD couvre toute l'app (cahier, section 16.1).
-- **Recommandation.** Si l'AIPD et la relecture du juriste sont prêtes avant la première soumission iOS (P4, entre le 4 et le 8 janvier), le cercle sort avec la première version, à condition aussi, si la SARL est responsable du cercle, d'avoir l'autorisation de la CNDP (D-2). Sinon, il sort dans une mise à jour, sans retarder le reste.
+- **Constat.** La cordée est la seule fonction qui envoie des données (chiffrées) à un serveur. Elle exige une analyse d'impact (AIPD) et un registre des traitements. Si le juriste juge que le noyau local relève aussi du RGPD, l'AIPD couvre toute l'app (cahier, section 16.1).
+- **Recommandation.** Si l'AIPD et la relecture du juriste sont prêtes avant la première soumission iOS (P4, entre le 4 et le 8 janvier), la cordée sort avec la première version, à condition aussi, si la SARL est responsable de la cordée, d'avoir l'autorisation de la CNDP (D-2). Sinon, elle sort dans une mise à jour, sans retarder le reste.
 - **Fichiers.** `cahier-des-charges.md` section 20, `risques.md` R7 rang 7.
 
 ### D-11. Repérage de sécurité alcool
@@ -209,8 +210,8 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 - **Question.** Quel motif voit l'utilisateur avant d'en choisir un ?
 - **Options.** Grenade, l'étoile à huit pointes ; Fès, le motif du logo et de l'icône ; Séville ou Bursa.
 - **Recommandation.** Grenade, avis du jury des motifs du 4 décembre 2026 :
-  - l'étoile à huit pointes est un signe de l'art islamique que le public reconnaît comme le sien, quelle que soit son origine ; Fès, présenté comme « zellige marocain », donnerait à tous un carreau marqué par un seul pays, sujet sensible pour les nombreux utilisateurs d'origine algérienne ;
-  - ses pièces sont les mieux équilibrées (quatre coins de 14,5 % et un centre de 42 %) : les fenêtres du jour se voient autant que la nuit, et les états ont la place de se lire ;
+  - l'étoile à huit pointes est un signe de l'art islamique que le public reconnaît comme le sien, quelle que soit son origine ; Fès, présenté comme « carreau marocain », donnerait à tous un carreau marqué par un seul pays, sujet sensible pour les nombreux utilisateurs d'origine algérienne ;
+  - ses parts sont les mieux équilibrées (quatre coins de 14,5 % et un centre de 42 %) : les fenêtres du jour se voient autant que la nuit, et les états ont la place de se lire ;
   - elle reste nette dans le widget à 24 points et donne une belle carte de l'Aïd.
   Le jury gardait le logo et l'icône en Fès ; avec Grenade seul, ils passent en Grenade.
 - **Conséquence.** Moins de travail : ni écran de choix, ni stockage du choix, ni exigences EX-MOT-01, 04 et 05. `design/motifs.json` ne contient plus que Grenade. Toutes les planches sont redessinées en Grenade. Le rang 10 de l'ordre de coupe (motifs au choix) disparaît.
@@ -263,5 +264,6 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | 2026-12-11 | D-5 | 10 minutes par défaut (5, 20, 30) ; 15, 20, 30 si le prototype montre une gêne. | décideur | registre RM-STP-01 |
 | 2026-12-14 | D-4 | Nom public : « Deen4grands », l'app des grands, en complément de Deen4kids, au lieu de « Cinq départs » recommandé par le jury. En anglais : « Deen4parents ». Aucun nom arabe affiché. Domaines et recherche de marque avant toute annonce. | décideur | `README.md`, `profil-du-projet.md`, `cahier-des-charges.md`, `charte.md`, `lancement.md`, `risques.md`, `AGENTS.md`, `design/` |
 | 2026-12-14 | D-3 | 16 ans et plus ; Alcool et « Garder mon regard » à 18 ans ; aucun mode parental. « 18+ partout » écarté pour servir les lycéens. Le juriste vérifie. | décideur | cahier section 2, registre RM-REG-04 et RM-ALC-08 |
+| 2026-12-14 | D-4 | Vocabulaire propre à Deen4grands : Cordée (au lieu de Cercle), Mon mois et Ton mois (au lieu de Mosaïque), ni « pièce » ni « zellige », mode Confiance et proche de confiance (au lieu de Gardien). | décideur | tous les documents, `design/`, vidéo anglaise et sa voix |
 | 2026-12-04 | D-16 | Motif par défaut : Grenade, puis Grenade seul, sans choix pour l'utilisateur ; icône et logo en Grenade ; Fès, Séville et Bursa en réserve. | décideur | cahier 4.10, 12 et 16.2, `charte.md` 2, 2.1, 7 et 9, risques R7, `AGENTS.md` 4.5, `design/` (planches redessinées, 17 et 18 retirées, `motifs.json`) |
 | 2026-12-04 | D-17 | Budget suggéré à − 20 % ; journée de Maghrib à Maghrib, repli à minuit si le prototype échoue ; rangs 11 et 12 de l'ordre de coupe. | décideur | cahier 7.8, registre (RM-BUD-02, RM-BUD-08), architecture 4.2, risques section 4, note de statut de `recherche/temps-ecran-objectifs.md` |

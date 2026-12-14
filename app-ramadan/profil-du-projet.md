@@ -19,7 +19,7 @@ Le Ramadan fait déjà ce que la science du changement d'habitude recommande : i
 | D2 Utilisateurs et données | **3** | Trois catégories particulières du RGPD (article 9) : la pratique religieuse, puisque l'app sait quand l'utilisateur prie ou ne prie pas ; la santé, puisqu'elle connaît ses habitudes de tabac, d'alcool ou de pornographie et le résultat d'un repérage de sécurité ; la vie sexuelle, avec le module Regard. Ces données sont stockées sur l'appareil, mais elles sont créées par le produit : le niveau reste 3. |
 | D3 Nature des décisions | **2** | Le produit **bloque** des applications, avec le consentement préalable de l'utilisateur. À partir d'un repérage de sécurité de quatre questions, sans score, il **oriente** vers un médecin. Il ne prend aucune décision régulée au sens du niveau 3. En cas de doute, le framework impose le niveau le plus élevé : 2. |
 | D4 Criticité et latence | **1** | Quelques secondes de retard à l'adhan ne changent rien. Une exigence de sécurité demeure : en cas de panne, le blocage doit **s'ouvrir**, jamais rester fermé (voir `risques.md`). Elle est portée par le cahier des charges, pas par un module. |
-| D5 Intégration | **2** | Services tiers : API Temps d'écran d'Apple, statistiques d'usage et affichage superposé d'Android (sans service d'accessibilité en V1), notifications, achats intégrés, serveur du cercle. Aucun système existant critique. |
+| D5 Intégration | **2** | Services tiers : API Temps d'écran d'Apple, statistiques d'usage et affichage superposé d'Android (sans service d'accessibilité en V1), notifications, achats intégrés, serveur de la cordée. Aucun système existant critique. |
 
 ## 3. Les deux déclarations
 

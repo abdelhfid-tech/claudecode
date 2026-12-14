@@ -45,7 +45,7 @@ function mosaique() {
   const inner = `
 <div style="${s({ padding: '60px 24px 0', display: 'flex', flexDirection: 'column', gap: '18px' })}">
   <header style="${s({ display: 'flex', flexDirection: 'column', gap: '2px' })}">
-    ${h1(L('Ta mosaïque', 'Your mosaic'), { size: 30 })}
+    ${h1(L('Ton mois', 'Your month'), { size: 30 })}
     ${p(L('Ramadan 1448, un carreau par jour', 'Ramadan 1448, one tile a day'), { size: 15, color: C.encre2 })}
   </header>
   <div style="${s({ display: 'flex', gap: '28px' })}">
@@ -53,7 +53,7 @@ function mosaique() {
     ${stat(n.reprise, L('reprises', 'regained'), '#8A5A00')}
     ${stat('1', L('jour de dispense', 'paused day'))}
   </div>
-  <div style="${s({ display: 'flex', justifyContent: 'center' })}">${mosaic(days, 5, 68, { label: L('Mosaïque du mois : 12 jours sur 30', 'This month’s mosaic: 12 of 30 days') })}</div>
+  <div style="${s({ display: 'flex', justifyContent: 'center' })}">${mosaic(days, 5, 68, { label: L('Ton mois : 12 jours sur 30', 'Your month: 12 of 30 days') })}</div>
   <div style="${s({ display: 'flex', gap: '14px', flexWrap: 'wrap' })}">${legende(false)}</div>
   <a href="#" style="${s({ display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 0', borderTop: '1px solid ' + C.chauxProfond, textDecoration: 'none', color: C.encre })}">
     ${icon('moon', 24, C.w5, 1.9)}
@@ -77,7 +77,7 @@ function carteAid() {
     <span style="${s({ fontFamily: F.kufi, fontWeight: '700', fontSize: '64px', lineHeight: '1' })}">${n.tenue}</span>
     <span style="${s({ fontSize: '18px', lineHeight: '1.25', color: C.nuitTexte })}">${L('fenêtres tenues<br>pendant le Ramadan', 'windows held<br>during Ramadan')}</span>
   </div>
-  <div style="${s({ marginTop: '28px', display: 'flex', justifyContent: 'center' })}">${mosaic(days, 5, 60, { dark: true, gouttiere: 0, label: L('Mosaïque complète du mois', 'The whole month’s mosaic') })}</div>
+  <div style="${s({ marginTop: '28px', display: 'flex', justifyContent: 'center' })}">${mosaic(days, 5, 60, { dark: true, gouttiere: 0, label: L('Le mois complet', 'The whole month') })}</div>
   <div style="${s({ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: '8px' })}">
     ${tile(30, ['tenue', 'tenue', 'tenue', 'tenue', 'tenue'], { dark: true, label: 'Logo', glaze: false })}
     <span style="${s({ fontFamily: F.kufi, fontWeight: '600', fontSize: '20px' })}">${APP.name}</span>
@@ -110,7 +110,7 @@ function cercle() {
     </div>
   </section>
   <section aria-label="${L('Nuits de la semaine', 'Nights this week')}" style="${s({ display: 'flex', justifyContent: 'space-between' })}">${week}</section>
-  ${p(L('Le cercle voit combien ont tenu, jamais qui. Ce que chacun combat reste privé.', 'The circle sees how many held, never who. What each of you is up against stays private.'), { size: 14.5, color: C.encre2 })}
+  ${p(L('La cordée voit combien ont tenu, jamais qui. Ce que chacun combat reste privé.', 'The group sees how many held, never who. What each of you is up against stays private.'), { size: 14.5, color: C.encre2 })}
   <div style="${s({ display: 'flex', gap: '10px' })}">
     ${btn(L('Encourager', 'Encourage'), { icon: 'heart', flex: '1', w: 'auto' })}
     ${btn(L('Inviter', 'Invite'), { kind: 'secondary', icon: 'link', flex: '1', w: 'auto' })}
@@ -151,9 +151,9 @@ function lecon() {
 
 let lastCounts = {};
 module.exports = {
-  '09-mosaique': { title: L('Mosaïque du mois', 'Monthly mosaic'), html: () => { const r = mosaique(); lastCounts.mois = r.counts; return r.html; } },
+  '09-mosaique': { title: L('Ton mois', 'Your month'), html: () => { const r = mosaique(); lastCounts.mois = r.counts; return r.html; } },
   '10-carte-aid': { title: L('Carte de l’Aïd à partager', 'Eid card to share'), h: 693, html: () => { const r = carteAid(); lastCounts.aid = r.counts; return r.html; } },
-  '11-cercle': { title: L('Le cercle', 'The circle'), html: cercle },
+  '11-cercle': { title: L('La cordée', 'The group'), html: cercle },
   '12-lecon': { title: L('Leçon du jour', 'Today’s lesson'), html: lecon },
 };
 Object.defineProperty(module.exports, '_counts', { value: lastCounts, enumerable: false });
