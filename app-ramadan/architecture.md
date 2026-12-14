@@ -26,7 +26,7 @@ flowchart LR
     subgraph App["App (SwiftUI sur iOS, Compose sur Android)"]
       UI["Écrans, programme, Ton mois, Stop"]
       Core["Cœur Swift ou Kotlin : horaires (Adhan), fenêtres, compteurs"]
-      DB[("Base locale chiffrée\nhabitudes, espace discret, plans")]
+      DB[("Base locale chiffrée\nhabitudes, espace discret, plans,\nmois clos")]
       Crypto["Chiffrement de la cordée\n(libsodium)"]
     end
     Shared[("Table partagée\nhoraires 30 j, pauses,\nheures de fin")]
@@ -44,7 +44,7 @@ flowchart LR
       Tile["Tuile Stop, notification"]
     end
   end
-  Cfg["Fichier de configuration public signé\ndates, annuaire, interrupteurs, paquets de leçons"]
+  Cfg["Fichier de configuration public signé\ndates des mois, annuaire, interrupteurs, paquets de leçons"]
   Srv[("Serveur de la cordée\nSupabase Paris\nmessages chiffrés seulement")]
   Store["App Store, Google Play\nachats"]
 
@@ -87,7 +87,7 @@ Un seul dépôt, créé sur un compte du décideur.
 |---|---|
 | `ios/` | Le projet Xcode : l'app SwiftUI, les extensions (Monitor, ShieldConfiguration, ShieldAction, Report, widgets) et le cœur Swift (paquet `Core`, testé seul). |
 | `android/` | Le projet Gradle : l'app Compose, le service, l'écran superposé, la tuile, la santé du verrou, et le cœur Kotlin (module `core`, testé seul). |
-| `core-tests/` | Les cas de test communs aux deux cœurs, en JSON : horaires de référence, fenêtres, compteurs, objectif du jour, règles du verrou, plafond de notifications. Les deux cœurs les passent tous. |
+| `core-tests/` | Les cas de test communs aux deux cœurs, en JSON : horaires de référence, fenêtres, bornes des mois, compteurs, objectif du jour, règles du verrou, plafond de notifications. Les deux cœurs les passent tous. |
 | `contenus/` | `corpus.json`, les leçons, les chaînes de l'interface (`fr.json`). |
 | `config/` | `registre.json` (copie du registre, hors de portée de l'agent), le schéma du fichier de configuration public, la clé publique de signature. |
 | `serveur/` | Migrations SQL et fonctions de la cordée. |
@@ -184,7 +184,7 @@ Le principe vaut sur les deux plateformes : **en cas de doute, le blocage s'ouvr
 
 | Niveau | Cas |
 |---|---|
-| Tests des deux cœurs sur `core-tests/` | Horaires de référence d'adhan-testdata. Paris, 12°, 19/02/2027 : 06 h 43, 13 h 04, 15 h 48, 18 h 17, 19 h 26 ; Asr hanafite 16 h 30 (EX-VER-07). Passage de minuit. Changement d'heure du 28 mars 2027. Assouplir à 14 h, durcir à 14 h (EX-VER-03). Journée en Pause (EX-VER-10). Compteur qui ne décroît jamais, en tests de propriétés (EX-FEN-03). Un cas ajouté à `core-tests/` est exécuté par les deux cœurs. |
+| Tests des deux cœurs sur `core-tests/` | Horaires de référence d'adhan-testdata. Paris, 12°, 19/02/2027 : 06 h 43, 13 h 04, 15 h 48, 18 h 17, 19 h 26 ; Asr hanafite 16 h 30 (EX-VER-07). Passage de minuit. Changement d'heure du 28 mars 2027. Assouplir à 14 h, durcir à 14 h (EX-VER-03). Journée en Pause (EX-VER-10). Compteur qui ne décroît jamais, en tests de propriétés (EX-FEN-03). Bornes des mois (section 9.1) : mois de 29 et de 30 jours ; début au Maghrib (1er Ramadan 1448 le lundi 8 février 2027 : le mois commence au Maghrib du dimanche 7 février) ; décalage d'un jour ; fermeture au Maghrib qui ouvre le mois suivant. Un cas ajouté à `core-tests/` est exécuté par les deux cœurs. |
 | Appareils réels | 3 iPhone (iOS 18, 26.5, 27) et 4 Android (Samsung, Xiaomi, Tecno, Pixel), 7 jours d'usage normal, sans Xcode branché : aucun bouclier coincé, chaque pause posée et levée à la minute près. Budget du jour : seuil atteint à 5 minutes près, deux jours de suite ; un iPhone couplé à un Mac sous macOS 27, partage entre appareils activé, pour voir si l'usage du Mac compte. |
 
 ## 5. Le bouton Stop
@@ -264,20 +264,20 @@ Le serveur n'utilise que du Postgres standard et trois fonctions HTTP sans dépe
 
 - Un fichier JSON statique, **signé** (Ed25519). La clé publique est embarquée dans l'app. Un fichier mal signé est ignoré.
 - **Contenu** :
-  - les dates annoncées par chaque autorité (cahier, section 5.9) ;
+  - le premier jour de chaque mois hégirien, pour chaque source de dates de la liste du cahier (section 5.9) : chaque mois, et plus seulement le Ramadan et l'Aïd (D-19, section 9.1) ;
   - l'annuaire des lignes d'aide, avec les dates de vérification ;
   - les interrupteurs de sécurité (registre, section 9) ;
   - la version minimale prise en charge ;
   - le manifeste des paquets de leçons (section 8).
 - **Hébergement** statique, sans journal d'accès conservé par l'éditeur. La requête ne porte aucun identifiant, aucun paramètre et aucun en-tête propre à l'utilisateur.
 - **Lecture** à l'ouverture de l'app et une fois par jour au plus en tâche de fond. En cas d'échec, la dernière version valide est utilisée, puis la version embarquée.
-- **Publication** : le décideur signe le fichier sur son poste. Ni l'agent codeur ni la CI ne détiennent la clé privée.
+- **Publication** : le décideur signe le fichier sur son poste. Ni l'agent codeur ni la CI ne détiennent la clé privée. Les dates couvrant chaque mois, la publication suit les annonces des sources, mois après mois.
 
 ## 8. Les contenus
 
 - **Embarqués dans l'app** : le corpus relu, la phase 0, les leçons J1 à J10, tous les textes de sécurité et l'annuaire.
 - **Paquets de leçons** (J11 à J30, Chawwal, consolidation) : fichiers de **texte seulement**, signés comme la configuration, téléchargés en avance. Aucun code n'est téléchargé (règle 2.5.2 de l'App Store). Si un paquet manque, la leçon du jour devient une révision embarquée.
-- Chaque leçon est indexée sur le **jour n du Ramadan de l'utilisateur**, jamais sur une date (EX-VER-09).
+- Chaque leçon est indexée sur le **jour n du Ramadan de l'utilisateur**, jamais sur une date (EX-VER-09). Les carreaux, eux, suivent le mois hégirien en cours (section 9.1).
 - Une entrée du corpus sans relecteur ni date de relecture ne s'affiche pas (EX-REL-01). La règle vaut aussi pour les paquets.
 - Texte arabe du Coran : Tanzil, sans modification, avec mention.
 
@@ -289,13 +289,40 @@ Le serveur n'utilise que du Postgres standard et trois fonctions HTTP sans dépe
 | Espace discret (Alcool, Regard) | même base, tables séparées | déchiffrées seulement après Face ID, Touch ID ou le code ; reverrouillage après 60 s en arrière-plan |
 | Table partagée | App Group, SharedPreferences | aucune donnée sensible (section 4.1) ; « budget utilisé aujourd'hui » y figure et s'efface au début de la journée suivante |
 | Minutes d'usage par app et par fenêtre (Android) | base SQLite chiffrée | exclues de la sauvegarde ; effacées après 40 jours |
+| Mois clos, un par mois hégirien | même base SQLite chiffrée | même protection ; exclus de la sauvegarde ; gardés jusqu'à « Tout effacer » (section 9.1) |
 | Réglages ordinaires | stockage clé-valeur | exclus de la sauvegarde |
 
 - **Bibliothèques** : SQLCipher Community Edition (licence de type BSD), par `SQLCipher.swift` (Swift Package Manager) sur iOS et `net.zetetic:sqlcipher-android` sur Android ([Zetetic](https://www.zetetic.net/sqlcipher/ios-tutorial/), [SQLCipher Android](https://github.com/sqlcipher/sqlcipher-android)). Clé dans le trousseau (iOS) et le Keystore (Android).
 - **Clé sur Android** : la restriction « appareil déverrouillé » (`setUnlockedDeviceRequired`, Android 9 et plus) est toujours disponible avec Android 10 minimum. Le code Kotlin l'appelle directement. Google signale des bogues jusqu'à Android 14 : comportement à vérifier sur les quatre téléphones de test ([KeyGenParameterSpec.Builder](https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec.Builder)).
 - **Sauvegarde** : exclusion de la sauvegarde iCloud et de la sauvegarde Android (`dataExtractionRules` pour Android 12 et plus, `fullBackupContent` pour Android 10 et 11 ; [Android](https://developer.android.com/identity/data/autobackup)).
 - **Export** : un fichier chiffré par une phrase choisie (dérivation Argon2id, chiffrement XChaCha20-Poly1305), partagé par la feuille de partage du système.
-- **Tout effacer** : supprime la base et la clé, vide la table partagée et les magasins de réglages, quitte les cordées (EX-DON-04).
+- **Tout effacer** : supprime la base et la clé, donc les mois clos, vide la table partagée et les magasins de réglages, quitte les cordées (EX-DON-04).
+
+### 9.1 Le mois hégirien et les mois clos
+
+Le mois de l'app est le mois hégirien en cours, et plus seulement le Ramadan (D-19, tranchée le 14 décembre 2026 ; cahier, section 4.11). Chaque mois a 29 ou 30 jours, un carreau par jour. Le Ramadan est l'un de ces mois ; ses leçons et ses phases restent indexées sur le jour n du Ramadan de l'utilisateur (section 8).
+
+**Bornes du mois.** Le cœur les calcule ; les cas communs sont dans `core-tests/` (section 4.5).
+- Un jour du mois va de Maghrib à Maghrib, comme la journée du budget (D-17). Le mois commence au Maghrib qui ouvre son premier jour : pour un 1er Ramadan 1448 le lundi 8 février 2027, au Maghrib du dimanche 7 février. Le Maghrib vient des horaires calculés (section 4.1).
+- Une fenêtre appartient au jour où elle commence (cahier, section 4.1). Avec des jours de Maghrib à Maghrib, la fenêtre de Maghrib à Isha et la nuit ouvrent donc le carreau, et les fenêtres de Fajr à Maghrib le ferment. Le dernier carreau est complet au Maghrib qui ouvre le mois suivant (cahier, sections 4.1 et 4.11). Les planches qui rangent la soirée dans le carreau du jour qui la précède sont à corriger (`charte.md`, section 9). L'accord avec la Pause, qui va de Fajr à Fajr, est **à trancher** (cahier, section 4.11).
+- Le repli de minuit à minuit prévu pour le budget (D-17, section 4.2) vient d'une limite des activités de surveillance d'iOS. Les bornes des mois ne passent par aucune activité : le cœur les calcule seul.
+
+**Début de chaque mois.**
+- Le premier jour de chaque mois vient de la source de dates choisie par l'utilisateur (cahier, section 5.9), lue dans le fichier de configuration public (section 7).
+- Ramadan et Chawwal : la question du soir du 29 (« … commence-t-il demain pour toi ? ») fixe le début ; le 1er Chawwal est le jour de l'Aïd. La réponse de l'utilisateur prime toujours.
+- Autres mois : pas de question. Un réglage décale d'un jour le début d'un mois ; le choix de l'utilisateur prime sur la source.
+- La réponse du soir du 29 et le décalage sont gardés dans l'enregistrement du mois (ci-dessous). Rien ne quitte l'appareil.
+- Si aucune date n'est connue pour le mois suivant (source sans annonce, fichier injoignable, version embarquée trop ancienne), le comportement est **à décider**. Un mois hégirien n'a jamais plus de 30 jours, ce qui borne l'attente.
+
+**Modèle de données.**
+- Un enregistrement par mois hégirien : l'année et le mois hégiriens, le premier jour retenu, la réponse du soir du 29 ou le décalage s'il y en a, le nombre de jours (29 ou 30), et pour chaque jour les états de ses cinq fenêtres, tels que « Ton mois » les montre (cahier, sections 4.2, 4.7 et 4.11).
+- Seul le mois en cours change, sous la réserve qui suit. Au Maghrib qui ouvre le mois suivant, il devient un mois clos : il est rangé dans « Mes mois », et « Ton mois » repart sur une grille vide.
+- Deux règles regardent en arrière et touchent encore le dernier carreau d'un mois clos, jusqu'au Fajr qui suit la fermeture : l'écart déclaré après coup sur l'une des deux dernières fenêtres achevées (EX-FEN-04), et la reprise d'une fenêtre en terre quand la fenêtre suivante, la première du mois nouveau, est tenue (EX-FEN-05). Un décalage du début du mois réglé après coup toucherait aussi un mois clos (cahier, section 4.11). Mettre à jour le mois clos ou le figer à sa fermeture : **à trancher** par le décideur.
+- La trentième case en contour seul d'un mois de 29 jours est un rendu (`charte.md`, section 2.2), pas une donnée.
+- Aucun historique de prière : les états portent sur les habitudes, jamais sur la prière (cahier, section 4.7 ; `AGENTS.md`, 4.3).
+- **Stockage** : la base SQLite chiffrée, avec la même protection que les états des fenêtres, hors de la sauvegarde, jamais dans la table partagée (section 4.1). Les mois clos restent sur l'appareil jusqu'à « Tout effacer », qui les supprime avec le reste (EX-DON-04).
+- **Aucune sortie** : aucun mois ne quitte l'appareil. En V1, seule la carte de l'Aïd se partage (cahier, section 11) ; aucun autre mois n'a de carte.
+- **Après le parcours de 90 jours**, les fenêtres et les carreaux continuent mois après mois. Gratuit ou payant : section 10.2.
 
 ## 10. Notifications, alarmes, achats
 
@@ -311,6 +338,7 @@ Le serveur n'utilise que du Postgres standard et trois fonctions HTTP sans dépe
 - **StoreKit 2** et **Google Play Billing Library**, appelés directement, sans bibliothèque tierce ni serveur.
 - Vérification des achats sur l'appareil. Aucune vérification serveur n'est nécessaire : « Je ne peux pas payer » débloque le Pass sans condition (EX-VAL-03), une fraude n'a donc pas d'enjeu.
 - **Produits** : trois achats non renouvelables (Pass 60 jours à 4,99 €, 9,99 € et 14,99 €), et des codes d'offre pour « Offrir un Pass ». Côté Apple, les codes d'offre couvrent ces achats depuis iOS 16.3. Mais c'est l'éditeur qui crée les codes dans App Store Connect : un utilisateur ne peut pas en acheter un ([Apple](https://developer.apple.com/documentation/storekit/supporting-offer-codes-in-your-app)). Le chemin qui remet un code à celui qui offre est **à décrire** avec D-9. Côté Google, **à vérifier**.
+- **Après J90** : les fenêtres et les carreaux continuent mois après mois (D-19, section 9.1). Ce qui est gratuit ou payant après le parcours de 90 jours n'est pas tranché : la question reste ouverte avec D-9.
 
 ## 11. Chaque flux du cahier a un chemin
 
@@ -325,12 +353,13 @@ Le serveur n'utilise que du Postgres standard et trois fonctions HTTP sans dépe
 | Budget du jour (7.8) | `DeviceActivityEvent` dans Monitor → magasin `budget` → bouclier → ShieldAction → app : attente de 2 min, puis garde de 15 min (iOS) ; temps cumulé du service → écran superposé (Android) |
 | Mon temps d'écran (7.8) | extension Report (iOS) ; base locale chiffrée (Android) ; aucune sortie |
 | Habitudes, espace discret (7) | base locale chiffrée |
+| Ton mois, Mes mois (4.7, 4.11, 12) | cœur (bornes des mois) → base locale chiffrée (section 9.1) ; aucune sortie |
 | Après un écart (8) | app → base locale ; aucune sortie |
 | Programme et leçons (9) | contenus embarqués et paquets signés (section 8) |
 | Cordée et widget (10) | section 6 |
 | Cartes partagées (11) | rendu sur l'appareil → feuille de partage ; aucune requête (EX-PAR-02) |
 | Notifications (13) | planificateur local (section 10.1) |
-| Dates du Ramadan, annuaire, interrupteurs (5.9, 17, 18) | fichier de configuration public (section 7) |
+| Dates des mois hégiriens, Ramadan et Aïd compris ; annuaire, interrupteurs (5.9, 17, 18) | fichier de configuration public (section 7) ; bornes des mois par le cœur (section 9.1) |
 | Mesure (18) | consoles des stores ; cohorte de bêta ; formulaire prérempli envoyé par l'utilisateur |
 | Pass (19) | StoreKit 2, Play Billing (section 10.2) |
 | Export, effacement (16) | section 9 |

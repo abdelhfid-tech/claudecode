@@ -54,7 +54,9 @@ Ces mots sont les seuls autorisés dans l'interface pour ces notions. Le nom de 
 | à venir | `WindowState.upcoming` | Fenêtre future du jour. |
 | dispense | `WindowState.exempt` | Fenêtre couverte par une Pause de la journée. |
 | carreau | `DayTile` | Les cinq fenêtres d'un jour, dessinées en carreau de faïence, motif Grenade. |
-| Mon mois, Ton mois | `Mosaic` | Les carreaux du mois, côte à côte. « Mon mois » nomme l'onglet, « Ton mois » le titre de l'écran. |
+| Mon mois, Ton mois | `Mosaic` | Les carreaux du mois hégirien en cours, côte à côte (section 4.11). « Mon mois » nomme l'onglet, « Ton mois » le titre de l'écran. |
+| mois clos | `ClosedMonth` | Un mois hégirien achevé, dont les carreaux se sont emboîtés. « Ton mois est complet » annonce sa fermeture. |
+| Mes mois | `MonthArchive` | Les mois clos, rangés sur l'appareil. En anglais : « My months ». |
 | motif | `TileMotif` | Le dessin du carreau : Grenade, seul motif de l'app (section 4.10). |
 | écart | `Lapse` | Ce que l'utilisateur déclare quand il n'a pas tenu. Jamais « rechute », « craquage » ni « série brisée ». |
 | habitude | `Habit` | Ce que l'utilisateur veut changer. Jamais « addiction », « accro » ni « vice ». |
@@ -83,7 +85,7 @@ Les cinq fenêtres d'un jour :
 | w4 | Maghrib | Isha | bas gauche | aubergine |
 | w5 | Isha | Fajr du lendemain | centre | cobalt |
 
-Les heures sont celles que calcule l'app selon la méthode de l'utilisateur (section 5.8). La fenêtre w5 appartient au jour où elle commence. Dans le motif Grenade (section 4.10), le centre est une étoile à huit pointes et les coins sont des équerres.
+Les heures sont celles que calcule l'app selon la méthode de l'utilisateur (section 5.8). Une fenêtre appartient au jour où elle commence ; le jour va de Maghrib à Maghrib (section 4.11). Dans le motif Grenade (section 4.10), le centre est une étoile à huit pointes et les coins sont des équerres.
 
 ### 4.2 Transitions d'état
 
@@ -108,7 +110,8 @@ L'objectif quotidien est de **5 fenêtres sur 5, avec une fenêtre de réserve**
 
 ### 4.5 Compteur cumulatif et remise à zéro asymétrique
 
-- Le compteur « fenêtres tenues » **ne descend jamais**. Il se lit sur l'accueil (écran 01), l'écran « Ton mois » (09) et la carte de l'Aïd (10).
+- Le compteur « fenêtres tenues » **ne descend jamais**. Il se lit sur l'accueil (écran 01), l'écran « Ton mois » (09), « Mes mois » et la carte de l'Aïd (10).
+- Chaque mois hégirien a son compteur (section 4.11). À la fin du mois, il reste avec le mois clos, dans « Mes mois » ; le mois suivant ouvre le sien. Le passage au mois suivant n'efface rien.
 - Après un écart, la fenêtre suivante repart de zéro : c'est un nouveau départ.
 - Après une fenêtre tenue, rien n'est remis à zéro : l'acquis reste.
 - Pendant une fenêtre en cours, aucun compte à rebours vers la prochaine fenêtre n'est affiché à la suite d'un écart déclaré. Ce choix évite le « je reprendrai à la prochaine prière ». L'écran 04 indique l'heure de début de la nouvelle fenêtre, pas le temps restant.
@@ -125,6 +128,7 @@ Ces rendez-vous servent aux engagements de la cordée, aux notifications et aux 
 
 ### 4.7 Ce qui compte dans le mois
 
+- **Le mois** est le mois hégirien en cours, de 29 ou 30 jours : sa grille, sa fin et le mois de 29 jours sont décrits à la section 4.11.
 - Les **habitudes visibles** (défilement, tabac, paris) comptent dans le mois.
 - Les **habitudes discrètes** (alcool, regard) ont leur propre compte cumulatif dans l'espace discret. Elles ne comptent dans le mois que si l'utilisateur l'active (désactivé par défaut).
 - **Les trente carreaux ne disent jamais si l'utilisateur a prié.** Ils montrent seulement les fenêtres tenues sur ses habitudes.
@@ -151,12 +155,13 @@ Ces rendez-vous servent aux engagements de la cordée, aux notifications et aux 
 | EX-FEN-07 | Les habitudes discrètes ne comptent pas dans le mois par défaut. | Activer seulement l'alcool, déclarer un écart : les trente carreaux ne changent pas. |
 | EX-FEN-08 | Une journée en Pause n'apparaît sur aucune image partagée. | Carte de l'Aïd générée avec un jour en Pause : les fenêtres de ce jour sont identiques à des fenêtres non tenues. |
 | EX-FEN-09 | La Pause ne demande aucun motif. | Parcours d'activation : aucun champ ni choix de motif. |
+| EX-FEN-10 | Chaque mois a son compteur de fenêtres tenues ; à la fin du mois, ce compteur reste avec le mois clos. | Clore un mois de 43 fenêtres tenues : « Mes mois » affiche 43 pour ce mois ; l'accueil compte les fenêtres du nouveau mois. |
 
 ### 4.10 Le motif du carreau
 
 Le carreau a un seul dessin, le motif **Grenade** : une étoile à huit pointes au centre, d'après les mosaïques nasrides de l'Alhambra, et quatre coins en équerre (`charte.md`, section 2.1). Le décideur l'a choisi le 4 décembre 2026, sans choix laissé à l'utilisateur (`decisions.md`, D-16).
 
-- Le même dessin sert au carreau du jour, à l'écran « Ton mois », au widget, au bouclier, à la carte de l'Aïd, à l'icône et au logo. L'icône neutre et le bouton Stop restent un octogone.
+- Le même dessin sert au carreau du jour, à l'écran « Ton mois », à « Mes mois », au widget, au bouclier, à la carte de l'Aïd, à l'icône et au logo. L'icône neutre et le bouton Stop restent un octogone.
 - La géométrie vient de `design/motifs.json`. Elle n'est ni modifiée ni remplacée sans la vérification de la géométrie et l'accord du décideur. Trois autres motifs vérifiés (Fès, Séville, Bursa) restent en réserve dans `design/source/motifs/reserve/`, hors de l'app.
 
 | ID | Exigence | Test |
@@ -166,6 +171,52 @@ Le carreau a un seul dessin, le motif **Grenade** : une étoile à huit pointes 
 | EX-MOT-06 | Les parts reproduisent `design/motifs.json` : cinq parts qui pavent le carreau sans trou ni recouvrement. | Test unitaire : somme des aires égale à 1 à 0,5 % près, aucun point hors du carré. |
 
 EX-MOT-01, EX-MOT-04 et EX-MOT-05 portaient sur le choix du motif ; elles sont supprimées avec lui.
+
+### 4.11 Le mois : la grille, sa fin, le mois de 29 jours
+
+Décision du 14 décembre 2026 : « Ce n'est pas juste le Ramadan, c'est chaque mois lunaire. » Les carreaux suivent chaque mois hégirien et s'emboîtent à la fin de chaque mois **[D-19]**. Rendu : `charte.md`, section 2.2. Stockage : `architecture.md`, section 9.1.
+
+**Le mois de l'app.**
+- C'est le mois hégirien en cours. Le Ramadan est l'un de ces mois. Il garde sa carte de l'Aïd (section 11) et son parcours : leçons et phases restent indexées sur le jour n du Ramadan de l'utilisateur (sections 5.9 et 9).
+- Le jour, donc le carreau, va de Maghrib à Maghrib, comme le jour du calendrier hégirien et la journée du budget (section 7.8). La journée qui commence au Maghrib du dimanche est celle du lundi. Comme une fenêtre appartient au jour où elle commence (section 4.1), w4 et w5 ouvrent le carreau ; w1, w2 et w3 le ferment.
+- Le mois commence au Maghrib qui ouvre son premier jour. La date de ce premier jour suit l'autorité de référence de l'utilisateur (section 5.9). Si le 1er Ramadan 1448 est le lundi 8 février 2027, le mois commence au Maghrib du dimanche 7 février.
+- **À trancher [D-19].** La Pause vaut de Fajr à Fajr (section 4.8) : elle couvre la fin d'un carreau et le début du suivant. Le rendu de la dispense dans les carreaux et le compte des « jours de dispense » (écran 09) restent à fixer par le décideur.
+
+**La grille.**
+- Chaque mois a sa grille de 29 ou 30 carreaux, sur cinq colonnes, du premier au dernier jour du mois. L'écran « Ton mois » (09) montre trente cases, sur six rangées. Les jours à venir y sont en contour seul.
+- Pendant le mois, une gouttière d'un point de plus que le joint sépare les carreaux, pour que chaque jour se lise seul (`charte.md`, section 2).
+- Graphie des noms des mois (écrans 01 et 09, « Mes mois ») : **[Relecture : référent religieux]**.
+- Le rendu des jours d'un mois qui précèdent l'installation reste à fixer par le décideur.
+
+**La fin du mois.**
+- Au Maghrib qui ouvre le mois suivant, les gouttières de l'écran « Ton mois » se ferment en une seule animation courte (`charte.md`, section 6). Les carreaux du mois s'emboîtent : les équerres des coins voisins forment le réseau continu de cadres.
+- Si l'écran n'est pas ouvert à ce moment, l'animation se joue une seule fois, à la première ouverture de l'écran qui suit. Si plusieurs mois se sont achevés depuis, seul le dernier s'anime ; les autres sont rangés déjà fermés.
+- Avec « Réduire les animations », le mois apparaît directement fermé.
+- Sous la grille fermée : « Ton mois est complet. Tu le retrouves dans Mes mois. » Le mois clos reste affiché jusqu'à ce que l'utilisateur quitte l'écran. À l'ouverture suivante, « Ton mois » repart sur une grille vide.
+- Le mois clos est rangé dans « Mes mois », sur l'appareil (sections 12.2 et 16.2). Il s'y montre fermé, sans gouttière.
+- « Complet » dit que le mois est fini, pas qu'il a été tenu : tout mois clos est complet.
+- Si le début du mois suivant n'est connu qu'après ce Maghrib (annonce du soir, réponse à la question du soir du 29), le mois se ferme à ce moment-là. Les fenêtres ouvertes depuis le Maghrib passent, avec leur état, dans le premier carreau du nouveau mois.
+- **À trancher [D-19].** Trois règles peuvent encore toucher un mois clos : l'écart déclaré après coup sur l'une des deux dernières fenêtres achevées (EX-FEN-04), la reprise de sa dernière fenêtre quand la première fenêtre du mois suivant est tenue (EX-FEN-05), et un décalage du début du mois réglé après coup (section 5.9). Mettre à jour le mois clos ou le figer à sa fermeture : le décideur choisit.
+
+**Le mois de 29 jours.**
+- La trentième case reçoit un carreau en contour seul, sans couleur et sans date. Le mois clos reste un rectangle, et le réseau de cadres continue.
+- Aucun texte ne parle d'un manque. VoiceOver et TalkBack ne lisent pas ce carreau.
+
+**Partage.** Seule la carte de l'Aïd se partage en V1 (section 11).
+
+**Après le parcours de 90 jours**, les fenêtres et les carreaux continuent mois après mois. Ce qui reste gratuit ou devient payant est une question ouverte (section 19) **[D-9]**.
+
+**Mots.** Sections 3 et 15.
+
+| ID | Exigence | Test |
+|---|---|---|
+| EX-MOI-01 | Le mois de l'app est le mois hégirien en cours ; chaque jour, donc chaque carreau, va de Maghrib à Maghrib. | 1er Ramadan 1448 confirmé le lundi 8 février 2027, Paris, 12° : le premier carreau commence au Maghrib du dimanche 7 février, et la fenêtre de Maghrib à Isha de ce soir-là en est la première fenêtre. |
+| EX-MOI-02 | Pendant le mois, « Ton mois » montre trente cases sur cinq colonnes, séparées par la gouttière. | Capture au 12e jour d'un mois : six rangées de cinq cases ; entre deux carreaux voisins, le joint plus 1 point. |
+| EX-MOI-03 | Au Maghrib qui ouvre le mois suivant, les gouttières se ferment en une seule animation, jouée une seule fois. Avec « Réduire les animations », le mois apparaît fermé, sans animation. | Passage simulé, écran ouvert : une animation, puis aucune gouttière ; rouvrir l'écran : la grille du nouveau mois, sans animation. Réglage activé : mois affiché fermé, aucune animation. |
+| EX-MOI-04 | Le mois clos est rangé dans « Mes mois » ; « Ton mois » repart sur une grille vide. | Juste après le passage : « Mes mois » montre le mois sans gouttière, avec les mêmes états de fenêtres ; « Ton mois » ne montre que le premier carreau du nouveau mois. |
+| EX-MOI-05 | Dans un mois de 29 jours, la trentième case du mois clos reçoit un carreau en contour seul, sans couleur, sans date et sans étiquette pour les lecteurs d'écran. | Clore un mois de 29 jours : trentième case en contour seul ; parcours VoiceOver et TalkBack : la case n'est pas lue. |
+| EX-MOI-06 | Aucun texte de « Ton mois » ni de « Mes mois » ne parle d'un manque, ni d'un mois incomplet ou raté. | Revue des chaînes de ces deux écrans, mois de 29 jours compris. |
+| EX-MOI-07 | Si le début du mois suivant n'est connu qu'après le Maghrib, les fenêtres ouvertes depuis gardent leur état et rejoignent le premier carreau du nouveau mois. | Répondre « oui » à la question de l'Aïd deux heures après Maghrib : le Ramadan se ferme à ce moment ; la fenêtre de Maghrib à Isha, tenue, est dans le premier carreau de Chawwal. |
 
 ## 5. Le verrou des prières
 
@@ -282,9 +333,9 @@ Quand le temps est écoulé sans « J'ai prié », la pause se lève en silence.
 
 **Changement d'heure.** Aucun pendant le Ramadan 2027. Le passage à l'heure d'été du 28 mars 2027 tombe pendant le programme Chawwal : les horaires sont recalculés chaque jour.
 
-### 5.9 Début du Ramadan et de l'Aïd
+### 5.9 Début de chaque mois, du Ramadan et de l'Aïd
 
-- L'utilisateur choisit « Mon autorité de référence » :
+- L'utilisateur choisit « Mon autorité de référence ». Elle donne le début de chaque mois hégirien de l'app (section 4.11), pas seulement du Ramadan et de l'Aïd **[D-19]** :
   - Grande Mosquée de Paris ;
   - CFCM ;
   - Musulmans de France ;
@@ -294,9 +345,11 @@ Quand le temps est écoulé sans « J'ai prié », la pause se lève en silence.
   - Tunisie ;
   - Turquie ;
   - Ma mosquée.
-- **Annonce des dates.** Un petit fichier de configuration public, sans aucune donnée personnelle, donne les dates annoncées par chaque autorité. Il est mis à jour par l'équipe.
-- **Confirmation à l'utilisateur.** Le soir du 29 Sha'ban, et chaque soir jusqu'à confirmation, l'app demande : « Le Ramadan commence-t-il demain pour toi ? » La réponse de l'utilisateur prime toujours. Même mécanisme pour l'Aïd.
-- **Index du contenu.** Tout le contenu (leçons, phases) est indexé sur le **jour n du Ramadan de l'utilisateur**, jamais sur une date fixe. Un décalage d'un jour avec son voisin ne doit rien casser.
+- **Annonce des dates.** Un petit fichier de configuration public, sans aucune donnée personnelle, donne pour chaque autorité le premier jour de chaque mois hégirien, Ramadan et Aïd compris. Il est mis à jour par l'équipe, mois après mois.
+- **Confirmation à l'utilisateur, pour le Ramadan et l'Aïd seulement.** Le soir du 29 Sha'ban, et chaque soir jusqu'à confirmation, l'app demande : « Le Ramadan commence-t-il demain pour toi ? » La réponse de l'utilisateur prime toujours. Même mécanisme pour l'Aïd.
+- **Les autres mois.** Aucune question n'est posée : l'app suit la date de l'autorité de référence. Dans les réglages, l'utilisateur peut décaler d'un jour, plus tôt ou plus tard, le début d'un mois. Son choix prime toujours sur le fichier. Un mois garde 29 ou 30 jours : un décalage qui en sortirait n'est pas proposé.
+- **Sans date connue.** Si le fichier ne donne aucune date pour le mois suivant (autorité sans annonce, « Ma mosquée », fichier injoignable), la règle de repli reste à fixer par le décideur. Elle tient compte de ce qu'un mois hégirien n'a jamais plus de 30 jours.
+- **Index du contenu.** Tout le contenu (leçons, phases) est indexé sur le **jour n du Ramadan de l'utilisateur**, jamais sur une date fixe. La grille du Ramadan suit le même début (section 4.11). Un décalage d'un jour avec son voisin ne doit rien casser.
 - **Dates attendues.**
   - 1er Ramadan 1448 : lundi 8 février 2027, peut-être le 9.
   - Aïd al-Fitr : mardi 9 ou mercredi 10 mars 2027.
@@ -320,6 +373,9 @@ Option des réglages. L'utilisateur crée un code Temps d'écran dans les Régla
 | EX-VER-09 | Le contenu suit le jour n du Ramadan de l'utilisateur. | Décaler le début d'un jour : la leçon 1 s'affiche le jour confirmé par l'utilisateur. |
 | EX-VER-10 | Une journée en Pause ne pose aucun bouclier de prière. | Activer la Pause à 10 h : aucun bouclier à Dhuhr ni aux prières suivantes de la journée. |
 | EX-VER-11 | Le comptage du téléphone posé s'interrompt sans repartir à zéro quand on reprend le téléphone. | Poser 4 min, reprendre, reposer 2 min : les apps se rouvrent. |
+| EX-VER-12 | Le début de chaque mois suit l'autorité de référence ; le décalage réglé par l'utilisateur prime sur le fichier. | Fichier de test qui fixe le 1er d'un mois hors Ramadan, après un mois de 29 jours : la grille commence au Maghrib qui ouvre ce jour ; avec un décalage d'un jour plus tard, au Maghrib suivant. |
+| EX-VER-13 | La question du soir du 29 n'est posée que pour le Ramadan et l'Aïd. | Simuler le soir du 29 Sha'ban, du 29 Ramadan et du 29 Rajab : la question apparaît les deux premiers soirs seulement. |
+| EX-VER-14 | Aucun décalage ne donne à un mois moins de 29 jours ni plus de 30. | Mois de 30 jours selon le fichier : le décalage d'un jour plus tard du mois suivant n'est pas proposé. |
 
 ## 6. Le bouton Stop
 
@@ -745,10 +801,13 @@ Toutes les images sont générées **sur l'appareil** et partagées par la feuil
 
 Aucune carte n'existe pour les modules Alcool et Regard, ni pour la prière.
 
+Les carreaux suivent chaque mois hégirien (section 4.11), mais seule la carte de l'Aïd se partage en V1 : aucun autre mois n'a de carte **[D-19]**. Le Ramadan est clos au Maghrib qui ouvre Chawwal, la veille au soir de l'Aïd ; l'endroit d'où s'ouvre ensuite la carte de l'Aïd reste à fixer par le décideur.
+
 | ID | Exigence | Test |
 |---|---|---|
 | EX-PAR-01 | Sur la carte de l'Aïd, toute fenêtre non tenue a le même rendu, quelle que soit sa raison. | Générer la carte pour un mois comprenant écarts, reprises et dispenses : seules deux apparences de fenêtre existent. |
 | EX-PAR-02 | La génération d'une carte n'émet aucune requête réseau. | Mode avion : la carte se génère et la feuille de partage s'ouvre. |
+| EX-PAR-03 | En V1, aucun mois autre que le Ramadan n'a de carte de partage. | Revue de « Ton mois » hors Ramadan et des mois clos autres que le Ramadan dans « Mes mois » : aucun bouton de partage. |
 
 ## 12. Les écrans
 
@@ -758,7 +817,7 @@ Les planches validées sont dans `design/`, en 390 × 844 points. Les textes ci-
 
 | N° | Écran | Contenu et actions | Règles |
 |---|---|---|---|
-| 01 | Accueil, fenêtre en cours | Jour du Ramadan, date, ville. Carreau du jour avec la fenêtre en cours. Prochaine prière et iftar. État du verrou. « 2 fenêtres tenues aujourd'hui, 43 depuis le début du mois. » Bouton Stop. Leçon du jour. Résumé de la cordée. | 4, 5, 6, 9, 10 |
+| 01 | Accueil, fenêtre en cours | Mois hégirien en cours et jour (« Ramadan, jour 12 »), date, ville. Carreau du jour avec la fenêtre en cours. Prochaine prière et iftar. État du verrou. « 2 fenêtres tenues aujourd'hui, 43 depuis le début du mois. » Bouton Stop. Leçon du jour. Résumé de la cordée. | 4, 5, 6, 9, 10 |
 | 02 | Stop, étape 1 | Respiration, décompte, rappel des apps en pause et de la durée, bouton « Étape suivante ». | 6.3 |
 | 03 | Stop, étape 3 | Quatre gestes au choix, motif à tracer, minuterie, « Toujours là » et « C'est passé ». | 6.3 |
 | 04 | Après un écart | Carreau avec la fenêtre en terre et la fenêtre en cours, message fixe, question « Comment te sens-tu, là ? », « Préparer la fenêtre de Maghrib », « Plus tard ». | 8 |
@@ -766,7 +825,7 @@ Les planches validées sont dans `design/`, en 390 × 844 points. Les textes ci-
 | 06 | Téléphone posé | Compte de 6 minutes, rappel « Il n'y a rien à prouver », sortie de secours. | 5.5 |
 | 07 | Intention | Quatre intentions, « Je n'y vais pas », « Continuer » après 5 secondes. | 6.6 |
 | 08 | Écran verrouillé | Widget : fenêtre en cours, prochaine prière ou iftar, contrôle Stop. Notification neutre de début de fenêtre. | 6.1, 13 |
-| 09 | Ton mois | Les trente carreaux du mois. Compteurs : tenues, reprises, jours de dispense. Légende. Observation : « La nuit est ta fenêtre la plus fragile : 6 sur 10. » | 4.7, 9.4 |
+| 09 | Ton mois | Le mois hégirien en cours : son nom et l'année (« Ramadan 1448, un carreau par jour »). Trente cases sur cinq colonnes, séparées par la gouttière. Compteurs du mois : tenues, reprises, jours de dispense. Légende. Observation : « La nuit est ta fenêtre la plus fragile : 6 sur 10. » Lien vers « Mes mois ». Fin du mois, emboîtement et mois de 29 jours : section 4.11. | 4.7, 4.11, 9.4 |
 | 10 | Carte de l'Aïd | Voir section 11. | 11 |
 | 11 | Cordée | Initiales, engagement, état d'activation, résultat de la nuit, sept derniers jours, « La cordée voit combien ont tenu, jamais qui », boutons « Encourager » et « Inviter ». | 10 |
 | 12 | Leçon du jour | Question de rappel, idée, mot arabe, phrase à transmettre, « Écrire à Sara ». | 9.2 |
@@ -794,10 +853,11 @@ L'agent codeur les construit avec les composants des planches existantes. Aucun 
 | Aide immédiate | Voir section 17. |
 | Plans | Liste des plans si-alors, création, modification. |
 | Bilan hebdomadaire | Voir section 9.4. |
+| Mes mois | Ouvert depuis l'écran « Ton mois ». Les mois clos, du plus récent au plus ancien : nom du mois et année (« Ramadan 1448 »), grille fermée, sans gouttière, et compteurs du mois (tenues, reprises, jours de dispense). Avant le premier mois clos : « Quand ton mois est complet, il se range ici. » Aucune carte pour un autre mois que le Ramadan (section 11). Sections 4.11 et 16.2. |
 | Budget du jour | Proposé après la ligne de base, puis dans Réglages. La ligne de base, la suggestion et son calcul en une phrase, le choix par pas de 5 minutes. Rappel : « Ce n'est pas un écart si tu l'utilises en entier. » Désactiver en un geste. Section 7.8. |
 | Mon temps d'écran | Voir section 7.8. Ouvert depuis la carte Défilement et le bilan du vendredi. |
 | Ajouter une limite du téléphone | Pas-à-pas en texte et en captures, pour iOS et pour Android. Section 7.8. |
-| Réglages | Verrou, apps à risque, apps toujours ouvertes, seuil tunnel, budget du jour, heures calmes, notifications, alarmes, mode voyage, option ja'farite, vendredi, mode Confiance, langue, données. |
+| Réglages | Verrou, apps à risque, apps toujours ouvertes, seuil tunnel, budget du jour, heures calmes, notifications, alarmes, mode voyage, option ja'farite, vendredi, autorité de référence et décalage d'un jour du début d'un mois (section 5.9), mode Confiance, langue, données. |
 | « Mes apps restent bloquées » | Accessible depuis Réglages et depuis la FAQ. Lève tous les boucliers et arrête toutes les surveillances. Confirmation en un geste. |
 | Mes données | Exporter (fichier chiffré par une phrase choisie), Tout effacer (confirmation), tableau exact de ce qui quitte le téléphone (cordée seulement). Aucun indicateur d'usage n'est envoyé (section 18). |
 | Ce que nous ne faisons pas | Page publique, aussi dans l'app : pas de compte obligatoire, pas de publicité, pas de traceur, pas de vente de données, pas de localisation envoyée, pas de vérification de la prière. Rappel factuel des affaires de revente de données de localisation par des apps musulmanes (2020 et 2021), sans nommer d'app ni d'éditeur. **[Relecture : juriste]** |
@@ -876,6 +936,8 @@ L'agent codeur les construit avec les composants des planches existantes. Aucun 
 - **Mots à éviter** : addict, accro, malade, rechute, échec, craquer, série brisée, remise à zéro, pur ou impur appliqué à la personne, reboot, détox, dopamine, jihad.
 - **Mots qui donneraient à l'app une destination médicale**, interdits partout, y compris sur les fiches des stores et le site : traiter, soigner, guérir, sevrage, thérapie, thérapeutique, cliniquement prouvé, diagnostic, dépendance, symptômes de manque, prévenir la rechute. On dit « reprendre la main sur une habitude », « traverser une envie », « préparer le prochain moment difficile », « fondé sur des études publiées », avec les références. Seul l'écran de sécurité alcool nomme un risque médical, pour orienter vers un médecin.
 - **Mots à préférer** : écart, reprendre, revenir, tenir cette fenêtre, s'entraîner, reprendre la main.
+- **Les mois** : « Ton mois », « Mes mois », « ton mois est complet », « le mois clos » (section 4.11).
+- **Mots de Deen4kids**, jamais dans un texte d'interface : mosaïque, pièce (pour une part du carreau), zellige, cercle, gardien, témoin, espace parent, panneau (`charte.md`, section 8).
 - **Pas de culpabilisation religieuse.** La tawba est présentée comme un retour, pas comme une humiliation.
 - **La miséricorde plutôt que la surveillance.** « Allah te voit » n'est jamais employé comme une menace.
 - **Pas de point d'exclamation de victoire.**
@@ -901,10 +963,11 @@ La table complète des « on dit / on évite » est dans `charte.md`.
 | Donnée | Catégorie | Lieu | Durée | Quitte l'appareil |
 |---|---|---|---|---|
 | Ville ou coordonnées arrondies | localisation | appareil | jusqu'à suppression | non |
-| Méthode, école, autorité, option ja'farite | convictions religieuses (art. 9) | appareil | jusqu'à suppression | non |
+| Méthode, école, autorité, décalage du début d'un mois, réponses du soir du 29, option ja'farite | convictions religieuses (art. 9) | appareil | jusqu'à suppression | non |
 | État du verrou du jour | convictions religieuses (art. 9) | appareil, groupe d'apps | effacé à Fajr le lendemain | non |
 | Habitudes choisies | santé ou vie sexuelle (art. 9) | appareil | jusqu'à suppression | non |
-| États des fenêtres | santé (indirect) | appareil | 120 jours, puis agrégés par mois | non, sauf l'image partagée volontairement |
+| États des fenêtres | santé (indirect) | appareil | 120 jours, puis agrégés par mois ; le dessin des mois clos est gardé à part (ligne suivante) | non, sauf l'image partagée volontairement |
+| Mois clos (« Mes mois ») : mois et année hégiriens, premier jour retenu, nombre de jours, état de chaque fenêtre de chaque jour, compteurs du mois | santé (indirect) | appareil | jusqu'à suppression (« Tout effacer ») | non, sauf la carte de l'Aïd partagée volontairement |
 | Niveau d'orientation alcool et date | santé (art. 9) | espace discret | jusqu'à suppression | non |
 | Données du module Regard | vie sexuelle (art. 9) | espace discret | jusqu'à suppression | non |
 | Case « Orienter vite » du module Regard (RM-ORI-02) | vie sexuelle (art. 9), peut-être relative aux infractions (art. 10) | jamais conservée | aucune : elle affiche le message, puis s'efface | non |
@@ -915,7 +978,7 @@ La table complète des « on dit / on évite » est dans `charte.md`.
 | Temps d'écran détaillé, iOS | usage de l'appareil | système iOS ; affiché par l'extension Report, jamais lu par l'app | selon iOS | non |
 | Minutes d'usage par app et par fenêtre, Android | usage de l'appareil | appareil, exclu de la sauvegarde | 40 jours | non |
 | Cordée : identifiant de la cordée, jeton aléatoire du membre, messages chiffrés (pseudonyme, réponse à l'engagement) | illisible par l'éditeur | serveur dans l'UE | 30 jours après la fin de Chawwal, ou 24 heures après le départ du membre | oui, chiffré de bout en bout |
-| Fichier de configuration public (dates du Ramadan, annuaire, interrupteurs de sécurité) | aucune donnée personnelle | téléchargé depuis un hébergement statique, sans journal d'accès conservé par l'éditeur ; journaux de l'hébergeur à vérifier | — | requête sans donnée personnelle |
+| Fichier de configuration public (premier jour de chaque mois hégirien selon chaque autorité, Ramadan et Aïd compris ; annuaire ; interrupteurs de sécurité) | aucune donnée personnelle | téléchargé depuis un hébergement statique, sans journal d'accès conservé par l'éditeur ; journaux de l'hébergeur à vérifier | — | requête sans donnée personnelle |
 | Achats | financière | Apple ou Google | selon le store | chez Apple ou Google seulement |
 
 - **Base légale** : le consentement explicite. Il est recueilli à l'accueil, en clair, pour chaque catégorie.
@@ -926,10 +989,11 @@ La table complète des « on dit / on évite » est dans `charte.md`.
 | ID | Exigence | Test |
 |---|---|---|
 | EX-DON-01 | Hors cordée, l'app n'émet aucune requête réseau contenant une donnée de l'inventaire. | Capture du trafic sur 7 jours d'usage, sans cordée : seules restent les requêtes vers le fichier de configuration public et vers les services d'Apple ou de Google. |
-| EX-DON-05 | En mode avion, toutes les fonctions hors cordée marchent : horaires, verrou, Stop, leçons de la phase en cours, « Ton mois », aide immédiate. | Une journée complète en mode avion. |
+| EX-DON-05 | En mode avion, toutes les fonctions hors cordée marchent : horaires, verrou, Stop, leçons de la phase en cours, « Ton mois », « Mes mois », aide immédiate. | Une journée complète en mode avion. |
 | EX-DON-02 | Aucun kit tiers n'est intégré, hors bibliothèques sans réseau listées dans `architecture.md`. | Revue des dépendances en CI. |
 | EX-DON-03 | Les fichiers sensibles sont exclus de la sauvegarde et protégés par la protection complète. | Inspection des attributs de fichiers sur l'appareil. |
 | EX-DON-04 | « Tout effacer » supprime les données de l'appareil, retire le membre de ses cordées et lève tous les boucliers. | Après effacement : stockage vide, membre absent côté serveur, aucune app en pause. |
+| EX-DON-06 | Les mois clos restent sur l'appareil, ne le quittent jamais et s'effacent avec « Tout effacer ». | Après deux mois clos : capture du trafic, aucun mois envoyé ; « Tout effacer » : « Mes mois » est vide et la base ne contient plus aucun mois. |
 
 ## 17. Sécurité et orientation
 
@@ -1035,6 +1099,8 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 - Bouton **« Je ne peux pas payer »**, qui donne accès sans question.
 - Prix régionaux pour le Maghreb et l'Afrique de l'Ouest.
 - Un abonnement annuel pour les cycles suivants est à tester après le Ramadan, pas avant.
+
+**Question ouverte : après J90 [D-9].** Les fenêtres et les carreaux ne s'arrêtent pas avec le parcours de 90 jours : ils continuent mois après mois, et chaque mois clos rejoint « Mes mois » (section 4.11, **[D-19]**). Ce qui reste gratuit et ce qui devient payant après le parcours n'est pas tranché ; la réponse relève de D-9. « Ton mois » figure déjà dans la liste gratuite ci-dessus ; « Mes mois » ne figure dans aucune des deux listes.
 
 **Règles fixes :**
 - Aucune fonction de sécurité derrière un paiement.

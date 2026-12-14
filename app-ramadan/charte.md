@@ -8,7 +8,7 @@
 
 ## 1. L'idée visuelle
 
-**Le carreau de faïence.** Un jour est un carreau ; les cinq parts du carreau sont les cinq fenêtres entre deux prières. Les coins suivent la course du soleil, et la nuit occupe le cœur. Trente carreaux posés côte à côte forment le mois, et le dessin des carreaux apparaît à mesure que les fenêtres sont tenues.
+**Le carreau de faïence.** Un jour est un carreau ; les cinq parts du carreau sont les cinq fenêtres entre deux prières. Les coins suivent la course du soleil, et la nuit occupe le cœur. Les carreaux d'un mois hégirien, 29 ou 30, posés côte à côte, forment le mois, et le dessin des carreaux apparaît à mesure que les fenêtres sont tenues. Le Ramadan est l'un de ces mois. Le soir où commence le mois suivant, les carreaux s'emboîtent : le mois clos forme un seul dessin (section 2.2).
 
 C'est le seul élément fort de l'interface. Le reste est calme : fonds de chaux, encre profonde, aucune décoration qui ne porte une information.
 
@@ -26,7 +26,7 @@ C'est le seul élément fort de l'interface. Le reste est calme : fonds de chaux
 - La forme des parts vient de `design/motifs.json`, motif Grenade (section 2.1). Le centre est une étoile régulière à huit pointes, faite de deux carrés de côté 0,6 (en fraction du côté du carreau), l'un droit, l'autre tourné de 45° ; ses pointes d'axe s'arrêtent à 0,076 du bord. Chaque coin est une équerre dont les bras, larges de 0,2, longent les bords jusqu'au milieu du côté et finissent par un bout franc. Aires : 14,5 % par coin, 42,2 % pour le centre.
 - Les parts sont séparées par un joint de 3,5 % du côté, au moins 1,2 point, multiplié par le facteur de joint du motif. Chaque part est décalée vers l'intérieur de la moitié du joint.
 - Un léger émail s'ajoute aux parts tenues dès 24 points de côté : un dégradé blanc, d'opacité 0,30 au coin haut-gauche de la part, qui s'éteint avant son milieu. Il ne redessine jamais la forme de la part à l'intérieur d'elle-même.
-- **Gouttière.** Dans une vue du mois dont les carreaux font 30 points ou plus, les carreaux sont séparés d'un point de plus que le joint, pour que chaque jour se lise seul. Aucune gouttière sur la carte de l'Aïd ni sur un fond décoratif : le motif y forme un pavage continu.
+- **Gouttière.** Pendant le mois, dans une vue du mois dont les carreaux font 30 points ou plus, les carreaux sont séparés d'un point de plus que le joint, pour que chaque jour se lise seul. Aucune gouttière sur un mois clos, sur la carte de l'Aïd ni sur un fond décoratif : le motif y forme un pavage continu (section 2.2).
 
 **Les six états**, qui se distinguent aussi sans la couleur (EX-ACC-02) :
 
@@ -46,9 +46,19 @@ C'est le seul élément fort de l'interface. Le reste est calme : fonds de chaux
 Le carreau a un seul dessin, le motif Grenade : une étoile à huit pointes, d'après les mosaïques de céramique nasrides de l'Alhambra, au XIVe siècle. Le décideur l'a choisi le 4 décembre 2026, sans choix laissé à l'utilisateur (D-16 ; cahier, section 4.10).
 
 - **Pourquoi Grenade** (avis du jury des motifs) : l'étoile à huit pointes est un signe de l'art islamique que le public reconnaît comme le sien, quelle que soit son origine ; ses parts sont équilibrées, donc les fenêtres du jour se voient autant que la nuit ; elle reste nette à 24 points.
-- **Partout le même dessin** : carreau du jour, trente carreaux du mois, widget, bouclier, carte de l'Aïd, icône et logo (section 7). L'icône neutre et le bouton Stop restent un octogone.
-- **Dans les trente carreaux du mois**, les équerres des coins voisins forment un réseau continu de cadres : chaque jour se lit comme une étoile dans son cadre.
+- **Partout le même dessin** : carreau du jour, carreaux du mois, mois clos, widget, bouclier, carte de l'Aïd, icône et logo (section 7). L'icône neutre et le bouton Stop restent un octogone.
+- **Quand les carreaux se touchent sans gouttière** (mois clos, carte de l'Aïd), les équerres des coins voisins forment un réseau continu de cadres : chaque jour se lit comme une étoile dans son cadre.
 - **En réserve**, hors de l'app, dans `design/source/motifs/reserve/` : Fès, Séville et Bursa, retenus par le jury mais écartés par le choix d'un seul motif ; Kairouan, Tolède et Cordoue, écartés par le jury. Un motif ne revient qu'après le contrôle de sa géométrie (`node motif-sheet.js --check`), sa feuille d'essai et l'accord du décideur.
+
+### 2.2 Le mois et le mois clos
+
+Le mois de l'app est le mois hégirien en cours, pas seulement le Ramadan (D-19, tranchée le 14 décembre 2026 ; cahier, section 4.11). Le Ramadan est l'un de ces mois ; il garde sa carte de l'Aïd.
+
+- **La grille.** Un carreau par jour, du premier au dernier jour du mois : 29 ou 30 carreaux. Cinq colonnes sur six rangées, soit trente cases. Un jour va de Maghrib à Maghrib (`architecture.md`, section 9.1).
+- **Pendant le mois**, la gouttière sépare les jours (section 2) : chaque jour se lit seul.
+- **L'emboîtement.** Au Maghrib qui ouvre le mois suivant, toutes les gouttières de l'écran « Ton mois » se ferment ensemble, en une seule animation courte (section 6). Les carreaux du mois s'emboîtent : les équerres des coins voisins forment le réseau continu de cadres (section 2.1). Avec « Réduire les animations », le mois apparaît directement fermé.
+- **Le mois clos** se dessine sans gouttière, en pavage continu. Il est rangé dans « Mes mois », sur l'appareil, et « Ton mois » repart sur une grille vide. En V1, seule la carte de l'Aïd se partage : aucun autre mois n'a de carte.
+- **Mois de 29 jours.** La trentième case reçoit un carreau en contour seul, du trait de l'état « À venir » (`#808B88`), sans couleur et sans date. Le mois clos reste un rectangle, et le réseau de cadres continue jusqu'au bord. Aucun texte ne parle d'un manque : ce carreau n'a pas d'étiquette pour VoiceOver ni TalkBack.
 
 ## 3. Couleurs
 
@@ -141,8 +151,9 @@ Une seule famille de lecture pour les deux écritures ; ses chiffres réguliers 
 
 - Un seul mouvement continu : la respiration du Stop, lente (une inspiration de 4 secondes, une expiration de 6).
 - Le changement d'état d'une fenêtre s'anime une fois, en 300 millisecondes : la fenêtre se remplit, ou reçoit son filet d'or.
+- L'emboîtement de fin de mois est une seule animation courte : au Maghrib qui ouvre le mois suivant, toutes les gouttières de « Ton mois » se ferment ensemble (section 2.2). Sa durée se fixe avec la planche du mois clos, à valider par le décideur.
 - Aucune animation de rupture, de chute ou de secousse.
-- Avec « Réduire les animations », la respiration devient un décompte en texte (EX-ACC-05).
+- Avec « Réduire les animations », la respiration devient un décompte en texte (EX-ACC-05), et le mois apparaît directement fermé, sans emboîtement animé.
 
 ## 7. Icône de l'app
 
@@ -171,6 +182,7 @@ Une seule famille de lecture pour les deux écritures ; ses chiffres réguliers 
 - Pas de point d'exclamation de victoire.
 - Un bouton dit ce qu'il fait : « J'ai prié », « Rouvrir mes apps », « Préparer la fenêtre de Maghrib ».
 - Jamais de honte, jamais de défi chiffré sur l'alcool, aucune citation religieuse hors du corpus relu.
+- **Les mois** : « Ton mois », « Mes mois » (en anglais « My months »), « ton mois est complet », « le mois clos ». Aucun texte ne parle d'un manque, même pour un mois de 29 jours.
 
 La grille complète des termes interdits, contrôlée en CI, est dans le cahier des charges, sections 15 et 20.
 
@@ -180,6 +192,7 @@ La grille complète des termes interdits, contrôlée en CI, est dans le cahier 
 |---|---|
 | la cordée | le cercle |
 | mon mois, les trente carreaux | la mosaïque |
+| Mes mois, le mois clos | le panneau |
 | la fenêtre | la pièce (d'un carreau) |
 | le carreau | le zellige |
 | le proche de confiance | le gardien, le témoin |
@@ -208,3 +221,7 @@ La grille complète des termes interdits, contrôlée en CI, est dans le cahier 
 | `16-securite-alcool.png` | sécurité alcool |
 
 Captures au double de la résolution : 780 × 1688 pixels pour les écrans, 780 × 1386 pour la carte de l'Aïd, 2560 × 2784 pour la charte. Toutes les planches sont dessinées dans le motif Grenade. Le dossier ne contient que des planches validées par le décideur ; une planche refusée en sort (les planches 17 et 18 du choix du motif en sont sorties le 4 décembre).
+
+La planche 09 montre le Ramadan ; « Ton mois » garde cette mise en page pour chaque mois. Aucune planche ne montre encore l'emboîtement, un mois clos, la trentième case d'un mois de 29 jours, « Mes mois » ni le lien qui y mène (D-19) : elles sont à dessiner, puis à valider par le décideur.
+
+Les planches 01, 04 et 09 rangent dans un même carreau les fenêtres de Fajr à Maghrib et la soirée qui les suit. Le jour allant de Maghrib à Maghrib (cahier, sections 4.1 et 4.11), cette soirée ouvre le carreau suivant : ces trois planches sont à corriger, puis à valider par le décideur.
