@@ -28,6 +28,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | D-15 | Étude volontaire après le Ramadan | oui, avec une équipe universitaire | décideur | 25 janvier pour la prise de contact | ouverte |
 | D-18 | Flou de la nudité | reporté après l'Aïd ; le filtre de contenu adulte reste en V1 | décideur | — | **tranchée le 4 décembre** |
 | D-19 | Un mois de carreaux par mois lunaire | chaque mois hégirien a ses 29 ou 30 carreaux, qui s'emboîtent le soir où commence le mois suivant | décideur | — | **tranchée le 14 décembre** |
+| D-20 | Comptes de Deen4parents : authentification, données, chiffrement | compte créé en silence ; serveur qui ne lit que les droits ; coffre chiffré de bout en bout ; clé de secours ; aucun mot explicite dans l'interface | décideur, spécialiste de sécurité, juriste | avant P4, 8 janvier | ouverte |
 
 ## 2. Le détail
 
@@ -269,6 +270,23 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   - La durée de conservation des mois clos face au registre (RM-FEN-04 : 120 jours, puis agrégés par mois).
 - **Fichiers.** `cahier-des-charges.md` sections 4, 5.9, 12, 16.2 et 19 ; `charte.md` ; `architecture.md`.
 
+### D-20. Comptes de Deen4parents
+
+- **Question.** Comment authentifier, quoi stocker sur le serveur, et comment chiffrer, maintenant que le compte est obligatoire et que les données vont sur un serveur (« Tout, compte obligatoire », 14 décembre) ?
+- **Contraintes posées par le décideur le 14 décembre 2026.**
+  1. Ne jamais nommer explicitement la pornographie ni l'alcool dans l'interface.
+  2. Toute donnée sensible stockée hors du téléphone est chiffrée de bout en bout.
+- **Recommandation** (détail dans `recherche/comptes.md`).
+  - **Authentification** : compte créé en silence au premier lancement (identifiant aléatoire, clé d'appareil dans la Secure Enclave ou le Keystore) ; chaque session par un défi signé ; pas de mot de passe, pas de courriel. « Protéger mon compte » : Sign in with Apple, Google ou une clé de secours de 24 mots. Authentification maison, pas celle de Supabase, pour garder le serveur remplaçable.
+  - **Données** : le serveur lit seulement l'identifiant, des empreintes, les droits (Pass) et des dates arrondies. Tout le reste va dans un coffre de paquets opaques, de taille arrondie, sans type en clair. La cordée reste à part. Rien de Temps d'écran ne part (contrat d'Apple).
+  - **Chiffrement** : une clé maîtresse née sur le téléphone, jamais envoyée en clair ; une clé pour le contenu et une pour l'espace discret, dérivées par HKDF ; XChaCha20-Poly1305. La clé revient par le trousseau iCloud, le Block Store de Google ou la clé de secours. Sans aucun des trois, les Pass reviennent, l'historique non.
+  - **Discrétion** : le module Alcool prend un nom neutre (proposition : « Garder l'esprit clair ») ; EX-HAB-04 se durcit (le mot n'apparaît nulle part dans l'interface) ; aucun nom de module sur le serveur, dans les reçus ni dans les notifications. La fiche des stores et le questionnaire d'âge restent exacts.
+- **Nom pour le marché anglophone** (vérifié le même jour, complète D-4, ajustement 7) : Deen4parents tient. Aucun homonyme trouvé ; « Deen » est encombré sur l'App Store, la différence se fait sur « 4parents » ; le risque « parental control » est paré par la première ligne des fiches. Recherche de marque (USPTO, UKIPO, EUIPO, OMPIC) et achat des domaines avant l'annonce.
+- **Ce qui tombe si elle est tranchée ainsi.** « Pas de compte obligatoire » et l'étiquette « Données non collectées » (cahier 16.1) ; EX-DON-01 et EX-DON-06 deviennent « rien ne quitte l'appareil en clair » ; `AGENTS.md` 4.2 suit.
+- **Coût.** 30 à 45 h pour les deux plateformes (estimation de l'agent), plus la relecture de sécurité. Le compte en V1 ou en mise à jour se tranche avec D-10, le 4 janvier.
+- **Après la décision.** Renommer « Deen4grands » en « Deen4parents » dans tous les fichiers (D-4, ajustement 7).
+- **Fichiers.** `recherche/comptes.md` ; à reporter dans `cahier-des-charges.md` 7 et 16, `architecture.md`, `AGENTS.md` 4.2 et 4.4, `risques.md` R9.
+
 ## 3. Journal des décisions
 
 | Date | ID | Décision | Par | Report dans |
@@ -294,3 +312,5 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | 2026-12-14 | D-4 | Nom unique : « Deen4parents » partout, en français et en anglais, au lieu de « Deen4grands » en français ; en anglais, « grands » veut dire grands-parents ou des milliers de dollars. | décideur | D-4, ajustement 7 ; renommage de tous les fichiers à faire après D-20 |
 | 2026-12-04 | D-16 | Motif par défaut : Grenade, puis Grenade seul, sans choix pour l'utilisateur ; icône et logo en Grenade ; Fès, Séville et Bursa en réserve. | décideur | cahier 4.10, 12 et 16.2, `charte.md` 2, 2.1, 7 et 9, risques R7, `AGENTS.md` 4.5, `design/` (planches redessinées, 17 et 18 retirées, `motifs.json`) |
 | 2026-12-04 | D-17 | Budget suggéré à − 20 % ; journée de Maghrib à Maghrib, repli à minuit si le prototype échoue ; rangs 11 et 12 de l'ordre de coupe. | décideur | cahier 7.8, registre (RM-BUD-02, RM-BUD-08), architecture 4.2, risques section 4, note de statut de `recherche/temps-ecran-objectifs.md` |
+| 2026-12-14 | D-20 | Contrainte : aucun mot explicite (pornographie, alcool) dans l'interface. | décideur | `recherche/comptes.md` 5 ; à reporter dans le cahier (EX-HAB-04) après D-20 |
+| 2026-12-14 | D-20 | Contrainte : toute donnée sensible stockée hors du téléphone est chiffrée de bout en bout. | décideur | `recherche/comptes.md` 3 et 4 |
