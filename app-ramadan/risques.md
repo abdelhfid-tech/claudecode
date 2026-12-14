@@ -135,7 +135,7 @@
 
 | Rang | Bloc | Sort si le temps manque |
 |---|---|---|
-| 1 | Fenêtres, trente carreaux, horaires, Pause, écart, aide immédiate ; depuis D-20, le compte minimal : adresse et code, coffre (bloc 0), clé de secours, suppression du compte (proposé, D-20, question 10) | jamais coupé ; si le compte n'est pas prêt le 8 janvier, le socle part sans compte et le compte arrive avant P5 (proposé ; exception temporaire à D-20 que seul le porteur peut accepter) |
+| 1 | Fenêtres, trente carreaux, horaires, Pause, écart, aide immédiate ; depuis D-20, le compte minimal : adresse et code, coffre (bloc 0), clé de secours, suppression du compte (proposé, D-20, question 10) | jamais coupé ; si le compte n'est pas prêt le 8 janvier, le socle part sans compte et le compte arrive avant P5 (proposé ; exception temporaire à D-20, acceptée d'avance par le porteur le 14 décembre) |
 | 2 | Stop et son protocole, contrôle Stop | jamais coupé |
 | 3 | Verrou des prières (Ferme seulement, puis Doux et Strict) | Strict et Doux passent en mise à jour pendant le Ramadan |
 | 4 | Habitudes Défilement et Tabac ; leçons J1 à J10 | les leçons J11 à J30 sont livrées par paquets de contenu signés pendant le Ramadan (architecture, section 8) |
@@ -158,7 +158,7 @@
   - Contacter les trois **cette semaine**, avec un périmètre écrit et borné : la liste des passages marqués **[Relecture]** du cahier et les entrées « sécurité » du registre.
   - Pour l'addictologue : un CSAPA, ou un médecin du réseau d'Addict'Aide. Pour le référent : deux personnes d'écoles différentes plutôt qu'une, ce qui protège aussi de R10. Pour le juriste : un avocat en droit du numérique, pour une revue forfaitaire.
   - **Si un validateur manque**, la partie qui dépend de lui ne sort pas : le module Alcool et Regard sans l'addictologue ; les citations sans le référent ; la cordée sans le juriste. Le socle (rangs 1 à 5 de R7) contient lui aussi des passages **[Relecture]** : étape 1 du Stop pendant le jeûne, textes du verrou, fin d'Isha, mode voyage, annuaire d'aide, contenus religieux des leçons J1 à J10. Leur relecture passe en premier.
-- **Mise à jour du 14 décembre 2026 (D-20).** Le juriste porte maintenant toute l'app, pas seulement la cordée. Sans lui, aucun compte réel ne s'ouvre en production, donc pas de lancement tel que D-20 le prévoit. Son périmètre grandit : AIPD de toute l'app, base légale de chaque donnée, consentement « libre » (art. 7.4), CGU avec compte, politique de confidentialité, déclaration à l'ANSSI, champ de l'HDS, DPO éventuel, autorisation de la CNDP pour la SARL, lecture du contrat d'Apple (DPLA 3.3.3(P)) et règle 5.1.1(ix) (R12, R13). Repli s'il n'est pas prêt : le socle part sans compte (proposé, D-20, question 10), exception temporaire que seul le porteur peut accepter. L'addictologue relit aussi les lignes neutres qui mènent à l'écran 16 (cahier, EX-DIS-06). Une relecture extérieure du chiffrement s'ajoute, hors des trois validateurs (proposé, D-20, question 25 : légère avant P5, complète avant la 2.0 de Deen4kids).
+- **Mise à jour du 14 décembre 2026 (D-20).** Le juriste porte maintenant toute l'app, pas seulement la cordée. Sans lui, aucun compte réel ne s'ouvre en production, donc pas de lancement tel que D-20 le prévoit. Son périmètre grandit : AIPD de toute l'app, base légale de chaque donnée, consentement « libre » (art. 7.4), CGU avec compte, politique de confidentialité, déclaration à l'ANSSI, champ de l'HDS, DPO éventuel, autorisation de la CNDP pour la SARL, lecture du contrat d'Apple (DPLA 3.3.3(P)) et règle 5.1.1(ix) (R12, R13). Repli s'il n'est pas prêt : le socle part sans compte (D-20, question 10), exception temporaire à D-20, acceptée d'avance par le porteur le 14 décembre. L'addictologue relit aussi les lignes neutres qui mènent à l'écran 16 (cahier, EX-DIS-06). Une relecture extérieure du chiffrement s'ajoute, hors des trois validateurs (proposé, D-20, question 25 : légère avant P5, complète avant la 2.0 de Deen4kids).
 - **Responsable.** Décideur.
 
 ### R9. Perte de confiance
@@ -234,7 +234,7 @@ Risque ajouté le 14 décembre 2026 (D-20).
   - consentement explicite, séparé des CGU, par une case non cochée, avant tout envoi (cahier, EX-CPT-17). L'aide immédiate reste ouverte sans compte ;
   - déclaration ANSSI déposée par le porteur d'ici le 16 décembre, avec une demande d'attestation anticipée (D-20, question 9) ;
   - la sortie publique en France attend la fin du délai ou l'attestation (à vérifier : une version de test compte-t-elle ?) ;
-  - si l'AIPD ou l'avis manque le 8 janvier : aucun compte réel en production ; le socle part sans compte, puis le compte avant P5 (D-20, question 10 ; exception temporaire que seul le porteur peut accepter).
+  - si l'AIPD ou l'avis manque le 8 janvier : aucun compte réel en production ; le socle part sans compte, puis le compte avant P5 (D-20, question 10 ; exception temporaire à D-20, acceptée d'avance par le porteur le 14 décembre).
 - **Signal d'alerte.** Pas de juriste engagé au 18 décembre ; pas d'accusé de réception de l'ANSSI au 18 décembre.
 - **Responsable.** Décideur ; juriste.
 
@@ -295,7 +295,7 @@ Risque ajouté le 14 décembre 2026 (D-20).
   - le porteur tranche les questions 1 à 12 de D-20 avant le 18 décembre (P2) ;
   - 16 au 26 décembre : schéma, fonctions, tests pgTAP, écrans du compte, clé, bloc 0. Le test fermé Android (P3) peut partir sans compte ;
   - 28 décembre au 8 janvier : clé de secours, nouveau téléphone, suppression, blocs 1 et 2, test des mots ;
-  - P4 : socle avec le compte minimal ; s'il n'est pas prêt, socle sans compte puis compte avant P5 (R7), exception temporaire à D-20 que seul le porteur peut accepter (D-20, question 10) ;
+  - P4 : socle avec le compte minimal ; s'il n'est pas prêt, socle sans compte puis compte avant P5 (R7), exception temporaire à D-20, acceptée d'avance par le porteur le 14 décembre (D-20, question 10) ;
   - V1 à un seul téléphone actif ; transfert par QR code en 1.1 si le temps manque ;
   - un fournisseur de courriel à soi, une limite d'envoi vérifiée, et une surveillance de l'envoi de J1 à J3. Un interrupteur « entrée sans compte en cas de panne » toucherait à D-20 : à trancher par le porteur (registre, section 9).
 - **Signal d'alerte.** Questions 1 à 12 de D-20 non tranchées le 18 décembre ; compte minimal non testé sur appareil le 2 janvier.

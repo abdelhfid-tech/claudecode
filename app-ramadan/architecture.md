@@ -689,5 +689,5 @@ Règle du porteur, le 14 décembre 2026 : « On n'est pas obligé de parler de p
   - 4 au 8 janvier (P4) : soumission iOS du socle avec le compte minimal.
   - 20 janvier (P5) : espace discret et cordée ; transfert par QR code s'il est prêt.
 - **Si le temps manque, ordre de coupe proposé** : le transfert par QR code passe en 1.1 ; sur un Android sans chiffrement de bout en bout disponible, seule la clé de secours sert. On ne coupe jamais la clé de secours, la suppression du compte ni le test des mots.
-- **Si le compte n'est pas prêt le 8 janvier** : soumettre le socle sans compte, puis ajouter le compte avant P5. Ce serait une exception temporaire à D-20, que seul le porteur peut accepter (D-20, question 10).
+- **Si le compte n'est pas prêt le 8 janvier** : soumettre le socle sans compte, puis ajouter le compte avant P5. C'est une exception temporaire à D-20, acceptée d'avance par le porteur le 14 décembre (D-20, question 10).
 - **Après l'Aïd** : plusieurs téléphones actifs et fusion ; code propre à l'espace discret ; réglage pour téléphone partagé ; passkey PRF (V2). Avec la 2.0 de Deen4kids : Pass d'un an lié au compte, Pass foyer et bon.
