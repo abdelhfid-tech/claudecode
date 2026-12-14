@@ -3,7 +3,7 @@
 Étape 3 du framework. Ce fichier suffit à un agent codeur pour reproduire les planches de `design/`. Les valeurs sont celles des planches ; si une planche et ce fichier divergent, c'est ce fichier qui est corrigé, après accord du décideur.
 
 - **Nom** : Deen4grands, l'app des grands, en complément de Deen4kids (D-4, tranchée le 14 décembre 2026). En anglais : Deen4parents. Aucun nom arabe affiché tant qu'il n'est pas validé.
-- **Signature** : « Cinq départs par jour ».
+- **Signature** : « Cinq départs par jour » ; en anglais « Five fresh starts a day ». Gardée le 14 décembre 2026 (D-4) ; le référent relit le lien avec les cinq prières, car ce n'est pas un compteur de prières.
 - **Planche de référence** : `design/00-charte.png`.
 
 ## 1. L'idée visuelle

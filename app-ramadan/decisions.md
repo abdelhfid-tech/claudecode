@@ -112,7 +112,9 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
     2. Recherche de marque à l'INPI, à l'EUIPO et à l'OMPIC, en classes 9 et 42, sur DEEN4GRANDS, DEEN4PARENTS et DEEN4KIDS ; dépôt avant l'annonce.
     3. Vérifier le nom exact en créant les fiches dans App Store Connect et la Play Console.
   - **Repris dans** : `README.md`, `profil-du-projet.md`, `cahier-des-charges.md`, `charte.md`, `lancement.md`, `risques.md`, `AGENTS.md`, `design/` (planches, canevas, vidéo). `recherche/concurrence-nom.md` reste tel quel, comme archive.
-  - **Ajustements proposés** (vocabulaire, icône, lien public avec Deen4kids…) : soumis un par un au décideur.
+  - **Ajustements**, soumis un par un au décideur le 14 décembre :
+    1. Nom anglais : « Deen4parents » (voir plus haut). Aucun nom arabe affiché au lancement.
+    2. Signature gardée : « Cinq départs par jour », « Five fresh starts a day ». Le référent relit le lien avec les cinq prières : ce n'est pas un compteur de prières.
 
 ### D-5. Durées de la pause Stop
 
