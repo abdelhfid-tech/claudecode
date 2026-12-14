@@ -3,6 +3,9 @@
 // aux captures locales et aux planches du canevas.
 
 const APP = { name: 'Mahla', ar: 'مَهْلاً' };
+// Langue des planches : APP_LANG=en pour la version anglaise (vidéo de présentation, 14 décembre 2026).
+const LANG = process.env.APP_LANG === 'en' ? 'en' : 'fr';
+const L = (fr, en) => (LANG === 'en' ? en : fr);
 
 const C = {
   chaux: '#F1F3F2',
@@ -29,7 +32,9 @@ const C = {
   dispense: '#FBFCFC',
 };
 const WIN = ['w1', 'w2', 'w3', 'w4', 'w5'];
-const WIN_NOMS = ['Fajr à Dhuhr', 'Dhuhr à Asr', 'Asr à Maghrib', 'Maghrib à Isha', 'Isha à Fajr'];
+const WIN_NOMS = LANG === 'en'
+  ? ['Fajr to Dhuhr', 'Dhuhr to Asr', 'Asr to Maghrib', 'Maghrib to Isha', 'Isha to Fajr']
+  : ['Fajr à Dhuhr', 'Dhuhr à Asr', 'Asr à Maghrib', 'Maghrib à Isha', 'Isha à Fajr'];
 
 const F = {
   kufi: "'Reem Kufi', 'Readex Pro', sans-serif",
@@ -135,7 +140,7 @@ function tileSvgInner(x, y, c, states, opt) {
 
 function tile(c, states, opt) {
   opt = opt || {};
-  const label = opt.label || 'Carreau du jour';
+  const label = opt.label || L('Carreau du jour', "Today's tile");
   return `<svg width="${c}" height="${c}" viewBox="0 0 ${c} ${c}" role="img" aria-label="${label}" style="${s({ display: 'block', flexShrink: 0 })}">${tileSvgInner(0, 0, c, states, opt)}</svg>`;
 }
 
@@ -148,7 +153,7 @@ function mosaic(days, cols, c, opt) {
   let inner = '';
   days.forEach((st, i) => { inner += tileSvgInner((i % cols) * (c + g), Math.floor(i / cols) * (c + g), c, st, opt); });
   const w = cols * (c + g) - g, h = rows * (c + g) - g;
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${opt.label || 'Mosaïque du mois'}" style="display: block">${inner}</svg>`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${opt.label || L('Mosaïque du mois', "This month's mosaic")}" style="display: block">${inner}</svg>`;
 }
 
 // octogone plein (bouton Stop, avatars, pastilles)
@@ -235,7 +240,7 @@ function icon(name, size, color, sw) {
 // ---------- Composants ----------
 function tabBar(active, dark) {
   const items = [
-    ['tile', "Aujourd'hui"], ['grid', 'Mosaïque'], ['cercle', 'Cercle'], ['moi', 'Moi'],
+    ['tile', L("Aujourd'hui", 'Today')], ['grid', L('Mosaïque', 'Mosaic')], ['cercle', L('Cercle', 'Circle')], ['moi', L('Moi', 'Me')],
   ];
   const bg = dark ? C.nuit : C.blanc;
   const off = dark ? C.nuitTexte2 : C.encre2;
@@ -245,7 +250,7 @@ function tabBar(active, dark) {
     const col = isOn ? on : off;
     return `<a href="#" style="${s({ flex: '1', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', paddingTop: '10px', textDecoration: 'none', color: col, fontFamily: F.texte, fontSize: '12px', fontWeight: isOn ? '600' : '400' })}"${isOn ? ' aria-current="page"' : ''}>${icon(ic, 24, col, isOn ? 2.1 : 1.7)}<span>${lab}</span></a>`;
   }).join('');
-  return `<nav aria-label="Navigation principale" style="${s({ position: 'absolute', left: '0', right: '0', bottom: '0', height: '84px', background: bg, borderTop: '1px solid ' + (dark ? 'rgba(255,255,255,0.10)' : C.chauxProfond), display: 'flex', alignItems: 'flex-start', paddingBottom: '20px', boxSizing: 'border-box' })}">${cells}</nav>`;
+  return `<nav aria-label="${L('Navigation principale', 'Main navigation')}" style="${s({ position: 'absolute', left: '0', right: '0', bottom: '0', height: '84px', background: bg, borderTop: '1px solid ' + (dark ? 'rgba(255,255,255,0.10)' : C.chauxProfond), display: 'flex', alignItems: 'flex-start', paddingBottom: '20px', boxSizing: 'border-box' })}">${cells}</nav>`;
 }
 
 function btn(label, opt) {
@@ -280,4 +285,4 @@ function p(text, opt) {
   return `<p style="${s({ margin: opt.margin || '0', fontSize: px(opt.size || 16), lineHeight: opt.lh || '1.5', color: opt.color, fontWeight: opt.weight, maxWidth: opt.max })}">${text}</p>`;
 }
 
-module.exports = { APP, C, WIN, WIN_NOMS, F, s, px, MOTIFS, setMotifDefaut, tilePieces, tile, mosaic, octagon, octPoints, tileSvgInner, moisSimule, compte, icon, tabBar, btn, screen, h1, p, rng };
+module.exports = { APP, LANG, L, C, WIN, WIN_NOMS, F, s, px, MOTIFS, setMotifDefaut, tilePieces, tile, mosaic, octagon, octPoints, tileSvgInner, moisSimule, compte, icon, tabBar, btn, screen, h1, p, rng };

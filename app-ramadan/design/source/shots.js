@@ -5,8 +5,9 @@ const path = require('path');
 (async () => {
   const scale = +process.argv[2] || 1;
   const only = process.argv.slice(3);
-  const dir = path.join(__dirname, 'out', 'html');
-  const outDir = path.join(__dirname, 'out', scale === 1 ? 'png1x' : 'png');
+  const base = path.join(__dirname, process.env.APP_LANG === 'en' ? 'out-en' : 'out');
+  const dir = path.join(base, 'html');
+  const outDir = path.join(base, scale === 1 ? 'png1x' : 'png');
   fs.mkdirSync(outDir, { recursive: true });
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.html')).filter((f) => !only.length || only.includes(f.replace('.html', '')));
   const b = await chromium.launch();

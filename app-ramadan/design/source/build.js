@@ -2,7 +2,9 @@
 const fs = require('fs');
 const path = require('path');
 const FONTS = process.env.FONTS_DIR || path.join(__dirname, 'node_modules');
-const OUT = path.join(__dirname, 'out');
+const EN = process.env.APP_LANG === 'en';
+const OUT = path.join(__dirname, EN ? 'out-en' : 'out');
+const LANG = EN ? 'en' : 'fr';
 const mods = process.argv.slice(2).length ? process.argv.slice(2) : ['./screens1'];
 
 const localFonts = `
@@ -16,13 +18,13 @@ const localFonts = `
 const GF = 'https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300..700&amp;family=Reem+Kufi:wght@400..700&amp;display=swap';
 
 function standalone(title, body, w, h) {
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${title}</title><style>${localFonts}
+  return `<!doctype html><html lang="${LANG}"><head><meta charset="utf-8"><title>${title}</title><style>${localFonts}
 body{margin:0;background:#888}button{font:inherit}a{color:inherit}</style></head><body><div style="width:${w}px;height:${h}px">${body}</div></body></html>`;
 }
 
 function dc(title, body, w, h) {
   return `<!doctype html>
-<html lang="fr">
+<html lang="${LANG}">
 <head>
 <meta charset="utf-8">
 <title>${title}</title>
