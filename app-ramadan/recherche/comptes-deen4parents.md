@@ -514,7 +514,7 @@ L'inventaire du 14 décembre en relève environ 180. Les plus urgents, parce qu'
 | 3 | Fournisseur de courriel ? | Scaleway Transactional Email (France), après vérification du lieu des données ; sinon Brevo ; Resend seulement si l'on accepte des métadonnées aux États-Unis. | tranchée le 14 déc. : Scaleway (D-20) |
 | 4 | Organisation Supabase propre à Deen4parents ? | Oui, avec la cordée dedans. | découle de la question 1 (14 déc.) |
 | 5 | Liste de ce qui reste sur le téléphone ? | Temps d'écran, jetons d'apps, verrou du jour, coordonnées, minutes Android, flou, « Orienter vite », repérage alcool, notes vocales (V1). | tranchée le 14 déc. : la liste proposée (D-20) |
-| 6 | Le nom de la ville dans le coffre chiffré ? | Oui ; les coordonnées jamais. | 18 déc. |
+| 6 | Le nom de la ville dans le coffre chiffré ? | Oui ; les coordonnées jamais. | tranchée le 14 déc. : oui, ville chiffrée (D-20) |
 | 7 | Clé de secours obligatoire ? | Obligatoire si aucune copie chiffrée du système n'est active ; sinon « Plus tard », avec rappel. | 18 déc. |
 | 8 | Chiffrement sur iOS : CryptoKit seul, ou libsodium aussi (cordée, export) ? | CryptoKit pour le coffre et le transfert. Pour la cordée et l'export, passer aussi au système si l'architecture de la cordée le permet (à vérifier) : un document de moins chez Apple. Vérifier SQLCipher. | 18 déc. |
 | 9 | Qui dépose la déclaration ANSSI, et quand ? | Le porteur, éditeur actuel sur les deux stores (D-2), cette semaine, avec une demande d'attestation anticipée. | 16 déc. |
