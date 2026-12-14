@@ -26,6 +26,8 @@ cp out/png/*.png ..
 npm run json        # écrit ../motifs.json
 ```
 
+**Version anglaise.** Les écrans sont bilingues : chaque texte passe par `L('français', 'English')` de `lib.js`. `APP_LANG=en node build.js …` puis `APP_LANG=en node shots.js 2` écrivent `out-en/` (HTML, canevas, PNG) ; la sortie française reste identique octet pour octet. Le canevas anglais de Claude Design (« Mahla, screens (English) ») et la vidéo de `../video/` en sont tirés.
+
 `shots.js` a besoin de Playwright et de Chromium. Les pages autonomes chargent les polices depuis `node_modules` ; la variable `FONTS_DIR` permet de pointer ailleurs.
 
 **Motif.** Toutes les planches sont dessinées en Grenade (`lib.js`, `motifDefaut`). Pour essayer un motif de la réserve sans le livrer : `node -e` avec `require('./motifs/reserve/<clé>.js')`, ou le copier un moment dans `motifs/` et lancer `node motif-sheet.js <clé>`.

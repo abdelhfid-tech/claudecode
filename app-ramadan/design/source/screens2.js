@@ -7,7 +7,7 @@ function bouclier() {
 <div style="${s({ height: '100%', boxSizing: 'border-box', padding: '0 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' })}">
   <div style="${s({ marginTop: '210px' })}">${tile(84, ['tenue', 'tenue', 'tenue', 'encours', 'avenir'], { dark: true, label: L('Icône du bouclier : carreau du jour', 'Shield icon: today’s tile') })}</div>
   <h1 style="${s({ margin: '28px 0 0', fontFamily: F.texte, fontWeight: '700', fontSize: '24px', lineHeight: '1.25', color: '#FFFFFF' })}">${L('C’est l’heure de Maghrib.', 'It’s time for Maghrib.')}</h1>
-  ${p(L('Instagram est en pause jusqu’à ta prière. Pose le téléphone, il t’attendra. Les appels et l’urgence restent disponibles.', 'Instagram is paused until you pray. Put the phone down, it’ll wait for you. Calls and emergency services stay available.'), { size: 16.5, color: C.nuitTexte, margin: '12px 0 0', max: '300px' })}
+  ${p(L('Instagram est en pause jusqu’à ta prière. Pose le téléphone, il t’attendra. Les appels et l’urgence restent disponibles.', 'Instagram is paused until you pray. Put the phone down. It’ll wait for you. Calls and emergency services stay available.'), { size: 16.5, color: C.nuitTexte, margin: '12px 0 0', max: '300px' })}
   <div style="${s({ marginTop: 'auto', paddingBottom: '48px', width: '100%', display: 'flex', flexDirection: 'column', gap: '8px' })}">
     ${btn(L('Fermer Instagram', 'Close Instagram'), { bg: '#FFFFFF', fg: AUB })}
     ${btn(L('J’ai prié', 'I’ve prayed'), { kind: 'text', dark: true })}
@@ -58,8 +58,8 @@ function pose() {
     </div>
   </div>
   <div style="${s({ marginTop: '44px', display: 'flex', flexDirection: 'column', gap: '12px' })}">
-    ${h1(L('Pose-le, écran contre le tapis.', 'Lay it face down on the mat.'), { size: 27, color: '#FFFFFF' })}
-    ${p(L('Le compte avance tant que le téléphone reste à plat, écran vers le bas. À 6 minutes, tes apps se rouvrent.', 'The count keeps going as long as the phone stays flat, face down. At 6 minutes, your apps reopen.'), { size: 16, color: C.nuitTexte })}
+    ${h1(L('Pose-le, écran contre le tapis.', 'Set it face down on the mat.'), { size: 27, color: '#FFFFFF' })}
+    ${p(L('Le compte avance tant que le téléphone reste à plat, écran vers le bas. À 6 minutes, tes apps se rouvrent.', 'The timer keeps running as long as the phone stays flat, face down. At 6 minutes, your apps reopen.'), { size: 16, color: C.nuitTexte })}
     ${p(L('Il n’y a rien à prouver : ta prière reste entre toi et Allah.', 'There’s nothing to prove: your prayer stays between you and Allah.'), { size: 16, color: '#FFFFFF', weight: '500' })}
   </div>
   <div style="${s({ marginTop: 'auto', paddingBottom: '40px' })}">${btn(L('Sortie de secours', 'Emergency exit'), { kind: 'text', dark: true })}</div>
@@ -73,7 +73,7 @@ function intention() {
   const inner = `
 <div style="${s({ height: '100%', boxSizing: 'border-box', padding: '64px 24px 0', display: 'flex', flexDirection: 'column' })}">
   <div style="${s({ display: 'flex', flexDirection: 'column', gap: '8px' })}">
-    ${h1(L('Tu ouvres Instagram.', 'Opening Instagram.'), { size: 30 })}
+    ${h1(L('Tu ouvres Instagram.', 'Heading to Instagram.'), { size: 30 })}
     ${p(L('Pour quoi faire ? Ton intention t’attendra à la sortie.', 'What for? Your intention will be waiting for you on the way out.'), { size: 16.5, color: C.encre2 })}
   </div>
   <fieldset style="${s({ margin: '28px 0 0', padding: '0', border: 'none', display: 'flex', flexDirection: 'column', gap: '10px' })}">
@@ -83,7 +83,7 @@ function intention() {
   <div style="${s({ marginTop: '22px', display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '14.5px', color: C.encre2 })}">${icon('clock', 18, C.encre2, 2)}<span>${L('Si tu continues : 10 minutes, puis Instagram se remet en pause.', 'If you continue: 10 min, then Instagram pauses again.')}</span></div>
   <div style="${s({ marginTop: 'auto', paddingBottom: '40px', display: 'flex', gap: '10px' })}">
     ${btn(L('Je n’y vais pas', 'I won’t open it'), { flex: '1', w: 'auto' })}
-    ${btn(L('Continuer, 5 s', 'Continue, 5 s'), { kind: 'quiet', flex: '1', w: 'auto', disabled: true })}
+    ${btn(L('Continuer, 5 s', 'Continue (5 s)'), { kind: 'quiet', flex: '1', w: 'auto', disabled: true })}
   </div>
 </div>`;
   return screen(inner);
@@ -99,7 +99,7 @@ function verrouille() {
     ${tile(46, ['tenue', 'tenue', 'encours', 'avenir', 'avenir'], { dark: true, label: L('Carreau du jour', 'Today’s tile') })}
     <div style="${s({ display: 'flex', flexDirection: 'column', lineHeight: '1.3' })}">
       <span style="${s({ fontWeight: '600', fontSize: '16px' })}">${L('Asr à Maghrib', 'Asr to Maghrib')}</span>
-      <span style="${s({ fontSize: '14px', color: C.nuitTexte })}">${L('Iftar dans 1 h 38', 'Iftar in 1 hr 38 min')}</span>
+      <span style="${s({ fontSize: '14px', color: C.nuitTexte })}">${L('Iftar dans 1 h 38', 'Iftar in 1h 38m')}</span>
     </div>
   </div>
   <div style="${s({ marginTop: 'auto', marginBottom: '22px', width: '100%', display: 'flex', flexDirection: 'column', gap: '10px' })}">
