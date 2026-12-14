@@ -27,6 +27,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | D-7 | Partenariat Mawaqit | prendre contact, sans en dépendre | décideur | sans échéance bloquante | ouverte |
 | D-15 | Étude volontaire après le Ramadan | oui, avec une équipe universitaire | décideur | 25 janvier pour la prise de contact | ouverte |
 | D-18 | Flou de la nudité | reporté après l'Aïd ; le filtre de contenu adulte reste en V1 | décideur | — | **tranchée le 4 décembre** |
+| D-19 | Un mois de carreaux par mois lunaire | chaque mois hégirien a ses 29 ou 30 carreaux, qui s'emboîtent le soir où commence le mois suivant | décideur | — | **tranchée le 14 décembre** |
 
 ## 2. Le détail
 
@@ -247,6 +248,17 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 - **Complément du 6 décembre 2026 : les extensions de navigateur.** Aucune extension existante ne respecte les règles de Deen4grands : elles floutent aussi selon le genre, ou affichent un compteur, ou envoient des données. Chrome n'accepte aucune extension sur téléphone. Une extension Deen4grands coûterait 17 à 26 jours pour Chrome et Edge sur ordinateur, sans lien avec l'app. La décision ne change pas (`recherche/flou-nudite.md`, section 9).
 - **Fichiers.** `recherche/flou-nudite.md`, `cahier-des-charges.md` section 22.
 
+### D-19. Un mois de carreaux par mois lunaire
+
+- **Question.** Quand les carreaux du mois s'emboîtent-ils, et le mois de l'app est-il seulement le Ramadan ?
+- **Décision du 14 décembre 2026.** « Ce n'est pas juste le Ramadan, c'est chaque mois lunaire. » Chaque mois hégirien a sa grille de 29 ou 30 carreaux. Pendant le mois, un joint sépare les jours pour que chacun se lise seul. Le soir où commence le mois suivant, au Maghrib, les joints de l'écran « Ton mois » se ferment en une seule animation : les équerres des coins voisins forment un réseau continu de cadres. Le mois clos est rangé dans « Mes mois », sur le téléphone, et une nouvelle grille commence. Le Ramadan est l'un de ces mois ; il garde sa carte de l'Aïd et son parcours.
+- **Choix par défaut de l'agent, à confirmer.**
+  - Début de chaque mois : la source de dates choisie par l'utilisateur ; la question du soir du 29 reste réservée au Ramadan et à l'Aïd ; un réglage décale un mois d'un jour.
+  - Mois de 29 jours : la trentième case reçoit un carreau en contour seul, sans couleur ni date, pour que le mois clos reste un rectangle.
+  - Seule la carte de l'Aïd se partage en V1.
+- **Question ouverte qui en découle.** Après le parcours de 90 jours, les carreaux continuent mois après mois : ce qui reste gratuit relève de D-9.
+- **Fichiers.** `cahier-des-charges.md` sections 4, 5.9, 12, 16.2 et 19 ; `charte.md` ; `architecture.md`.
+
 ## 3. Journal des décisions
 
 | Date | ID | Décision | Par | Report dans |
@@ -265,5 +277,6 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | 2026-12-14 | D-4 | Nom public : « Deen4grands », l'app des grands, en complément de Deen4kids, au lieu de « Cinq départs » recommandé par le jury. En anglais : « Deen4parents ». Aucun nom arabe affiché. Domaines et recherche de marque avant toute annonce. | décideur | `README.md`, `profil-du-projet.md`, `cahier-des-charges.md`, `charte.md`, `lancement.md`, `risques.md`, `AGENTS.md`, `design/` |
 | 2026-12-14 | D-3 | 16 ans et plus ; Alcool et « Garder mon regard » à 18 ans ; aucun mode parental. « 18+ partout » écarté pour servir les lycéens. Le juriste vérifie. | décideur | cahier section 2, registre RM-REG-04 et RM-ALC-08 |
 | 2026-12-14 | D-4 | Vocabulaire propre à Deen4grands : Cordée (au lieu de Cercle), Mon mois et Ton mois (au lieu de Mosaïque), ni « pièce » ni « zellige », mode Confiance et proche de confiance (au lieu de Gardien). | décideur | tous les documents, `design/`, vidéo anglaise et sa voix |
+| 2026-12-14 | D-19 | Un mois de carreaux par mois lunaire : 29 ou 30 carreaux, qui s'emboîtent le soir où commence le mois suivant ; le Ramadan est l'un de ces mois. | décideur | cahier 4, 5.9, 12, 16.2, 19 ; `charte.md` ; `architecture.md` |
 | 2026-12-04 | D-16 | Motif par défaut : Grenade, puis Grenade seul, sans choix pour l'utilisateur ; icône et logo en Grenade ; Fès, Séville et Bursa en réserve. | décideur | cahier 4.10, 12 et 16.2, `charte.md` 2, 2.1, 7 et 9, risques R7, `AGENTS.md` 4.5, `design/` (planches redessinées, 17 et 18 retirées, `motifs.json`) |
 | 2026-12-04 | D-17 | Budget suggéré à − 20 % ; journée de Maghrib à Maghrib, repli à minuit si le prototype échoue ; rangs 11 et 12 de l'ordre de coupe. | décideur | cahier 7.8, registre (RM-BUD-02, RM-BUD-08), architecture 4.2, risques section 4, note de statut de `recherche/temps-ecran-objectifs.md` |
