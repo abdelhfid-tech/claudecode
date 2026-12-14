@@ -57,7 +57,7 @@ Le mois de l'app est le mois hégirien en cours, pas seulement le Ramadan (D-19,
 - **La grille.** Un carreau par jour, du premier au dernier jour du mois : 29 ou 30 carreaux. Cinq colonnes sur six rangées, soit trente cases. Un jour va de Maghrib à Maghrib (`architecture.md`, section 9.1).
 - **Pendant le mois**, la gouttière sépare les jours (section 2) : chaque jour se lit seul.
 - **L'emboîtement.** Au Maghrib qui ouvre le mois suivant, toutes les gouttières de l'écran « Ton mois » se ferment ensemble, en une seule animation courte (section 6). Les carreaux du mois s'emboîtent : les équerres des coins voisins forment le réseau continu de cadres (section 2.1). Avec « Réduire les animations », le mois apparaît directement fermé.
-- **Le mois clos** se dessine sans gouttière, en pavage continu. Il est rangé dans « Mes mois », sur l'appareil, et « Ton mois » repart sur une grille vide. En V1, seule la carte de l'Aïd se partage : aucun autre mois n'a de carte.
+- **Le mois clos** se dessine sans gouttière, en pavage continu. Il est rangé dans « Mes mois », sur l'appareil, et « Ton mois » repart sur une grille vide. Depuis D-20 (14 décembre 2026, tranchée), une copie part aussi sur le serveur avec le compte ; elle est chiffrée sur le téléphone avant de partir, et l'éditeur ne peut pas la lire (coffre proposé, `architecture.md`, section 15.4). Rien ne change à l'écran. En V1, seule la carte de l'Aïd se partage : aucun autre mois n'a de carte.
 - **Mois de 29 jours.** La trentième case reçoit un carreau en contour seul, du trait de l'état « À venir » (`#808B88`), sans couleur et sans date. Le mois clos reste un rectangle, et le réseau de cadres continue jusqu'au bord. Aucun texte ne parle d'un manque : ce carreau n'a pas d'étiquette pour VoiceOver ni TalkBack.
 
 ## 3. Couleurs
@@ -159,6 +159,8 @@ Une seule famille de lecture pour les deux écritures ; ses chiffres réguliers 
 
 - Le carreau entier, motif Grenade, les cinq fenêtres tenues, sur fond Chaux.
 - **Icône neutre de remplacement** (option « Verrou de l'app ») : un simple octogone Encre, sans texte, pour qui ne veut pas qu'on devine l'usage de l'app.
+- **Icônes des modules de l'espace discret** (D-20, proposé, à dessiner puis à valider) : formes géométriques simples, sans verre, sans bouteille, sans œil, sans silhouette. Elles ne disent pas l'habitude à qui regarde l'écran par-dessus l'épaule.
+- **Hors de l'app, même discrétion** (D-20, règle du porteur du 14 décembre 2026 : « On n'est pas obligé de parler de porno ou d'alcool ») : aucune image des fiches, du site ou des courriels ne montre l'espace discret ouvert ni l'écran 16 ; les courriels n'ont ni logo chargé à distance ni image de suivi (cahier, EX-DIS-03).
 
 ## 8. Langage
 
@@ -169,13 +171,18 @@ Une seule famille de lecture pour les deux écritures ; ses chiffres réguliers 
 | une reprise | un reset, recommencer à zéro |
 | une envie, une habitude | accro, addict (pour parler de la personne) |
 | pause discrète | règles, maladie (à l'écran) |
-| garder son regard | porno, NoFap, reboot |
+| garder son regard (depuis D-20, proposé : dans l'espace discret seulement) | porno, NoFap, reboot |
 | ta prière reste entre toi et Allah | prouve que tu as prié |
 | reprendre la main sur une habitude | traiter, soigner, guérir |
 | traverser une envie | sevrage, symptômes de manque |
 | fondé sur des études publiées | cliniquement prouvé |
 | un effort | un jihad |
 | la sortie de secours | l'échec, l'abandon |
+| une habitude discrète (hors de l'espace discret ; D-20, proposé) | le nom d'une habitude de l'espace discret, hors de cet espace et de l'écran 16 |
+| « Mon cap », « Mon choix » : noms par défaut des modules de l'espace discret, que l'on peut changer (D-20, proposé) | un nom qui dit l'habitude dans une notification, un widget, un courriel ou un achat |
+| Mon compte, Recevoir un code, Supprimer mon compte, Effacer ce téléphone, Ta clé de secours (D-20, proposé) | authentification, identifiants, login, token, OTP, magic link |
+| chiffré sur ton téléphone ; nous ne pouvons pas le lire (D-20, proposé, vrai seulement si le coffre est construit comme prévu) | crypté ; 100 % sécurisé ; impossible à pirater ; rien ne quitte ton téléphone (faux depuis le 14 décembre 2026) |
+| le décompte (Stop, téléphone posé) ; le compteur (un module) (D-20, question 26, proposé) | « le compte » dans ce sens : depuis D-20, le mot désigne le compte de la personne |
 
 - Tutoiement neutre, sans genre ; pas de « frère ».
 - Phrases courtes, verbes simples, à la voix active.
@@ -183,6 +190,8 @@ Une seule famille de lecture pour les deux écritures ; ses chiffres réguliers 
 - Un bouton dit ce qu'il fait : « J'ai prié », « Rouvrir mes apps », « Préparer la fenêtre de Maghrib ».
 - Jamais de honte, jamais de défi chiffré sur l'alcool, aucune citation religieuse hors du corpus relu.
 - **Les mois** : « Ton mois », « Mes mois » (en anglais « My months »), « ton mois est complet », « le mois clos ». Aucun texte ne parle d'un manque, même pour un mois de 29 jours.
+- **Rien de visible ne parle de porno ni d'alcool** (règle du porteur, 14 décembre 2026 ; cahier, section 7.9). Hors de l'espace discret et de l'écran 16, l'interface ne nomme pas ces habitudes. Dans l'espace discret, chaque module est décrit en clair : la personne doit savoir ce qu'elle choisit. Les textes publics suivent la même règle.
+- **Courriels du compte** (D-20, proposé) : forme impersonnelle, sans « tu » ni « vous », car ils peuvent s'afficher dans une boîte partagée ou sur un écran verrouillé. C'est la seule exception au tutoiement. Expéditeur « Deen4parents », objet « Code de connexion ». Exemple : « Code de connexion : 482 913. Valable une fois, pendant 15 minutes. Demande inattendue ? Ce message peut être ignoré. » Aucune habitude, aucun module, aucune prière nommés (cahier, EX-DIS-03).
 
 La grille complète des termes interdits, contrôlée en CI, est dans le cahier des charges, sections 15 et 20.
 
@@ -197,6 +206,8 @@ La grille complète des termes interdits, contrôlée en CI, est dans le cahier 
 | le carreau | le zellige |
 | le proche de confiance | le gardien, le témoin |
 | l'espace discret | l'espace parent |
+
+Depuis D-20 (14 décembre 2026), le compte et le Pass commun prévu avec Deen4kids pourraient faire entrer d'autres mots de Deen4kids, comme « foyer » ou « Famille+ ». Proposé : aucun n'entre dans Deen4parents en V1. Le nom affiché du Pass commun de la 2.0 de Deen4kids est à trancher (`recherche/forfaits-parents-enfants-all.md`).
 
 ## 9. Les planches
 
@@ -225,3 +236,10 @@ Captures au double de la résolution : 780 × 1688 pixels pour les écrans, 780 
 La planche 09 montre le Ramadan ; « Ton mois » garde cette mise en page pour chaque mois. Aucune planche ne montre encore l'emboîtement, un mois clos, la trentième case d'un mois de 29 jours, « Mes mois » ni le lien qui y mène (D-19) : elles sont à dessiner, puis à valider par le décideur.
 
 Le jour va de Maghrib à Maghrib (D-19 ; cahier, sections 4.1 et 4.11) : la soirée ouvre le carreau du jour suivant. Les planches 01, 04 et 09 ont été corrigées le 14 décembre en ce sens, en français et en anglais. À Asr, le carreau de l'accueil porte déjà la soirée de la veille ; après un écart à Asr, l'écran 04 montre deux carreaux, celui qui se ferme et celui que le Maghrib ouvre.
+
+**Planches touchées par D-20** (14 décembre 2026 ; proposé, à dessiner puis à valider par le décideur ; liste complète dans `recherche/comptes-deen4grands.md`, section « Écrans à créer ou à changer »). Le tableau ci-dessus garde l'état validé ; rien n'est redessiné tant que le décideur n'a pas tranché.
+
+- **À changer.** Planche 13 : accueil 1 sur 7, car une étape de compte s'ajoute. Planche 14 : accueil 4 sur 7, une seule ligne « Une habitude discrète » à la place des deux habitudes nommées, et la phrase « Tes choix restent sur ton téléphone » devient fausse : proposé, « Tes choix sont chiffrés avant de quitter ton téléphone. Personne d'autre ne peut les lire, pas même nous. » Planche 06 : « Le compte avance… » devient « Le décompte avance… » (question 26).
+- **À créer.** Ton compte, Code reçu, Ce que ton compte garde, Ta clé de secours, Retrouver tes données, Ajouter ce téléphone, Moi, Mon compte, Mes données, Supprimer mon compte, et le parcours d'arrivée d'une invitation de cordée, qui gagne l'âge et le compte. Mêmes règles que les autres planches : motif Grenade, tutoiement, aucun mot de la colonne « On évite ».
+- **Captures des fiches** : planches 01, 02, 05, 09, 10 et 11. Jamais la 14 dans sa forme actuelle, jamais la 16, jamais l'espace discret ouvert.
+- Après chaque planche validée : reconstruire en français et en anglais, puis copier les PNG dans `design/`.

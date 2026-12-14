@@ -5,6 +5,7 @@
 - **Version** : 0.1, 4 décembre 2026. Brouillon à relire par le décideur.
 - **Nom** : « Deen4grands » (« Deen4parents » en anglais), l'app des grands (parents ou adultes), en complément de Deen4kids, l'app des enfants du même porteur. Tranché le 14 décembre 2026 ; les noms de travail « Junna » et « Mahla » sont abandonnés. Voir `decisions.md`, D-4.
 - **Ordre de priorité entre les fichiers** : ce cahier des charges, puis `registre-des-modeles.md` pour les seuils, puis les planches de `design/`, puis `charte.md`. Si une planche contredit ce fichier, ce fichier gagne et la planche est corrigée.
+- **Mise à jour du 14 décembre 2026 : comptes obligatoires [D-20].** Le porteur a décidé que tout le monde crée un compte et que les données de l'app vont sur un serveur. Le même jour, il a précisé : « On n'est pas obligé de parler de porno ou d'alcool » ; « Ou alors c'est chiffré trouve le bon moyen ». Ce cahier en tire deux règles, appliquées ensemble : ce que la personne note est chiffré sur son téléphone avant de partir (section 16.4), et rien de visible hors de l'espace discret ne parle de porno ni d'alcool (section 7.9). Quand une promesse tombe, le texte dit ce qui la remplace, et depuis quand. Le moyen retenu est une proposition : ce qui n'est pas tranché par le porteur est marqué « proposé, à trancher », avec le numéro de la question (« Q1 » renvoie à la question 1 de `recherche/comptes-deen4grands.md`). Les passages ajoutés ce jour-là écrivent déjà « Deen4parents », le nom unique choisi le même jour (D-4) ; le reste du fichier sera renommé à part.
 
 ## 0. Comment lire ce document
 
@@ -36,7 +37,7 @@
 | Personnes qui ne font pas encore les cinq prières | Bienvenues. Les heures de prière servent de repères horaires. Le verrou est facultatif. Aucun message ne suppose une pratique. |
 | Femmes en période de menstrues ou de lochies, voyageurs, malades | Mode **Pause** neutre, sans motif demandé (section 4.8). |
 | Chiites (ja'farites) | Option ja'farite : trois moments de verrou et Maghrib plus tardif (section 5.8). |
-| Mineurs | L'app est **réservée aux 16 ans et plus**, avec une porte d'âge déclarative à l'accueil et une classification 16+ sur l'App Store. Sur Google Play, la classification vient du questionnaire IARC et ne se choisit pas : le public cible est réglé sur 16 ans et plus. En France, le consentement d'un mineur de moins de 15 ans exige celui d'un parent (art. 45 de la loi Informatique et Libertés). Le seuil de 16 ans évite ce cas sans exclure les lycéens. Les modules Alcool et Regard sont réservés aux 18 ans et plus. **Aucun mode parental** ne permet d'imposer le verrou à un enfant. **[D-3]** |
+| Mineurs | L'app est **réservée aux 16 ans et plus**, avec une porte d'âge déclarative à l'accueil et une classification 16+ sur l'App Store. Sur Google Play, la classification vient du questionnaire IARC et ne se choisit pas : le public cible est réglé sur 16 ans et plus. En France, le consentement d'un mineur de moins de 15 ans exige celui d'un parent (art. 45 de la loi Informatique et Libertés). Le seuil de 16 ans évite ce cas sans exclure les lycéens. Les modules Alcool et Regard sont réservés aux 18 ans et plus. **Aucun mode parental** ne permet d'imposer le verrou à un enfant. Le compte (section 16.4) est personnel : il ne donne à personne d'autre, parent ou foyer Deen4kids, l'accès aux données de la personne. **[D-3]** |
 | Personnes dépendantes à l'alcool | Orientées vers un médecin **avant** tout arrêt (section 7.4). L'app ne les accompagne pas seule dans un sevrage. |
 | Personnes en crise suicidaire | Écran d'aide immédiate (section 17). L'app ne prend pas en charge la crise. |
 
@@ -56,7 +57,7 @@ Ces mots sont les seuls autorisés dans l'interface pour ces notions. Le nom de 
 | carreau | `DayTile` | Les cinq fenêtres d'un jour, dessinées en carreau de faïence, motif Grenade. |
 | Mon mois, Ton mois | `Mosaic` | Les carreaux du mois hégirien en cours, côte à côte (section 4.11). « Mon mois » nomme l'onglet, « Ton mois » le titre de l'écran. |
 | mois clos | `ClosedMonth` | Un mois hégirien achevé, dont les carreaux se sont emboîtés. « Ton mois est complet » annonce sa fermeture. |
-| Mes mois | `MonthArchive` | Les mois clos, rangés sur l'appareil. En anglais : « My months ». |
+| Mes mois | `MonthArchive` | Les mois clos, rangés sur l'appareil, avec une copie chiffrée dans le compte (section 16.4). En anglais : « My months ». |
 | motif | `TileMotif` | Le dessin du carreau : Grenade, seul motif de l'app (section 4.10). |
 | écart | `Lapse` | Ce que l'utilisateur déclare quand il n'a pas tenu. Jamais « rechute », « craquage » ni « série brisée ». |
 | habitude | `Habit` | Ce que l'utilisateur veut changer. Jamais « addiction », « accro » ni « vice ». |
@@ -70,6 +71,11 @@ Ces mots sont les seuls autorisés dans l'interface pour ces notions. Le nom de 
 | proche de confiance | `Guardian` | Proche à qui l'on confie le code Temps d'écran. |
 | espace discret | `PrivateSpace` | Partie de l'app verrouillée par Face ID, pour l'alcool et le regard. |
 | Pause | `DayPause` | Suspension du verrou et du compte pour une journée, sans motif. |
+| Mon compte | `Account` | Le compte de l'utilisateur, obligatoire depuis le 14 décembre 2026 **[D-20]** : une adresse e-mail et un code reçu par courriel (section 16.4). Proposé. |
+| code de connexion | `SignInCode` | Les 6 chiffres reçus par courriel pour se connecter. Il ouvre le compte, jamais les données chiffrées. Proposé. |
+| clé de secours | `RecoveryKey` | La clé que l'utilisateur garde seul, pour rouvrir ses données chiffrées sur un nouveau téléphone (section 16.4). Proposé. |
+
+**Mots du compte, proposés, à trancher (Q26) [D-20].** Les trois dernières lignes ci-dessus. On évite « authentification », « token », « OTP », « magic link ». Le mot « compte » nomme désormais le compte de l'utilisateur. Pour compter, on propose « décompte » (Stop, téléphone posé) et « compteur » (un module). Les passages qui disent encore « compte » dans ce sens (Pause ci-dessus, sections 5.5, 7.5, 12 et 17) gardent leur texte jusqu'à la décision.
 
 ## 4. Les fenêtres : la mécanique centrale
 
@@ -140,7 +146,7 @@ Ces rendez-vous servent aux engagements de la cordée, aux notifications et aux 
 - Une journée en Pause suspend le verrou des prières et passe les fenêtres en « dispense ».
 - La Pause ne casse rien : elle n'entre ni dans le compteur, ni dans l'objectif du jour, ni dans le bilan, et elle est neutralisée sur toute image partagée.
 - **Option** : pendant une Pause, l'utilisateur peut garder ses habitudes en cours. Les cinq moments restent alors des repères horaires, le Stop et la friction restent actifs, et les fenêtres se colorent normalement. Le texte d'aide l'explique en termes neutres.
-- Le décompte des jours de jeûne à rattraper est une option de la Pause, désactivée par défaut, stockée seulement sur l'appareil.
+- Le décompte des jours de jeûne à rattraper est une option de la Pause, désactivée par défaut, stockée sur l'appareil. Jusqu'au 14 décembre 2026, il n'en sortait pas. Depuis D-20, s'il est actif, une copie part dans le coffre du compte, chiffrée sur le téléphone : l'éditeur ne peut pas la lire (section 16.4 ; proposé, à trancher, Q5).
 
 ### 4.9 Exigences
 
@@ -193,7 +199,7 @@ Décision du 14 décembre 2026 : « Ce n'est pas juste le Ramadan, c'est chaque 
 - Si l'écran n'est pas ouvert à ce moment, l'animation se joue une seule fois, à la première ouverture de l'écran qui suit. Si plusieurs mois se sont achevés depuis, seul le dernier s'anime ; les autres sont rangés déjà fermés.
 - Avec « Réduire les animations », le mois apparaît directement fermé.
 - Sous la grille fermée : « Ton mois est complet. Tu le retrouves dans Mes mois. » Le mois clos reste affiché jusqu'à ce que l'utilisateur quitte l'écran. À l'ouverture suivante, « Ton mois » repart sur une grille vide.
-- Le mois clos est rangé dans « Mes mois », sur l'appareil (sections 12.2 et 16.2). Il s'y montre fermé, sans gouttière.
+- Le mois clos est rangé dans « Mes mois », sur l'appareil, avec une copie chiffrée dans le coffre du compte (sections 12.2, 16.2 et 16.4). Il s'y montre fermé, sans gouttière.
 - « Complet » dit que le mois est fini, pas qu'il a été tenu : tout mois clos est complet.
 - Si le début du mois suivant n'est connu qu'après ce Maghrib (annonce du soir, réponse à la question du soir du 29), le mois se ferme à ce moment-là. Les fenêtres ouvertes depuis le Maghrib passent, avec leur état, dans le premier carreau du nouveau mois.
 - **À trancher [D-19].** Trois règles peuvent encore toucher un mois clos : l'écart déclaré après coup sur l'une des deux dernières fenêtres achevées (EX-FEN-04), la reprise de sa dernière fenêtre quand la première fenêtre du mois suivant est tenue (EX-FEN-05), et un décalage du début du mois réglé après coup (section 5.9). Mettre à jour le mois clos ou le figer à sa fermeture : le décideur choisit.
@@ -284,7 +290,7 @@ Quand le temps est écoulé sans « J'ai prié », la pause se lève en silence.
 ### 5.7 Apps toujours ouvertes
 
 - Téléphone, Messages, Plans et Réglages ne sont jamais mis en pause. Cette app non plus, car elle contient le Coran et les invocations du corpus.
-  - Sur iOS, Apple ne documente que l'exemption de cette app. Pour Messages et Plans, l'accueil demande de les choisir comme apps toujours ouvertes (accueil 4/6, section 12.2), sauf si le prototype montre qu'iOS ne les bloque jamais. Téléphone et Réglages : à vérifier au prototype.
+  - Sur iOS, Apple ne documente que l'exemption de cette app. Pour Messages et Plans, l'accueil demande de les choisir comme apps toujours ouvertes (accueil 5/7, section 12.2), sauf si le prototype montre qu'iOS ne les bloque jamais. Téléphone et Réglages : à vérifier au prototype.
 - L'utilisateur peut ajouter jusqu'à 10 apps à la liste : banque, transports, santé, messagerie professionnelle.
 - **Deen4kids** est toujours ouverte elle aussi (choix du décideur, 14 décembre 2026, **[D-4]**). C'est l'app des enfants du même porteur ; elle s'utilise sur le téléphone d'un parent. Son rituel, « le cercle du soir » de Deen4kids, a lieu le soir, souvent après l'iftar : donc pendant la pause de Maghrib ou d'Isha. Rien ne la met en pause : ni le verrou, même avec « tout sauf l'essentiel », ni Stop, ni la friction, ni le budget du jour.
   - Sur Android, l'exemption est automatique si Deen4kids est installée. L'app la reconnaît à son identifiant de paquet, à reporter quand il sera fixé : il suivra le domaine de Deen4kids (`architecture.md`, section 4.4).
@@ -294,11 +300,11 @@ Quand le temps est écoulé sans « J'ai prié », la pause se lève en silence.
 
 ### 5.8 Horaires de prière
 
-**Calcul.** Le calcul se fait localement, sur l'appareil, avec la bibliothèque adhan (MIT). Rien n'est envoyé à un serveur.
+**Calcul.** Le calcul se fait localement, sur l'appareil, avec la bibliothèque adhan (MIT). Ni le calcul ni les horaires ne sont envoyés à un serveur. Avec le compte (D-20), seuls la méthode et le nom de la ville partent, chiffrés dans le coffre, comme les autres réglages (voir « Lieu »).
 
 **Lieu.**
 - Choix d'une ville dans une liste, ou localisation demandée une seule fois, « pendant l'utilisation ».
-- Les coordonnées sont arrondies à deux décimales (environ un kilomètre) et stockées seulement sur l'appareil.
+- Les coordonnées sont arrondies à deux décimales (environ un kilomètre) et stockées seulement sur l'appareil. Elles ne partent jamais, même chiffrées. Avec le compte (D-20), seul le nom de la ville choisie part, chiffré dans le coffre (section 16.4 ; proposé, à trancher, Q6).
 
 **Méthode.** À l'accueil, l'app demande : « Quelle mosquée ou quelle méthode suis-tu ? »
 
@@ -361,7 +367,7 @@ Quand le temps est écoulé sans « J'ai prié », la pause se lève en silence.
 
 ### 5.10 Mode Confiance
 
-Option des réglages. L'utilisateur crée un code Temps d'écran dans les Réglages d'iOS et le confie à un proche. Selon une source tierce ([Tech Lockdown, avril 2026](https://www.techlockdown.com/articles/ios26-update-screen-time-protected-app-permissions)), depuis iOS 26.4, ce code protège la révocation de l'accès de l'app, si les restrictions « Contenu et confidentialité » sont activées. Apple ne le documente pas : à vérifier au prototype avant de rédiger la démarche. L'app explique la démarche pas à pas. **Elle ne connaît jamais le code et ne contacte jamais le proche de confiance.**
+Option des réglages. L'utilisateur crée un code Temps d'écran dans les Réglages d'iOS et le confie à un proche. Selon une source tierce ([Tech Lockdown, avril 2026](https://www.techlockdown.com/articles/ios26-update-screen-time-protected-app-permissions)), depuis iOS 26.4, ce code protège la révocation de l'accès de l'app, si les restrictions « Contenu et confidentialité » sont activées. Apple ne le documente pas : à vérifier au prototype avant de rédiger la démarche. L'app explique la démarche pas à pas. **Elle ne connaît jamais le code et ne contacte jamais le proche de confiance.** Le compte n'y change rien : le serveur ne garde ni ce code ni le contact du proche, et l'adresse du compte ne sert jamais à prévenir quelqu'un.
 
 ### 5.11 Exigences
 
@@ -374,7 +380,7 @@ Option des réglages. L'utilisateur crée un code Temps d'écran dans les Régla
 | EX-VER-05 | Téléphone, Messages, Plans, Réglages et cette app ne sont jamais mis en pause. | Option « tout sauf l'essentiel » : ces apps s'ouvrent normalement. |
 | EX-VER-06 | L'heure automatique de l'appareil est exigée pendant une pause de prière. | Pendant une pause, le réglage de l'heure manuelle est indisponible. |
 | EX-VER-07 | Les horaires calculés correspondent à adhan pour la méthode choisie. | Paris, 12°, 19/02/2027 : 06 h 43, 13 h 04, 15 h 48, 18 h 17, 19 h 26. Asr hanafite : 16 h 30. |
-| EX-VER-08 | La méthode et l'école d'Asr sont affichées à côté de toute liste des horaires de prière, dans la même vue. | Revue de l'écran 15 et de l'accueil 2/6. |
+| EX-VER-08 | La méthode et l'école d'Asr sont affichées à côté de toute liste des horaires de prière, dans la même vue. | Revue de l'écran 15 et de l'accueil 3/7. |
 | EX-VER-09 | Le contenu suit le jour n du Ramadan de l'utilisateur. | Décaler le début d'un jour : la leçon 1 s'affiche le jour confirmé par l'utilisateur. |
 | EX-VER-10 | Une journée en Pause ne pose aucun bouclier de prière. | Activer la Pause à 10 h : aucun bouclier à Dhuhr ni aux prières suivantes de la journée. |
 | EX-VER-11 | Le comptage du téléphone posé s'interrompt sans repartir à zéro quand on reprend le téléphone. | Poser 4 min, reprendre, reposer 2 min : les apps se rouvrent. |
@@ -382,7 +388,7 @@ Option des réglages. L'utilisateur crée un code Temps d'écran dans les Régla
 | EX-VER-13 | La question du soir du 29 n'est posée que pour le Ramadan et l'Aïd. | Simuler le soir du 29 Sha'ban, du 29 Ramadan et du 29 Rajab : la question apparaît les deux premiers soirs seulement. |
 | EX-VER-14 | Aucun décalage ne donne à un mois moins de 29 jours ni plus de 30. | Mois de 30 jours selon le fichier : le décalage d'un jour plus tard du mois suivant n'est pas proposé. |
 | EX-VER-15 | Deen4kids n'est jamais mise en pause : ni par le verrou, option « tout sauf l'essentiel » comprise, ni par Stop, ni par la friction, ni par le budget du jour. Sur Android, sans aucun réglage ; sur iOS, dès qu'elle est ajoutée (section 5.7). | Android, avec une app de test qui porte l'identifiant de paquet de Deen4kids (à reporter quand il sera fixé) : pendant une pause de Maghrib en « tout sauf l'essentiel », pendant un Stop, friction active, puis budget utilisé, elle s'ouvre sans écran superposé. iPhone : ajouter une app par « Ajouter Deen4kids », la mettre aussi dans la sélection des apps à risque, seule puis par sa catégorie ; même parcours : aucun bouclier. |
-| EX-VER-16 | Sur iOS, l'étape de l'accueil qui demande Messages et Plans propose d'ajouter Deen4kids. Deen4kids ne compte pas dans le plafond de 10 apps ajoutées par l'utilisateur. | Installation neuve sur iPhone, accueil 4/6 : la phrase « Deen4kids est sur ce téléphone ? Ajoute-la : elle restera toujours ouverte. » et le bouton « Ajouter Deen4kids » apparaissent ; le bouton ouvre le sélecteur du système. Ajouter 10 apps à la liste, puis Deen4kids : aucun message de plafond. |
+| EX-VER-16 | Sur iOS, l'étape de l'accueil qui demande Messages et Plans propose d'ajouter Deen4kids. Deen4kids ne compte pas dans le plafond de 10 apps ajoutées par l'utilisateur. | Installation neuve sur iPhone, accueil 5/7 : la phrase « Deen4kids est sur ce téléphone ? Ajoute-la : elle restera toujours ouverte. » et le bouton « Ajouter Deen4kids » apparaissent ; le bouton ouvre le sélecteur du système. Ajouter 10 apps à la liste, puis Deen4kids : aucun message de plafond. |
 
 ## 6. Le bouton Stop
 
@@ -398,7 +404,7 @@ Option des réglages. L'utilisateur crée un code Temps d'écran dans les Régla
 | Live Activity de la fenêtre en cours, avec bouton Stop | à démarrer depuis l'app | V1.1 |
 | Apple Watch, par partage du contrôle | watchOS 26, seulement si Stop agit sans ouvrir l'app | V1.1 |
 
-L'accueil (étape 6 de l'intégration) propose : « Choisis ton geste Stop ». Il explique comment ajouter le contrôle au Centre de contrôle et, sur les iPhone équipés, comment l'affecter au bouton Action.
+L'accueil (étape 7 de l'intégration) propose : « Choisis ton geste Stop ». Il explique comment ajouter le contrôle au Centre de contrôle et, sur les iPhone équipés, comment l'affecter au bouton Action.
 
 ### 6.2 Ce que fait Stop
 
@@ -503,7 +509,7 @@ Les deux plateformes sont visées pour le Ramadan 2027 **[D-1]**. Les fonctions 
 
 ### 7.1 Choisir
 
-L'utilisateur choisit **une ou deux habitudes** (écran 14) et peut en ajouter plus tard, jusqu'à quatre. Les choix sont stockés sur l'appareil. Personne ne les voit, pas même la cordée.
+L'utilisateur choisit **une ou deux habitudes** (écran 14) et peut en ajouter plus tard, jusqu'à quatre. Les choix sont stockés sur l'appareil. Jusqu'au 14 décembre 2026, ils n'en sortaient pas. Depuis D-20, une copie part avec le compte, chiffrée sur le téléphone avant l'envoi : personne d'autre ne peut les lire, ni l'éditeur ni la cordée (section 16.4).
 
 ### 7.2 Défilement sans fin
 
@@ -548,14 +554,15 @@ Chaque question se répond par oui, non ou « Je ne sais pas ». « Je ne sais p
 
 **Pourquoi pas de questionnaire AUDIT.** Le guide européen MDCG 2019-11 (révision de juin 2025) fait dépendre la qualification de la destination annoncée par l'éditeur. Il range parmi les dispositifs médicaux un logiciel qui calcule un score pour déclencher une prise en charge. Il y range aussi, sans score, une app destinée à prendre en charge la dépression, qui choisit des exercices selon les réponses. Un AUDIT noté rapprocherait l'app du premier cas. L'absence de score ne suffit donc pas : la destination reste le bien-être et les habitudes (section 20). Le repérage reste une précaution de sécurité, que l'addictologue et le juriste valident ensemble. **[D-11]**
 
-**Données.** Seuls le fait qu'une réponse ait été positive et la date sont conservés. Les réponses question par question ne le sont pas.
+**Données.** Seuls le fait qu'une réponse ait été positive et la date sont conservés. Les réponses question par question ne le sont pas. Ce résultat reste sur le téléphone : il ne part pas avec le compte, même chiffré. Sur un nouveau téléphone, le repérage est refait, ce qui protège (proposé, à trancher, Q5).
 
 **Discrétion.**
 - Le module vit dans l'espace discret, derrière Face ID.
-- Son nom n'apparaît ni sur l'accueil, ni dans une notification, ni dans un widget.
+- Son nom n'apparaît ni sur l'accueil, ni dans une notification, ni dans un widget, ni dans un courriel, un libellé d'achat, une fiche des stores ou une donnée que le serveur peut lire (section 7.9). Nom par défaut neutre proposé : « Mon choix » (à trancher, Q13).
+- Ses données partent chiffrées, avec une sous-clé propre à l'espace discret (section 16.4) : un code reçu par courriel ne suffit pas à les lire.
 - Il n'a aucune fonction sociale : pas de cordée, pas de carte, pas de compteur public.
 
-**Calendrier.** La communication sur l'alcool commence 3 à 4 semaines avant le Ramadan, pour laisser le temps de consulter (voir `lancement.md`).
+**Calendrier.** Le message de sécurité sur l'alcool part 3 à 4 semaines avant le Ramadan, pour laisser le temps de consulter. Depuis D-20, son canal est à trancher : proposé, ni sur la fiche, ni dans un courriel, ni sous le nom de l'app, mais par le réseau de l'addictologue et des partenaires, sans nom d'app (`lancement.md`, S6 ; section 7.9).
 
 **Aide.**
 - Alcool Info Service : 0 980 980 930, 7 jours sur 7, de 8 h à 23 h, anonyme et non surtaxé. Horaires à confirmer par un appel avant la soumission : le site indique 8 h à 23 h dans son texte, 8 h à 2 h dans le texte de son logo.
@@ -568,8 +575,8 @@ Chaque question se répond par oui, non ou « Je ne sais pas ». « Je ne sais p
 **Accès.**
 - Réservé aux 18 ans et plus.
 - Activé volontairement, dans l'espace discret, derrière Face ID.
-- Le nom par défaut est « Regard » ; l'utilisateur peut le renommer.
-- Il n'apparaît dans aucun widget, aucune notification nominative, aucune capture promotionnelle, aucune mécanique de partage.
+- Le nom par défaut est « Regard » ; l'utilisateur peut le renommer. Nom par défaut neutre proposé : « Mon cap » (section 7.9 ; à trancher, Q13).
+- Il n'apparaît dans aucun widget, aucune notification nominative, aucune capture promotionnelle, aucune mécanique de partage, aucun courriel.
 
 **Accueil du module.** Trois questions, sans score ni étiquette. Elles choisissent seulement l'ordre des contenus, pas un niveau. Aucun questionnaire noté (BPS, PPCS-6) n'est utilisé en V1, pour la même raison que l'AUDIT (section 7.4) :
 1. la fréquence sur les quatre dernières semaines ;
@@ -611,10 +618,10 @@ Chaque question se répond par oui, non ou « Je ne sais pas ». « Je ne sais p
 | EX-HAB-02 | Une seule réponse positive affiche l'écran 16, quelle que soit la combinaison. | Tester les 81 combinaisons (oui, non, je ne sais pas) : l'écran 16 apparaît dans 80 cas, l'avertissement réduit dans 1 cas. |
 | EX-HAB-03 | Les réponses question par question ne sont pas conservées. | Inspection du stockage après le repérage : seuls « positif ou non » et la date sont présents. |
 | EX-HAB-08 | Aucun score, aucun niveau de dépendance n'est calculé ni affiché nulle part dans l'app. | Revue du code et des écrans. |
-| EX-HAB-09 | Le module Alcool est fermé à qui a déclaré moins de 18 ans. | Choisir « 16-17 ans » : l'option Alcool n'apparaît pas à l'écran 14. |
-| EX-HAB-04 | Ni le mot « alcool » ni le nom du module Regard n'apparaissent hors de l'espace discret, du choix des habitudes (écran 14) et du repérage alcool (écran 16 compris). | Revue des notifications, widgets, écran 01, carte de l'Aïd, cordée. |
+| EX-HAB-09 | Le module Alcool est fermé à qui a déclaré moins de 18 ans. | Choisir « 16-17 ans » : ni l'écran 14 (ligne de l'habitude discrète comprise) ni l'espace discret ne proposent l'alcool. |
+| EX-HAB-04 | Hors de l'espace discret et de l'écran 16, aucun texte de l'app ne nomme l'alcool, la pornographie ni le vrai nom d'un module discret. À l'écran 14, les deux modules deviennent une seule ligne neutre, montrée aux 18 ans et plus, qui ouvre le choix dans l'espace discret après Face ID (libellé proposé, à trancher : section 7.9). Réécrite le 14 décembre 2026 **[D-20]** : avant, l'écran 14 et le repérage pouvaient nommer l'alcool hors de l'espace discret. | Recherche automatique dans les chaînes, écran par écran. Revue des notifications, widgets, écrans 01 et 14, boucliers, Stop, carte de l'Aïd, cordée, Moi, Mon compte, Mes données. |
 | EX-HAB-05 | L'espace discret exige Face ID, Touch ID ou le code de l'appareil à chaque ouverture, et se reverrouille après 60 secondes en arrière-plan. | Ouvrir l'espace, passer 61 s dans une autre app, revenir : authentification demandée. |
-| EX-HAB-06 | Le module Regard est fermé à qui a déclaré moins de 18 ans. | Déclarer 17 ans : l'option n'apparaît pas à l'écran 14. |
+| EX-HAB-06 | Le module Regard est fermé à qui a déclaré moins de 18 ans. | Déclarer 17 ans : ni l'écran 14 ni l'espace discret ne proposent le module. |
 | EX-HAB-07 | Le module Regard ne propose aucun suivi de la masturbation. | Revue des écrans et du modèle de données. |
 
 ### 7.8 Temps d'écran et budget du jour
@@ -648,7 +655,7 @@ Le 4 décembre 2026, le décideur a demandé que le temps d'écran entre dans le
   - pied d'écran : « Données de Temps d'écran, visibles seulement ici. Deen4grands ne les lit pas et ne les envoie nulle part. » Sur Android : « Deen4grands les garde sur ton téléphone et ne les envoie nulle part. »
   - Sur iOS, la vue est rendue par l'extension Report : l'app ne voit jamais les chiffres. Le rapport couvre un mois environ ; il ne montre peut-être que les jours qui suivent l'autorisation (non vérifié, à tester au prototype). Si l'extension n'est pas autorisée à temps, un guide vers Réglages, Temps d'écran la remplace (`risques.md`, R1). Si les données du système sont incohérentes (jour vide, total impossible), la vue le dit au lieu d'afficher le chiffre.
   - Les apps et sites choisis dans le module Regard n'y figurent jamais hors de l'espace discret.
-- **Nulle part ailleurs** : ni écran « Ton mois », ni widget, ni écran verrouillé, ni cordée, ni carte de partage, ni texte de notification chiffré. Le contrat d'Apple interdit de partager les données d'usage obtenues par Temps d'écran (DPLA, 3.3.3(P)) ; l'information « budget utilisé » en fait partie.
+- **Nulle part ailleurs** : ni écran « Ton mois », ni widget, ni écran verrouillé, ni cordée, ni carte de partage, ni texte de notification chiffré, ni coffre du compte, même chiffré (section 16.4). Le contrat d'Apple interdit de partager les données d'usage obtenues par Temps d'écran (DPLA, 3.3.3(P)) ; l'information « budget utilisé » en fait partie.
 
 **Limites du téléphone.** Un écran d'aide, « Ajouter une limite du téléphone », donne les étapes pour les limites d'apps d'iOS et le Bien-être numérique d'Android. Aucun lien direct vers ces réglages n'est public : le guide est un pas-à-pas en texte et en captures. Il dit honnêtement que, sur iOS, une limite d'app peut être ignorée d'un geste ; un code Temps d'écran gardé par un proche (mode Confiance, section 5.10) peut l'empêcher, ce qu'Apple ne documente pas clairement (à vérifier au prototype).
 
@@ -659,12 +666,71 @@ Le 4 décembre 2026, le décideur a demandé que le temps d'écran entre dans le
 | EX-BUD-01 | Le budget ne change l'état d'aucune fenêtre ni les trente carreaux. | Utiliser tout le budget pendant une fenêtre : fenêtre toujours en cours, aucun écart, carreaux inchangés. |
 | EX-BUD-02 | « Prolonger » reste toujours disponible ; la séance s'ouvre après l'attente de 2 minutes. | Toucher « Prolonger » : rien à 1 min 50 ; séance ouverte à 2 min, de 15 min. |
 | EX-BUD-03 | Aucun chiffre de temps d'écran n'apparaît sur l'accueil (hors la ligne fixe du budget choisi), l'écran « Ton mois », le widget, l'écran verrouillé, la cordée, les cartes de partage ni dans une notification. | Revue des écrans et des chaînes. |
-| EX-BUD-04 | Aucune donnée de temps d'écran, ni l'information « budget utilisé », ne quitte l'appareil. | Capture du trafic sur 7 jours avec le budget actif. |
+| EX-BUD-04 | Aucune donnée de temps d'écran, ni l'information « budget utilisé », ne quitte l'appareil. Le compte n'y change rien (D-20) : seul le budget choisi, qui est un réglage, part chiffré dans le coffre. | Capture du trafic sur 7 jours avec le budget actif. Build de test qui écrit le contenu des blocs du coffre avant chiffrement : aucune minute d'usage, aucun « budget utilisé », aucune fausse alerte. |
 | EX-BUD-05 | « Ce chiffre me semble faux » lève le bouclier du budget pour la journée en moins de 2 secondes. | Chronométrer sur un iPhone et un Android. |
 | EX-BUD-06 | Sur iOS, l'app ne lit aucune minute d'usage en V1 ; la vue détaillée vient de l'extension Report. | Revue du code : aucun appel à `activityData`. |
 | EX-BUD-07 | Les apps et sites du module Regard n'apparaissent pas dans « Mon temps d'écran » hors de l'espace discret. | Choisir un site dans Regard : absent de la vue ouverte depuis l'accueil. |
 | EX-BUD-08 | Le bouclier du budget se lève au début de la journée suivante, même si l'app n'a pas été ouverte. | Utiliser le budget, ne plus ouvrir l'app, verrou des prières désactivé pour le test : bouclier du budget levé à Maghrib (ou minuit). |
 | EX-BUD-09 | Aucun texte ne parle de budget raté, dépassé ou d'échec. | Grille de vocabulaire en CI. |
+
+### 7.9 Discrétion : rien de visible sur le porno ni l'alcool
+
+Précision du porteur, le 14 décembre 2026, mot pour mot : « On n'est pas obligé de parler de porno ou d'alcool » ; « Ou alors c'est chiffré trouve le bon moyen » **[D-20]**. Ce cahier applique les deux : les données partent chiffrées (section 16.4), et rien de visible hors de l'espace discret ne parle de porno ni d'alcool. La règle vaut depuis ce jour. Les libellés ci-dessous sont proposés, à trancher.
+
+Les modules Alcool et Regard restent dans l'app. Les retirer serait une décision produit, qui n'a pas été prise (à trancher, Q28). Recommandation de la conception : ne pas les retirer, sauf si Apple refuse au titre de la règle 5.1.1(ix) ou de la classification.
+
+**Dans l'app (proposé, à trancher, Q13).**
+- **Écran 14.** Les lignes « L'alcool » et « Garder mon regard » deviennent une seule ligne : « Une habitude discrète », avec « 18 ans et plus, derrière Face ID » (EN : « A private habit », « 18+, behind Face ID »). Elle n'apparaît que pour les 18 ans et plus. La toucher demande Face ID, puis ouvre le choix dans l'espace discret.
+- **Dans l'espace discret**, chaque module est décrit en clair : la personne doit savoir ce qu'elle choisit. Noms par défaut, que l'on peut changer : « Mon cap » (Regard) et « Mon choix » (Alcool) ; EN « My course », « My choice ». Icônes géométriques, sans verre ni œil.
+- **Bouclier** d'une app ou d'un site choisi dans un module discret : « En pause pour l'instant. » (EN : « Paused for now. »).
+- **Notifications** locales et neutres ; rien pour l'espace discret par défaut (EX-NOT-02, EX-NOT-03).
+- **Widgets, Spotlight, Siri, Centre de contrôle** : jamais un nom de module (à vérifier pour Spotlight et Siri).
+- **Sélecteur d'apps** : l'espace discret est masqué avant la capture d'iOS ([Apple](https://developer.apple.com/documentation/uikit/preparing-your-ui-to-run-in-the-background)) ; `FLAG_SECURE` sur ses écrans Android ([Android](https://developer.android.com/security/fraud-prevention/activities)).
+- **Lignes d'aide** des modules discrets, hors de l'espace discret (Stop, « Besoin d'aide maintenant ») : le numéro s'affiche avec « Ligne d'aide gratuite et anonyme », sans le nom du service.
+
+**L'écran 16 « Sécurité alcool » reste.** Il protège : il demande un avis médical avant un arrêt brutal. On l'atteint de deux façons, sans que le mot paraisse ailleurs :
+1. dans l'espace discret, automatiquement quand on active le module, après le repérage (EX-HAB-01) ;
+2. depuis « Besoin d'aide maintenant », par une ligne neutre : « Arrêter d'un coup peut être risqué : lire avant » (EN : « Stopping all at once can be risky: read first »). Elle ouvre l'écran 16 sans compte, sans Face ID, sans réseau (section 17). La sécurité passe d'abord.
+
+Le mot n'apparaît qu'une fois que la personne a choisi d'ouvrir cet écran. **[Relecture : addictologue]**
+
+**Hors de l'app.**
+
+| Endroit | Règle |
+|---|---|
+| Nom | « Deen4parents » ne nomme aucune habitude (D-4). |
+| Sous-titre (App Store) | « Ramadan, prière et écrans » ; EN « Ramadan, prayer and screens » (proposé, à trancher, Q27). |
+| Mots-clés | prière, temps d'écran, bloquer des apps, ramadan, habitudes, tabac, concentration. Aucun mot sur le porno ni l'alcool. Coût : l'app ne sortira pas sur une recherche « bloqueur porno » (proposé, à trancher, Q14). |
+| Description | Première ligne : « Pour tes propres habitudes, jamais pour surveiller quelqu'un. » En bas, une phrase neutre : « Un espace discret, protégé par Face ID et réservé aux 18 ans et plus, pour les habitudes que tu gardes pour toi. » (EN : « A private space, locked with Face ID and for 18+ only, for the habits you keep to yourself. ») (proposé, à trancher, Q14) |
+| Captures | Écrans 01, 02, 05, 09, 10, 11. Jamais l'écran 14 dans sa forme d'avant le 14 décembre 2026, ni l'écran 16, ni l'espace discret ouvert. |
+| Achats | « Pass 60 jours » (EN « 60-day Pass »), identifiant `pass_60j` ; plus tard « Accès complet ». Descriptions sans habitude (section 19). |
+| Courriels | Expéditeur « Deen4parents ». Objet « Code de connexion ». Texte impersonnel, sans « tu » ni « vous », car il peut s'afficher dans une boîte partagée : « Code de connexion : 482 913. Valable une fois, pendant 15 minutes. Demande inattendue ? Ce message peut être ignoré. » Pas d'image chargée à distance, pas de texte d'aperçu caché, pas de suivi. Aucun courriel ne parle de la clé de secours. Mêmes règles pour « Compte supprimé » et l'avis aux comptes inactifs (section 16.4). |
+| Classification | Réponses honnêtes aux questionnaires d'Apple et de Google (section 20). La fiche affichera une mention générique « alcool, tabac ou drogues » : le module Tabac, visible, suffit à l'imposer. Elle ne nomme ni le porno ni un module. On ne l'évite pas sans mentir. |
+| Page web de suppression, politique de confidentialité, page « Ce que nous ne faisons pas » | Textes neutres. La politique dit qu'un espace discret existe, sans nommer ses habitudes. **[Relecture : juriste]** |
+| Serveur | Aucun mot de la liste ci-dessous dans ce que le serveur peut lire (EX-DIS-04). Aucune preuve de consentement par module (EX-CPT-17). |
+| Fichier de configuration public | Le même pour tous, téléchargé sans session : il ne dit rien de la personne. Mais il est public et porte l'annuaire (section 17), donc le nom « Alcool Info Service ». Proposé : des identifiants neutres et les numéros dans le fichier ; les noms des services restent dans l'app (à trancher). |
+
+**Mots surveillés** (liste à valider) : alcool, alcohol, porno, porn, regard, gaze, nudité, nudity, sexe. Dans le code, les deux modules portent des noms internes neutres : `discret_a` (Regard) et `discret_b` (Alcool) (proposé).
+
+**Les notes de revue disent tout.** Apple (règle 2.3.1) et Google (« Deceptive Behavior », [Google](https://support.google.com/googleplay/android-developer/answer/9888077)) interdisent les fonctions cachées. Les notes de revue, que seuls les examinateurs lisent, décrivent en clair les modules Alcool et Regard, le seuil de 18 ans et l'espace discret. Ne pas montrer ces modules en vitrine n'est pas tromper, tant que rien n'est faux. Les taire aux examinateurs le serait.
+
+**Les limites, dites honnêtement.**
+- La classification affiche une mention générique « alcool, tabac ou drogues ».
+- Le binaire de l'app contient les textes de l'espace discret : qui décompresse l'app peut les lire. Les cacher ferait une fonction cachée (règle 2.3.1) : on ne le fait pas.
+- Si l'achat passe par le moyen de paiement de l'organisateur d'une famille Apple ou Google, celui-ci reçoit le reçu « Deen4parents, Pass 60 jours » ([Apple](https://support.apple.com/en-ie/108774)). Le nom reste neutre.
+- L'expéditeur « Deen4parents » se voit dans une boîte partagée : il dit qu'un compte existe, rien de plus.
+- Google Play demande que toutes les fonctions soient « clear and documented in your store listing » ([Google](https://support.google.com/googleplay/android-developer/answer/9888077)). Si la phrase neutre ne suffit pas, il faudra nommer ces habitudes une fois, en mots sobres, dans la description complète : décision du porteur.
+
+| ID | Exigence | Test |
+|---|---|---|
+| EX-DIS-01 | Aucun texte public ne nomme le porno ni l'alcool : nom, sous-titre, mots-clés, description, captures, notes de version, site, politique de confidentialité, page « Ce que nous ne faisons pas », page de suppression. Seule reste la mention générique de la classification, imposée par les stores. | Recherche automatique des mots surveillés dans les fichiers des fiches et du site, en CI ; revue des captures avant chaque soumission. |
+| EX-DIS-02 | Les achats ont un nom, un identifiant et une description neutres. | Revue des fiches d'achat dans App Store Connect et la console Play : aucun mot surveillé. |
+| EX-DIS-03 | Les courriels du compte sont neutres et impersonnels : ni « tu » ni « vous », aucune habitude, aucun module, aucune prière nommés ; ni image chargée à distance, ni suivi des ouvertures et des clics ; aucun ne parle de la clé de secours. | Revue des modèles. Ouverture d'un courriel de test : aucune requête vers un serveur d'images ou de suivi. |
+| EX-DIS-04 | Aucun mot surveillé dans ce que le serveur ou le système peut lire : tables, colonnes, valeurs, chemins d'API, fonctions, identifiants de produits, liens profonds, identifiants d'extensions et de groupes d'apps, catégories de notifications, modèles de courriels, fichiers des fiches. | Test en CI qui cherche les mots surveillés dans ces fichiers et fait échouer le build. |
+| EX-DIS-05 | Hors de l'espace discret, les lignes d'aide des modules discrets s'affichent avec un libellé neutre, sans le nom du service. | Activer le module Alcool, lancer un Stop, choisir « Toujours là » : le numéro porte « Ligne d'aide gratuite et anonyme ». |
+| EX-DIS-06 | Depuis « Besoin d'aide maintenant », une ligne neutre ouvre l'écran 16 en un geste, sans compte, sans Face ID et sans réseau. | Mode avion, déconnecté, espace discret jamais ouvert : la ligne ouvre l'écran 16. |
+| EX-DIS-07 | L'espace discret est masqué dans le sélecteur d'apps et protégé contre les captures ; widgets, Spotlight, Siri et Centre de contrôle ne montrent jamais un nom de module. | Ouvrir l'espace discret, passer au sélecteur d'apps : aperçu masqué. Capture d'écran sur Android : refusée. Recherche Spotlight du nom d'un module : aucun résultat. |
+| EX-DIS-08 | Les notes de revue d'Apple et de Google décrivent en clair les modules discrets, le seuil de 18 ans et l'espace discret. | Revue des notes avant chaque soumission. |
 
 ## 8. Après un écart (écran 04)
 
@@ -745,7 +811,7 @@ Si le Ramadan compte 29 jours, le jour où s'affiche la leçon 30 reste à fixer
 |---|---|
 | Plan si-alors | Deux listes déroulantes, déclencheur et action, avec une saisie libre possible. Trois plans actifs au plus. |
 | WOOP | Quatre champs courts : souhait, meilleur résultat, obstacle intérieur, plan. Disponible à J−5, J14, puis chaque semaine en Chawwal. |
-| Scène future | Texte libre ou note vocale de 60 secondes au plus, stockée sur l'appareil. Rejouée sur demande dans Stop, étape 2. |
+| Scène future | Texte libre ou note vocale de 60 secondes au plus, stockée sur l'appareil. Rejouée sur demande dans Stop, étape 2. Depuis D-20, le texte part aussi, chiffré, dans le coffre du compte ; la note vocale reste sur l'appareil en V1 (section 16.4 ; proposé, à trancher, Q5). |
 | Plan Chawwal | Trois plans si-alors pour : le matin de l'Aïd, la première soirée libre, le premier écart. |
 | Phrase de valeurs | Une phrase écrite à froid, reprise dans le Stop. |
 
@@ -761,9 +827,11 @@ Si le Ramadan compte 29 jours, le jour où s'affiche la leçon 30 reste à fixer
 ### 10.1 La cordée (écran 11)
 
 - **Composition.** Elle réunit de **5 à 12 personnes**, sur invitation par lien.
+  - Depuis D-20, une personne invitée installe l'app, répond à la question d'âge et crée son compte avant de rejoindre la cordée. Ce parcours est à dessiner. La clé de la cordée reste dans le lien, comme plus bas.
   - Elle ne s'active qu'à partir de 5 membres : « Actif : il fallait 5 membres, vous êtes 6. » Dans un groupe plus petit, un total suffirait à deviner qui n'a pas tenu.
   - Chaque membre choisit un pseudonyme, et seules les initiales s'affichent.
   - Le pseudonyme et les réponses circulent **chiffrés de bout en bout**. La clé de la cordée voyage dans le lien d'invitation, dans la partie que le navigateur n'envoie pas au serveur. Le serveur ne stocke que des messages chiffrés, rattachés à un jeton aléatoire propre à la cordée, jamais à un appareil ou à une personne. Ce sont les téléphones des membres qui comptent les réponses (voir `architecture.md`).
+  - Le compte ne change pas ce canal (D-20). Les requêtes de la cordée ne portent ni jeton de session ni identifiant de compte, et les tables de la cordée n'en contiennent aucun (EX-CPT-19). Seules les clés des cordées rejointes sont gardées dans le coffre chiffré du compte, pour les retrouver sur un nouveau téléphone (section 16.4).
 - **Widget de la cordée.** Un widget d'écran d'accueil affiche « 5 sur 6 ont tenu la nuit » et l'engagement du soir. C'est le geste montrable du produit, sur le modèle de Locket. Le widget n'affiche ni les initiales, ni l'habitude de l'utilisateur.
   - Rejoindre une cordée demande une case de consentement non précochée.
 - **Engagement.** La cordée tient **un engagement commun**, choisi parmi des modèles qui portent seulement sur le téléphone :
@@ -777,7 +845,7 @@ Si le Ramadan compte 29 jours, le jour où s'affiche la leçon 30 reste à fixer
   - Jamais qui.
   - Jamais ce que chacun combat par ailleurs.
 - **Encourager** envoie à tous un message fixe, choisi dans une liste : « Courage pour ce soir », « On tient ensemble ». La V1 n'a ni discussion libre ni photo.
-- **Quitter la cordée** efface l'appartenance sur le téléphone tout de suite, et sur le serveur sous 24 heures.
+- **Quitter la cordée** efface l'appartenance sur le téléphone tout de suite, sur le serveur sous 24 heures, et dans le coffre du compte au prochain envoi.
 - **Fin de la cordée.** Elle s'efface 30 jours après la fin de Chawwal, ou plus tôt si le dernier membre la quitte.
 
 ### 10.2 Le binôme
@@ -792,7 +860,7 @@ Une personne de confiance, hors de l'app. L'app ne lui envoie rien d'elle-même.
 | ID | Exigence | Test |
 |---|---|---|
 | EX-CER-01 | Une cordée de moins de 5 membres n'affiche aucun résultat. | Cordée de 4 : l'écran indique « il faut 5 membres ». |
-| EX-CER-02 | Le serveur ne reçoit que des messages chiffrés, accompagnés d'un jeton aléatoire propre à la cordée (sans lien avec l'appareil ni avec la personne), et ne détient jamais la clé de la cordée. | Capture du trafic réseau pendant une semaine de test ; revue du schéma de la base ; tentative de lecture des messages depuis le serveur : impossible. |
+| EX-CER-02 | Le serveur ne reçoit que des messages chiffrés, accompagnés d'un jeton aléatoire propre à la cordée (sans lien avec l'appareil ni avec la personne), et ne détient jamais la clé de la cordée. | Capture du trafic réseau pendant une semaine de test ; revue du schéma de la base ; tentative de lecture des messages depuis le serveur : impossible. Depuis D-20 : aucune requête de la cordée ne porte de jeton de session ni d'identifiant de compte (EX-CPT-19). |
 | EX-CER-05 | Rejoindre une cordée exige une case de consentement non précochée ; quitter se fait en 2 gestes ; les messages du membre sont purgés du serveur sous 24 heures. | Test de l'interface et vérification côté serveur. |
 | EX-CER-03 | L'interface n'indique jamais quel membre a tenu ou non l'engagement. | Revue de l'écran 11 et de ses états. |
 | EX-CER-04 | Les engagements de cordée ne portent que sur le téléphone. | La liste des modèles ne contient aucune autre habitude. |
@@ -837,10 +905,10 @@ Les planches validées sont dans `design/`, en 390 × 844 points. Les textes ci-
 | 10 | Carte de l'Aïd | Voir section 11. | 11 |
 | 11 | Cordée | Initiales, engagement, état d'activation, résultat de la nuit, sept derniers jours, « La cordée voit combien ont tenu, jamais qui », boutons « Encourager » et « Inviter ». | 10 |
 | 12 | Leçon du jour | Question de rappel, idée, mot arabe, phrase à transmettre, « Écrire à Sara ». | 9.2 |
-| 13 | Accueil 1/6 | « Cinq nouveaux départs par jour. » Carreau légendé. | 4 |
-| 14 | Accueil 3/6 | Choix des habitudes. | 7.1 |
+| 13 | Accueil 1/7 | « Cinq nouveaux départs par jour. » Carreau légendé. L'accueil comptait 6 étapes jusqu'au 14 décembre 2026 ; l'étape « Ton compte » s'ajoute avec D-20 (section 12.2). | 4, 16.4 |
+| 14 | Accueil 4/7 | Choix des habitudes. Les deux modules discrets y deviennent une seule ligne neutre, « Une habitude discrète » (section 7.9 ; proposé, à trancher). | 7.1, 7.9 |
 | 15 | Réglages du verrou | Niveaux, description, règle d'assouplissement, prières, horaires avec méthode, apps toujours ouvertes. | 5 |
-| 16 | Sécurité alcool | Voir section 7.4. | 7.4 |
+| 16 | Sécurité alcool | Voir section 7.4. S'ouvre depuis l'espace discret, et depuis « Besoin d'aide maintenant » par une ligne neutre (section 7.9). Jamais en capture des stores. | 7.4, 7.9, 17 |
 
 ### 12.2 Écrans décrits, non dessinés
 
@@ -848,14 +916,21 @@ L'agent codeur les construit avec les composants des planches existantes. Aucun 
 
 | Écran | Contenu |
 |---|---|
-| Accueil 2/6 : lieu et méthode | Ville ou localisation ; « Quelle mosquée ou quelle méthode suis-tu ? » ; école d'Asr ; autorité de référence. Texte d'aide sur l'écart des méthodes. |
-| Accueil 4/6 : Temps d'écran | Explication en trois phrases, puis demande d'autorisation du système. Sélecteur d'apps et de sites à risque, avec un rappel de choisir aussi les sites. Sur iOS, ensuite, les apps toujours ouvertes (section 5.7) : choix de Messages et Plans, puis « Deen4kids est sur ce téléphone ? Ajoute-la : elle restera toujours ouverte. » avec le bouton « Ajouter Deen4kids ». Mention : « Tu pourras tout désactiver à tout moment. » |
-| Accueil 5/6 : verrou | Version simplifiée de l'écran 15 ; possibilité de passer. |
-| Accueil 6/6 : ton geste Stop | Ajouter le contrôle au Centre de contrôle (animation), bouton Action si disponible, autorisation des notifications. |
-| Âge | Une question à l'accueil : « Quel âge as-tu ? » Tranches : moins de 16 ans, 16-17 ans, 18 ans et plus. « Moins de 16 ans » affiche : « Deen4grands est réservé aux 16 ans et plus. Parles-en à un adulte de confiance si une habitude te pèse. » L'app s'arrête là et ne stocke rien. Effets des autres tranches : sections 2 et 7.5. |
+| Accueil 2/7 : ton compte | Juste après la question d'âge, jamais avant **[D-20]**. Quatre écrans, dans cet ordre : « Ce que ton compte garde », « Ton adresse », « Code reçu », « Ta clé de secours ». Ordre de l'accueil en 7 étapes et place du compte (deuxième ou dernière étape) : proposés, à trancher. Section 16.4. |
+| Ce que ton compte garde | Consentement explicite, avant tout envoi. « En clair, pour te connecter et reconnaître ton Pass : ton adresse et ton Pass. » « Chiffré sur ce téléphone avant de partir : tout le reste. Personne d'autre ne peut le lire, pas même nous. » « Jamais envoyé : Temps d'écran, verrou du jour, position exacte. » Puis la phrase sur la perte totale (section 16.4). Case non cochée : « J'accepte que mes données, chiffrées, soient gardées avec mon compte. » Refuser arrête l'accueil ; « Besoin d'aide maintenant » reste ouvert. **[Relecture : juriste]** |
+| Ton adresse | Titre « Crée ton compte. » ; « Il garde tes réglages et tes mois, chiffrés. » ; champ « Adresse e-mail » ; « Choisis une adresse que toi seul lis. » ; bouton « Recevoir un code » ; « J'ai déjà un compte » ; lien vers la politique de confidentialité. |
+| Code reçu | Six cases, collage automatique ; « Renvoyer le code » après 60 secondes ; « Changer d'adresse » ; états : code expiré, pas de réseau. |
+| Ta clé de secours | La clé (26 caractères) et son QR code ; « Enregistrer dans Mots de passe », « Copier », « Je l'ai notée » ; la phrase sur la perte totale. Obligatoire si aucune copie chiffrée du système n'est active ; sinon « Plus tard », avec un rappel hors Stop, hors écart, hors espace discret (proposé, à trancher, Q7). |
+| Retrouver tes données | Nouveau téléphone, après « J'ai déjà un compte » et le code. « C'est fait. » si la clé arrive seule ; sinon « Depuis mon ancien téléphone », « Avec ma clé de secours », « Repartir de zéro ». Puis « Choisis à nouveau les apps à mettre en pause. » Section 16.4. |
+| Ajouter ce téléphone | Sur l'ancien téléphone : un QR code et un décompte de 10 minutes. Peut passer en 1.1 si le temps manque. |
+| Accueil 3/7 : lieu et méthode | Ville ou localisation ; « Quelle mosquée ou quelle méthode suis-tu ? » ; école d'Asr ; autorité de référence. Texte d'aide sur l'écart des méthodes. |
+| Accueil 5/7 : Temps d'écran | Explication en trois phrases, puis demande d'autorisation du système. Sélecteur d'apps et de sites à risque, avec un rappel de choisir aussi les sites. Sur iOS, ensuite, les apps toujours ouvertes (section 5.7) : choix de Messages et Plans, puis « Deen4kids est sur ce téléphone ? Ajoute-la : elle restera toujours ouverte. » avec le bouton « Ajouter Deen4kids ». Mention : « Tu pourras tout désactiver à tout moment. » |
+| Accueil 6/7 : verrou | Version simplifiée de l'écran 15 ; possibilité de passer. |
+| Accueil 7/7 : ton geste Stop | Ajouter le contrôle au Centre de contrôle (animation), bouton Action si disponible, autorisation des notifications. |
+| Âge | Une question à l'accueil : « Quel âge as-tu ? » Tranches : moins de 16 ans, 16-17 ans, 18 ans et plus. « Moins de 16 ans » affiche : « Deen4grands est réservé aux 16 ans et plus. Parles-en à un adulte de confiance si une habitude te pèse. » L'app s'arrête là et ne stocke rien. Effets des autres tranches : sections 2 et 7.5. Cette question vient avant toute demande d'adresse : avant 16 ans, aucune adresse n'est demandée et rien n'est envoyé (EX-CPT-01). Seule la tranche est gardée, dans le coffre chiffré, jamais la date de naissance : le serveur ne connaît pas l'âge. |
 | Verrou de l'app | Option des réglages : ouvrir Deen4grands demande Face ID, Touch ID ou le code. Option d'icône neutre parmi les icônes de remplacement d'iOS et d'Android. |
 | Pause | Un interrupteur, une phrase, l'option « garder mes habitudes en cours », l'option « compter les jeûnes à rattraper ». |
-| Espace discret | Authentification, liste des modules discrets, compte propre à chaque module, carte d'urgence, réglage « compter dans mon mois ». |
+| Espace discret | Authentification, liste des modules discrets, compte propre à chaque module, carte d'urgence, réglage « compter dans mon mois ». Avant la première ouverture sur un téléphone : « J'ai 18 ans ou plus », puis Face ID. Noms par défaut neutres et renommables (section 7.9). « Effacer l'espace discret » (section 16.4). |
 | Accueil du module Regard | Trois questions (section 7.5), choix du nom du module, filtre web. |
 | Dépistage alcool | Une question par écran, barre de progression, « Pourquoi cette question ? » |
 | Aide immédiate | Voir section 17. |
@@ -865,10 +940,13 @@ L'agent codeur les construit avec les composants des planches existantes. Aucun 
 | Budget du jour | Proposé après la ligne de base, puis dans Réglages. La ligne de base, la suggestion et son calcul en une phrase, le choix par pas de 5 minutes. Rappel : « Ce n'est pas un écart si tu l'utilises en entier. » Désactiver en un geste. Section 7.8. |
 | Mon temps d'écran | Voir section 7.8. Ouvert depuis la carte Défilement et le bilan du vendredi. |
 | Ajouter une limite du téléphone | Pas-à-pas en texte et en captures, pour iOS et pour Android. Section 7.8. |
-| Réglages | Verrou, apps à risque, apps toujours ouvertes, seuil tunnel, budget du jour, heures calmes, notifications, alarmes, mode voyage, option ja'farite, vendredi, autorité de référence et décalage d'un jour du début d'un mois (section 5.9), mode Confiance, langue, données. |
+| Réglages | Verrou, apps à risque, apps toujours ouvertes, seuil tunnel, budget du jour, heures calmes, notifications, alarmes, mode voyage, option ja'farite, vendredi, autorité de référence et décalage d'un jour du début d'un mois (section 5.9), mode Confiance, langue, données, compte (renvoi vers Mon compte). |
 | « Mes apps restent bloquées » | Accessible depuis Réglages et depuis la FAQ. Lève tous les boucliers et arrête toutes les surveillances. Confirmation en un geste. |
-| Mes données | Exporter (fichier chiffré par une phrase choisie), Tout effacer (confirmation), tableau exact de ce qui quitte le téléphone (cordée seulement). Aucun indicateur d'usage n'est envoyé (section 18). |
-| Ce que nous ne faisons pas | Page publique, aussi dans l'app : pas de compte obligatoire, pas de publicité, pas de traceur, pas de vente de données, pas de localisation envoyée, pas de vérification de la prière. Rappel factuel des affaires de revente de données de localisation par des apps musulmanes (2020 et 2021), sans nommer d'app ni d'éditeur. **[Relecture : juriste]** |
+| Moi | Onglet 4, porte du compte. Mon compte, Mes données, Gérer mes achats, Besoin d'aide maintenant, Réglages, mention « ne remplace pas un avis médical » (EX-CNF-02). |
+| Mon compte | Adresse masquée (a•••@exemple.fr), Pass, « Restaurer mes achats », « Ajouter un téléphone », « Changer ma clé de secours », « Se déconnecter » (« Ton verrou continue de marcher. »), « Supprimer mon compte ». C'est le seul endroit, avec l'accueil, où l'app demande un code (EX-CPT-18). Section 16.4. |
+| Supprimer mon compte | Ce qui est effacé (serveur et téléphone, cordées quittées, boucliers levés) ; le délai des sauvegardes du serveur (7 jours) ; le Pass, géré chez Apple ou Google, avec le lien vers la bonne page ; une confirmation (code ou Face ID du téléphone). Ni courriel, ni support. Section 16.4. |
+| Mes données | Trois listes : chiffré sur notre serveur ; lisible sur notre serveur (adresse, Pass, dates) ; jamais envoyé (section 16.2). Exporter : fichier lisible (après Face ID ou le code du téléphone) ou fichier chiffré par une phrase choisie. « Effacer ce téléphone » et « Effacer l'espace discret », chacun avec confirmation. Aucun indicateur d'usage n'est envoyé (section 18). Jusqu'au 14 décembre 2026, l'écran proposait « Tout effacer » et un tableau « cordée seulement » : ce n'est plus vrai depuis D-20. |
+| Ce que nous ne faisons pas | Page publique, aussi dans l'app. Texte proposé, à trancher : « Pas de publicité. Pas de traceur. Pas de vente de données. Pas de vérification de la prière. Nous ne pouvons pas lire ce que tu notes : c'est chiffré sur ton téléphone avant de partir. Ta position exacte et tes données de Temps d'écran ne quittent jamais ton téléphone. Nous ne t'écrivons que pour ton compte, jamais pour te vendre quelque chose. » La page dit aussi pourquoi un compte est demandé : « Il garde ton adresse, ton Pass et une copie chiffrée de tes données, pour que tu les retrouves sur un nouveau téléphone et, plus tard, pour un Pass commun avec Deen4kids. » Jusqu'au 14 décembre 2026, la page disait aussi « pas de compte obligatoire » et « pas de localisation envoyée ». La première phrase est fausse depuis D-20. La seconde reste vraie pour la position exacte, pas pour le nom de la ville, qui part chiffré (Q6). « Pas de traceur » est à vérifier avec les bibliothèques retenues. Rappel factuel des affaires de revente de données de localisation par des apps musulmanes (2020 et 2021), sans nommer d'app ni d'éditeur. Aucun mot sur le porno ni l'alcool (EX-DIS-01). **[Relecture : juriste]** |
 | Abonnement | Voir section 19. |
 
 ## 13. Notifications et alarmes
@@ -923,7 +1001,7 @@ L'agent codeur les construit avec les composants des planches existantes. Aucun 
   Les textes contestés (Tirmidhi 2499, « le premier regard ») ne sont pas utilisés en V1.
 - **Le Coran n'est pas un mot de passe** : aucun déverrouillage n'est conditionné à une lecture ou à une récitation.
 - **Aucun rituel inventé** : pas de « dis X fois pour déverrouiller », pas d'invocation propre à l'app.
-- **Aucun classement, badge ni compteur d'actes d'adoration.** L'app ne garde aucun historique des prières déclarées : l'état du verrou du jour s'efface à Fajr le lendemain.
+- **Aucun classement, badge ni compteur d'actes d'adoration.** L'app ne garde aucun historique des prières déclarées : l'état du verrou du jour s'efface à Fajr le lendemain. Il ne part jamais avec le compte, même chiffré : les sauvegardes du serveur garderaient des jours passés (section 16.4).
 - **Pas de position d'école.** L'app écrit « selon la majorité… ; selon l'école hanafite… ». Elle ne contient aucun contenu propre à un courant.
 - **Licences** :
   - texte arabe du Coran : Tanzil, sans modification, avec mention et lien ;
@@ -935,7 +1013,7 @@ L'agent codeur les construit avec les composants des planches existantes. Aucun 
 |---|---|---|
 | EX-REL-01 | Une entrée du corpus sans relecteur ni date de relecture ne s'affiche pas. | Retirer le relecteur d'une entrée : elle disparaît de la leçon qui la cite. |
 | EX-REL-02 | Aucun texte de la liste interdite n'est présent dans le dépôt. | Recherche automatique sur les références et les incipits, en CI. |
-| EX-REL-03 | L'app ne stocke aucun historique de prière au-delà du jour en cours. | Inspection du stockage après une semaine d'usage : aucune donnée de prière antérieure à hier. |
+| EX-REL-03 | L'app ne stocke aucun historique de prière au-delà du jour en cours. | Inspection du stockage après une semaine d'usage : aucune donnée de prière antérieure à hier. Build de test qui écrit le contenu des blocs du coffre avant chiffrement : aucun état du verrou, aucune prière déclarée. |
 
 ## 15. Ton et langage
 
@@ -956,52 +1034,210 @@ La table complète des « on dit / on évite » est dans `charte.md`.
 
 ### 16.1 Principes
 
-- **Tout reste sur l'appareil**, sauf la cordée, facultative et chiffrée de bout en bout.
-- **Objectif : l'étiquette « Données non collectées »** sur l'App Store, et une déclaration équivalente sur Google Play. Selon Apple, les données traitées seulement sur l'appareil ne sont pas « collectées ». Selon la CNIL, le RGPD ne s'applique pas au logiciel d'une app qui garde les données sur l'appareil, sans connexion extérieure ni service à distance ([recommandation « applications mobiles »](https://www.cnil.fr/sites/cnil/files/2024-09/recommandation-applications-mobiles.pdf), section 3.3). Deen4grands a une cordée : ce cas ne s'applique pas tel quel. Le juriste dit si le noyau local en relève. Sinon, l'AIPD couvre toute l'app. **[Relecture : juriste]**
-- **Pas de compte obligatoire.** Pas de publicité. Aucun kit tiers d'analyse, d'attribution, de publicité ou de rapport de plantage : seuls ceux d'Apple et de Google sont utilisés.
-- **Chiffrement.**
+**Jusqu'au 14 décembre 2026**, les principes étaient : tout reste sur l'appareil, sauf la cordée ; pas de compte obligatoire ; objectif, l'étiquette « Données non collectées ». **Le 14 décembre 2026, le porteur a décidé des comptes obligatoires et de l'envoi des données de l'app sur un serveur [D-20]**, avec la précision rapportée en tête de ce cahier. Les principes deviennent :
+
+- **Un compte pour tous**, créé juste après la question d'âge (section 16.4).
+- **Chiffré avant de partir.** Ce que la personne note part chiffré de bout en bout, avec une clé que l'éditeur n'a pas. Le serveur ne lit que l'adresse, la preuve du consentement, l'état du Pass et des dates. Même l'éditeur ne peut pas savoir quelles habitudes une personne suit. Le moyen (section 16.4) est proposé, à trancher.
+- **Certaines données ne partent jamais, même chiffrées** : Temps d'écran, état du verrou du jour, position exacte, et les autres lignes marquées « non » à la section 16.2 (liste proposée, à trancher, Q5).
+- **La cordée garde son canal à part**, facultatif et chiffré de bout en bout, sans lien avec le compte (section 10.1).
+- **L'étiquette « Données non collectées » n'est plus atteignable** depuis le 14 décembre 2026 : l'adresse, l'identifiant du compte et les achats sont collectés. Nouvel objectif : déclarer exactement ce que le serveur lit, et une rubrique « Data Used to Track You » vide. Chez Apple, « collect » vise des données gardées « in a readable form » ([Apple](https://developer.apple.com/app-store/app-privacy-details/)) : le coffre, illisible, ne devrait pas compter, mais Apple ne dit rien du chiffrement ; la question lui sera posée (Q16). Google n'oblige pas à déclarer les données chiffrées de bout en bout ([Google](https://support.google.com/googleplay/android-developer/answer/10787469)).
+- **Le RGPD s'applique en plein.** Jusqu'au 14 décembre 2026, une piste était qu'un noyau local, sans connexion extérieure, échappe au RGPD ([CNIL, recommandation « applications mobiles »](https://www.cnil.fr/sites/cnil/files/2024-09/recommandation-applications-mobiles.pdf), section 3.3). Elle tombe : les données arrivent chez l'éditeur. Le chiffrement réduit le risque ; il ne lève aucune obligation (section 20). **[Relecture : juriste]**
+- **Pas de publicité.** Aucun kit tiers d'analyse, d'attribution, de publicité ou de rapport de plantage : seuls ceux d'Apple et de Google sont utilisés. Ni Firebase ni Sentry, que Deen4kids utilise.
+- **Chiffrement sur l'appareil.**
   - Les données sensibles sont chiffrées, avec la protection de fichier complète d'iOS.
-  - Elles sont **exclues de la sauvegarde iCloud**.
-  - L'utilisateur peut exporter un fichier chiffré et le restaurer.
-- **Pas de journaux personnels.** Aucune donnée personnelle dans les journaux techniques.
-- **Effacer tout** se fait en un geste et ne laisse rien sur l'appareil ni sur le serveur.
+  - Elles sont **exclues de la sauvegarde iCloud**. Le coffre du compte ne va jamais dans iCloud : seule la clé de compte va dans le trousseau iCloud (règle 5.1.3(ii) d'Apple ; son application à une clé est à vérifier).
+  - L'utilisateur peut exporter un fichier chiffré et le restaurer, ou un fichier lisible (section 16.4).
+- **Pas de journaux personnels.** Aucune donnée personnelle dans les journaux techniques. Les fonctions du serveur journalisent le statut et la durée, jamais le corps des requêtes. Les journaux de la plateforme sont gardés 7 jours ([Supabase](https://supabase.com/docs/guides/platform/logs)).
+- **Effacer.** Trois gestes distincts : « Effacer ce téléphone », « Effacer l'espace discret », « Supprimer mon compte » (section 16.4). Jusqu'au 14 décembre 2026, ce principe disait : « Effacer tout se fait en un geste et ne laisse rien sur l'appareil ni sur le serveur. » Ce n'est plus vrai à la lettre : les sauvegardes du serveur gardent les lignes effacées jusqu'à 7 jours, illisibles pour le coffre, lisibles pour l'adresse.
 
 ### 16.2 Inventaire
 
+Jusqu'au 14 décembre 2026, la dernière colonne disait « non » partout, sauf pour la cordée. Depuis D-20, elle dit pour chaque donnée si elle part, et sous quelle forme : « oui, lisible » (le serveur la lit), « oui, chiffré » (dans le coffre du compte, illisible pour le serveur et l'éditeur ; bloc 0, 1 ou 2, section 16.4), ou « non » (elle ne part jamais, même chiffrée). Les « non » nouveaux sont proposés, à trancher (Q5). Sur le serveur, les sauvegardes quotidiennes gardent toute ligne 7 jours de plus.
+
 | Donnée | Catégorie | Lieu | Durée | Quitte l'appareil |
 |---|---|---|---|---|
-| Ville ou coordonnées arrondies | localisation | appareil | jusqu'à suppression | non |
-| Méthode, école, autorité, décalage du début d'un mois, réponses du soir du 29, option ja'farite | convictions religieuses (art. 9) | appareil | jusqu'à suppression | non |
-| État du verrou du jour | convictions religieuses (art. 9) | appareil, groupe d'apps | effacé à Fajr le lendemain | non |
-| Habitudes choisies | santé ou vie sexuelle (art. 9) | appareil | jusqu'à suppression | non |
-| États des fenêtres | santé (indirect) | appareil | 120 jours, puis agrégés par mois ; le dessin des mois clos est gardé à part (ligne suivante) | non, sauf l'image partagée volontairement |
-| Mois clos (« Mes mois ») : mois et année hégiriens, premier jour retenu, nombre de jours, état de chaque fenêtre de chaque jour, compteurs du mois | santé (indirect) | appareil | jusqu'à suppression (« Tout effacer ») | non, sauf la carte de l'Aïd partagée volontairement |
-| Niveau d'orientation alcool et date | santé (art. 9) | espace discret | jusqu'à suppression | non |
-| Données du module Regard | vie sexuelle (art. 9) | espace discret | jusqu'à suppression | non |
+| Adresse e-mail, identifiant aléatoire du compte, date de création (au jour) | identifiant ; être inscrit révèle sans doute une pratique religieuse (art. 9, probable) | serveur (Paris) ; appareil | vie du compte ; compte inactif : voir RM-CPT (section 16.4) | oui, lisible |
+| Version et date du texte accepté | preuve du consentement | serveur | vie du compte, plus le délai de prescription (à vérifier avec le juriste) | oui, lisible |
+| Droits du Pass : produit au nom neutre, date de fin, plateforme, empreinte de la transaction | financière | serveur ; Apple ou Google | vie du compte ; ensuite ce que la loi impose (à vérifier) | oui, lisible |
+| Adresse IP et type d'appareil des sessions | identifiant technique | serveur (service de connexion, journaux) | 7 jours dans les journaux ; sessions expirées purgées | oui, lisible |
+| Version, palier de taille et semaine de la dernière écriture de chaque bloc du coffre | métadonnée | serveur | vie du compte | oui, lisible |
+| Clé de compte | secret | appareil ; trousseau iCloud ou Block Store, chiffrés de bout en bout par Apple ou Google ; sur le serveur, seulement enveloppée par la clé de secours | vie du compte | jamais en clair |
+| Clé de secours | secret | chez l'utilisateur seulement | — | non |
+| Jeton de session | secret | trousseau `ThisDeviceOnly` (iOS), Keystore (Android) | jusqu'à la déconnexion ; reconnexion après 90 jours sans usage (proposé) | envoyé au seul serveur du compte, jamais synchronisé |
+| Transfert vers un nouveau téléphone | secret chiffré | serveur | 10 minutes, effacé après lecture | oui, chiffré |
+| Nom de la ville choisie | localisation | appareil ; coffre | jusqu'à suppression | oui, chiffré (bloc 0) ; proposé, à trancher (Q6) |
+| Coordonnées arrondies | localisation | appareil | jusqu'à suppression | non |
+| Méthode, école, autorité, décalage du début d'un mois, réponses du soir du 29, option ja'farite | convictions religieuses (art. 9) | appareil ; coffre | jusqu'à suppression | oui, chiffré (blocs 0 et 1) |
+| Réglages : verrou, Stop, friction, mode Confiance activé ou non, langue | donnée ordinaire ; le verrou dit une pratique (art. 9) | appareil ; coffre | jusqu'à suppression | oui, chiffré (bloc 0) |
+| État du verrou du jour | convictions religieuses (art. 9) | appareil, groupe d'apps | effacé à Fajr le lendemain | non (EX-REL-03) |
+| Habitudes choisies | santé ou vie sexuelle (art. 9) | appareil ; coffre | jusqu'à suppression | oui, chiffré (bloc 0 ; habitudes discrètes : bloc 2) |
+| États des fenêtres | santé (indirect) | appareil ; coffre | 120 jours, puis agrégés par mois, sur l'appareil comme dans le coffre ; le dessin des mois clos est gardé à part (ligne suivante) | oui, chiffré (bloc 1) ; et l'image partagée volontairement |
+| Mois clos (« Mes mois ») : mois et année hégiriens, premier jour retenu, nombre de jours, état de chaque fenêtre de chaque jour, compteurs du mois | santé (indirect) | appareil ; coffre | jusqu'à « Supprimer mon compte » | oui, chiffré (bloc 1) ; et la carte de l'Aïd partagée volontairement |
+| Jours de jeûne à rattraper, si l'option de la Pause est active | santé (art. 9) | appareil ; coffre | jusqu'à suppression | oui, chiffré (bloc 0) |
+| Niveau d'orientation alcool et date | santé (art. 9) | espace discret, appareil seulement | jusqu'à suppression | non ; refait sur un nouveau téléphone |
+| Données du module Regard, et des habitudes discrètes | vie sexuelle ou santé (art. 9) | espace discret ; coffre | jusqu'à suppression | oui, chiffré (bloc 2, avec la sous-clé de l'espace discret) |
 | Case « Orienter vite » du module Regard (RM-ORI-02) | vie sexuelle (art. 9), peut-être relative aux infractions (art. 10) | jamais conservée | aucune : elle affiche le message, puis s'efface | non |
-| Plans, phrases, scènes futures, notes vocales | potentiellement santé | appareil | jusqu'à suppression | non |
-| Âge déclaré (tranche) | donnée ordinaire | appareil | jusqu'à suppression | non |
-| Ligne de base, budget du jour, jours dans le budget, fausses alertes signalées | usage de l'appareil | appareil | jusqu'à suppression | non |
+| Plans, phrases, scènes futures en texte, leçons vues | potentiellement santé | appareil ; coffre | jusqu'à suppression | oui, chiffré (bloc 1) |
+| Notes vocales | potentiellement santé | appareil | jusqu'à suppression | non en V1 |
+| Âge déclaré (tranche) | donnée ordinaire | appareil ; coffre | jusqu'à suppression | oui, chiffré (bloc 0) : le serveur ne connaît pas l'âge |
+| Budget du jour choisi | réglage | appareil ; coffre | jusqu'à suppression | oui, chiffré (bloc 0) |
+| Ligne de base, jours dans le budget, fausses alertes signalées | usage de l'appareil, données Temps d'écran (contrat Apple) | appareil | jusqu'à suppression | non (EX-BUD-04) |
 | Budget utilisé aujourd'hui (oui ou non) | usage de l'appareil, données Temps d'écran (contrat Apple) | appareil, groupe d'apps | effacé au début de la journée suivante | non |
 | Temps d'écran détaillé, iOS | usage de l'appareil | système iOS ; affiché par l'extension Report, jamais lu par l'app | selon iOS | non |
 | Minutes d'usage par app et par fenêtre, Android | usage de l'appareil | appareil, exclu de la sauvegarde | 40 jours | non |
-| Cordée : identifiant de la cordée, jeton aléatoire du membre, messages chiffrés (pseudonyme, réponse à l'engagement) | illisible par l'éditeur | serveur dans l'UE | 30 jours après la fin de Chawwal, ou 24 heures après le départ du membre | oui, chiffré de bout en bout |
-| Fichier de configuration public (premier jour de chaque mois hégirien selon chaque autorité, Ramadan et Aïd compris ; annuaire ; interrupteurs de sécurité) | aucune donnée personnelle | téléchargé depuis un hébergement statique, sans journal d'accès conservé par l'éditeur ; journaux de l'hébergeur à vérifier | — | requête sans donnée personnelle |
-| Achats | financière | Apple ou Google | selon le store | chez Apple ou Google seulement |
+| Jetons d'apps et autorisation Family Controls | technique | appareil | tant que l'autorisation dure | non : on rechoisit ses apps sur un nouveau téléphone |
+| Cordée : identifiant de la cordée, jeton aléatoire du membre, messages chiffrés (pseudonyme, réponse à l'engagement) | illisible par l'éditeur | serveur dans l'UE | 30 jours après la fin de Chawwal, ou 24 heures après le départ du membre | oui, chiffré de bout en bout, sans lien avec le compte |
+| Clés des cordées rejointes | secret | appareil ; coffre | jusqu'au départ de la cordée | oui, chiffré (bloc 0) |
+| Fichier de configuration public (premier jour de chaque mois hégirien selon chaque autorité, Ramadan et Aïd compris ; annuaire ; interrupteurs de sécurité) | aucune donnée personnelle | téléchargé depuis un hébergement statique, sans journal d'accès conservé par l'éditeur ; journaux de l'hébergeur à vérifier | — | requête sans donnée personnelle et sans session |
+| Achats | financière | Apple ou Google | selon le store | chez Apple ou Google ; seuls les droits du Pass vont au serveur (plus haut) |
 
-- **Base légale** : le consentement explicite. Il est recueilli à l'accueil, en clair, pour chaque catégorie.
+- **Base légale** : le consentement explicite (art. 9.2.a), séparé des CGU, recueilli à l'accueil avant tout envoi, à l'écran « Ce que ton compte garde » (section 12.2). Jusqu'au 14 décembre 2026, il était recueilli pour chaque catégorie. Depuis D-20, un seul consentement général couvre le coffre chiffré, et aucune preuve de consentement par module n'est gardée : elle dirait au serveur qui suit quel module. Le serveur garde la version et la date du texte accepté. Un consentement exigé pour utiliser l'app risque de ne pas être « libre » (art. 7.4, [RGPD](https://eur-lex.europa.eu/eli/reg/2016/679/oj)) : avis écrit du juriste avant le premier compte réel. **[Relecture : juriste]**
 - L'analyse d'impact (AIPD), la matrice par pays et la frontière avec le dispositif médical sont traitées à la section 20. **[Relecture : juriste]**
 
 ### 16.3 Exigences
 
 | ID | Exigence | Test |
 |---|---|---|
-| EX-DON-01 | Hors cordée, l'app n'émet aucune requête réseau contenant une donnée de l'inventaire. | Capture du trafic sur 7 jours d'usage, sans cordée : seules restent les requêtes vers le fichier de configuration public et vers les services d'Apple ou de Google. |
-| EX-DON-05 | En mode avion, toutes les fonctions hors cordée marchent : horaires, verrou, Stop, leçons de la phase en cours, « Ton mois », « Mes mois », aide immédiate. | Une journée complète en mode avion. |
-| EX-DON-02 | Aucun kit tiers n'est intégré, hors bibliothèques sans réseau listées dans `architecture.md`. | Revue des dépendances en CI. |
+| EX-DON-01 | Une donnée de l'inventaire ne quitte l'appareil que comme le dit la colonne « Quitte l'appareil » (section 16.2), et seulement vers le serveur du compte ou celui de la cordée. Réécrite le 14 décembre 2026 [D-20] ; avant : « hors cordée, aucune requête réseau ne contient une donnée de l'inventaire ». | Capture du trafic sur 7 jours d'usage, avec compte et sans cordée : seules restent les requêtes vers le serveur du compte (connexion, coffre chiffré, droits du Pass), vers le fichier de configuration public et vers les services d'Apple ou de Google ; aucune valeur marquée « non » ni « oui, chiffré » n'y paraît en clair. |
+| EX-DON-05 | En mode avion, une fois le compte créé, toutes les fonctions hors cordée marchent : horaires, verrou, Stop, leçons de la phase en cours, « Ton mois », « Mes mois », aide immédiate. Les changements attendent dans la file locale et partent au retour du réseau. Avant la création du compte, seule l'aide immédiate marche sans réseau (section 16.4). | Une journée complète en mode avion après la création du compte, puis retour du réseau : le coffre se met à jour. Installation neuve en mode avion : l'aide s'ouvre. |
+| EX-DON-02 | Aucun kit tiers n'est intégré, hors bibliothèques sans réseau listées dans `architecture.md`. Le serveur du compte et celui de la cordée s'appellent en HTTP simple : ni Firebase, ni Sentry, ni kit d'analyse. | Revue des dépendances en CI. |
 | EX-DON-03 | Les fichiers sensibles sont exclus de la sauvegarde et protégés par la protection complète. | Inspection des attributs de fichiers sur l'appareil. |
-| EX-DON-04 | « Tout effacer » supprime les données de l'appareil, retire le membre de ses cordées et lève tous les boucliers. | Après effacement : stockage vide, membre absent côté serveur, aucune app en pause. |
-| EX-DON-06 | Les mois clos restent sur l'appareil, ne le quittent jamais et s'effacent avec « Tout effacer ». | Après deux mois clos : capture du trafic, aucun mois envoyé ; « Tout effacer » : « Mes mois » est vide et la base ne contient plus aucun mois. |
+| EX-DON-04 | « Effacer ce téléphone » supprime les données de l'appareil, déconnecte la session et lève tous les boucliers. Il ne touche ni au compte, ni au coffre, ni à la clé synchronisée, ni aux cordées. Jusqu'au 14 décembre 2026, ce geste s'appelait « Tout effacer » et retirait aussi le membre de ses cordées : ce retrait passe à « Supprimer mon compte » (EX-CPT-15) et à « Quitter la cordée » [D-20]. | Après effacement : stockage local vide, aucune app en pause, session absente ; côté serveur, le compte et ses trois blocs sont intacts. |
+| EX-DON-06 | Les mois clos restent sur l'appareil ; ils ne le quittent que chiffrés, dans le bloc 1 du coffre. Ils s'effacent avec « Supprimer mon compte ». Jusqu'au 14 décembre 2026, ils ne quittaient jamais l'appareil [D-20]. | Après deux mois clos : capture du trafic, aucun mois en clair, seul le bloc 1 chiffré part ; « Supprimer mon compte » : « Mes mois » est vide, la base locale ne contient plus aucun mois et le serveur n'a plus aucun bloc pour ce compte. |
+
+### 16.4 Compte et coffre chiffré [D-20]
+
+**Décision du 14 décembre 2026 : « Tout, compte obligatoire » [D-20].** Tout le monde crée un compte, et les données de l'app vont sur le serveur. Les options « Le forfait seulement » (recommandée par l'agent) et « Forfait + sauvegarde chiffrée » sont écartées. Raison : le porteur veut un forfait « all » qui couvre Deen4parents et Deen4kids ; un achat fait dans une app ne peut être reconnu dans l'autre que par un compte (règles 3.1.1 et 3.1.3(b), [Apple](https://developer.apple.com/app-store/review/guidelines/)). Le même jour, le porteur a précisé : « Ou alors c'est chiffré trouve le bon moyen ». Ce qui suit décrit ce moyen : un **coffre chiffré de bout en bout**, que l'éditeur ne peut pas lire. La discrétion est à la section 7.9.
+
+**Statut.** Le compte obligatoire et l'envoi des données au serveur sont décidés. Tout le reste de cette section est **proposé, à trancher** (questions Q1 à Q29). Construction : `architecture.md`, section 15. Sources et liens : `recherche/comptes-deen4grands.md`.
+
+**Ce que la décision coûte.**
+- La promesse « rien ne quitte le téléphone » tombe : elle était dans le pitch, la vidéo, la page publique, la politique de confidentialité et l'écran 14. Promesse proposée, vraie si le chiffrement est construit comme prévu : « Ce que tu notes est chiffré sur ton téléphone avant de partir. Nous ne pouvons pas le lire. »
+- L'étiquette « Données non collectées » tombe (sections 16.1 et 20).
+- Le RGPD s'applique en plein : AIPD de toute l'app, registre, consentement explicite, procédure en cas de violation (section 20).
+- Le consentement peut ne pas être libre, puisque refuser veut dire ne pas avoir l'app (art. 7.4) : avis écrit du juriste avant le premier compte réel.
+- Risque de refus par Apple au titre de la règle 5.1.1(v) (plus bas).
+- Environ 2 à 3 semaines d'agent en plus, sur environ 5 (à vérifier).
+- Si la personne perd tout, son coffre est perdu : personne ne peut l'aider.
+
+**Qui, et quand.** Toute personne de 16 ans et plus (D-3). Le compte se crée juste après la question d'âge, jamais avant (section 12.2). Avant 16 ans, aucune adresse n'est demandée, rien n'est envoyé ni gardé. Ordre proposé : âge ; « Ce que ton compte garde » (consentement) ; adresse ; code ; clé de secours ; puis le reste de l'accueil. Le document de conception place le consentement après le code ; ici, il vient avant tout envoi, adresse comprise. À trancher avec le juriste. **[Relecture : juriste]**
+
+**Se connecter (Q2).**
+- En V1 : une adresse e-mail, puis un code à 6 chiffres reçu par courriel (envoi de code de Supabase Auth). Pas de mot de passe, pas de lien.
+- Pourquoi un code plutôt qu'un lien : le code marche quand le courriel est lu sur un autre appareil, et il n'y a pas de lien à intercepter.
+- Pas de connexion avec Apple ni Google en V1 : un compte propre à l'app ne déclenche pas la règle 4.8 d'Apple ; ajouter Google l'imposerait.
+- Variante en repli : un compte sans adresse, créé sans rien demander au premier lancement. Pas de reconnexion par courriel, mais aucune liste d'adresses. Repli si Apple refuse au titre de la règle 5.1.1(v).
+
+**Ce que le serveur lit, et ce qu'il ne lit pas.**
+- **En clair** : l'adresse, un identifiant aléatoire, la date de création, la version et la date du texte accepté, les droits du Pass, les adresses IP et le type d'appareil des sessions (journaux de 7 jours), la version, la taille et la semaine d'écriture de chaque bloc.
+- **Chiffré, illisible pour le serveur** : trois blocs de même taille.
+  - Bloc 0 : habitudes choisies et leurs noms, modules actifs, réglages (verrou, Stop, friction, budget choisi, mode Confiance activé ou non, langue, méthode), nom de la ville, tranche d'âge, jours de jeûne à rattraper si l'option est active, clés des cordées rejointes.
+  - Bloc 1 : fenêtres tenues, écarts et leurs dates, compteur, « Ton mois », mois clos, plans, phrases, scènes futures en texte, leçons vues.
+  - Bloc 2 : l'espace discret, avec une sous-clé en plus. S'il ne sert pas, il est rempli d'octets aléatoires.
+- **Jamais envoyé** : la colonne « non » de la section 16.2 (Q5).
+- **Ce que le serveur voit malgré tout** : le rythme d'usage, c'est-à-dire les heures de connexion et d'envoi (à la semaine près en base, à l'heure près dans les journaux de 7 jours). Les blocs ont toujours la même taille et partent groupés, après un délai tiré au hasard, jamais juste après un écart.
+- Les tables du coffre et du Pass ne portent pas l'identifiant du compte, mais un pseudonyme calculé avec un secret du serveur. Une copie volée de la base ne relie donc ni un coffre ni un Pass à une adresse. L'éditeur, qui détient le secret, le peut encore.
+
+**Le chiffrement (Q8).** AES-256-GCM, sur le téléphone, avec les bibliothèques du système : CryptoKit sur iOS, Tink sur Android. Aucune primitive écrite à la main. Chaque bloc est lié à son compte, à son numéro et à sa version : un bloc ne peut être ni rejoué ni échangé avec un autre. **Le code reçu par courriel ouvre le compte, jamais le coffre** : une boîte e-mail volée ne donne que des blocs illisibles.
+
+**La clé, sans mot de passe en plus.** Une clé de compte de 256 bits est créée sur le premier téléphone. Elle n'est jamais envoyée en clair. Elle suit la personne de quatre façons :
+1. **iPhone** : le trousseau iCloud, chiffré de bout en bout par Apple ([Apple](https://support.apple.com/en-us/102651)). Si le trousseau iCloud est coupé, la clé reste sur ce téléphone ; l'app ne peut sans doute pas le savoir (à vérifier).
+2. **Android** : Block Store, seulement si le chiffrement de bout en bout y est disponible ([Android](https://developer.android.com/identity/block-store)).
+3. **La clé de secours** (Q7) : 128 bits, montrés une seule fois, en 26 caractères et en QR code, sous le titre « Clé de secours Deen4parents ». On peut l'enregistrer dans l'app Mots de passe ou l'écrire. Elle n'est jamais envoyée par courriel. Pour retrouver le coffre avec elle, il faut aussi le code reçu par courriel : l'un sans l'autre ne suffit pas. Obligatoire si aucune copie chiffrée du système n'est active ; sinon « Plus tard », avec un rappel hors Stop, hors écart et hors espace discret.
+4. **Depuis l'ancien téléphone** : un QR code, valable 10 minutes. C'est la voie d'iPhone vers Android, et l'inverse. Peut passer en 1.1.
+
+Une passkey qui ouvre le coffre viendrait en V2 (section 22).
+
+**Sur un nouveau téléphone.**
+1. « J'ai déjà un compte », l'adresse, puis le code.
+2. Si la clé arrive par le trousseau ou Block Store, le coffre s'ouvre sans rien demander : « C'est fait. »
+3. Sinon, trois choix : « Depuis mon ancien téléphone », « Avec ma clé de secours », « Repartir de zéro ».
+4. La personne redonne l'autorisation Temps d'écran (ou les autorisations d'Android) et rechoisit ses apps : les jetons d'apps ne passent pas d'un téléphone à l'autre ([Apple](https://developer.apple.com/documentation/familycontrols/familyactivityselection)). Tant que ces autorisations manquent, le verrou ne marche pas, et l'écran le dit.
+5. L'espace discret redemande « J'ai 18 ans ou plus », puis Face ID. Le repérage alcool se refait (section 7.4).
+
+**Si tout est perdu** (téléphone, trousseau ou sauvegarde Google, clé de secours). Le coffre est perdu pour toujours. Le compte, l'adresse et le Pass restent ; « Repartir de zéro » crée une nouvelle clé et efface l'ancien coffre. Le verrou, Stop et l'aide marchent sans coffre. Pour une cordée, on redemande un lien d'invitation. Texte proposé, montré avant la création du compte et dans les CGU : « Si tu perds ce téléphone et ta clé de secours, personne ne peut rouvrir tes données, pas même nous. Ton compte et ton Pass restent. » Cette perte est-elle une violation au sens de l'article 33 du RGPD ? À vérifier. **[Relecture : juriste]**
+
+**L'espace discret garde un second verrou, sur le téléphone.** Sa sous-clé n'est utilisable qu'après Face ID. Limite : Face ID retombe sur le code du téléphone, et un proche qui connaît ce code ouvre l'espace discret. Un code propre à l'espace discret (Q22) et un réglage « Des enfants utilisent parfois ce téléphone » (Q23) viendraient après l'Aïd. Si un identifiant Apple est partagé en famille, la clé peut arriver sur l'iPad d'un enfant : il faut quand même le code reçu par courriel, puis Face ID et une nouvelle confirmation d'âge sur chaque appareil.
+
+**Un seul téléphone actif en V1 (Q17).** Un second téléphone affiche : « Ce compte est utilisé sur un autre téléphone. L'utiliser ici ? » L'ancien garde son verrou, mais n'écrit plus dans le coffre. Plusieurs téléphones viendront après l'Aïd, avec des règles de fusion écrites dès maintenant (`architecture.md`, section 15.6) : le compteur prend le plus grand (EX-FEN-03) ; un verrou assoupli sur un autre téléphone attend le Fajr suivant, un verrou durci s'applique tout de suite.
+
+**Sans réseau, sans compte.**
+- Le compte n'est jamais sur le chemin du blocage. Le verrou, Stop, « Besoin d'aide maintenant » et « Mes apps restent bloquées » marchent sans réseau, sans session et sans coffre (EX-MES-03, EX-SEC-01). Une session expirée, un compte supprimé depuis un autre téléphone ou un serveur en panne ne changent rien : en cas de doute, le blocage s'ouvre.
+- Première ouverture sans réseau (Q20) : l'aide marche ; la création du compte et le reste de l'accueil attendent le réseau. Pas de « compte en attente » (recommandation).
+- Si l'envoi des codes tombe en panne pendant le pic de J1 à J3, l'accueil se bloque. Un interrupteur « entrée sans compte en cas de panne » toucherait à D-20 : seul le porteur peut le décider (section 18).
+
+**Se déconnecter (Q19).** Le verrou continue (« Ton verrou continue de marcher. »). Les données restent sur le téléphone, chiffrées. Pour tout retirer du téléphone : « Effacer ce téléphone ».
+
+**Trois gestes d'effacement**, dans Mon compte et Mes données :
+- « Effacer ce téléphone » : le téléphone seulement (EX-DON-04).
+- « Effacer l'espace discret » : la sous-clé discrète est détruite et le bloc 2 est de nouveau rempli d'octets aléatoires, à la même taille ; le serveur ne voit pas la différence.
+- « Supprimer mon compte » : tout, serveur et téléphone.
+
+Ils remplacent « Tout effacer », qui existait jusqu'au 14 décembre 2026, quand tout vivait sur le téléphone.
+
+**Supprimer mon compte** (Moi, puis Mon compte), exigé dans l'app par Apple ([Apple](https://developer.apple.com/support/offering-account-deletion-in-your-app/)) et par Google ([Google](https://support.google.com/googleplay/android-developer/answer/13327111)) :
+1. Un écran dit ce qui sera effacé, puis une confirmation (Face ID ou code du téléphone). Ni courriel, ni support, ni simple désactivation à la place.
+2. En ligne : le téléphone quitte d'abord ses cordées, puis le serveur efface les blocs, la clé enveloppée, les droits, les consentements et le compte.
+3. Sur le téléphone : la clé est effacée du trousseau, donc sur tous les appareils du même identifiant Apple, et de Block Store ; puis la base locale. Les boucliers se lèvent.
+4. Hors ligne : l'effacement local est immédiat ; celui du serveur part au retour du réseau. L'écran le dit.
+5. Le Pass se gère chez Apple ou Google : l'écran le dit et ouvre la bonne page.
+6. Un courriel neutre confirme, objet « Compte supprimé ».
+
+Les lignes effacées restent jusqu'à 7 jours dans les sauvegardes quotidiennes du serveur ([Supabase](https://supabase.com/docs/guides/platform/backups)). Les blocs y sont illisibles et leur clé n'existe plus. C'est un effacement par la clé, dont la valeur juridique est à vérifier. L'adresse, elle, y reste 7 jours : la politique de confidentialité le dit.
+
+**Page web de suppression** : `deen4parents.app/supprimer` (adresse, code, confirmation), texte neutre, lien déclaré dans Data safety. À mettre en ligne avant P3 si Google l'exige dès le test fermé (à vérifier).
+
+**Export (RGPD, art. 15 et 20).** Le serveur ne peut rendre que du chiffré. L'export lisible se fait donc dans l'app : un fichier JSON, après Face ID ou le code du téléphone, en plus de l'export chiffré par une phrase. Une demande reçue par courriel obtient ce que le serveur garde en clair (adresse, dates, Pass, liste des blocs) et un renvoi vers l'export de l'app.
+
+**Courriels.** Trois modèles seulement, en français et en anglais : code de connexion, compte supprimé, compte inactif. Aucun courriel commercial, aucune lettre d'information. Textes impersonnels et neutres (section 7.9, EX-DIS-03). Fournisseur à trancher (Q3) : Scaleway Transactional Email proposé, opéré depuis la France, lieu des données à vérifier ; Resend garde métadonnées et journaux aux États-Unis ([Resend](https://resend.com/docs/dashboard/domains/regions)).
+
+**Comptes inactifs (Q21).** Après 24 mois sans connexion, un courriel neutre ; effacement 30 jours après. Douze mois effaceraient une personne qui n'ouvre l'app qu'au Ramadan : une année lunaire dure 354 ou 355 jours.
+
+**Séparé de Deen4kids (Q1).** Deux comptes séparés : organisations du serveur, clés, domaines, groupes d'apps et de trousseau à part, aucun service tiers commun. Un parent qui utilise les deux apps a deux comptes, même avec la même adresse. Le compte ne cherche pas si Deen4kids est installée ; seule l'exemption du verrou la reconnaît, sur le téléphone (section 5.7). Personne d'un foyer Deen4kids ne voit rien de Deen4parents. Le forfait « all » viendrait avec la 2.0 de Deen4kids, vers le 15 octobre 2027, par un bon signé qui passe par le téléphone, jamais d'un serveur à l'autre (section 19).
+
+**Le serveur (Q4).** Supabase, région Paris, dans une organisation propre à Deen4parents, avec la cordée dedans. Aucune table exposée : seules des fonctions lisent et écrivent, et des tests le vérifient en CI. Détail : `architecture.md`, section 15.3.
+
+**Compte de revue (Q18).** Apple et Google demandent un accès de démonstration ; un code envoyé par courriel ne leur arrive pas. Proposé : un code fixe accepté pour une seule adresse de revue, actif seulement pendant les revues. Les notes de revue disent ce que le compte apporte : sauvegarde chiffrée, changement de téléphone, Pass sur iPhone et Android, cordées gardées, puis le forfait commun. C'est la réponse à la règle 5.1.1(v) d'Apple : « If your app doesn't include significant account-based features, let people use it without a login » ([Apple](https://developer.apple.com/app-store/review/guidelines/)).
+
+**Durées proposées.** À inscrire au registre (entrées RM-CPT, statut « Proposé », à trancher).
+
+| Donnée | Durée proposée |
+|---|---|
+| Code de connexion | 15 minutes, une seule fois |
+| Demandes de code | 5 par heure et par adresse |
+| Session | tant qu'elle sert ; reconnexion après 90 jours sans usage |
+| Transfert par QR code | 10 minutes, effacé après lecture |
+| Compte inactif | 24 mois sans connexion, puis courriel, puis effacement 30 jours après |
+| Journaux du serveur | 7 jours, sans le contenu des requêtes |
+| Sauvegardes du serveur | 7 jours |
+| Preuve du consentement | vie du compte, plus le délai de prescription (à vérifier avec le juriste) |
+| Droits du Pass | vie du compte ; ensuite ce que la loi impose (à vérifier) |
+| Téléphones actifs | 1 en V1 |
+
+| ID | Exigence | Test |
+|---|---|---|
+| EX-CPT-01 | La question d'âge vient avant toute demande d'adresse. Avant 16 ans, aucune adresse n'est demandée, rien n'est envoyé ni gardé. | Installation neuve, tranche « moins de 16 ans » : capture du trafic vide ; stockage local vide. |
+| EX-CPT-02 | Le compte se crée avec une adresse e-mail et un code à 6 chiffres, valable 15 minutes, une seule fois. Ni mot de passe ni lien. | Code expiré, code réutilisé, sixième demande dans l'heure : refusés. |
+| EX-CPT-03 | Le compte n'est jamais sur le chemin du blocage : verrou, Stop, « Besoin d'aide maintenant » et « Mes apps restent bloquées » marchent sans réseau, sans session et sans coffre. | Mode avion, session expirée, compte supprimé depuis un autre téléphone, serveur coupé : chaque fonction marche ; le bouton lève les boucliers en moins de 2 secondes. |
+| EX-CPT-04 | Les extensions iOS et le service Android n'appellent jamais le serveur. Le jeton de session reste sur ce téléphone (trousseau `ThisDeviceOnly`, Keystore) : jamais synchronisé, jamais dans la table partagée, jamais dans un journal. | Revue du code des extensions et du service ; capture réseau pendant une pause de prière ; inspection de la table partagée et des journaux. |
+| EX-CPT-05 | Chaque bloc est chiffré sur le téléphone avant de partir (AES-256-GCM, bibliothèques du système), avec une clé que l'éditeur n'a pas. Un bloc rejoué ou échangé avec un autre est refusé. | Mêmes vecteurs de test sur iOS et Android ; lecture d'un bloc en base : illisible ; bloc ancien renvoyé, bloc d'un autre compte : refusés. |
+| EX-CPT-06 | Aucune donnée marquée « non » à la section 16.2 ne quitte le téléphone, même chiffrée. | Build de test qui écrit le contenu des blocs avant chiffrement : aucune donnée de Temps d'écran, aucun état du verrou du jour, aucune coordonnée, aucun résultat du repérage alcool, aucune note vocale. |
+| EX-CPT-07 | Les trois blocs existent dès la création du compte, ont toujours la même taille, et le bloc 2 contient des octets aléatoires si l'espace discret ne sert pas. Les envois partent groupés, après un délai tiré au hasard, jamais juste après un écart. | Deux comptes, l'un avec l'espace discret, l'autre sans : blocs de même taille en base ; capture du trafic après un écart déclaré : aucun envoi immédiat. |
+| EX-CPT-08 | Le code reçu par courriel ouvre le compte, jamais le coffre. | Nouveau téléphone, code seul, sans trousseau, sans clé de secours ni ancien téléphone : le coffre reste fermé ; seul « Repartir de zéro » est possible. |
+| EX-CPT-09 | La clé de secours est montrée une seule fois et n'est jamais envoyée : ni au serveur en clair, ni par courriel (Q7). | Capture du trafic pendant la création ; revue des modèles de courriels. |
+| EX-CPT-10 | La phrase sur la perte totale est montrée avant la création du compte et figure dans les CGU. | Revue de l'accueil et des CGU. |
+| EX-CPT-11 | Sur un nouveau téléphone, l'app redemande les autorisations et le choix des apps, et l'espace discret redemande « J'ai 18 ans ou plus » puis Face ID. Tant que les autorisations manquent, l'écran dit que le verrou ne marche pas. | Restauration sur un second téléphone de test, iPhone puis Android. |
+| EX-CPT-12 | Une restauration ne fait jamais baisser le compteur (EX-FEN-03). | Restaurer un coffre plus ancien que l'état local : le compteur garde la plus grande valeur. |
+| EX-CPT-13 | Un seul téléphone écrit dans le coffre en V1 ; un second téléphone demande l'accord, et l'ancien n'écrit plus (Q17). | Deux téléphones, même compte : écriture de l'ancien refusée après la bascule ; son verrou marche toujours. |
+| EX-CPT-14 | « Se déconnecter » ne change aucun bouclier et laisse les données locales chiffrées (Q19). | Se déconnecter pendant une pause de prière : bouclier inchangé. |
+| EX-CPT-15 | « Supprimer mon compte » efface tout dans l'app, sans courriel ni support : cordées quittées, blocs, clé enveloppée, droits, consentements et compte sur le serveur ; clé du trousseau et de Block Store, base locale ; boucliers levés. Hors ligne, l'effacement du serveur part au retour du réseau. | Suppression en ligne, puis hors ligne avec retour du réseau : plus aucune ligne pour ce compte côté serveur ; stockage local vide ; aucune app en pause. |
+| EX-CPT-16 | La page web de suppression marche sans l'app et figure dans la déclaration Data safety. | Suppression depuis un navigateur ; revue de la console Play. |
+| EX-CPT-17 | Le consentement explicite est recueilli avant tout envoi, adresse comprise, par une case non cochée, séparé des CGU. Le serveur garde la version et la date du texte accepté, jamais un consentement par module. | Capture du trafic avant la case : vide ; revue de la table des consentements. |
+| EX-CPT-18 | Aucun code n'est demandé pendant un verrou, un Stop, après un écart ou dans l'espace discret : seulement à l'accueil et depuis Mon compte. | Session expirée pendant chacun de ces états : aucune demande de code. |
+| EX-CPT-19 | Les requêtes de la cordée ne portent ni jeton de session ni identifiant de compte, et les tables de la cordée ne portent aucun identifiant de compte. | Capture du trafic de la cordée ; revue du schéma. |
+| EX-CPT-20 | Un compte n'accède qu'à ses propres données. Rien n'est partagé avec Deen4kids : ni identifiant, ni session, ni table, ni clé, ni service tiers (Q1). | Tests pgTAP en CI : aucun rôle public ne lit une table ; un compte ne lit ni n'écrit le coffre d'un autre. Revue de la configuration des deux projets. |
+| EX-CPT-21 | Le serveur n'envoie que trois courriels : code de connexion, compte supprimé, compte inactif. Aucun courriel commercial. | Revue des modèles de courriels et de la configuration du fournisseur. |
+| EX-CPT-22 | L'export lisible se fait dans l'app, après Face ID ou le code du téléphone, et contient toutes les données de la section 16.2 que l'app garde. | Export après un mois d'usage : fichier complet et lisible. |
 
 ## 17. Sécurité et orientation
 
@@ -1009,12 +1245,14 @@ La table complète des « on dit / on évite » est dans `charte.md`.
 - **en deux gestes au plus depuis n'importe quel écran**, par l'onglet Moi ;
 - depuis « Très mal » après un écart ;
 - depuis la sortie « Toujours là » du Stop ;
-- en permanence dans l'espace discret, sans authentification préalable.
+- en permanence dans l'espace discret, sans authentification préalable ;
+- dès la première ouverture, avant la création du compte, et après « Se déconnecter » (D-20, 14 décembre 2026) : il s'ouvre sans compte, sans session et sans réseau (section 16.4).
 
 Son contenu :
 - **Prévention du suicide** : 3114 en France, gratuit, 24 heures sur 24. En Belgique, Centre de prévention du suicide, 0800 32 123. En Suisse, La Main Tendue, 143.
 - **Urgences** : 15 ou 112 en France, 112 en Belgique, 144 en Suisse.
 - Proposition d'écrire à son binôme ou d'appeler un proche.
+- Une ligne neutre, « Arrêter d'un coup peut être risqué : lire avant », qui ouvre l'écran 16 en un geste (proposé, à trancher ; section 7.9, EX-DIS-06). C'est le seul chemin vers l'écran 16 hors de l'espace discret, et le mot « alcool » n'y paraît qu'une fois l'écran ouvert.
 - Chaque numéro s'appelle d'un geste.
 
 **L'annuaire des lignes d'aide.**
@@ -1047,13 +1285,15 @@ Son contenu :
 
 | ID | Exigence | Test |
 |---|---|---|
-| EX-SEC-01 | L'écran « Besoin d'aide maintenant » s'ouvre en deux gestes au plus depuis chaque écran, y compris le Stop et l'espace discret verrouillé, sans authentification. | Parcours depuis chacun des écrans de la section 12. |
+| EX-SEC-01 | L'écran « Besoin d'aide maintenant » s'ouvre en deux gestes au plus depuis chaque écran, y compris le Stop et l'espace discret verrouillé, sans authentification. Depuis D-20 (14 décembre 2026), il s'ouvre aussi avant la création du compte et après « Se déconnecter », sans session ni réseau. | Parcours depuis chacun des écrans de la section 12. Installation neuve en mode avion, puis après « Se déconnecter » : l'écran s'ouvre et les numéros s'affichent. |
 | EX-SEC-02 | Chaque numéro de l'annuaire porte une date de vérification de moins de 60 jours au moment de la soumission. | Contrôle automatique du fichier en CI. |
 | EX-SEC-03 | L'annuaire fonctionne en mode avion. | Mode avion, ouverture de l'écran : numéros affichés. |
 
 ## 18. Mesure et surveillance (module M5)
 
 **Pas d'indicateurs envoyés par l'app.** La V1 n'envoie aucun indicateur d'usage, même anonyme. C'est le prix de l'étiquette « Données non collectées » et de la promesse de confiance. **[D-12]**
+
+**Mise à jour du 14 décembre 2026 [D-20].** L'étiquette « Données non collectées » n'est plus atteignable (section 16.1) : la raison principale de la règle ci-dessus tombe, mais D-12 reste ouverte et la règle tient jusqu'à sa décision. Le serveur voit déjà des chiffres : comptes créés, sessions, semaine d'écriture du coffre. Proposé, à trancher (Q12) : aucun indicateur calculé à partir des comptes ; seulement des totaux techniques (nombre de comptes, volume du coffre) pour dimensionner le serveur, jamais par personne, et le dire sur la page « Ce que nous ne faisons pas ».
 
 La surveillance repose sur quatre sources :
 
@@ -1070,8 +1310,13 @@ La surveillance repose sur quatre sources :
 | Textes de sécurité (alcool, aide immédiate) | support, avis, retours de bêta | addictologue | Revue hebdomadaire pendant le Ramadan | Ajuster les textes, vérifier l'annuaire. |
 | Plantages | consoles des stores | décideur | Moins de 99,5 % de sessions sans plantage | Correctif. |
 | Rétention à J7, J30, à l'Aïd et à J60 | consoles des stores | décideur | Comparaison avec la bêta | Ajuster le programme. |
+| Codes de connexion non reçus ou en retard (proposé, D-20) | fournisseur de courriel (taux d'envoi, rejets, limite), support, avis | décideur | Seuil à fixer au registre | Vérifier le fournisseur et sa limite ; pendant le pic de J1 à J3, surveiller chaque jour. |
 
 **Interrupteurs de sécurité.** Le fichier de configuration public permet de **désactiver à distance** le verrou, l'invitation tunnel, la friction et le budget du jour, globalement ou pour une version du système. C'est le principe d'ouverture en cas de panne.
+
+Avec D-20 (14 décembre 2026), deux interrupteurs de plus sont envisagés :
+- « Synchronisation suspendue » : le téléphone garde ses changements dans la file locale et n'écrit plus dans le coffre, par exemple si un défaut d'écriture est trouvé. Proposé, à inscrire au registre.
+- « Entrée sans compte en cas de panne » de l'envoi des codes : il toucherait à D-20, donc seul le porteur peut le décider (section 16.4).
 
 | ID | Exigence | Test |
 |---|---|---|
@@ -1108,6 +1353,12 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 - Prix régionaux pour le Maghreb et l'Afrique de l'Ouest.
 - Un abonnement annuel pour les cycles suivants est à tester après le Ramadan, pas avant.
 
+**Le Pass et le compte [D-20].** Depuis le 14 décembre 2026, le Pass est rattaché au compte. Proposé, à trancher :
+- Le serveur garde les droits du Pass en clair : produit, date de fin, plateforme, empreinte de la transaction (section 16.2). Le Pass se retrouve ainsi sur un nouveau téléphone, sur iPhone comme sur Android. Le téléphone fait foi jusqu'à la vérification suivante : sans réseau, un Pass déjà reconnu reste ouvert.
+- Nom, identifiant et description de l'achat restent neutres : « Pass 60 jours » (« 60-day Pass »), `pass_60j`, sans habitude nommée (section 7.9, EX-DIS-02).
+- « Je ne peux pas payer » : l'accès ainsi donné est-il rattaché au compte, pour suivre la personne sur un nouveau téléphone ? À trancher.
+- **Forfait « all »** avec Deen4kids : pas avant la 2.0 de Deen4kids, vers le 15 octobre 2027. Il passerait par un bon signé, porté par le téléphone, jamais d'un serveur à l'autre (section 16.4). Préalables : un même éditeur pour les deux apps sur chaque store ; l'achat reconnu doit aussi être en vente dans l'app qui le reconnaît (règle 3.1.3(b), [Apple](https://developer.apple.com/app-store/review/guidelines/)) ; une question écrite à Apple avant de construire. Sa place dans D-9 est à trancher.
+
 **Question ouverte : après J90 [D-9].** Les fenêtres et les carreaux ne s'arrêtent pas avec le parcours de 90 jours : ils continuent mois après mois, et chaque mois clos rejoint « Mes mois » (section 4.11, **[D-19]**). Ce qui reste gratuit et ce qui devient payant après le parcours n'est pas tranché ; la réponse relève de D-9. « Ton mois » figure déjà dans la liste gratuite ci-dessus ; « Mes mois » ne figure dans aucune des deux listes.
 
 **Règles fixes :**
@@ -1115,7 +1366,8 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 - Aucune relance d'achat pendant un Stop, après un écart, dans l'espace discret ou pendant les dix dernières nuits, sauf l'offre de la veille de l'Aïd.
 - Aucun compte à rebours commercial.
 - Aucun don ni mise d'argent dans l'app en V1. Sur iOS, un don dans l'app n'est possible que pour une association approuvée.
-- Prix, durée et nature de l'achat affichés avant l'achat. Lien « Gérer mes achats » visible dans Moi.
+- Prix, durée et nature de l'achat affichés avant l'achat. Lien « Gérer mes achats » visible dans Moi ; « Restaurer mes achats » dans Mon compte.
+- Aucun courriel commercial : l'adresse du compte ne sert qu'à se connecter et aux deux avis du compte (EX-CPT-21).
 
 | ID | Exigence | Test |
 |---|---|---|
@@ -1129,7 +1381,8 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 - **Décision du 4 décembre 2026 (D-2).** App Store : compte « organisation » de la SARL marocaine du décideur, avec son numéro D-U-N-S ; sans D-U-N-S le 11 décembre, un compte individuel sert de secours. Google Play : compte personnel du décideur, qui réside en France ; une société marocaine ne peut pas y vendre.
 - Un développeur qui agit dans un but commercial est « trader » au sens du DSA, même avant la vente du Pass : les stores affichent une adresse, un téléphone et un e-mail. Sur l'App Store, ceux de la SARL ; sur Google Play, l'adresse personnelle du décideur, son choix.
 - Le compte personnel Google impose un test fermé de 12 testeurs pendant 14 jours, lancé au plus tard le 26 décembre.
-- Deux éditeurs selon la plateforme : la politique de confidentialité et les mentions légales nomment le bon responsable sur chacune, et disent qui est responsable du serveur de la cordée. Pour la SARL s'ajoutent la loi marocaine 09-08 (autorisation de la CNDP pour les données sensibles, transfert vers le serveur de Paris) et sans doute la désignation d'un représentant dans l'Union (RGPD, art. 27). **[Relecture : juriste]**
+- Deux éditeurs selon la plateforme : la politique de confidentialité et les mentions légales nomment le bon responsable sur chacune, et disent qui est responsable du serveur. Pour la SARL s'ajoutent la loi marocaine 09-08 (autorisation de la CNDP pour les données sensibles, transfert vers le serveur de Paris) et sans doute la désignation d'un représentant dans l'Union (RGPD, art. 27). **[Relecture : juriste]**
+- **Mise à jour du 14 décembre 2026 [D-20].** Le serveur ne porte plus seulement la cordée : il garde aussi les comptes, le coffre chiffré et les droits du Pass. Le responsable nommé couvre donc tout le serveur. Si la SARL est responsable, l'autorisation de la CNDP et le transfert vers Paris concernent toute l'app, pas seulement la cordée (à vérifier). **[Relecture : juriste]**
 
 **Matrice par pays.**
 
@@ -1137,8 +1390,8 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 |---|---|---|---|---|
 | Texte applicable | RGPD et loi Informatique et Libertés | RGPD | nLPD (loi fédérale révisée, en vigueur depuis le 1er septembre 2023) | Lois 09-08 (Maroc), 18-07 (Algérie), 2004-63 (Tunisie) : détails non vérifiés |
 | Données religieuses et de santé | catégories particulières, art. 9 | idem | données sensibles | autorisation préalable probable pour les données sensibles (Maroc ; santé en Tunisie), non vérifié |
-| Noyau local, sans échange avec l'éditeur | à trancher par le juriste | idem | à confirmer | à confirmer |
-| Cordée (serveur dans l'UE) | consentement explicite, AIPD, registre, contrat de sous-traitance avec Supabase (société hors UE), transferts possibles analysés dans l'AIPD | idem | transfert vers l'UE admis, à confirmer | à confirmer avant ouverture de la cordée dans ces pays |
+| Noyau local, sans échange avec l'éditeur | sans objet depuis D-20 (14 décembre 2026) : chaque personne a un compte sur le serveur ; ligne gardée pour l'historique | idem | idem | idem |
+| Compte, coffre chiffré et cordée (serveur dans l'UE) | consentement explicite, AIPD de toute l'app, registre, contrat de sous-traitance avec Supabase (société hors UE) et avec le fournisseur de courriel, transferts possibles analysés dans l'AIPD | idem | transfert vers l'UE admis, à confirmer | à confirmer avant la sortie de l'app dans ces pays, puisque tout le monde a un compte (avant D-20 : avant l'ouverture de la cordée seulement) |
 | Âge de consentement seul | 15 ans | 13 ans (non vérifié) | non fixé (discernement) | non vérifié |
 | Lignes d'aide | vérifiées | partielles | vérifiées | lacunes |
 
@@ -1146,6 +1399,13 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 - Une AIPD courte (outil PIA de la CNIL) est faite **avant l'ouverture des cordées**.
 - Le registre des traitements est tenu dès que le serveur existe.
 - Si l'AIPD n'est pas prête avant la première soumission iOS (P4, entre le 4 et le 8 janvier), ou si la SARL est responsable de la cordée sans avoir l'autorisation de la CNDP (D-2), les cordées sortent dans une mise à jour. **[D-10]**
+- **Mise à jour du 14 décembre 2026 [D-20].** La cordée n'est plus la seule fonction qui envoie des données : le coffre de chaque compte part aussi au serveur. L'AIPD doit donc couvrir **toute l'app, avant le premier compte en production**. Le repli « les cordées sortent dans une mise à jour » ne protège plus le lancement : c'est toute l'app qui attend l'AIPD. Proposé, à trancher (Q11) : D-10 devient « AIPD de toute l'app prête avant P4 », et l'AIPD commence cette semaine. Elle traite aussi le rythme d'usage visible par le serveur, la perte totale du coffre et la limite du lien entre un bon du forfait « all » et un compte. **[Relecture : juriste]**
+
+**Chiffrement : ce que la loi demande [D-20].** Proposé, à vérifier avec le juriste.
+- **Déclaration à l'ANSSI.** Fournir en France un moyen de cryptologie qui assure la confidentialité demande une déclaration préalable (loi pour la confiance dans l'économie numérique, art. 30 ; décret 2007-663 ; [démarche](https://demarche.numerique.gouv.fr/commencer/declaration-relative-a-un-moyen-de-cryptologie)), environ un mois avant la mise à disposition (probable ; portée exacte à vérifier). Elle était déjà due pour la cordée et la base chiffrée, et rien n'est déposé. Qui la dépose, et quand : Q9 (recommandation : le porteur, éditeur actuel sur les deux stores, d'ici le 16 décembre).
+- **Apple, conformité à l'export.** Le chiffrement du système seul (CryptoKit) ne demande aucun document. Un algorithme standard hors du système (libsodium de la cordée et de l'export ; la base chiffrée selon sa source, à vérifier) demande de joindre la déclaration française ; `ITSAppUsesNonExemptEncryption` est fixé en conséquence ([Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption)). Google Play n'a pas de formulaire d'export ([Google](https://support.google.com/googleplay/android-developer/answer/113770)) ; la loi française vaut quand même.
+- **RGPD.** Chez l'éditeur, des données chiffrées ou pseudonymisées restent des données personnelles ([CEPD, lignes directrices 01/2025](https://www.edpb.europa.eu/system/files/2025-01/edpb_guidelines_202501_pseudonymisation_en.pdf)) : le chiffrement ne lève ni l'AIPD, ni le registre, ni le consentement. Il dispense en principe d'informer chaque personne si le coffre fuit (art. 34.3.a), pas si la liste des adresses fuit. Faut-il un délégué à la protection des données (art. 37.1.c) ? À vérifier.
+- **Hébergement de données de santé (HDS).** Le chiffrement ne fait ni entrer ni sortir du champ ; seul compte le champ : données recueillies lors d'activités de prévention, de soins ou de suivi, pour le compte d'un patient ou d'un professionnel ([ANS](https://esante.gouv.fr/faq/quel-est-le-champ-dapplication-de-la-legislation-relative-lhebergement-de-donnees-de-sante-caractere-personnel)). Des habitudes notées pour soi sont probablement hors champ ; à confirmer par le juriste ou l'ANS. Si l'HDS s'appliquait, Supabase ne conviendrait plus (aucune certification HDS trouvée, à vérifier).
 
 **Frontière avec le dispositif médical.**
 - La destination revendiquée est le **bien-être, les habitudes et la spiritualité**.
@@ -1161,15 +1421,23 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 | Apple 4.10 | Blocage, budget du jour et « Mon temps d'écran » gratuits (section 19). |
 | Apple, contrat développeur (DPLA, 3.3.3(P)) | L'app doit avoir pour objet principal la gestion de son propre usage du téléphone : la demande d'autorisation Family Controls et la fiche de l'App Store présentent Deen4grands d'abord ainsi, pas d'abord comme une app de contenus religieux. Les données d'usage obtenues par Temps d'écran ou autrement, « budget utilisé » compris, restent sur l'appareil, ne sont partagées avec personne, cordée comprise, et ne servent qu'à la finalité annoncée (EX-BUD-04). |
 | Apple 2.5.1 | API publiques seulement. La description de l'App Store mentionne l'intégration avec Temps d'écran. |
-| Apple 1.4.1, 5.1.3 | Rappel de l'avis médical ; aucune donnée de santé dans iCloud ni à des fins publicitaires. |
-| Apple, classification d'âge | Questionnaire rempli honnêtement (sujets médicaux ou de bien-être, alcool, tabac, sexualité) ; âge fixé à **16+**. Si la note calculée est plus élevée, elle prime : le barème d'Apple classe 18+ les références fréquentes à l'alcool, au tabac ou aux drogues (D-3). |
-| Apple, App Privacy | « Données non collectées » visé (section 16). |
+| Apple 1.4.1, 5.1.3 | Rappel de l'avis médical ; aucune donnée de santé dans iCloud ni à des fins publicitaires. Depuis D-20, seule la clé de compte va dans le trousseau iCloud, chiffré de bout en bout ; aucune donnée de santé n'y va. Que la règle 5.1.3(ii) l'admette est à vérifier. |
+| Apple, classification d'âge | Questionnaire rempli honnêtement (sujets médicaux ou de bien-être, alcool, tabac, sexualité) ; âge fixé à **16+**. Si la note calculée est plus élevée, elle prime : le barème d'Apple classe 18+ les références fréquentes à l'alcool, au tabac ou aux drogues (D-3). Avec D-20 (14 décembre 2026), réponses proposées : alcool, tabac ou drogues « occasionnel » ; thèmes adultes ou suggestifs « occasionnel » ; contenu sexuel ou nudité « aucun » ; information médicale « occasionnel » ; santé et bien-être « oui » ([Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions)). Note calculée probablement 13+, relevée à 16+. Un module 18+ derrière une porte d'âge impose-t-il 18+ à toute l'app ? À vérifier. La fiche affichera une mention générique (« alcool, tabac ou drogues ») : le module Tabac, visible, suffit à l'imposer, et on ne l'évite pas sans mentir (section 7.9). |
+| Google, classification (IARC) | Questionnaire rempli avec les mêmes réponses honnêtes. En France, résultat possible PEGI 16 avec le descripteur « Drogues » ([PEGI](https://pegi.info/what-do-the-labels-mean)), à vérifier en remplissant le questionnaire. |
+| Apple, App Privacy | Jusqu'au 14 décembre 2026 : « Données non collectées » visé. Depuis D-20, cette étiquette n'est plus atteignable : l'adresse, l'identifiant du compte et les achats sont collectés et déclarés. Pour le coffre chiffré, Apple vise les données gardées « in a readable form » ([Apple](https://developer.apple.com/app-store/app-privacy-details/)) et ne dit rien du chiffrement de bout en bout. Proposé, à trancher (Q16) : poser la question à Apple ; sans réponse avant P4, ne pas déclarer le coffre, avec l'avis écrit du juriste. |
+| Apple 5.1.1(v), comptes | Une app sans fonctions importantes liées au compte doit marcher sans connexion. Le verrou et Stop marchent sans compte : risque de refus. Parade : notes de revue sur ce que le compte apporte, compte de revue (section 16.4) ; repli « compte sans adresse » (Q2). La suppression du compte dans l'app est exigée ([Apple](https://developer.apple.com/support/offering-account-deletion-in-your-app/)). |
+| Apple 5.1.1(ix) | App aux données sensibles, publiée depuis le compte individuel du porteur (D-2, D-14) : risque de refus, probable, à vérifier. |
+| Apple 4.8 | Pas de connexion avec Apple ni Google en V1 : la règle ne s'applique pas. Ajouter une connexion Google l'imposerait. |
+| Apple 3.1.3(b) | Forfait « all » avec Deen4kids, en 2.0 seulement : l'achat reconnu doit aussi être en vente dans l'app qui le reconnaît (section 19). |
+| Apple 2.3.1 ; Google, « Deceptive Behavior » | Pas de fonction cachée : les notes de revue décrivent en clair les modules discrets, le seuil de 18 ans et l'espace discret ([Google](https://support.google.com/googleplay/android-developer/answer/9888077) ; EX-DIS-08). |
 | Apple, Family Controls | Autorisation de distribution demandée pour l'app et chaque extension, dès l'ouverture du compte. |
 | Google, déclaration santé | Obligatoire, et doit être exacte. Google range les programmes de sortie d'addiction dans « Santé mentale et comportementale », sous Médical. Il exige un compte organisation pour les apps de santé, « comme les apps médicales ». Il ne dit pas si cocher cette case suffit. Non vérifié : poser la question au support de Google avant le 11 décembre. Si la réponse est oui, le compte personnel ne suffit pas : repli sur un compte organisation de la SARL, sans vente du Pass sur Android (D-2). |
 | Google, service de premier plan | Type `specialUse`, déclaré dans la console avec sa justification. |
 | Google, accessibilité et VPN | **Non utilisés en V1.** |
 | Google, test fermé | 12 testeurs pendant 14 jours pour un compte personnel récent. |
 | Google, public cible | 16 ans et plus. Google peut compter les 16-17 ans comme des enfants dans certains pays : la politique Familles s'appliquerait alors. À vérifier pour les pays visés. |
+| Google, Data safety | Depuis D-20 : adresse, identifiant du compte et achats déclarés. Google n'oblige pas à déclarer des données chiffrées de bout en bout ([Google](https://support.google.com/googleplay/android-developer/answer/10787469)). Proposé, à trancher : ne pas déclarer le coffre, avec l'avis écrit du juriste. |
+| Google, suppression du compte | Suppression dans l'app et par une page web, lien déclaré dans Data safety ([Google](https://support.google.com/googleplay/android-developer/answer/13327111) ; EX-CPT-15, EX-CPT-16). |
 
 **Droit de la consommation.**
 - Prix, durée et renouvellement sont affichés avant l'achat.
@@ -1178,17 +1446,18 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 - Le renoncement au droit de rétractation pour un contenu numérique fourni immédiatement demande l'accord exprès de l'acheteur (article L221-28).
 
 **Documents.** Avant la soumission, accessibles en deux gestes dans l'app et liés depuis les fiches :
-- politique de confidentialité d'une page (« Tes prières et tes combats restent sur ton téléphone », avec le tableau exact de ce qui sort) ;
+- politique de confidentialité d'une page, avec le tableau exact de ce qui sort (section 16.2). Jusqu'au 14 décembre 2026, son titre était « Tes prières et tes combats restent sur ton téléphone » : c'est faux depuis D-20. Titre proposé, à trancher : « Ce que ton compte garde, et ce que nous ne pouvons pas lire ». Elle ne nomme ni le porno ni l'alcool (EX-DIS-01) ; elle dit les 7 jours des sauvegardes et des journaux, le fournisseur de courriel et le rythme d'usage visible par le serveur ;
 - mentions légales ;
-- CGU ;
+- CGU, avec le compte obligatoire, la phrase sur la perte totale du coffre (section 16.4) et la suppression du compte ;
 - conditions de vente ;
-- page « Ce que nous ne faisons pas ».
+- page « Ce que nous ne faisons pas » ;
+- page web de suppression du compte (`deen4parents.app/supprimer`, section 16.4).
 
 **Autres textes.**
 - **AI Act** : sans objet en V1, qui n'a pas d'assistant conversationnel.
 - **Acte européen sur l'accessibilité** : les microentreprises en sont exemptées pour les services, mais la section 21 s'applique quand même.
 - **Cyber Resilience Act** : une adresse de signalement de sécurité est publiée (`security.txt` sur le site). Depuis le 11 septembre 2026, une vulnérabilité activement exploitée ou un incident grave se signale sous 24 heures au CSIRT national, par la plateforme unique de l'ENISA (règlement 2024/2847, art. 14).
-- **Violation de données** : une violation de données de la cordée se notifie à la CNIL sous 72 heures, sauf risque improbable (RGPD, art. 33). Les deux marches à suivre, incident et violation, sont écrites avant la sortie. **[Relecture : juriste]**
+- **Violation de données** : une violation de données de la cordée se notifie à la CNIL sous 72 heures, sauf risque improbable (RGPD, art. 33). Depuis D-20 (14 décembre 2026), cela vaut pour toute violation du serveur : comptes, coffre, droits du Pass, cordée. Une fuite du coffre seul, illisible, dispense en principe d'informer chaque personne (art. 34.3.a) ; une fuite des adresses, non, car être inscrit révèle une pratique religieuse. Les deux marches à suivre, incident et violation, sont écrites avant la sortie. **[Relecture : juriste]**
 
 **Communication.** Toute collaboration avec un créateur porte la mention « Publicité » ou « Collaboration commerciale » (loi n° 2023-451). Ni faux comptes, ni avis payés.
 
@@ -1196,9 +1465,10 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 |---|---|---|
 | EX-CNF-01 | Aucun des termes interdits n'apparaît dans l'app, la fiche des stores, le site ou les notifications : traiter, soigner, guérir, sevrage, thérapie, thérapeutique, cliniquement, diagnostic, dépendance, rechute, addict, accro. Seul l'écran de sécurité alcool peut nommer un risque médical. | Recherche automatique en CI sur les fichiers de chaînes, la fiche et le site. |
 | EX-CNF-02 | La mention « Deen4grands ne remplace pas un avis médical » est visible sur l'accueil, dans Moi et sur les fiches. | Revue. |
-| EX-CNF-03 | Les déclarations App Privacy et Data safety correspondent à la capture réseau. | Comparaison avant chaque soumission. |
+| EX-CNF-03 | Les déclarations App Privacy et Data safety correspondent à la capture réseau. | Comparaison avant chaque soumission, avec la colonne « Quitte l'appareil » de la section 16.2 (D-20). |
 | EX-CNF-04 | Politique de confidentialité, mentions légales, CGU et conditions de vente sont accessibles en deux gestes. | Revue. |
 | EX-CNF-05 | Aucun texte ne présente le niveau Strict comme impossible à contourner. | Recherche de « impossible », « inviolable », « incontournable ». |
+| EX-CNF-06 | La déclaration de chiffrement à l'ANSSI est déposée au moins un mois avant la mise à disposition en France, et la conformité à l'export déclarée chez Apple correspond aux bibliothèques de chiffrement réellement intégrées (D-20). | Accusé de réception de l'ANSSI daté ; revue des dépendances face à `ITSAppUsesNonExemptEncryption` avant chaque soumission. |
 
 ## 21. Accessibilité et langues
 
@@ -1229,7 +1499,10 @@ La proposition arrive au moment où la motivation est la plus forte : quand l'ut
 | Réserve d'urgence du budget du jour | Elle aide à persévérer dans un essai, mais ajoute un réglage. | V1.1, selon les retours |
 | Friction renforcée quand le budget est utilisé | Pas de preuve qu'elle fasse mieux que le bouclier simple ; risque de colère contre l'app. | Non prévu |
 | Siri avancé | Indisponible dans l'UE. | Non prévu |
-| Comptes et synchronisation entre appareils | Contraire au principe « tout sur l'appareil ». | Export chiffré à la place |
+| Plusieurs téléphones actifs sur un même compte | La V1 en garde un seul (section 16.4, Q17) ; les règles de fusion sont écrites. Jusqu'au 14 décembre 2026, cette ligne disait « Comptes et synchronisation entre appareils : contraire au principe tout sur l'appareil ; export chiffré à la place ». D-20 rend le compte obligatoire : la ligne est remplacée. | Après l'Aïd |
+| Passkey qui ouvre le coffre (extension PRF) | Documentée sur iOS 18, pas pour les apps Android natives (section 16.4). | V2 |
+| Forfait « all » avec Deen4kids | Attend Famille+, dans la 2.0 de Deen4kids, et l'accord écrit d'Apple et de Google (section 19). | 2.0 de Deen4kids, vers le 15 octobre 2027 |
+| Code propre à l'espace discret ; réglage « Des enfants utilisent parfois ce téléphone » | Face ID retombe sur le code du téléphone (section 16.4, Q22 et Q23). | Après l'Aïd |
 
 ## 23. Critère de sortie de l'étape 1
 
