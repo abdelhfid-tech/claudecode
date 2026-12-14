@@ -78,9 +78,9 @@ function carteAid() {
     <span style="${s({ fontSize: '18px', lineHeight: '1.25', color: C.nuitTexte })}">${L('fenêtres tenues<br>pendant le Ramadan', 'windows held<br>during Ramadan')}</span>
   </div>
   <div style="${s({ marginTop: '28px', display: 'flex', justifyContent: 'center' })}">${mosaic(days, 5, 60, { dark: true, gouttiere: 0, label: L('Mosaïque complète du mois', 'The whole month’s mosaic') })}</div>
-  <div style="${s({ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: '10px' })}">
+  <div style="${s({ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: '8px' })}">
     ${tile(30, ['tenue', 'tenue', 'tenue', 'tenue', 'tenue'], { dark: true, label: 'Logo', glaze: false })}
-    <span style="${s({ fontFamily: F.kufi, fontWeight: '600', fontSize: '22px' })}">${APP.name}</span>
+    <span style="${s({ fontFamily: F.kufi, fontWeight: '600', fontSize: '20px' })}">${APP.name}</span>
     <span style="${s({ marginLeft: 'auto', fontSize: '14px', color: C.nuitTexte2, whiteSpace: 'nowrap' })}">${L('Cinq départs par jour', 'Five fresh starts a day')}</span>
   </div>
 </div>`;

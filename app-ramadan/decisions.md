@@ -10,7 +10,7 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | ID | Question | Recommandation | Qui tranche | Échéance | Statut |
 |---|---|---|---|---|---|
 | D-2 | Comptes des stores et statut de l'éditeur | Apple : compte organisation de la SARL marocaine ; compte individuel du décideur, déjà actif (constaté le 12 décembre) ; D-U-N-S encore à demander ; Google : compte personnel du décideur | décideur | **11 décembre** | **tranchée le 4 décembre** |
-| D-4 | Nom de l'app | « Cinq départs » (jury) ; identifiants techniques neutres ; recherche de marque avant toute campagne | décideur | **identifiants : dès l'ouverture du compte Apple ; nom public : 18 décembre** | **tranchée le 14 décembre : « Deen4grands »** |
+| D-4 | Nom de l'app | « Cinq départs » (jury) ; identifiants techniques neutres ; recherche de marque avant toute campagne | décideur | **identifiants : dès l'ouverture du compte Apple ; nom public : 18 décembre** | **tranchée le 14 décembre : « Deen4grands », « Deen4parents » en anglais** |
 | D-1 | Plateformes pour le Ramadan 2027 | iOS et Android | décideur | 11 décembre | **tranchée le 11 décembre** |
 | D-8 | Stack | natif : SwiftUI (iOS) et Kotlin avec Jetpack Compose (Android) | décideur | 11 décembre | **tranchée le 11 décembre** |
 | D-5 | Durées de la pause Stop | 10 minutes par défaut, ou 5, 20, 30 ; passer à 15, 20, 30 si le prototype montre une gêne | décideur | 11 décembre | **tranchée le 11 décembre, sous condition du prototype** |
@@ -104,12 +104,12 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
   - **Risques acceptés.**
     - La racine « Deen4 » n'appartient pas au décideur : un tiers tient deen4kids.com depuis le 6 novembre 2022, et des comptes « Deen 4 Kids » existent. Si un tiers dépose DEEN4KIDS, les deux apps changent de nom ensemble.
     - Le nom relie publiquement la marque des enfants à une app pour adultes qui parle d'alcool et de pornographie. Google Play peut juger la fiche « attirante pour les enfants » (règles Familles) : la fiche reste sobre, sans personnage ni couleur de l'app des enfants.
-    - « grands » ne se traduit pas en anglais (« grands » y veut dire des milliers de dollars) : le nom de la fiche anglaise reste à trancher.
+    - « grands » ne se traduit pas en anglais (« grands » y veut dire des milliers de dollars). **Nom anglais tranché le même jour : « Deen4parents »** (fiches des stores en anglais, écrans et vidéo en anglais). deen4parents.app, .com et .fr sont libres ; aucune app de ce nom sur l'App Store (France, États-Unis, Royaume-Uni). Risque relevé par le jury (notes 3, 1,5 et 4) : le mot « parents » fait attendre un contrôle parental, que l'app n'a pas (autorisation Family Controls individuelle, aucun mode parental). Parade : la fiche anglaise dit dès sa première ligne que l'app sert à ses propres habitudes, « for parents and other adults, for your own habits », et jamais à surveiller quelqu'un ; la demande d'autorisation Family Controls le dit aussi.
     - Le nom ne doit jamais dire « par Deen4kids » dans les champs du store (règle Apple 2.3.8).
   - **Pas de nom arabe affiché** tant qu'un arabophone et le référent ne l'ont pas validé.
   - **À faire avant toute annonce.**
-    1. Acheter deen4grands.app, .fr et .com, et deen4kids.app et .fr : **deen4kids.app n'est pas enregistré**, alors que la page de Deen4kids donne une adresse en @deen4kids.app.
-    2. Recherche de marque à l'INPI, à l'EUIPO et à l'OMPIC, en classes 9 et 42, sur DEEN4GRANDS et DEEN4KIDS ; dépôt avant l'annonce.
+    1. Acheter deen4grands.app, .fr et .com, deen4parents.app et .com, et deen4kids.app et .fr : **deen4kids.app n'est pas enregistré**, alors que la page de Deen4kids donne une adresse en @deen4kids.app.
+    2. Recherche de marque à l'INPI, à l'EUIPO et à l'OMPIC, en classes 9 et 42, sur DEEN4GRANDS, DEEN4PARENTS et DEEN4KIDS ; dépôt avant l'annonce.
     3. Vérifier le nom exact en créant les fiches dans App Store Connect et la Play Console.
   - **Repris dans** : `README.md`, `profil-du-projet.md`, `cahier-des-charges.md`, `charte.md`, `lancement.md`, `risques.md`, `AGENTS.md`, `design/` (planches, canevas, vidéo). `recherche/concurrence-nom.md` reste tel quel, comme archive.
   - **Ajustements proposés** (vocabulaire, icône, lien public avec Deen4kids…) : soumis un par un au décideur.
@@ -257,6 +257,6 @@ Les questions que seul le décideur peut trancher. L'agent propose, le décideur
 | 2026-12-12 | D-2 | Compte Apple individuel du décideur déjà actif : il sert pour les identifiants et Family Controls. | décideur | risques R5, `lancement.md` S1 |
 | 2026-12-11 | D-8 | Natif : SwiftUI et Kotlin avec Jetpack Compose, au lieu de React Native avec Expo recommandé. | décideur | `architecture.md`, `AGENTS.md` 3, risques R7 et section 4, `profil-du-projet.md` |
 | 2026-12-11 | D-5 | 10 minutes par défaut (5, 20, 30) ; 15, 20, 30 si le prototype montre une gêne. | décideur | registre RM-STP-01 |
-| 2026-12-14 | D-4 | Nom public : « Deen4grands », l'app des grands, en complément de Deen4kids, au lieu de « Cinq départs » recommandé par le jury. Aucun nom arabe affiché. Domaines et recherche de marque avant toute annonce. | décideur | `README.md`, `profil-du-projet.md`, `cahier-des-charges.md`, `charte.md`, `lancement.md`, `risques.md`, `AGENTS.md`, `design/` |
+| 2026-12-14 | D-4 | Nom public : « Deen4grands », l'app des grands, en complément de Deen4kids, au lieu de « Cinq départs » recommandé par le jury. En anglais : « Deen4parents ». Aucun nom arabe affiché. Domaines et recherche de marque avant toute annonce. | décideur | `README.md`, `profil-du-projet.md`, `cahier-des-charges.md`, `charte.md`, `lancement.md`, `risques.md`, `AGENTS.md`, `design/` |
 | 2026-12-04 | D-16 | Motif par défaut : Grenade, puis Grenade seul, sans choix pour l'utilisateur ; icône et logo en Grenade ; Fès, Séville et Bursa en réserve. | décideur | cahier 4.10, 12 et 16.2, `charte.md` 2, 2.1, 7 et 9, risques R7, `AGENTS.md` 4.5, `design/` (planches redessinées, 17 et 18 retirées, `motifs.json`) |
 | 2026-12-04 | D-17 | Budget suggéré à − 20 % ; journée de Maghrib à Maghrib, repli à minuit si le prototype échoue ; rangs 11 et 12 de l'ordre de coupe. | décideur | cahier 7.8, registre (RM-BUD-02, RM-BUD-08), architecture 4.2, risques section 4, note de statut de `recherche/temps-ecran-objectifs.md` |

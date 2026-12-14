@@ -3,7 +3,7 @@
 Étape 1 du framework « De l'idée à la production » (v1.1). Ce fichier est la **source de vérité** du produit. L'agent codeur ne doit rien avoir à inventer : si une question n'a pas de réponse ici, il s'arrête et la pose.
 
 - **Version** : 0.1, 4 décembre 2026. Brouillon à relire par le décideur.
-- **Nom** : « Deen4grands », l'app des grands (parents ou adultes), en complément de Deen4kids, l'app des enfants du même porteur. Tranché le 14 décembre 2026 ; les noms de travail « Junna » et « Mahla » sont abandonnés. Voir `decisions.md`, D-4.
+- **Nom** : « Deen4grands » (« Deen4parents » en anglais), l'app des grands (parents ou adultes), en complément de Deen4kids, l'app des enfants du même porteur. Tranché le 14 décembre 2026 ; les noms de travail « Junna » et « Mahla » sont abandonnés. Voir `decisions.md`, D-4.
 - **Ordre de priorité entre les fichiers** : ce cahier des charges, puis `registre-des-modeles.md` pour les seuils, puis les planches de `design/`, puis `charte.md`. Si une planche contredit ce fichier, ce fichier gagne et la planche est corrigée.
 
 ## 0. Comment lire ce document

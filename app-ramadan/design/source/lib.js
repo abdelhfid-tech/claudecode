@@ -2,11 +2,12 @@
 // Tout est produit en HTML statique avec styles en ligne, pour servir à la fois
 // aux captures locales et aux planches du canevas.
 
-// Nom public tranché le 14 décembre 2026 (D-4). Aucun nom arabe affiché tant qu'il n'est pas validé : ar reste vide.
-const APP = { name: 'Deen4grands', ar: '' };
 // Langue des planches : APP_LANG=en pour la version anglaise (vidéo de présentation, 14 décembre 2026).
 const LANG = process.env.APP_LANG === 'en' ? 'en' : 'fr';
 const L = (fr, en) => (LANG === 'en' ? en : fr);
+// Nom public tranché le 14 décembre 2026 (D-4) : « Deen4grands » en français, « Deen4parents » en anglais.
+// Aucun nom arabe affiché tant qu'il n'est pas validé : ar reste vide.
+const APP = { name: L('Deen4grands', 'Deen4parents'), ar: '' };
 
 const C = {
   chaux: '#F1F3F2',

@@ -31,7 +31,7 @@ Plan semaine par semaine, du 4 décembre 2026 à la fin du Pass (J90). Il compl�
 | **Gratuit pendant le Ramadan** | « Tout le Ramadan est gratuit. » | La plupart des concurrents vendent un abonnement, parfois obligatoire. |
 
 **Fiche des stores, à tester.**
-- Nom : « Deen4grands » (11 caractères), tranché le 14 décembre 2026 (D-4). Il ne se confond plus avec « Mahlan: One Minute a Day » (App Store) ni avec « Mahlan: Short Screen Breaks » (Google Play). À vérifier avant toute annonce : la marque (INPI, EUIPO, OMPIC) et la disponibilité du nom à la création des fiches App Store Connect et Play Console.
+- Nom : « Deen4grands » (11 caractères), tranché le 14 décembre 2026 (D-4). Fiches en anglais : « Deen4parents » (12 caractères) ; leur première ligne dit que l'app sert à ses propres habitudes, jamais à surveiller quelqu'un. Il ne se confond plus avec « Mahlan: One Minute a Day » (App Store) ni avec « Mahlan: Short Screen Breaks » (Google Play). À vérifier avant toute annonce : la marque (INPI, EUIPO, OMPIC) et la disponibilité du nom à la création des fiches App Store Connect et Play Console.
 - Sous-titre (App Store) : « Ramadan, prière et écrans », dès la soumission iOS de P4. Le sous-titre ne change qu'avec une nouvelle version relue par Apple.
 - Mots-clés à mesurer avec un outil d'ASO avant le 15 décembre : ramadan, prière, salat, adhan, écran, scroll, habitudes, tabac, focus. Les volumes de recherche en français ne sont pas connus.
 - Pas de vocabulaire explicite (« porno ») ni médical dans les champs visibles (`cahier-des-charges.md`, section 15).

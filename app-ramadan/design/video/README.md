@@ -19,7 +19,7 @@
 
 Pour une autre voix : générer le même texte, remplacer le MP3, puis reprendre les temps du JSON (début de chaque phrase, en secondes).
 
-**Nom.** « Deen4grands » (D-4, tranché le 14 décembre 2026) apparaît sur l'écran verrouillé, la carte de l'Aïd et la carte de fin. La voix ne le prononce pas. Il vient de `../source/lib.js` (`APP`) : le changer là, puis reconstruire.
+**Nom.** « Deen4parents », le nom anglais de Deen4grands (D-4, tranché le 14 décembre 2026), apparaît sur l'écran verrouillé, la carte de l'Aïd et la carte de fin. La voix ne le prononce pas. Il vient de `../source/lib.js` (`APP`) : le changer là, puis reconstruire.
 
 **Reconstruire.**
 

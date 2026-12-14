@@ -26,7 +26,7 @@ cp out/png/*.png ..
 npm run json        # écrit ../motifs.json
 ```
 
-**Version anglaise.** Les écrans sont bilingues : chaque texte passe par `L('français', 'English')` de `lib.js`. `APP_LANG=en node build.js …` puis `APP_LANG=en node shots.js 2` écrivent `out-en/` (HTML, canevas, PNG) ; la sortie française reste identique octet pour octet. Le canevas anglais de Claude Design (« Deen4grands, screens (English) ») et la vidéo de `../video/` en sont tirés.
+**Version anglaise.** Les écrans sont bilingues : chaque texte passe par `L('français', 'English')` de `lib.js`. `APP_LANG=en node build.js …` puis `APP_LANG=en node shots.js 2` écrivent `out-en/` (HTML, canevas, PNG) ; la sortie française reste identique octet pour octet. Le canevas anglais de Claude Design (« Deen4parents, screens (English) ») et la vidéo de `../video/` en sont tirés.
 
 `shots.js` a besoin de Playwright et de Chromium. Les pages autonomes chargent les polices depuis `node_modules` ; la variable `FONTS_DIR` permet de pointer ailleurs.
 
