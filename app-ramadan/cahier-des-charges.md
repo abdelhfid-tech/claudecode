@@ -766,9 +766,9 @@ Les planches validées sont dans `design/`, en 390 × 844 points. Les textes ci-
 | 06 | Téléphone posé | Compte de 6 minutes, rappel « Il n'y a rien à prouver », sortie de secours. | 5.5 |
 | 07 | Intention | Quatre intentions, « Je n'y vais pas », « Continuer » après 5 secondes. | 6.6 |
 | 08 | Écran verrouillé | Widget : fenêtre en cours, prochaine prière ou iftar, contrôle Stop. Notification neutre de début de fenêtre. | 6.1, 13 |
-| 09 | Mosaïque | Mosaïque du mois. Compteurs : tenues, reprises, jours de dispense. Légende. Observation : « La nuit est ta fenêtre la plus fragile : 6 sur 10. » | 4.7, 9.4 |
+| 09 | Ton mois | Les trente carreaux du mois. Compteurs : tenues, reprises, jours de dispense. Légende. Observation : « La nuit est ta fenêtre la plus fragile : 6 sur 10. » | 4.7, 9.4 |
 | 10 | Carte de l'Aïd | Voir section 11. | 11 |
-| 11 | Cercle | Initiales, engagement, état d'activation, résultat de la nuit, sept derniers jours, « Le cercle voit combien ont tenu, jamais qui », boutons « Encourager » et « Inviter ». | 10 |
+| 11 | Cordée | Initiales, engagement, état d'activation, résultat de la nuit, sept derniers jours, « La cordée voit combien ont tenu, jamais qui », boutons « Encourager » et « Inviter ». | 10 |
 | 12 | Leçon du jour | Question de rappel, idée, mot arabe, phrase à transmettre, « Écrire à Sara ». | 9.2 |
 | 13 | Accueil 1/6 | « Cinq nouveaux départs par jour. » Carreau légendé. | 4 |
 | 14 | Accueil 3/6 | Choix des habitudes. | 7.1 |
@@ -788,7 +788,7 @@ L'agent codeur les construit avec les composants des planches existantes. Aucun 
 | Âge | Une question à l'accueil : « Quel âge as-tu ? » Tranches : moins de 16 ans, 16-17 ans, 18 ans et plus. « Moins de 16 ans » affiche : « Deen4grands est réservé aux 16 ans et plus. Parles-en à un adulte de confiance si une habitude te pèse. » L'app s'arrête là et ne stocke rien. Effets des autres tranches : sections 2 et 7.5. |
 | Verrou de l'app | Option des réglages : ouvrir Deen4grands demande Face ID, Touch ID ou le code. Option d'icône neutre parmi les icônes de remplacement d'iOS et d'Android. |
 | Pause | Un interrupteur, une phrase, l'option « garder mes habitudes en cours », l'option « compter les jeûnes à rattraper ». |
-| Espace discret | Authentification, liste des modules discrets, compte propre à chaque module, carte d'urgence, réglage « compter dans ma mosaïque ». |
+| Espace discret | Authentification, liste des modules discrets, compte propre à chaque module, carte d'urgence, réglage « compter dans mon mois ». |
 | Accueil du module Regard | Trois questions (section 7.5), choix du nom du module, filtre web. |
 | Dépistage alcool | Une question par écran, barre de progression, « Pourquoi cette question ? » |
 | Aide immédiate | Voir section 17. |
@@ -797,9 +797,9 @@ L'agent codeur les construit avec les composants des planches existantes. Aucun 
 | Budget du jour | Proposé après la ligne de base, puis dans Réglages. La ligne de base, la suggestion et son calcul en une phrase, le choix par pas de 5 minutes. Rappel : « Ce n'est pas un écart si tu l'utilises en entier. » Désactiver en un geste. Section 7.8. |
 | Mon temps d'écran | Voir section 7.8. Ouvert depuis la carte Défilement et le bilan du vendredi. |
 | Ajouter une limite du téléphone | Pas-à-pas en texte et en captures, pour iOS et pour Android. Section 7.8. |
-| Réglages | Verrou, apps à risque, apps toujours ouvertes, seuil tunnel, budget du jour, heures calmes, notifications, alarmes, mode voyage, option ja'farite, vendredi, gardien, langue, données. |
+| Réglages | Verrou, apps à risque, apps toujours ouvertes, seuil tunnel, budget du jour, heures calmes, notifications, alarmes, mode voyage, option ja'farite, vendredi, mode Confiance, langue, données. |
 | « Mes apps restent bloquées » | Accessible depuis Réglages et depuis la FAQ. Lève tous les boucliers et arrête toutes les surveillances. Confirmation en un geste. |
-| Mes données | Exporter (fichier chiffré par une phrase choisie), Tout effacer (confirmation), tableau exact de ce qui quitte le téléphone (cercle seulement). Aucun indicateur d'usage n'est envoyé (section 18). |
+| Mes données | Exporter (fichier chiffré par une phrase choisie), Tout effacer (confirmation), tableau exact de ce qui quitte le téléphone (cordée seulement). Aucun indicateur d'usage n'est envoyé (section 18). |
 | Ce que nous ne faisons pas | Page publique, aussi dans l'app : pas de compte obligatoire, pas de publicité, pas de traceur, pas de vente de données, pas de localisation envoyée, pas de vérification de la prière. Rappel factuel des affaires de revente de données de localisation par des apps musulmanes (2020 et 2021), sans nommer d'app ni d'éditeur. **[Relecture : juriste]** |
 | Abonnement | Voir section 19. |
 
@@ -813,7 +813,7 @@ L'agent codeur les construit avec les composants des planches existantes. Aucun 
 | Invitation tunnel | urgente | activée | Section 6.5. |
 | Budget du jour bientôt utilisé | passive | activée si le budget est actif | « Il te reste 5 minutes de ton budget du jour. » |
 | Leçon du jour | passive | activée, après Dhuhr | « Leçon 12 : l'envie monte, puis redescend. » |
-| Cercle | passive | activée, le matin, si le téléphone a pu se mettre à jour en arrière-plan (aucune notification n'est envoyée par le serveur) | « 5 sur 6 ont tenu la nuit. » |
+| Cordée | passive | activée, le matin, si le téléphone a pu se mettre à jour en arrière-plan (aucune notification n'est envoyée par le serveur) | « 5 sur 6 ont tenu la nuit. » |
 | Fin de pause de prière non validée | passive | désactivée | Section 5.4. |
 | Alarme de Fajr | AlarmKit | désactivée | Sonne malgré le mode silencieux. |
 | Alarme du suhoor | AlarmKit | désactivée, proposée à J−1 | Fajr moins 45 minutes, réglable. |
@@ -886,8 +886,8 @@ La table complète des « on dit / on évite » est dans `charte.md`.
 
 ### 16.1 Principes
 
-- **Tout reste sur l'appareil**, sauf le cercle, facultatif et chiffré de bout en bout.
-- **Objectif : l'étiquette « Données non collectées »** sur l'App Store, et une déclaration équivalente sur Google Play. Selon Apple, les données traitées seulement sur l'appareil ne sont pas « collectées ». Selon la CNIL, le RGPD ne s'applique pas au logiciel d'une app qui garde les données sur l'appareil, sans connexion extérieure ni service à distance ([recommandation « applications mobiles »](https://www.cnil.fr/sites/cnil/files/2024-09/recommandation-applications-mobiles.pdf), section 3.3). Deen4grands a un cercle : ce cas ne s'applique pas tel quel. Le juriste dit si le noyau local en relève. Sinon, l'AIPD couvre toute l'app. **[Relecture : juriste]**
+- **Tout reste sur l'appareil**, sauf la cordée, facultative et chiffrée de bout en bout.
+- **Objectif : l'étiquette « Données non collectées »** sur l'App Store, et une déclaration équivalente sur Google Play. Selon Apple, les données traitées seulement sur l'appareil ne sont pas « collectées ». Selon la CNIL, le RGPD ne s'applique pas au logiciel d'une app qui garde les données sur l'appareil, sans connexion extérieure ni service à distance ([recommandation « applications mobiles »](https://www.cnil.fr/sites/cnil/files/2024-09/recommandation-applications-mobiles.pdf), section 3.3). Deen4grands a une cordée : ce cas ne s'applique pas tel quel. Le juriste dit si le noyau local en relève. Sinon, l'AIPD couvre toute l'app. **[Relecture : juriste]**
 - **Pas de compte obligatoire.** Pas de publicité. Aucun kit tiers d'analyse, d'attribution, de publicité ou de rapport de plantage : seuls ceux d'Apple et de Google sont utilisés.
 - **Chiffrement.**
   - Les données sensibles sont chiffrées, avec la protection de fichier complète d'iOS.
@@ -914,7 +914,7 @@ La table complète des « on dit / on évite » est dans `charte.md`.
 | Budget utilisé aujourd'hui (oui ou non) | usage de l'appareil, données Temps d'écran (contrat Apple) | appareil, groupe d'apps | effacé au début de la journée suivante | non |
 | Temps d'écran détaillé, iOS | usage de l'appareil | système iOS ; affiché par l'extension Report, jamais lu par l'app | selon iOS | non |
 | Minutes d'usage par app et par fenêtre, Android | usage de l'appareil | appareil, exclu de la sauvegarde | 40 jours | non |
-| Cercle : identifiant du cercle, jeton aléatoire du membre, messages chiffrés (pseudonyme, réponse à l'engagement) | illisible par l'éditeur | serveur dans l'UE | 30 jours après la fin de Chawwal, ou 24 heures après le départ du membre | oui, chiffré de bout en bout |
+| Cordée : identifiant de la cordée, jeton aléatoire du membre, messages chiffrés (pseudonyme, réponse à l'engagement) | illisible par l'éditeur | serveur dans l'UE | 30 jours après la fin de Chawwal, ou 24 heures après le départ du membre | oui, chiffré de bout en bout |
 | Fichier de configuration public (dates du Ramadan, annuaire, interrupteurs de sécurité) | aucune donnée personnelle | téléchargé depuis un hébergement statique, sans journal d'accès conservé par l'éditeur ; journaux de l'hébergeur à vérifier | — | requête sans donnée personnelle |
 | Achats | financière | Apple ou Google | selon le store | chez Apple ou Google seulement |
 
