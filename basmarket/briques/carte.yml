@@ -1,0 +1,34 @@
+# Carte de propriété : chaque fichier, table et interrupteur appartient à une seule brique.
+# Une branche qui touche ce qui ne lui appartient pas est refusée.
+# Fichiers partagés par ajout seulement (chaque brique ajoute sa section, ne modifie pas celle des autres) :
+partages_par_section:
+  - src/routes.tsx
+  - src/i18n/locales/*.json      # une clé racine par brique (ex. « console », « pieces »)
+  - supabase/seed.sql            # une section « -- BM-XX » par brique
+  - JOURNAL.md
+
+BM-01:
+  fichiers:
+    - src/data/**
+    - src/lib/**
+    - src/components/{Arche,Frise,EtatVide,Erreur,Chargement,SelecteurLangue,Coquille,BandeauDemo}.tsx
+    - src/features/interrupteurs/**
+    - src/i18n/index.ts
+    - src/index.css
+    - src/main.tsx
+    - src/App.tsx
+    - src/pages/{Medina,Couffin,Commandes,Vendre,Introuvable}.tsx   # coquilles vides, reprises par les briques indiquées ci-dessous
+    - supabase/tests/shim-supabase.sql
+    - supabase/migrations/20261218000100_bm01_socle.sql
+    - tests/aide/**
+    - tests/securite.test.ts
+    - .github/workflows/**
+    - vite.config.ts
+  tables: [interrupteurs]
+  interrupteurs: [demo]
+  contrat:
+    sql: [a_le_role, est_equipe, lister_interrupteurs, basculer_interrupteur]
+    client: [useBackend, useSession, useRpc, useAction, Interrupteur, useInterrupteur, Coquille, Arche, Frise, Erreur, Chargement, EtatVide, formaterDh, dhEnCentimes]
+
+# Reprises de pages coquilles : Medina.tsx → BM-04 ; Couffin.tsx, Commandes.tsx → BM-05 ; Vendre.tsx → BM-02.
+# Les briques suivantes ajoutent leur section ici en même temps que leur code.

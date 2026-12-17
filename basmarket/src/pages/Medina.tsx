@@ -1,0 +1,12 @@
+import { useTranslation } from 'react-i18next'
+import { EtatVide } from '../components/EtatVide'
+
+export default function Medina() {
+  const { t } = useTranslation()
+  return (
+    <section className="px-4 pt-6">
+      <h1 className="text-3xl">{t('pages.medina.titre')}</h1>
+      <EtatVide icone="🕌" titre={t('pages.medina.vide')} />
+    </section>
+  )
+}

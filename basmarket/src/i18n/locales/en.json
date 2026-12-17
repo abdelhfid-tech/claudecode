@@ -1,0 +1,67 @@
+{
+  "_meta": {
+    "nom": "English",
+    "dir": "ltr",
+    "a_relire": false
+  },
+  "app": {
+    "nom": "Basmarket",
+    "slogan": "The medina in your pocket",
+    "marhba": "Marhba",
+    "chargement": "Loading…",
+    "hors_ligne": "You are offline: pages you already viewed remain available.",
+    "mode_demo": "Demo · fictitious data",
+    "reinitialiser_demo": "Reset the demo"
+  },
+  "nav": {
+    "medina": "Medina",
+    "couffin": "Couffin",
+    "commandes": "Orders",
+    "vendre": "Sell",
+    "principale": "Main navigation"
+  },
+  "langue": {
+    "choisir": "Language",
+    "a_relire": "translation to review"
+  },
+  "pages": {
+    "medina": {
+      "titre": "The medina",
+      "vide": "The maâlems' pieces are coming soon."
+    },
+    "couffin": {
+      "titre": "My couffin",
+      "vide": "Your couffin is empty."
+    },
+    "commandes": {
+      "titre": "My orders",
+      "vide": "No orders yet."
+    },
+    "vendre": {
+      "titre": "Sell on Basmarket",
+      "vide": "Coming soon: become a seller and show your workshop."
+    },
+    "introuvable": {
+      "titre": "Page not found",
+      "retour": "Back to the medina"
+    }
+  },
+  "interrupteur": {
+    "eteint": "This feature is not available yet."
+  },
+  "erreurs": {
+    "erreur_inconnue": "Something went wrong. Please try again.",
+    "acces_refuse": "Access denied.",
+    "code_invalide": "Incorrect code.",
+    "interrupteur_inconnu": "Unknown switch.",
+    "nom_invalide": "Invalid request."
+  },
+  "actions": {
+    "reessayer": "Try again",
+    "fermer": "Close",
+    "enregistrer": "Save",
+    "annuler": "Cancel",
+    "valider": "Confirm",
+    "retour": "Back"
+  }
+}

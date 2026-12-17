@@ -1,0 +1,96 @@
+@import 'tailwindcss';
+
+/* ==========================================================================
+   Charte « médina de Fès » — fichier de thème unique (BM-01).
+   Toute couleur ou police de l'application vient d'ici.
+   ========================================================================== */
+@theme {
+  --color-bois: #3a2417;      /* Bois de porte : en-têtes, texte, navigation */
+  --color-bois-clair: #5b3d2b;
+  --color-chaux: #f4ecdd;     /* Chaux : fonds */
+  --color-chaux-fonce: #e8dcc5;
+  --color-zellige: #0f5b46;   /* Zellige : actions principales */
+  --color-zellige-fonce: #0a4234;
+  --color-fes: #1f4e96;       /* Bleu de Fès : position, suivi */
+  --color-safran: #e2a42b;    /* Safran : onglet actif, repères */
+  --color-brique: #a5401f;    /* Brique : prix, étiquettes */
+
+  --font-titre: 'Markazi Text', 'Readex Pro', serif;
+  --font-texte: 'Readex Pro', 'Noto Sans Tifinagh', system-ui, sans-serif;
+  --font-calli: 'Aref Ruqaa', 'Markazi Text', serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-chaux);
+    color: var(--color-bois);
+    font-family: var(--font-texte);
+    -webkit-tap-highlight-color: transparent;
+  }
+  html[lang='zgh'] {
+    font-family: 'Noto Sans Tifinagh', var(--font-texte);
+  }
+  h1, h2, h3 {
+    font-family: var(--font-titre);
+    font-weight: 600;
+    line-height: 1.15;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-safran);
+    outline-offset: 2px;
+  }
+  button, [role='button'] {
+    min-height: 44px; /* M7 : grandes cibles tactiles */
+  }
+}
+
+/* Arche : photos et vignettes dans une arche */
+@utility arche {
+    border-radius: 50% 50% 0.75rem 0.75rem / 32% 32% 0.75rem 0.75rem;
+    overflow: hidden;
+}
+
+/* Frise de zellige sous les en-têtes et la navigation */
+@utility frise {
+    height: 10px;
+    background-color: var(--color-zellige);
+    background-image:
+      linear-gradient(45deg, var(--color-safran) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--color-safran) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--color-chaux) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--color-chaux) 75%);
+    background-size: 10px 10px;
+    background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+}
+
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-medium transition disabled:opacity-50;
+}
+
+@utility btn-principal {
+    @apply btn bg-zellige text-chaux hover:bg-zellige-fonce;
+}
+
+@utility btn-secondaire {
+    @apply btn border-2 border-bois/20 bg-white/60 text-bois hover:bg-white;
+}
+
+@utility btn-danger {
+    @apply btn bg-brique text-chaux hover:opacity-90;
+}
+
+@utility carte {
+    @apply rounded-2xl bg-white/70 p-4 shadow-sm ring-1 ring-bois/10;
+}
+
+@utility champ {
+    @apply w-full rounded-xl border-2 border-bois/20 bg-white px-4 py-3 text-base text-bois placeholder:text-bois/40 focus:border-zellige focus:outline-none;
+}
+
+@utility etiquette {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+}
+
+@utility prix {
+    @apply font-titre text-xl font-semibold text-brique;
+}

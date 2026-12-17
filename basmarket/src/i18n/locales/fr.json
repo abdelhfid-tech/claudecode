@@ -1,0 +1,67 @@
+{
+  "_meta": {
+    "nom": "Français",
+    "dir": "ltr",
+    "a_relire": false
+  },
+  "app": {
+    "nom": "Basmarket",
+    "slogan": "La médina dans votre poche",
+    "marhba": "Marhba",
+    "chargement": "Chargement…",
+    "hors_ligne": "Vous êtes hors connexion : les pages déjà vues restent disponibles.",
+    "mode_demo": "Démonstration · données fictives",
+    "reinitialiser_demo": "Réinitialiser la démo"
+  },
+  "nav": {
+    "medina": "Médina",
+    "couffin": "Couffin",
+    "commandes": "Commandes",
+    "vendre": "Vendre",
+    "principale": "Navigation principale"
+  },
+  "langue": {
+    "choisir": "Langue",
+    "a_relire": "traduction à relire"
+  },
+  "pages": {
+    "medina": {
+      "titre": "La médina",
+      "vide": "Les pièces des maâlems arrivent bientôt."
+    },
+    "couffin": {
+      "titre": "Mon couffin",
+      "vide": "Votre couffin est vide."
+    },
+    "commandes": {
+      "titre": "Mes commandes",
+      "vide": "Aucune commande pour l'instant."
+    },
+    "vendre": {
+      "titre": "Vendre sur Basmarket",
+      "vide": "Bientôt : devenez vendeur et montrez votre atelier."
+    },
+    "introuvable": {
+      "titre": "Page introuvable",
+      "retour": "Retour à la médina"
+    }
+  },
+  "interrupteur": {
+    "eteint": "Cette fonction n'est pas encore disponible."
+  },
+  "erreurs": {
+    "erreur_inconnue": "Une erreur est survenue. Réessayez.",
+    "acces_refuse": "Accès refusé.",
+    "code_invalide": "Code incorrect.",
+    "interrupteur_inconnu": "Interrupteur inconnu.",
+    "nom_invalide": "Requête invalide."
+  },
+  "actions": {
+    "reessayer": "Réessayer",
+    "fermer": "Fermer",
+    "enregistrer": "Enregistrer",
+    "annuler": "Annuler",
+    "valider": "Valider",
+    "retour": "Retour"
+  }
+}

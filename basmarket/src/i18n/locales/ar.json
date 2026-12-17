@@ -1,0 +1,67 @@
+{
+  "_meta": {
+    "nom": "العربية",
+    "dir": "rtl",
+    "a_relire": false
+  },
+  "app": {
+    "nom": "بازماركت",
+    "slogan": "المدينة في جيبك",
+    "marhba": "مرحبا",
+    "chargement": "جارٍ التحميل…",
+    "hors_ligne": "أنت غير متصل: الصفحات التي زرتها تبقى متاحة.",
+    "mode_demo": "عرض تجريبي · بيانات وهمية",
+    "reinitialiser_demo": "إعادة تعيين العرض"
+  },
+  "nav": {
+    "medina": "المدينة",
+    "couffin": "القفة",
+    "commandes": "الطلبات",
+    "vendre": "بيع",
+    "principale": "التنقل الرئيسي"
+  },
+  "langue": {
+    "choisir": "اللغة",
+    "a_relire": "ترجمة للمراجعة"
+  },
+  "pages": {
+    "medina": {
+      "titre": "المدينة",
+      "vide": "قطع المعلمين قادمة قريبًا."
+    },
+    "couffin": {
+      "titre": "قفتي",
+      "vide": "قفتك فارغة."
+    },
+    "commandes": {
+      "titre": "طلباتي",
+      "vide": "لا توجد طلبات حاليًا."
+    },
+    "vendre": {
+      "titre": "البيع على بازماركت",
+      "vide": "قريبًا: كن بائعًا واعرض ورشتك."
+    },
+    "introuvable": {
+      "titre": "الصفحة غير موجودة",
+      "retour": "العودة إلى المدينة"
+    }
+  },
+  "interrupteur": {
+    "eteint": "هذه الخدمة غير متاحة بعد."
+  },
+  "erreurs": {
+    "erreur_inconnue": "حدث خطأ. حاول مرة أخرى.",
+    "acces_refuse": "الدخول مرفوض.",
+    "code_invalide": "الرمز غير صحيح.",
+    "interrupteur_inconnu": "مفتاح غير معروف.",
+    "nom_invalide": "طلب غير صالح."
+  },
+  "actions": {
+    "reessayer": "إعادة المحاولة",
+    "fermer": "إغلاق",
+    "enregistrer": "حفظ",
+    "annuler": "إلغاء",
+    "valider": "تأكيد",
+    "retour": "رجوع"
+  }
+}

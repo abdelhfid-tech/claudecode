@@ -1,0 +1,82 @@
+# Brief permanent · Basmarket by BASMA HOME
+
+## Le produit
+Basmarket est la place de marché web et mobile de BASMA HOME SARL (Fès, Maroc), sur le modèle de Rakuten. Artisans de la médina, commerçants et particuliers (objets d'occasion) déposent leurs pièces depuis leur téléphone. BASMA HOME vend, encaisse, livre, puis reverse le montant au vendeur moins une commission (10 % par défaut, ajustable par catégorie). Slogan : « La médina dans votre poche. » On commence par Fès.
+
+## Le MVP, et rien d'autre
+- V1 : place de marché ; vendeurs inscrits et vérifiés par l'équipe ; pièces publiées ; couffin et commande ; paiement à la livraison ; collectes dans les ateliers ; reversements.
+- V1.1 : espace artisan ; dépôt guidé depuis le téléphone (photos, dictée, fiche proposée par l'IA) ; atelier placé sur la carte avec un repère ; suivi des ventes et des reversements.
+- V1.2 : avis vérifiés sur 4 critères ; QR code d'atelier ; paiement protégé visible ; paiement par carte derrière un interrupteur éteint ; mesures.
+- Hors MVP, ne pas construire : itinéraires à pied, carte des souks « près de vous », suivi du livreur en direct, applications iOS et Android natives. Le retrait à la boutique BASMA HOME (ouverture en janvier 2027) existe comme option derrière un interrupteur éteint.
+
+## Les rôles
+- Acheteur.
+- Vendeur, de trois types : artisan, commerçant, particulier.
+- Équipe BASMA HOME : administrateur, modérateur, coursier.
+
+## Les règles non négociables
+- R1. L'IA propose, l'humain valide : aucune fiche, traduction ou prix n'est publié sans la validation du vendeur. La première pièce de chaque vendeur est aussi relue par l'équipe.
+- R2. La photo d'origine n'est jamais modifiée ni supprimée. L'IA ne fait que recadrer et corriger la lumière, sur une copie. L'acheteur peut toujours voir l'original.
+- R3. Tout texte rédigé ou traduit par l'IA porte une mention : « rédigé avec l'IA, validé par le vendeur » ou « traduit par IA ».
+- R4. Seul l'acheteur d'une commande livrée et confirmée, ou d'un achat sur place par QR code, peut laisser un avis.
+- R5. L'argent d'une commande reste bloqué jusqu'à la confirmation de réception. Aucun reversement avant.
+- R6. Un particulier ne vend que de l'occasion, dans les catégories autorisées. Interdit pour tous : alimentaire, cosmétiques et compléments d'occasion, médicaments, armes, contrefaçons.
+- R7. Le suivi des colis refusés reste interne : jamais affiché publiquement.
+- R8. Données personnelles (loi marocaine 09-08) : le minimum ; aucune pièce d'identité stockée dans l'application ; règles d'accès (RLS) fermées par défaut ; chaque vendeur ne voit que ses propres données.
+- R9. Aucun secret (clé d'API, mot de passe) dans le code : tout passe par des variables d'environnement.
+- R10. Chaque fonction visible naît derrière un interrupteur (table `interrupteurs`), éteint en production.
+- R11. Chaque service extérieur (IA, transcription, SMS, carte, paiement) passe par un adaptateur qui a une doublure pour les tests.
+- R12. Les migrations ajoutent, elles ne suppriment ni ne renomment jamais.
+
+## La technique
+- Application web installable sur téléphone (PWA), pensée d'abord pour le mobile : React, TypeScript, Vite, Tailwind.
+- Supabase, région Union européenne : base Postgres, connexion, stockage des photos, fonctions serveur, règles d'accès et leurs tests.
+- Hébergement sur Cloudflare Pages, domaine basmarket.app.
+- Code sur GitHub (dépôt privé), une branche par étape, tests automatiques à chaque envoi (GitHub Actions).
+- Deux environnements en ligne : préproduction et production (deux projets Supabase).
+- Connexion par numéro de téléphone et code SMS ; courriel en secours.
+- Langues : français (par défaut), arabe (de droite à gauche), anglais, espagnol, amazigh en tifinagh. La darija sert surtout à l'oral.
+- Monnaie : dirham (DH).
+
+## La charte « médina de Fès »
+- Couleurs : Bois de porte #3A2417 (en-têtes, texte, navigation) ; Chaux #F4ECDD (fonds) ; Zellige #0F5B46 (actions principales) ; Bleu de Fès #1F4E96 (position, suivi) ; Safran #E2A42B (onglet actif, repères) ; Brique #A5401F (prix, étiquettes).
+- Polices : Markazi Text (titres), Readex Pro (texte latin et arabe), Aref Ruqaa (quelques touches calligraphiées).
+- Motifs : photos et vignettes dans une arche ; frise de zellige sous les en-têtes et la navigation.
+- Vocabulaire : maâlem, souk, derb, bab, riad, couffin (le panier), marhba.
+- Navigation acheteur : Médina · Couffin · Commandes · Vendre.
+- Navigation vendeur : Atelier · Déposer · Collectes · Reversements.
+
+## Ce que tu fais, proposes, ne touches pas
+- Tu fais : code, tests, migrations en préproduction, données fictives, brouillons des textes d'interface, documentation.
+- Tu proposes, et tu attends mon accord : nouvelle dépendance, changement d'architecture ou du modèle de données, texte montré aux vendeurs ou aux acheteurs, consignes données au modèle d'IA, seuils.
+- Tu ne touches jamais : production, secrets, domaine, comptes (Supabase, Cloudflare, SMS, paiement), vraies données, fusion sur la branche principale, interrupteurs en production, argent.
+
+## Ta façon de travailler
+- Une séance = une brique du dossier (BM-01 à BM-15). Ne fais que ce que la brique demande.
+- Travaille sur une branche `brique/BM-XX-nom`. Ne fusionne jamais toi-même.
+- Écris les tests de l'étape et vérifie que ceux des étapes précédentes passent toujours.
+- Données fictives seulement.
+- Tu ne travailles que dans ce dépôt : aucun code, fichier, compte ni donnée partagé avec un autre projet.
+- Une question de fond (règle, table, parcours) : arrête-toi et pose-la. Tu ne tranches pas.
+- « Terminé » veut dire : tests verts, relecture faite par un autre agent, interrupteur éteint en production, JOURNAL.md à jour.
+- À la fin, donne-moi : ce que tu as fait, les tests, les variables d'environnement à régler, et ce qu'il me reste à vérifier.
+
+
+## Conventions techniques du dépôt (fixées par BM-01)
+
+Ces conventions complètent « La technique ». Une brique qui veut en changer une le propose (elle ne tranche pas).
+
+- **Où vit la logique.** Toute lecture et toute écriture passent par une fonction SQL du schéma `public` (appelée en RPC). Règles métier et règles d'accès (RLS) vivent en SQL, une seule fois, dans `supabase/migrations/`.
+- **Fonctions SQL.** Nom en snake_case français ; paramètres préfixés `p_` ; retour `jsonb` (ou `void`) ; arguments complexes en `jsonb`. Erreur métier : `raise exception '<code_erreur>'` (minuscules et `_`), traduite côté interface par la clé `erreurs.<code_erreur>` dans les 5 langues. Refus de droits : `raise exception 'acces_refuse' using errcode = '42501'`.
+- **Sécurité SQL.** RLS activée sur chaque table, fermée par défaut ; une politique par besoin, nommée `<table>_<qui>_<quoi>`. Les fonctions sont `security invoker` (RLS s'applique) ; `security definer` seulement si indispensable, avec `set search_path = public` et un contrôle explicite du rôle au début. Rôles : `public.a_le_role('<role>')`, `public.est_equipe()`.
+- **Migrations.** Un fichier par brique au moins : `supabase/migrations/2026121800XX00_bmXX_<nom>.sql` (XX = numéro de brique). R12 : on ajoute, on ne supprime ni ne renomme jamais (`create or replace function` est permis pour faire évoluer une fonction en gardant sa signature).
+- **Argent.** Toujours en centimes entiers (`bigint`, suffixe `_centimes`). Jamais de flottant. On ne modifie jamais un montant enregistré : on ajoute une ligne qui le corrige. Côté interface : `src/lib/argent.ts`.
+- **Données fictives.** `supabase/seed.sql`, une section par brique, idempotente. Jamais exécuté en production.
+- **Client.** `useBackend().rpc('fonction', { p_x })`, ou `useRpc` / `useAction` (`src/lib/useRpc.ts`). Jamais d'accès direct aux tables depuis l'interface.
+- **Doublure (R11).** `src/data/demo/` : une vraie base Postgres (PGlite) dans le navigateur ou les tests, avec les mêmes migrations et les mêmes règles d'accès. `supabase/tests/shim-supabase.sql` imite `auth.uid()` et les rôles `anon` / `authenticated` ; il n'est jamais appliqué sur un vrai projet. Chaque service extérieur a son adaptateur dans `src/services/<service>/` avec une doublure.
+- **Interrupteurs (R10).** Chaque écran visible d'une brique est enveloppé dans `<Interrupteur nom="...">` ; l'interrupteur est créé éteint par la migration de la brique, et allumé par `seed.sql` en préproduction.
+- **Textes.** Aucun texte en dur dans l'interface : `src/i18n/locales/{fr,ar,en,es,zgh}.json`, mêmes clés partout (un test le vérifie). Français d'abord ; es et zgh marqués « à relire ».
+- **Charte.** Couleurs et polices seulement depuis `src/index.css` (`bois`, `chaux`, `zellige`, `fes`, `safran`, `brique`; `font-titre`, `font-texte`, `font-calli`). Utilitaires : `arche`, `frise`, `btn-principal`, `btn-secondaire`, `btn-danger`, `carte`, `champ`, `etiquette`, `prix`.
+- **Routes.** `src/routes.tsx`, une section par brique.
+- **Tests.** `npm test` (Vitest). Règles d'accès et règles métier : `tests/db/bmXX-*.test.ts` avec `tests/aide/base.ts` (`nouvelleBase`, `creerUtilisateur`, `rpc`, `sql`, `admin`). Écrans : `tests/ui/bmXX-*.test.tsx` avec `tests/aide/rendu.tsx`. Chaque critère d'acceptation de l'étape a au moins un test qui porte son texte.
+- **Avant de dire « terminé ».** `npm run typecheck && npm test && npm run build` passent ; `briques/BM-XX.md` et `JOURNAL.md` sont à jour.

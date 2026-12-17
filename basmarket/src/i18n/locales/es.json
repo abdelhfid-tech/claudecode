@@ -1,0 +1,67 @@
+{
+  "_meta": {
+    "nom": "Español",
+    "dir": "ltr",
+    "a_relire": true
+  },
+  "app": {
+    "nom": "Basmarket",
+    "slogan": "La medina en tu bolsillo",
+    "marhba": "Marhba",
+    "chargement": "Cargando…",
+    "hors_ligne": "Estás sin conexión: las páginas ya vistas siguen disponibles.",
+    "mode_demo": "Demostración · datos ficticios",
+    "reinitialiser_demo": "Reiniciar la demo"
+  },
+  "nav": {
+    "medina": "Medina",
+    "couffin": "Capazo",
+    "commandes": "Pedidos",
+    "vendre": "Vender",
+    "principale": "Navegación principal"
+  },
+  "langue": {
+    "choisir": "Idioma",
+    "a_relire": "traducción por revisar"
+  },
+  "pages": {
+    "medina": {
+      "titre": "La medina",
+      "vide": "Las piezas de los maâlems llegan pronto."
+    },
+    "couffin": {
+      "titre": "Mi capazo",
+      "vide": "Tu capazo está vacío."
+    },
+    "commandes": {
+      "titre": "Mis pedidos",
+      "vide": "Aún no hay pedidos."
+    },
+    "vendre": {
+      "titre": "Vender en Basmarket",
+      "vide": "Próximamente: hazte vendedor y muestra tu taller."
+    },
+    "introuvable": {
+      "titre": "Página no encontrada",
+      "retour": "Volver a la medina"
+    }
+  },
+  "interrupteur": {
+    "eteint": "Esta función aún no está disponible."
+  },
+  "erreurs": {
+    "erreur_inconnue": "Se produjo un error. Inténtalo de nuevo.",
+    "acces_refuse": "Acceso denegado.",
+    "code_invalide": "Código incorrecto.",
+    "interrupteur_inconnu": "Interruptor desconocido.",
+    "nom_invalide": "Solicitud no válida."
+  },
+  "actions": {
+    "reessayer": "Reintentar",
+    "fermer": "Cerrar",
+    "enregistrer": "Guardar",
+    "annuler": "Cancelar",
+    "valider": "Confirmar",
+    "retour": "Volver"
+  }
+}

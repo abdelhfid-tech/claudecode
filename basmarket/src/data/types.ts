@@ -1,0 +1,77 @@
+/**
+ * Contrat de la couche de données (R11 : chaque service extérieur passe par
+ * un adaptateur qui a une doublure).
+ *
+ * Convention : toute lecture et toute écriture passent par une fonction SQL
+ * (RPC) du schéma public. Les règles métier et les règles d'accès (RLS) vivent
+ * donc en SQL, une seule fois, et sont testées avec PGlite. Le client n'a que
+ * deux implémentations triviales : Supabase (production, préproduction) et la
+ * doublure PGlite (tests, démonstration hors connexion).
+ *
+ * Conventions des fonctions SQL :
+ *  - nom en snake_case français, paramètres préfixés `p_` ;
+ *  - retour `jsonb` (ou `void`) ;
+ *  - arguments complexes passés en `jsonb` ;
+ *  - erreurs métier levées par `raise exception '<code_erreur>'`, code traduit
+ *    côté interface dans `erreurs.<code_erreur>`.
+ */
+
+export type RpcArgs = Record<string, string | number | boolean | null | object>
+
+export interface Session {
+  userId: string
+  telephone: string | null
+  email: string | null
+}
+
+export interface DemandeCode {
+  /** La doublure affiche le code au lieu d'envoyer un SMS. Toujours null en production. */
+  codeAffiche: string | null
+}
+
+export interface AuthAdapter {
+  session(): Session | null
+  envoyerCode(telephone: string): Promise<DemandeCode>
+  verifierCode(telephone: string, code: string): Promise<Session>
+  envoyerLienCourriel(email: string): Promise<DemandeCode>
+  verifierCodeCourriel(email: string, code: string): Promise<Session>
+  deconnecter(): Promise<void>
+  surChangement(cb: (s: Session | null) => void): () => void
+}
+
+export interface StorageAdapter {
+  /** Dépose un fichier tel quel et renvoie son chemin. */
+  deposer(bucket: string, chemin: string, fichier: Blob): Promise<string>
+  /** Adresse affichable d'un fichier (URL signée ou data URL en démo). */
+  adresse(bucket: string, chemin: string): Promise<string>
+  supprimer(bucket: string, chemin: string): Promise<void>
+}
+
+export interface Backend {
+  readonly mode: 'demo' | 'supabase'
+  rpc<T = unknown>(fonction: string, args?: RpcArgs): Promise<T>
+  auth: AuthAdapter
+  stockage: StorageAdapter
+}
+
+export class ErreurMetier extends Error {
+  readonly code: string
+  constructor(code: string, message?: string) {
+    super(message ?? code)
+    this.code = code
+    this.name = 'ErreurMetier'
+  }
+}
+
+const NOM_SQL = /^[a-z_][a-z0-9_]*$/
+
+export function verifierNomSql(nom: string): string {
+  if (!NOM_SQL.test(nom)) throw new ErreurMetier('nom_invalide', `Nom SQL invalide : ${nom}`)
+  return nom
+}
+
+/** Extrait un code d'erreur stable depuis un message Postgres ou Supabase. */
+export function codeErreur(message: string): string {
+  const m = message.trim().match(/^([a-z][a-z0-9_]*)$/)
+  return m ? m[1] : 'erreur_inconnue'
+}

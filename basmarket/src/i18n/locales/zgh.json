@@ -1,0 +1,67 @@
+{
+  "_meta": {
+    "nom": "ⵜⴰⵎⴰⵣⵉⵖⵜ",
+    "dir": "ltr",
+    "a_relire": true
+  },
+  "app": {
+    "nom": "Basmarket",
+    "slogan": "ⵜⴰⵎⴷⵉⵏⵜ ⴳ ⵜⵊⵉⴱⵜ ⵏⵏⴽ",
+    "marhba": "ⴰⵏⵙⵓⴼ",
+    "chargement": "ⴰⵙⴰⵍⵉ…",
+    "hors_ligne": "ⵓⵔ ⵜⵇⵇⵏⴷ : ⵜⵉⵙⵏⴰⵜⵉⵏ ⵜⵥⵕⵉⴷ ⵇⵇⵉⵎⵏⵜ.",
+    "mode_demo": "ⴰⵙⴽⴰⵏ · ⵉⵙⴼⴽⴰ ⵉⵎⵙⵜⵔⵓⵏ",
+    "reinitialiser_demo": "ⴰⵍⵙ ⴰⵙⴽⴰⵏ"
+  },
+  "nav": {
+    "medina": "ⵜⴰⵎⴷⵉⵏⵜ",
+    "couffin": "ⵜⴰⵇⴼⴼⵓⵜ",
+    "commandes": "ⵜⵓⵜⵜⵔⵉⵡⵉⵏ",
+    "vendre": "ⵣⵣⵏⵣ",
+    "principale": "ⴰⵙⵎⵓⵜⵜⴳ ⴰⴳⵊⴷⴰⵏ"
+  },
+  "langue": {
+    "choisir": "ⵜⵓⵜⵍⴰⵢⵜ",
+    "a_relire": "ⵜⴰⵙⵓⵖⵍⵜ ⵉ ⵓⵙⵏⵓⵔⵏ"
+  },
+  "pages": {
+    "medina": {
+      "titre": "ⵜⴰⵎⴷⵉⵏⵜ",
+      "vide": "ⵜⵉⴼⵔⴷⵉⵙⵉⵏ ⵏ ⵉⵎⵄⵍⵍⵎⵏ ⴰⴷ ⴷ-ⴰⵡⴹⵏⵜ."
+    },
+    "couffin": {
+      "titre": "ⵜⴰⵇⴼⴼⵓⵜ ⵉⵏⵓ",
+      "vide": "ⵜⴰⵇⴼⴼⵓⵜ ⵏⵏⴽ ⵜⵅⵡⴰ."
+    },
+    "commandes": {
+      "titre": "ⵜⵓⵜⵜⵔⵉⵡⵉⵏ ⵉⵏⵓ",
+      "vide": "ⵓⵍⴰ ⵜⴰⵜⵜⵔⴰ ⴰⵔ ⴷⵖⵉ."
+    },
+    "vendre": {
+      "titre": "ⵣⵣⵏⵣ ⴳ Basmarket",
+      "vide": "ⵖⵉⵍⴰⴷ : ⴳ ⴰⵎⵣⵣⵏⵣ ⵜⵙⴽⵏⴷ ⵜⴰⵙⴷⵡⴰⵡⵜ ⵏⵏⴽ."
+    },
+    "introuvable": {
+      "titre": "ⵓⵔ ⵜⵍⵍⵉ ⵜⵙⵏⴰ",
+      "retour": "ⴰⵖⵓⵍ ⵖⵔ ⵜⵎⴷⵉⵏⵜ"
+    }
+  },
+  "interrupteur": {
+    "eteint": "ⵜⴰⵖⵓⵔⵉ ⴰ ⵓⵔ ⵜⵍⵍⵉ ⴰⵔ ⴷⵖⵉ."
+  },
+  "erreurs": {
+    "erreur_inconnue": "ⵢⵍⵍⴰ ⵓⵣⴳⴰⵍ. ⴰⵍⵙ.",
+    "acces_refuse": "ⴰⴽⵛⵛⵓⵎ ⵢⵜⵜⵓⴳⴷⵍ.",
+    "code_invalide": "ⴰⵏⴰⵎⴰⵍ ⵓⵔ ⵉⵚⵃⵉ.",
+    "interrupteur_inconnu": "ⴰⵙⵏⴼⵍ ⵓⵔ ⵉⵜⵜⵡⴰⵙⵙⵏ.",
+    "nom_invalide": "ⴰⵙⵓⵜⵔ ⵓⵔ ⵉⵚⵃⵉ."
+  },
+  "actions": {
+    "reessayer": "ⴰⵍⵙ",
+    "fermer": "ⵇⵇⵏ",
+    "enregistrer": "ⵃⴹⵓ",
+    "annuler": "ⵙⵔ",
+    "valider": "ⵙⵙⵖⵜ",
+    "retour": "ⴰⵖⵓⵍ"
+  }
+}
