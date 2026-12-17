@@ -123,7 +123,7 @@ export function normaliserProduit(brut) {
     image: brut.image ?? null,
     confiance: Math.max(0, Math.round(confiance * 100) / 100),
     etat: brut.etat ?? etatDepuisTexte(`${texte} ${brut.url ?? ''}`),
-    livraison: lireLivraison([brut.livraison, brut.titre, (brut.url ?? '').split('?')[0].replace(/[-_/]/g, ' ')].filter(Boolean).join(' · ')),
+    livraison: { ...lireLivraison([brut.livraison, brut.titre, (brut.url ?? '').split('?')[0].replace(/[-_/]/g, ' ')].filter(Boolean).join(' · ')), texte: brut.livraison || null },
     majLe: brut.majLe ?? new Date().toISOString(),
   };
 }
