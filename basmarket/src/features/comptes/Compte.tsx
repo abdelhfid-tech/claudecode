@@ -55,7 +55,7 @@ function MonCompte() {
           </ul>
         </div>
       </div>
-      <p className="mt-3 text-xs text-bois/60">{t('comptes.compte.telephone_prive')}</p>
+      {profil.telephone ? <p className="mt-3 text-xs text-bois/75">{t('comptes.compte.telephone_prive')}</p> : null}
 
       <FormulaireProfil key={profil.id} compte={compte} />
 

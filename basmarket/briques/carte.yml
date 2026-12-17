@@ -44,6 +44,9 @@ BM-02:
     - src/routes.tsx : en-tête de compte (enteteDroite) et routes /connexion, /compte
     - src/i18n/locales/*.json : clé racine « comptes » ; codes d'erreur BM-02 sous « erreurs »
     - supabase/seed.sql : « -- BM-02 »
+    - supabase/tests/shim-supabase.sql : colonnes de auth.users lues par GoTrue (instance_id, aud, role, phone_confirmed_at, jetons)
+    - src/data/demo/pglite-backend.ts : téléphone rangé sans « + » (telephoneAuth) et PgliteBackend.comptesFictifs()
+    - tests/aide/base.ts : creerUtilisateur range le téléphone sans « + »
   tables: [profils, vendeurs]
   interrupteurs: [connexion, connexion_courriel, devenir_vendeur]
   contrat:
@@ -53,12 +56,12 @@ BM-02:
       - modifier_mon_profil
       - demander_a_devenir_vendeur
       - modifier_ma_demande_vendeur
-      - vendeur_peut_publier       # vrai seulement pour un atelier vérifié
-      - exiger_vendeur_actif       # à appeler par toute fonction qui publie (BM-04…) ; lève vendeur_en_attente / vendeur_suspendu
+      - vendeur_peut_publier       # vrai seulement pour un atelier vérifié dont le profil a le rôle vendeur
+      - exiger_vendeur_actif       # à appeler par toute fonction qui publie (BM-04…) ; lève acces_refuse (contrôlé d'abord) / vendeur_en_attente / vendeur_suspendu
       - vendeur_public             # champs publics d'un atelier vérifié, jamais de téléphone
       - lister_vendeurs_publics
-      - definir_statut_vendeur     # équipe ; BM-03 peut l'enrichir (journal) par create or replace
-      - attribuer_role             # administrateur, jamais sur soi
-      - retirer_role
+      - definir_statut_vendeur     # équipe, jamais sur son propre atelier (statut_sur_soi_interdit) ; seule source du rôle vendeur ; BM-03 peut l'enrichir (journal) par create or replace
+      - attribuer_role             # administrateur, jamais sur soi ; refuse « vendeur » (role_gere_par_statut)
+      - retirer_role               # idem
       - normaliser_telephone
     client: [useCompte, signalerCompteModifie, EnteteCompte, BadgeStatut, ComptesFictifs, composerTelephone, formaterTelephone, SOUKS_FES]

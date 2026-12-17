@@ -11,8 +11,8 @@
 -- Outils
 -- ---------------------------------------------------------------------------
 
--- Numéro au format international « +<chiffres> ». Supabase stocke le
--- téléphone sans « + » ; la doublure le stocke tel que saisi.
+-- Numéro au format international « +<chiffres> ». Supabase Auth (GoTrue)
+-- stocke auth.users.phone sans « + » ; la doublure fait de même.
 create or replace function public.normaliser_telephone(p_telephone text)
 returns text
 language sql
@@ -271,6 +271,31 @@ end $$;
 -- Fonctions : devenir vendeur
 -- ---------------------------------------------------------------------------
 
+-- Modes de vente d'une demande, normalisés (sans doublon, triés). Absent ou
+-- null : « en stock ». Présent mais pas un tableau : erreur métier (et non
+-- l'erreur technique de jsonb_array_elements_text sur un scalaire).
+create or replace function public.modes_vente_demande(p_demande jsonb)
+returns text[]
+language plpgsql
+immutable
+as $$
+declare
+  v_modes text[];
+begin
+  if p_demande -> 'modes_vente' is null or jsonb_typeof(p_demande -> 'modes_vente') = 'null' then
+    return array['en_stock'];
+  end if;
+  if jsonb_typeof(p_demande -> 'modes_vente') <> 'array' then
+    raise exception 'mode_vente_invalide';
+  end if;
+  if exists (select 1 from jsonb_array_elements(p_demande -> 'modes_vente') e where jsonb_typeof(e) <> 'string') then
+    raise exception 'mode_vente_invalide';
+  end if;
+  select coalesce(array_agg(distinct x order by x), '{}') into v_modes
+    from jsonb_array_elements_text(p_demande -> 'modes_vente') x;
+  return v_modes;
+end $$;
+
 -- Contrôle commun d'une demande (création ou modification). Lève une erreur métier.
 create or replace function public.verifier_demande_vendeur(p_demande jsonb)
 returns void
@@ -291,12 +316,7 @@ begin
   if char_length(v_metier) > 60 or char_length(v_souk) > 60 then raise exception 'texte_trop_long'; end if;
   if v_type <> 'particulier' and v_metier = '' then raise exception 'metier_requis'; end if;
   if v_type <> 'particulier' and v_souk = '' then raise exception 'souk_requis'; end if;
-  if jsonb_typeof(p_demande -> 'modes_vente') = 'array' then
-    select coalesce(array_agg(distinct x order by x), '{}') into v_modes
-      from jsonb_array_elements_text(p_demande -> 'modes_vente') x;
-  else
-    v_modes := array['en_stock'];
-  end if;
+  v_modes := public.modes_vente_demande(p_demande);
   if cardinality(v_modes) = 0 or not v_modes <@ array['en_stock', 'sur_commande']::text[] then
     raise exception 'mode_vente_invalide';
   end if;
@@ -319,9 +339,7 @@ begin
     raise exception 'demande_deja_faite';
   end if;
   perform public.verifier_demande_vendeur(p_demande);
-  select coalesce(array_agg(distinct x order by x), array['en_stock'])
-    into v_modes
-    from jsonb_array_elements_text(coalesce(p_demande -> 'modes_vente', '["en_stock"]'::jsonb)) x;
+  v_modes := public.modes_vente_demande(p_demande);
   insert into public.vendeurs (profil_id, type, nom_atelier, metier, souk, modes_vente)
   values (
     auth.uid(),
@@ -350,9 +368,7 @@ begin
   if v_vendeur.id is null then raise exception 'vendeur_inconnu'; end if;
   if v_vendeur.statut <> 'en_attente' then raise exception 'demande_non_modifiable'; end if;
   perform public.verifier_demande_vendeur(p_demande);
-  select coalesce(array_agg(distinct x order by x), array['en_stock'])
-    into v_modes
-    from jsonb_array_elements_text(coalesce(p_demande -> 'modes_vente', '["en_stock"]'::jsonb)) x;
+  v_modes := public.modes_vente_demande(p_demande);
   update public.vendeurs
      set type = p_demande ->> 'type',
          nom_atelier = btrim(p_demande ->> 'nom_atelier'),
@@ -368,8 +384,10 @@ end $$;
 -- Fonctions : publier (règle 5 de l'étape)
 -- ---------------------------------------------------------------------------
 
--- Vrai seulement pour un atelier vérifié. Un vendeur « en attente » ou
--- « suspendu » ne peut rien publier. Ne révèle rien de plus que la vitrine.
+-- Vrai seulement pour un atelier vérifié dont le profil porte le rôle vendeur
+-- (le statut est la source de vérité ; le rôle est vérifié en plus, par
+-- prudence). Un vendeur « en attente » ou « suspendu » ne peut rien publier.
+-- Ne révèle rien de plus que la vitrine.
 create or replace function public.vendeur_peut_publier(p_vendeur_id uuid)
 returns boolean
 language sql
@@ -377,7 +395,10 @@ stable
 security definer
 set search_path = public
 as $$
-  select exists (select 1 from public.vendeurs where id = p_vendeur_id and statut = 'verifie')
+  select exists (
+    select 1 from public.vendeurs v join public.profils p on p.id = v.profil_id
+     where v.id = p_vendeur_id and v.statut = 'verifie' and 'vendeur' = any (p.roles)
+  )
 $$;
 
 -- À appeler au début de toute fonction qui publie pour un vendeur (BM-04 et suivantes).
@@ -392,13 +413,19 @@ as $$
 declare
   v public.vendeurs;
 begin
+  if auth.uid() is null then raise exception 'acces_refuse' using errcode = '42501'; end if;
   select * into v from public.vendeurs where id = p_vendeur_id;
-  if v.id is null then raise exception 'vendeur_inconnu'; end if;
-  if not (v.profil_id = auth.uid() or public.est_equipe()) then
+  -- Hors équipe, un atelier inconnu et l'atelier d'un autre donnent la même
+  -- réponse : on ne révèle pas qu'un identifiant existe.
+  if not public.est_equipe() and (v.id is null or v.profil_id <> auth.uid()) then
     raise exception 'acces_refuse' using errcode = '42501';
   end if;
+  if v.id is null then raise exception 'vendeur_inconnu'; end if;
   if v.statut = 'en_attente' then raise exception 'vendeur_en_attente'; end if;
   if v.statut = 'suspendu' then raise exception 'vendeur_suspendu'; end if;
+  if not exists (select 1 from public.profils p where p.id = v.profil_id and 'vendeur' = any (p.roles)) then
+    raise exception 'vendeur_en_attente';
+  end if;
 end $$;
 
 -- ---------------------------------------------------------------------------
@@ -441,7 +468,10 @@ $$;
 -- ---------------------------------------------------------------------------
 
 -- Passe un atelier en « vérifié » ou « suspendu » (ou le remet en attente).
--- Un atelier vérifié donne le rôle vendeur à son profil.
+-- Le statut est la seule source du rôle vendeur : « vérifié » ou « suspendu »
+-- (vendeur qui a été vérifié) le donne, « en attente » le retire.
+-- Personne, même dans l'équipe, ne change le statut de son propre atelier
+-- (séparation des tâches : sinon un modérateur se donnerait le rôle vendeur).
 create or replace function public.definir_statut_vendeur(p_vendeur_id uuid, p_statut text, p_motif text default null)
 returns jsonb
 language plpgsql
@@ -455,18 +485,30 @@ begin
   if not public.est_equipe() then raise exception 'acces_refuse' using errcode = '42501'; end if;
   if p_statut not in ('en_attente', 'verifie', 'suspendu') then raise exception 'statut_invalide'; end if;
   if p_statut = 'suspendu' and v_motif is null then raise exception 'motif_requis'; end if;
+  select * into v from public.vendeurs where id = p_vendeur_id for update;
+  if v.id is null then raise exception 'vendeur_inconnu'; end if;
+  if v.profil_id = auth.uid() then raise exception 'statut_sur_soi_interdit'; end if;
+  -- Remis « en attente », l'atelier redevient une demande : verifie_le repart
+  -- de zéro (la vitrine affichera la date de la nouvelle vérification).
   update public.vendeurs
      set statut = p_statut,
          motif_statut = v_motif,
          statut_modifie_le = now(),
-         verifie_le = case when p_statut = 'verifie' then coalesce(verifie_le, now()) else verifie_le end
+         verifie_le = case
+           when p_statut = 'verifie' then coalesce(verifie_le, now())
+           when p_statut = 'en_attente' then null
+           else verifie_le
+         end
    where id = p_vendeur_id
   returning * into v;
-  if v.id is null then raise exception 'vendeur_inconnu'; end if;
-  if p_statut = 'verifie' then
+  if p_statut in ('verifie', 'suspendu') then
     update public.profils
        set roles = array(select distinct r from unnest(roles || array['vendeur']) r order by r)
      where id = v.profil_id and not ('vendeur' = any (roles));
+  else
+    update public.profils
+       set roles = array_remove(roles, 'vendeur')
+     where id = v.profil_id and 'vendeur' = any (roles);
   end if;
   return to_jsonb(v);
 end $$;
@@ -486,6 +528,8 @@ begin
   if p_role not in ('acheteur', 'vendeur', 'administrateur', 'moderateur', 'coursier') then
     raise exception 'role_invalide';
   end if;
+  -- Le rôle vendeur suit le statut de l'atelier : seulement par definir_statut_vendeur.
+  if p_role = 'vendeur' then raise exception 'role_gere_par_statut'; end if;
   update public.profils
      set roles = array(select distinct r from unnest(roles || array[p_role]) r order by r)
    where id = p_profil_id
@@ -506,6 +550,7 @@ begin
   if not public.a_le_role('administrateur') then raise exception 'acces_refuse' using errcode = '42501'; end if;
   if p_profil_id = auth.uid() then raise exception 'role_sur_soi_interdit'; end if;
   if p_role = 'acheteur' then raise exception 'role_acheteur_permanent'; end if;
+  if p_role = 'vendeur' then raise exception 'role_gere_par_statut'; end if;
   update public.profils
      set roles = array_remove(roles, p_role)
    where id = p_profil_id

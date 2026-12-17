@@ -78,7 +78,9 @@
     "role_acheteur_permanent": "The buyer role cannot be removed.",
     "profil_inconnu": "Profile not found.",
     "nom_affiche_invalide": "The name must not exceed 60 characters.",
-    "langue_invalide": "Unknown language."
+    "langue_invalide": "Unknown language.",
+    "statut_sur_soi_interdit": "Nobody can change the status of their own workshop. Another team member must do it.",
+    "role_gere_par_statut": "The seller role follows the workshop status: verify or suspend the workshop instead."
   },
   "actions": {
     "reessayer": "Try again",
@@ -96,6 +98,7 @@
     "connexion": {
       "titre": "Sign in",
       "intro": "With your phone number: we send you a code by text message. No password to remember.",
+      "intro_courriel": "With your email address: we send you a code by email. No password to remember.",
       "telephone": "Your phone number",
       "indicatif": "Country code",
       "aide_telephone": "For example 06 12 34 56 78. The +212 code is already selected.",
@@ -104,6 +107,7 @@
       "code_envoye": "Code sent to",
       "modifier": "Change",
       "code_demo": "Demo: no text message is sent. Your code:",
+      "code_demo_courriel": "Demo: no email is sent. Your code:",
       "remplir": "Fill in",
       "code": "6-digit code",
       "se_connecter": "Sign in",
@@ -227,7 +231,7 @@
       "verifie_titre": "Your workshop is verified",
       "verifie_texte": "Soon you will be able to add your pieces from your phone.",
       "suspendu_titre": "Workshop suspended",
-      "motif": "Reason",
+      "motif": "Reason:",
       "suspendu_texte": "You cannot publish anything for now. Contact the BASMA HOME team.",
       "etapes": "Steps",
       "etape_envoyee": "Request sent",

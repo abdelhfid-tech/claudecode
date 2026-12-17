@@ -78,7 +78,9 @@
     "role_acheteur_permanent": "El rol de comprador no se puede quitar.",
     "profil_inconnu": "Perfil no encontrado.",
     "nom_affiche_invalide": "El nombre no debe superar los 60 caracteres.",
-    "langue_invalide": "Idioma desconocido."
+    "langue_invalide": "Idioma desconocido.",
+    "statut_sur_soi_interdit": "Nadie puede cambiar el estado de su propio taller. Debe hacerlo otro miembro del equipo.",
+    "role_gere_par_statut": "El rol de vendedor sigue el estado del taller: verifica o suspende el taller en su lugar."
   },
   "actions": {
     "reessayer": "Reintentar",
@@ -96,6 +98,7 @@
     "connexion": {
       "titre": "Iniciar sesión",
       "intro": "Con tu número de teléfono: te enviamos un código por SMS. Sin contraseña que recordar.",
+      "intro_courriel": "Con tu correo electrónico: te enviamos un código por correo. Sin contraseña que recordar.",
       "telephone": "Tu número de teléfono",
       "indicatif": "Prefijo del país",
       "aide_telephone": "Por ejemplo 06 12 34 56 78. El prefijo +212 ya está elegido.",
@@ -104,6 +107,7 @@
       "code_envoye": "Código enviado al",
       "modifier": "Cambiar",
       "code_demo": "Demostración: no se envía ningún SMS. Tu código:",
+      "code_demo_courriel": "Demostración: no se envía ningún correo. Tu código:",
       "remplir": "Rellenar",
       "code": "Código de 6 cifras",
       "se_connecter": "Entrar",
@@ -227,7 +231,7 @@
       "verifie_titre": "Tu taller está verificado",
       "verifie_texte": "Pronto podrás subir tus piezas desde tu teléfono.",
       "suspendu_titre": "Taller suspendido",
-      "motif": "Motivo",
+      "motif": "Motivo:",
       "suspendu_texte": "Por ahora no puedes publicar nada. Contacta con el equipo BASMA HOME.",
       "etapes": "Pasos",
       "etape_envoyee": "Solicitud enviada",

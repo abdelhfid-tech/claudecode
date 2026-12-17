@@ -108,7 +108,7 @@ function FormulaireConnexion() {
           <h1 className="text-3xl">{t('comptes.connexion.titre')}</h1>
         </div>
       </div>
-      <p className="mt-3 text-bois/75">{t('comptes.connexion.intro')}</p>
+      <p className="mt-3 text-bois/75">{t(canal === 'telephone' ? 'comptes.connexion.intro' : 'comptes.connexion.intro_courriel')}</p>
 
       <div className="carte mt-6">
         {!destinataire ? (
@@ -142,7 +142,7 @@ function FormulaireConnexion() {
                     className="champ text-lg tracking-wide"
                   />
                 </div>
-                <p className="mt-1 text-sm text-bois/60">{t('comptes.connexion.aide_telephone')}</p>
+                <p className="mt-1 text-sm text-bois/75">{t('comptes.connexion.aide_telephone')}</p>
               </div>
             ) : (
               <div>
@@ -174,13 +174,13 @@ function FormulaireConnexion() {
               <strong dir="ltr" className="whitespace-nowrap">
                 {canal === 'telephone' ? formaterTelephone(destinataire) : destinataire}
               </strong>
-              <button type="button" className="ms-2 min-h-0 text-sm text-fes underline" onClick={() => changerCanal(canal)}>
+              <button type="button" className="ms-1 inline-flex min-h-[44px] items-center px-2 text-sm text-fes underline" onClick={() => changerCanal(canal)}>
                 {t('comptes.connexion.modifier')}
               </button>
             </p>
             {codeAffiche ? (
               <div role="status" data-testid="code-affiche" className="rounded-xl border-2 border-safran bg-safran/15 p-3">
-                <p className="text-sm">{t('comptes.connexion.code_demo')}</p>
+                <p className="text-sm">{t(canal === 'telephone' ? 'comptes.connexion.code_demo' : 'comptes.connexion.code_demo_courriel')}</p>
                 <p className="mt-1 flex items-center justify-between gap-2">
                   <span dir="ltr" className="font-titre text-3xl font-semibold tracking-[0.3em]">
                     {codeAffiche}
@@ -226,7 +226,7 @@ function FormulaireConnexion() {
         </p>
       ) : null}
 
-      <p className="mt-4 text-center text-xs text-bois/60">{t('comptes.connexion.donnees')}</p>
+      <p className="mt-4 text-center text-xs text-bois/75">{t('comptes.connexion.donnees')}</p>
 
       <div className="mt-6">
         <ComptesFictifs onIncarne={() => navigate(retour, { replace: true })} />

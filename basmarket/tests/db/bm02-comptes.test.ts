@@ -276,10 +276,22 @@ describe('BM-02 · règles métier de la demande', () => {
     [{ ...DEMANDE_ARTISAN, type: 'commercant', souk: '' }, 'souk_requis'],
     [{ ...DEMANDE_ARTISAN, modes_vente: [] }, 'mode_vente_invalide'],
     [{ ...DEMANDE_ARTISAN, modes_vente: ['troc'] }, 'mode_vente_invalide'],
+    // Relecture : un scalaire faisait échouer jsonb_array_elements_text (erreur_inconnue).
+    [{ ...DEMANDE_ARTISAN, modes_vente: 'sur_commande' }, 'mode_vente_invalide'],
+    [{ ...DEMANDE_ARTISAN, modes_vente: { a: 'en_stock' } }, 'mode_vente_invalide'],
+    [{ ...DEMANDE_ARTISAN, modes_vente: [1] }, 'mode_vente_invalide'],
     [{ type: 'particulier', nom_atelier: 'Mon grenier', modes_vente: ['sur_commande'] }, 'mode_vente_interdit_particulier'],
   ])('refuse %j avec %s', async (demande, code) => {
     const id = await creerUtilisateur(db)
     await expect(rpc(db, id, 'demander_a_devenir_vendeur', { p_demande: demande })).rejects.toMatchObject({ code })
+  })
+
+  it('modifier sa demande refuse aussi un mode de vente scalaire, avec une erreur métier', async () => {
+    const id = await creerUtilisateur(db)
+    await rpc(db, id, 'demander_a_devenir_vendeur', { p_demande: DEMANDE_ARTISAN })
+    await expect(
+      rpc(db, id, 'modifier_ma_demande_vendeur', { p_demande: { ...DEMANDE_ARTISAN, modes_vente: 'sur_commande' } }),
+    ).rejects.toMatchObject({ code: 'mode_vente_invalide' })
   })
 
   it('un particulier n’a besoin ni de métier ni de souk, et vend seulement des pièces prêtes', async () => {
@@ -328,6 +340,32 @@ describe('BM-02 · Un vendeur « en attente » ou « suspendu » ne peut rien pu
       code: 'vendeur_suspendu',
     })
   })
+
+  it('exiger_vendeur_actif contrôle l’accès d’abord : un atelier inconnu ou celui d’un autre donnent la même réponse', async () => {
+    const inconnu = '00000000-0000-4000-8000-00000000ffff'
+    for (const id of [inconnu, ATELIER_EN_ATTENTE, ATELIER_SUSPENDU]) {
+      await expect(rpc(db, ACHETEUR, 'exiger_vendeur_actif', { p_vendeur_id: id })).rejects.toMatchObject({ code: 'acces_refuse' })
+    }
+    await expect(rpc(db, null, 'exiger_vendeur_actif', { p_vendeur_id: ATELIER_SEFFARINE })).rejects.toMatchObject({ code: 'acces_refuse' })
+    await expect(rpc(db, ADMIN, 'exiger_vendeur_actif', { p_vendeur_id: inconnu })).rejects.toMatchObject({ code: 'vendeur_inconnu' })
+  })
+
+  it('le rôle vendeur et le statut ne se contredisent jamais : sans le rôle, un atelier vérifié ne publie pas', async () => {
+    const base = await nouvelleBase(true)
+    // Le rôle vendeur ne s'attribue ni ne se retire à la main : il suit le statut.
+    await expect(rpc(base, ADMIN, 'retirer_role', { p_profil_id: VENDEUR_SEFFARINE, p_role: 'vendeur' })).rejects.toMatchObject({
+      code: 'role_gere_par_statut',
+    })
+    await expect(rpc(base, ADMIN, 'attribuer_role', { p_profil_id: ACHETEUR, p_role: 'vendeur' })).rejects.toMatchObject({
+      code: 'role_gere_par_statut',
+    })
+    const [p] = await admin<{ roles: string[] }>(base, 'select roles from public.profils where id = $1', [VENDEUR_SEFFARINE])
+    expect(p.roles).toEqual(['acheteur', 'vendeur'])
+    // Défense en profondeur : même si le rôle disparaissait (propriétaire de la base), plus de publication.
+    await admin(base, `update public.profils set roles = array['acheteur'] where id = $1`, [VENDEUR_SEFFARINE])
+    expect(await rpc(base, null, 'vendeur_peut_publier', { p_vendeur_id: ATELIER_SEFFARINE })).toBe(false)
+    await expect(rpc(base, VENDEUR_SEFFARINE, 'exiger_vendeur_actif', { p_vendeur_id: ATELIER_SEFFARINE })).rejects.toThrow()
+  })
 })
 
 describe('BM-02 · statut d’un atelier (fonction de l’équipe)', () => {
@@ -343,6 +381,50 @@ describe('BM-02 · statut d’un atelier (fonction de l’équipe)', () => {
     const c = await rpc<Compte>(db, id, 'mon_compte')
     expect(c.profil.roles).toEqual(['acheteur', 'vendeur'])
     expect(await rpc(db, null, 'vendeur_public', { p_vendeur_id: v.id })).not.toBeNull()
+  })
+
+  it('remis « en attente », l’atelier perd le rôle vendeur et sa date de vérification ; suspendu, il garde le rôle mais ne publie pas', async () => {
+    const id = await creerUtilisateur(db)
+    const v = await rpc<{ id: string }>(db, id, 'demander_a_devenir_vendeur', { p_demande: DEMANDE_ARTISAN })
+    await rpc(db, MODERATEUR, 'definir_statut_vendeur', { p_vendeur_id: v.id, p_statut: 'verifie' })
+    const s = await rpc<{ statut: string; verifie_le: string }>(db, ADMIN, 'definir_statut_vendeur', {
+      p_vendeur_id: v.id,
+      p_statut: 'suspendu',
+      p_motif: 'Motif fictif',
+    })
+    expect(s.verifie_le).toBeTruthy()
+    expect((await rpc<Compte>(db, id, 'mon_compte')).profil.roles).toEqual(['acheteur', 'vendeur'])
+    expect(await rpc(db, null, 'vendeur_peut_publier', { p_vendeur_id: v.id })).toBe(false)
+    const r = await rpc<{ statut: string; verifie_le: string | null }>(db, MODERATEUR, 'definir_statut_vendeur', {
+      p_vendeur_id: v.id,
+      p_statut: 'en_attente',
+    })
+    expect(r).toMatchObject({ statut: 'en_attente', verifie_le: null })
+    expect((await rpc<Compte>(db, id, 'mon_compte')).profil.roles).toEqual(['acheteur'])
+  })
+
+  it('un membre de l’équipe qui a un atelier ne peut ni le vérifier, ni le suspendre, ni lever sa suspension', async () => {
+    const base = await nouvelleBase(true)
+    for (const membre of [MODERATEUR, ADMIN]) {
+      const v = await rpc<{ id: string }>(base, membre, 'demander_a_devenir_vendeur', { p_demande: DEMANDE_ARTISAN })
+      for (const [statut, motif] of [['verifie', null], ['suspendu', 'Motif fictif'], ['en_attente', null]] as const) {
+        await expect(
+          rpc(base, membre, 'definir_statut_vendeur', { p_vendeur_id: v.id, p_statut: statut, p_motif: motif }),
+        ).rejects.toMatchObject({ code: 'statut_sur_soi_interdit' })
+      }
+      const [x] = await admin<{ statut: string }>(base, 'select statut from public.vendeurs where id = $1', [v.id])
+      expect(x.statut).toBe('en_attente')
+      const [p] = await admin<{ roles: string[] }>(base, 'select roles from public.profils where id = $1', [membre])
+      expect(p.roles).not.toContain('vendeur')
+    }
+    // Un atelier suspendu d'un modérateur : il ne lève pas lui-même la suspension ; un autre membre le peut.
+    const [m] = await admin<{ id: string }>(base, 'select id from public.vendeurs where profil_id = $1', [MODERATEUR])
+    await rpc(base, ADMIN, 'definir_statut_vendeur', { p_vendeur_id: m.id, p_statut: 'suspendu', p_motif: 'Motif fictif' })
+    await expect(rpc(base, MODERATEUR, 'definir_statut_vendeur', { p_vendeur_id: m.id, p_statut: 'verifie' })).rejects.toMatchObject({
+      code: 'statut_sur_soi_interdit',
+    })
+    const r = await rpc<{ statut: string }>(base, ADMIN, 'definir_statut_vendeur', { p_vendeur_id: m.id, p_statut: 'verifie' })
+    expect(r.statut).toBe('verifie')
   })
 
   it('suspendre demande un motif ; hors équipe, refusé', async () => {
@@ -380,6 +462,21 @@ describe('BM-02 · données fictives et interrupteurs', () => {
     expect(b).toEqual({ type: 'commercant', statut: 'verifie' })
     const tels = await admin<{ telephone: string }>(base, 'select telephone from public.profils')
     expect(tels.every((t) => /^\+2126000000\d\d$/.test(t.telephone))).toBe(true)
+  })
+
+  it('le seed écrit auth.users comme Supabase Auth : téléphone sans « + », colonnes attendues par GoTrue', async () => {
+    const base = await nouvelleBase(true)
+    const u = await admin<Record<string, unknown>>(
+      base,
+      `select phone, aud, role, instance_id::text, phone_confirmed_at, confirmation_token, recovery_token
+         from auth.users where id::text like '00000000-0000-4000-8000-%'`,
+    )
+    expect(u).toHaveLength(18)
+    for (const x of u) {
+      expect(x.phone).toMatch(/^2126000000\d\d$/)
+      expect(x).toMatchObject({ aud: 'authenticated', role: 'authenticated', instance_id: '00000000-0000-0000-0000-000000000000', confirmation_token: '', recovery_token: '' })
+      expect(x.phone_confirmed_at).toBeTruthy()
+    }
   })
 
   it('le seed est idempotent', async () => {

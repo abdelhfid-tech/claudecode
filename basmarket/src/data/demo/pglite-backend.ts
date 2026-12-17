@@ -85,6 +85,28 @@ export async function appelerRpc<T>(
 
 const CLE_SESSION = 'basmarket.demo.session'
 
+/**
+ * Supabase Auth (GoTrue) stocke auth.users.phone en chiffres seuls, sans « + ».
+ * La doublure fait de même, pour que le seed serve aux deux.
+ */
+export function telephoneAuth(telephone: string): string {
+  return telephone.replace(/\D/g, '')
+}
+
+function telephoneSession(phone: string | null): string | null {
+  return phone ? `+${telephoneAuth(phone)}` : null
+}
+
+/** Compte fictif du seed, pour le sélecteur de la démonstration. */
+export interface CompteFictif {
+  id: string
+  nom_affiche: string
+  roles: string[]
+  nom_atelier: string | null
+  statut: string | null
+  groupe: 'equipe' | 'vendeurs' | 'acheteurs'
+}
+
 function codeAleatoire(): string {
   const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000
   return n.toString().padStart(6, '0')
@@ -145,7 +167,7 @@ class AuthDoublure implements AuthAdapter {
     }
     const s: Session = {
       userId: id,
-      telephone: champ === 'phone' ? valeur : null,
+      telephone: champ === 'phone' ? telephoneSession(valeur) : null,
       email: champ === 'email' ? valeur : null,
     }
     this.changer(s)
@@ -153,7 +175,7 @@ class AuthDoublure implements AuthAdapter {
   }
 
   verifierCode(telephone: string, code: string) {
-    return this.connecter(`tel:${telephone}`, code, 'phone', telephone)
+    return this.connecter(`tel:${telephone}`, code, 'phone', telephoneAuth(telephone))
   }
 
   verifierCodeCourriel(email: string, code: string) {
@@ -167,7 +189,7 @@ class AuthDoublure implements AuthAdapter {
       [userId],
     )
     if (!r.rows[0]) throw new ErreurMetier('compte_inconnu')
-    this.changer({ userId, telephone: r.rows[0].phone, email: r.rows[0].email })
+    this.changer({ userId, telephone: telephoneSession(r.rows[0].phone), email: r.rows[0].email })
   }
 
   async deconnecter() {
@@ -241,5 +263,27 @@ export class PgliteBackend implements Backend {
   rpc<T = unknown>(fonction: string, args: RpcArgs = {}): Promise<T> {
     const s = this.auth.session()
     return appelerRpc<T>(this.db, s ? { userId: s.userId } : null, fonction, args)
+  }
+
+  /**
+   * Comptes fictifs du seed (UUID 00000000-0000-4000-8000-…). MODE DÉMO
+   * UNIQUEMENT : la doublure lit sa propre base ; l'interface ne connaît pas
+   * les tables et n'appelle que cette méthode.
+   */
+  async comptesFictifs(): Promise<CompteFictif[]> {
+    const r = await this.db.query<Omit<CompteFictif, 'groupe'>>(
+      `select p.id, p.nom_affiche, p.roles, v.nom_atelier, v.statut
+         from public.profils p left join public.vendeurs v on v.profil_id = p.id
+        where p.id::text like '00000000-0000-4000-8000-%'
+        order by p.id`,
+    )
+    return r.rows.map((c) => ({
+      ...c,
+      groupe: c.roles.some((x) => ['administrateur', 'moderateur', 'coursier'].includes(x))
+        ? 'equipe'
+        : c.nom_atelier
+          ? 'vendeurs'
+          : 'acheteurs',
+    }))
   }
 }

@@ -78,7 +78,9 @@
     "role_acheteur_permanent": "Le rôle acheteur ne se retire pas.",
     "profil_inconnu": "Profil introuvable.",
     "nom_affiche_invalide": "Le nom ne doit pas dépasser 60 caractères.",
-    "langue_invalide": "Langue inconnue."
+    "langue_invalide": "Langue inconnue.",
+    "statut_sur_soi_interdit": "Personne ne peut changer le statut de son propre atelier. Un autre membre de l'équipe doit le faire.",
+    "role_gere_par_statut": "Le rôle vendeur suit le statut de l'atelier : vérifiez ou suspendez l'atelier à la place."
   },
   "actions": {
     "reessayer": "Réessayer",
@@ -96,6 +98,7 @@
     "connexion": {
       "titre": "Se connecter",
       "intro": "Avec votre numéro de téléphone : nous vous envoyons un code par SMS. Pas de mot de passe à retenir.",
+      "intro_courriel": "Avec votre adresse courriel : nous vous envoyons un code par courriel. Pas de mot de passe à retenir.",
       "telephone": "Votre numéro de téléphone",
       "indicatif": "Indicatif du pays",
       "aide_telephone": "Par exemple 06 12 34 56 78. L'indicatif +212 est déjà choisi.",
@@ -104,6 +107,7 @@
       "code_envoye": "Code envoyé au",
       "modifier": "Modifier",
       "code_demo": "Démonstration : aucun SMS n'est envoyé. Votre code :",
+      "code_demo_courriel": "Démonstration : aucun courriel n'est envoyé. Votre code :",
       "remplir": "Remplir",
       "code": "Code à 6 chiffres",
       "se_connecter": "Se connecter",
@@ -227,7 +231,7 @@
       "verifie_titre": "Votre atelier est vérifié",
       "verifie_texte": "Bientôt, vous pourrez déposer vos pièces depuis votre téléphone.",
       "suspendu_titre": "Atelier suspendu",
-      "motif": "Motif",
+      "motif": "Motif :",
       "suspendu_texte": "Vous ne pouvez rien publier pour le moment. Contactez l'équipe BASMA HOME.",
       "etapes": "Étapes",
       "etape_envoyee": "Demande envoyée",

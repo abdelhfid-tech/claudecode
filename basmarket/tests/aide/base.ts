@@ -30,7 +30,8 @@ export type Base = PGlite
 /** Crée un utilisateur Supabase fictif et renvoie son id. */
 export async function creerUtilisateur(db: PGlite, telephone?: string): Promise<string> {
   const tel = telephone ?? `+2126${Math.floor(10000000 + Math.random() * 89999999)}`
-  const r = await db.query<{ id: string }>('insert into auth.users (phone) values ($1) returning id', [tel])
+  // Comme Supabase Auth : auth.users.phone sans « + ».
+  const r = await db.query<{ id: string }>('insert into auth.users (phone) values ($1) returning id', [tel.replace(/\D/g, '')])
   return r.rows[0].id
 }
 

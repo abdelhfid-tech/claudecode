@@ -113,6 +113,49 @@ describe('BM-02 · connexion', () => {
     await waitFor(() => expect(backend.auth.session()?.email).toBe('visiteur.fictif@exemple.ma'))
   })
 
+  it('en secours par courriel, l’écran ne parle plus de SMS ; le compte sans numéro n’affiche pas la note sur le numéro', async () => {
+    const u = userEvent.setup()
+    const backend = backendDeTest(db)
+    const router = rendreApp(backend, '/connexion')
+    expect(await screen.findByText(/nous vous envoyons un code par SMS/)).toBeInTheDocument()
+    await u.click(await screen.findByRole('button', { name: 'Pas de téléphone ? Recevoir un code par courriel' }))
+    expect(screen.getByText(/nous vous envoyons un code par courriel/)).toBeInTheDocument()
+    await u.type(screen.getByLabelText('Votre adresse courriel'), 'sans.numero@exemple.ma')
+    await u.click(screen.getByRole('button', { name: 'Recevoir mon code' }))
+    const encart = await screen.findByTestId('code-affiche')
+    expect(encart).toHaveTextContent(/aucun courriel n'est envoyé/)
+    expect(document.body.textContent).not.toMatch(/SMS/)
+    await u.click(within(encart).getByRole('button', { name: 'Remplir' }))
+    await u.click(screen.getByRole('button', { name: 'Se connecter' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/compte'))
+    await waitFor(() => expect(screen.getByText('sans.numero@exemple.ma')).toBeInTheDocument())
+    expect(screen.queryByText(/Votre numéro n'est visible/)).not.toBeInTheDocument()
+  })
+
+  it('le bouton « Modifier » de l’écran du code fait au moins 44 px de haut (M7)', async () => {
+    const u = userEvent.setup()
+    rendreApp(backendDeTest(db), '/connexion')
+    await u.type(await screen.findByLabelText('Votre numéro de téléphone'), '612345678')
+    await u.click(screen.getByRole('button', { name: 'Recevoir mon code' }))
+    const modifier = await screen.findByRole('button', { name: 'Modifier' })
+    expect(modifier.className).toContain('min-h-[44px]')
+    expect(modifier.className).not.toContain('min-h-0')
+  })
+
+  it('la doublure range le numéro comme Supabase Auth (sans « + ») et retrouve le compte du seed', async () => {
+    const backend = backendDeTest(db)
+    const { codeAffiche } = await backend.auth.envoyerCode('+212600000035')
+    const s = await backend.auth.verifierCode('+212600000035', codeAffiche!)
+    expect(s.userId).toBe('00000000-0000-4000-8000-000000000035')
+    expect(s.telephone).toBe('+212600000035')
+    const nouveau = await backend.auth.envoyerCode('+212699887766')
+    const s2 = await backend.auth.verifierCode('+212699887766', nouveau.codeAffiche!)
+    const [u] = await admin<{ phone: string }>(db, 'select phone from auth.users where id = $1', [s2.userId])
+    expect(u.phone).toBe('212699887766')
+    const [p] = await admin<{ telephone: string }>(db, 'select telephone from public.profils where id = $1', [s2.userId])
+    expect(p.telephone).toBe('+212699887766')
+  })
+
   it("l'en-tête propose « Connexion » à un visiteur, puis la pastille du compte, et la déconnexion ramène à la médina", async () => {
     const u = userEvent.setup()
     const backend = backendDeTest(db)
@@ -195,6 +238,8 @@ describe('BM-02 · Un compte fictif demande à devenir vendeur et reste « en at
     rendreApp(backend, '/vendre')
     expect(await screen.findByTestId('statut-vendeur')).toHaveAttribute('data-statut', 'suspendu')
     expect(screen.getByText(/Pièces non conformes/)).toBeInTheDocument()
+    // Le deux-points est dans la traduction, pas écrit en dur.
+    expect(screen.getByText('Motif :')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Modifier ma demande' })).not.toBeInTheDocument()
   })
 })

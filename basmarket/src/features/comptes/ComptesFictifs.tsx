@@ -78,7 +78,7 @@ export function ComptesFictifs({ ouvert = false, onIncarne }: { ouvert?: boolean
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium">{c.nom_affiche}</span>
-                        <span className={`block truncate text-xs ${actuel ? 'text-chaux/80' : 'text-bois/60'}`}>{sousTitre(c)}</span>
+                        <span className={`block truncate text-xs ${actuel ? 'text-chaux/80' : 'text-bois/75'}`}>{sousTitre(c)}</span>
                       </span>
                       {actuel ? <span className="text-xs">{t('comptes.fictifs.actuel')}</span> : null}
                     </button>

@@ -69,7 +69,7 @@ export function FormulaireVendeur({ existant, onFini }: { existant?: Vendeur | n
         {titres.map((titre, i) => (
           <li key={titre} className="flex-1" aria-current={etape === i + 1 ? 'step' : undefined}>
             <span className={`block h-1.5 rounded-full ${i + 1 <= etape ? 'bg-zellige' : 'bg-bois/15'}`} />
-            <span className={`mt-1 block text-xs ${etape === i + 1 ? 'font-semibold text-bois' : 'text-bois/55'}`}>{titre}</span>
+            <span className={`mt-1 block text-xs ${etape === i + 1 ? 'font-semibold text-bois' : 'text-bois/75'}`}>{titre}</span>
           </li>
         ))}
       </ol>
@@ -80,7 +80,7 @@ export function FormulaireVendeur({ existant, onFini }: { existant?: Vendeur | n
           {TYPES_VENDEUR.map((type) => (
             <label
               key={type}
-              className={`flex cursor-pointer items-center gap-4 rounded-2xl p-4 ring-2 transition ${
+              className={`flex cursor-pointer items-center gap-4 rounded-2xl p-4 ring-2 transition has-[:focus-visible]:outline has-[:focus-visible]:outline-4 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-safran ${
                 d.type === type ? 'bg-zellige/10 ring-zellige' : 'bg-white/70 ring-bois/10 hover:ring-bois/30'
               }`}
             >
@@ -175,7 +175,7 @@ export function FormulaireVendeur({ existant, onFini }: { existant?: Vendeur | n
                       <input type="checkbox" className="h-5 w-5 accent-zellige" checked={d.modes_vente.includes(m)} onChange={() => basculerMode(m)} />
                       <span>
                         <span className="block">{t(`comptes.modes.${m}.titre`)}</span>
-                        <span className="block text-xs text-bois/60">{t(`comptes.modes.${m}.description`)}</span>
+                        <span className="block text-xs text-bois/75">{t(`comptes.modes.${m}.description`)}</span>
                       </span>
                     </label>
                   ))}
@@ -230,7 +230,7 @@ export function Recapitulatif({ d }: { d: DemandeVendeur | Vendeur }) {
     <dl className="divide-y divide-bois/10 rounded-2xl bg-white/70 ring-1 ring-bois/10">
       {lignes.map(([k, v]) => (
         <div key={k} className="flex justify-between gap-4 px-4 py-3">
-          <dt className="text-sm text-bois/60">{k}</dt>
+          <dt className="text-sm text-bois/75">{k}</dt>
           <dd className="text-end font-medium">{v}</dd>
         </div>
       ))}

@@ -50,6 +50,6 @@ export function courrielValide(email: string): boolean {
 
 /** Une adresse de retour interne à l'application, jamais un autre site. */
 export function retourSur(valeur: string | null, defaut = '/compte'): string {
-  if (!valeur || !valeur.startsWith('/') || valeur.startsWith('//')) return defaut
+  if (!valeur || !valeur.startsWith('/') || valeur.startsWith('//') || valeur.includes('\\')) return defaut
   return valeur
 }

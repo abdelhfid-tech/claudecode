@@ -36,6 +36,9 @@ describe('BM-02 · numéros de téléphone', () => {
     expect(retourSur('/vendre')).toBe('/vendre')
     expect(retourSur('//pirate.example')).toBe('/compte')
     expect(retourSur('https://pirate.example')).toBe('/compte')
+    // Relecture : « /\\evil.com » est résolu par le navigateur en https://evil.com/.
+    expect(retourSur('/\\evil.com')).toBe('/compte')
+    expect(retourSur('/\\/evil.com')).toBe('/compte')
   })
 })
 

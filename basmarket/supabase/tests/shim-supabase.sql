@@ -18,7 +18,19 @@ create table if not exists auth.users (
   phone text unique,
   email text unique,
   raw_user_meta_data jsonb not null default '{}'::jsonb,
-  created_at timestamptz not null default now()
+  -- Colonnes que GoTrue lit à la connexion ; le seed les remplit comme
+  -- le ferait Supabase pour que les comptes fictifs marchent aussi en préproduction.
+  instance_id uuid,
+  aud varchar(255),
+  role varchar(255),
+  phone_confirmed_at timestamptz,
+  email_confirmed_at timestamptz,
+  confirmation_token varchar(255) default '',
+  recovery_token varchar(255) default '',
+  email_change_token_new varchar(255) default '',
+  email_change varchar(255) default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz default now()
 );
 
 create or replace function auth.jwt() returns jsonb language sql stable as $$
