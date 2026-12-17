@@ -8,6 +8,7 @@
 
 import { PROFILS, COUVERTURES, OCCASIONS } from './regles.js';
 import { NUANCIER, couleurDepuisTexte } from './couleurs.js';
+import { SAISONS, saisonDepuisTexte } from './contexte.js';
 
 const CATEGORIES = ['robe', 'haut', 'bas', 'gilet', 'manteau', 'kimono', 'accessoire', 'chaussures', 'ensemble', 'maillot'];
 
@@ -21,7 +22,7 @@ export const SCHEMA = {
     reglages: {
       type: 'object',
       additionalProperties: false,
-      required: ['profil', 'couverture', 'budget', 'occasion', 'couleurs_souhaitees', 'couleurs_evitees', 'etat', 'delai_max_jours', 'taille_fr', 'hauteur_cm', 'pieces_exclues', 'pieces_possedees'],
+      required: ['profil', 'couverture', 'budget', 'occasion', 'couleurs_souhaitees', 'couleurs_evitees', 'etat', 'delai_max_jours', 'taille_fr', 'hauteur_cm', 'pieces_exclues', 'pieces_possedees', 'saison', 'metal'],
       properties: {
         profil: { type: 'string', enum: ['', ...PROFILS.map(p => p.id)] },
         couverture: { type: 'string', enum: ['', ...COUVERTURES.map(c => c.id)] },
@@ -31,6 +32,8 @@ export const SCHEMA = {
         couleurs_evitees: { type: 'array', items: { type: 'string' } },
         etat: { type: 'string', enum: ['', 'tous', 'neuf', 'occasion'], description: 'Neuf, occasion (seconde main) ou les deux ; vide si non précisé.' },
         delai_max_jours: { type: 'number', description: 'Délai de livraison maximum souhaité en jours ouvrés, 0 si non précisé.' },
+        saison: { type: 'string', enum: ['', ...Object.keys(SAISONS)], description: 'Saison de l\'événement ou du voyage si elle diffère d\'aujourd\'hui (« en août », « il fera chaud »), vide sinon.' },
+        metal: { type: 'string', enum: ['', 'or', 'argent'], description: 'Bijoux qu\'elle porte : or (dorés) ou argent ; vide si non précisé. Ne mets pas « doré » dans les couleurs pour ça.' },
         taille_fr: { type: 'number', description: 'Taille française qu\'elle dit porter (34 à 60), 0 si non précisé.' },
         hauteur_cm: { type: 'number', description: 'Sa hauteur en cm si elle la donne (1m76 → 176), 0 sinon.' },
         pieces_exclues: { type: 'array', items: { type: 'string' }, description: 'Pièces qu\'elle ne porte pas, au singulier : legging, jean, jupe…' },
@@ -63,6 +66,9 @@ Ce que tu fais :
 - Profils possibles : ${PROFILS.map(p => `${p.id} (${p.resume})`).join(' ; ')}.
 - Couverture : couvrant (manches 3/4, sous le genou) ou tres-couvrant (manches longues, chevilles, ample).
 - Occasions : ${OCCASIONS.map(o => `${o.id} (${o.nom.toLowerCase()})`).join(', ')}. Un mariage, une soirée ou une réception comptent comme ceremonie ; un repas de fête en famille comme famille.
+- Couverture : ne la baisse jamais (de tres-couvrant à couvrant) sans demande explicite ; « couvrante » ne veut pas dire moins couvrant.
+- Saison : si l'événement ou le voyage tombe à une autre saison (« au Maroc en août »), remplis saison.
+- Recherche : dans recherche.texte, mets les mots de la pièce demandée (« robe longue habillée », « tailleur pantalon »).
 - Taille, hauteur, pièces refusées (« pas de legging ») et pièces qu'elle possède déjà (« j'ai une jupe marine ») : reporte-les dans les champs prévus.
 - Couleurs : utilise des noms simples en français (sauge, bleu marine, prune, terracotta, beige…).
 - Neuf ou occasion : etat vaut neuf, occasion (seconde main, vintage) ou tous.
@@ -79,22 +85,35 @@ Réglages actuels : profil ${prefs.profil}, couverture ${prefs.couverture}, budg
 }
 
 /** Applique la réponse de la styliste aux préférences. Renvoie { prefs, recherche, changements[] }. */
-export function appliquer(prefs, r) {
+// « moins couvrant », « manches 3/4 ça va » : seule façon d'assouplir la couverture.
+const ASSOUPLIR = /moins couvran|un peu moins|manches? 3\/4 (?:ça|ca) va|sous le genou (?:ça|ca) va|pas besoin de tr[eè]s couvrant|juste couvrant/;
+const RANG_COUV = { couvrant: 0, 'tres-couvrant': 1 };
+
+export function appliquer(prefs, r, texte = '') {
   const g = r.reglages ?? {};
   const p = { ...prefs };
   const changements = [];
+  const peutAssouplir = ASSOUPLIR.test(String(texte).toLowerCase());
+  const plusSouple = c => RANG_COUV[c] < RANG_COUV[p.couverture] && !peutAssouplir;
   if (PROFILS.some(x => x.id === g.profil) && g.profil !== p.profil) {
     p.profil = g.profil; changements.push(`profil ${PROFILS.find(x => x.id === g.profil).nom}`);
-    if (!g.couverture) p.couverture = PROFILS.find(x => x.id === g.profil).couverture;
+    const defaut = PROFILS.find(x => x.id === g.profil).couverture;
+    if (!g.couverture && !plusSouple(defaut)) p.couverture = defaut;
   }
-  if (COUVERTURES.some(x => x.id === g.couverture) && g.couverture !== p.couverture) {
+  if (COUVERTURES.some(x => x.id === g.couverture) && g.couverture !== p.couverture && !plusSouple(g.couverture)) {
     p.couverture = g.couverture; changements.push(COUVERTURES.find(x => x.id === g.couverture).nom.toLowerCase());
   }
   if (g.budget >= 20 && g.budget <= 2000 && g.budget !== p.budget) { p.budget = Math.round(g.budget); changements.push(`budget ${p.budget} €`); }
   if (OCCASIONS.some(x => x.id === g.occasion) && g.occasion !== p.occasion) {
     p.occasion = g.occasion; changements.push(`occasion ${OCCASIONS.find(x => x.id === g.occasion).nom.toLowerCase()}`);
   }
+  if (SAISONS[g.saison] && g.saison !== p.saison) { p.saison = g.saison; changements.push(`saison ${SAISONS[g.saison].toLowerCase()}`); }
+  if (['or', 'argent'].includes(g.metal) && g.metal !== p.metal) { p.metal = g.metal; changements.push(`bijoux ${g.metal === 'or' ? 'dorés' : 'argentés'}`); }
   const hex = noms => (noms ?? []).map(n => couleurDepuisTexte(` ${n} `)?.hex).filter(Boolean);
+  // Couleurs des pièces qu'elle possède, et doré / argent quand ce sont ses bijoux : pas des envies de couleur.
+  const dejaLa = new Set(hex((g.pieces_possedees ?? []).map(x => x.couleur)));
+  if (g.metal) for (const h of hex(['doré', 'argent'])) dejaLa.add(h);
+  g.couleurs_souhaitees = (g.couleurs_souhaitees ?? []).filter(n => !dejaLa.has(couleurDepuisTexte(` ${n} `)?.hex));
   const voulues = hex(g.couleurs_souhaitees), evitees = hex(g.couleurs_evitees);
   if (voulues.length && voulues.join() !== (p.couleursPreferees ?? []).join()) { p.couleursPreferees = voulues; changements.push(`couleurs : ${g.couleurs_souhaitees.join(', ')}`); }
   if (evitees.some(h => !(p.couleursEvitees ?? []).includes(h))) { p.couleursEvitees = [...new Set([...(p.couleursEvitees ?? []), ...evitees])]; changements.push(`sans ${g.couleurs_evitees.join(', ')}`); }
@@ -117,8 +136,14 @@ export function appliquer(prefs, r) {
   for (const x of (g.pieces_possedees ?? []).slice(0, 3)) {
     const piece = pieceGarderobe(x);
     if (piece && !(p.garderobe ?? []).some(y => y.nom === piece.nom)) {
-      p.garderobe = [...(p.garderobe ?? []), piece].slice(-12); changements.push(`ta ${piece.nom.toLowerCase()} ajoutée à ta garde-robe`);
+      p.garderobe = [...(p.garderobe ?? []), piece].slice(-12); changements.push(`« ${piece.nom} » dans ta garde-robe`);
     }
+  }
+  // Ce qu'elle a demandé passe en tête des tenues ; une nouvelle demande remplace l'ancienne.
+  const envie = { categorie: CATEGORIES.includes(r.recherche?.categorie) ? r.recherche.categorie : '', texte: String(r.recherche?.texte ?? '').slice(0, 60) };
+  if (envie.categorie || envie.texte) {
+    if (envie.categorie !== p.envie?.categorie || envie.texte !== p.envie?.texte) changements.push(`en tête : ${envie.texte || envie.categorie}`);
+    p.envie = envie;
   }
   const recherche = { q: r.recherche?.texte ?? '', categorie: CATEGORIES.includes(r.recherche?.categorie) ? r.recherche.categorie : '' };
   return { prefs: p, recherche, changements };
@@ -182,17 +207,21 @@ export function hauteurDepuisTexte(t) {
   return v >= 140 && v <= 200 ? v : 0;
 }
 
-/** « j'ai une jupe marine », « j'ai déjà un gilet beige » → pièces de garde-robe. */
+/** « j'ai une jupe plissée bleu marine et un gilet camel » → pièces de garde-robe. */
 function possedees(t) {
   const r = [];
-  for (const m of t.matchAll(/j'ai(?: déjà)? (?:une?|des|mon|ma) ([a-zà-ÿ' -]{3,40}?)(?=[,.!?]| et | qu| pour|$)/g)) {
-    const morceau = m[1];
+  const m = t.match(/j'ai(?: déjà)? ((?:une?|des|mon|ma|mes) .+?)(?=[.!?]| qu['e]| pour | à assortir|$)/);
+  if (!m) return r;
+  for (const morceau of m[1].split(/,| et | avec /)) {
     const categorie = premier(morceau, MOTS.categorie);
     const couleur = NUANCIER.map(([nom]) => nom).find(n => morceau.includes(n));
-    if (categorie && couleur) r.push({ categorie, nom: morceau.replace(couleur, '').replace(/\s+(?:en|de)?\s*$/, '').trim(), couleur });
+    if (categorie && couleur) r.push({ categorie, nom: morceau.replace(/^\s*(?:une?|des|mon|ma|mes)\s+/, '').replace(couleur, '').replace(/\s+(?:en|de)?\s*$/, '').trim(), couleur });
   }
   return r;
 }
+// Mots de la pièce demandée, pour la faire passer en tête.
+const VOCABULAIRE = /robe|abaya|jilbab|jupe|pantalon|tailleur|tunique|chemise|blouse|pull|gilet|cardigan|manteau|trench|veste|blazer|kimono|maillot|ensemble|longue?s?|maxi|mi-longue|plissée?|satinée?|habillée?|chic|fluide|ample|large|droite?|lin|laine|soie|satin|soirée|portefeuille|brodée?/g;
+const envieDepuisTexte = t => [...new Set(t.match(VOCABULAIRE) ?? [])].join(' ');
 
 export function interpreterLocalement(texte) {
   const t = texte.toLowerCase();
@@ -210,18 +239,30 @@ export function interpreterLocalement(texte) {
     hauteur_cm: hauteurDepuisTexte(t),
     pieces_exclues: [...t.matchAll(/(?:pas de|sans|jamais de|je ne porte pas de|plus de)\s+(legging|jean|jupe|pantalon|robe|tunique|gilet|kimono|manteau|foulard|basket|talon|escarpin|satin|lin|laine|imprimé)s?/g)].map(x => x[1]),
     pieces_possedees: possedees(t),
+    saison: saisonDepuisTexte(t),
+    metal: /bijoux? (?:en )?(?:or|dorés?)|plutôt (?:l')?or\b|\bor jaune/.test(t) ? 'or' : /bijoux? (?:en )?argent(?:és?)?|plutôt (?:l')?argent/.test(t) ? 'argent' : '',
   };
-  const categorie = premier(t, MOTS.categorie);
+  // Pièces possédées : leurs couleurs ne sont pas des envies.
+  const possedes = reglages.pieces_possedees.map(x => x.couleur);
+  reglages.couleurs_souhaitees = reglages.couleurs_souhaitees.filter(n => !possedes.some(c => c.includes(n) || n.includes(c)) && !(reglages.metal && /doré|argent/.test(n)));
+  // Avec des pièces possédées, la recherche porte sur le reste de la phrase.
+  const sansPossedees = t.replace(/j'ai(?: déjà)? .+?(?=[.!?]| qu['e]| pour |$)/, ' ');
+  const categorie = reglages.pieces_possedees.length ? '' : premier(sansPossedees, MOTS.categorie);
+  const envie = reglages.pieces_possedees.length ? '' : envieDepuisTexte(sansPossedees);
+  // Voyage ou météo : c'est une demande de mode (saison, valise).
+  const voyage = /voyage|valise|partir|vacances|séjour|il fera|météo/.test(t) && reglages.saison;
   // Un délai seul (« demain ») ne suffit pas à dire que la demande parle de mode.
   const { delai_max_jours: _delai, ...criteres } = reglages;
-  const compris = Object.values(criteres).some(v => (Array.isArray(v) ? v.length : v)) || categorie;
+  const compris = Object.values(criteres).some(v => (Array.isArray(v) ? v.length : v)) || categorie || voyage;
   const horsSujet = HORS_SUJET.test(t) && !compris;
   return {
     hors_sujet: horsSujet,
     reglages,
-    recherche: { categorie, texte: '' },
+    recherche: { categorie, texte: envie },
     reponse: horsSujet
       ? 'Je suis là pour les tenues : dis-moi l\'occasion, ton budget ou les couleurs que tu aimes, et je te compose quelque chose.'
+      : voyage
+        ? `Je compose des tenues pour ${{ ete: 'l\'été', hiver: 'l\'hiver', printemps: 'le printemps', automne: 'l\'automne' }[reglages.saison]} : matières adaptées et couches selon la météo.`
       : compris
         ? 'Voilà ce que je te propose avec ces critères. Pour un rendu élégant, garde une couleur forte et entoure-la de neutres.'
         : 'Dis-m\'en un peu plus : pour quelle occasion, avec quel budget, et quelles couleurs aimes-tu porter ?',

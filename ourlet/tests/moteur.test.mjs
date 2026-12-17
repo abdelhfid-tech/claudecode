@@ -353,3 +353,46 @@ test('recherche mot par mot, nouvelles catégories, fente', async () => {
   assert.equal(pieceAcceptable(fendue, 'couvrant'), true);
   assert.deepEqual(n('Robe longue grande taille jusqu\'au 54').tailles, { min: null, max: 54 });
 });
+
+test('tour 2 : couverture tenue, saison de l\'événement, pièce demandée en tête, garde-robe, bijoux', async () => {
+  const { composerTenues: compo, diagnostiquer } = await import('../js/tenues.js');
+  const { PREFS_DEFAUT } = await import('../js/stockage.js');
+  const { interpreterLocalement: i, appliquer: a } = await import('../js/styliste.js');
+  const { correspond } = await import('../js/recherche.js');
+  const { motsContexte } = await import('../js/tenues.js');
+  const d = new Date('2026-12-17T10:00:00');
+  const P = o => ({ ...structuredClone(PREFS_DEFAUT), ...o });
+  const dire = (base, q) => a(base, i(q), q).prefs;
+  // 20. Jamais d'assouplissement implicite.
+  assert.equal(dire(P({ couverture: 'tres-couvrant' }), 'une tenue couvrante pour la salle de sport').couverture, 'tres-couvrant');
+  assert.equal(dire(P({ couverture: 'tres-couvrant', profil: 'pudique' }), 'un look élégant').couverture, 'tres-couvrant');
+  assert.equal(dire(P({ couverture: 'tres-couvrant' }), 'un peu moins couvrant, manches 3/4').couverture, 'couvrant');
+  // 21 et 27. Voyage en août : compris, saison été, pas de laine ni de manteau.
+  const r = i('je pars au Maroc en août, il fera chaud');
+  assert.equal(r.hors_sujet, false); assert.equal(r.reglages.saison, 'ete'); assert.doesNotMatch(r.reponse, /Dis-m'en/);
+  const ete = dire(P({ occasion: 'vacances' }), 'je pars au Maroc en août, il fera chaud');
+  const te = compo(CATALOGUE_DEMO, ete, { date: d });
+  assert.ok(te.length && te.every(t => !t.pieces.some(x => x.categorie === 'manteau' || /laine|maille/.test(x.matiere))));
+  // 22. La pièce demandée passe en tête.
+  const robe = compo(CATALOGUE_DEMO, dire(P({ profil: 'elegant' }), 'une robe longue habillée'), { date: d });
+  assert.ok(robe.slice(0, 3).every(t => t.pieces.some(x => x.categorie === 'robe')));
+  const tailleur = compo(CATALOGUE_DEMO, dire(P({ profil: 'sobre', budget: 200, occasion: 'travail' }), 'un tailleur pantalon'), { date: d });
+  assert.ok(tailleur.slice(0, 3).every(t => t.pieces.some(x => x.type === 'pantalon')));
+  // 23. Diagnostic centré sur la pièce demandée.
+  const ines = P({ profil: 'elegant', couverture: 'tres-couvrant', budget: 120, occasion: 'ceremonie', livraison: { modes: ['domicile', 'relais', 'magasin', 'express'], delaiMax: 2, fraisInclus: true } });
+  const dg = diagnostiquer(CATALOGUE_DEMO, ines, { date: d, categorie: 'robe' });
+  assert.ok(dg.exclues.every(x => Object.keys(x.parCategorie).every(c => c === 'robe')));
+  assert.ok(dg.proches.some(x => x.id === 'delai'));
+  // 24. Deux pièces possédées, et leurs couleurs ne deviennent pas des envies.
+  const g = dire(P({}), "j'ai une jupe plissée bleu marine et un gilet camel");
+  assert.deepEqual(g.garderobe.map(x => x.categorie), ['bas', 'gilet']);
+  assert.deepEqual(g.couleursPreferees, []);
+  // 25. Bijoux dorés → or, pas la couleur doré.
+  const m = dire(P({}), 'je porte des bijoux dorés');
+  assert.equal(m.metal, 'or'); assert.deepEqual(m.couleursPreferees, []);
+  // 26. Recherche.
+  const cherche = q => CATALOGUE_DEMO.filter(x => correspond(x, q, motsContexte(x)));
+  assert.ok(cherche('robe de soirée').some(x => x.nom === 'Robe plissée satinée'));
+  assert.ok(cherche('tailleur').length >= 2);
+  assert.ok(cherche('abaya').length <= 2);
+});

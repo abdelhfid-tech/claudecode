@@ -177,3 +177,4 @@ details.pli[open] { display: flex; flex-direction: column; gap: 18px }
 .puces.defile .puce { flex: none; scroll-snap-align: start }
 .case-achat { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 8px; font-size: 14px; color: var(--gris); min-height: 32px; width: auto !important }
 .case-achat input { width: 18px; height: 18px; margin: 0; accent-color: var(--prune) }
+.envie { font-size: 14px; color: var(--gris); margin: 0 }

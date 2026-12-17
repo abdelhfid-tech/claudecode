@@ -47,12 +47,25 @@ export function refusOccasion(p, occasionId) {
 
 // ——— Saison ———
 export const SAISONS = { hiver: 'Hiver', printemps: 'Printemps', ete: 'Été', automne: 'Automne' };
+/** Saison retenue : celle qu'elle a choisie (événement, voyage), sinon celle du jour. */
+export const saisonPour = (prefs, date) => (SAISONS[prefs?.saison] ? prefs.saison : saisonDe(date));
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+/** « en août », « il fera chaud », « cet hiver » → saison ; '' si rien. */
+export function saisonDepuisTexte(t = '') {
+  const m = MOIS.findIndex(x => new RegExp(`(?<![a-zà-ÿ])${x}(?![a-zà-ÿ])`).test(t));
+  if (m >= 0) return saisonDe(new Date(2026, m, 15));
+  if (/canicule|il fera chaud|fait chaud|chaleur|(?<![a-zà-ÿ])été(?![a-zà-ÿ])|soleil/.test(t)) return 'ete';
+  if (/il fera froid|fait froid|(?<![a-zà-ÿ])neige|(?<![a-zà-ÿ])hiver(?![a-zà-ÿ])|grand froid/.test(t)) return 'hiver';
+  if (/printemps/.test(t)) return 'printemps';
+  if (/automne/.test(t)) return 'automne';
+  return '';
+}
 export function saisonDe(date = new Date()) {
   const m = date.getMonth();
   return m <= 1 || m === 11 ? 'hiver' : m <= 4 ? 'printemps' : m <= 7 ? 'ete' : 'automne';
 }
 const LEGER = /\blin\b|voile|sandale|mousseline/;
-const CHAUD = /laine|velours|doudoune|polaire|manteau|maille côtelée|cachemire/;
+const CHAUD = /laine|velours|doudoune|polaire|manteau|maille|côtelé|\bpull\b|cachemire|bottine/;
 /** Refus de saison (lin en hiver, laine en été), ou null. */
 export function refusSaison(p, saison) {
   const t = texte(p);

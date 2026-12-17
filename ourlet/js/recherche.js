@@ -3,7 +3,8 @@
 
 const SYNONYMES = {
   cardigan: ['gilet'], gilet: ['cardigan'], veste: ['manteau', 'blazer', 'trench'], blazer: ['veste'],
-  abaya: ['robe'], jilbab: ['robe', 'abaya'], pantalon: ['jean', 'palazzo', 'legging'], jean: ['denim'],
+  abaya: ['jilbab'], jilbab: ['abaya'], tailleur: ['blazer', 'pinces'], soiree: ['fete', 'ceremonie', 'satin'],
+  habille: ['elegant', 'chic', 'satin'], chic: ['elegant', 'habille'], mariage: ['ceremonie', 'fete'], pantalon: ['jean', 'palazzo', 'legging'], jean: ['denim'],
   tunique: ['haut'], top: ['haut'], blouse: ['chemise', 'haut'], chemisier: ['chemise', 'blouse'], tshirt: ['tee', 'haut'],
   pull: ['maille', 'sweat'], sweat: ['pull'], foulard: ['echarpe', 'hijab'], hijab: ['foulard'], echarpe: ['foulard'],
   sac: ['besace', 'cabas', 'pochette'], chaussure: ['basket', 'mocassin', 'bottine', 'ballerine'],

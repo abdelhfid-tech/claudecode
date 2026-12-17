@@ -1,7 +1,7 @@
 // Interface d'Ourlet : vues accueil, chercher, fiche tenue, favoris et profil.
 import { chargerProduits } from './sources.js';
-import { composerTenues, evaluerTenue, alternatives, economie, diagnostiquer, texteExclusion, composerCapsule, tailleDeReference, raisonRefus } from './tenues.js';
-import { COUPES, SAISONS, saisonDe, refusTaille } from './contexte.js';
+import { composerTenues, evaluerTenue, alternatives, economie, diagnostiquer, texteExclusion, composerCapsule, tailleDeReference, raisonRefus, motsContexte, affiniteEnvie } from './tenues.js';
+import { COUPES, SAISONS, saisonPour, refusTaille } from './contexte.js';
 import { NUANCIER } from './couleurs.js';
 import { correspond } from './recherche.js';
 import { analyserCouleurs } from './couleurs.js';
@@ -90,7 +90,11 @@ const fraisTexte = l => (l.frais ? `+ ${euros(l.frais)} de port` : l.inconnus ? 
 function sauver() { stockage.ecrire(etat.prefs); }
 function recalculer() {
   etat.tenues = composerTenues(etat.produits, etat.prefs, { max: 12 });
-  etat.diagnostic = etat.tenues.length < 3 ? diagnostiquer(etat.produits, etat.prefs) : null;
+  const envie = etat.prefs.envie;
+  // La pièce demandée n'apparaît dans aucune tenue : on dit pourquoi, même s'il y a d'autres tenues.
+  etat.manque = (envie?.categorie || envie?.texte) && !etat.tenues.some(t => affiniteEnvie(t.pieces.filter(p => !envie.categorie || p.categorie === envie.categorie), envie) >= 0.99) ? envie : null;
+  etat.diagnostic = etat.manque ? diagnostiquer(etat.produits, etat.prefs, { categorie: envie.categorie || null, envie: envie.texte ? envie : null })
+    : etat.tenues.length < 3 ? diagnostiquer(etat.produits, etat.prefs) : null;
 }
 
 function toast(texte) {
@@ -150,9 +154,10 @@ function vueAccueil() {
   return `
   <section class="une">
     <div class="colonne">
-      <p class="sous-titre">${bonjour}profil ${esc(libelleProfil())} · ${esc(COUVERTURES.find(c => c.id === p.couverture).nom.toLowerCase())} · ${euros(p.budget)} · ${esc(SAISONS[saisonDe()].toLowerCase())}</p>
+      <p class="sous-titre">${bonjour}profil ${esc(libelleProfil())} · ${esc(COUVERTURES.find(c => c.id === p.couverture).nom.toLowerCase())} · ${euros(p.budget)} · ${esc(SAISONS[saisonPour(p)].toLowerCase())}</p>
       <h1>Ta tenue du jour</h1>
       <div class="puces defile" role="group" aria-label="Occasion">${OCCASIONS.map(o => `<button class="puce" data-action="occasion" data-id="${o.id}" aria-pressed="${p.occasion === o.id}">${esc(o.nom)}</button>`).join('')}</div>
+      ${p.envie?.categorie || p.envie?.texte ? `<p class="envie">En tête : <strong>${esc(p.envie.texte || ETIQ_CAT[p.envie.categorie] || '')}</strong> <button class="lien" data-action="oublier-envie">Retirer</button></p>` : ''}
       ${une ? carteTenue(une, true) : `<div class="vide">Aucune tenue ne tient dans ${euros(p.budget)} avec ces réglages.</div>`}
       ${blocDiagnostic()}
     </div>
@@ -172,12 +177,13 @@ function vueAccueil() {
   ${piedDePage()}`;
 }
 
+const NOMS_PIECE = { robe: 'robe', haut: 'haut', bas: 'jupe ni de pantalon', gilet: 'gilet', manteau: 'manteau', kimono: 'kimono', accessoire: 'accessoire', chaussures: 'chaussures', ensemble: 'tenue de sport', maillot: 'maillot' };
 // Ce qui bloque, et les réglages les plus proches qui donnent des tenues.
 function blocDiagnostic() {
   const d = etat.diagnostic;
   if (!d || (!d.exclues.length && !d.proches.length)) return '';
   return `<div class="carte diagnostic" role="status">
-    <h2>${etat.tenues.length ? 'Peu de tenues avec ces réglages' : 'Pourquoi aucune tenue ?'}</h2>
+    <h2>${etat.manque ? `Pas de « ${esc(etat.manque.texte || NOMS_PIECE[etat.manque.categorie] || '')} » dans tes tenues` : etat.tenues.length ? 'Peu de tenues avec ces réglages' : 'Pourquoi aucune tenue ?'}</h2>
     ${d.exclues.slice(0, 3).map(x => `<p class="meta">${esc(texteExclusion(x, etat.prefs))}</p>`).join('')}
     ${d.proches.length ? `<p>Au plus proche :</p><div class="puces">${d.proches.map((x, i) => `<button class="puce" data-action="proche" data-i="${i}">${esc(x.texte)} : ${x.tenues} tenue${x.tenues > 1 ? 's' : ''}</button>`).join('')}</div>` : ''}
   </div>`;
@@ -293,7 +299,7 @@ async function envoyer(texte) {
   } catch {
     r = { reponse: 'Je n\'ai pas pu répondre, réessaie dans un instant.', reglages: {}, recherche: {}, moteur: 'local' };
   }
-  const { prefs, recherche, changements } = r.hors_sujet ? { prefs: etat.prefs, recherche: {}, changements: [] } : appliquer(etat.prefs, r);
+  const { prefs, recherche, changements } = r.hors_sujet ? { prefs: etat.prefs, recherche: {}, changements: [] } : appliquer(etat.prefs, r, texte);
   etat.prefs = { ...prefs, accueilVu: true }; sauver(); recalculer();
   const aRecherche = Boolean(recherche.q || recherche.categorie);
   if (aRecherche) etat.recherche = { ...etat.recherche, q: recherche.q, categorie: recherche.categorie, promo: false };
@@ -326,7 +332,7 @@ function resultats() {
     pieceAcceptable(x, p.couverture) && pieceLivrable(x, p) && !refusTaille(x, tailleDeReference(p), p.mesures?.pointure) &&
     (!r.categorie || x.categorie === r.categorie) &&
     (!r.promo || x.prixAvant) &&
-    correspond(x, q, ETIQ_CAT[x.categorie]));
+    correspond(x, q, `${ETIQ_CAT[x.categorie] ?? ''} ${motsContexte(x)}`));
   // Les vrais produits d'abord, puis les plus grosses économies.
   liste.sort((a, b) => (favorite(b) - favorite(a)) || (estReel(b) - estReel(a)) || (economie(b) - economie(a)));
   return `<p class="demo">${liste.length} pièce${liste.length > 1 ? 's' : ''} compatible${liste.length > 1 ? 's' : ''} avec le niveau « ${esc(COUVERTURES.find(c => c.id === p.couverture).nom)} »</p>
@@ -373,7 +379,10 @@ function vueProfil() {
     <fieldset><legend>Sacs et chaussures</legend>
       <label class="ligne" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="accessoires" ${p.accessoiresInclus !== false ? 'checked' : ''}> Me proposer aussi un sac, un foulard ou des chaussures</label>
       <p class="demo">Décoche si tu les as déjà : les tenues se limitent alors aux vêtements, et ton budget va plus loin.</p></fieldset>
-    <p class="demo">Saison prise en compte : ${esc(SAISONS[saisonDe()].toLowerCase())} (pas de lin en hiver, un manteau proposé quand il fait froid).</p>
+    <fieldset><legend>Saison</legend>
+      <p class="demo">Par défaut, celle du jour. Choisis-en une autre pour un voyage ou un événement à venir.</p>
+      <div class="choix">${[['', 'Celle du jour'], ...Object.entries(SAISONS)].map(([v, n]) => `<label><input type="radio" name="saison" value="${v}" ${(p.saison ?? '') === v ? 'checked' : ''}><strong>${n}</strong></label>`).join('')}</div>
+    </fieldset>
     </details>
     <details class="pli"><summary>Achat, boutiques et livraison</summary>
     <fieldset><legend>Neuf ou occasion ?</legend><div class="choix">
@@ -618,6 +627,7 @@ document.addEventListener('click', e => {
     sauver(); recalculer(); afficher(); toast(`${boutiqueDe(d).nom} ajoutée à tes boutiques`);
     document.querySelector('#autre-boutique')?.scrollIntoView({ block: 'center' });
   }
+  else if (a === 'oublier-envie') { p.envie = null; sauver(); recalculer(); afficher(); }
   else if (a === 'occasion') { p.occasion = el.dataset.id; sauver(); recalculer(); afficher(); }
   else if (a === 'proche') {
     const x = etat.diagnostic?.proches[+el.dataset.i];
@@ -697,6 +707,7 @@ document.addEventListener('change', e => {
     etat.prefs.achats = t.checked ? [...new Set([...(etat.prefs.achats ?? []), id])] : (etat.prefs.achats ?? []).filter(x => x !== id);
     t.closest('.piece')?.classList.toggle('achete', t.checked); sauver();
   }
+  if (t.name === 'saison') { etat.prefs.saison = t.value; sauver(); recalculer(); }
   if (t.name === 'metal') { etat.prefs.metal = t.value; sauver(); recalculer(); }
   if (t.name === 'coupe') { etat.prefs.coupes = [...document.querySelectorAll('input[name=coupe]:checked')].map(x => x.value); sauver(); recalculer(); $('#resume-taille') && ($('#resume-taille').innerHTML = resumeTaille()); }
   if (t.id === 'accessoires') { etat.prefs.accessoiresInclus = t.checked; sauver(); recalculer(); }

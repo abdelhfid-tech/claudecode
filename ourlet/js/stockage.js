@@ -21,7 +21,9 @@ export const PREFS_DEFAUT = {
   metal: '',                        // '' | or | argent : bijoux qui lui vont, oriente la palette
   coupes: [],                       // grossesse, allaitement : cochées par elle
   exclusions: [],                   // pièces qu'elle ne porte pas (« legging », « jean »)
-  tailleFr: null,                   // taille déclarée (« je fais du 52 »)
+  tailleFr: null,
+  saison: '',                       // '' = celle du jour ; sinon celle de l'événement ou du voyage
+  envie: null,                      // dernière pièce demandée à la styliste, mise en tête                   // taille déclarée (« je fais du 52 »)
   garderobe: [],                    // ses propres pièces, pour compléter
   achats: [],                       // ids des pièces cochées « acheté »
   mesures: { hauteur: null, poitrine: null, taille: null, hanches: null, pointure: null },

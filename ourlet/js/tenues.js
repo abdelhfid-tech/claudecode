@@ -6,9 +6,10 @@ import { pieceLivrable, livraisonTenue } from './livraison.js';
 import { estFavorite } from './boutiques.js';
 import { pieceAcceptable, tenueConforme, adequationStyle, PROFILS } from './regles.js';
 import { tailleConseillee } from './mensurations.js';
+import { correspond } from './recherche.js';
 import {
   refusOccasion, refusSaison, saisonDe, bonusSaison, bonusTeint, refusCoupes, bonusCoupes,
-  refusExclusions, refusTaille,
+  refusExclusions, refusTaille, saisonPour,
 } from './contexte.js';
 
 const COUCHES = ['gilet', 'manteau', 'kimono'];
@@ -37,6 +38,24 @@ const OPTION = ['accessoire', 'chaussures'];
 export const PIECE_GARDEROBE = 'garderobe';
 const aElle = p => p.source === PIECE_GARDEROBE;
 
+// Ce qu'elle a demandé à la styliste (« robe longue habillée », « tailleur pantalon ») : 0 à 1.
+const MOTS_VIDES_ENVIE = /^(une?|des?|du|la|le|les|pour|en|et|avec|tenue|look|style)$/;
+export function affiniteEnvie(pieces, envie) {
+  if (!envie || (!envie.categorie && !envie.texte)) return 0;
+  const mots = (envie.texte ?? '').toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter(m => m.length > 2 && !MOTS_VIDES_ENVIE.test(m));
+  const cat = envie.categorie ? (pieces.some(p => p.categorie === envie.categorie || (envie.categorie === 'robe' && p.categorie === 'abaya')) ? 1 : 0) : null;
+  const txt = mots.length ? mots.filter(m => pieces.some(p => correspond(p, m, motsContexte(p)))).length / mots.length : null;
+  const parts = [cat, txt].filter(x => x !== null);
+  return parts.reduce((s, x) => s + x, 0) / parts.length;
+}
+/** Mots d'occasion et de style d'une pièce, pour la recherche (« soirée », « habillé »). */
+export function motsContexte(p) {
+  const o = p.occasions ?? [], st = p.styles ?? [];
+  return [o.includes('fete') && 'fête soirée cérémonie mariage', o.includes('travail') && 'bureau travail', o.includes('sport') && 'sport',
+    o.includes('plage') && 'plage piscine', st.includes('elegant') && 'habillée élégante chic', st.includes('decontracte') && 'décontractée confort',
+    p.type === 'veste' || /pinces/.test(p.nom ?? '') ? 'tailleur' : ''].filter(Boolean).join(' ');
+}
+
 /** Taille FR de référence (déclarée, sinon calculée) et pointure, pour filtrer les vrais produits. */
 export function tailleDeReference(prefs) {
   if (prefs.tailleFr) return prefs.tailleFr;
@@ -52,7 +71,7 @@ export function tailleDeReference(prefs) {
  * Les raisons servent à dire à l'utilisatrice ce qui bloque.
  */
 export function raisonRefus(p, prefs, contexte = {}) {
-  const saison = contexte.saison ?? saisonDe(contexte.date);
+  const saison = contexte.saison ?? saisonPour(prefs, contexte.date);
   if (!pieceAcceptable(p, prefs.couverture)) return 'couverture';
   if (aElle(p)) return null; // ses propres pièces : ni prix, ni livraison, ni saison imposés
   const evitees = (prefs.couleursEvitees ?? []).map(h => h.toUpperCase());
@@ -81,7 +100,7 @@ export const economie = p => (p.prixAvant && p.prixAvant > p.prix ? p.prixAvant 
  */
 export function composerTenues(catalogue, prefs, { max = 12, date, autour = null, brut = false } = {}) {
   const profil = PROFILS.find(p => p.id === prefs.profil) ?? PROFILS[0];
-  const contexte = { saison: saisonDe(date), taille: tailleDeReference(prefs) };
+  const contexte = { saison: saisonPour(prefs, date), taille: tailleDeReference(prefs) };
   const tout = [...catalogue, ...(prefs.garderobe ?? [])];
   const candidats = tout.filter(p => !raisonRefus(p, prefs, contexte));
 
@@ -93,7 +112,7 @@ export function composerTenues(catalogue, prefs, { max = 12, date, autour = null
     parEmplacement[e] = [
       ...liste.filter(aElle),
       ...liste.filter(p => !aElle(p))
-        .sort((a, b) => (estFavorite(b, prefs.boutiques) - estFavorite(a, prefs.boutiques)) * 0.2 + adequationStyle(b, profil.id, prefs.occasion) - adequationStyle(a, profil.id, prefs.occasion) || economie(b) - economie(a))
+        .sort((a, b) => (affiniteEnvie([b], prefs.envie) - affiniteEnvie([a], prefs.envie)) * 0.5 + (estFavorite(b, prefs.boutiques) - estFavorite(a, prefs.boutiques)) * 0.2 + adequationStyle(b, profil.id, prefs.occasion) - adequationStyle(a, profil.id, prefs.occasion) || economie(b) - economie(a))
         .slice(0, 14),
     ];
   }
@@ -120,10 +139,14 @@ export function composerTenues(catalogue, prefs, { max = 12, date, autour = null
  * Ce qui bloque : combien de pièces chaque réglage écarte (par catégorie),
  * et les réglages les plus proches qui donnent des tenues.
  */
-export function diagnostiquer(catalogue, prefs, { date } = {}) {
-  const contexte = { saison: saisonDe(date), taille: tailleDeReference(prefs) };
+export function diagnostiquer(catalogue, prefs, { date, categorie = null, envie = null } = {}) {
+  const contexte = { saison: saisonPour(prefs, date), taille: tailleDeReference(prefs) };
   const exclues = {};
+  // Avec une catégorie (la pièce demandée), on ne compte qu'elle, et une tenue ne compte que si elle la contient.
+  const voulue = p => (!categorie || p.categorie === categorie) && (!envie || affiniteEnvie([p], envie) >= 0.99);
+  const compter = pr => composerTenues(catalogue, pr, { max: 12, date }).filter(t => (!categorie && !envie) || t.pieces.some(voulue)).length;
   for (const p of catalogue) {
+    if ((categorie || envie) && !voulue(p)) continue;
     const r = raisonRefus(p, prefs, contexte);
     if (!r || r === 'couverture') continue;
     // Tenues de sport ou de plage hors de ces occasions : ce n'est pas un blocage à signaler.
@@ -141,11 +164,11 @@ export function diagnostiquer(catalogue, prefs, { date } = {}) {
   if (prefs.couleursEvitees?.length) essais.push({ id: 'couleurs', texte: 'en acceptant toutes les couleurs', reglage: { couleursEvitees: [] } });
   if (prefs.accessoiresInclus === false) essais.push({ id: 'accessoires', texte: 'avec accessoires', reglage: { accessoiresInclus: true } });
   const proches = [];
-  const actuelles = composerTenues(catalogue, prefs, { max: 12, date }).length;
+  const actuelles = compter(prefs);
   let budgetTrouve = false;
   for (const e of essais) {
     if (e.id.startsWith('budget') && budgetTrouve) continue;
-    const n = composerTenues(catalogue, { ...prefs, ...e.reglage }, { max: 12, date }).length;
+    const n = compter({ ...prefs, ...e.reglage });
     if (n > actuelles) { proches.push({ ...e, tenues: n }); if (e.id.startsWith('budget')) budgetTrouve = true; }
   }
   return { exclues: Object.values(exclues).sort((a, b) => b.nombre - a.nombre), proches: proches.slice(0, 3) };
@@ -214,7 +237,7 @@ export function evaluerTenue(pieces, prefs, profil = PROFILS.find(p => p.id === 
   const ratioPromo = eco / (total + eco || 1);
   const aAcheter = pieces.filter(p => !aElle(p));
   const livraison = livraisonTenue(aAcheter, prefs);
-  const saison = contexte.saison ?? saisonDe(contexte.date);
+  const saison = contexte.saison ?? saisonPour(prefs, contexte.date);
   // Tenue complète (avec un accessoire ou des chaussures) : petit plus quand le budget le permet.
   const bonusComplet = pieces.some(p => OPTION.includes(p.categorie)) && prefs.accessoiresInclus !== false ? 0.04 : 0;
   const bonusGarderobe = pieces.some(aElle) ? 0.2 : 0;
@@ -225,7 +248,7 @@ export function evaluerTenue(pieces, prefs, profil = PROFILS.find(p => p.id === 
   // Boutiques préférées : jusqu'à +0,1 quand toutes les pièces en viennent.
   const bonusBoutiques = (prefs.boutiques?.length ? pieces.filter(p => estFavorite(p, prefs.boutiques)).length / pieces.length : 0) * 0.1;
   const note =
-    bonusVoulues + bonusBoutiques + bonusComplet + bonusGarderobe +
+    bonusVoulues + bonusBoutiques + bonusComplet + bonusGarderobe + affiniteEnvie(pieces, prefs.envie) * 0.45 +
     bonusSaison(pieces, saison) + bonusTeint(pieces, prefs.metal) + bonusCoupes(pieces, prefs.coupes) +
     couleurs.note * 0.5 +
     style * 0.3 +
