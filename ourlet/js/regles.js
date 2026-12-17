@@ -14,11 +14,11 @@ export const COUVERTURES = [
   { id: 'tres-couvrant', nom: 'Très couvrant', detail: 'Manches longues, longueur cheville, coupes amples' },
 ];
 
-export const OCCASIONS = [
-  { id: 'quotidien', nom: 'Quotidien' },
-  { id: 'travail', nom: 'Travail' },
-  { id: 'fete', nom: 'Fête' },
-];
+import { OCCASIONS, tagOccasion } from './contexte.js';
+export { OCCASIONS };
+
+// Pièces « corps entier » : robe, abaya, ensemble de sport, maillot couvrant.
+const ENTIER = ['robe', 'abaya', 'ensemble', 'maillot'];
 
 const ORDRE_LONGUEUR = ['hanche', 'cuisse', 'genou', 'mollet', 'cheville'];
 const rangLongueur = l => ORDRE_LONGUEUR.indexOf(l);
@@ -36,7 +36,9 @@ export function pieceAcceptable(p, couverture) {
   if (p.opaque === false) return false;
   if (p.categorie === 'accessoire' || p.categorie === 'chaussures') return true;
   if (ex.ajusteInterdit && p.coupe === 'ajustee') return false;
-  if (p.categorie === 'robe' || p.categorie === 'abaya') return rangLongueur(p.longueur) >= rangLongueur(ex.longueurBas);
+  // Très couvrant : pas de fente sur une robe, une abaya ou un bas.
+  if (ex.ajusteInterdit && p.fendue && (ENTIER.includes(p.categorie) || p.categorie === 'bas')) return false;
+  if (ENTIER.includes(p.categorie)) return rangLongueur(p.longueur) >= rangLongueur(ex.longueurBas);
   if (p.categorie === 'bas') return p.type === 'pantalon' || rangLongueur(p.longueur) >= rangLongueur(ex.longueurBas);
   return true; // hauts et couches : jugés dans la tenue complète
 }
@@ -53,12 +55,12 @@ export function tenueConforme(pieces, couverture) {
 
   // Manches : la couche la plus externe à manches compte.
   const couche = corps.find(p => ['manteau', 'gilet', 'kimono'].includes(p.categorie));
-  const dessous = corps.find(p => ['robe', 'abaya', 'haut'].includes(p.categorie));
+  const dessous = corps.find(p => [...ENTIER, 'haut'].includes(p.categorie));
   const manches = Math.max(rangManches(couche?.manches ?? 'sans'), rangManches(dessous?.manches ?? 'sans'));
   if (manches < rangManches(ex.manches)) raisons.push(`manches ${ex.manches} demandées`);
 
   // Longueur du bas de la silhouette.
-  const robe = corps.find(p => p.categorie === 'robe' || p.categorie === 'abaya');
+  const robe = corps.find(p => ENTIER.includes(p.categorie));
   const bas = corps.find(p => p.categorie === 'bas');
   if (robe) {
     if (rangLongueur(robe.longueur) < rangLongueur(ex.longueurBas)) raisons.push(`robe trop courte (${ex.longueurBas} demandé)`);
@@ -87,6 +89,6 @@ export function tenueConforme(pieces, couverture) {
 export function adequationStyle(p, profilId, occasionId) {
   let s = 0.5;
   if (p.styles?.includes(profilId)) s += 0.35;
-  if (p.occasions?.includes(occasionId)) s += 0.15;
+  if (p.occasions?.includes(tagOccasion(occasionId))) s += 0.15;
   return Math.min(1, s);
 }

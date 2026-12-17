@@ -15,6 +15,10 @@ const AISANCE = { ample: 1.16, droite: 1.07, ajustee: 1.01 };
 const EVASE = { ample: 1.45, droite: 1.15, ajustee: 1.02 };
 
 export function svgMannequin(mesures, pieces, { hauteurPx = 420, foulard = 'cou' } = {}) {
+  // Ensemble de sport et maillot couvrant : une tunique sur un pantalon ample, même couleur.
+  pieces = pieces.flatMap(p => ['ensemble', 'maillot'].includes(p.categorie)
+    ? [{ ...p, categorie: 'bas', type: 'pantalon', coupe: 'ample', longueur: 'cheville' }, { ...p, categorie: 'haut', longueur: p.categorie === 'maillot' ? 'genou' : 'cuisse' }]
+    : [p]);
   const m = { ...DEFAUT, ...Object.fromEntries(Object.entries(mesures ?? {}).filter(([, v]) => v)) };
   const H = 400;                         // hauteur du corps en unités SVG
   const k = H / m.hauteur;               // unités par cm

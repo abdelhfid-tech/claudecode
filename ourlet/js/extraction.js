@@ -5,9 +5,20 @@
 
 import { couleurDepuisTexte } from './couleurs.js';
 import { lireLivraison, etatDepuisTexte } from './livraison.js';
+import { taillesDepuisTexte } from './contexte.js';
 
 const TYPES = [
   // [mot-clé, type, catégorie, longueur par défaut, manches par défaut]
+  ['burkini', 'maillot', 'maillot', 'cheville', 'longues'],
+  ['maillot de bain couvrant', 'maillot', 'maillot', 'cheville', 'longues'],
+  ['ensemble de sport', 'ensemble sport', 'ensemble', 'cheville', 'longues'],
+  ['ensemble 2 pièces', 'ensemble', 'ensemble', 'cheville', 'longues'],
+  ['ensemble deux pièces', 'ensemble', 'ensemble', 'cheville', 'longues'],
+  ['combinaison', 'combinaison', 'ensemble', 'cheville', null],
+  ['jilbab', 'jilbab', 'robe', 'cheville', 'longues'],
+  ['sous-pull', 'sous-pull', 'haut', 'hanche', 'longues'],
+  ['bonnet sous-foulard', 'bonnet', 'accessoire', null, null],
+  ['sous-foulard', 'bonnet', 'accessoire', null, null],
   ['abaya', 'robe', 'robe', 'cheville', 'longues'],
   ['robe', 'robe', 'robe', 'genou', null],
   ['tunique', 'tunique', 'haut', 'cuisse', null],
@@ -115,6 +126,7 @@ export function normaliserProduit(brut) {
     longueur: categorie === 'accessoire' || categorie === 'chaussures' ? null : longueur,
     manches,
     coupe: categorie === 'accessoire' || categorie === 'chaussures' ? null : coupe,
+    fendue: FENTE.test(texte),
     opaque: !TRANSPARENT.test(texte) && !DECOLLETE.test(texte) && !(FENTE.test(texte) && categorie === 'bas'),
     matiere: null,
     styles: devinerStyles(texte, couleur.hex),
@@ -122,6 +134,8 @@ export function normaliserProduit(brut) {
     url: brut.url ?? null,
     image: brut.image ?? null,
     confiance: Math.max(0, Math.round(confiance * 100) / 100),
+    tailles: taillesDepuisTexte(`${brut.titre} ${brut.tailles ?? ''}`),
+    coupes: [/grossesse|maternit/.test(texte) && 'grossesse', /allaitement/.test(texte) && 'allaitement'].filter(Boolean),
     etat: brut.etat ?? etatDepuisTexte(`${texte} ${brut.url ?? ''}`),
     livraison: { ...lireLivraison([brut.livraison, brut.titre, (brut.url ?? '').split('?')[0].replace(/[-_/]/g, ' ')].filter(Boolean).join(' · ')), texte: brut.livraison || null },
     majLe: brut.majLe ?? new Date().toISOString(),
@@ -142,5 +156,7 @@ function devinerOccasions(texte) {
   const o = new Set(['quotidien']);
   if (/soirée|fête|mariage|cérémonie|satin|paillette|doré/.test(texte)) o.add('fete');
   if (/bureau|tailleur|blazer|chemise|pinces|travail/.test(texte)) o.add('travail');
+  if (/sport|running|fitness|yoga|randonnée/.test(texte)) { o.delete('quotidien'); o.add('sport'); }
+  if (/maillot|burkini|plage|piscine/.test(texte)) { o.delete('quotidien'); o.add('plage'); }
   return [...o];
 }

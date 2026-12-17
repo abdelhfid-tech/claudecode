@@ -1,6 +1,8 @@
 // Préférences et favoris, gardés uniquement sur l'appareil (localStorage).
 // Aucune donnée n'est envoyée à un serveur.
 
+import { occasionValide } from './contexte.js';
+
 const CLE = 'ourlet.v1';
 
 export const PREFS_DEFAUT = {
@@ -15,15 +17,22 @@ export const PREFS_DEFAUT = {
   boutiques: [],                    // domaines des boutiques préférées (classement seulement)
   etatProduit: 'tous',              // tous | neuf | occasion
   livraison: { modes: ['domicile', 'relais', 'magasin', 'express'], delaiMax: 0, fraisInclus: true },
+  accessoiresInclus: true,          // false : « j'ai déjà sacs et chaussures »
+  metal: '',                        // '' | or | argent : bijoux qui lui vont, oriente la palette
+  coupes: [],                       // grossesse, allaitement : cochées par elle
+  exclusions: [],                   // pièces qu'elle ne porte pas (« legging », « jean »)
+  tailleFr: null,                   // taille déclarée (« je fais du 52 »)
+  garderobe: [],                    // ses propres pièces, pour compléter
+  achats: [],                       // ids des pièces cochées « acheté »
   mesures: { hauteur: null, poitrine: null, taille: null, hanches: null, pointure: null },
-  favoris: { tenues: [], produits: [] },
+  favoris: { tenues: [], produits: [], copies: {} },  // copies : pièces gardées si elles disparaissent
   accueilVu: false,
 };
 
 export function lire() {
   try {
     const brut = JSON.parse(localStorage.getItem(CLE) || 'null');
-    return { ...PREFS_DEFAUT, ...brut, favoris: { ...PREFS_DEFAUT.favoris, ...(brut?.favoris ?? {}) }, mesures: { ...PREFS_DEFAUT.mesures, ...(brut?.mesures ?? {}) }, livraison: { ...PREFS_DEFAUT.livraison, ...(brut?.livraison ?? {}) } };
+    return { ...PREFS_DEFAUT, ...brut, occasion: occasionValide(brut?.occasion ?? PREFS_DEFAUT.occasion), favoris: { ...PREFS_DEFAUT.favoris, ...(brut?.favoris ?? {}) }, mesures: { ...PREFS_DEFAUT.mesures, ...(brut?.mesures ?? {}) }, livraison: { ...PREFS_DEFAUT.livraison, ...(brut?.livraison ?? {}) } };
   } catch {
     return structuredClone(PREFS_DEFAUT);
   }

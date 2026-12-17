@@ -118,7 +118,7 @@ import { interpreterLocalement, appliquer, SCHEMA, consigne } from '../js/stylis
 test('styliste locale : comprend budget, occasion, couleurs', () => {
   const r = interpreterLocalement('Une tenue sobre pour un mariage en juin, 120 € max, sans noir, plutôt en sauge');
   assert.equal(r.reglages.budget, 120);
-  assert.equal(r.reglages.occasion, 'fete');
+  assert.equal(r.reglages.occasion, 'ceremonie');
   assert.equal(r.reglages.profil, 'sobre');
   assert.deepEqual(r.reglages.couleurs_evitees, ['noir']);
   assert.ok(r.reglages.couleurs_souhaitees.includes('sauge'));
@@ -130,7 +130,7 @@ test('styliste locale : comprend budget, occasion, couleurs', () => {
 test('styliste : appliquer les réglages et recomposer', () => {
   const r = interpreterLocalement('tenue élégante pour une soirée, 150 euros, en prune, sans noir');
   const { prefs: pr, changements } = appliquer(prefs(), r);
-  assert.equal(pr.budget, 150); assert.equal(pr.occasion, 'fete'); assert.equal(pr.profil, 'elegant');
+  assert.equal(pr.budget, 150); assert.equal(pr.occasion, 'ceremonie'); assert.equal(pr.profil, 'elegant');
   assert.ok(pr.couleursEvitees.includes('#1E1C1B'));
   assert.ok(changements.length >= 4);
   const tenues = composerTenues(CATALOGUE_DEMO, pr);
@@ -257,4 +257,99 @@ test('tableau de bord : clics comptés et statistiques protégées par clé', as
   assert.equal(ok.statut, 200);
   assert.equal(ok.corps.total, 3);
   delete process.env.TABLEAU_CLE;
+});
+
+// ——— Tour 2 des personas ———
+test('personas : petits budgets, cérémonie, hiver, sport, plage', async () => {
+  const { composerTenues: compo, diagnostiquer, texteExclusion, composerCapsule } = await import('../js/tenues.js');
+  const { PREFS_DEFAUT } = await import('../js/stockage.js');
+  const decembre = new Date('2026-12-17T10:00:00'), juillet = new Date('2026-07-10T10:00:00');
+  const P = o => ({ ...structuredClone(PREFS_DEFAUT), ...o });
+  // Yasmine : 40 €, occasion, relais → au moins une tenue (robe seule).
+  const yasmine = P({ profil: 'pudique', couverture: 'tres-couvrant', budget: 40, etatProduit: 'occasion', livraison: { modes: ['relais'], delaiMax: 0, fraisInclus: true } });
+  const ty = compo(CATALOGUE_DEMO, yasmine, { date: decembre });
+  assert.ok(ty.length >= 1);
+  assert.ok(ty.some(t => t.pieces.length === 1 && t.pieces[0].categorie === 'robe'));
+  // Inès : cérémonie, sans noir, 2 jours → ni jean ni noir, et une explication si peu de choix.
+  const ines = P({ profil: 'elegant', couverture: 'tres-couvrant', budget: 120, occasion: 'ceremonie', couleursEvitees: ['#1E1C1B'], livraison: { modes: ['domicile', 'relais', 'magasin', 'express'], delaiMax: 2, fraisInclus: true } });
+  const ti = compo(CATALOGUE_DEMO, ines, { date: decembre });
+  for (const t of ti) assert.ok(!t.pieces.some(x => /jean|denim|legging/i.test(`${x.nom} ${x.matiere}`)), 'pas de jean à un mariage');
+  const d = diagnostiquer(CATALOGUE_DEMO, ines, { date: decembre });
+  assert.ok(d.exclues.some(x => x.raison === 'livraison' && x.parCategorie.robe));
+  assert.match(texteExclusion(d.exclues.find(x => x.raison === 'livraison'), ines), /livraison en plus de 2 jours/);
+  // Hélène en décembre : un manteau dans la première tenue, aucun lin.
+  const th = compo(CATALOGUE_DEMO, P({ profil: 'sobre', couverture: 'couvrant', budget: 250 }), { date: decembre });
+  assert.ok(th[0].pieces.some(x => x.categorie === 'manteau'));
+  assert.ok(th.every(t => !t.pieces.some(x => x.matiere === 'lin' && x.categorie !== 'accessoire')));
+  // En juillet, pas de manteau en laine.
+  const tj = compo(CATALOGUE_DEMO, P({ profil: 'sobre', couverture: 'couvrant', budget: 250 }), { date: juillet });
+  assert.ok(tj.every(t => !t.pieces.some(x => x.categorie === 'manteau' && /laine/.test(x.matiere))));
+  // Sport et piscine.
+  const ts = compo(CATALOGUE_DEMO, P({ profil: 'decontracte', couverture: 'tres-couvrant', budget: 100, occasion: 'sport' }), { date: decembre });
+  assert.ok(ts.length && ts.every(t => t.pieces.some(x => x.categorie === 'ensemble')));
+  const tp = compo(CATALOGUE_DEMO, P({ profil: 'pudique', couverture: 'tres-couvrant', budget: 100, occasion: 'piscine' }), { date: juillet });
+  assert.ok(tp.length && tp.every(t => t.pieces.some(x => x.categorie === 'maillot')));
+  // Ailleurs, jamais de tenue de sport ni de maillot.
+  assert.ok(th.every(t => !t.pieces.some(x => ['ensemble', 'maillot'].includes(x.categorie))));
+  // Sans accessoires : uniquement des vêtements.
+  const sans = compo(CATALOGUE_DEMO, P({ accessoiresInclus: false }), { date: decembre });
+  assert.ok(sans.length && sans.every(t => t.pieces.every(x => !['accessoire', 'chaussures'].includes(x.categorie))));
+  // Pièces refusées, grossesse.
+  const sl = compo(CATALOGUE_DEMO, P({ profil: 'decontracte', budget: 200, exclusions: ['legging', 'jean'] }), { date: decembre });
+  assert.ok(sl.every(t => !t.pieces.some(x => /legging|jean/i.test(x.nom))));
+  const gr = compo(CATALOGUE_DEMO, P({ profil: 'colore', budget: 120, coupes: ['grossesse'] }), { date: decembre });
+  assert.ok(gr.every(t => !t.pieces.some(x => x.coupe === 'ajustee')));
+  // Capsule : 5 tenues avec au plus 10 pièces.
+  const c = composerCapsule(CATALOGUE_DEMO, P({ profil: 'elegant', budget: 200, occasion: 'travail' }), { date: decembre });
+  assert.equal(c.tenues.length, 5); assert.ok(c.pieces.length <= 10);
+});
+
+test('garde-robe, teint, tailles et styliste locale plus compréhensive', async () => {
+  const { composerTenues: compo, evaluerTenue } = await import('../js/tenues.js');
+  const { PREFS_DEFAUT } = await import('../js/stockage.js');
+  const { taillesDepuisTexte, refusTaille, affiniteTeint, occasionValide } = await import('../js/contexte.js');
+  const { interpreterLocalement: i, appliquer: a, delaiDepuisTexte } = await import('../js/styliste.js');
+  const P = o => ({ ...structuredClone(PREFS_DEFAUT), ...o });
+  const r = a(P({}), i("j'ai une jupe marine, qu'est-ce qui va avec ?"));
+  assert.equal(r.prefs.garderobe.length, 1);
+  const tenues = compo(CATALOGUE_DEMO, r.prefs, { autour: r.prefs.garderobe[0].id });
+  assert.ok(tenues.length && tenues.every(t => t.pieces.some(x => x.source === 'garderobe')));
+  assert.ok(tenues[0].livraison.envois.every(e => e.enseigne !== 'Ta garde-robe'));
+  // Teint : le terracotta va à l'or, le bleu canard à l'argent.
+  assert.ok(affiniteTeint('#B5603F', 'or') > 0 && affiniteTeint('#1F5F66', 'argent') > 0 && affiniteTeint('#1F5F66', 'or') < 0);
+  // Tailles lues dans les titres.
+  assert.deepEqual(taillesDepuisTexte('Robe longue Du 36 au 41'), { min: 36, max: 41 });
+  assert.deepEqual(taillesDepuisTexte('Abaya tailles XS à 4XL'), { min: 34, max: 48 });
+  assert.deepEqual(taillesDepuisTexte("Tunique jusqu'au 54"), { min: null, max: 54 });
+  assert.equal(refusTaille({ categorie: 'robe', tailles: { min: 36, max: 46 } }, 52), 'pas dans ta taille');
+  assert.equal(refusTaille({ categorie: 'robe', tailles: { min: null, max: 54 } }, 52), null);
+  // Styliste locale.
+  const g = i('je fais du 52, je mesure 1m76, pas de legging, mariage samedi').reglages;
+  assert.equal(g.taille_fr, 52); assert.equal(g.hauteur_cm, 176); assert.deepEqual(g.pieces_exclues, ['legging']); assert.equal(g.occasion, 'ceremonie');
+  const jeudi = new Date('2026-12-17T10:00:00');
+  assert.equal(delaiDepuisTexte('samedi', jeudi), 1);
+  assert.equal(delaiDepuisTexte('avant lundi', jeudi), 1);
+  assert.equal(delaiDepuisTexte('pour mardi', jeudi), 3);
+  assert.equal(i('une tenue pour la salle de sport').reglages.occasion, 'sport');
+  assert.equal(occasionValide('fete'), 'ceremonie');
+});
+
+test('recherche mot par mot, nouvelles catégories, fente', async () => {
+  const { correspond } = await import('../js/recherche.js');
+  const { pieceAcceptable } = await import('../js/regles.js');
+  const noms = q => CATALOGUE_DEMO.filter(x => correspond(x, q)).map(x => x.nom);
+  assert.ok(noms('robe noire').includes('Robe longue ample à col montant'));
+  assert.ok(noms('jupe sable').includes('Jupe midi lin'));
+  assert.ok(noms('cardigan').every(n => /Gilet/.test(n)) && noms('cardigan').length >= 2);
+  assert.ok(noms('robes longues').includes('Robe chemise maxi'));
+  const n = t => normaliserProduit({ source: 't', idSource: 1, titre: t, prix: 30 });
+  assert.equal(n('Jilbab long deux pièces noir').categorie, 'robe');
+  assert.equal(n('Combinaison large femme kaki').categorie, 'ensemble');
+  assert.equal(n('Bonnet sous-foulard en coton').categorie, 'accessoire');
+  assert.equal(n('Sous-pull col roulé noir').categorie, 'haut');
+  assert.equal(n('Burkini manches longues bleu marine').categorie, 'maillot');
+  const fendue = n('Abaya longue fendue sur le côté noire');
+  assert.equal(pieceAcceptable(fendue, 'tres-couvrant'), false);
+  assert.equal(pieceAcceptable(fendue, 'couvrant'), true);
+  assert.deepEqual(n('Robe longue grande taille jusqu\'au 54').tailles, { min: null, max: 54 });
 });

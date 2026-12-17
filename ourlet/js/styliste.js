@@ -9,7 +9,7 @@
 import { PROFILS, COUVERTURES, OCCASIONS } from './regles.js';
 import { NUANCIER, couleurDepuisTexte } from './couleurs.js';
 
-const CATEGORIES = ['robe', 'haut', 'bas', 'gilet', 'manteau', 'kimono', 'accessoire', 'chaussures'];
+const CATEGORIES = ['robe', 'haut', 'bas', 'gilet', 'manteau', 'kimono', 'accessoire', 'chaussures', 'ensemble', 'maillot'];
 
 export const SCHEMA = {
   type: 'object',
@@ -21,7 +21,7 @@ export const SCHEMA = {
     reglages: {
       type: 'object',
       additionalProperties: false,
-      required: ['profil', 'couverture', 'budget', 'occasion', 'couleurs_souhaitees', 'couleurs_evitees', 'etat', 'delai_max_jours'],
+      required: ['profil', 'couverture', 'budget', 'occasion', 'couleurs_souhaitees', 'couleurs_evitees', 'etat', 'delai_max_jours', 'taille_fr', 'hauteur_cm', 'pieces_exclues', 'pieces_possedees'],
       properties: {
         profil: { type: 'string', enum: ['', ...PROFILS.map(p => p.id)] },
         couverture: { type: 'string', enum: ['', ...COUVERTURES.map(c => c.id)] },
@@ -31,6 +31,15 @@ export const SCHEMA = {
         couleurs_evitees: { type: 'array', items: { type: 'string' } },
         etat: { type: 'string', enum: ['', 'tous', 'neuf', 'occasion'], description: 'Neuf, occasion (seconde main) ou les deux ; vide si non précisé.' },
         delai_max_jours: { type: 'number', description: 'Délai de livraison maximum souhaité en jours ouvrés, 0 si non précisé.' },
+        taille_fr: { type: 'number', description: 'Taille française qu\'elle dit porter (34 à 60), 0 si non précisé.' },
+        hauteur_cm: { type: 'number', description: 'Sa hauteur en cm si elle la donne (1m76 → 176), 0 sinon.' },
+        pieces_exclues: { type: 'array', items: { type: 'string' }, description: 'Pièces qu\'elle ne porte pas, au singulier : legging, jean, jupe…' },
+        pieces_possedees: {
+          type: 'array', description: 'Pièces qu\'elle a déjà et veut assortir (« j\'ai une jupe marine »).',
+          items: { type: 'object', additionalProperties: false, required: ['categorie', 'nom', 'couleur'], properties: {
+            categorie: { type: 'string', enum: CATEGORIES }, nom: { type: 'string' }, couleur: { type: 'string' },
+          } },
+        },
       },
     },
     recherche: {
@@ -53,7 +62,8 @@ Ce que tu fais :
 - Tu traduis la demande en réglages. L'app compose ensuite les tenues elle-même à partir du catalogue : tu ne cites jamais de produit, de marque ni de prix inventés.
 - Profils possibles : ${PROFILS.map(p => `${p.id} (${p.resume})`).join(' ; ')}.
 - Couverture : couvrant (manches 3/4, sous le genou) ou tres-couvrant (manches longues, chevilles, ample).
-- Occasions : quotidien, travail, fete (mariage, soirée, Aïd ou toute fête comptent comme fete).
+- Occasions : ${OCCASIONS.map(o => `${o.id} (${o.nom.toLowerCase()})`).join(', ')}. Un mariage, une soirée ou une réception comptent comme ceremonie ; un repas de fête en famille comme famille.
+- Taille, hauteur, pièces refusées (« pas de legging ») et pièces qu'elle possède déjà (« j'ai une jupe marine ») : reporte-les dans les champs prévus.
 - Couleurs : utilise des noms simples en français (sauge, bleu marine, prune, terracotta, beige…).
 - Neuf ou occasion : etat vaut neuf, occasion (seconde main, vintage) ou tous.
 - Livraison : si la personne a une échéance (« pour samedi », « vite », « demain »), donne delai_max_jours en jours ouvrés à partir d'aujourd'hui (${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}). L'app ne garde alors que les pièces livrées à temps et compte les frais de port dans le budget.
@@ -95,16 +105,49 @@ export function appliquer(prefs, r) {
     p.livraison = { ...(p.livraison ?? {}), delaiMax: Math.round(g.delai_max_jours) };
     changements.push(`livraison sous ${p.livraison.delaiMax} jour${p.livraison.delaiMax > 1 ? 's' : ''}`);
   }
+  if (g.taille_fr >= 32 && g.taille_fr <= 60 && g.taille_fr !== p.tailleFr) {
+    p.tailleFr = Math.round(g.taille_fr / 2) * 2; changements.push(`taille ${p.tailleFr}`);
+  }
+  if (g.hauteur_cm >= 140 && g.hauteur_cm <= 200 && g.hauteur_cm !== p.mesures?.hauteur) {
+    p.mesures = { ...(p.mesures ?? {}), hauteur: Math.round(g.hauteur_cm) }; changements.push(`hauteur ${p.mesures.hauteur} cm`);
+  }
+  const exclues = (g.pieces_exclues ?? []).map(x => String(x).toLowerCase().trim()).filter(x => x.length >= 3 && x.length <= 30);
+  const nouvelles = exclues.filter(x => !(p.exclusions ?? []).includes(x));
+  if (nouvelles.length) { p.exclusions = [...(p.exclusions ?? []), ...nouvelles].slice(-12); changements.push(`sans ${nouvelles.join(', ')}`); }
+  for (const x of (g.pieces_possedees ?? []).slice(0, 3)) {
+    const piece = pieceGarderobe(x);
+    if (piece && !(p.garderobe ?? []).some(y => y.nom === piece.nom)) {
+      p.garderobe = [...(p.garderobe ?? []), piece].slice(-12); changements.push(`ta ${piece.nom.toLowerCase()} ajoutée à ta garde-robe`);
+    }
+  }
   const recherche = { q: r.recherche?.texte ?? '', categorie: CATEGORIES.includes(r.recherche?.categorie) ? r.recherche.categorie : '' };
   return { prefs: p, recherche, changements };
 }
 
+/** Pièce de garde-robe depuis { categorie, nom, couleur } : longue, manches longues et ample par défaut. */
+export function pieceGarderobe({ categorie, nom, couleur }) {
+  if (!CATEGORIES.includes(categorie)) return null;
+  const c = couleurDepuisTexte(` ${couleur ?? ''} `) ?? couleurDepuisTexte(` ${nom ?? ''} `);
+  if (!c) return null;
+  const n = String(nom || categorie).trim().slice(0, 40);
+  const bas = categorie === 'bas', type = /pantalon|jean/.test(n) ? 'pantalon' : bas ? 'jupe' : categorie;
+  return {
+    id: `garde-${categorie}-${c.hex.slice(1)}-${n.replace(/\W+/g, '').slice(0, 12)}`,
+    source: 'garderobe', nom: `${n[0].toUpperCase()}${n.slice(1)} ${c.nom.toLowerCase()}`.replace(new RegExp(`(${c.nom}).*\\1`, 'i'), '$1'),
+    type, categorie, couleur: c, prix: 0, prixAvant: null, enseigne: 'Ta garde-robe',
+    longueur: ['accessoire', 'chaussures'].includes(categorie) ? null : ['haut'].includes(categorie) ? 'cuisse' : 'cheville',
+    manches: ['accessoire', 'chaussures', 'bas'].includes(categorie) ? null : 'longues',
+    coupe: ['accessoire', 'chaussures'].includes(categorie) ? null : 'ample',
+    opaque: true, matiere: null, styles: [], occasions: [], url: null, image: null, etat: 'neuf', livraison: null,
+  };
+}
+
 // ——— Interprète local (sans réseau) ———
 const MOTS = {
-  occasion: [[/mariage|soirée|soiree|fête|fete|cérémonie|aïd|aid|réception|gala/, 'fete'], [/bureau|travail|réunion|entretien|boulot/, 'travail'], [/tous les jours|quotidien|week-end|balade|courses|école/, 'quotidien']],
+  occasion: [[/mariage|soirée|soiree|cérémonie|réception|gala|fiançailles/, 'ceremonie'], [/fête de famille|repas de famille|en famille|aïd|aid\b|anniversaire|fête|fete/, 'famille'], [/entretien/, 'entretien'], [/bureau|travail|réunion|boulot/, 'travail'], [/vacances|voyage|été au/, 'vacances'], [/piscine|plage|maillot|burkini|baignade/, 'piscine'], [/sport|salle de sport|running|courir|footing|fitness|yoga|rando/, 'sport'], [/tous les jours|quotidien|week-end|balade|courses|école/, 'quotidien']],
   profil: [[/sobre|discr[eè]te?|minimal|classique/, 'sobre'], [/élégant|elegant|chic|habillé/, 'elegant'], [/décontract|cool|confort|détendu/, 'decontracte'], [/coloré|colore|couleurs? vives?|pétillant|gai/, 'colore'], [/pudique|ample|large/, 'pudique']],
   couverture: [[/tr[eè]s couvrant|manches longues|chevilles?|tr[eè]s pudique/, 'tres-couvrant'], [/(?<!tr[eè]s )couvrant|manches 3\/4/, 'couvrant']],
-  categorie: [[/robe/, 'robe'], [/tunique|chemise|blouse|pull|haut/, 'haut'], [/jupe|pantalon|bas/, 'bas'], [/gilet|cardigan/, 'gilet'], [/manteau|veste|trench/, 'manteau'], [/kimono/, 'kimono'], [/foulard|sac|accessoire/, 'accessoire'], [/chaussure|basket|bottine|mocassin/, 'chaussures']],
+  categorie: [[/maillot|burkini/, 'maillot'], [/tenue de sport|ensemble de sport/, 'ensemble'], [/robe|abaya/, 'robe'], [/tunique|chemise|blouse|pull|haut/, 'haut'], [/jupe|pantalon|bas/, 'bas'], [/gilet|cardigan/, 'gilet'], [/manteau|veste|trench/, 'manteau'], [/kimono/, 'kimono'], [/foulard|sac|accessoire/, 'accessoire'], [/chaussure|basket|bottine|mocassin/, 'chaussures']],
 };
 const premier = (texte, regles) => regles.find(([re]) => re.test(texte))?.[1] ?? '';
 const HORS_SUJET = /météo|politique|recette|cuisine|code|programm|bourse|crypto|devoir|football|religion|prière|imam|église/;
@@ -117,16 +160,38 @@ export function delaiDepuisTexte(t, aujourdhui = new Date()) {
   if (n) return +n[1];
   if (/cette semaine|rapidement|vite/.test(t)) return 3;
   if (/semaine prochaine|sous une semaine/.test(t)) return 5;
-  const j = JOURS.findIndex(x => new RegExp(`pour (?:ce |le )?${x}`).test(t));
-  if (j >= 0) {
+  // « pour samedi », « samedi », « avant lundi » (= livrée au plus tard la veille).
+  const m = t.match(new RegExp(`(avant|pour|d'ici|ce|le)?\\s*(?:ce |le )?(${JOURS.join('|')})(?![a-zà-ÿ])`));
+  if (m) {
+    const j = JOURS.indexOf(m[2]), avant = m[1] === 'avant';
     let ouvres = 0;
-    for (let d = new Date(aujourdhui), i = 0; i < 7; i++) {
+    for (let d = new Date(aujourdhui), i = 0; i < 8; i++) {
       d.setDate(d.getDate() + 1);
+      if (d.getDay() === j) return Math.max(1, avant ? ouvres : ouvres + (d.getDay() !== 0 && d.getDay() !== 6 ? 1 : 0));
       if (d.getDay() !== 0 && d.getDay() !== 6) ouvres++;
-      if (d.getDay() === j) return Math.max(1, ouvres);
     }
   }
   return 0;
+}
+
+/** « 1m76 », « 1,76 m », « 176 cm » → 176. */
+export function hauteurDepuisTexte(t) {
+  const m = t.match(/\b1\s*(?:m|,|\.)\s*(\d{2})\b/) ?? t.match(/\b(1[4-9]\d)\s*cm\b/);
+  if (!m) return 0;
+  const v = m[1].length === 2 ? 100 + Number(m[1]) : Number(m[1]);
+  return v >= 140 && v <= 200 ? v : 0;
+}
+
+/** « j'ai une jupe marine », « j'ai déjà un gilet beige » → pièces de garde-robe. */
+function possedees(t) {
+  const r = [];
+  for (const m of t.matchAll(/j'ai(?: déjà)? (?:une?|des|mon|ma) ([a-zà-ÿ' -]{3,40}?)(?=[,.!?]| et | qu| pour|$)/g)) {
+    const morceau = m[1];
+    const categorie = premier(morceau, MOTS.categorie);
+    const couleur = NUANCIER.map(([nom]) => nom).find(n => morceau.includes(n));
+    if (categorie && couleur) r.push({ categorie, nom: morceau.replace(couleur, '').replace(/\s+(?:en|de)?\s*$/, '').trim(), couleur });
+  }
+  return r;
 }
 
 export function interpreterLocalement(texte) {
@@ -141,6 +206,10 @@ export function interpreterLocalement(texte) {
     occasion: premier(t, MOTS.occasion), couleurs_souhaitees: souhaitees, couleurs_evitees: evitees,
     etat: /occasion|seconde main|vintage|friperie/.test(t) ? 'occasion' : /\bneu(?:f|ve)s?\b/.test(t) ? 'neuf' : '',
     delai_max_jours: delaiDepuisTexte(t),
+    taille_fr: Number((t.match(/(?:je fais (?:du|une?)|je porte (?:du|une?)|taille|en)\s*(3[2-9]|[45]\d|60)\b(?!\s*(?:€|euros?|cm|ans|jours?))/) ?? [])[1] ?? 0),
+    hauteur_cm: hauteurDepuisTexte(t),
+    pieces_exclues: [...t.matchAll(/(?:pas de|sans|jamais de|je ne porte pas de|plus de)\s+(legging|jean|jupe|pantalon|robe|tunique|gilet|kimono|manteau|foulard|basket|talon|escarpin|satin|lin|laine|imprimé)s?/g)].map(x => x[1]),
+    pieces_possedees: possedees(t),
   };
   const categorie = premier(t, MOTS.categorie);
   // Un délai seul (« demain ») ne suffit pas à dire que la demande parle de mode.

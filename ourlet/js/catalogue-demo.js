@@ -68,6 +68,18 @@ const L = [
   ['o5', 'Kimono soie, seconde main', 'kimono', 'kimono', 'Vert sauge', '#A9B79F', 22, 0, 'F', 'genou', '3/4', 'ample', 'soie', 'elegant sobre', 'fete quotidien'],
   ['o6', 'Sac cuir vintage', 'sac', 'accessoire', 'Cognac', '#8A5A3B', 19, 0, 'F', null, null, null, 'cuir', 'sobre elegant decontracte pudique', 'quotidien travail'],
   ['s4', 'Ballerines', 'ballerines', 'chaussures', 'Doré', '#C8A04A', 24.9, 0, 'D', null, null, null, 'synthétique', 'elegant colore', 'fete'],
+  // Robe abaya, coupes grossesse et allaitement (16e colonne : coupes particulières).
+  ['r12', 'Robe abaya fluide', 'abaya', 'robe', 'Sable', '#E4D5BF', 34.9, 44.9, 'E', 'cheville', 'longues', 'ample', 'crêpe', 'pudique sobre elegant', 'quotidien fete', 'grossesse'],
+  ['r13', 'Robe de grossesse portefeuille', 'robe', 'robe', 'Bleu canard', '#1F5F66', 39.9, 0, 'A', 'cheville', 'longues', 'ample', 'jersey fluide', 'decontracte colore pudique', 'quotidien', 'grossesse allaitement'],
+  ['h11', 'Chemise d\'allaitement boutonnée', 'chemise', 'haut', 'Rose poudré', '#E3C4BE', 27.9, 34.9, 'E', 'cuisse', 'longues', 'ample', 'coton', 'decontracte sobre colore', 'quotidien travail', 'allaitement grossesse'],
+  ['b11', 'Pantalon de grossesse large', 'pantalon', 'bas', 'Bleu marine', '#22304A', 29.9, 0, 'A', 'cheville', null, 'ample', 'viscose', 'sobre decontracte pudique colore', 'quotidien travail', 'grossesse'],
+  // Sport et plage, couvrants.
+  ['e1', 'Ensemble de sport tunique longue', 'ensemble sport', 'ensemble', 'Noir', '#1E1C1B', 44.9, 59.9, 'E', 'cheville', 'longues', 'droite', 'polyester respirant', 'decontracte sobre pudique', 'sport'],
+  ['e2', 'Ensemble de sport ample', 'ensemble sport', 'ensemble', 'Vert sauge', '#A9B79F', 39.9, 0, 'B', 'cheville', 'longues', 'ample', 'polyester respirant', 'decontracte pudique colore', 'sport'],
+  ['s5', 'Baskets de running', 'baskets running', 'chaussures', 'Gris clair', '#C9C6C1', 49.9, 64.9, 'E', null, null, null, 'mesh', 'decontracte sobre pudique', 'sport'],
+  ['m1', 'Maillot de bain couvrant trois pièces', 'maillot', 'maillot', 'Bleu marine', '#22304A', 49.9, 0, 'B', 'cheville', 'longues', 'ample', 'polyamide', 'pudique sobre decontracte', 'plage'],
+  ['m2', 'Maillot de bain couvrant à jupette', 'maillot', 'maillot', 'Bleu canard', '#1F5F66', 39.9, 54.9, 'D', 'cheville', 'longues', 'droite', 'polyamide', 'pudique colore decontracte', 'plage'],
+  ['a10', 'Sac de plage en paille', 'sac', 'accessoire', 'Beige', '#D8C7AE', 17.9, 0, 'A', null, null, null, 'paille', 'decontracte', 'plage'],
 ];
 
 // Livraison fictive par enseigne : modes, prix, délais en jours ouvrés, seuil de gratuité.
@@ -85,7 +97,7 @@ const livraisonDe = ens => ({
   texte: null,
 });
 
-export const CATALOGUE_DEMO = L.map(([id, nom, type, categorie, cn, hex, prix, avant, ens, longueur, manches, coupe, matiere, styles, occ]) => ({
+export const CATALOGUE_DEMO = L.map(([id, nom, type, categorie, cn, hex, prix, avant, ens, longueur, manches, coupe, matiere, styles, occ, coupes = '']) => ({
   id: `demo-${id}`,
   source: 'demo',
   nom, type, categorie,
@@ -98,6 +110,7 @@ export const CATALOGUE_DEMO = L.map(([id, nom, type, categorie, cn, hex, prix, a
   matiere,
   styles: styles.split(' '),
   occasions: occ.split(' '),
+  coupes: coupes ? coupes.split(' ') : [],
   url: null,
   image: null,
   etat: ens === 'F' ? 'occasion' : 'neuf',

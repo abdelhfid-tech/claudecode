@@ -29,6 +29,7 @@ export function forme(p) {
     case 'bas': return p.type === 'pantalon' ? F.pantalon : F.jupe;
     case 'gilet': case 'kimono': return (ml ? F.coucheML : F.gilet) + F.ouverture;
     case 'manteau': return ml ? F.coucheML + F.ouverture : F.manteau;
+    case 'ensemble': case 'maillot': return F.hautLongML + ' M26 86 h28 l6 26 h-14 l-6 -18 l-6 18 h-14 z';
     case 'chaussures': return F.chaussures;
     case 'accessoire': return p.type === 'foulard' ? F.foulard : F.sac;
     default: return F.haut;

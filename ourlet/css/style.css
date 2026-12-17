@@ -157,3 +157,23 @@ nav.onglets { border-top-color: color-mix(in srgb, var(--or) 50%, transparent) }
 #frais-inclus { accent-color: var(--prune); width: 18px; height: 18px }
 .fav-boutique { color: var(--or) }
 #autre-boutique { flex: 1; min-height: 44px; border: 1px solid var(--trait); border-radius: 12px; padding: 0 12px; background: var(--carte) }
+
+/* Tour 2 des personas : diagnostic, plis « Affiner », capsule, tailles, achats, favoris épuisés */
+.diagnostic { border-left: 3px solid var(--or); display: flex; flex-direction: column; gap: 6px }
+.diagnostic h2 { font-size: 20px }
+.affiner { margin-top: 8px }
+details.pli { border-top: 1px solid color-mix(in srgb, var(--or) 40%, transparent); padding: 12px 0 }
+details.pli > summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; min-height: 44px; align-items: center }
+details.pli > summary::after { content: "+"; color: var(--or); font-size: 22px }
+details.pli[open] > summary::after { content: "−" }
+details.pli[open] { display: flex; flex-direction: column; gap: 18px }
+.capsule-lien { display: block; text-decoration: none; color: inherit }
+.badge.tailles { top: auto; bottom: 8px; left: auto; right: 8px; background: var(--doux); color: var(--encre); font-weight: 500 }
+.badge.epuisee { background: var(--gris); color: var(--fond) }
+.badge.baisse { background: var(--promo-fond); color: var(--promo) }
+.piece.achete .infos > strong { text-decoration: line-through; text-decoration-color: var(--or) }
+.puces.defile { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding: 2px 4px 6px; scroll-snap-type: x proximity }
+.puces.defile::-webkit-scrollbar { display: none }
+.puces.defile .puce { flex: none; scroll-snap-align: start }
+.case-achat { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 8px; font-size: 14px; color: var(--gris); min-height: 32px; width: auto !important }
+.case-achat input { width: 18px; height: 18px; margin: 0; accent-color: var(--prune) }

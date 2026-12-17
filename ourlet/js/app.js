@@ -1,6 +1,9 @@
 // Interface d'Ourlet : vues accueil, chercher, fiche tenue, favoris et profil.
 import { chargerProduits } from './sources.js';
-import { composerTenues, evaluerTenue, alternatives, economie } from './tenues.js';
+import { composerTenues, evaluerTenue, alternatives, economie, diagnostiquer, texteExclusion, composerCapsule, tailleDeReference, raisonRefus } from './tenues.js';
+import { COUPES, SAISONS, saisonDe, refusTaille } from './contexte.js';
+import { NUANCIER } from './couleurs.js';
+import { correspond } from './recherche.js';
 import { analyserCouleurs } from './couleurs.js';
 import { PROFILS, COUVERTURES, OCCASIONS, pieceAcceptable } from './regles.js';
 import { svgPiece } from './formes.js';
@@ -9,7 +12,7 @@ import { BOUTIQUES, boutiqueDe, estFavorite, normaliserDomaine, lienTunnel } fro
 import * as stockage from './stockage.js';
 import { CHAMPS, tailleConseillee, alerteLongueur, mesuresCompletes } from './mensurations.js';
 import { svgMannequin } from './mannequin.js';
-import { demander, appliquer } from './styliste.js';
+import { demander, appliquer, pieceGarderobe } from './styliste.js';
 import { MODES, DELAIS, ETATS, nomMode, meilleureOption, pieceLivrable, texteDelai } from './livraison.js';
 
 const $ = s => document.querySelector(s);
@@ -36,10 +39,17 @@ const euros = n => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR
 const pct = p => (p.prixAvant ? Math.round((1 - p.prix / p.prixAvant) * 100) : 0);
 const visuel = (p, l = 60) => p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : svgPiece(p, l);
 const COEUR = plein => `<svg width="22" height="22" viewBox="0 0 24 24" fill="${plein ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>`;
-const ETIQ_CAT = { robe: 'Robes', haut: 'Hauts', bas: 'Bas', gilet: 'Gilets', manteau: 'Manteaux', kimono: 'Kimonos', accessoire: 'Accessoires', chaussures: 'Chaussures' };
+const ETIQ_CAT = { robe: 'Robes', haut: 'Hauts', bas: 'Bas', gilet: 'Gilets', manteau: 'Manteaux', kimono: 'Kimonos', accessoire: 'Accessoires', chaussures: 'Chaussures', ensemble: 'Sport', maillot: 'Maillots' };
 const libelleProfil = () => PROFILS.find(p => p.id === etat.prefs.profil)?.nom ?? '';
 const favTenue = id => etat.prefs.favoris.tenues.some(t => t.id === id);
 const favProduit = id => etat.prefs.favoris.produits.includes(id);
+function garderCopies(pieces) {
+  const copies = { ...(etat.prefs.favoris.copies ?? {}) };
+  for (const x of pieces) if (x.source !== 'garderobe' && !x.epuisee && !copies[x.id]) copies[x.id] = copiePiece(x);
+  // On ne garde que les copies encore utiles.
+  const utiles = new Set([...etat.prefs.favoris.produits, ...etat.prefs.favoris.tenues.flatMap(f => f.ids)]);
+  etat.prefs.favoris.copies = Object.fromEntries(Object.entries(copies).filter(([id]) => utiles.has(id)));
+}
 
 function attributs(p) {
   const l = [];
@@ -50,8 +60,18 @@ function attributs(p) {
   return l.join(' · ') || 'Accessoire';
 }
 
+// Avec une coupe grossesse, le tour de taille ne compte pas pour la taille conseillée.
+const mesuresUtiles = () => (etat.prefs.coupes ?? []).includes('grossesse') ? { ...etat.prefs.mesures, taille: null } : etat.prefs.mesures;
+function tailleTexte(p) {
+  const t = tailleConseillee(p, mesuresUtiles());
+  if (t) return t.taille;
+  if (etat.prefs.tailleFr && !['accessoire', 'chaussures'].includes(p.categorie)) return String(etat.prefs.tailleFr);
+  return null;
+}
+const plageTailles = p => p.tailles ? (p.tailles.min ? `du ${p.tailles.min} au ${p.tailles.max}` : `jusqu'au ${p.tailles.max}`) : '';
+
 function blocTaille(p) {
-  const t = tailleConseillee(p, etat.prefs.mesures);
+  const t = tailleConseillee(p, mesuresUtiles()) ?? (etat.prefs.tailleFr && !['accessoire', 'chaussures'].includes(p.categorie) ? { taille: String(etat.prefs.tailleFr), detail: 'la taille que tu portes', alertes: [] } : null);
   const l = alerteLongueur(p, etat.prefs.mesures);
   if (!t && !l) return '';
   return `${t ? `<span class="taille">Taille conseillée : <strong>${esc(t.taille)}</strong> <span class="meta">(${esc(t.detail)})</span></span>` : ''}
@@ -68,7 +88,10 @@ function livraisonCourte(p) {
 const fraisTexte = l => (l.frais ? `+ ${euros(l.frais)} de port` : l.inconnus ? 'port à vérifier' : 'livraison offerte');
 
 function sauver() { stockage.ecrire(etat.prefs); }
-function recalculer() { etat.tenues = composerTenues(etat.produits, etat.prefs, { max: 12 }); }
+function recalculer() {
+  etat.tenues = composerTenues(etat.produits, etat.prefs, { max: 12 });
+  etat.diagnostic = etat.tenues.length < 3 ? diagnostiquer(etat.produits, etat.prefs) : null;
+}
 
 function toast(texte) {
   document.querySelector('.toast')?.remove();
@@ -102,7 +125,7 @@ const lienProduit = (p, origine) => lienTunnel(p.url, { produit: p.id, nom: p.no
 function carteProduit(p) {
   const r = pct(p);
   return `<div class="produit">
-    <div class="vignette">${visuel(p, 56)}${r ? `<span class="badge">−${r} %</span>` : ''}${p.etat === 'occasion' ? '<span class="badge occasion">Occasion</span>' : ''}
+    <div class="vignette">${visuel(p, 56)}${r ? `<span class="badge">−${r} %</span>` : ''}${p.etat === 'occasion' ? '<span class="badge occasion">Occasion</span>' : ''}${p.epuisee ? '<span class="badge epuisee">Épuisée</span>' : baisse(p) ? `<span class="badge baisse">−${euros(baisse(p))}</span>` : ''}${p.tailles?.max ? `<span class="badge tailles">${esc(plageTailles(p))}</span>` : ''}
       <button class="coeur" data-action="fav-produit" data-id="${esc(p.id)}" aria-label="${favProduit(p.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}" aria-pressed="${favProduit(p.id)}">${COEUR(favProduit(p.id))}</button>
     </div>
     <button class="lien" style="padding:0;text-align:left;text-decoration:none;color:inherit" data-action="produit" data-id="${esc(p.id)}">${esc(p.nom)}</button>
@@ -117,18 +140,21 @@ function vueAccueil() {
   const [une, ...autres] = etat.tenues;
   const p = etat.prefs;
   const promos = etat.produits
-    .filter(x => x.prixAvant && pieceAcceptable(x, p.couverture) && pieceLivrable(x, p) && x.styles?.includes(p.profil))
+    .filter(x => x.prixAvant && !raisonRefus(x, p) && x.styles?.includes(p.profil))
     .sort((a, b) => (favorite(b) - favorite(a)) || pct(b) - pct(a)).slice(0, 8);
   const reels = etat.produits
-    .filter(x => estReel(x) && pieceAcceptable(x, p.couverture) && pieceLivrable(x, p))
+    .filter(x => estReel(x) && !raisonRefus(x, p))
     .sort((a, b) => (favorite(b) - favorite(a)) || String(b.majLe ?? '').localeCompare(String(a.majLe ?? ''))).slice(0, 8);
   const bonjour = p.prenom ? `Bonjour ${esc(p.prenom)} · ` : '';
+  const garde = (p.garderobe ?? []).map(g => ({ g, t: composerTenues(etat.produits, p, { max: 2, autour: g.id })[0] })).filter(x => x.t).slice(0, 2);
   return `
   <section class="une">
     <div class="colonne">
-      <p class="sous-titre">${bonjour}profil ${esc(libelleProfil())} · ${esc(COUVERTURES.find(c => c.id === p.couverture).nom.toLowerCase())} · ${euros(p.budget)}</p>
+      <p class="sous-titre">${bonjour}profil ${esc(libelleProfil())} · ${esc(COUVERTURES.find(c => c.id === p.couverture).nom.toLowerCase())} · ${euros(p.budget)} · ${esc(SAISONS[saisonDe()].toLowerCase())}</p>
       <h1>Ta tenue du jour</h1>
-      ${une ? carteTenue(une, true) : `<div class="vide">Aucune tenue ne tient dans ${euros(p.budget)} avec ces réglages. Augmente le budget, change d'occasion ou assouplis la livraison dans <a href="#profil">ton profil</a>.</div>`}
+      <div class="puces defile" role="group" aria-label="Occasion">${OCCASIONS.map(o => `<button class="puce" data-action="occasion" data-id="${o.id}" aria-pressed="${p.occasion === o.id}">${esc(o.nom)}</button>`).join('')}</div>
+      ${une ? carteTenue(une, true) : `<div class="vide">Aucune tenue ne tient dans ${euros(p.budget)} avec ces réglages.</div>`}
+      ${blocDiagnostic()}
     </div>
     <div class="colonne" style="gap:22px">
     ${reels.length ? `<div class="colonne"><div class="entete-section"><h2>Bons plans du jour</h2><a class="lien" href="#chercher" data-action="voir-reels">Tout voir</a></div>
@@ -140,7 +166,31 @@ function vueAccueil() {
     </div>
     </div>
   </section>
+  ${garde.map(({ g, t }) => `<section class="colonne"><h2>Avec ta ${esc(g.nom.toLowerCase())}</h2><div class="grille">${carteTenue(t)}</div></section>`).join('')}
   ${autres.length ? `<section class="colonne"><h2>D'autres idées dans ton budget</h2><div class="grille">${autres.map(t => carteTenue(t)).join('')}</div></section>` : ''}
+  <section class="colonne"><a class="carte capsule-lien" href="#capsule"><h2>Ta capsule de la semaine</h2><p class="meta">Quelques pièces qui se combinent en 5 tenues, pour toute la semaine.</p></a></section>
+  ${piedDePage()}`;
+}
+
+// Ce qui bloque, et les réglages les plus proches qui donnent des tenues.
+function blocDiagnostic() {
+  const d = etat.diagnostic;
+  if (!d || (!d.exclues.length && !d.proches.length)) return '';
+  return `<div class="carte diagnostic" role="status">
+    <h2>${etat.tenues.length ? 'Peu de tenues avec ces réglages' : 'Pourquoi aucune tenue ?'}</h2>
+    ${d.exclues.slice(0, 3).map(x => `<p class="meta">${esc(texteExclusion(x, etat.prefs))}</p>`).join('')}
+    ${d.proches.length ? `<p>Au plus proche :</p><div class="puces">${d.proches.map((x, i) => `<button class="puce" data-action="proche" data-i="${i}">${esc(x.texte)} : ${x.tenues} tenue${x.tenues > 1 ? 's' : ''}</button>`).join('')}</div>` : ''}
+  </div>`;
+}
+
+function vueCapsule() {
+  const c = composerCapsule(etat.produits, etat.prefs);
+  return `<div class="colonne">
+    <h1>Ta capsule de la semaine</h1>
+    <p class="sous-titre">${c ? `${c.pieces.length} pièces, ${c.tenues.length} tenues, ${euros(c.total)} en tout${c.livraison.frais ? ` + ${euros(c.livraison.frais)} de port` : ''}.` : 'Pas assez de pièces avec ces réglages pour composer une capsule.'} Chaque tenue reste sous ${euros(etat.prefs.budget)}.</p>
+  </div>
+  ${c ? `<section class="colonne"><h2>Les pièces</h2><div class="grille-produits">${c.pieces.map(carteProduit).join('')}</div></section>
+  <section class="colonne"><h2>Les tenues</h2><div class="grille">${c.tenues.map((t, i) => `<div class="colonne" style="gap:6px"><p class="meta">${['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'][i]}</p>${carteTenue(t)}</div>`).join('')}</div></section>` : blocDiagnostic()}
   ${piedDePage()}`;
 }
 
@@ -273,10 +323,10 @@ function resultats() {
   const r = etat.recherche, p = etat.prefs;
   const q = r.q.trim().toLowerCase();
   const liste = etat.produits.filter(x =>
-    pieceAcceptable(x, p.couverture) && pieceLivrable(x, p) &&
+    pieceAcceptable(x, p.couverture) && pieceLivrable(x, p) && !refusTaille(x, tailleDeReference(p), p.mesures?.pointure) &&
     (!r.categorie || x.categorie === r.categorie) &&
     (!r.promo || x.prixAvant) &&
-    (!q || `${x.nom} ${x.couleur.nom} ${x.matiere ?? ''} ${x.enseigne}`.toLowerCase().includes(q)));
+    correspond(x, q, ETIQ_CAT[x.categorie]));
   // Les vrais produits d'abord, puis les plus grosses économies.
   liste.sort((a, b) => (favorite(b) - favorite(a)) || (estReel(b) - estReel(a)) || (economie(b) - economie(a)));
   return `<p class="demo">${liste.length} pièce${liste.length > 1 ? 's' : ''} compatible${liste.length > 1 ? 's' : ''} avec le niveau « ${esc(COUVERTURES.find(c => c.id === p.couverture).nom)} »</p>
@@ -285,9 +335,11 @@ function resultats() {
 
 function vueFavoris() {
   const tenues = etat.prefs.favoris.tenues.map(f => tenueDepuisIds(f.ids)).filter(Boolean);
-  const produits = etat.prefs.favoris.produits.map(id => etat.produits.find(p => p.id === id)).filter(Boolean);
+  const produits = etat.prefs.favoris.produits.map(retrouver).filter(Boolean);
+  const baisses = produits.filter(baisse);
   return `
   <h1>Favoris</h1>
+  ${baisses.length ? `<div class="carte diagnostic" role="status"><h2>Prix en baisse</h2>${baisses.map(p => `<p>${esc(p.nom)} : <strong>${euros(p.prix)}</strong>, soit ${euros(baisse(p))} de moins que quand tu l'as aimée.</p>`).join('')}</div>` : ''}
   <section class="colonne"><h2>Tenues</h2>
     ${tenues.length ? `<div class="grille">${tenues.map(t => carteTenue(t)).join('')}</div>` : '<div class="vide">Touche le cœur d\'une tenue pour la retrouver ici.</div>'}</section>
   <section class="colonne"><h2>Pièces</h2>
@@ -301,21 +353,29 @@ function vueProfil() {
   return `
   <div class="colonne">
     <h1>${premiere ? 'Bienvenue sur Ourlet' : 'Ton profil'}</h1>
-    <p class="sous-titre">${premiere ? 'Trois choix et Ourlet compose des tenues élégantes, couvrantes et dans ton budget.' : 'Chaque réglage recalcule tes tenues.'} Tes choix restent sur cet appareil.</p>
+    <p class="sous-titre">${premiere ? 'Trois questions et Ourlet compose des tenues élégantes, couvrantes et dans ton budget. Tu affineras ensuite si tu veux.' : 'Chaque réglage recalcule tes tenues.'} Tes choix restent sur cet appareil.</p>
   </div>
   <form class="formulaire" id="form-profil">
-    <label class="colonne" style="gap:6px"><strong>Ton prénom (facultatif)</strong><input type="text" id="prenom" value="${esc(p.prenom)}" autocomplete="given-name"></label>
-    <fieldset><legend>Ton style</legend><div class="choix">
+    <fieldset><legend>${premiere ? '1. ' : ''}Ton style</legend><div class="choix">
       ${PROFILS.map(x => `<label><input type="radio" name="profil" id="profil-${x.id}" value="${x.id}" ${p.profil === x.id ? 'checked' : ''}><strong>${x.nom}</strong><span>${x.resume}</span></label>`).join('')}
     </div></fieldset>
-    <fieldset><legend>Niveau de couverture</legend><div class="choix">
+    <fieldset><legend>${premiere ? '2. ' : ''}Niveau de couverture</legend><div class="choix">
       ${COUVERTURES.map(x => `<label><input type="radio" name="couverture" id="couv-${x.id}" value="${x.id}" ${p.couverture === x.id ? 'checked' : ''}><strong>${x.nom}</strong><span>${x.detail}</span></label>`).join('')}
     </div></fieldset>
-    <fieldset><legend>Budget par tenue : <span id="budget-val">${euros(p.budget)}</span></legend>
-      <input type="range" id="budget" min="40" max="300" step="10" value="${p.budget}" aria-describedby="budget-val"></fieldset>
+    <fieldset><legend>${premiere ? '3. ' : ''}Budget par tenue : <span id="budget-val">${euros(p.budget)}</span></legend>
+      <input type="range" id="budget" min="30" max="300" step="5" value="${p.budget}" aria-describedby="budget-val"></fieldset>
+    ${premiere ? '<button class="bouton" type="submit">Voir mes tenues</button></form>' : `
+    <h2 class="affiner">Affiner</h2>
+    <details class="pli"><summary>Occasion, saison et accessoires</summary>
     <fieldset><legend>Pour quelle occasion ?</legend><div class="choix">
       ${OCCASIONS.map(x => `<label><input type="radio" name="occasion" id="occ-${x.id}" value="${x.id}" ${p.occasion === x.id ? 'checked' : ''}><strong>${x.nom}</strong></label>`).join('')}
     </div></fieldset>
+    <fieldset><legend>Sacs et chaussures</legend>
+      <label class="ligne" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="accessoires" ${p.accessoiresInclus !== false ? 'checked' : ''}> Me proposer aussi un sac, un foulard ou des chaussures</label>
+      <p class="demo">Décoche si tu les as déjà : les tenues se limitent alors aux vêtements, et ton budget va plus loin.</p></fieldset>
+    <p class="demo">Saison prise en compte : ${esc(SAISONS[saisonDe()].toLowerCase())} (pas de lin en hiver, un manteau proposé quand il fait froid).</p>
+    </details>
+    <details class="pli"><summary>Achat, boutiques et livraison</summary>
     <fieldset><legend>Neuf ou occasion ?</legend><div class="choix">
       ${ETATS.map(x => `<label><input type="radio" name="etatProduit" id="etat-${x.id}" value="${x.id}" ${(p.etatProduit ?? 'tous') === x.id ? 'checked' : ''}><strong>${x.nom}</strong></label>`).join('')}
     </div></fieldset>
@@ -338,6 +398,8 @@ function vueProfil() {
       </div>
       <label class="ligne" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="frais-inclus" ${p.livraison.fraisInclus !== false ? 'checked' : ''}> Compter les frais de port dans mon budget</label>
     </fieldset>
+    </details>
+    <details class="pli"><summary>Couleurs, teint et pièces</summary>
     <fieldset><legend>Les foulards, tu les portes…</legend><div class="choix">
       <label><input type="radio" name="foulard" id="foulard-cou" value="cou" ${p.foulard !== 'tete' ? 'checked' : ''}><strong>Au cou</strong></label>
       <label><input type="radio" name="foulard" id="foulard-tete" value="tete" ${p.foulard === 'tete' ? 'checked' : ''}><strong>Sur la tête</strong></label>
@@ -345,6 +407,35 @@ function vueProfil() {
     <fieldset><legend>Couleurs que tu ne portes pas</legend><div class="puces">
       ${nuances.map(c => `<button type="button" class="puce" data-action="eviter" data-hex="${esc(c.hex)}" aria-pressed="${p.couleursEvitees.includes(c.hex)}"><span class="pastille" style="background:${esc(c.hex)}"></span>${esc(c.nom)}</button>`).join('')}
     </div></fieldset>
+    <fieldset><legend>Tes bijoux, plutôt or ou argent ?</legend>
+      <p class="demo">Les tons chauds vont avec l'or, les tons froids avec l'argent : Ourlet oriente la palette en conséquence.</p>
+      <div class="choix">
+      ${[['', 'Peu importe'], ['or', 'Or'], ['argent', 'Argent']].map(([v, n]) => `<label><input type="radio" name="metal" value="${v}" ${(p.metal ?? '') === v ? 'checked' : ''}><strong>${n}</strong></label>`).join('')}
+    </div></fieldset>
+    <fieldset><legend>Pièces que tu ne portes pas</legend>
+      <div class="puces">${(p.exclusions ?? []).map(x => `<button type="button" class="puce" data-action="retirer-exclusion" data-mot="${esc(x)}" aria-label="Retirer ${esc(x)}">${esc(x)} ✕</button>`).join('') || '<span class="demo">Aucune pour l\'instant.</span>'}</div>
+      <div class="ligne" style="gap:8px"><input type="text" id="exclusion" placeholder="ex. legging, jean, satin" aria-label="Pièce à écarter" autocomplete="off"><button type="button" class="bouton second" data-action="ajouter-exclusion">Écarter</button></div>
+    </fieldset>
+    <fieldset><legend>Coupes particulières</legend>
+      <p class="demo">Coche si tu veux ces coupes en priorité. Rien n'est enregistré ailleurs que sur cet appareil.</p>
+      <div class="choix">${COUPES.map(c => `<label><input type="checkbox" name="coupe" value="${c.id}" ${(p.coupes ?? []).includes(c.id) ? 'checked' : ''}><strong>${c.nom}</strong><span>${c.aide}</span></label>`).join('')}</div>
+    </fieldset>
+    <fieldset><legend>Ta garde-robe</legend>
+      <p class="demo">Ajoute une pièce que tu as déjà : Ourlet compose des tenues autour d'elle.</p>
+      <div class="puces">${(p.garderobe ?? []).map(g => `<button type="button" class="puce" data-action="retirer-garde" data-id="${esc(g.id)}" aria-label="Retirer ${esc(g.nom)}"><span class="pastille" style="background:${esc(g.couleur.hex)}"></span>${esc(g.nom)} ✕</button>`).join('')}</div>
+      <div class="ligne" style="gap:8px;flex-wrap:wrap">
+        <select id="garde-cat" aria-label="Type de pièce">${[['bas', 'Jupe'], ['bas-p', 'Pantalon'], ['robe', 'Robe'], ['haut', 'Haut'], ['gilet', 'Gilet'], ['manteau', 'Manteau'], ['accessoire', 'Foulard']].map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select>
+        <select id="garde-couleur" aria-label="Couleur">${NUANCIER.filter(([n]) => !/^(blanche|marine|sauge|olive|émeraude)$/.test(n)).map(([n]) => `<option>${n}</option>`).join('')}</select>
+        <button type="button" class="bouton second" data-action="ajouter-garde">Ajouter</button>
+      </div>
+    </fieldset>
+    </details>
+    <details class="pli"><summary>Taille et mensurations</summary>
+    <label class="colonne" style="gap:6px"><strong>Ton prénom (facultatif)</strong><input type="text" id="prenom" value="${esc(p.prenom)}" autocomplete="given-name"></label>
+    <fieldset><legend>La taille que tu portes</legend>
+      <select id="taille-fr" aria-label="Taille française">${['', ...Array.from({ length: 14 }, (_, i) => 34 + i * 2)].map(t => `<option value="${t}" ${(p.tailleFr ?? '') == t ? 'selected' : ''}>${t ? `${t}` : 'Je ne sais pas'}</option>`).join('')}</select>
+      <p class="demo">Sert si tu ne donnes pas tes mesures : les vrais produits qui n'existent pas dans ta taille sont écartés.</p>
+    </fieldset>
     <fieldset><legend>Tes mensurations (facultatif)</legend>
       <p class="demo">Elles donnent ta taille pièce par pièce et habillent une silhouette à tes proportions. Elles restent sur cet appareil.</p>
       <div class="mesures">
@@ -354,16 +445,17 @@ function vueProfil() {
       </div>
       <p id="resume-taille" class="taille">${resumeTaille()}</p>
     </fieldset>
+    </details>
     <button class="bouton" type="submit">Voir mes tenues</button>
-  </form>
-  ${piedDePage(true)}`;
+  </form>`}
+  ${piedDePage(!premiere)}`;
 }
 
 function resumeTaille() {
   const m = etat.prefs.mesures;
   if (!m.poitrine && !m.hanches) return '';
   const haut = tailleConseillee({ categorie: 'haut', coupe: 'droite' }, m)?.taille;
-  const bas = tailleConseillee({ categorie: 'bas', coupe: 'droite' }, m)?.taille;
+  const bas = tailleConseillee({ categorie: 'bas', coupe: 'droite' }, mesuresUtiles())?.taille;
   return `D'après le tableau des tailles françaises : <strong>${esc(haut ?? '–')}</strong> en haut, <strong>${esc(bas ?? '–')}</strong> en bas.`;
 }
 
@@ -376,8 +468,19 @@ function piedDePage(details = false) {
 }
 
 // ——— Tenues : reconstruction et favoris ———
+// Copie gardée d'une pièce favorite : si elle disparaît des sources, on la montre « épuisée ».
+const copiePiece = p => { const { livraison, ...reste } = p; return { ...reste, prixFavori: p.prix, livraison: null }; };
+function retrouver(id) {
+  const vivante = etat.produits.find(p => p.id === id) ?? (etat.prefs.garderobe ?? []).find(g => g.id === id);
+  if (vivante) return vivante;
+  const c = etat.prefs.favoris.copies?.[id];
+  return c ? { ...c, epuisee: true } : null;
+}
+// Prix en baisse depuis la mise en favori (calcul sur l'appareil, rien n'est envoyé).
+const baisse = p => { const c = etat.prefs.favoris.copies?.[p.id]; return c && !p.epuisee && p.prix < c.prixFavori ? Math.round((c.prixFavori - p.prix) * 100) / 100 : 0; };
+
 function tenueDepuisIds(ids) {
-  const pieces = ids.map(id => etat.produits.find(p => p.id === id));
+  const pieces = ids.map(retrouver);
   if (pieces.some(p => !p)) return null;
   return evaluerTenue(pieces, etat.prefs) ?? {
     id: ids.join('+'), pieces,
@@ -398,7 +501,21 @@ function ouvrirFeuille(html) {
   feuille.showModal();
 }
 
+function remplacantes(p, max = 4) {
+  const proche = x => x.categorie === p.categorie && x.id !== p.id && pieceAcceptable(x, etat.prefs.couverture) && pieceLivrable(x, etat.prefs);
+  const ecart = x => (x.couleur.hex === p.couleur.hex ? 0 : 1) + Math.abs(x.prix - p.prix) / (p.prix || 1) + (x.type === p.type ? 0 : 0.5);
+  return etat.produits.filter(proche).sort((a, b) => ecart(a) - ecart(b)).slice(0, max);
+}
+
 function feuilleProduit(p) {
+  if (p.epuisee) {
+    const r = remplacantes(p);
+    ouvrirFeuille(`<div class="scene" style="min-height:160px">${visuel(p, 80)}</div>
+      <h2 id="feuille-titre" style="font:600 26px/1.1 var(--titre)">${esc(p.nom)}</h2>
+      <p><span class="badge epuisee" style="position:static">Épuisée</span> Cette pièce n'est plus proposée par ${esc(p.enseigne)}. Ourlet en a gardé la fiche pour toi.</p>
+      ${r.length ? `<h3>Pièces qui la remplacent</h3><div class="grille-produits">${r.map(carteProduit).join('')}</div>` : '<p class="vide">Pas de remplaçante proche pour l\'instant.</p>'}`);
+    return;
+  }
   const { affilie } = lienSortant(p);
   const href = lienProduit(p, 'produit');
   ouvrirFeuille(`
@@ -434,21 +551,26 @@ function feuilleAchat() {
   ouvrirFeuille(`<h2 id="feuille-titre">Les pièces de « ${esc(t.nom)} »</h2>
     ${t.pieces.map(p => {
       const href = lienProduit(p, 'tenue');
-      return `<div class="piece"><div class="mini">${visuel(p, 42)}</div><div class="infos"><strong style="font-weight:500">${esc(p.nom)}</strong><span class="meta">${euros(p.prix)} · ${esc(p.enseigne)}</span></div>
+      if (p.source === 'garderobe') return `<div class="piece"><div class="mini">${visuel(p, 42)}</div><div class="infos"><strong style="font-weight:500">${esc(p.nom)}</strong><span class="meta">Déjà dans ta garde-robe</span></div></div>`;
+      const taille = tailleTexte(p), achete = (etat.prefs.achats ?? []).includes(p.id);
+      return `<div class="piece${achete ? ' achete' : ''}"><div class="mini">${visuel(p, 42)}</div><div class="infos"><strong style="font-weight:500">${esc(p.nom)}</strong><span class="meta">${euros(p.prix)} · ${esc(p.enseigne)}</span>
+        ${taille && taille !== 'Unique' ? `<span class="taille">Prends le <strong>${esc(taille)}</strong>${p.tailles ? ` <span class="meta">(existe ${esc(plageTailles(p))})</span>` : ''}</span>` : ''}
+        <label class="case-achat"><input type="checkbox" data-achat="${esc(p.id)}" ${achete ? 'checked' : ''}> Acheté</label></div>
         ${href ? `<a class="lien" href="${esc(href)}" target="_blank" rel="noopener sponsored">Ouvrir</a>` : '<span class="meta">Démo</span>'}</div>`;
     }).join('')}
+    ${(etat.prefs.achats ?? []).length ? '' : '<p class="meta">Coche « Acheté » au fur et à mesure : tu sais où tu en es, et ça reste sur cet appareil.</p>'}
     <p class="note">Liens affiliés : Ourlet touche une commission, sans surcoût pour toi.</p>`);
 }
 
 // ——— Routage ———
-const VUES = { accueil: vueAccueil, styliste: vueStyliste, tenue: vueTenue, chercher: vueChercher, favoris: vueFavoris, profil: vueProfil };
+const VUES = { capsule: vueCapsule, accueil: vueAccueil, styliste: vueStyliste, tenue: vueTenue, chercher: vueChercher, favoris: vueFavoris, profil: vueProfil };
 
 function afficher() {
   let nom = location.hash.slice(1);
   if (!etat.prefs.accueilVu && !['profil', 'styliste'].includes(nom)) nom = 'profil';
   if (!VUES[nom]) nom = 'accueil';
   vue.innerHTML = VUES[nom]();
-  const actif = nom === 'tenue' ? 'accueil' : nom;
+  const actif = ['tenue', 'capsule'].includes(nom) ? 'accueil' : nom;
   document.querySelectorAll('nav.onglets a').forEach(a => {
     if (a.dataset.vue === actif) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
@@ -470,16 +592,16 @@ document.addEventListener('click', e => {
   else if (a === 'fav-tenue') {
     const t = etat.tenueOuverte;
     p.favoris.tenues = favTenue(t.id) ? p.favoris.tenues.filter(f => f.id !== t.id) : [...p.favoris.tenues, { id: t.id, ids: t.pieces.map(x => x.id) }];
-    sauver(); afficher(); toast(favTenue(t.id) ? 'Tenue ajoutée aux favoris' : 'Tenue retirée des favoris');
+    garderCopies(t.pieces); sauver(); afficher(); toast(favTenue(t.id) ? 'Tenue ajoutée aux favoris' : 'Tenue retirée des favoris');
   }
   else if (a === 'fav-produit') {
     const id = el.dataset.id;
     p.favoris.produits = favProduit(id) ? p.favoris.produits.filter(x => x !== id) : [...p.favoris.produits, id];
-    sauver();
+    const piece = retrouver(id); garderCopies(piece ? [piece] : []); sauver();
     el.setAttribute('aria-pressed', favProduit(id)); el.innerHTML = COEUR(favProduit(id));
     el.setAttribute('aria-label', favProduit(id) ? 'Retirer des favoris' : 'Ajouter aux favoris');
   }
-  else if (a === 'produit') feuilleProduit(etat.produits.find(x => x.id === el.dataset.id));
+  else if (a === 'produit') feuilleProduit(retrouver(el.dataset.id));
   else if (a === 'changer') feuilleAlternatives(+el.dataset.index);
   else if (a === 'remplacer') { etat.tenueOuverte = feuille._alts[+el.dataset.alt]; feuille.close(); afficher(); }
   else if (a === 'acheter') feuilleAchat();
@@ -496,6 +618,28 @@ document.addEventListener('click', e => {
     sauver(); recalculer(); afficher(); toast(`${boutiqueDe(d).nom} ajoutée à tes boutiques`);
     document.querySelector('#autre-boutique')?.scrollIntoView({ block: 'center' });
   }
+  else if (a === 'occasion') { p.occasion = el.dataset.id; sauver(); recalculer(); afficher(); }
+  else if (a === 'proche') {
+    const x = etat.diagnostic?.proches[+el.dataset.i];
+    if (!x) return;
+    Object.assign(p, structuredClone(x.reglage)); sauver(); recalculer(); afficher(); toast(`Réglage changé : ${x.texte}`);
+  }
+  else if (a === 'ajouter-exclusion') {
+    const champ = $('#exclusion'), mots = champ.value.toLowerCase().split(/[,;]/).map(x => x.trim().replace(/s$/, '')).filter(x => x.length >= 3 && x.length <= 30);
+    if (!mots.length) return;
+    p.exclusions = [...new Set([...(p.exclusions ?? []), ...mots])].slice(-12); sauver(); recalculer(); rafraichirProfil();
+  }
+  else if (a === 'retirer-exclusion') { p.exclusions = (p.exclusions ?? []).filter(x => x !== el.dataset.mot); sauver(); recalculer(); rafraichirProfil(); }
+  else if (a === 'ajouter-garde') {
+    const v = $('#garde-cat').value, couleur = $('#garde-couleur').value;
+    const nom = { bas: 'jupe', 'bas-p': 'pantalon', robe: 'robe', haut: 'haut', gilet: 'gilet', manteau: 'manteau', accessoire: 'foulard' }[v];
+    const piece = pieceGarderobe({ categorie: v === 'bas-p' ? 'bas' : v, nom, couleur });
+    if (!piece) return;
+    if (piece.categorie === 'accessoire') piece.type = 'foulard';
+    if (!(p.garderobe ?? []).some(g => g.id === piece.id)) p.garderobe = [...(p.garderobe ?? []), piece].slice(-12);
+    sauver(); recalculer(); rafraichirProfil(); toast(`${piece.nom} ajouté${['robe', 'jupe'].includes(nom) ? 'e' : ''} à ta garde-robe`);
+  }
+  else if (a === 'retirer-garde') { p.garderobe = (p.garderobe ?? []).filter(g => g.id !== el.dataset.id); sauver(); recalculer(); rafraichirProfil(); }
   else if (a === 'eviter') {
     const h = el.dataset.hex;
     p.couleursEvitees = p.couleursEvitees.includes(h) ? p.couleursEvitees.filter(x => x !== h) : [...p.couleursEvitees, h];
@@ -505,6 +649,14 @@ document.addEventListener('click', e => {
     stockage.effacer(); etat.prefs = stockage.lire(); recalculer(); afficher(); toast('Tes données ont été effacées de cet appareil');
   }
 });
+
+// Réaffiche le profil en gardant ouverts les plis et la position de lecture.
+function rafraichirProfil() {
+  const ouverts = [...document.querySelectorAll('details.pli')].map(d => d.open), y = scrollY;
+  afficher();
+  document.querySelectorAll('details.pli').forEach((d, i) => { d.open = ouverts[i] ?? false; });
+  scrollTo({ top: y });
+}
 
 function majRecherche() {
   document.querySelectorAll('[data-action=categorie]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === etat.recherche.categorie));
@@ -540,6 +692,15 @@ document.addEventListener('change', e => {
     etat.prefs.boutiques = [...document.querySelectorAll('input[name=boutique]:checked')].map(x => x.value);
     sauver(); recalculer();
   }
+  if (t.dataset?.achat) {
+    const id = t.dataset.achat;
+    etat.prefs.achats = t.checked ? [...new Set([...(etat.prefs.achats ?? []), id])] : (etat.prefs.achats ?? []).filter(x => x !== id);
+    t.closest('.piece')?.classList.toggle('achete', t.checked); sauver();
+  }
+  if (t.name === 'metal') { etat.prefs.metal = t.value; sauver(); recalculer(); }
+  if (t.name === 'coupe') { etat.prefs.coupes = [...document.querySelectorAll('input[name=coupe]:checked')].map(x => x.value); sauver(); recalculer(); $('#resume-taille') && ($('#resume-taille').innerHTML = resumeTaille()); }
+  if (t.id === 'accessoires') { etat.prefs.accessoiresInclus = t.checked; sauver(); recalculer(); }
+  if (t.id === 'taille-fr') { etat.prefs.tailleFr = t.value ? +t.value : null; sauver(); recalculer(); }
   if (t.id === 'frais-inclus') { etat.prefs.livraison = { ...etat.prefs.livraison, fraisInclus: t.checked }; sauver(); recalculer(); }
   if (['profil', 'couverture', 'occasion'].includes(t.name)) {
     etat.prefs[t.name] = t.value;
@@ -560,6 +721,7 @@ document.addEventListener('submit', e => {
 });
 
 document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'exclusion') { e.preventDefault(); document.querySelector('[data-action=ajouter-exclusion]')?.click(); }
   if (e.key === 'Enter' && e.target.id === 'autre-boutique') { e.preventDefault(); document.querySelector('[data-action=ajouter-boutique]')?.click(); }
 });
 
