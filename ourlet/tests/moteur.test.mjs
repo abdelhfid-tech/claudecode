@@ -147,3 +147,14 @@ test('styliste : consigne sans données sensibles et schéma strict', () => {
   assert.equal(SCHEMA.additionalProperties, false);
   assert.deepEqual(SCHEMA.required, ['reponse', 'hors_sujet', 'reglages', 'recherche']);
 });
+
+test('extraction : écarte homme, enfant, titres vides et faux mots', async () => {
+  const { normaliserProduit } = await import('../js/extraction.js');
+  const n = (titre, url = '') => normaliserProduit({ titre, url, prix: 10 });
+  assert.equal(n('Pantalon de Jogging Homme Tommy'), null);
+  assert.equal(n('Derbies Clarks cuir', 'https://x/chaussures-clarks-homme-derbies'), null);
+  assert.equal(n('[App]'), null);
+  assert.equal(n('Boite cadeau pyramide Noël - bleu'), null);
+  assert.equal(n('Sweat mixte homme/femme').type, 'pull');
+  assert.equal(n('Jean droit femme bleu').categorie, 'bas');
+});

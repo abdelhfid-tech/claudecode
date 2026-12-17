@@ -62,6 +62,9 @@ const TRANSPARENT = mots('transparente?|résille|tulle|mesh|dentelle ajourée');
 const FENTE = mots('fendue?|fente');
 const DECOLLETE = /décolleté|dos nu|col v plongeant|cut[- ]?out/;
 
+// Mot entier, au singulier ou au pluriel : « top » ne doit pas se lire dans « Topper ».
+for (const t of TYPES) t[5] = mots(`${t[0]}(?:s|x)?`);
+
 const HORS_CIBLE = mots('hommes?|garçons?|enfants?|bébés?|fille(?:tte)?s?|junior');
 
 export function normaliserProduit(brut) {
@@ -69,10 +72,13 @@ export function normaliserProduit(brut) {
   const titre = brut.titre.toLowerCase();
   // « manches longues » ne dit rien de la longueur du vêtement : on l'ôte avant d'en juger.
   const titreLongueur = titre.replace(/manches?\s+[^\s,]+/g, '');
-  const t = TYPES.find(([mot]) => titre.includes(mot)) ?? TYPES.find(([mot]) => texte.includes(mot));
+  if (titre.replace(/\[[^\]]*\]/g, '').trim().length < 8) return null; // titre vide ou réduit à « [App] »
+  const t = TYPES.find(([, , , , , re]) => re.test(titre)) ?? TYPES.find(([, , , , , re]) => re.test(texte));
   if (!t) return null; // hors mode : on ignore
   // Articles pour hommes ou enfants : hors cible (sauf s'ils sont aussi dits « femme » ou « mixte »).
-  if (HORS_CIBLE.test(titre) && !/femmes?|mixte|unisexe/.test(titre)) return null;
+  // L'adresse du bon plan le dit parfois quand le titre l'oublie.
+  const cible = `${titre} ${(brut.url ?? '').toLowerCase().replace(/[-_/]/g, ' ')}`;
+  if (HORS_CIBLE.test(cible) && !/femmes?|mixte|unisexe/.test(cible)) return null;
   const [, type, categorie, longueurDefaut, manchesDefaut] = t;
 
   let longueur = longueurDefaut;
