@@ -22,7 +22,7 @@ export const SCHEMA = {
     reglages: {
       type: 'object',
       additionalProperties: false,
-      required: ['profil', 'couverture', 'budget', 'occasion', 'couleurs_souhaitees', 'couleurs_evitees', 'etat', 'delai_max_jours', 'taille_fr', 'hauteur_cm', 'pieces_exclues', 'pieces_possedees', 'saison', 'metal'],
+      required: ['profil', 'couverture', 'budget', 'occasion', 'couleurs_souhaitees', 'couleurs_evitees', 'etat', 'delai_max_jours', 'taille_fr', 'hauteur_cm', 'pieces_exclues', 'pieces_possedees', 'saison', 'metal', 'foulard', 'confort', 'entretien_facile'],
       properties: {
         profil: { type: 'string', enum: ['', ...PROFILS.map(p => p.id)] },
         couverture: { type: 'string', enum: ['', ...COUVERTURES.map(c => c.id)] },
@@ -34,6 +34,9 @@ export const SCHEMA = {
         delai_max_jours: { type: 'number', description: 'Délai de livraison maximum souhaité en jours ouvrés, 0 si non précisé.' },
         saison: { type: 'string', enum: ['', ...Object.keys(SAISONS)], description: 'Saison de l\'événement ou du voyage si elle diffère d\'aujourd\'hui (« en août », « il fera chaud »), vide sinon.' },
         metal: { type: 'string', enum: ['', 'or', 'argent'], description: 'Bijoux qu\'elle porte : or (dorés) ou argent ; vide si non précisé. Ne mets pas « doré » dans les couleurs pour ça.' },
+        foulard: { type: 'string', enum: ['', 'cou', 'tete'], description: 'Où elle porte le foulard si elle le dit (« je porte le voile » → tete), vide sinon.' },
+        confort: { type: 'boolean', description: 'Elle veut du confortable (coupes amples, chaussures plates).' },
+        entretien_facile: { type: 'boolean', description: 'Sans repassage, lavable en machine.' },
         taille_fr: { type: 'number', description: 'Taille française qu\'elle dit porter (34 à 60), 0 si non précisé.' },
         hauteur_cm: { type: 'number', description: 'Sa hauteur en cm si elle la donne (1m76 → 176), 0 sinon.' },
         pieces_exclues: { type: 'array', items: { type: 'string' }, description: 'Pièces qu\'elle ne porte pas, au singulier : legging, jean, jupe…' },
@@ -79,6 +82,7 @@ Ce que tu fais :
 Limites :
 - Tu ne parles que de mode, de couleurs, de tailles et d'achats de vêtements. Pour tout autre sujet, mets hors_sujet à true et ramène poliment la conversation vers les tenues.
 - Tu ne demandes jamais la religion, les convictions, la santé ni l'origine de la personne, et tu ne les reprends pas dans ta réponse même si elle les mentionne : tu parles seulement de style et de niveau de couverture. Si elle évoque ses convictions, ce n'est pas hors sujet : réponds avec chaleur en proposant le niveau très couvrant, sans nommer de religion.
+- Si elle commence à porter le foulard sur la tête, mets foulard à tete et donne trois repères concrets (foulard en jersey neutre, col montant ou rond, foulard accordé à une couleur de la tenue), sans rien dire de ses raisons.
 - Si elle parle de son corps avec peine (« je suis grosse, rien ne me va »), réponds avec douceur, sans jugement ni conseil de régime : propose des coupes fluides ou portefeuille et l'ajout facultatif de ses mensurations dans son profil.
 - Tu tutoies, tu restes chaleureuse et brève, sans emoji.
 
@@ -87,7 +91,7 @@ Réglages actuels : profil ${prefs.profil}, couverture ${prefs.couverture}, budg
 
 /** Applique la réponse de la styliste aux préférences. Renvoie { prefs, recherche, changements[] }. */
 // « moins couvrant », « manches 3/4 ça va » : seule façon d'assouplir la couverture.
-const ASSOUPLIR = /moins couvran|un peu moins|manches? (?:3\/4|trois[- ]quarts?)|sous le genou[^.]{0,8}(?:ça|ca) (?:va|me va|suffit)|pas besoin de tr[eè]s couvrant|juste couvrant|pas forcément tr[eè]s couvrant/;
+const ASSOUPLIR = /couvrant,? (?:ça|ca|cela) (?:suffit|ira|va)|couvrant suffit|moins couvran|un peu moins|manches? (?:3\/4|trois[- ]quarts?)|sous le genou[^.]{0,8}(?:ça|ca) (?:va|me va|suffit)|pas besoin de tr[eè]s couvrant|juste couvrant|pas forcément tr[eè]s couvrant/;
 const RANG_COUV = { couvrant: 0, 'tres-couvrant': 1 };
 
 export function appliquer(prefs, r, texte = '') {
@@ -112,6 +116,9 @@ export function appliquer(prefs, r, texte = '') {
   const expire = jours => new Date(Date.now() + jours * 864e5).toISOString().slice(0, 10);
   const echeance = expire(g.delai_max_jours >= 1 ? Math.min(30, Math.ceil(g.delai_max_jours * 7 / 5) + 1) : 30);
   if (SAISONS[g.saison] && g.saison !== p.saison) { p.saison = g.saison; p.saisonJusquau = expire(30); changements.push(`saison ${SAISONS[g.saison].toLowerCase()}`); }
+  if (['cou', 'tete'].includes(g.foulard) && g.foulard !== p.foulard) { p.foulard = g.foulard; changements.push(g.foulard === 'tete' ? 'foulard sur la tête' : 'foulard au cou'); }
+  if (g.confort && !p.confort) { p.confort = true; changements.push('confortable'); }
+  if (g.entretien_facile && !p.entretienFacile) { p.entretienFacile = true; changements.push('entretien facile'); }
   if (['or', 'argent'].includes(g.metal) && g.metal !== p.metal) { p.metal = g.metal; changements.push(`bijoux ${g.metal === 'or' ? 'dorés' : 'argentés'}`); }
   const hex = noms => (noms ?? []).map(n => couleurDepuisTexte(` ${n} `)?.hex).filter(Boolean);
   // Couleurs des pièces qu'elle possède, et doré / argent quand ce sont ses bijoux : pas des envies de couleur.
@@ -175,9 +182,9 @@ export function pieceGarderobe({ categorie, nom, couleur }) {
 // ——— Interprète local (sans réseau) ———
 const MOTS = {
   occasion: [[/mariage|soirée|soiree|cérémonie|réception|gala|fiançailles/, 'ceremonie'], [/fête de famille|repas de famille|en famille|aïd|aid\b|anniversaire|fête|fete/, 'famille'], [/entretien/, 'entretien'], [/bureau|travail|réunion|boulot/, 'travail'], [/vacances|voyage|été au/, 'vacances'], [/piscine|plage|maillot|burkini|baignade/, 'piscine'], [/sport|salle de sport|running|courir|footing|fitness|yoga|rando/, 'sport'], [/tous les jours|quotidien|week-end|balade|courses|école/, 'quotidien']],
-  profil: [[/sobre|discr[eè]te?|minimal|classique/, 'sobre'], [/élégant|elegant|chic|habillé/, 'elegant'], [/décontract|cool|confort|détendu/, 'decontracte'], [/coloré|colore|couleurs? vives?|pétillant|gai/, 'colore'], [/pudique|ample|large/, 'pudique']],
+  profil: [[/sobre|discr[eè]te?|minimal|classique/, 'sobre'], [/élégant|elegant|chic|habillé/, 'elegant'], [/décontract|cool|détendu/, 'decontracte'], [/coloré|colore|couleurs? vives?|pétillant|gai/, 'colore'], [/pudique/, 'pudique'], [/streetwear|urbain|street\b|sweat|hoodie|cargo|sneakers?/, 'urbain']],
   couverture: [[/tr[eè]s couvrant|manches longues|chevilles?|tr[eè]s pudique/, 'tres-couvrant'], [/(?<!tr[eè]s )couvrant|manches 3\/4/, 'couvrant']],
-  categorie: [[/maillot|burkini/, 'maillot'], [/tenue de sport|ensemble de sport/, 'ensemble'], [/robe|abaya/, 'robe'], [/tunique|chemise|blouse|pull|haut/, 'haut'], [/jupe|pantalon|bas/, 'bas'], [/gilet|cardigan/, 'gilet'], [/manteau|veste|trench/, 'manteau'], [/kimono/, 'kimono'], [/foulard|sac|accessoire/, 'accessoire'], [/chaussure|basket|bottine|mocassin/, 'chaussures']],
+  categorie: [[/maillot|burkini/, 'maillot'], [/tenue de sport|ensemble de sport/, 'ensemble'], [/robe|abaya/, 'robe'], [/tunique|chemise|blouse|pull|sweat|hoodie|haut/, 'haut'], [/jupe|pantalon|jean|cargo|bas/, 'bas'], [/gilet|cardigan/, 'gilet'], [/manteau|veste|trench/, 'manteau'], [/kimono/, 'kimono'], [/foulard|sac|accessoire/, 'accessoire'], [/chaussure|basket|bottine|mocassin/, 'chaussures']],
 };
 const premier = (texte, regles) => regles.find(([re]) => re.test(texte))?.[1] ?? '';
 const HORS_SUJET = /météo|politique|recette|cuisine|code|programm|bourse|crypto|devoir|football|prière|imam|église/;
@@ -229,9 +236,9 @@ function possedees(t) {
   return r;
 }
 // Mots de la pièce demandée, pour la faire passer en tête.
-const VOCABULAIRE = /robe|abaya|jilbab|jupe|pantalon|tailleur|tunique|chemise|blouse|pull|gilet|cardigan|manteau|trench|veste|blazer|kimono|maillot|ensemble|longue?s?|maxi|mi-longue|plissée?|satinée?|habillée?|chic|fluide|ample|large|droite?|lin|laine|soie|satin|soirée|portefeuille|brodée?/g;
+const VOCABULAIRE = /robe|abaya|jilbab|jupe|pantalon|jean|cargo|sweat|hoodie|tailleur|tunique|chemise|blouse|pull|gilet|cardigan|manteau|trench|veste|blazer|kimono|maillot|ensemble|longue?s?|maxi|mi-longue|plissée?|satinée?|habillée?|chic|fluide|ample|large|droite?|lin|laine|soie|satin|soirée|portefeuille|brodée?/g;
 // Seulement s'il y a une vraie pièce : « des pièces longues » ne met rien en tête.
-const PIECE = /robe|abaya|jilbab|jupe|pantalon|tailleur|tunique|chemise|blouse|pull|gilet|cardigan|manteau|trench|veste|blazer|kimono|maillot|ensemble/;
+const PIECE = /robe|abaya|jilbab|jupe|pantalon|jean|cargo|sweat|hoodie|tailleur|tunique|chemise|blouse|pull|gilet|cardigan|manteau|trench|veste|blazer|kimono|maillot|ensemble/;
 const envieDepuisTexte = t => { const m = [...new Set(t.match(VOCABULAIRE) ?? [])]; return m.some(x => PIECE.test(x)) ? m.join(' ') : ''; };
 
 export function interpreterLocalement(texte) {
@@ -251,6 +258,9 @@ export function interpreterLocalement(texte) {
     pieces_exclues: [...t.matchAll(/(?:pas de|sans|jamais de|je ne porte pas de|plus de)\s+(legging|jean|jupe|pantalon|robe|tunique|gilet|kimono|manteau|foulard|basket|talon|escarpin|satin|lin|laine|imprimé)s?/g)].map(x => x[1]),
     pieces_possedees: possedees(t),
     saison: saisonDepuisTexte(t),
+    foulard: /porter le voile|porte le voile|mettre le voile|voilée|hijab|foulard sur la tête|me couvrir les cheveux/.test(t) ? 'tete' : '',
+    confort: /confortable|confort\b|à l'aise|pas serré/.test(t),
+    entretien_facile: /sans repassage|pas de repassage|infroissable|lavable en machine|facile à entretenir/.test(t),
     metal: /bijoux? (?:en )?(?:or|dorés?)|plutôt (?:l')?or\b|\bor jaune/.test(t) ? 'or' : /bijoux? (?:en )?argent(?:és?)?|plutôt (?:l')?argent/.test(t) ? 'argent' : '',
   };
   // Pièces possédées : leurs couleurs ne sont pas des envies.
@@ -265,6 +275,12 @@ export function interpreterLocalement(texte) {
   // Un délai seul (« demain ») ne suffit pas à dire que la demande parle de mode.
   const { delai_max_jours: _delai, ...criteres } = reglages;
   const compris = Object.values(criteres).some(v => (Array.isArray(v) ? v.length : v)) || categorie || voyage;
+  if (reglages.foulard === 'tete' && /commence|débute|premi[eè]re fois|nouvelle|sais pas quoi|aide/.test(t)) {
+    return {
+      hors_sujet: false, reglages, recherche: { categorie, texte: envie },
+      reponse: 'Bienvenue dans ce nouveau chapitre côté style. Trois repères simples : un foulard en jersey de couleur neutre (sable, gris, marine) tient bien et va avec tout ; un haut à col montant ou rond évite de fixer le foulard au millimètre ; et accorde le foulard à une couleur déjà présente dans la tenue. J\'ai réglé le foulard sur la tête pour tes silhouettes.',
+    };
+  }
   if (CONVICTIONS.test(t)) {
     return {
       hors_sujet: false,

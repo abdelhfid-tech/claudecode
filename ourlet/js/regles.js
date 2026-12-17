@@ -7,6 +7,7 @@ export const PROFILS = [
   { id: 'elegant', nom: 'Élégant', resume: 'Matières fluides, tons profonds, allure soignée', couverture: 'couvrant', bonusNeutres: 0 },
   { id: 'decontracte', nom: 'Décontracté', resume: 'Confort, maille, couleurs douces', couverture: 'couvrant', bonusNeutres: 0 },
   { id: 'colore', nom: 'Coloré', resume: 'Couleurs franches, accords audacieux', couverture: 'couvrant', bonusNeutres: -0.1 },
+  { id: 'urbain', nom: 'Urbain', resume: 'Sweat long, pantalon large, baskets', couverture: 'couvrant', bonusNeutres: 0.04 },
 ];
 
 export const COUVERTURES = [

@@ -68,7 +68,7 @@ export function saisonDe(date = new Date()) {
   return m <= 1 || m === 11 ? 'hiver' : m <= 4 ? 'printemps' : m <= 7 ? 'ete' : 'automne';
 }
 const LEGER = /\blin\b|voile|sandale|mousseline/;
-const CHAUD = /laine|velours|doudoune|polaire|manteau|maille|côtelé|\bpull\b|cachemire|bottine/;
+const CHAUD = /laine|molleton|velours|doudoune|polaire|manteau|maille|côtelé|\bpull\b|cachemire|bottine/;
 /** Refus de saison (lin en hiver, laine en été), ou null. */
 export function refusSaison(p, saison) {
   const t = texte(p);

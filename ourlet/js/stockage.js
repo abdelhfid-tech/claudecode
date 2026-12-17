@@ -17,7 +17,9 @@ export const PREFS_DEFAUT = {
   boutiques: [],                    // domaines des boutiques préférées (classement seulement)
   etatProduit: 'tous',              // tous | neuf | occasion
   livraison: { modes: ['domicile', 'relais', 'magasin', 'express'], delaiMax: 0, fraisInclus: true },
-  accessoiresInclus: true,          // false : « j'ai déjà sacs et chaussures »
+  accessoiresInclus: true,
+  confort: false,                   // coupes amples, chaussures plates
+  entretienFacile: false,           // sans repassage, lavable en machine          // false : « j'ai déjà sacs et chaussures »
   metal: '',                        // '' | or | argent : bijoux qui lui vont, oriente la palette
   coupes: [],                       // grossesse, allaitement : cochées par elle
   exclusions: [],                   // pièces qu'elle ne porte pas (« legging », « jean »)

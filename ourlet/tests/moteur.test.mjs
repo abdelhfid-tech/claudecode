@@ -437,3 +437,33 @@ test('tour 3 : cérémonie, garde-robe d\'abord, assouplir, convictions, corps, 
   const ete = composerCapsule(CATALOGUE_DEMO, P({ profil: 'sobre', budget: 150 }), { date: new Date('2026-07-10') });
   assert.ok(ete.pieces.every(x => !/maille|laine/.test(x.matiere)));
 });
+
+test('tour 4 : urbain, voile, petit budget, couvrant suffit, confort, cérémonie habillée', async () => {
+  const { composerTenues: compo } = await import('../js/tenues.js');
+  const { PREFS_DEFAUT } = await import('../js/stockage.js');
+  const { interpreterLocalement: i, appliquer: a } = await import('../js/styliste.js');
+  const d = new Date('2026-12-17T10:00:00');
+  const P = o => ({ ...structuredClone(PREFS_DEFAUT), ...o });
+  const dire = (base, q) => a(base, i(q), q);
+  // 36. Streetwear → Urbain, et pas d'abaya en tête.
+  const s = dire(P({}), 'un look streetwear, sweat oversize et jean large').prefs;
+  assert.equal(s.profil, 'urbain'); assert.equal(s.couverture, 'couvrant');
+  const ts = compo(CATALOGUE_DEMO, s, { date: d });
+  assert.ok(ts[0].pieces.some(x => /sweat|jean/i.test(x.nom)));
+  assert.ok(!ts[0].pieces.some(x => x.type === 'abaya'));
+  assert.notEqual(i('une robe ample et large').reglages.profil, 'pudique');
+  // 37. Voile : foulard sur la tête, 3 repères, compris.
+  const v = i('je commence à porter le voile et je ne sais pas quoi mettre');
+  assert.equal(v.reglages.foulard, 'tete'); assert.match(v.reponse, /jersey/); assert.doesNotMatch(v.reponse, /Dis-m'en/);
+  assert.equal(a(P({}), v, '').prefs.foulard, 'tete');
+  // 39. « couvrant ça suffit ».
+  assert.equal(dire(P({ couverture: 'tres-couvrant' }), 'couvrant ça suffit').prefs.couverture, 'couvrant');
+  // 40. Confortable, sans repassage.
+  const c = dire(P({}), 'quelque chose de confortable, sans repassage').prefs;
+  assert.ok(c.confort && c.entretienFacile);
+  assert.ok(compo(CATALOGUE_DEMO, c, { date: d })[0].pieces.every(x => x.coupe !== 'ajustee'));
+  // 41. Cérémonie : pas l'abaya de jour en premier quand une robe de fête est possible.
+  const ines = P({ profil: 'elegant', couverture: 'tres-couvrant', budget: 120, occasion: 'ceremonie' });
+  const premiere = compo(CATALOGUE_DEMO, ines, { date: d })[0];
+  assert.ok(premiere.pieces.some(x => /satin|crêpe|mousseline|soie/.test(x.matiere)));
+});

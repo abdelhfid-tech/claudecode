@@ -9,7 +9,7 @@ import { tailleConseillee } from './mensurations.js';
 import { correspond } from './recherche.js';
 import {
   refusOccasion, refusSaison, saisonDe, bonusSaison, bonusTeint, refusCoupes, bonusCoupes,
-  refusExclusions, refusTaille, saisonPour,
+  refusExclusions, refusTaille, saisonPour, occasionValide,
 } from './contexte.js';
 
 const COUCHES = ['gilet', 'manteau', 'kimono'];
@@ -247,6 +247,13 @@ export function evaluerTenue(pieces, prefs, profil = PROFILS.find(p => p.id === 
   const bonusComplet = pieces.some(p => OPTION.includes(p.categorie)) && prefs.accessoiresInclus !== false ? 0.04 : 0;
   // Ses propres pièces d'abord : plus la tenue en utilise, mieux c'est.
   const bonusGarderobe = pieces.filter(aElle).length * 0.3;
+  const moyenne = f => pieces.reduce((s, p) => s + (f(p) ? 1 : 0), 0) / pieces.length;
+  // Confort : coupes amples, pas d'ajusté, chaussures plates. Entretien facile : mailles et matières qui ne se repassent pas.
+  const bonusConfort = prefs.confort ? moyenne(p => p.coupe === 'ample' || /baskets|ballerines|mocassins/.test(p.type ?? '')) * 0.12 - moyenne(p => p.coupe === 'ajustee' || /escarpin|talon/.test(p.type ?? '')) * 0.12 : 0;
+  const bonusEntretien = prefs.entretienFacile ? moyenne(p => /jersey|maille|polyester|molleton|crêpe|viscose|infroissable|sans repassage/.test(`${p.matiere} ${p.nom}`)) * 0.1 - moyenne(p => /\blin\b|soie|satin/.test(p.matiere ?? '')) * 0.08 : 0;
+  // Cérémonie : à note égale, les pièces de fête seulement et les matières habillées.
+  const bonusCeremonie = occasionValide(prefs.occasion) === 'ceremonie'
+    ? moyenne(p => (p.occasions ?? []).includes('fete') && !(p.occasions ?? []).includes('quotidien')) * 0.12 + moyenne(p => /satin|crêpe|mousseline|soie/.test(p.matiere ?? '')) * 0.08 : 0;
   const totalLivre = arrondi(total + livraison.frais);
   // Couleurs demandées (à la styliste) : petit bonus si la tenue en contient une.
   const voulues = new Set((prefs.couleursPreferees ?? []).map(h => h.toUpperCase()));
@@ -254,7 +261,7 @@ export function evaluerTenue(pieces, prefs, profil = PROFILS.find(p => p.id === 
   // Boutiques préférées : jusqu'à +0,1 quand toutes les pièces en viennent.
   const bonusBoutiques = (prefs.boutiques?.length ? pieces.filter(p => estFavorite(p, prefs.boutiques)).length / pieces.length : 0) * 0.1;
   const note =
-    bonusVoulues + bonusBoutiques + bonusComplet + bonusGarderobe + affiniteEnvie(pieces, prefs.envie) * 0.45 +
+    bonusVoulues + bonusBoutiques + bonusComplet + bonusGarderobe + bonusConfort + bonusEntretien + bonusCeremonie + affiniteEnvie(pieces, prefs.envie) * 0.45 +
     bonusSaison(pieces, saison) + bonusTeint(pieces, prefs.metal) + bonusCoupes(pieces, prefs.coupes) +
     couleurs.note * 0.5 +
     style * 0.3 +

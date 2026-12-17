@@ -149,6 +149,7 @@ function devinerStyles(texte, hex) {
   if (/ample|longue|maxi|oversize/.test(texte)) s.add('pudique');
   if (/uni|basique|essentiel|minimal/.test(texte) || /^#(1E1C1B|F7F5F0|D8C7AE|22304A|8F8C88)$/i.test(hex)) s.add('sobre');
   if (/imprimé|fleur|coloré|vif|fuchsia|jaune|orange/.test(texte)) s.add('colore');
+  if (/sweat|hoodie|oversize|cargo|jean large|baskets|sneakers|streetwear/.test(texte)) s.add('urbain');
   return [...s];
 }
 

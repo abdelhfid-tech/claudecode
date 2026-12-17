@@ -186,6 +186,8 @@ function vueAccueil() {
 }
 
 const NOMS_PIECE = { robe: 'robe', haut: 'haut', bas: 'jupe ni de pantalon', gilet: 'gilet', manteau: 'manteau', kimono: 'kimono', accessoire: 'accessoire', chaussures: 'chaussures', ensemble: 'tenue de sport', maillot: 'maillot' };
+// Pièces seules dans le budget, compatibles avec ses réglages : de quoi commencer avec un petit budget.
+const essentiels = () => etat.produits.filter(x => !raisonRefus(x, etat.prefs) && !['accessoire', 'chaussures'].includes(x.categorie));
 // Ce qui bloque, et les réglages les plus proches qui donnent des tenues.
 function blocDiagnostic() {
   const d = etat.diagnostic;
@@ -194,6 +196,7 @@ function blocDiagnostic() {
     <h2>${etat.manque?.aussi ? 'Des robes de fête sont écartées' : etat.manque ? `Pas de « ${esc(etat.manque.texte || NOMS_PIECE[etat.manque.categorie] || '')} » dans tes tenues` : etat.tenues.length ? 'Peu de tenues avec ces réglages' : 'Pourquoi aucune tenue ?'}</h2>
     ${d.exclues.slice(0, 3).map(x => `<p class="meta">${esc(texteExclusion(x, etat.prefs))}</p>`).join('')}
     ${d.proches.length ? `<p>Au plus proche :</p><div class="puces">${d.proches.map((x, i) => `<button class="puce" data-action="proche" data-i="${i}">${esc(x.texte)} : ${x.tenues} tenue${x.tenues > 1 ? 's' : ''}</button>`).join('')}</div>` : ''}
+    ${etat.tenues.length < 3 && essentiels().length ? `<p>Ou commence par une pièce : <a class="lien" href="#chercher" data-action="voir-essentiels">les essentiels à moins de ${euros(etat.prefs.budget)}</a> (${essentiels().length} vêtements, plus les accessoires).</p>` : ''}
   </div>`;
 }
 
@@ -339,11 +342,11 @@ function resultats() {
   const liste = etat.produits.filter(x =>
     pieceAcceptable(x, p.couverture) && pieceLivrable(x, p) && !refusTaille(x, tailleDeReference(p), p.mesures?.pointure) &&
     (!r.categorie || x.categorie === r.categorie) &&
-    (!r.promo || x.prixAvant) &&
+    (!r.promo || x.prixAvant) && (!r.max || x.prix <= r.max) &&
     correspond(x, q, `${ETIQ_CAT[x.categorie] ?? ''} ${motsContexte(x)}`));
   // Les vrais produits d'abord, puis les plus grosses économies.
   liste.sort((a, b) => (favorite(b) - favorite(a)) || (estReel(b) - estReel(a)) || (economie(b) - economie(a)));
-  return `<p class="demo">${liste.length} pièce${liste.length > 1 ? 's' : ''} compatible${liste.length > 1 ? 's' : ''} avec le niveau « ${esc(COUVERTURES.find(c => c.id === p.couverture).nom)} »</p>
+  return `<p class="demo">${liste.length} pièce${liste.length > 1 ? 's' : ''} compatible${liste.length > 1 ? 's' : ''} avec le niveau « ${esc(COUVERTURES.find(c => c.id === p.couverture).nom)} »${r.max ? `, à moins de ${euros(r.max)} · <button class="lien" data-action="sans-max">voir tous les prix</button>` : ''}</p>
     <div class="grille-produits" style="margin-top:12px">${liste.map(carteProduit).join('')}</div>`;
 }
 
@@ -627,6 +630,8 @@ document.addEventListener('click', e => {
   else if (a === 'categorie') { etat.recherche.categorie = el.dataset.cat; majRecherche(); }
   else if (a === 'promo') { etat.recherche.promo = !etat.recherche.promo; majRecherche(); }
   else if (a === 'voir-promos') { etat.recherche = { q: '', categorie: '', promo: true, max: 0 }; }
+  else if (a === 'sans-max') { etat.recherche.max = 0; majRecherche(); }
+  else if (a === 'voir-essentiels') { etat.recherche = { q: '', categorie: '', promo: false, max: etat.prefs.budget }; }
   else if (a === 'voir-reels') { etat.recherche = { q: '', categorie: '', promo: false, max: 0 }; }
   else if (a === 'ajouter-boutique') {
     const champ = $('#autre-boutique'), d = normaliserDomaine(champ.value);

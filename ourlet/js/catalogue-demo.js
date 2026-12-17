@@ -19,7 +19,7 @@ const L = [
   ['h1', 'Tunique lin longue', 'tunique', 'haut', 'Écru', '#EFE6D2', 34.9, 46.9, 'A', 'cuisse', 'longues', 'ample', 'lin', 'sobre decontracte pudique', 'quotidien'],
   ['h2', 'Chemise oversize popeline', 'chemise', 'haut', 'Blanc', '#F7F5F0', 29.9, 0, 'B', 'cuisse', 'longues', 'ample', 'coton', 'sobre elegant', 'travail quotidien'],
   ['h3', 'Blouse lavallière', 'blouse', 'haut', 'Bordeaux', '#5E1F2B', 32.9, 44.9, 'C', 'hanche', 'longues', 'droite', 'crêpe', 'elegant', 'travail fete'],
-  ['h4', 'Pull long col rond', 'pull', 'haut', 'Gris clair', '#C9C6C1', 27.9, 39.9, 'E', 'cuisse', 'longues', 'ample', 'maille', 'decontracte sobre pudique', 'quotidien'],
+  ['h4', 'Pull long col rond', 'pull', 'haut', 'Gris clair', '#C9C6C1', 27.9, 39.9, 'E', 'cuisse', 'longues', 'ample', 'maille', 'decontracte sobre pudique urbain', 'quotidien'],
   ['h5', 'Tunique fendue côtés', 'tunique', 'haut', 'Moutarde', '#C99A2E', 25.9, 0, 'D', 'genou', 'longues', 'ample', 'viscose', 'colore decontracte pudique', 'quotidien'],
   ['h6', 'Top manches courtes', 'tee-shirt', 'haut', 'Noir', '#1E1C1B', 9.9, 0, 'E', 'hanche', 'courtes', 'ajustee', 'coton', 'decontracte', 'quotidien'],
   ['h7', 'Chemise satinée longue', 'chemise', 'haut', 'Sable', '#E4D5BF', 39.9, 52.9, 'B', 'cuisse', 'longues', 'ample', 'satin', 'elegant sobre', 'travail fete'],
@@ -31,7 +31,7 @@ const L = [
   ['b2', 'Jupe plissée longue', 'jupe', 'bas', 'Bleu marine', '#22304A', 29.9, 49.9, 'C', 'cheville', null, 'ample', 'polyester', 'sobre elegant pudique', 'travail quotidien'],
   ['b3', 'Jupe midi lin', 'jupe', 'bas', 'Sable', '#E4D5BF', 32.9, 0, 'A', 'mollet', null, 'droite', 'lin', 'decontracte sobre', 'quotidien'],
   ['b4', 'Pantalon palazzo', 'pantalon', 'bas', 'Écru', '#EFE6D2', 34.9, 44.9, 'D', 'cheville', null, 'ample', 'viscose', 'elegant pudique', 'fete quotidien'],
-  ['b5', 'Jean droit', 'pantalon', 'bas', 'Denim', '#4A6582', 39.9, 0, 'E', 'cheville', null, 'droite', 'denim', 'decontracte', 'quotidien'],
+  ['b5', 'Jean droit', 'pantalon', 'bas', 'Denim', '#4A6582', 39.9, 0, 'E', 'cheville', null, 'droite', 'denim', 'decontracte urbain', 'quotidien'],
   ['b6', 'Jupe satinée longue', 'jupe', 'bas', 'Vert olive', '#6B6B3A', 36.9, 52.9, 'B', 'cheville', null, 'ample', 'satin', 'elegant colore', 'fete'],
   ['b7', 'Legging gainant', 'pantalon', 'bas', 'Noir', '#1E1C1B', 14.9, 0, 'E', 'cheville', null, 'ajustee', 'jersey', 'decontracte', 'quotidien'],
   ['b8', 'Jupe longue en jean', 'jupe', 'bas', 'Denim', '#4A6582', 34.9, 0, 'A', 'cheville', null, 'droite', 'denim', 'decontracte pudique', 'quotidien'],
@@ -44,7 +44,7 @@ const L = [
   ['c4', 'Blazer long', 'veste', 'manteau', 'Noir', '#1E1C1B', 54.9, 69.9, 'B', 'cuisse', 'longues', 'droite', 'crêpe', 'sobre elegant', 'travail'],
   ['c5', 'Trench long', 'trench', 'manteau', 'Beige', '#D8C7AE', 79.9, 99.9, 'A', 'mollet', 'longues', 'droite', 'coton', 'sobre elegant pudique', 'travail quotidien'],
   ['c6', 'Gilet court', 'gilet', 'gilet', 'Vieux rose', '#C48F8B', 19.9, 0, 'E', 'hanche', 'longues', 'droite', 'maille', 'decontracte', 'quotidien'],
-  ['c7', 'Manteau long à capuche', 'manteau', 'manteau', 'Gris', '#8F8C88', 69.9, 0, 'D', 'cheville', 'longues', 'ample', 'laine mélangée', 'pudique decontracte sobre', 'quotidien'],
+  ['c7', 'Manteau long à capuche', 'manteau', 'manteau', 'Gris', '#8F8C88', 69.9, 0, 'D', 'cheville', 'longues', 'ample', 'laine mélangée', 'pudique decontracte sobre urbain', 'quotidien'],
   ['c8', 'Kimono lin', 'kimono', 'kimono', 'Vert sauge', '#A9B79F', 34.9, 44.9, 'A', 'mollet', 'longues', 'ample', 'lin', 'decontracte sobre pudique', 'quotidien'],
 
   ['a1', 'Sac besace cuir', 'sac', 'accessoire', 'Cognac', '#8A5A3B', 24.9, 34.9, 'C', null, null, null, 'cuir', 'sobre elegant decontracte pudique', 'quotidien travail'],
@@ -58,7 +58,7 @@ const L = [
   ['a9', 'Sac cabas', 'sac', 'accessoire', 'Bordeaux', '#5E1F2B', 34.9, 49.9, 'A', null, null, null, 'cuir', 'elegant colore', 'travail quotidien'],
 
   ['s1', 'Mocassins cuir', 'mocassins', 'chaussures', 'Noir', '#1E1C1B', 39.9, 59.9, 'B', null, null, null, 'cuir', 'sobre elegant pudique', 'travail quotidien'],
-  ['s2', 'Baskets blanches', 'baskets', 'chaussures', 'Blanc', '#F7F5F0', 34.9, 0, 'E', null, null, null, 'cuir', 'decontracte sobre pudique', 'quotidien'],
+  ['s2', 'Baskets blanches', 'baskets', 'chaussures', 'Blanc', '#F7F5F0', 34.9, 0, 'E', null, null, null, 'cuir', 'decontracte sobre pudique urbain', 'quotidien'],
   ['s3', 'Bottines', 'bottines', 'chaussures', 'Cognac', '#8A5A3B', 49.9, 69.9, 'C', null, null, null, 'daim', 'elegant decontracte pudique', 'quotidien travail'],
   // Seconde main (Enseigne F, fictive) : pièces d'occasion en très bon état.
   ['o1', 'Robe longue plissée, très bon état', 'robe', 'robe', 'Bleu marine', '#22304A', 24, 0, 'F', 'cheville', 'longues', 'ample', 'polyester', 'sobre elegant pudique', 'quotidien travail fete'],
@@ -79,6 +79,11 @@ const L = [
   ['s5', 'Baskets de running', 'baskets running', 'chaussures', 'Gris clair', '#C9C6C1', 49.9, 64.9, 'E', null, null, null, 'mesh', 'decontracte sobre pudique', 'sport'],
   ['m1', 'Maillot de bain couvrant trois pièces', 'maillot', 'maillot', 'Bleu marine', '#22304A', 49.9, 0, 'B', 'cheville', 'longues', 'ample', 'polyamide', 'pudique sobre decontracte', 'plage'],
   ['m2', 'Maillot de bain couvrant à jupette', 'maillot', 'maillot', 'Bleu canard', '#1F5F66', 39.9, 54.9, 'D', 'cheville', 'longues', 'droite', 'polyamide', 'pudique colore decontracte', 'plage'],
+  // Urbain.
+  ['h12', 'Sweat long oversize', 'sweat', 'haut', 'Gris', '#8F8C88', 29.9, 39.9, 'E', 'cuisse', 'longues', 'ample', 'molleton', 'urbain decontracte', 'quotidien'],
+  ['h13', 'Hoodie long à capuche', 'sweat', 'haut', 'Noir', '#1E1C1B', 34.9, 0, 'B', 'cuisse', 'longues', 'ample', 'molleton', 'urbain decontracte', 'quotidien'],
+  ['b12', 'Jean large taille haute', 'pantalon', 'bas', 'Denim', '#4A6582', 39.9, 49.9, 'A', 'cheville', null, 'ample', 'denim', 'urbain decontracte', 'quotidien'],
+  ['b13', 'Pantalon cargo large', 'pantalon', 'bas', 'Kaki', '#6E6A45', 32.9, 0, 'E', 'cheville', null, 'ample', 'coton', 'urbain decontracte', 'quotidien'],
   ['a10', 'Sac de plage en paille', 'sac', 'accessoire', 'Beige', '#D8C7AE', 17.9, 0, 'A', null, null, null, 'paille', 'decontracte', 'plage'],
 ];
 
