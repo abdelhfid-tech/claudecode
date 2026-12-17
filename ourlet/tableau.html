@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ourlet · Clics vers les boutiques</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  [hidden] { display: none !important }
+  main { padding-bottom: 40px }
+  .tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px }
+  .tuile { background: var(--carte); border-radius: 14px; padding: 14px 16px; display: grid; gap: 2px }
+  .tuile strong { font: 600 30px/1.15 Inter, system-ui, sans-serif; font-variant-numeric: lining-nums tabular-nums }
+  .panneau { background: var(--carte); border-radius: 16px; padding: 16px; display: grid; gap: 12px }
+  .colonnes { display: flex; align-items: flex-end; gap: 2px; height: 160px; border-bottom: 1px solid var(--trait); position: relative }
+  .colonnes button { flex: 1; height: 100%; display: flex; align-items: flex-end; border: 0; background: none; padding: 0 }
+  .colonnes span { display: block; width: 100%; background: var(--prune); border-radius: 4px 4px 0 0; min-height: 0 }
+  .colonnes button:hover span, .colonnes button:focus-visible span { background: var(--prune-fonce) }
+  .axe { display: flex; justify-content: space-between; font-size: 12px; color: var(--gris) }
+  .barres { display: grid; gap: 8px }
+  .rang { display: grid; grid-template-columns: minmax(90px, 160px) 1fr auto; gap: 10px; align-items: center; font-size: 14px }
+  .rang .piste { height: 14px; background: var(--doux); border-radius: 4px; overflow: hidden }
+  .rang .piste span { display: block; height: 100%; background: var(--prune); border-radius: 0 4px 4px 0 }
+  table { width: 100%; border-collapse: collapse; font-size: 14px }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--trait) }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums }
+  .bulle-info { position: absolute; transform: translate(-50%, -110%); background: var(--encre); color: var(--fond); font-size: 12px; padding: 4px 8px; border-radius: 6px; pointer-events: none; white-space: nowrap }
+  #connexion { max-width: 420px; display: grid; gap: 10px }
+  #connexion input { min-height: 48px; border: 1px solid var(--trait); border-radius: 12px; padding: 0 12px; background: var(--carte) }
+</style>
+</head>
+<body>
+<header class="entete"><a class="marque" href="./">Ourlet</a><span class="source-etat">Tableau de bord</span></header>
+<main>
+  <div class="colonne"><h1>Clics vers les boutiques</h1>
+    <p class="sous-titre">Chaque clic « Voir chez… » passe par le tunnel d'Ourlet. Aucune donnée sur les personnes : date, site, produit, lien affilié ou non.</p></div>
+  <form id="connexion" hidden>
+    <label class="colonne" style="gap:6px"><strong>Clé du tableau de bord</strong>
+      <input type="password" id="cle" autocomplete="current-password" required></label>
+    <button class="bouton" type="submit">Ouvrir</button>
+    <p class="demo">C'est la valeur de TABLEAU_CLE dans Vercel. Elle reste dans cet onglet seulement.</p>
+  </form>
+  <div id="contenu" class="colonne" style="gap:22px" hidden>
+    <div class="puces" role="group" aria-label="Période">
+      <button class="puce" data-jours="7" aria-pressed="false">7 jours</button>
+      <button class="puce" data-jours="30" aria-pressed="true">30 jours</button>
+      <button class="puce" data-jours="90" aria-pressed="false">90 jours</button>
+    </div>
+    <div id="donnees" class="colonne" style="gap:22px"></div>
+  </div>
+  <p id="message" class="demo" role="status"></p>
+</main>
+<script type="module">
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const nb = n => Number(n).toLocaleString('fr-FR');
+const jourCourt = j => new Date(`${j}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+let jours = 30;
+
+async function charger() {
+  const cle = sessionStorage.getItem('ourlet.tableau');
+  if (!cle) { $('#connexion').hidden = false; $('#contenu').hidden = true; return; }
+  $('#message').textContent = 'Chargement…';
+  const r = await fetch(`api/clics?jours=${jours}`, { headers: { Authorization: `Bearer ${cle}` } });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { sessionStorage.removeItem('ourlet.tableau'); $('#message').textContent = 'Clé incorrecte.'; return charger(); }
+  if (!r.ok) { $('#message').textContent = d.erreur ?? `Erreur ${r.status}`; return; }
+  $('#connexion').hidden = true; $('#contenu').hidden = false;
+  $('#message').textContent = d.persistant ? '' : 'Base non branchée : compteur temporaire, remis à zéro au redémarrage.';
+  afficher(d);
+}
+
+function afficher(d) {
+  const affilies = d.boutiques.reduce((s, b) => s + b.affilies, 0);
+  const max = Math.max(1, ...d.parJour.map(j => j.clics));
+  const maxB = Math.max(1, ...d.boutiques.map(b => b.clics));
+  $('#donnees').innerHTML = `
+  <div class="tuiles">
+    <div class="tuile"><span class="meta">Clics sur ${d.jours} jours</span><strong>${nb(d.total)}</strong></div>
+    <div class="tuile"><span class="meta">Boutiques visitées</span><strong>${nb(d.boutiques.length)}</strong></div>
+    <div class="tuile"><span class="meta">Via un lien affilié</span><strong>${d.total ? Math.round(affilies / d.total * 100) : 0} %</strong></div>
+    <div class="tuile"><span class="meta">Depuis une tenue</span><strong>${nb(d.origines?.tenue ?? 0)}</strong></div>
+  </div>
+  <section class="panneau"><h2>Clics par jour</h2>
+    <div class="colonnes" id="colonnes">${d.parJour.map(j => `<button type="button" data-info="${esc(jourCourt(j.jour))} : ${nb(j.clics)} clic${j.clics > 1 ? 's' : ''}" aria-label="${esc(jourCourt(j.jour))}, ${nb(j.clics)} clics"><span style="height:${j.clics / max * 100}%"></span></button>`).join('')}</div>
+    <div class="axe"><span>${esc(jourCourt(d.parJour[0].jour))}</span><span>max ${nb(max === 1 && !d.total ? 0 : max)} / jour</span><span>${esc(jourCourt(d.parJour.at(-1).jour))}</span></div>
+    <details><summary class="meta">Voir le tableau</summary><table><thead><tr><th>Jour</th><th class="n">Clics</th></tr></thead><tbody>${d.parJour.map(j => `<tr><td>${esc(jourCourt(j.jour))}</td><td class="n">${nb(j.clics)}</td></tr>`).join('')}</tbody></table></details>
+  </section>
+  <section class="panneau"><h2>Par boutique</h2>
+    ${d.boutiques.length ? `<div class="barres">${d.boutiques.map(b => `<div class="rang"><span>${esc(b.domaine)}</span><div class="piste"><span style="width:${b.clics / maxB * 100}%"></span></div><span class="meta">${nb(b.clics)}${b.affilies ? ` · ${nb(b.affilies)} affiliés` : ''}</span></div>`).join('')}</div>` : '<p class="vide">Aucun clic sur la période.</p>'}
+  </section>
+  <section class="panneau"><h2>Produits les plus cliqués</h2>
+    ${d.produits.length ? `<table><thead><tr><th>Produit</th><th>Boutique</th><th class="n">Clics</th></tr></thead><tbody>${d.produits.map(p => `<tr><td>${esc(p.nom ?? p.produit)}</td><td>${esc(p.domaine)}</td><td class="n">${nb(p.clics)}</td></tr>`).join('')}</tbody></table>` : '<p class="vide">Aucun produit cliqué sur la période.</p>'}
+  </section>`;
+  const zone = $('#colonnes'); let bulle;
+  const montrer = b => { bulle?.remove(); bulle = Object.assign(document.createElement('div'), { className: 'bulle-info', textContent: b.dataset.info });
+    zone.append(bulle); bulle.style.left = `${b.offsetLeft + b.offsetWidth / 2}px`; bulle.style.top = '0'; };
+  zone.querySelectorAll('button').forEach(b => { b.addEventListener('mouseenter', () => montrer(b)); b.addEventListener('focus', () => montrer(b)); });
+  zone.addEventListener('mouseleave', () => bulle?.remove());
+}
+
+$('#connexion').addEventListener('submit', e => { e.preventDefault(); sessionStorage.setItem('ourlet.tableau', $('#cle').value); $('#cle').value = ''; charger(); });
+document.querySelectorAll('[data-jours]').forEach(b => b.addEventListener('click', () => {
+  jours = +b.dataset.jours;
+  document.querySelectorAll('[data-jours]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  charger();
+}));
+charger();
+</script>
+</body>
+</html>

@@ -229,3 +229,32 @@ test('boutiques favorites et tunnel de sortie', async () => {
   const avec = { ...prefs(), boutiques: ['enseigne-a.example'] };
   assert.ok(composerTenues(CATALOGUE_DEMO, base).length > 0 && composerTenues(CATALOGUE_DEMO, avec).length > 0);
 });
+
+test('tableau de bord : clics comptés et statistiques protégées par clé', async () => {
+  const { viderMemoire, compterClic, statistiques } = await import('../serveur/compteur.js');
+  const { default: clics } = await import('../api/clics.js');
+  viderMemoire();
+  await compterClic({ domaine: 'zalando.fr', origine: 'produit', produit: 'g-1', nom: 'Robe', affilie: true });
+  await compterClic({ domaine: 'zalando.fr', origine: 'tenue', produit: 'g-1', nom: 'Robe', affilie: false });
+  await compterClic({ domaine: 'asos.com', origine: 'produit', produit: 'g-2', nom: 'Tunique', affilie: false });
+  const s = await statistiques(7);
+  assert.equal(s.total, 3);
+  assert.deepEqual(s.boutiques[0], { domaine: 'zalando.fr', clics: 2, affilies: 1 });
+  assert.equal(s.parJour.length, 7);
+  assert.equal(s.parJour.at(-1).clics, 3);
+  assert.equal(s.produits[0].nom, 'Robe');
+
+  const appel = (auth) => new Promise(ok => {
+    const res = { statusCode: 200, setHeader() {}, end(b) { ok({ statut: this.statusCode, corps: JSON.parse(b) }); } };
+    clics({ url: '/api/clics?jours=7', headers: auth ? { authorization: `Bearer ${auth}` } : {} }, res);
+  });
+  delete process.env.TABLEAU_CLE;
+  assert.equal((await appel('x')).statut, 503); // pas de clé définie : fermé
+  process.env.TABLEAU_CLE = 'bonne-cle';
+  assert.equal((await appel('mauvaise')).statut, 401);
+  assert.equal((await appel()).statut, 401);
+  const ok = await appel('bonne-cle');
+  assert.equal(ok.statut, 200);
+  assert.equal(ok.corps.total, 3);
+  delete process.env.TABLEAU_CLE;
+});

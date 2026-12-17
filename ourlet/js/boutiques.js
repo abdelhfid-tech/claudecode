@@ -48,11 +48,12 @@ export function estFavorite(produit, domaines = []) {
 }
 
 /** Lien du tunnel : tout passe par /api/sortie quand le serveur Ourlet est là. */
-export function lienTunnel(url, { produit = '', origine = 'produit', serveur = true } = {}) {
+export function lienTunnel(url, { produit = '', nom = '', origine = 'produit', serveur = true } = {}) {
   // Seulement pour un produit précis : pas de lien vers l'accueil d'un site.
   if (!url) return null;
   if (!serveur) return url;
   const p = new URLSearchParams({ u: url, o: origine });
   if (produit) p.set('p', produit);
+  if (nom) p.set('n', nom.slice(0, 90));
   return `api/sortie?${p}`;
 }

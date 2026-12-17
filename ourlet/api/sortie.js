@@ -6,11 +6,12 @@
 
 import { lienSortant } from '../js/affiliation.js';
 import { domaineDe, domaineSur } from '../js/boutiques.js';
+import { compterClic } from '../serveur/compteur.js';
 
 const ORIGINES = new Set(['produit', 'tenue']);
 const echap = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-export default function handler(req, res) {
+export default async function handler(req, res) {
   const q = new URL(req.url, 'http://x').searchParams;
   const brute = String(q.get('u') ?? '').slice(0, 2000);
   let cible;
@@ -31,8 +32,10 @@ export default function handler(req, res) {
   }
   const { href, affilie } = lienSortant({ url: cible.href });
 
-  // Compteur de clics : une ligne JSON dans les journaux Vercel, sans adresse IP ni identifiant.
-  console.log(JSON.stringify({ evenement: 'sortie', domaine, origine, produit: produit || null, affilie, le: new Date().toISOString() }));
+  // Compteur de clics (tableau de bord) et une ligne JSON dans les journaux Vercel, sans adresse IP ni identifiant.
+  const nom = String(q.get('n') ?? '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 90);
+  console.log(JSON.stringify({ evenement: 'sortie', domaine, origine, produit, affilie, le: new Date().toISOString() }));
+  await compterClic({ domaine, origine, produit, nom, affilie }, { signal: AbortSignal.timeout(800) });
 
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Referrer-Policy', 'origin');

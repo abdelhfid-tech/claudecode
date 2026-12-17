@@ -97,7 +97,7 @@ const NOMS_SOURCES = { dealabs: 'Dealabs', 'google-shopping': 'Google Shopping',
 const estReel = x => x.source && x.source !== 'demo';
 const favorite = x => estFavorite(x, etat.prefs.boutiques);
 // Sortie vers le site : toujours un produit précis, toujours par le tunnel, dans un nouvel onglet.
-const lienProduit = (p, origine) => lienTunnel(p.url, { produit: p.id, origine, serveur: etat.serveur });
+const lienProduit = (p, origine) => lienTunnel(p.url, { produit: p.id, nom: p.nom, origine, serveur: etat.serveur });
 
 function carteProduit(p) {
   const r = pct(p);
