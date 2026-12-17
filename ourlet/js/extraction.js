@@ -4,6 +4,7 @@
 // d'où le champ `confiance` et la vérification humaine prévue au prototype.
 
 import { couleurDepuisTexte } from './couleurs.js';
+import { lireLivraison, etatDepuisTexte } from './livraison.js';
 
 const TYPES = [
   // [mot-clé, type, catégorie, longueur par défaut, manches par défaut]
@@ -121,6 +122,8 @@ export function normaliserProduit(brut) {
     url: brut.url ?? null,
     image: brut.image ?? null,
     confiance: Math.max(0, Math.round(confiance * 100) / 100),
+    etat: brut.etat ?? etatDepuisTexte(`${texte} ${brut.url ?? ''}`),
+    livraison: lireLivraison([brut.livraison, brut.titre, (brut.url ?? '').split('?')[0].replace(/[-_/]/g, ' ')].filter(Boolean).join(' · ')),
     majLe: brut.majLe ?? new Date().toISOString(),
   };
 }

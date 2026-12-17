@@ -2,6 +2,7 @@
 // sous le budget, en notant l'accord de couleurs, le style et les promos.
 
 import { analyserCouleurs } from './couleurs.js';
+import { pieceLivrable, livraisonTenue } from './livraison.js';
 import { pieceAcceptable, tenueConforme, adequationStyle, PROFILS } from './regles.js';
 
 const COUCHES = ['gilet', 'manteau', 'kimono'];
@@ -29,7 +30,7 @@ export function composerTenues(catalogue, prefs, { max = 12 } = {}) {
   const profil = PROFILS.find(p => p.id === prefs.profil) ?? PROFILS[0];
   const evitees = new Set((prefs.couleursEvitees ?? []).map(h => h.toUpperCase()));
   const candidats = catalogue.filter(p =>
-    pieceAcceptable(p, prefs.couverture) && !evitees.has(p.couleur.hex.toUpperCase()) && p.prix <= prefs.budget);
+    pieceAcceptable(p, prefs.couverture) && pieceLivrable(p, prefs) && !evitees.has(p.couleur.hex.toUpperCase()) && p.prix <= prefs.budget);
 
   const parEmplacement = {};
   for (const e of ['robe', 'haut', 'bas', 'couche', 'accessoire', 'chaussures']) {
@@ -48,7 +49,7 @@ export function composerTenues(catalogue, prefs, { max = 12 } = {}) {
       const total = pieces.reduce((s, p) => s + p.prix, 0);
       if (total > prefs.budget) return;
       const t = evaluerTenue(pieces, prefs, profil);
-      if (t) tenues.push(t);
+      if (t && t.totalCompare <= prefs.budget) tenues.push(t);
     });
   }
 
@@ -64,6 +65,8 @@ export function evaluerTenue(pieces, prefs, profil = PROFILS.find(p => p.id === 
   const total = arrondi(pieces.reduce((s, p) => s + p.prix, 0));
   const eco = arrondi(pieces.reduce((s, p) => s + economie(p), 0));
   const ratioPromo = eco / (total + eco || 1);
+  const livraison = livraisonTenue(pieces, prefs);
+  const totalLivre = arrondi(total + livraison.frais);
   // Couleurs demandées (à la styliste) : petit bonus si la tenue en contient une.
   const voulues = new Set((prefs.couleursPreferees ?? []).map(h => h.toUpperCase()));
   const bonusVoulues = voulues.size && pieces.some(p => voulues.has(p.couleur.hex.toUpperCase())) ? 0.15 : 0;
@@ -71,12 +74,17 @@ export function evaluerTenue(pieces, prefs, profil = PROFILS.find(p => p.id === 
     bonusVoulues +
     couleurs.note * 0.5 +
     style * 0.3 +
-    ratioPromo * 0.2 +
+    ratioPromo * 0.2 -
+    (livraison.frais / (totalLivre || 1)) * 0.2 +
     (toutNeutre ? profil.bonusNeutres : 0);
   return {
     id: pieces.map(p => p.id).join('+'),
     pieces,
     total,
+    livraison,
+    totalLivre,
+    // Montant comparé au budget : avec les frais de port si on les compte.
+    totalCompare: prefs.livraison?.fraisInclus === false ? total : totalLivre,
     economie: eco,
     note: arrondi(note, 3),
     couleurs,
@@ -102,9 +110,9 @@ export function alternatives(tenue, index, catalogue, prefs, max = 6) {
   const actuelle = tenue.pieces[index];
   const memeFamille = p => COUCHES.includes(actuelle.categorie) ? COUCHES.includes(p.categorie) : p.categorie === actuelle.categorie;
   return catalogue
-    .filter(p => p.id !== actuelle.id && memeFamille(p) && pieceAcceptable(p, prefs.couverture))
+    .filter(p => p.id !== actuelle.id && memeFamille(p) && pieceAcceptable(p, prefs.couverture) && pieceLivrable(p, prefs))
     .map(p => evaluerTenue(tenue.pieces.map((q, i) => (i === index ? p : q)), prefs))
-    .filter(t => t && t.total <= prefs.budget)
+    .filter(t => t && t.totalCompare <= prefs.budget)
     .sort((a, b) => b.note - a.note)
     .slice(0, max);
 }

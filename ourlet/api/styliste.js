@@ -33,7 +33,8 @@ export default async function handler(req, res) {
   if (!messages.length || messages[0].role !== 'user' || messages.at(-1).role !== 'user')
     return repondre(res, 400, { erreur: 'conversation invalide' });
   const p = corps.prefs ?? {};
-  const prefs = { profil: String(p.profil ?? 'sobre'), couverture: String(p.couverture ?? 'couvrant'), budget: Number(p.budget) || 120, occasion: String(p.occasion ?? 'quotidien') };
+  const prefs = { profil: String(p.profil ?? 'sobre'), couverture: String(p.couverture ?? 'couvrant'), budget: Number(p.budget) || 120, occasion: String(p.occasion ?? 'quotidien'),
+    etatProduit: ['tous', 'neuf', 'occasion'].includes(p.etatProduit) ? p.etatProduit : 'tous', livraison: { delaiMax: Math.min(30, Math.max(0, Number(p.delaiMax) || 0)) } };
 
   try {
     const reponse = await client.beta.messages.create({

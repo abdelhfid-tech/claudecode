@@ -9,6 +9,7 @@ import * as stockage from './stockage.js';
 import { CHAMPS, tailleConseillee, alerteLongueur, mesuresCompletes } from './mensurations.js';
 import { svgMannequin } from './mannequin.js';
 import { demander, appliquer } from './styliste.js';
+import { MODES, DELAIS, ETATS, nomMode, meilleureOption, pieceLivrable, texteDelai } from './livraison.js';
 
 const $ = s => document.querySelector(s);
 const vue = $('#vue');
@@ -55,6 +56,15 @@ function blocTaille(p) {
     ${[...(t?.alertes ?? []), ...(l ? [l] : [])].map(a => `<span class="alerte">${esc(a)}</span>`).join('')}`;
 }
 
+// Livraison : texte court pour une pièce, et bloc complet pour une tenue.
+function livraisonCourte(p) {
+  const o = meilleureOption(p, etat.prefs);
+  if (!o || o.inconnu || (o.prix == null && !o.max)) return 'Livraison : voir sur le site';
+  const prix = o.prix == null ? '' : o.prix === 0 ? 'offerte' : euros(o.prix);
+  return `${nomMode(o.mode)}${prix ? ` ${prix}` : ''}${o.max ? ` · ${o.min && o.min !== o.max ? `${o.min}-${o.max}` : o.max} j` : ''}`;
+}
+const fraisTexte = l => (l.frais ? `+ ${euros(l.frais)} de port` : l.inconnus ? 'port à vérifier' : 'livraison offerte');
+
 function sauver() { stockage.ecrire(etat.prefs); }
 function recalculer() { etat.tenues = composerTenues(etat.produits, etat.prefs, { max: 12 }); }
 
@@ -77,6 +87,7 @@ function carteTenue(t, grande = false) {
       <div class="pastilles">${t.couleurs.repartition.map(c => `<span class="pastille" style="background:${esc(c.hex)}" title="${esc(c.nom)}"></span>`).join('')}<span>${esc(t.couleurs.accord)}</span></div>
       ${t.economie ? `<span class="eco">−${euros(t.economie)} de promos</span>` : ''}
     </div>
+    ${t.livraison ? `<p class="meta livraison-ligne">${esc(fraisTexte(t.livraison))} · arrivée ${esc(texteDelai(t.livraison.min, t.livraison.max))}</p>` : ''}
   </button>`;
 }
 
@@ -86,12 +97,13 @@ const estReel = x => x.source && x.source !== 'demo';
 function carteProduit(p) {
   const r = pct(p);
   return `<div class="produit">
-    <div class="vignette">${visuel(p, 56)}${r ? `<span class="badge">−${r} %</span>` : ''}
+    <div class="vignette">${visuel(p, 56)}${r ? `<span class="badge">−${r} %</span>` : ''}${p.etat === 'occasion' ? '<span class="badge occasion">Occasion</span>' : ''}
       <button class="coeur" data-action="fav-produit" data-id="${esc(p.id)}" aria-label="${favProduit(p.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}" aria-pressed="${favProduit(p.id)}">${COEUR(favProduit(p.id))}</button>
     </div>
     <button class="lien" style="padding:0;text-align:left;text-decoration:none;color:inherit" data-action="produit" data-id="${esc(p.id)}">${esc(p.nom)}</button>
     <span><strong>${euros(p.prix)}</strong>${p.prixAvant ? `<span class="barre">${euros(p.prixAvant)}</span>` : ''}</span>
     <span class="meta">${esc(p.enseigne)}${p.source && p.source !== 'demo' ? ` · via ${esc(NOMS_SOURCES[p.source] ?? p.source)}` : ''}</span>
+    <span class="meta">${esc(livraisonCourte(p))}</span>
   </div>`;
 }
 
@@ -100,10 +112,10 @@ function vueAccueil() {
   const [une, ...autres] = etat.tenues;
   const p = etat.prefs;
   const promos = etat.produits
-    .filter(x => x.prixAvant && pieceAcceptable(x, p.couverture) && x.styles?.includes(p.profil))
+    .filter(x => x.prixAvant && pieceAcceptable(x, p.couverture) && pieceLivrable(x, p) && x.styles?.includes(p.profil))
     .sort((a, b) => pct(b) - pct(a)).slice(0, 8);
   const reels = etat.produits
-    .filter(x => estReel(x) && pieceAcceptable(x, p.couverture))
+    .filter(x => estReel(x) && pieceAcceptable(x, p.couverture) && pieceLivrable(x, p))
     .sort((a, b) => String(b.majLe ?? '').localeCompare(String(a.majLe ?? ''))).slice(0, 8);
   const bonjour = p.prenom ? `Bonjour ${esc(p.prenom)} · ` : '';
   return `
@@ -111,7 +123,7 @@ function vueAccueil() {
     <div class="colonne">
       <p class="sous-titre">${bonjour}profil ${esc(libelleProfil())} · ${esc(COUVERTURES.find(c => c.id === p.couverture).nom.toLowerCase())} · ${euros(p.budget)}</p>
       <h1>Ta tenue du jour</h1>
-      ${une ? carteTenue(une, true) : `<div class="vide">Aucune tenue ne tient dans ${euros(p.budget)} avec ces réglages. Augmente le budget ou change d'occasion dans <a href="#profil">ton profil</a>.</div>`}
+      ${une ? carteTenue(une, true) : `<div class="vide">Aucune tenue ne tient dans ${euros(p.budget)} avec ces réglages. Augmente le budget, change d'occasion ou assouplis la livraison dans <a href="#profil">ton profil</a>.</div>`}
     </div>
     <div class="colonne" style="gap:22px">
     ${reels.length ? `<div class="colonne"><div class="entete-section"><h2>Bons plans du jour</h2><a class="lien" href="#chercher" data-action="voir-reels">Tout voir</a></div>
@@ -131,7 +143,7 @@ function vueTenue() {
   const t = etat.tenueOuverte;
   if (!t) { location.hash = 'accueil'; return ''; }
   const p = etat.prefs;
-  const part = Math.min(100, Math.round((t.total / p.budget) * 100));
+  const part = Math.min(100, Math.round(((t.totalLivre ?? t.total) / p.budget) * 100));
   const fav = favTenue(t.id);
   return `
   <div class="ligne"><button class="retour" data-action="retour" aria-label="Retour">
@@ -153,7 +165,8 @@ function vueTenue() {
         <p class="meta">Accord : ${esc(t.couleurs.accord)} · note couleurs ${Math.round(t.couleurs.note * 100)}/100</p>
       </div>
       <div class="colonne" style="gap:8px">
-        <div class="ligne"><h2>Total de la tenue</h2><span><strong>${euros(t.total)}</strong> sur ${euros(p.budget)}</span></div>
+        <div class="ligne"><h2>Total de la tenue</h2><span><strong>${euros(t.totalLivre ?? t.total)}</strong> sur ${euros(p.budget)}</span></div>
+        ${t.livraison ? `<p class="meta">${euros(t.total)} d'articles ${t.livraison.frais ? `+ ${euros(t.livraison.frais)} de livraison` : t.livraison.inconnus ? '+ livraison à vérifier' : '· livraison offerte'}</p>` : ''}
         <div class="jauge"><div style="width:${part}%"></div></div>
         ${t.economie ? `<p class="eco">Tu économises ${euros(t.economie)} grâce aux promos du moment</p>` : ''}
       </div>
@@ -164,6 +177,12 @@ function vueTenue() {
           ${blocTaille(x)}</div>
         <button class="lien" data-action="changer" data-index="${i}">Changer</button>
       </div>`).join('')}
+      ${t.livraison ? `<div class="carte">
+        <h2>Livraison</h2>
+        <p>Arrivée estimée <strong>${esc(texteDelai(t.livraison.min, t.livraison.max))}</strong>${t.livraison.envois.length > 1 ? ` en ${t.livraison.envois.length} colis` : ''}.</p>
+        ${t.livraison.envois.map(e => `<p class="meta">${esc(e.enseigne)} · ${esc(e.mode ? nomMode(e.mode) : 'mode non communiqué')} · ${e.prix == null ? 'prix à vérifier' : e.prix === 0 ? 'offerte' : euros(e.prix)} · ${e.max ? `${e.min && e.min !== e.max ? `${e.min} à ${e.max}` : e.max} jours ouvrés` : 'délai à vérifier'}</p>`).join('')}
+        <p class="note" style="text-align:left">Estimation d'après les conditions affichées par chaque enseigne, à confirmer au paiement. <a href="#profil">Changer mes préférences de livraison</a></p>
+      </div>` : ''}
       <button class="bouton" data-action="acheter">Voir les ${t.pieces.length} pièces chez les enseignes</button>
       <p class="note">Liens affiliés : Ourlet touche une commission, sans surcoût pour toi. Prix indicatifs, vérifiés au clic.</p>
     </div>
@@ -249,7 +268,7 @@ function resultats() {
   const r = etat.recherche, p = etat.prefs;
   const q = r.q.trim().toLowerCase();
   const liste = etat.produits.filter(x =>
-    pieceAcceptable(x, p.couverture) &&
+    pieceAcceptable(x, p.couverture) && pieceLivrable(x, p) &&
     (!r.categorie || x.categorie === r.categorie) &&
     (!r.promo || x.prixAvant) &&
     (!q || `${x.nom} ${x.couleur.nom} ${x.matiere ?? ''} ${x.enseigne}`.toLowerCase().includes(q)));
@@ -292,6 +311,20 @@ function vueProfil() {
     <fieldset><legend>Pour quelle occasion ?</legend><div class="choix">
       ${OCCASIONS.map(x => `<label><input type="radio" name="occasion" id="occ-${x.id}" value="${x.id}" ${p.occasion === x.id ? 'checked' : ''}><strong>${x.nom}</strong></label>`).join('')}
     </div></fieldset>
+    <fieldset><legend>Neuf ou occasion ?</legend><div class="choix">
+      ${ETATS.map(x => `<label><input type="radio" name="etatProduit" id="etat-${x.id}" value="${x.id}" ${(p.etatProduit ?? 'tous') === x.id ? 'checked' : ''}><strong>${x.nom}</strong></label>`).join('')}
+    </div></fieldset>
+    <fieldset><legend>Livraison</legend>
+      <p class="demo">Reçue en combien de temps ?</p>
+      <div class="choix">
+      ${DELAIS.map(x => `<label><input type="radio" name="delaiMax" id="delai-${x.jours}" value="${x.jours}" ${(p.livraison.delaiMax ?? 0) === x.jours ? 'checked' : ''}><strong>${x.nom}</strong></label>`).join('')}
+      </div>
+      <p class="demo">Modes acceptés</p>
+      <div class="puces">
+      ${MODES.map(m => `<label class="puce"><input type="checkbox" name="mode" value="${m.id}" ${p.livraison.modes.includes(m.id) ? 'checked' : ''}> ${m.nom}</label>`).join('')}
+      </div>
+      <label class="ligne" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="frais-inclus" ${p.livraison.fraisInclus !== false ? 'checked' : ''}> Compter les frais de port dans mon budget</label>
+    </fieldset>
     <fieldset><legend>Les foulards, tu les portes…</legend><div class="choix">
       <label><input type="radio" name="foulard" id="foulard-cou" value="cou" ${p.foulard !== 'tete' ? 'checked' : ''}><strong>Au cou</strong></label>
       <label><input type="radio" name="foulard" id="foulard-tete" value="tete" ${p.foulard === 'tete' ? 'checked' : ''}><strong>Sur la tête</strong></label>
@@ -359,7 +392,9 @@ function feuilleProduit(p) {
     <h2 id="feuille-titre" style="font:600 26px/1.1 var(--titre)">${esc(p.nom)}</h2>
     <p class="meta">${esc(attributs(p))} · ${esc(p.couleur.nom)}</p>
     <p><strong>${euros(p.prix)}</strong>${p.prixAvant ? `<span class="barre">${euros(p.prixAvant)}</span> <span class="eco">−${pct(p)} %</span>` : ''} · ${esc(p.enseigne)}</p>
+    ${p.etat === 'occasion' ? '<p><span class="badge occasion" style="position:static">Occasion</span> Pièce de seconde main : vérifie l\'état décrit par le vendeur.</p>' : ''}
     ${blocTaille(p)}
+    ${p.livraison?.options?.length && p.livraison.options.some(o => o.prix != null || o.max) ? `<div class="colonne" style="gap:4px"><strong>Livraison</strong>${p.livraison.options.map(o => `<span class="meta">${esc(nomMode(o.mode))} : ${o.prix == null ? 'prix à vérifier' : o.prix === 0 ? 'offerte' : euros(o.prix)}${o.max ? ` · ${esc(texteDelai(o.min, o.max))}` : ''}</span>`).join('')}${p.livraison.gratuitDes ? `<span class="meta">Offerte dès ${euros(p.livraison.gratuitDes)} d'achat chez ${esc(p.enseigne)}</span>` : ''}</div>` : '<p class="meta">Livraison : conditions à voir sur le site du vendeur.</p>'}
     ${p.confiance != null && p.confiance < 0.7 ? '<p class="meta">Longueur ou manches devinées depuis le titre : vérifie sur la fiche de l\'enseigne.</p>' : ''}
     ${href ? `<a class="bouton" href="${esc(href)}" target="_blank" rel="noopener sponsored">Voir chez ${esc(p.enseigne)}</a>${affilie ? '<p class="note">Lien affilié, sans surcoût pour toi.</p>' : ''}`
       : '<p class="vide">Produit de démonstration : le lien vers l\'enseigne arrivera avec les sources réelles.</p>'}`);
@@ -473,6 +508,14 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.name === 'foulard') { etat.prefs.foulard = t.value; sauver(); }
+  if (t.name === 'etatProduit') { etat.prefs.etatProduit = t.value; sauver(); recalculer(); }
+  if (t.name === 'delaiMax') { etat.prefs.livraison = { ...etat.prefs.livraison, delaiMax: +t.value }; sauver(); recalculer(); }
+  if (t.name === 'mode') {
+    const modes = [...document.querySelectorAll('input[name=mode]:checked')].map(x => x.value);
+    if (!modes.length) { t.checked = true; toast('Garde au moins un mode de livraison'); return; }
+    etat.prefs.livraison = { ...etat.prefs.livraison, modes }; sauver(); recalculer();
+  }
+  if (t.id === 'frais-inclus') { etat.prefs.livraison = { ...etat.prefs.livraison, fraisInclus: t.checked }; sauver(); recalculer(); }
   if (['profil', 'couverture', 'occasion'].includes(t.name)) {
     etat.prefs[t.name] = t.value;
     if (t.name === 'profil') {
@@ -497,7 +540,8 @@ addEventListener('hashchange', afficher);
 // ——— Démarrage ———
 async function demarrer(donnees = {}) {
   if (donnees.recherche) etat.recherche = donnees.recherche;
-  const r = await chargerProduits();
+  // Envie de seconde main : on le demande aussi aux sources réelles.
+  const r = await chargerProduits(etat.prefs.etatProduit === 'occasion' ? { requete: 'robe longue femme occasion' } : {});
   Object.assign(etat, { produits: r.produits, sources: r.sources, mode: r.mode });
   recalculer();
   afficher();

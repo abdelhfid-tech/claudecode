@@ -12,6 +12,9 @@ produits en promotion, et renvoie vers les enseignes par des liens affiliés.
 - Fiche tenue : pourquoi les couleurs vont ensemble, jauge du budget, bouton « Changer » pour remplacer une pièce.
 - Recherche filtrée par catégorie et promo, favoris, couleurs à éviter.
 - Mensurations facultatives (hauteur, poitrine, taille, hanches, pointure) : taille conseillée pièce par pièce d'après le tableau des tailles françaises (`js/mensurations.js`), alertes de longueur selon la hauteur, et silhouette aux proportions de la personne habillée de la tenue (`js/mannequin.js`). Aucune photo.
+- Livraison (`js/livraison.js`) : délai souhaité (peu importe, 2 jours, 4 jours, une semaine), modes acceptés (domicile, point relais, retrait en magasin, express), frais de port comptés ou non dans le budget. Chaque tenue affiche ses frais (un envoi par enseigne, seuil de gratuité compris) et une date d'arrivée estimée en jours ouvrés. Sources réelles : lu depuis le champ `delivery` de Google Shopping et le titre des bons plans Dealabs ; « à vérifier » quand la source ne dit rien.
+- Neuf ou occasion : choix dans le profil, pièces de seconde main dans la démo (Enseigne F), détection « occasion, seconde main, vintage, reconditionné » sur les sources réelles. La styliste comprend aussi « d'occasion » et « pour samedi ».
+- Décor « Mille et une nuits » : motif zellige en étoiles à huit branches, frise bleu nuit et or, arches au-dessus des tenues. Pas de symbole religieux.
 - Données gardées sur l'appareil uniquement (localStorage), bouton « Effacer mes données ».
 
 ## Styliste virtuelle

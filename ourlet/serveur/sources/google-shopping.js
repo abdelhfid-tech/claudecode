@@ -27,5 +27,7 @@ export async function chercher(requete, { signal } = {}) {
     enseigne: x.source,
     url: x.link ?? x.product_link,
     image: x.thumbnail,
+    livraison: [x.delivery, ...(x.extensions ?? [])].filter(Boolean).join(' · '),
+    etat: x.second_hand_condition ? 'occasion' : undefined,
   })).filter(x => x.prix);
 }

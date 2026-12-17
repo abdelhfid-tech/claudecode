@@ -135,3 +135,23 @@ input[aria-invalid=true] { border-color: var(--promo) }
 @media (min-width: 900px) { .saisie { bottom: 0 } }
 .saisie input { flex: 1 }
 .attente { color: var(--gris); font-size: 14px }
+
+/* ——— Déco « Mille et une nuits » : zellige, arches, touches dorées ——— */
+:root { --or: light-dark(#A67A2E, #D9B46A); --nuit: light-dark(#1E2440, #0F1325) }
+body { background-image: url(motif.svg); background-size: 56px 56px; background-attachment: fixed }
+body::before { content: ""; display: block; height: 14px; background: var(--nuit) url(frise.svg) center / 28px 28px repeat-x; border-bottom: 2px solid var(--or) }
+.entete { border-bottom: 1px solid color-mix(in srgb, var(--or) 45%, transparent) }
+.marque { display: inline-flex; align-items: center; gap: 8px }
+.marque::before { content: ""; width: 22px; height: 22px; background: url(etoile.svg) no-repeat }
+h1::after { content: ""; display: block; width: 120px; height: 14px; margin-top: 10px; background: url(ornement.svg) no-repeat }
+.fil h1::after, .feuille h1::after { display: none }
+/* Arche mauresque au-dessus de la tenue du jour et de la silhouette */
+.une .carte .scene, .scene.mannequin { border-radius: 50% 50% 16px 16px / 120px 120px 16px 16px; border: 1px solid color-mix(in srgb, var(--or) 55%, transparent); box-shadow: inset 0 0 0 6px var(--doux), inset 0 0 0 7px color-mix(in srgb, var(--or) 35%, transparent); padding-top: 70px }
+.une .carte, .fiche > .colonne > .carte { border-top: 2px solid color-mix(in srgb, var(--or) 60%, transparent) }
+.bouton:not(.second) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--or) 55%, transparent) }
+footer { border-top: 1px solid color-mix(in srgb, var(--or) 40%, transparent); padding-top: 12px }
+nav.onglets { border-top-color: color-mix(in srgb, var(--or) 50%, transparent) }
+.badge.occasion { top: auto; bottom: 8px; background: var(--nuit); color: #F3E3BF }
+.puce input { accent-color: var(--prune); margin: 0 }
+.livraison-ligne { margin-top: 2px }
+#frais-inclus { accent-color: var(--prune); width: 18px; height: 18px }

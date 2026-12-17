@@ -60,8 +60,30 @@ const L = [
   ['s1', 'Mocassins cuir', 'mocassins', 'chaussures', 'Noir', '#1E1C1B', 39.9, 59.9, 'B', null, null, null, 'cuir', 'sobre elegant pudique', 'travail quotidien'],
   ['s2', 'Baskets blanches', 'baskets', 'chaussures', 'Blanc', '#F7F5F0', 34.9, 0, 'E', null, null, null, 'cuir', 'decontracte sobre pudique', 'quotidien'],
   ['s3', 'Bottines', 'bottines', 'chaussures', 'Cognac', '#8A5A3B', 49.9, 69.9, 'C', null, null, null, 'daim', 'elegant decontracte pudique', 'quotidien travail'],
+  // Seconde main (Enseigne F, fictive) : pièces d'occasion en très bon état.
+  ['o1', 'Robe longue plissée, très bon état', 'robe', 'robe', 'Bleu marine', '#22304A', 24, 0, 'F', 'cheville', 'longues', 'ample', 'polyester', 'sobre elegant pudique', 'quotidien travail fete'],
+  ['o2', 'Manteau long laine, seconde main', 'manteau', 'manteau', 'Gris', '#8F8C88', 45, 0, 'F', 'mollet', 'longues', 'droite', 'laine', 'sobre elegant pudique', 'quotidien travail'],
+  ['o3', 'Tunique brodée vintage', 'tunique', 'haut', 'Écru', '#EFE6D2', 15, 0, 'F', 'genou', 'longues', 'ample', 'coton', 'colore decontracte pudique', 'quotidien fete'],
+  ['o4', 'Jupe longue velours, comme neuve', 'jupe', 'bas', 'Bordeaux', '#5E1F2B', 18, 0, 'F', 'cheville', null, 'ample', 'velours', 'elegant pudique', 'fete quotidien'],
+  ['o5', 'Kimono soie, seconde main', 'kimono', 'kimono', 'Vert sauge', '#A9B79F', 22, 0, 'F', 'genou', '3/4', 'ample', 'soie', 'elegant sobre', 'fete quotidien'],
+  ['o6', 'Sac cuir vintage', 'sac', 'accessoire', 'Cognac', '#8A5A3B', 19, 0, 'F', null, null, null, 'cuir', 'sobre elegant decontracte pudique', 'quotidien travail'],
   ['s4', 'Ballerines', 'ballerines', 'chaussures', 'Doré', '#C8A04A', 24.9, 0, 'D', null, null, null, 'synthétique', 'elegant colore', 'fete'],
 ];
+
+// Livraison fictive par enseigne : modes, prix, délais en jours ouvrés, seuil de gratuité.
+const LIVRAISON = {
+  A: { gratuitDes: 50, options: [['domicile', 4.9, 3, 5], ['relais', 2.9, 3, 6], ['magasin', 0, 2, 4]] },
+  B: { gratuitDes: 60, options: [['domicile', 5.9, 2, 4], ['relais', 3.9, 3, 5], ['express', 9.9, 1, 1]] },
+  C: { gratuitDes: 40, options: [['domicile', 3.9, 4, 7], ['relais', 0, 5, 8]] },
+  D: { gratuitDes: null, options: [['domicile', 6.9, 5, 10], ['relais', 4.5, 6, 12]] },
+  E: { gratuitDes: 25, options: [['domicile', 2.9, 2, 3], ['relais', 1.9, 2, 4], ['magasin', 0, 1, 2], ['express', 6.9, 1, 1]] },
+  F: { gratuitDes: null, options: [['relais', 3.5, 3, 6], ['domicile', 5.5, 3, 5]] },
+};
+const livraisonDe = ens => ({
+  gratuitDes: LIVRAISON[ens].gratuitDes,
+  options: LIVRAISON[ens].options.map(([mode, prix, min, max]) => ({ mode, prix, min, max })),
+  texte: null,
+});
 
 export const CATALOGUE_DEMO = L.map(([id, nom, type, categorie, cn, hex, prix, avant, ens, longueur, manches, coupe, matiere, styles, occ]) => ({
   id: `demo-${id}`,
@@ -78,4 +100,6 @@ export const CATALOGUE_DEMO = L.map(([id, nom, type, categorie, cn, hex, prix, a
   occasions: occ.split(' '),
   url: null,
   image: null,
+  etat: ens === 'F' ? 'occasion' : 'neuf',
+  livraison: livraisonDe(ens),
 }));

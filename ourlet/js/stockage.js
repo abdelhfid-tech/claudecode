@@ -12,6 +12,8 @@ export const PREFS_DEFAUT = {
   couleursEvitees: [],
   foulard: 'cou',
   couleursPreferees: [],
+  etatProduit: 'tous',              // tous | neuf | occasion
+  livraison: { modes: ['domicile', 'relais', 'magasin', 'express'], delaiMax: 0, fraisInclus: true },
   mesures: { hauteur: null, poitrine: null, taille: null, hanches: null, pointure: null },
   favoris: { tenues: [], produits: [] },
   accueilVu: false,
@@ -20,7 +22,7 @@ export const PREFS_DEFAUT = {
 export function lire() {
   try {
     const brut = JSON.parse(localStorage.getItem(CLE) || 'null');
-    return { ...PREFS_DEFAUT, ...brut, favoris: { ...PREFS_DEFAUT.favoris, ...(brut?.favoris ?? {}) }, mesures: { ...PREFS_DEFAUT.mesures, ...(brut?.mesures ?? {}) } };
+    return { ...PREFS_DEFAUT, ...brut, favoris: { ...PREFS_DEFAUT.favoris, ...(brut?.favoris ?? {}) }, mesures: { ...PREFS_DEFAUT.mesures, ...(brut?.mesures ?? {}) }, livraison: { ...PREFS_DEFAUT.livraison, ...(brut?.livraison ?? {}) } };
   } catch {
     return structuredClone(PREFS_DEFAUT);
   }

@@ -158,3 +158,37 @@ test('extraction : écarte homme, enfant, titres vides et faux mots', async () =
   assert.equal(n('Sweat mixte homme/femme').type, 'pull');
   assert.equal(n('Jean droit femme bleu').categorie, 'bas');
 });
+
+test('livraison : lecture des textes, délais, frais par enseigne, occasion', async () => {
+  const { lireLivraison, livraisonTenue, pieceLivrable, dateDansJoursOuvres } = await import('../js/livraison.js');
+  assert.equal(lireLivraison('Livraison gratuite').options[0].prix, 0);
+  assert.equal(lireLivraison('+ 4,99 € de frais de port').options[0].prix, 4.99);
+  const o = lireLivraison('Livraison : 3,90 € · Livraison en 2 à 4 jours').options[0];
+  assert.deepEqual([o.prix, o.min, o.max], [3.9, 2, 4]);
+  assert.ok(lireLivraison('Retrait en magasin').options.some(x => x.mode === 'magasin' && x.prix === 0));
+  // Jeudi 17 décembre 2026 + 2 jours ouvrés = lundi 21.
+  assert.equal(dateDansJoursOuvres(2, new Date('2026-12-17T10:00:00')).getDate(), 21);
+
+  const P = { ...prefs(), etatProduit: 'tous', livraison: { modes: ['domicile', 'relais', 'magasin', 'express'], delaiMax: 0, fraisInclus: true } };
+  const occasion = CATALOGUE_DEMO.filter(p => p.etat === 'occasion');
+  assert.ok(occasion.length >= 5);
+  assert.ok(occasion.every(p => !pieceLivrable(p, { ...P, etatProduit: 'neuf' })));
+  assert.ok(occasion.every(p => !pieceLivrable(p, { ...P, livraison: { ...P.livraison, delaiMax: 2 } })));
+
+  // Deux pièces de l'enseigne A sous le seuil (50 €) : un seul envoi payant.
+  const a = CATALOGUE_DEMO.filter(p => p.enseigne === 'Enseigne A' && p.prix < 20).slice(0, 1);
+  const l = livraisonTenue(a, { ...P, livraison: { ...P.livraison, modes: ['domicile'] } });
+  assert.equal(l.envois.length, 1);
+  assert.equal(l.frais, 4.9);
+
+  // Les tenues respectent le budget frais de port compris et le délai choisi.
+  const rapide = { ...P, livraison: { ...P.livraison, delaiMax: 4 } };
+  const tenues = composerTenues(CATALOGUE_DEMO, rapide, { max: 8 });
+  assert.ok(tenues.length > 0);
+  for (const t of tenues) {
+    assert.ok(t.totalLivre <= rapide.budget);
+    assert.ok(t.livraison.max <= 4);
+  }
+  const seconde = composerTenues(CATALOGUE_DEMO, { ...P, etatProduit: 'occasion', couverture: 'couvrant', budget: 200 }, { max: 4 });
+  assert.ok(seconde.every(t => t.pieces.every(p => p.etat === 'occasion')));
+});
