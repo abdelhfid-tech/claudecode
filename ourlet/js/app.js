@@ -1,6 +1,6 @@
 // Interface d'Ourlet : vues accueil, chercher, fiche tenue, favoris et profil.
 import { chargerProduits } from './sources.js';
-import { composerTenues, evaluerTenue, alternatives, economie, diagnostiquer, texteExclusion, composerCapsule, tailleDeReference, raisonRefus, motsContexte, affiniteEnvie } from './tenues.js';
+import { composerTenues, evaluerTenue, alternatives, economie, diagnostiquer, texteExclusion, composerCapsule, tailleDeReference, raisonRefus, motsContexte, affiniteEnvie, piecesEnvie } from './tenues.js';
 import { COUPES, SAISONS, saisonPour, refusTaille } from './contexte.js';
 import { NUANCIER } from './couleurs.js';
 import { correspond } from './recherche.js';
@@ -92,7 +92,8 @@ function recalculer() {
   etat.tenues = composerTenues(etat.produits, etat.prefs, { max: 12 });
   const envie = etat.prefs.envie;
   // La pièce demandée n'apparaît dans aucune tenue : on dit pourquoi, même s'il y a d'autres tenues.
-  etat.manque = (envie?.categorie || envie?.texte) && !etat.tenues.some(t => affiniteEnvie(t.pieces.filter(p => !envie.categorie || p.categorie === envie.categorie), envie) >= 0.99) ? envie : null;
+  const plusieurs = piecesEnvie(envie).length > 1;
+  etat.manque = (envie?.categorie || envie?.texte) && !etat.tenues.some(t => affiniteEnvie(plusieurs ? t.pieces : t.pieces.filter(p => !envie.categorie || p.categorie === envie.categorie), envie) >= 0.99) ? envie : null;
   // Cérémonie ou fête : si des robes de fête sont écartées (délai, couleur, budget), on le dit et on propose le réglage proche.
   const robeFete = p => ['robe', 'abaya'].includes(p.categorie) && (p.occasions ?? []).includes('fete');
   if (!etat.manque && ['ceremonie', 'famille'].includes(etat.prefs.occasion)) {
@@ -100,7 +101,7 @@ function recalculer() {
     if (d.exclues.length && d.proches.length) { etat.manque = { texte: 'robe de fête', filtre: robeFete, aussi: etat.tenues.some(t => t.pieces.some(robeFete)) }; etat.diagnostic = d; return; }
   }
   etat.diagnostic = etat.manque?.filtre ? diagnostiquer(etat.produits, etat.prefs, { filtre: etat.manque.filtre })
-    : etat.manque ? diagnostiquer(etat.produits, etat.prefs, { categorie: envie.categorie || null, envie: envie.texte ? envie : null })
+    : etat.manque ? diagnostiquer(etat.produits, etat.prefs, { categorie: plusieurs ? null : envie.categorie || null, envie: envie.texte ? envie : null })
     : etat.tenues.length < 3 ? diagnostiquer(etat.produits, etat.prefs) : null;
 }
 

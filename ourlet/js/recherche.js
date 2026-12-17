@@ -6,7 +6,7 @@ const SYNONYMES = {
   abaya: ['jilbab'], jilbab: ['abaya'], tailleur: ['blazer', 'pinces'], soiree: ['fete', 'ceremonie', 'satin'],
   habille: ['elegant', 'chic', 'satin'], chic: ['elegant', 'habille'], mariage: ['ceremonie', 'fete'], pantalon: ['jean', 'palazzo', 'legging'], jean: ['denim'],
   tunique: ['haut'], top: ['haut'], blouse: ['chemise', 'haut'], chemisier: ['chemise', 'blouse'], tshirt: ['tee', 'haut'],
-  pull: ['maille', 'sweat'], sweat: ['pull'], foulard: ['echarpe', 'hijab'], hijab: ['foulard'], echarpe: ['foulard'],
+  pull: ['maille'], sweat: ['hoodie', 'molleton'], hoodie: ['sweat'], foulard: ['echarpe', 'hijab'], hijab: ['foulard'], echarpe: ['foulard'],
   sac: ['besace', 'cabas', 'pochette'], chaussure: ['basket', 'mocassin', 'bottine', 'ballerine'],
   basket: ['sneaker', 'running'], maxi: ['long'], marine: ['bleu'], beige: ['sable', 'ecru', 'creme'], sable: ['beige'],
   bordeaux: ['prune', 'lie'], kaki: ['olive'], maillot: ['burkini'], burkini: ['maillot'], sport: ['ensemble', 'running'],

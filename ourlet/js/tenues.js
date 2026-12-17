@@ -40,9 +40,19 @@ const aElle = p => p.source === PIECE_GARDEROBE;
 
 // Ce qu'elle a demandé à la styliste (« robe longue habillée », « tailleur pantalon ») : 0 à 1.
 const MOTS_VIDES_ENVIE = /^(une?|des?|du|la|le|les|pour|en|et|avec|tenue|look|style)$/;
+// Noms de pièces : chacun doit se retrouver dans la tenue (« sweat et jean large » = un sweat ET un jean).
+const NOMS_PIECES = /^(robe|abaya|jilbab|jupe|pantalon|jean|cargo|sweat|hoodie|tailleur|tunique|chemise|blouse|pull|gilet|cardigan|manteau|trench|veste|blazer|kimono|maillot|ensemble)$/;
+export const piecesEnvie = envie => (envie?.texte ?? '').toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter(m => NOMS_PIECES.test(m));
 export function affiniteEnvie(pieces, envie) {
   if (!envie || (!envie.categorie && !envie.texte)) return 0;
   const mots = (envie.texte ?? '').toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter(m => m.length > 2 && !MOTS_VIDES_ENVIE.test(m));
+  const noms = mots.filter(m => NOMS_PIECES.test(m));
+  // Plusieurs pièces nommées : la catégorie seule ne suffit plus, chaque nom compte double.
+  if (noms.length > 1) {
+    const trouve = m => pieces.some(p => correspond(p, m, motsContexte(p)));
+    const autres = mots.filter(m => !noms.includes(m));
+    return (noms.filter(trouve).length * 2 + autres.filter(trouve).length) / (noms.length * 2 + autres.length);
+  }
   const cat = envie.categorie ? (pieces.some(p => p.categorie === envie.categorie || (envie.categorie === 'robe' && p.categorie === 'abaya')) ? 1 : 0) : null;
   const txt = mots.length ? mots.filter(m => pieces.some(p => correspond(p, m, motsContexte(p)))).length / mots.length : null;
   const parts = [cat, txt].filter(x => x !== null);
@@ -144,8 +154,13 @@ export function diagnostiquer(catalogue, prefs, { date, categorie = null, envie 
   const exclues = {};
   // Avec une catégorie (la pièce demandée), on ne compte qu'elle, et une tenue ne compte que si elle la contient.
   const cible = categorie || envie || filtre;
-  const voulue = p => (!categorie || p.categorie === categorie) && (!envie || affiniteEnvie([p], envie) >= 0.99) && (!filtre || filtre(p));
-  const compter = pr => composerTenues(catalogue, pr, { max: 12, date }).filter(t => !cible || t.pieces.some(voulue)).length;
+  const noms = piecesEnvie(envie);
+  // Plusieurs pièces demandées : une pièce compte si elle en est une ; une tenue, si elle les a toutes.
+  const voulue = noms.length > 1
+    ? p => noms.some(m => correspond(p, m, motsContexte(p)))
+    : p => (!categorie || p.categorie === categorie) && (!envie || affiniteEnvie([p], envie) >= 0.99) && (!filtre || filtre(p));
+  const compter = pr => composerTenues(catalogue, pr, { max: 12, date })
+    .filter(t => !cible || (noms.length > 1 ? affiniteEnvie(t.pieces, envie) >= 0.99 : t.pieces.some(voulue))).length;
   for (const p of catalogue) {
     if (cible && !voulue(p)) continue;
     const r = raisonRefus(p, prefs, contexte);

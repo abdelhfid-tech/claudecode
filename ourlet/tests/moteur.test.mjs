@@ -467,3 +467,18 @@ test('tour 4 : urbain, voile, petit budget, couvrant suffit, confort, cérémoni
   const premiere = compo(CATALOGUE_DEMO, ines, { date: d })[0];
   assert.ok(premiere.pieces.some(x => /satin|crêpe|mousseline|soie/.test(x.matiere)));
 });
+
+test('42 : plusieurs pièces demandées, chacune compte', async () => {
+  const { composerTenues: compo, diagnostiquer } = await import('../js/tenues.js');
+  const { PREFS_DEFAUT } = await import('../js/stockage.js');
+  const { interpreterLocalement: i, appliquer: a } = await import('../js/styliste.js');
+  const d = new Date('2026-12-17T10:00:00');
+  const q = 'un look streetwear pour le lycée, sweat oversize et jean large';
+  const p90 = a({ ...structuredClone(PREFS_DEFAUT), profil: 'colore', budget: 90 }, i(q), q).prefs;
+  const t = compo(CATALOGUE_DEMO, p90, { date: d })[0];
+  assert.ok(t.pieces.some(x => /sweat/i.test(x.nom)) && t.pieces.some(x => /jean/i.test(x.nom)));
+  // À 50 €, les deux ne tiennent pas ensemble : le diagnostic propose le budget qui les réunit.
+  const p50 = { ...p90, budget: 50 };
+  const dg = diagnostiquer(CATALOGUE_DEMO, p50, { date: d, envie: p50.envie });
+  assert.ok(dg.proches.some(x => x.id.startsWith('budget')));
+});
