@@ -80,6 +80,9 @@ function carteTenue(t, grande = false) {
   </button>`;
 }
 
+const NOMS_SOURCES = { dealabs: 'Dealabs', 'google-shopping': 'Google Shopping', amazon: 'Amazon', aliexpress: 'AliExpress' };
+const estReel = x => x.source && x.source !== 'demo';
+
 function carteProduit(p) {
   const r = pct(p);
   return `<div class="produit">
@@ -88,7 +91,7 @@ function carteProduit(p) {
     </div>
     <button class="lien" style="padding:0;text-align:left;text-decoration:none;color:inherit" data-action="produit" data-id="${esc(p.id)}">${esc(p.nom)}</button>
     <span><strong>${euros(p.prix)}</strong>${p.prixAvant ? `<span class="barre">${euros(p.prixAvant)}</span>` : ''}</span>
-    <span class="meta">${esc(p.enseigne)}</span>
+    <span class="meta">${esc(p.enseigne)}${p.source && p.source !== 'demo' ? ` · via ${esc(NOMS_SOURCES[p.source] ?? p.source)}` : ''}</span>
   </div>`;
 }
 
@@ -99,6 +102,9 @@ function vueAccueil() {
   const promos = etat.produits
     .filter(x => x.prixAvant && pieceAcceptable(x, p.couverture) && x.styles?.includes(p.profil))
     .sort((a, b) => pct(b) - pct(a)).slice(0, 8);
+  const reels = etat.produits
+    .filter(x => estReel(x) && pieceAcceptable(x, p.couverture))
+    .sort((a, b) => String(b.majLe ?? '').localeCompare(String(a.majLe ?? ''))).slice(0, 8);
   const bonjour = p.prenom ? `Bonjour ${esc(p.prenom)} · ` : '';
   return `
   <section class="une">
@@ -107,9 +113,14 @@ function vueAccueil() {
       <h1>Ta tenue du jour</h1>
       ${une ? carteTenue(une, true) : `<div class="vide">Aucune tenue ne tient dans ${euros(p.budget)} avec ces réglages. Augmente le budget ou change d'occasion dans <a href="#profil">ton profil</a>.</div>`}
     </div>
+    <div class="colonne" style="gap:22px">
+    ${reels.length ? `<div class="colonne"><div class="entete-section"><h2>Bons plans du jour</h2><a class="lien" href="#chercher" data-action="voir-reels">Tout voir</a></div>
+    <p class="demo">Vrais produits repérés aujourd'hui, avec photo, prix et lien.</p>
+    <div class="grille-produits">${reels.map(carteProduit).join('')}</div></div>` : ''}
     <div class="colonne">
       <div class="entete-section"><h2>Promos pour ton style</h2><a class="lien" href="#chercher" data-action="voir-promos">Tout voir</a></div>
       <div class="grille-produits">${promos.map(carteProduit).join('') || '<p class="demo">Pas de promo en ce moment pour ce profil.</p>'}</div>
+    </div>
     </div>
   </section>
   ${autres.length ? `<section class="colonne"><h2>D'autres idées dans ton budget</h2><div class="grille">${autres.map(t => carteTenue(t)).join('')}</div></section>` : ''}
@@ -242,7 +253,8 @@ function resultats() {
     (!r.categorie || x.categorie === r.categorie) &&
     (!r.promo || x.prixAvant) &&
     (!q || `${x.nom} ${x.couleur.nom} ${x.matiere ?? ''} ${x.enseigne}`.toLowerCase().includes(q)));
-  liste.sort((a, b) => economie(b) - economie(a));
+  // Les vrais produits d'abord, puis les plus grosses économies.
+  liste.sort((a, b) => (estReel(b) - estReel(a)) || (economie(b) - economie(a)));
   return `<p class="demo">${liste.length} pièce${liste.length > 1 ? 's' : ''} compatible${liste.length > 1 ? 's' : ''} avec le niveau « ${esc(COUVERTURES.find(c => c.id === p.couverture).nom)} »</p>
     <div class="grille-produits" style="margin-top:12px">${liste.map(carteProduit).join('')}</div>`;
 }
@@ -427,6 +439,7 @@ document.addEventListener('click', e => {
   else if (a === 'categorie') { etat.recherche.categorie = el.dataset.cat; majRecherche(); }
   else if (a === 'promo') { etat.recherche.promo = !etat.recherche.promo; majRecherche(); }
   else if (a === 'voir-promos') { etat.recherche = { q: '', categorie: '', promo: true, max: 0 }; }
+  else if (a === 'voir-reels') { etat.recherche = { q: '', categorie: '', promo: false, max: 0 }; }
   else if (a === 'eviter') {
     const h = el.dataset.hex;
     p.couleursEvitees = p.couleursEvitees.includes(h) ? p.couleursEvitees.filter(x => x !== h) : [...p.couleursEvitees, h];
