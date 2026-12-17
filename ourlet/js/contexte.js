@@ -34,7 +34,10 @@ export function refusOccasion(p, occasionId) {
   if (sport || plage || p.categorie === 'maillot' || (p.categorie === 'ensemble' && /sport/.test(p.type ?? ''))) return 'tenue de sport ou de plage';
   if (occ === 'ceremonie' || occ === 'famille') {
     if (DECONTRACTE.test(t)) return 'trop décontracté pour une fête';
-    if (occ === 'ceremonie' && CORPS.includes(p.categorie) && !(p.occasions ?? []).includes('fete') && !(p.styles ?? []).includes('elegant'))
+    const fete = (p.occasions ?? []).includes('fete');
+    // Pour une cérémonie, la pièce principale (robe, abaya) doit être une pièce de fête ; le reste au moins élégant.
+    if (occ === 'ceremonie' && ['robe', 'abaya'].includes(p.categorie) && !fete) return 'robe de jour, pas de cérémonie';
+    if (occ === 'ceremonie' && CORPS.includes(p.categorie) && !fete && !(p.styles ?? []).includes('elegant'))
       return 'pas assez habillé pour une cérémonie';
   }
   if (occ === 'entretien') {

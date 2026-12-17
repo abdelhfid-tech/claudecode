@@ -93,7 +93,14 @@ function recalculer() {
   const envie = etat.prefs.envie;
   // La pièce demandée n'apparaît dans aucune tenue : on dit pourquoi, même s'il y a d'autres tenues.
   etat.manque = (envie?.categorie || envie?.texte) && !etat.tenues.some(t => affiniteEnvie(t.pieces.filter(p => !envie.categorie || p.categorie === envie.categorie), envie) >= 0.99) ? envie : null;
-  etat.diagnostic = etat.manque ? diagnostiquer(etat.produits, etat.prefs, { categorie: envie.categorie || null, envie: envie.texte ? envie : null })
+  // Cérémonie ou fête : si des robes de fête sont écartées (délai, couleur, budget), on le dit et on propose le réglage proche.
+  const robeFete = p => ['robe', 'abaya'].includes(p.categorie) && (p.occasions ?? []).includes('fete');
+  if (!etat.manque && ['ceremonie', 'famille'].includes(etat.prefs.occasion)) {
+    const d = diagnostiquer(etat.produits, etat.prefs, { filtre: robeFete });
+    if (d.exclues.length && d.proches.length) { etat.manque = { texte: 'robe de fête', filtre: robeFete, aussi: etat.tenues.some(t => t.pieces.some(robeFete)) }; etat.diagnostic = d; return; }
+  }
+  etat.diagnostic = etat.manque?.filtre ? diagnostiquer(etat.produits, etat.prefs, { filtre: etat.manque.filtre })
+    : etat.manque ? diagnostiquer(etat.produits, etat.prefs, { categorie: envie.categorie || null, envie: envie.texte ? envie : null })
     : etat.tenues.length < 3 ? diagnostiquer(etat.produits, etat.prefs) : null;
 }
 
@@ -157,6 +164,7 @@ function vueAccueil() {
       <p class="sous-titre">${bonjour}profil ${esc(libelleProfil())} · ${esc(COUVERTURES.find(c => c.id === p.couverture).nom.toLowerCase())} · ${euros(p.budget)} · ${esc(SAISONS[saisonPour(p)].toLowerCase())}</p>
       <h1>Ta tenue du jour</h1>
       <div class="puces defile" role="group" aria-label="Occasion">${OCCASIONS.map(o => `<button class="puce" data-action="occasion" data-id="${o.id}" aria-pressed="${p.occasion === o.id}">${esc(o.nom)}</button>`).join('')}</div>
+      ${p.saison ? `<p class="envie">Saison : <strong>${esc(SAISONS[p.saison])}</strong>${p.saisonJusquau ? ` jusqu'au ${esc(new Date(p.saisonJusquau).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }))}` : ''} <button class="lien" data-action="oublier-saison">Retirer</button></p>` : ''}
       ${p.envie?.categorie || p.envie?.texte ? `<p class="envie">En tête : <strong>${esc(p.envie.texte || ETIQ_CAT[p.envie.categorie] || '')}</strong> <button class="lien" data-action="oublier-envie">Retirer</button></p>` : ''}
       ${une ? carteTenue(une, true) : `<div class="vide">Aucune tenue ne tient dans ${euros(p.budget)} avec ces réglages.</div>`}
       ${blocDiagnostic()}
@@ -183,7 +191,7 @@ function blocDiagnostic() {
   const d = etat.diagnostic;
   if (!d || (!d.exclues.length && !d.proches.length)) return '';
   return `<div class="carte diagnostic" role="status">
-    <h2>${etat.manque ? `Pas de « ${esc(etat.manque.texte || NOMS_PIECE[etat.manque.categorie] || '')} » dans tes tenues` : etat.tenues.length ? 'Peu de tenues avec ces réglages' : 'Pourquoi aucune tenue ?'}</h2>
+    <h2>${etat.manque?.aussi ? 'Des robes de fête sont écartées' : etat.manque ? `Pas de « ${esc(etat.manque.texte || NOMS_PIECE[etat.manque.categorie] || '')} » dans tes tenues` : etat.tenues.length ? 'Peu de tenues avec ces réglages' : 'Pourquoi aucune tenue ?'}</h2>
     ${d.exclues.slice(0, 3).map(x => `<p class="meta">${esc(texteExclusion(x, etat.prefs))}</p>`).join('')}
     ${d.proches.length ? `<p>Au plus proche :</p><div class="puces">${d.proches.map((x, i) => `<button class="puce" data-action="proche" data-i="${i}">${esc(x.texte)} : ${x.tenues} tenue${x.tenues > 1 ? 's' : ''}</button>`).join('')}</div>` : ''}
   </div>`;
@@ -627,6 +635,7 @@ document.addEventListener('click', e => {
     sauver(); recalculer(); afficher(); toast(`${boutiqueDe(d).nom} ajoutée à tes boutiques`);
     document.querySelector('#autre-boutique')?.scrollIntoView({ block: 'center' });
   }
+  else if (a === 'oublier-saison') { p.saison = ''; p.saisonJusquau = null; sauver(); recalculer(); afficher(); }
   else if (a === 'oublier-envie') { p.envie = null; sauver(); recalculer(); afficher(); }
   else if (a === 'occasion') { p.occasion = el.dataset.id; sauver(); recalculer(); afficher(); }
   else if (a === 'proche') {
@@ -707,7 +716,7 @@ document.addEventListener('change', e => {
     etat.prefs.achats = t.checked ? [...new Set([...(etat.prefs.achats ?? []), id])] : (etat.prefs.achats ?? []).filter(x => x !== id);
     t.closest('.piece')?.classList.toggle('achete', t.checked); sauver();
   }
-  if (t.name === 'saison') { etat.prefs.saison = t.value; sauver(); recalculer(); }
+  if (t.name === 'saison') { etat.prefs.saison = t.value; etat.prefs.saisonJusquau = null; sauver(); recalculer(); }
   if (t.name === 'metal') { etat.prefs.metal = t.value; sauver(); recalculer(); }
   if (t.name === 'coupe') { etat.prefs.coupes = [...document.querySelectorAll('input[name=coupe]:checked')].map(x => x.value); sauver(); recalculer(); $('#resume-taille') && ($('#resume-taille').innerHTML = resumeTaille()); }
   if (t.id === 'accessoires') { etat.prefs.accessoiresInclus = t.checked; sauver(); recalculer(); }

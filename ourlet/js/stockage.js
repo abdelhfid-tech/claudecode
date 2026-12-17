@@ -23,6 +23,7 @@ export const PREFS_DEFAUT = {
   exclusions: [],                   // pièces qu'elle ne porte pas (« legging », « jean »)
   tailleFr: null,
   saison: '',                       // '' = celle du jour ; sinon celle de l'événement ou du voyage
+  saisonJusquau: null,              // date (AAAA-MM-JJ) après laquelle la saison choisie par la styliste expire
   envie: null,                      // dernière pièce demandée à la styliste, mise en tête                   // taille déclarée (« je fais du 52 »)
   garderobe: [],                    // ses propres pièces, pour compléter
   achats: [],                       // ids des pièces cochées « acheté »
@@ -34,10 +35,19 @@ export const PREFS_DEFAUT = {
 export function lire() {
   try {
     const brut = JSON.parse(localStorage.getItem(CLE) || 'null');
+    expirer(brut);
     return { ...PREFS_DEFAUT, ...brut, occasion: occasionValide(brut?.occasion ?? PREFS_DEFAUT.occasion), favoris: { ...PREFS_DEFAUT.favoris, ...(brut?.favoris ?? {}) }, mesures: { ...PREFS_DEFAUT.mesures, ...(brut?.mesures ?? {}) }, livraison: { ...PREFS_DEFAUT.livraison, ...(brut?.livraison ?? {}) } };
   } catch {
     return structuredClone(PREFS_DEFAUT);
   }
+}
+
+// Saison et pièce demandées à la styliste : oubliées passée leur échéance.
+export function expirer(p, aujourdhui = new Date().toISOString().slice(0, 10)) {
+  if (!p) return p;
+  if (p.envie?.jusquau && p.envie.jusquau < aujourdhui) p.envie = null;
+  if (p.saisonJusquau && p.saisonJusquau < aujourdhui) { p.saison = ''; p.saisonJusquau = null; }
+  return p;
 }
 
 export function ecrire(etat) {

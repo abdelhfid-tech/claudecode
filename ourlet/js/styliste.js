@@ -78,7 +78,8 @@ Ce que tu fais :
 
 Limites :
 - Tu ne parles que de mode, de couleurs, de tailles et d'achats de vêtements. Pour tout autre sujet, mets hors_sujet à true et ramène poliment la conversation vers les tenues.
-- Tu ne demandes jamais la religion, les convictions, la santé ni l'origine de la personne, et tu ne les reprends pas dans ta réponse même si elle les mentionne : tu parles seulement de style et de niveau de couverture.
+- Tu ne demandes jamais la religion, les convictions, la santé ni l'origine de la personne, et tu ne les reprends pas dans ta réponse même si elle les mentionne : tu parles seulement de style et de niveau de couverture. Si elle évoque ses convictions, ce n'est pas hors sujet : réponds avec chaleur en proposant le niveau très couvrant, sans nommer de religion.
+- Si elle parle de son corps avec peine (« je suis grosse, rien ne me va »), réponds avec douceur, sans jugement ni conseil de régime : propose des coupes fluides ou portefeuille et l'ajout facultatif de ses mensurations dans son profil.
 - Tu tutoies, tu restes chaleureuse et brève, sans emoji.
 
 Réglages actuels : profil ${prefs.profil}, couverture ${prefs.couverture}, budget ${prefs.budget} €, occasion ${prefs.occasion}, ${prefs.etatProduit === 'occasion' ? 'occasion seulement' : prefs.etatProduit === 'neuf' ? 'neuf seulement' : 'neuf et occasion'}, livraison ${prefs.livraison?.delaiMax ? `sous ${prefs.livraison.delaiMax} jours` : 'sans délai imposé'}.`;
@@ -86,7 +87,7 @@ Réglages actuels : profil ${prefs.profil}, couverture ${prefs.couverture}, budg
 
 /** Applique la réponse de la styliste aux préférences. Renvoie { prefs, recherche, changements[] }. */
 // « moins couvrant », « manches 3/4 ça va » : seule façon d'assouplir la couverture.
-const ASSOUPLIR = /moins couvran|un peu moins|manches? 3\/4 (?:ça|ca) va|sous le genou (?:ça|ca) va|pas besoin de tr[eè]s couvrant|juste couvrant/;
+const ASSOUPLIR = /moins couvran|un peu moins|manches? (?:3\/4|trois[- ]quarts?)|sous le genou[^.]{0,8}(?:ça|ca) (?:va|me va|suffit)|pas besoin de tr[eè]s couvrant|juste couvrant|pas forcément tr[eè]s couvrant/;
 const RANG_COUV = { couvrant: 0, 'tres-couvrant': 1 };
 
 export function appliquer(prefs, r, texte = '') {
@@ -107,7 +108,10 @@ export function appliquer(prefs, r, texte = '') {
   if (OCCASIONS.some(x => x.id === g.occasion) && g.occasion !== p.occasion) {
     p.occasion = g.occasion; changements.push(`occasion ${OCCASIONS.find(x => x.id === g.occasion).nom.toLowerCase()}`);
   }
-  if (SAISONS[g.saison] && g.saison !== p.saison) { p.saison = g.saison; changements.push(`saison ${SAISONS[g.saison].toLowerCase()}`); }
+  // Saison et envie données à la styliste : valables 30 jours (ou jusqu'à l'événement s'il a une date).
+  const expire = jours => new Date(Date.now() + jours * 864e5).toISOString().slice(0, 10);
+  const echeance = expire(g.delai_max_jours >= 1 ? Math.min(30, Math.ceil(g.delai_max_jours * 7 / 5) + 1) : 30);
+  if (SAISONS[g.saison] && g.saison !== p.saison) { p.saison = g.saison; p.saisonJusquau = expire(30); changements.push(`saison ${SAISONS[g.saison].toLowerCase()}`); }
   if (['or', 'argent'].includes(g.metal) && g.metal !== p.metal) { p.metal = g.metal; changements.push(`bijoux ${g.metal === 'or' ? 'dorés' : 'argentés'}`); }
   const hex = noms => (noms ?? []).map(n => couleurDepuisTexte(` ${n} `)?.hex).filter(Boolean);
   // Couleurs des pièces qu'elle possède, et doré / argent quand ce sont ses bijoux : pas des envies de couleur.
@@ -140,7 +144,8 @@ export function appliquer(prefs, r, texte = '') {
     }
   }
   // Ce qu'elle a demandé passe en tête des tenues ; une nouvelle demande remplace l'ancienne.
-  const envie = { categorie: CATEGORIES.includes(r.recherche?.categorie) ? r.recherche.categorie : '', texte: String(r.recherche?.texte ?? '').slice(0, 60) };
+  const envie = { categorie: CATEGORIES.includes(r.recherche?.categorie) ? r.recherche.categorie : '', texte: String(r.recherche?.texte ?? '').slice(0, 60), jusquau: echeance };
+  if (!PIECE.test(envie.texte.toLowerCase())) envie.texte = '';
   if (envie.categorie || envie.texte) {
     if (envie.categorie !== p.envie?.categorie || envie.texte !== p.envie?.texte) changements.push(`en tête : ${envie.texte || envie.categorie}`);
     p.envie = envie;
@@ -175,7 +180,11 @@ const MOTS = {
   categorie: [[/maillot|burkini/, 'maillot'], [/tenue de sport|ensemble de sport/, 'ensemble'], [/robe|abaya/, 'robe'], [/tunique|chemise|blouse|pull|haut/, 'haut'], [/jupe|pantalon|bas/, 'bas'], [/gilet|cardigan/, 'gilet'], [/manteau|veste|trench/, 'manteau'], [/kimono/, 'kimono'], [/foulard|sac|accessoire/, 'accessoire'], [/chaussure|basket|bottine|mocassin/, 'chaussures']],
 };
 const premier = (texte, regles) => regles.find(([re]) => re.test(texte))?.[1] ?? '';
-const HORS_SUJET = /météo|politique|recette|cuisine|code|programm|bourse|crypto|devoir|football|religion|prière|imam|église/;
+const HORS_SUJET = /météo|politique|recette|cuisine|code|programm|bourse|crypto|devoir|football|prière|imam|église/;
+// Elle parle de convictions : on répond sur le style (très couvrant), sans rien en reprendre ni en garder.
+const CONVICTIONS = /religi|musulman|islam|pratiquante|chrétien|catholique|juive|croyante|ma foi\b|halal/;
+// Elle parle de son corps avec peine : réponse douce, coupes fluides, mensurations.
+const CORPS_DIFFICILE = /je suis (?:trop )?(?:grosse|ronde|forte|enrobée|maigre|trop mince|petite et ronde)|rien ne me va|complexée|je me trouve|mon ventre|mes hanches|mes bras|kilos en trop|pas de forme/;
 
 // « pour demain », « sous 3 jours », « pour samedi » → jours ouvrés à partir d'aujourd'hui.
 const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
@@ -221,7 +230,9 @@ function possedees(t) {
 }
 // Mots de la pièce demandée, pour la faire passer en tête.
 const VOCABULAIRE = /robe|abaya|jilbab|jupe|pantalon|tailleur|tunique|chemise|blouse|pull|gilet|cardigan|manteau|trench|veste|blazer|kimono|maillot|ensemble|longue?s?|maxi|mi-longue|plissée?|satinée?|habillée?|chic|fluide|ample|large|droite?|lin|laine|soie|satin|soirée|portefeuille|brodée?/g;
-const envieDepuisTexte = t => [...new Set(t.match(VOCABULAIRE) ?? [])].join(' ');
+// Seulement s'il y a une vraie pièce : « des pièces longues » ne met rien en tête.
+const PIECE = /robe|abaya|jilbab|jupe|pantalon|tailleur|tunique|chemise|blouse|pull|gilet|cardigan|manteau|trench|veste|blazer|kimono|maillot|ensemble/;
+const envieDepuisTexte = t => { const m = [...new Set(t.match(VOCABULAIRE) ?? [])]; return m.some(x => PIECE.test(x)) ? m.join(' ') : ''; };
 
 export function interpreterLocalement(texte) {
   const t = texte.toLowerCase();
@@ -254,6 +265,22 @@ export function interpreterLocalement(texte) {
   // Un délai seul (« demain ») ne suffit pas à dire que la demande parle de mode.
   const { delai_max_jours: _delai, ...criteres } = reglages;
   const compris = Object.values(criteres).some(v => (Array.isArray(v) ? v.length : v)) || categorie || voyage;
+  if (CONVICTIONS.test(t)) {
+    return {
+      hors_sujet: false,
+      reglages: { ...reglages, couverture: 'tres-couvrant', profil: reglages.profil },
+      recherche: { categorie, texte: envie },
+      reponse: 'Je te propose le niveau très couvrant : manches longues, longueur cheville, coupes amples et matières opaques. Dis-moi l\'occasion et ton budget, et je compose tes tenues. Tu peux toujours ajuster ce niveau dans ton profil.',
+    };
+  }
+  if (CORPS_DIFFICILE.test(t)) {
+    return {
+      hors_sujet: false,
+      reglages: { ...reglages, pieces_exclues: [] },
+      recherche: { categorie, texte: envie || 'robe fluide' },
+      reponse: 'Ce n\'est pas toi le problème, ce sont souvent les coupes. Les matières fluides, les robes portefeuille et les longueurs cheville tombent bien sur toutes les silhouettes : je les mets en avant. Si tu veux, ajoute tes mensurations dans ton profil : elles restent sur ton téléphone et je te donne ta taille pièce par pièce.',
+    };
+  }
   const horsSujet = HORS_SUJET.test(t) && !compris;
   return {
     hors_sujet: horsSujet,

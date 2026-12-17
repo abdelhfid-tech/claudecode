@@ -139,14 +139,15 @@ export function composerTenues(catalogue, prefs, { max = 12, date, autour = null
  * Ce qui bloque : combien de pièces chaque réglage écarte (par catégorie),
  * et les réglages les plus proches qui donnent des tenues.
  */
-export function diagnostiquer(catalogue, prefs, { date, categorie = null, envie = null } = {}) {
+export function diagnostiquer(catalogue, prefs, { date, categorie = null, envie = null, filtre = null } = {}) {
   const contexte = { saison: saisonPour(prefs, date), taille: tailleDeReference(prefs) };
   const exclues = {};
   // Avec une catégorie (la pièce demandée), on ne compte qu'elle, et une tenue ne compte que si elle la contient.
-  const voulue = p => (!categorie || p.categorie === categorie) && (!envie || affiniteEnvie([p], envie) >= 0.99);
-  const compter = pr => composerTenues(catalogue, pr, { max: 12, date }).filter(t => (!categorie && !envie) || t.pieces.some(voulue)).length;
+  const cible = categorie || envie || filtre;
+  const voulue = p => (!categorie || p.categorie === categorie) && (!envie || affiniteEnvie([p], envie) >= 0.99) && (!filtre || filtre(p));
+  const compter = pr => composerTenues(catalogue, pr, { max: 12, date }).filter(t => !cible || t.pieces.some(voulue)).length;
   for (const p of catalogue) {
-    if ((categorie || envie) && !voulue(p)) continue;
+    if (cible && !voulue(p)) continue;
     const r = raisonRefus(p, prefs, contexte);
     if (!r || r === 'couverture') continue;
     // Tenues de sport ou de plage hors de ces occasions : ce n'est pas un blocage à signaler.
@@ -204,6 +205,7 @@ export function composerCapsule(catalogue, prefs, { tenues: voulu = 5, maxPieces
     .filter(t => t.pieces.length >= 2);
   if (!base.length) return null;
   // Glouton : on ajoute à chaque tour la tenue qui coûte le moins de pièces nouvelles.
+  const froid = ['hiver', 'automne'].includes(saisonPour(prefs, date));
   const choisies = [], pieces = new Map();
   while (choisies.length < voulu) {
     let meilleure = null, cout = Infinity;
@@ -214,7 +216,10 @@ export function composerCapsule(catalogue, prefs, { tenues: voulu = 5, maxPieces
       const nouvelles = t.pieces.filter(p => !pieces.has(p.id));
       if (pieces.size + nouvelles.length > maxPieces) continue;
       // Peu de pièces nouvelles, peu chères, et une tenue bien notée.
-      const c = nouvelles.length + nouvelles.reduce((s, p) => s + p.prix, 0) / (prefs.budget || 100) - t.note;
+      // En hiver ou en automne, une couche (gilet, manteau) tant que la capsule n'en a pas.
+      const manqueCouche = froid && ![...pieces.values()].some(p => COUCHES.includes(p.categorie));
+      const c = nouvelles.length + nouvelles.reduce((s, p) => s + p.prix, 0) / (prefs.budget || 100) - t.note
+        - (manqueCouche && t.pieces.some(p => COUCHES.includes(p.categorie)) ? 2 : 0);
       if (c < cout) { cout = c; meilleure = t; }
     }
     if (!meilleure) break;
@@ -240,7 +245,8 @@ export function evaluerTenue(pieces, prefs, profil = PROFILS.find(p => p.id === 
   const saison = contexte.saison ?? saisonPour(prefs, contexte.date);
   // Tenue complète (avec un accessoire ou des chaussures) : petit plus quand le budget le permet.
   const bonusComplet = pieces.some(p => OPTION.includes(p.categorie)) && prefs.accessoiresInclus !== false ? 0.04 : 0;
-  const bonusGarderobe = pieces.some(aElle) ? 0.2 : 0;
+  // Ses propres pièces d'abord : plus la tenue en utilise, mieux c'est.
+  const bonusGarderobe = pieces.filter(aElle).length * 0.3;
   const totalLivre = arrondi(total + livraison.frais);
   // Couleurs demandées (à la styliste) : petit bonus si la tenue en contient une.
   const voulues = new Set((prefs.couleursPreferees ?? []).map(h => h.toUpperCase()));

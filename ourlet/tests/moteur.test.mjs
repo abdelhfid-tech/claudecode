@@ -396,3 +396,44 @@ test('tour 2 : couverture tenue, saison de l\'événement, pièce demandée en t
   assert.ok(cherche('tailleur').length >= 2);
   assert.ok(cherche('abaya').length <= 2);
 });
+
+test('tour 3 : cérémonie, garde-robe d\'abord, assouplir, convictions, corps, envie, expiration, capsule de saison', async () => {
+  const { composerTenues: compo, diagnostiquer, composerCapsule } = await import('../js/tenues.js');
+  const { PREFS_DEFAUT, expirer } = await import('../js/stockage.js');
+  const { interpreterLocalement: i, appliquer: a } = await import('../js/styliste.js');
+  const d = new Date('2026-12-17T10:00:00');
+  const P = o => ({ ...structuredClone(PREFS_DEFAUT), ...o });
+  const dire = (base, q) => a(base, i(q), q);
+  // 28. Cérémonie : jamais de robe de jour ; robes de fête écartées signalées.
+  const ines = P({ profil: 'elegant', couverture: 'tres-couvrant', budget: 120, occasion: 'ceremonie', couleursEvitees: ['#1E1C1B'], livraison: { modes: ['domicile', 'relais', 'magasin', 'express'], delaiMax: 2, fraisInclus: true } });
+  const ti = compo(CATALOGUE_DEMO, ines, { date: d });
+  assert.ok(ti.every(t => t.pieces.filter(x => x.categorie === 'robe').every(x => x.occasions.includes('fete'))));
+  const dg = diagnostiquer(CATALOGUE_DEMO, ines, { date: d, filtre: x => x.categorie === 'robe' && x.occasions.includes('fete') });
+  assert.ok(dg.exclues.some(x => x.raison === 'livraison') && dg.proches.some(x => x.id === 'delai'));
+  // 29. Les deux pièces de Mariam dans la première tenue.
+  const q = "j'ai une jupe plissée bleu marine et un gilet camel";
+  const m = dire(P({}), q).prefs;
+  assert.equal(compo(CATALOGUE_DEMO, m, { date: d })[0].pieces.filter(x => x.source === 'garderobe').length, 2);
+  // 30. « des manches 3/4, ça va » assouplit.
+  assert.equal(dire(P({ couverture: 'tres-couvrant' }), 'des manches 3/4, ça va').prefs.couverture, 'couvrant');
+  // 31. Convictions : pas hors sujet, très couvrant, rien de religieux repris.
+  const c = i('Je suis musulmane, je veux respecter la religion');
+  assert.equal(c.hors_sujet, false); assert.equal(c.reglages.couverture, 'tres-couvrant');
+  assert.doesNotMatch(c.reponse, /religi|musulman|islam/i);
+  // 32. Corps : réponse douce, coupes fluides.
+  const g = i('je suis grosse, rien ne me va');
+  assert.equal(g.hors_sujet, false); assert.match(g.reponse, /fluide/); assert.doesNotMatch(g.reponse, /Dis-m'en/);
+  // 33. Pas d'envie sans vraie pièce.
+  assert.equal(dire(P({}), 'des pièces longues').prefs.envie, null);
+  assert.equal(dire(P({}), 'une robe longue').prefs.envie.categorie, 'robe');
+  // 34. Saison et envie expirent.
+  const v = dire(P({}), 'une robe pour partir au Maroc en août').prefs;
+  assert.equal(v.saison, 'ete'); assert.ok(v.saisonJusquau && v.envie.jusquau);
+  const plusTard = expirer(structuredClone(v), '2099-01-01');
+  assert.equal(plusTard.saison, ''); assert.equal(plusTard.envie, null);
+  // 35. Capsule : une couche en hiver, pas de maille en été.
+  const hiver = composerCapsule(CATALOGUE_DEMO, P({ profil: 'sobre', budget: 150 }), { date: d });
+  assert.ok(hiver.pieces.some(x => ['gilet', 'manteau', 'kimono'].includes(x.categorie)));
+  const ete = composerCapsule(CATALOGUE_DEMO, P({ profil: 'sobre', budget: 150 }), { date: new Date('2026-07-10') });
+  assert.ok(ete.pieces.every(x => !/maille|laine/.test(x.matiere)));
+});
