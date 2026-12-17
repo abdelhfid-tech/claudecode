@@ -35,7 +35,7 @@ export default async function handler(req, res) {
   // Compteur de clics (tableau de bord) et une ligne JSON dans les journaux Vercel, sans adresse IP ni identifiant.
   const nom = String(q.get('n') ?? '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 90);
   console.log(JSON.stringify({ evenement: 'sortie', domaine, origine, produit, affilie, le: new Date().toISOString() }));
-  await compterClic({ domaine, origine, produit, nom, affilie }, { signal: AbortSignal.timeout(800) });
+  await compterClic({ domaine, origine, produit, nom, affilie }, { signal: AbortSignal.timeout(2500) });
 
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Referrer-Policy', 'origin');

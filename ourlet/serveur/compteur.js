@@ -30,7 +30,10 @@ export async function compterClic({ domaine, origine, produit, nom, affilie }, {
     if (persistant()) await rpc('ourlet_compter_clic', ligne, process.env.SUPABASE_PUBLISHABLE_KEY, { signal });
     else memoire.push({ ...ligne, le: new Date() });
     return true;
-  } catch { return false; }
+  } catch (e) {
+    console.log(JSON.stringify({ evenement: 'compteur_en_panne', raison: e.message }));
+    return false;
+  }
 }
 
 /** Statistiques des `jours` derniers jours : par jour, par boutique, par origine, produits les plus cliqués. */
