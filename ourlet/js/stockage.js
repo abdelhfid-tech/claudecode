@@ -10,6 +10,8 @@ export const PREFS_DEFAUT = {
   budget: 120,
   occasion: 'quotidien',
   couleursEvitees: [],
+  foulard: 'cou',
+  mesures: { hauteur: null, poitrine: null, taille: null, hanches: null, pointure: null },
   favoris: { tenues: [], produits: [] },
   accueilVu: false,
 };
@@ -17,7 +19,7 @@ export const PREFS_DEFAUT = {
 export function lire() {
   try {
     const brut = JSON.parse(localStorage.getItem(CLE) || 'null');
-    return { ...PREFS_DEFAUT, ...brut, favoris: { ...PREFS_DEFAUT.favoris, ...(brut?.favoris ?? {}) } };
+    return { ...PREFS_DEFAUT, ...brut, favoris: { ...PREFS_DEFAUT.favoris, ...(brut?.favoris ?? {}) }, mesures: { ...PREFS_DEFAUT.mesures, ...(brut?.mesures ?? {}) } };
   } catch {
     return structuredClone(PREFS_DEFAUT);
   }

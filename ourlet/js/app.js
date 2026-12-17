@@ -6,6 +6,8 @@ import { PROFILS, COUVERTURES, OCCASIONS, pieceAcceptable } from './regles.js';
 import { svgPiece } from './formes.js';
 import { lienSortant } from './affiliation.js';
 import * as stockage from './stockage.js';
+import { CHAMPS, tailleConseillee, alerteLongueur, mesuresCompletes } from './mensurations.js';
+import { svgMannequin } from './mannequin.js';
 
 const $ = s => document.querySelector(s);
 const vue = $('#vue');
@@ -40,6 +42,14 @@ function attributs(p) {
   if (p.coupe) l.push({ ample: 'ample', droite: 'droite', ajustee: 'ajustée' }[p.coupe]);
   if (p.matiere) l.push(p.matiere);
   return l.join(' · ') || 'Accessoire';
+}
+
+function blocTaille(p) {
+  const t = tailleConseillee(p, etat.prefs.mesures);
+  const l = alerteLongueur(p, etat.prefs.mesures);
+  if (!t && !l) return '';
+  return `${t ? `<span class="taille">Taille conseillée : <strong>${esc(t.taille)}</strong> <span class="meta">(${esc(t.detail)})</span></span>` : ''}
+    ${[...(t?.alertes ?? []), ...(l ? [l] : [])].map(a => `<span class="alerte">${esc(a)}</span>`).join('')}`;
 }
 
 function sauver() { stockage.ecrire(etat.prefs); }
@@ -114,7 +124,11 @@ function vueTenue() {
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="coeur" style="position:static;color:var(--prune)" data-action="fav-tenue" aria-pressed="${fav}" aria-label="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}">${COEUR(fav)}</button></div>
   <section class="fiche">
-    <div class="scene">${t.pieces.map(x => visuel(x, 96)).join('')}</div>
+    <div class="colonne" style="gap:8px">
+      <div class="scene mannequin">${svgMannequin(p.mesures, t.pieces, { foulard: p.foulard })}</div>
+      <p class="note">${mesuresCompletes(p.mesures) ? `Silhouette à tes mesures (${p.mesures.hauteur} cm). Rendu indicatif des coupes et des longueurs.` : 'Silhouette à des mesures moyennes. <a href="#profil">Ajoute tes mensurations</a> pour la voir à ta morphologie et obtenir tes tailles.'}</p>
+      ${t.pieces.some(x => x.image) ? `<div class="photos">${t.pieces.filter(x => x.image).map(x => `<img src="${esc(x.image)}" alt="${esc(x.nom)}" loading="lazy">`).join('')}</div>` : ''}
+    </div>
     <div class="colonne">
       <h1>${esc(t.nom)}</h1>
       <p class="sous-titre">Profil ${esc(libelleProfil())} · ${esc(COUVERTURES.find(c => c.id === p.couverture).detail.toLowerCase())}</p>
@@ -132,7 +146,8 @@ function vueTenue() {
       ${t.pieces.map((x, i) => `<div class="piece">
         <div class="mini">${visuel(x, 42)}</div>
         <div class="infos"><strong style="font-weight:500">${esc(x.nom)}</strong><span class="meta">${esc(attributs(x))}</span>
-          <span><strong>${euros(x.prix)}</strong>${x.prixAvant ? `<span class="barre">${euros(x.prixAvant)}</span>` : ''} <span class="meta">· ${esc(x.enseigne)}</span></span></div>
+          <span><strong>${euros(x.prix)}</strong>${x.prixAvant ? `<span class="barre">${euros(x.prixAvant)}</span>` : ''} <span class="meta">· ${esc(x.enseigne)}</span></span>
+          ${blocTaille(x)}</div>
         <button class="lien" data-action="changer" data-index="${i}">Changer</button>
       </div>`).join('')}
       <button class="bouton" data-action="acheter">Voir les ${t.pieces.length} pièces chez les enseignes</button>
@@ -201,19 +216,40 @@ function vueProfil() {
     <fieldset><legend>Pour quelle occasion ?</legend><div class="choix">
       ${OCCASIONS.map(x => `<label><input type="radio" name="occasion" id="occ-${x.id}" value="${x.id}" ${p.occasion === x.id ? 'checked' : ''}><strong>${x.nom}</strong></label>`).join('')}
     </div></fieldset>
+    <fieldset><legend>Les foulards, tu les portes…</legend><div class="choix">
+      <label><input type="radio" name="foulard" id="foulard-cou" value="cou" ${p.foulard !== 'tete' ? 'checked' : ''}><strong>Au cou</strong></label>
+      <label><input type="radio" name="foulard" id="foulard-tete" value="tete" ${p.foulard === 'tete' ? 'checked' : ''}><strong>Sur la tête</strong></label>
+    </div></fieldset>
     <fieldset><legend>Couleurs que tu ne portes pas</legend><div class="puces">
       ${nuances.map(c => `<button type="button" class="puce" data-action="eviter" data-hex="${esc(c.hex)}" aria-pressed="${p.couleursEvitees.includes(c.hex)}"><span class="pastille" style="background:${esc(c.hex)}"></span>${esc(c.nom)}</button>`).join('')}
     </div></fieldset>
+    <fieldset><legend>Tes mensurations (facultatif)</legend>
+      <p class="demo">Elles donnent ta taille pièce par pièce et habillent une silhouette à tes proportions. Elles restent sur cet appareil.</p>
+      <div class="mesures">
+      ${CHAMPS.map(c => `<label class="colonne" style="gap:4px"><strong>${c.nom}${c.unite ? ` (${c.unite})` : ''}</strong>
+        <input type="number" inputmode="decimal" id="mesure-${c.id}" min="${c.min}" max="${c.max}" step="${c.id === 'pointure' ? '0.5' : '1'}" value="${p.mesures[c.id] ?? ''}">
+        <span class="meta">${c.aide}</span></label>`).join('')}
+      </div>
+      <p id="resume-taille" class="taille">${resumeTaille()}</p>
+    </fieldset>
     <button class="bouton" type="submit">Voir mes tenues</button>
   </form>
   ${piedDePage(true)}`;
+}
+
+function resumeTaille() {
+  const m = etat.prefs.mesures;
+  if (!m.poitrine && !m.hanches) return '';
+  const haut = tailleConseillee({ categorie: 'haut', coupe: 'droite' }, m)?.taille;
+  const bas = tailleConseillee({ categorie: 'bas', coupe: 'droite' }, m)?.taille;
+  return `D'après le tableau des tailles françaises : <strong>${esc(haut ?? '–')}</strong> en haut, <strong>${esc(bas ?? '–')}</strong> en bas.`;
 }
 
 function piedDePage(details = false) {
   const s = etat.sources.map(x => `${esc(x.nom)} : ${esc(x.etat)}${x.nombre != null ? ` (${x.nombre})` : ''}`).join(' · ');
   return `<footer>
     ${etat.mode === 'demo' ? '<p>Catalogue de démonstration : produits et enseignes fictifs, prix d\'exemple.</p>' : ''}
-    ${details ? `<p>Sources : ${s}</p><p>Ourlet ne demande ni photo ni information personnelle sensible. <button class="lien" data-action="effacer">Effacer mes données</button></p>` : ''}
+    ${details ? `<p>Sources : ${s}</p><p>Ourlet ne demande aucune photo ; tes mensurations ne quittent pas cet appareil. <button class="lien" data-action="effacer">Effacer mes données</button></p>` : ''}
   </footer>`;
 }
 
@@ -247,6 +283,7 @@ function feuilleProduit(p) {
     <h2 id="feuille-titre" style="font:600 26px/1.1 var(--titre)">${esc(p.nom)}</h2>
     <p class="meta">${esc(attributs(p))} · ${esc(p.couleur.nom)}</p>
     <p><strong>${euros(p.prix)}</strong>${p.prixAvant ? `<span class="barre">${euros(p.prixAvant)}</span> <span class="eco">−${pct(p)} %</span>` : ''} · ${esc(p.enseigne)}</p>
+    ${blocTaille(p)}
     ${p.confiance != null && p.confiance < 0.7 ? '<p class="meta">Longueur ou manches devinées depuis le titre : vérifie sur la fiche de l\'enseigne.</p>' : ''}
     ${href ? `<a class="bouton" href="${esc(href)}" target="_blank" rel="noopener sponsored">Voir chez ${esc(p.enseigne)}</a>${affilie ? '<p class="note">Lien affilié, sans surcoût pour toi.</p>' : ''}`
       : '<p class="vide">Produit de démonstration : le lien vers l\'enseigne arrivera avec les sources réelles.</p>'}`);
@@ -347,10 +384,17 @@ document.addEventListener('input', e => {
   if (t.id === 'q') { etat.recherche.q = t.value; majRecherche(); }
   else if (t.id === 'prenom') { p.prenom = t.value.slice(0, 40); sauver(); }
   else if (t.id === 'budget') { p.budget = +t.value; $('#budget-val').textContent = euros(p.budget); sauver(); }
+  else if (t.id?.startsWith('mesure-')) {
+    const c = CHAMPS.find(x => `mesure-${x.id}` === t.id), v = parseFloat(t.value);
+    p.mesures[c.id] = Number.isFinite(v) && v >= c.min && v <= c.max ? v : null;
+    t.setAttribute('aria-invalid', String(t.value !== '' && p.mesures[c.id] === null));
+    sauver(); $('#resume-taille').innerHTML = resumeTaille();
+  }
 });
 
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.name === 'foulard') { etat.prefs.foulard = t.value; sauver(); }
   if (['profil', 'couverture', 'occasion'].includes(t.name)) {
     etat.prefs[t.name] = t.value;
     if (t.name === 'profil') {

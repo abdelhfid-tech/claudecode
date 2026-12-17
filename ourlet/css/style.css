@@ -113,3 +113,13 @@ dialog::backdrop { background: rgb(0 0 0 / .4) }
 .vide { background: var(--carte); border-radius: 18px; padding: 24px; color: var(--gris) }
 footer { font-size: 13px; color: var(--gris); display: flex; flex-direction: column; gap: 6px }
 @media (prefers-reduced-motion: no-preference) { .carte, .produit { transition: transform .15s } .carte:hover { transform: translateY(-2px) } }
+.mesures { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)) }
+input[type=number] { font-size: 16px; min-height: 48px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--trait); background: var(--carte); width: 100% }
+input[aria-invalid=true] { border-color: var(--promo) }
+.taille { font-size: 13px }
+.alerte { font-size: 12px; color: var(--promo) }
+.scene.mannequin { min-height: 440px; align-items: center; padding: 12px }
+.scene.mannequin svg { max-width: 100%; max-height: 520px; height: auto; width: auto }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px }
+.photos img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 12px; background: var(--carte) }
+.ligne > .retour { flex: none }

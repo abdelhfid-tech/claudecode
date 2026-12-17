@@ -88,3 +88,27 @@ test('agrégateur : une source en panne ne bloque pas les autres', async () => {
   assert.equal(r.produits.length, 1);
   assert.deepEqual(r.sources.map(s => s.etat), ['actif', 'indisponible (boum)', 'en attente de clés']);
 });
+
+import { tailleConseillee, alerteLongueur } from '../js/mensurations.js';
+import { svgMannequin } from '../js/mannequin.js';
+
+test('tailles conseillées selon le tableau français', () => {
+  const m = { hauteur: 168, poitrine: 92, taille: 76, hanches: 104, pointure: 39 };
+  assert.equal(tailleConseillee({ categorie: 'haut', coupe: 'droite' }, m).taille, '40');
+  assert.equal(tailleConseillee({ categorie: 'bas', coupe: 'droite' }, m).taille, '42');
+  assert.equal(tailleConseillee({ categorie: 'robe', coupe: 'droite' }, m).taille, '42');
+  assert.equal(tailleConseillee({ categorie: 'chaussures' }, m).taille, '39');
+  assert.equal(tailleConseillee({ categorie: 'haut', coupe: 'ajustee' }, { poitrine: 94 }).taille, '42', 'haut de fourchette + ajusté');
+  assert.equal(tailleConseillee({ categorie: 'haut' }, { poitrine: 150 }).taille, '?');
+  assert.equal(tailleConseillee({ categorie: 'haut' }, {}), null);
+  assert.match(alerteLongueur({ longueur: 'cheville', type: 'robe' }, { hauteur: 178 }), /plus haut/);
+  assert.equal(alerteLongueur({ longueur: 'cheville', type: 'pantalon' }, { hauteur: 178 }), null);
+});
+
+test('la silhouette se dessine avec ou sans mesures', () => {
+  const pieces = [p('r1'), p('c1'), p('a3'), p('s1')];
+  for (const m of [{}, { hauteur: 150, poitrine: 120, taille: 100, hanches: 130 }]) {
+    const svg = svgMannequin(m, pieces, { foulard: 'tete' });
+    assert.ok(svg.startsWith('<svg') && !svg.includes('NaN'));
+  }
+});

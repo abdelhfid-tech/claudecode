@@ -11,6 +11,7 @@ produits en promotion, et renvoie vers les enseignes par des liens affiliés.
 - Composition de tenues sous budget, notées sur l'accord de couleurs (règle 60/30/10, camaïeu, complémentaires, neutres), le style et les promos.
 - Fiche tenue : pourquoi les couleurs vont ensemble, jauge du budget, bouton « Changer » pour remplacer une pièce.
 - Recherche filtrée par catégorie et promo, favoris, couleurs à éviter.
+- Mensurations facultatives (hauteur, poitrine, taille, hanches, pointure) : taille conseillée pièce par pièce d'après le tableau des tailles françaises (`js/mensurations.js`), alertes de longueur selon la hauteur, et silhouette aux proportions de la personne habillée de la tenue (`js/mannequin.js`). Aucune photo.
 - Données gardées sur l'appareil uniquement (localStorage), bouton « Effacer mes données ».
 
 ## Sources de produits
