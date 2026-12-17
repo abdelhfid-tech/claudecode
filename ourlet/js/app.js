@@ -5,6 +5,7 @@ import { analyserCouleurs } from './couleurs.js';
 import { PROFILS, COUVERTURES, OCCASIONS, pieceAcceptable } from './regles.js';
 import { svgPiece } from './formes.js';
 import { lienSortant } from './affiliation.js';
+import { BOUTIQUES, boutiqueDe, estFavorite, normaliserDomaine, lienTunnel } from './boutiques.js';
 import * as stockage from './stockage.js';
 import { CHAMPS, tailleConseillee, alerteLongueur, mesuresCompletes } from './mensurations.js';
 import { svgMannequin } from './mannequin.js';
@@ -21,6 +22,7 @@ const etat = {
   produits: [],
   sources: [],
   mode: 'demo',
+  serveur: false,
   tenues: [],
   tenueOuverte: null,
   recherche: { q: '', categorie: '', promo: false, max: 0 },
@@ -93,6 +95,9 @@ function carteTenue(t, grande = false) {
 
 const NOMS_SOURCES = { dealabs: 'Dealabs', 'google-shopping': 'Google Shopping', amazon: 'Amazon', aliexpress: 'AliExpress' };
 const estReel = x => x.source && x.source !== 'demo';
+const favorite = x => estFavorite(x, etat.prefs.boutiques);
+// Sortie vers le site : toujours un produit précis, toujours par le tunnel, dans un nouvel onglet.
+const lienProduit = (p, origine) => lienTunnel(p.url, { produit: p.id, origine, serveur: etat.serveur });
 
 function carteProduit(p) {
   const r = pct(p);
@@ -102,7 +107,7 @@ function carteProduit(p) {
     </div>
     <button class="lien" style="padding:0;text-align:left;text-decoration:none;color:inherit" data-action="produit" data-id="${esc(p.id)}">${esc(p.nom)}</button>
     <span><strong>${euros(p.prix)}</strong>${p.prixAvant ? `<span class="barre">${euros(p.prixAvant)}</span>` : ''}</span>
-    <span class="meta">${esc(p.enseigne)}${p.source && p.source !== 'demo' ? ` · via ${esc(NOMS_SOURCES[p.source] ?? p.source)}` : ''}</span>
+    <span class="meta">${favorite(p) ? '<span class="fav-boutique" title="Une de tes boutiques">✦</span> ' : ''}${esc(p.enseigne)}${p.source && p.source !== 'demo' ? ` · via ${esc(NOMS_SOURCES[p.source] ?? p.source)}` : ''}</span>
     <span class="meta">${esc(livraisonCourte(p))}</span>
   </div>`;
 }
@@ -113,10 +118,10 @@ function vueAccueil() {
   const p = etat.prefs;
   const promos = etat.produits
     .filter(x => x.prixAvant && pieceAcceptable(x, p.couverture) && pieceLivrable(x, p) && x.styles?.includes(p.profil))
-    .sort((a, b) => pct(b) - pct(a)).slice(0, 8);
+    .sort((a, b) => (favorite(b) - favorite(a)) || pct(b) - pct(a)).slice(0, 8);
   const reels = etat.produits
     .filter(x => estReel(x) && pieceAcceptable(x, p.couverture) && pieceLivrable(x, p))
-    .sort((a, b) => String(b.majLe ?? '').localeCompare(String(a.majLe ?? ''))).slice(0, 8);
+    .sort((a, b) => (favorite(b) - favorite(a)) || String(b.majLe ?? '').localeCompare(String(a.majLe ?? ''))).slice(0, 8);
   const bonjour = p.prenom ? `Bonjour ${esc(p.prenom)} · ` : '';
   return `
   <section class="une">
@@ -273,7 +278,7 @@ function resultats() {
     (!r.promo || x.prixAvant) &&
     (!q || `${x.nom} ${x.couleur.nom} ${x.matiere ?? ''} ${x.enseigne}`.toLowerCase().includes(q)));
   // Les vrais produits d'abord, puis les plus grosses économies.
-  liste.sort((a, b) => (estReel(b) - estReel(a)) || (economie(b) - economie(a)));
+  liste.sort((a, b) => (favorite(b) - favorite(a)) || (estReel(b) - estReel(a)) || (economie(b) - economie(a)));
   return `<p class="demo">${liste.length} pièce${liste.length > 1 ? 's' : ''} compatible${liste.length > 1 ? 's' : ''} avec le niveau « ${esc(COUVERTURES.find(c => c.id === p.couverture).nom)} »</p>
     <div class="grille-produits" style="margin-top:12px">${liste.map(carteProduit).join('')}</div>`;
 }
@@ -314,6 +319,14 @@ function vueProfil() {
     <fieldset><legend>Neuf ou occasion ?</legend><div class="choix">
       ${ETATS.map(x => `<label><input type="radio" name="etatProduit" id="etat-${x.id}" value="${x.id}" ${(p.etatProduit ?? 'tous') === x.id ? 'checked' : ''}><strong>${x.nom}</strong></label>`).join('')}
     </div></fieldset>
+    <fieldset><legend>Tes boutiques préférées</legend>
+      <p class="demo">Leurs pièces passent en premier dans tes tenues et tes recherches. Ourlet ne te demande jamais tes identifiants : un produit s'ouvre dans un nouvel onglet, où tu es déjà connectée.</p>
+      <div class="puces">
+      ${BOUTIQUES.map(b => `<label class="puce"><input type="checkbox" name="boutique" value="${b.domaine}" ${p.boutiques.includes(b.domaine) ? 'checked' : ''}> ${esc(b.nom)}</label>`).join('')}
+      ${p.boutiques.filter(d => !BOUTIQUES.some(b => b.domaine === d)).map(d => `<label class="puce"><input type="checkbox" name="boutique" value="${esc(d)}" checked> ${esc(boutiqueDe(d).nom)}</label>`).join('')}
+      </div>
+      <div class="ligne" style="gap:8px"><input type="text" id="autre-boutique" placeholder="Autre site, ex. maboutique.fr" aria-label="Ajouter un site" autocomplete="off"><button type="button" class="bouton second" data-action="ajouter-boutique">Ajouter</button></div>
+    </fieldset>
     <fieldset><legend>Livraison</legend>
       <p class="demo">Reçue en combien de temps ?</p>
       <div class="choix">
@@ -386,7 +399,8 @@ function ouvrirFeuille(html) {
 }
 
 function feuilleProduit(p) {
-  const { href, affilie } = lienSortant(p);
+  const { affilie } = lienSortant(p);
+  const href = lienProduit(p, 'produit');
   ouvrirFeuille(`
     <div class="scene" style="min-height:180px">${visuel(p, 90)}</div>
     <h2 id="feuille-titre" style="font:600 26px/1.1 var(--titre)">${esc(p.nom)}</h2>
@@ -396,7 +410,7 @@ function feuilleProduit(p) {
     ${blocTaille(p)}
     ${p.livraison?.options?.length && p.livraison.options.some(o => o.prix != null || o.max) ? `<div class="colonne" style="gap:4px"><strong>Livraison</strong>${p.livraison.options.map(o => `<span class="meta">${esc(nomMode(o.mode))} : ${o.prix == null ? 'prix à vérifier' : o.prix === 0 ? 'offerte' : euros(o.prix)}${o.max ? ` · ${esc(texteDelai(o.min, o.max))}` : ''}</span>`).join('')}${p.livraison.gratuitDes ? `<span class="meta">Offerte dès ${euros(p.livraison.gratuitDes)} d'achat chez ${esc(p.enseigne)}</span>` : ''}</div>` : '<p class="meta">Livraison : conditions à voir sur le site du vendeur.</p>'}
     ${p.confiance != null && p.confiance < 0.7 ? '<p class="meta">Longueur ou manches devinées depuis le titre : vérifie sur la fiche de l\'enseigne.</p>' : ''}
-    ${href ? `<a class="bouton" href="${esc(href)}" target="_blank" rel="noopener sponsored">Voir chez ${esc(p.enseigne)}</a>${affilie ? '<p class="note">Lien affilié, sans surcoût pour toi.</p>' : ''}`
+    ${href ? `<a class="bouton" href="${esc(href)}" target="_blank" rel="noopener sponsored">Voir chez ${esc(p.enseigne)}</a><p class="note">S'ouvre dans un nouvel onglet : tu y retrouves ton compte si tu es déjà connectée, et Ourlet reste ouvert ici.${affilie ? ' Lien affilié, sans surcoût pour toi.' : ''}</p>`
       : '<p class="vide">Produit de démonstration : le lien vers l\'enseigne arrivera avec les sources réelles.</p>'}`);
 }
 
@@ -419,7 +433,7 @@ function feuilleAchat() {
   const t = etat.tenueOuverte;
   ouvrirFeuille(`<h2 id="feuille-titre">Les pièces de « ${esc(t.nom)} »</h2>
     ${t.pieces.map(p => {
-      const { href } = lienSortant(p);
+      const href = lienProduit(p, 'tenue');
       return `<div class="piece"><div class="mini">${visuel(p, 42)}</div><div class="infos"><strong style="font-weight:500">${esc(p.nom)}</strong><span class="meta">${euros(p.prix)} · ${esc(p.enseigne)}</span></div>
         ${href ? `<a class="lien" href="${esc(href)}" target="_blank" rel="noopener sponsored">Ouvrir</a>` : '<span class="meta">Démo</span>'}</div>`;
     }).join('')}
@@ -475,6 +489,13 @@ document.addEventListener('click', e => {
   else if (a === 'promo') { etat.recherche.promo = !etat.recherche.promo; majRecherche(); }
   else if (a === 'voir-promos') { etat.recherche = { q: '', categorie: '', promo: true, max: 0 }; }
   else if (a === 'voir-reels') { etat.recherche = { q: '', categorie: '', promo: false, max: 0 }; }
+  else if (a === 'ajouter-boutique') {
+    const champ = $('#autre-boutique'), d = normaliserDomaine(champ.value);
+    if (!d) { toast('Écris l\'adresse du site, par exemple maboutique.fr'); return; }
+    if (!p.boutiques.includes(d)) p.boutiques = [...p.boutiques, d].slice(0, 20);
+    sauver(); recalculer(); afficher(); toast(`${boutiqueDe(d).nom} ajoutée à tes boutiques`);
+    document.querySelector('#autre-boutique')?.scrollIntoView({ block: 'center' });
+  }
   else if (a === 'eviter') {
     const h = el.dataset.hex;
     p.couleursEvitees = p.couleursEvitees.includes(h) ? p.couleursEvitees.filter(x => x !== h) : [...p.couleursEvitees, h];
@@ -515,6 +536,10 @@ document.addEventListener('change', e => {
     if (!modes.length) { t.checked = true; toast('Garde au moins un mode de livraison'); return; }
     etat.prefs.livraison = { ...etat.prefs.livraison, modes }; sauver(); recalculer();
   }
+  if (t.name === 'boutique') {
+    etat.prefs.boutiques = [...document.querySelectorAll('input[name=boutique]:checked')].map(x => x.value);
+    sauver(); recalculer();
+  }
   if (t.id === 'frais-inclus') { etat.prefs.livraison = { ...etat.prefs.livraison, fraisInclus: t.checked }; sauver(); recalculer(); }
   if (['profil', 'couverture', 'occasion'].includes(t.name)) {
     etat.prefs[t.name] = t.value;
@@ -534,6 +559,10 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'form-profil') { etat.prefs.accueilVu = true; sauver(); recalculer(); aller('accueil'); }
 });
 
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'autre-boutique') { e.preventDefault(); document.querySelector('[data-action=ajouter-boutique]')?.click(); }
+});
+
 feuille.addEventListener('click', e => { if (e.target === feuille) feuille.close(); });
 addEventListener('hashchange', afficher);
 
@@ -542,7 +571,7 @@ async function demarrer(donnees = {}) {
   if (donnees.recherche) etat.recherche = donnees.recherche;
   // Envie de seconde main : on le demande aussi aux sources réelles.
   const r = await chargerProduits(etat.prefs.etatProduit === 'occasion' ? { requete: 'robe longue femme occasion' } : {});
-  Object.assign(etat, { produits: r.produits, sources: r.sources, mode: r.mode });
+  Object.assign(etat, { produits: r.produits, sources: r.sources, mode: r.mode, serveur: r.serveur });
   recalculer();
   afficher();
 }

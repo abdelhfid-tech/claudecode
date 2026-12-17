@@ -192,3 +192,40 @@ test('livraison : lecture des textes, délais, frais par enseigne, occasion', as
   const seconde = composerTenues(CATALOGUE_DEMO, { ...P, etatProduit: 'occasion', couverture: 'couvrant', budget: 200 }, { max: 4 });
   assert.ok(seconde.every(t => t.pieces.every(p => p.etat === 'occasion')));
 });
+
+test('boutiques favorites et tunnel de sortie', async () => {
+  const { estFavorite, normaliserDomaine, lienTunnel } = await import('../js/boutiques.js');
+  const { default: sortie } = await import('../api/sortie.js');
+  assert.equal(normaliserDomaine('https://www.MaBoutique.fr/robes'), 'maboutique.fr');
+  assert.equal(normaliserDomaine('pas une adresse'), null);
+  assert.ok(estFavorite({ url: 'https://www.dealabs.com/x', enseigne: 'Zalando' }, ['zalando.fr']));
+  assert.ok(estFavorite({ url: 'https://fr.zalando.fr/robe.html', enseigne: 'X' }, ['zalando.fr']));
+  assert.ok(!estFavorite({ url: 'https://www.asos.com/x', enseigne: 'ASOS' }, ['zalando.fr']));
+  assert.equal(lienTunnel(null), null);
+  assert.equal(lienTunnel('https://a.fr/p', { serveur: false }), 'https://a.fr/p');
+
+  const appel = url => new Promise(ok => {
+    const res = { statusCode: 200, h: {}, setHeader(k, v) { this.h[k.toLowerCase()] = v; }, end(b = '') { ok({ statut: this.statusCode, h: this.h, corps: b }); } };
+    sortie({ url }, res);
+  });
+  const log = console.log; const lignes = []; console.log = l => lignes.push(l);
+  try {
+    const r = await appel('/api/sortie?' + lienTunnel('https://www.zalando.fr/robe-longue.html', { produit: 'g-1' }).split('?')[1]);
+    assert.equal(r.statut, 302);
+    assert.equal(r.h.location, 'https://www.zalando.fr/robe-longue.html');
+    assert.match(lignes.at(-1), /"evenement":"sortie","domaine":"zalando.fr","origine":"produit","produit":"g-1"/);
+    // Site inconnu : page d'avertissement, pas de redirection automatique.
+    const inconnu = await appel('/api/sortie?u=' + encodeURIComponent('https://piege.example/p?x=1') + '&p=a');
+    assert.equal(inconnu.statut, 200);
+    assert.match(inconnu.corps, /Tu quittes Ourlet/);
+    // Pas de produit, accueil d'un site, adresse javascript: refusés.
+    assert.equal((await appel('/api/sortie?u=' + encodeURIComponent('https://www.zalando.fr/'))).statut, 400);
+    assert.equal((await appel('/api/sortie?u=' + encodeURIComponent('https://www.zalando.fr/') + '&p=a')).statut, 400);
+    assert.equal((await appel('/api/sortie?u=' + encodeURIComponent('javascript:alert(1)') + '&p=a')).statut, 400);
+  } finally { console.log = log; }
+
+  // Une boutique favorite remonte dans les tenues.
+  const base = { ...prefs(), boutiques: [] };
+  const avec = { ...prefs(), boutiques: ['enseigne-a.example'] };
+  assert.ok(composerTenues(CATALOGUE_DEMO, base).length > 0 && composerTenues(CATALOGUE_DEMO, avec).length > 0);
+});

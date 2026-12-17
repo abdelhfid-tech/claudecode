@@ -15,6 +15,8 @@ produits en promotion, et renvoie vers les enseignes par des liens affiliés.
 - Livraison (`js/livraison.js`) : délai souhaité (peu importe, 2 jours, 4 jours, une semaine), modes acceptés (domicile, point relais, retrait en magasin, express), frais de port comptés ou non dans le budget. Chaque tenue affiche ses frais (un envoi par enseigne, seuil de gratuité compris) et une date d'arrivée estimée en jours ouvrés. Sources réelles : lu depuis le champ `delivery` de Google Shopping et le titre des bons plans Dealabs ; « à vérifier » quand la source ne dit rien.
 - Neuf ou occasion : choix dans le profil, pièces de seconde main dans la démo (Enseigne F), détection « occasion, seconde main, vintage, reconditionné » sur les sources réelles. La styliste comprend aussi « d'occasion » et « pour samedi ».
 - Décor « Mille et une nuits » : motif zellige en étoiles à huit branches, frise bleu nuit et or, arches au-dessus des tenues. Pas de symbole religieux.
+- Boutiques préférées (`js/boutiques.js`) : l'utilisatrice coche ses enseignes ou ajoute un site ; leurs pièces passent devant dans les tenues et la recherche. Pas de raccourcis vers les sites et aucun identifiant stocké : on sort seulement depuis un produit, dans un nouvel onglet où elle est déjà connectée.
+- Tunnel de sortie (`api/sortie.js`) : chaque clic vers un site passe par `/api/sortie`, qui ajoute le lien affilié s'il existe (`js/affiliation.js`), compte le clic dans les journaux Vercel (site, origine, produit ; rien sur la personne) et redirige. Refuse les liens sans produit et les accueils de site. Page d'avertissement pour les sites inconnus.
 - Données gardées sur l'appareil uniquement (localStorage), bouton « Effacer mes données ».
 
 ## Styliste virtuelle

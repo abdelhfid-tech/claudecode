@@ -3,6 +3,7 @@
 
 import { analyserCouleurs } from './couleurs.js';
 import { pieceLivrable, livraisonTenue } from './livraison.js';
+import { estFavorite } from './boutiques.js';
 import { pieceAcceptable, tenueConforme, adequationStyle, PROFILS } from './regles.js';
 
 const COUCHES = ['gilet', 'manteau', 'kimono'];
@@ -37,7 +38,7 @@ export function composerTenues(catalogue, prefs, { max = 12 } = {}) {
     // On garde les pièces les plus adaptées pour limiter l'explosion combinatoire.
     parEmplacement[e] = candidats
       .filter(p => accepte(e, p))
-      .sort((a, b) => adequationStyle(b, profil.id, prefs.occasion) - adequationStyle(a, profil.id, prefs.occasion) || economie(b) - economie(a))
+      .sort((a, b) => (estFavorite(b, prefs.boutiques) - estFavorite(a, prefs.boutiques)) * 0.2 + adequationStyle(b, profil.id, prefs.occasion) - adequationStyle(a, profil.id, prefs.occasion) || economie(b) - economie(a))
       .slice(0, 14);
   }
 
@@ -70,8 +71,10 @@ export function evaluerTenue(pieces, prefs, profil = PROFILS.find(p => p.id === 
   // Couleurs demandées (à la styliste) : petit bonus si la tenue en contient une.
   const voulues = new Set((prefs.couleursPreferees ?? []).map(h => h.toUpperCase()));
   const bonusVoulues = voulues.size && pieces.some(p => voulues.has(p.couleur.hex.toUpperCase())) ? 0.15 : 0;
+  // Boutiques préférées : jusqu'à +0,1 quand toutes les pièces en viennent.
+  const bonusBoutiques = (prefs.boutiques?.length ? pieces.filter(p => estFavorite(p, prefs.boutiques)).length / pieces.length : 0) * 0.1;
   const note =
-    bonusVoulues +
+    bonusVoulues + bonusBoutiques +
     couleurs.note * 0.5 +
     style * 0.3 +
     ratioPromo * 0.2 -

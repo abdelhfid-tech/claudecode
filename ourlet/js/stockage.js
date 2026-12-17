@@ -12,6 +12,7 @@ export const PREFS_DEFAUT = {
   couleursEvitees: [],
   foulard: 'cou',
   couleursPreferees: [],
+  boutiques: [],                    // domaines des boutiques préférées (classement seulement)
   etatProduit: 'tous',              // tous | neuf | occasion
   livraison: { modes: ['domicile', 'relais', 'magasin', 'express'], delaiMax: 0, fraisInclus: true },
   mesures: { hauteur: null, poitrine: null, taille: null, hanches: null, pointure: null },

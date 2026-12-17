@@ -6,6 +6,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import produits from '../api/produits.js';
 import styliste from '../api/styliste.js';
+import sortie from '../api/sortie.js';
 
 const racine = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml' };
@@ -15,6 +16,7 @@ createServer(async (req, res) => {
   const chemin = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (chemin === '/api/produits') return produits(req, res);
   if (chemin === '/api/styliste') return styliste(req, res);
+  if (chemin === '/api/sortie') return sortie(req, res);
   const relatif = normalize(chemin === '/' ? 'index.html' : chemin.slice(1));
   if (!PUBLICS.some(p => relatif === p || relatif.startsWith(p))) { res.statusCode = 404; return res.end('Introuvable'); }
   try {

@@ -14,12 +14,13 @@ export async function chargerProduits({ requete = 'robe longue femme', signal } 
     const produits = data.produits.length >= 40 ? data.produits : [...data.produits, ...CATALOGUE_DEMO];
     const sources = produits === data.produits ? data.sources
       : [...data.sources, { id: 'demo', nom: 'Catalogue de démonstration', etat: 'actif', nombre: CATALOGUE_DEMO.length }];
-    return { produits, sources, mode: produits === data.produits ? 'serveur' : 'demo' };
+    return { produits, sources, mode: produits === data.produits ? 'serveur' : 'demo', serveur: true };
   } catch {
     return {
       produits: CATALOGUE_DEMO,
       sources: [{ id: 'demo', nom: 'Catalogue de démonstration', etat: 'actif', nombre: CATALOGUE_DEMO.length }],
       mode: 'demo',
+      serveur: false,
     };
   }
 }
