@@ -62,6 +62,8 @@ const TRANSPARENT = mots('transparente?|résille|tulle|mesh|dentelle ajourée');
 const FENTE = mots('fendue?|fente');
 const DECOLLETE = /décolleté|dos nu|col v plongeant|cut[- ]?out/;
 
+const HORS_CIBLE = mots('hommes?|garçons?|enfants?|bébés?|fille(?:tte)?s?|junior');
+
 export function normaliserProduit(brut) {
   const texte = `${brut.titre} ${brut.description ?? ''}`.toLowerCase();
   const titre = brut.titre.toLowerCase();
@@ -69,6 +71,8 @@ export function normaliserProduit(brut) {
   const titreLongueur = titre.replace(/manches?\s+[^\s,]+/g, '');
   const t = TYPES.find(([mot]) => titre.includes(mot)) ?? TYPES.find(([mot]) => texte.includes(mot));
   if (!t) return null; // hors mode : on ignore
+  // Articles pour hommes ou enfants : hors cible (sauf s'ils sont aussi dits « femme » ou « mixte »).
+  if (HORS_CIBLE.test(titre) && !/femmes?|mixte|unisexe/.test(titre)) return null;
   const [, type, categorie, longueurDefaut, manchesDefaut] = t;
 
   let longueur = longueurDefaut;
