@@ -1,0 +1,61 @@
+# Ourlet, MVP web
+
+Web app de mode pudique et élégante : la personne choisit un style, un niveau de couverture,
+un budget et une occasion ; Ourlet compose des tenues aux couleurs accordées à partir de
+produits en promotion, et renvoie vers les enseignes par des liens affiliés.
+
+## Ce qui marche aujourd'hui
+
+- Profil de style (sobre, pudique, élégant, décontracté, coloré), sans aucune référence religieuse.
+- Deux niveaux de couverture, appliqués à la tenue entière (un gilet long à manches longues couvre un haut à manches courtes, un legging demande un haut qui couvre les cuisses…).
+- Composition de tenues sous budget, notées sur l'accord de couleurs (règle 60/30/10, camaïeu, complémentaires, neutres), le style et les promos.
+- Fiche tenue : pourquoi les couleurs vont ensemble, jauge du budget, bouton « Changer » pour remplacer une pièce.
+- Recherche filtrée par catégorie et promo, favoris, couleurs à éviter.
+- Données gardées sur l'appareil uniquement (localStorage), bouton « Effacer mes données ».
+
+## Sources de produits
+
+| Source | État | Ce qu'il faut |
+| --- | --- | --- |
+| Catalogue de démo | actif | rien (produits et enseignes fictifs) |
+| Google Shopping | prêt, en attente de clé | une clé [SerpApi](https://serpapi.com) dans `SERPAPI_KEY` (Google n'a pas d'API publique de recherche produits) |
+| Dealabs | prêt, à vérifier au déploiement | rien ; flux RSS réglable dans `DEALABS_RSS` |
+| Amazon | prévu | clés de l'API produits d'Amazon Partenaires (ouverte après les premières ventes) |
+| AliExpress | prévu | clés AliExpress Portals |
+
+Les produits réels passent par `js/extraction.js`, qui devine catégorie, longueur, manches, coupe,
+couleur et transparence depuis le titre. Quand un attribut est deviné, la fiche produit invite à vérifier.
+
+Tous les liens sortants passent par `js/affiliation.js` : il suffit d'y renseigner l'identifiant
+Awin et les programmes rejoints (ou le tag Amazon) pour que les liens deviennent affiliés.
+
+## Lancer en local
+
+```bash
+cd ourlet
+cp .env.example .env   # puis remplir les clés disponibles
+npm start              # http://localhost:3000
+npm test
+```
+
+Sans serveur (page ouverte telle quelle), l'app utilise le catalogue de démo.
+
+## Déployer
+
+Le dossier `ourlet/` se déploie tel quel sur Vercel : `api/produits.js` devient la fonction
+`/api/produits`, le reste est servi en statique. Les clés vont dans les variables d'environnement du projet Vercel.
+
+## Organisation
+
+```
+index.html, css/, js/      l'app (modules ES, sans étape de build)
+js/regles.js               profils, niveaux de couverture
+js/couleurs.js             accords de couleurs
+js/tenues.js               composition et remplacement de pièces
+js/extraction.js           produit brut → produit normalisé
+js/affiliation.js          liens sortants et affiliation
+api/produits.js            point d'entrée serveur
+serveur/agregateur.js      appel des sources en parallèle, cache
+serveur/sources/           un fichier par source
+tests/                     tests du moteur (node --test)
+```

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ourlet</title>
+<meta name="claude:search" content="Ourlet est une web app de mode pudique et élégante : on choisit un profil de style, un niveau de couverture et un budget, et l'app compose des tenues aux couleurs accordées à partir de produits en promotion. Écrans accueil, recherche, fiche tenue et favoris, sur fond lin avec des touches prune. Styliste virtuelle, composeur de tenues, modest fashion.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="#accueil">Ourlet</a>
+  <nav class="onglets" aria-label="Navigation principale">
+    <a href="#accueil" data-vue="accueil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Accueil</a>
+    <a href="#chercher" data-vue="chercher"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Chercher</a>
+    <a href="#favoris" data-vue="favoris"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>Favoris</a>
+    <a href="#profil" data-vue="profil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profil</a>
+  </nav>
+</header>
+<main id="vue" aria-live="polite">
+  <p class="sous-titre">Chargement des tenues…</p>
+</main>
+<dialog id="feuille" aria-labelledby="feuille-titre"></dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

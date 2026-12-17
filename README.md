@@ -10,6 +10,10 @@ pas à pas les bonnes pratiques de travail sur GitHub.
 - Automatiser les vérifications avec GitHub Actions
 - Sécuriser le dépôt : protection de branche, Dependabot, détection de secrets
 
+## Application Ourlet
+
+Le MVP web de l'app de mode pudique vit dans [`ourlet/`](ourlet/README.md).
+
 ## Démarrage
 
 ```bash

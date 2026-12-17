@@ -1,0 +1,12 @@
+{
+  "name": "ourlet",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Web app de mode pudique et élégante : tenues accordées, budget et promos (MVP).",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env serveur/local.js",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

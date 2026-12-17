@@ -1,0 +1,382 @@
+// Interface d'Ourlet : vues accueil, chercher, fiche tenue, favoris et profil.
+import { chargerProduits } from './sources.js';
+import { composerTenues, evaluerTenue, alternatives, economie } from './tenues.js';
+import { analyserCouleurs } from './couleurs.js';
+import { PROFILS, COUVERTURES, OCCASIONS, pieceAcceptable } from './regles.js';
+import { svgPiece } from './formes.js';
+import { lienSortant } from './affiliation.js';
+import * as stockage from './stockage.js';
+
+const $ = s => document.querySelector(s);
+const vue = $('#vue');
+const feuille = $('#feuille');
+const claude = window.claude?.hot; // présent seulement quand la page est vue dans Claude
+
+const etat = {
+  prefs: stockage.lire(),
+  produits: [],
+  sources: [],
+  mode: 'demo',
+  tenues: [],
+  tenueOuverte: null,
+  recherche: { q: '', categorie: '', promo: false, max: 0 },
+};
+
+// ——— Outils d'affichage ———
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const euros = n => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+const pct = p => (p.prixAvant ? Math.round((1 - p.prix / p.prixAvant) * 100) : 0);
+const visuel = (p, l = 60) => p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : svgPiece(p, l);
+const COEUR = plein => `<svg width="22" height="22" viewBox="0 0 24 24" fill="${plein ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>`;
+const ETIQ_CAT = { robe: 'Robes', haut: 'Hauts', bas: 'Bas', gilet: 'Gilets', manteau: 'Manteaux', kimono: 'Kimonos', accessoire: 'Accessoires', chaussures: 'Chaussures' };
+const libelleProfil = () => PROFILS.find(p => p.id === etat.prefs.profil)?.nom ?? '';
+const favTenue = id => etat.prefs.favoris.tenues.some(t => t.id === id);
+const favProduit = id => etat.prefs.favoris.produits.includes(id);
+
+function attributs(p) {
+  const l = [];
+  if (p.longueur) l.push({ cheville: 'Chevilles', mollet: 'Mollet', genou: 'Genou', cuisse: 'Mi-cuisse', hanche: 'Hanches' }[p.longueur]);
+  if (p.manches) l.push(`manches ${p.manches}`);
+  if (p.coupe) l.push({ ample: 'ample', droite: 'droite', ajustee: 'ajustée' }[p.coupe]);
+  if (p.matiere) l.push(p.matiere);
+  return l.join(' · ') || 'Accessoire';
+}
+
+function sauver() { stockage.ecrire(etat.prefs); }
+function recalculer() { etat.tenues = composerTenues(etat.produits, etat.prefs, { max: 12 }); }
+
+function toast(texte) {
+  document.querySelector('.toast')?.remove();
+  const t = Object.assign(document.createElement('div'), { className: 'toast', role: 'status', textContent: texte });
+  document.body.append(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+// ——— Composants ———
+function carteTenue(t, grande = false) {
+  return `<button class="carte" data-action="ouvrir-tenue" data-id="${esc(t.id)}">
+    <div class="scene">${t.pieces.map(p => visuel(p, grande ? 90 : 64)).join('')}</div>
+    <div class="ligne">
+      <div><h3 class="nom-tenue">${esc(t.nom)}</h3><p class="meta">${esc(t.pieces.map(p => p.nom).join(', '))}</p></div>
+      <p class="prix">${euros(t.total)}</p>
+    </div>
+    <div class="ligne" style="align-items:center;flex-wrap:wrap">
+      <div class="pastilles">${t.couleurs.repartition.map(c => `<span class="pastille" style="background:${esc(c.hex)}" title="${esc(c.nom)}"></span>`).join('')}<span>${esc(t.couleurs.accord)}</span></div>
+      ${t.economie ? `<span class="eco">−${euros(t.economie)} de promos</span>` : ''}
+    </div>
+  </button>`;
+}
+
+function carteProduit(p) {
+  const r = pct(p);
+  return `<div class="produit">
+    <div class="vignette">${visuel(p, 56)}${r ? `<span class="badge">−${r} %</span>` : ''}
+      <button class="coeur" data-action="fav-produit" data-id="${esc(p.id)}" aria-label="${favProduit(p.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}" aria-pressed="${favProduit(p.id)}">${COEUR(favProduit(p.id))}</button>
+    </div>
+    <button class="lien" style="padding:0;text-align:left;text-decoration:none;color:inherit" data-action="produit" data-id="${esc(p.id)}">${esc(p.nom)}</button>
+    <span><strong>${euros(p.prix)}</strong>${p.prixAvant ? `<span class="barre">${euros(p.prixAvant)}</span>` : ''}</span>
+    <span class="meta">${esc(p.enseigne)}</span>
+  </div>`;
+}
+
+// ——— Vues ———
+function vueAccueil() {
+  const [une, ...autres] = etat.tenues;
+  const p = etat.prefs;
+  const promos = etat.produits
+    .filter(x => x.prixAvant && pieceAcceptable(x, p.couverture) && x.styles?.includes(p.profil))
+    .sort((a, b) => pct(b) - pct(a)).slice(0, 8);
+  const bonjour = p.prenom ? `Bonjour ${esc(p.prenom)} · ` : '';
+  return `
+  <section class="une">
+    <div class="colonne">
+      <p class="sous-titre">${bonjour}profil ${esc(libelleProfil())} · ${esc(COUVERTURES.find(c => c.id === p.couverture).nom.toLowerCase())} · ${euros(p.budget)}</p>
+      <h1>Ta tenue du jour</h1>
+      ${une ? carteTenue(une, true) : `<div class="vide">Aucune tenue ne tient dans ${euros(p.budget)} avec ces réglages. Augmente le budget ou change d'occasion dans <a href="#profil">ton profil</a>.</div>`}
+    </div>
+    <div class="colonne">
+      <div class="entete-section"><h2>Promos pour ton style</h2><a class="lien" href="#chercher" data-action="voir-promos">Tout voir</a></div>
+      <div class="grille-produits">${promos.map(carteProduit).join('') || '<p class="demo">Pas de promo en ce moment pour ce profil.</p>'}</div>
+    </div>
+  </section>
+  ${autres.length ? `<section class="colonne"><h2>D'autres idées dans ton budget</h2><div class="grille">${autres.map(t => carteTenue(t)).join('')}</div></section>` : ''}
+  ${piedDePage()}`;
+}
+
+function vueTenue() {
+  const t = etat.tenueOuverte;
+  if (!t) { location.hash = 'accueil'; return ''; }
+  const p = etat.prefs;
+  const part = Math.min(100, Math.round((t.total / p.budget) * 100));
+  const fav = favTenue(t.id);
+  return `
+  <div class="ligne"><button class="retour" data-action="retour" aria-label="Retour">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="coeur" style="position:static;color:var(--prune)" data-action="fav-tenue" aria-pressed="${fav}" aria-label="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}">${COEUR(fav)}</button></div>
+  <section class="fiche">
+    <div class="scene">${t.pieces.map(x => visuel(x, 96)).join('')}</div>
+    <div class="colonne">
+      <h1>${esc(t.nom)}</h1>
+      <p class="sous-titre">Profil ${esc(libelleProfil())} · ${esc(COUVERTURES.find(c => c.id === p.couverture).detail.toLowerCase())}</p>
+      <div class="carte">
+        <h2>Pourquoi ces couleurs vont ensemble</h2>
+        <div class="bandes">${t.couleurs.repartition.map(c => `<div style="flex:${c.part};background:${esc(c.hex)}" title="${esc(c.nom)} ${c.part} %"></div>`).join('')}</div>
+        <p>${esc(t.couleurs.explication)}</p>
+        <p class="meta">Accord : ${esc(t.couleurs.accord)} · note couleurs ${Math.round(t.couleurs.note * 100)}/100</p>
+      </div>
+      <div class="colonne" style="gap:8px">
+        <div class="ligne"><h2>Total de la tenue</h2><span><strong>${euros(t.total)}</strong> sur ${euros(p.budget)}</span></div>
+        <div class="jauge"><div style="width:${part}%"></div></div>
+        ${t.economie ? `<p class="eco">Tu économises ${euros(t.economie)} grâce aux promos du moment</p>` : ''}
+      </div>
+      ${t.pieces.map((x, i) => `<div class="piece">
+        <div class="mini">${visuel(x, 42)}</div>
+        <div class="infos"><strong style="font-weight:500">${esc(x.nom)}</strong><span class="meta">${esc(attributs(x))}</span>
+          <span><strong>${euros(x.prix)}</strong>${x.prixAvant ? `<span class="barre">${euros(x.prixAvant)}</span>` : ''} <span class="meta">· ${esc(x.enseigne)}</span></span></div>
+        <button class="lien" data-action="changer" data-index="${i}">Changer</button>
+      </div>`).join('')}
+      <button class="bouton" data-action="acheter">Voir les ${t.pieces.length} pièces chez les enseignes</button>
+      <p class="note">Liens affiliés : Ourlet touche une commission, sans surcoût pour toi. Prix indicatifs, vérifiés au clic.</p>
+    </div>
+  </section>`;
+}
+
+function vueChercher() {
+  const r = etat.recherche;
+  return `
+  <h1>Chercher</h1>
+  <form class="colonne" id="form-recherche" role="search">
+    <input type="search" id="q" placeholder="Robe longue, gilet, sable…" value="${esc(r.q)}" aria-label="Rechercher une pièce">
+    <div class="puces" role="group" aria-label="Catégorie">
+      ${['', ...Object.keys(ETIQ_CAT)].map(c => `<button type="button" class="puce" data-action="categorie" data-cat="${c}" aria-pressed="${r.categorie === c}">${c ? ETIQ_CAT[c] : 'Tout'}</button>`).join('')}
+      <button type="button" class="puce" data-action="promo" aria-pressed="${r.promo}">En promo</button>
+    </div>
+  </form>
+  <div id="resultats">${resultats()}</div>`;
+}
+
+function resultats() {
+  const r = etat.recherche, p = etat.prefs;
+  const q = r.q.trim().toLowerCase();
+  const liste = etat.produits.filter(x =>
+    pieceAcceptable(x, p.couverture) &&
+    (!r.categorie || x.categorie === r.categorie) &&
+    (!r.promo || x.prixAvant) &&
+    (!q || `${x.nom} ${x.couleur.nom} ${x.matiere ?? ''} ${x.enseigne}`.toLowerCase().includes(q)));
+  liste.sort((a, b) => economie(b) - economie(a));
+  return `<p class="demo">${liste.length} pièce${liste.length > 1 ? 's' : ''} compatible${liste.length > 1 ? 's' : ''} avec le niveau « ${esc(COUVERTURES.find(c => c.id === p.couverture).nom)} »</p>
+    <div class="grille-produits" style="margin-top:12px">${liste.map(carteProduit).join('')}</div>`;
+}
+
+function vueFavoris() {
+  const tenues = etat.prefs.favoris.tenues.map(f => tenueDepuisIds(f.ids)).filter(Boolean);
+  const produits = etat.prefs.favoris.produits.map(id => etat.produits.find(p => p.id === id)).filter(Boolean);
+  return `
+  <h1>Favoris</h1>
+  <section class="colonne"><h2>Tenues</h2>
+    ${tenues.length ? `<div class="grille">${tenues.map(t => carteTenue(t)).join('')}</div>` : '<div class="vide">Touche le cœur d\'une tenue pour la retrouver ici.</div>'}</section>
+  <section class="colonne"><h2>Pièces</h2>
+    ${produits.length ? `<div class="grille-produits">${produits.map(carteProduit).join('')}</div>` : '<div class="vide">Aucune pièce enregistrée pour l\'instant.</div>'}</section>`;
+}
+
+function vueProfil() {
+  const p = etat.prefs;
+  const premiere = !p.accueilVu;
+  const nuances = [...new Map(etat.produits.map(x => [x.couleur.hex.toUpperCase(), x.couleur])).values()].slice(0, 30);
+  return `
+  <div class="colonne">
+    <h1>${premiere ? 'Bienvenue sur Ourlet' : 'Ton profil'}</h1>
+    <p class="sous-titre">${premiere ? 'Trois choix et Ourlet compose des tenues élégantes, couvrantes et dans ton budget.' : 'Chaque réglage recalcule tes tenues.'} Tes choix restent sur cet appareil.</p>
+  </div>
+  <form class="formulaire" id="form-profil">
+    <label class="colonne" style="gap:6px"><strong>Ton prénom (facultatif)</strong><input type="text" id="prenom" value="${esc(p.prenom)}" autocomplete="given-name"></label>
+    <fieldset><legend>Ton style</legend><div class="choix">
+      ${PROFILS.map(x => `<label><input type="radio" name="profil" id="profil-${x.id}" value="${x.id}" ${p.profil === x.id ? 'checked' : ''}><strong>${x.nom}</strong><span>${x.resume}</span></label>`).join('')}
+    </div></fieldset>
+    <fieldset><legend>Niveau de couverture</legend><div class="choix">
+      ${COUVERTURES.map(x => `<label><input type="radio" name="couverture" id="couv-${x.id}" value="${x.id}" ${p.couverture === x.id ? 'checked' : ''}><strong>${x.nom}</strong><span>${x.detail}</span></label>`).join('')}
+    </div></fieldset>
+    <fieldset><legend>Budget par tenue : <span id="budget-val">${euros(p.budget)}</span></legend>
+      <input type="range" id="budget" min="40" max="300" step="10" value="${p.budget}" aria-describedby="budget-val"></fieldset>
+    <fieldset><legend>Pour quelle occasion ?</legend><div class="choix">
+      ${OCCASIONS.map(x => `<label><input type="radio" name="occasion" id="occ-${x.id}" value="${x.id}" ${p.occasion === x.id ? 'checked' : ''}><strong>${x.nom}</strong></label>`).join('')}
+    </div></fieldset>
+    <fieldset><legend>Couleurs que tu ne portes pas</legend><div class="puces">
+      ${nuances.map(c => `<button type="button" class="puce" data-action="eviter" data-hex="${esc(c.hex)}" aria-pressed="${p.couleursEvitees.includes(c.hex)}"><span class="pastille" style="background:${esc(c.hex)}"></span>${esc(c.nom)}</button>`).join('')}
+    </div></fieldset>
+    <button class="bouton" type="submit">Voir mes tenues</button>
+  </form>
+  ${piedDePage(true)}`;
+}
+
+function piedDePage(details = false) {
+  const s = etat.sources.map(x => `${esc(x.nom)} : ${esc(x.etat)}${x.nombre != null ? ` (${x.nombre})` : ''}`).join(' · ');
+  return `<footer>
+    ${etat.mode === 'demo' ? '<p>Catalogue de démonstration : produits et enseignes fictifs, prix d\'exemple.</p>' : ''}
+    ${details ? `<p>Sources : ${s}</p><p>Ourlet ne demande ni photo ni information personnelle sensible. <button class="lien" data-action="effacer">Effacer mes données</button></p>` : ''}
+  </footer>`;
+}
+
+// ——— Tenues : reconstruction et favoris ———
+function tenueDepuisIds(ids) {
+  const pieces = ids.map(id => etat.produits.find(p => p.id === id));
+  if (pieces.some(p => !p)) return null;
+  return evaluerTenue(pieces, etat.prefs) ?? {
+    id: ids.join('+'), pieces,
+    total: pieces.reduce((s, p) => s + p.prix, 0),
+    economie: pieces.reduce((s, p) => s + economie(p), 0),
+    couleurs: analyserCouleurs(pieces),
+    nom: pieces.map(p => p.couleur.nom).slice(0, 2).join(' et '),
+  };
+}
+
+function trouverTenue(id) {
+  return etat.tenues.find(t => t.id === id) ?? (etat.tenueOuverte?.id === id ? etat.tenueOuverte : null) ?? tenueDepuisIds(id.split('+'));
+}
+
+// ——— Feuilles (dialogues) ———
+function ouvrirFeuille(html) {
+  feuille.innerHTML = `<div class="colonne">${html}<button class="bouton second" data-action="fermer">Fermer</button></div>`;
+  feuille.showModal();
+}
+
+function feuilleProduit(p) {
+  const { href, affilie } = lienSortant(p);
+  ouvrirFeuille(`
+    <div class="scene" style="min-height:180px">${visuel(p, 90)}</div>
+    <h2 id="feuille-titre" style="font:600 26px/1.1 var(--titre)">${esc(p.nom)}</h2>
+    <p class="meta">${esc(attributs(p))} · ${esc(p.couleur.nom)}</p>
+    <p><strong>${euros(p.prix)}</strong>${p.prixAvant ? `<span class="barre">${euros(p.prixAvant)}</span> <span class="eco">−${pct(p)} %</span>` : ''} · ${esc(p.enseigne)}</p>
+    ${p.confiance != null && p.confiance < 0.7 ? '<p class="meta">Longueur ou manches devinées depuis le titre : vérifie sur la fiche de l\'enseigne.</p>' : ''}
+    ${href ? `<a class="bouton" href="${esc(href)}" target="_blank" rel="noopener sponsored">Voir chez ${esc(p.enseigne)}</a>${affilie ? '<p class="note">Lien affilié, sans surcoût pour toi.</p>' : ''}`
+      : '<p class="vide">Produit de démonstration : le lien vers l\'enseigne arrivera avec les sources réelles.</p>'}`);
+}
+
+function feuilleAlternatives(index) {
+  const t = etat.tenueOuverte;
+  const alts = alternatives(t, index, etat.produits, etat.prefs);
+  ouvrirFeuille(`
+    <h2 id="feuille-titre">Remplacer « ${esc(t.pieces[index].nom)} »</h2>
+    ${alts.length ? alts.map((a, i) => {
+      const x = a.pieces[index], d = a.total - t.total;
+      return `<button class="piece" style="border:0;text-align:left;color:inherit" data-action="remplacer" data-alt="${i}" data-index="${index}">
+        <div class="mini">${visuel(x, 42)}</div>
+        <div class="infos"><strong style="font-weight:500">${esc(x.nom)}</strong><span class="meta">${esc(a.couleurs.accord)} · ${esc(x.enseigne)}</span>
+        <span><strong>${euros(x.prix)}</strong> <span class="meta">(${d >= 0 ? '+' : '−'}${euros(Math.abs(d))} sur la tenue)</span></span></div></button>`;
+    }).join('') : '<p class="vide">Aucune autre pièce ne garde la tenue dans le budget et le niveau de couverture.</p>'}`);
+  feuille._alts = alts;
+}
+
+function feuilleAchat() {
+  const t = etat.tenueOuverte;
+  ouvrirFeuille(`<h2 id="feuille-titre">Les pièces de « ${esc(t.nom)} »</h2>
+    ${t.pieces.map(p => {
+      const { href } = lienSortant(p);
+      return `<div class="piece"><div class="mini">${visuel(p, 42)}</div><div class="infos"><strong style="font-weight:500">${esc(p.nom)}</strong><span class="meta">${euros(p.prix)} · ${esc(p.enseigne)}</span></div>
+        ${href ? `<a class="lien" href="${esc(href)}" target="_blank" rel="noopener sponsored">Ouvrir</a>` : '<span class="meta">Démo</span>'}</div>`;
+    }).join('')}
+    <p class="note">Liens affiliés : Ourlet touche une commission, sans surcoût pour toi.</p>`);
+}
+
+// ——— Routage ———
+const VUES = { accueil: vueAccueil, tenue: vueTenue, chercher: vueChercher, favoris: vueFavoris, profil: vueProfil };
+
+function afficher() {
+  let nom = location.hash.slice(1);
+  if (!etat.prefs.accueilVu && nom !== 'profil') nom = 'profil';
+  if (!VUES[nom]) nom = 'accueil';
+  vue.innerHTML = VUES[nom]();
+  const actif = nom === 'tenue' ? 'accueil' : nom;
+  document.querySelectorAll('nav.onglets a').forEach(a => {
+    if (a.dataset.vue === actif) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  window.scrollTo({ top: 0 });
+}
+
+function aller(nom) {
+  if (location.hash.slice(1) === nom) afficher(); else location.hash = nom;
+}
+
+// ——— Événements ———
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const a = el.dataset.action;
+  const p = etat.prefs;
+  if (a === 'ouvrir-tenue') { etat.tenueOuverte = trouverTenue(el.dataset.id); aller('tenue'); }
+  else if (a === 'retour') history.length > 1 ? history.back() : aller('accueil');
+  else if (a === 'fav-tenue') {
+    const t = etat.tenueOuverte;
+    p.favoris.tenues = favTenue(t.id) ? p.favoris.tenues.filter(f => f.id !== t.id) : [...p.favoris.tenues, { id: t.id, ids: t.pieces.map(x => x.id) }];
+    sauver(); afficher(); toast(favTenue(t.id) ? 'Tenue ajoutée aux favoris' : 'Tenue retirée des favoris');
+  }
+  else if (a === 'fav-produit') {
+    const id = el.dataset.id;
+    p.favoris.produits = favProduit(id) ? p.favoris.produits.filter(x => x !== id) : [...p.favoris.produits, id];
+    sauver();
+    el.setAttribute('aria-pressed', favProduit(id)); el.innerHTML = COEUR(favProduit(id));
+    el.setAttribute('aria-label', favProduit(id) ? 'Retirer des favoris' : 'Ajouter aux favoris');
+  }
+  else if (a === 'produit') feuilleProduit(etat.produits.find(x => x.id === el.dataset.id));
+  else if (a === 'changer') feuilleAlternatives(+el.dataset.index);
+  else if (a === 'remplacer') { etat.tenueOuverte = feuille._alts[+el.dataset.alt]; feuille.close(); afficher(); }
+  else if (a === 'acheter') feuilleAchat();
+  else if (a === 'fermer') feuille.close();
+  else if (a === 'categorie') { etat.recherche.categorie = el.dataset.cat; majRecherche(); }
+  else if (a === 'promo') { etat.recherche.promo = !etat.recherche.promo; majRecherche(); }
+  else if (a === 'voir-promos') { etat.recherche = { q: '', categorie: '', promo: true, max: 0 }; }
+  else if (a === 'eviter') {
+    const h = el.dataset.hex;
+    p.couleursEvitees = p.couleursEvitees.includes(h) ? p.couleursEvitees.filter(x => x !== h) : [...p.couleursEvitees, h];
+    el.setAttribute('aria-pressed', p.couleursEvitees.includes(h)); sauver(); recalculer();
+  }
+  else if (a === 'effacer') {
+    stockage.effacer(); etat.prefs = stockage.lire(); recalculer(); afficher(); toast('Tes données ont été effacées de cet appareil');
+  }
+});
+
+function majRecherche() {
+  document.querySelectorAll('[data-action=categorie]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === etat.recherche.categorie));
+  document.querySelector('[data-action=promo]')?.setAttribute('aria-pressed', etat.recherche.promo);
+  $('#resultats').innerHTML = resultats();
+  claude?.snapshot?.(() => ({ recherche: etat.recherche }));
+}
+
+document.addEventListener('input', e => {
+  const p = etat.prefs, t = e.target;
+  if (t.id === 'q') { etat.recherche.q = t.value; majRecherche(); }
+  else if (t.id === 'prenom') { p.prenom = t.value.slice(0, 40); sauver(); }
+  else if (t.id === 'budget') { p.budget = +t.value; $('#budget-val').textContent = euros(p.budget); sauver(); }
+});
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (['profil', 'couverture', 'occasion'].includes(t.name)) {
+    etat.prefs[t.name] = t.value;
+    if (t.name === 'profil') {
+      // Le profil propose un niveau de couverture par défaut, que l'on peut ensuite changer.
+      etat.prefs.couverture = PROFILS.find(x => x.id === t.value).couverture;
+      document.getElementById(`couv-${etat.prefs.couverture}`).checked = true;
+    }
+    sauver(); recalculer();
+  }
+  if (t.id === 'budget') recalculer();
+});
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'form-profil') { etat.prefs.accueilVu = true; sauver(); recalculer(); aller('accueil'); }
+});
+
+feuille.addEventListener('click', e => { if (e.target === feuille) feuille.close(); });
+addEventListener('hashchange', afficher);
+
+// ——— Démarrage ———
+async function demarrer(donnees = {}) {
+  if (donnees.recherche) etat.recherche = donnees.recherche;
+  const r = await chargerProduits();
+  Object.assign(etat, { produits: r.produits, sources: r.sources, mode: r.mode });
+  recalculer();
+  afficher();
+}
+claude?.ready ? claude.ready(demarrer) : demarrer(claude?.data ?? {});
