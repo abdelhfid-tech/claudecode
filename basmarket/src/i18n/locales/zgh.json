@@ -54,7 +54,31 @@
     "acces_refuse": "ⴰⴽⵛⵛⵓⵎ ⵢⵜⵜⵓⴳⴷⵍ.",
     "code_invalide": "ⴰⵏⴰⵎⴰⵍ ⵓⵔ ⵉⵚⵃⵉ.",
     "interrupteur_inconnu": "ⴰⵙⵏⴼⵍ ⵓⵔ ⵉⵜⵜⵡⴰⵙⵙⵏ.",
-    "nom_invalide": "ⴰⵙⵓⵜⵔ ⵓⵔ ⵉⵚⵃⵉ."
+    "nom_invalide": "ⴰⵙⵓⵜⵔ ⵓⵔ ⵉⵚⵃⵉ.",
+    "telephone_invalide": "ⵓⵟⵟⵓⵏ ⴰⴷ ⵓⵔ ⵉⵚⵃⵉⵃ.",
+    "courriel_invalide": "ⵜⴰⵏⵙⴰ ⴰⴷ ⵓⵔ ⵜⵚⵃⵉⵃ.",
+    "connexion_requise": "ⴽⵛⵎ ⴰⴷ ⵜⴽⵎⵎⵍⴷ.",
+    "compte_inconnu": "ⴰⵎⵉⴹⴰⵏ ⵓⵔ ⵉⵜⵜⵡⴰⵙⵙⵏ.",
+    "demande_deja_faite": "ⵜⵙⵙⵓⵜⵔⴷ ⵢⴰⴷ.",
+    "type_vendeur_invalide": "ⴼⵔⵏ ⴰⵏⴰⵡ ⵏ ⵓⵎⵣⵣⵏⵣ.",
+    "nom_atelier_invalide": "ⵉⵙⵎ ⵉⵇⵇⴰⵏ ⴰⴷ ⵉⵍⵉ ⵙⴳ 2 ⴰⵔ 60 ⵏ ⵉⵙⴽⴽⵉⵍⵏ.",
+    "texte_trop_long": "ⴰⴹⵕⵉⵚ ⴰⴷ ⵉⵖⵣⵣⵉⴼ ⴱⴰⵀⵔⴰ.",
+    "metier_requis": "ⵎⵍ ⵜⴰⵥⵓⵕⵉ ⵏⵏⴽ.",
+    "souk_requis": "ⵎⵍ ⵙⵙⵓⵇ ⵏⵖ ⴰⴷⵔⴱ ⵏⵏⴽ.",
+    "mode_vente_invalide": "ⴼⵔⵏ ⵢⴰⵜ ⵜⵖⴰⵔⴰⵙⵜ ⵏ ⵡⴰⵣⵣⵏⵣ.",
+    "mode_vente_interdit_particulier": "ⴰⵢⵏⴰⵡⵏ ⵓⵔ ⵉⵣⵣⵏⵣ ⵙ ⵜⵓⵜⵜⵔⴰ.",
+    "vendeur_inconnu": "ⵓⵔ ⵜⵍⵍⵉ ⵜⵙⴷⵡⴰⵡⵜ.",
+    "demande_non_modifiable": "ⵜⴰⵙⴷⵡⴰⵡⵜ ⵏⵏⴽ ⵜⵜⵓⵙⵏⵇⴷ : ⵎⵢⴰⵡⴰⴹ ⴷ ⵜⵔⴰⴱⴱⵓⵜ.",
+    "vendeur_en_attente": "ⵜⴰⵙⴷⵡⴰⵡⵜ ⵏⵏⴽ ⴳ ⵓⵔⴰⵊⵓ : ⵓⵔ ⵜⵣⵎⵔⴷ ⴰⴷ ⵜⵙⵙⵓⴼⵖⴷ ⴽⵔⴰ.",
+    "vendeur_suspendu": "ⵜⴰⵙⴷⵡⴰⵡⵜ ⵏⵏⴽ ⵜⵜⵓⵃⴱⵙ : ⵓⵔ ⵜⵣⵎⵔⴷ ⴰⴷ ⵜⵙⵙⵓⴼⵖⴷ ⴽⵔⴰ.",
+    "statut_invalide": "ⴰⴷⴷⴰⴷ ⵓⵔ ⵉⵚⵃⵉⵃ.",
+    "motif_requis": "ⵎⵍ ⴰⵙⵔⴰⴳ.",
+    "role_sur_soi_interdit": "ⵓⵍⴰ ⵢⴰⵏ ⵓⵔ ⵉⵣⵎⵔ ⴰⴷ ⵉⵙⵏⴼⵍ ⵉⵎⴽⴰⵏⵏ ⵏⵏⵙ.",
+    "role_invalide": "ⴰⵎⴽⴰⵏ ⵓⵔ ⵉⵜⵜⵡⴰⵙⵙⵏ.",
+    "role_acheteur_permanent": "ⴰⵎⴽⴰⵏ ⵏ ⵓⵎⵙⵖⴰ ⵓⵔ ⵉⵜⵜⵓⴽⴽⴰⵙ.",
+    "profil_inconnu": "ⵓⵔ ⵉⵍⵍⵉ ⵓⵎⴰⵖⵏⵓ.",
+    "nom_affiche_invalide": "ⵉⵙⵎ ⵓⵔ ⵉⵇⵇⵉⵏ ⴰⴷ ⵉⵣⵔⵢ 60 ⵏ ⵉⵙⴽⴽⵉⵍⵏ.",
+    "langue_invalide": "ⵜⵓⵜⵍⴰⵢⵜ ⵓⵔ ⵜⵜⵡⴰⵙⵙⵏ."
   },
   "actions": {
     "reessayer": "ⴰⵍⵙ",
@@ -63,5 +87,154 @@
     "annuler": "ⵙⵔ",
     "valider": "ⵙⵙⵖⵜ",
     "retour": "ⴰⵖⵓⵍ"
+  },
+  "comptes": {
+    "entete": {
+      "connexion": "ⴰⴽⵛⵛⵓⵎ",
+      "mon_compte": "ⴰⵎⵉⴹⴰⵏ ⵉⵏⵓ"
+    },
+    "connexion": {
+      "titre": "ⴽⵛⵎ",
+      "intro": "ⵙ ⵓⵟⵟⵓⵏ ⵏ ⵜⵉⵍⵉⴼⵓⵏ ⵏⵏⴽ : ⴰⴷ ⴰⴽ ⵏⴰⵣⵏ ⴽⵓⴷ ⵙ SMS. ⵓⵔ ⵜⵔⵉⴷ ⴰⵡⴰⵍ ⵏ ⵓⵣⵔⴰⵢ.",
+      "telephone": "ⵓⵟⵟⵓⵏ ⵏ ⵜⵉⵍⵉⴼⵓⵏ ⵏⵏⴽ",
+      "indicatif": "ⴰⴽⵓⴷ ⵏ ⵜⵎⵓⵔⵜ",
+      "aide_telephone": "ⵎⴰⵙⵍⴰ 06 12 34 56 78. +212 ⵉⵜⵜⵓⴼⵔⵏ ⵢⴰⴷ.",
+      "courriel": "ⵜⴰⵏⵙⴰ ⵏⵏⴽ ⵏ ⵉⵎⴰⵢⵍ",
+      "recevoir_code": "ⴰⵡⵉ ⴰⴽⵓⴷ ⵉⵏⵓ",
+      "code_envoye": "ⵉⵜⵜⵓⵣⵏ ⵓⴽⵓⴷ ⵖⵔ",
+      "modifier": "ⵙⵏⴼⵍ",
+      "code_demo": "ⴰⵙⴽⴰⵏ : ⵓⵔ ⵉⵜⵜⵓⵣⵏ ⴽⵔⴰ ⵏ SMS. ⴰⴽⵓⴷ ⵏⵏⴽ :",
+      "remplir": "ⵄⵎⵎⵔ",
+      "code": "ⴰⴽⵓⴷ ⵏ 6 ⵉⵎⴹⴰⵏ",
+      "se_connecter": "ⴽⵛⵎ",
+      "renvoyer": "ⴰⵍⵙ ⴰⵣⴰⵏ ⵏ ⵓⴽⵓⴷ",
+      "renvoyer_dans": "ⴰⵍⵙ ⴰⵣⴰⵏ ⵏ ⵓⴽⵓⴷ ⴷⴳ {{secondes}} ⵜⵙⵉⵏⵜ",
+      "par_courriel": "ⵓⵔ ⵖⵓⵔⴽ ⵜⵉⵍⵉⴼⵓⵏ ? ⴰⵡⵉ ⴰⴽⵓⴷ ⵙ ⵉⵎⴰⵢⵍ",
+      "par_telephone": "ⴰⵖⵓⵍ ⵖⵔ ⵓⴽⵛⵛⵓⵎ ⵙ ⵜⵉⵍⵉⴼⵓⵏ",
+      "donnees": "ⵓⵟⵟⵓⵏ ⵏⵏⴽ ⵉⵜⵜⵓⵙⵎⵔⴰⵙ ⵖⴰⵙ ⵉ ⵓⴽⵛⵛⵓⵎ ⴷ ⵓⴹⴼⴰⵕ ⵏ ⵜⵓⵜⵜⵔⵉⵡⵉⵏ. ⵓⵔ ⵉⵜⵜⵓⵙⴽⴰⵏ ⴰⴱⴷⴰ ⵉ ⵢⴰⴹⵏ."
+    },
+    "fictifs": {
+      "titre": "ⵉⵎⵉⴹⴰⵏⵏ ⵉⵎⵙⵜⵔⵓⵏ (ⴰⵙⴽⴰⵏ)",
+      "explication": "ⴼⵔⵏ ⴰⵎⵉⴹⴰⵏ ⴰⴷ ⵜⵔⵎⵎ ⵜⴰⵙⵏⵙⵙⵓⵎⵜ ⵙ ⵓⵎⴽⴰⵏ ⴰⴷ. ⵎⴰⵕⵕⴰ ⵎⵉⴷⴷⵏ ⴰⴷ ⵜⵜⵓⵙⵏⴼⵍⵏ.",
+      "equipe": "ⵜⴰⵔⴰⴱⴱⵓⵜ BASMA HOME",
+      "vendeurs": "ⵉⵎⵣⵣⵏⵣⵏ",
+      "acheteurs": "ⵉⵎⵙⵖⴰⵏ",
+      "actuel": "ⵢⵓⵛⴽⴰ"
+    },
+    "roles": {
+      "acheteur": "ⴰⵎⵙⵖⴰ",
+      "vendeur": "ⴰⵎⵣⵣⵏⵣ",
+      "administrateur": "ⴰⵏⵙⴱⴰⴷⵓ",
+      "moderateur": "ⴰⵎⵙⵓⴷⵙ",
+      "coursier": "ⴰⵎⵙⵡⵡⴹ"
+    },
+    "statuts": {
+      "en_attente": "ⴰⵔⴰⵊⵓ ⵏ ⵓⵙⵏⵇⴷ",
+      "verifie": "ⵜⴰⵙⴷⵡⴰⵡⵜ ⵉⵜⵜⵓⵙⵏⵇⴷⵏ",
+      "suspendu": "ⵉⵜⵜⵓⵃⴱⵙ"
+    },
+    "types": {
+      "artisan": {
+        "titre": "ⴰⵏⴰⵥⵓⵕ",
+        "description": "ⵜⵙⴽⴰⵔⴷ ⵜⵉⴼⵔⴷⵉⵙⵉⵏ ⵏⵏⴽ ⴳ ⵜⵙⴷⵡⴰⵡⵜ ⵏⵏⴽ."
+      },
+      "commercant": {
+        "titre": "ⴰⵎⵙⵏⴰⵣ",
+        "description": "ⵖⵓⵔⴽ ⵜⴰⵃⴰⵏⵓⵜ ⵏⵖ ⴱⴰⵣⴰⵔ."
+      },
+      "particulier": {
+        "titre": "ⴰⵢⵏⴰⵡⵏ",
+        "description": "ⵜⵣⵣⵏⵣⴷ ⵜⵉⵖⴰⵡⵙⵉⵡⵉⵏ ⵉⵜⵜⵓⵙⵎⵔⴰⵙⵏ ⵏⵏⴽ."
+      }
+    },
+    "modes": {
+      "en_stock": {
+        "titre": "ⵜⵉⴼⵔⴷⵉⵙⵉⵏ ⵉⵡⵊⴷⵏ",
+        "description": "ⵜⵜⵓⵙⴽⴰⵔⵏⵜ, ⵍⵍⴰⵏⵜ ⵖⵉⵍⴰⴷ."
+      },
+      "sur_commande": {
+        "titre": "ⵙ ⵜⵓⵜⵜⵔⴰ",
+        "description": "ⵜⵜⵓⵙⴽⴰⵔⵏⵜ ⵉ ⵓⵎⵙⵖⴰ, ⵙ ⵜⵉⵣⵉ."
+      }
+    },
+    "metiers": {
+      "dinandier": "ⴰⵏⵃⵃⴰⵙ",
+      "maroquinier": "ⴰⵎⵙⴽⴰⵔ ⵏ ⵉⵍⵎ",
+      "tanneur": "ⴰⴷⴱⴱⴰⵖ",
+      "ebeniste": "ⴰⵏⵊⵊⴰⵔ (ⴰⵔⵣ)",
+      "potier": "ⴰⴼⵅⵅⴰⵔ",
+      "zelligeur": "ⴰⵣⵍⵍⴰⵢⵊⵉ",
+      "tisserand": "ⴰⵎⵥⵟⴰ",
+      "brodeur": "ⴰⵟⵕⵕⴰⵣ",
+      "babouchier": "ⴰⴱⵍⴰⵖⵉ",
+      "bijoutier": "ⴰⵙⵓⵖⴰⵢ",
+      "decoration": "ⴰⵙⵖⵓⴷⵓ ⴷ ⵜⴰⵥⵓⵕⵉ",
+      "bazar": "ⴱⴰⵣⴰⵔ ⵏ ⵜⵥⵓⵕⵉ"
+    },
+    "compte": {
+      "sans_nom": "ⴰⵎⵉⴹⴰⵏ ⵏⵏⴽ",
+      "roles": "ⵉⵎⴽⴰⵏⵏ ⵏⵏⴽ",
+      "telephone_prive": "ⵓⵟⵟⵓⵏ ⵏⵏⴽ ⵉⵜⵜⵡⴰⵥⵕ ⵖⴰⵙ ⵙⵔⴽ ⴷ ⵜⵔⴰⴱⴱⵓⵜ BASMA HOME.",
+      "mon_atelier": "ⵜⴰⵙⴷⵡⴰⵡⵜ ⵉⵏⵓ",
+      "voir": "ⵥⵕ",
+      "pas_vendeur": "ⵖⵓⵔⴽ ⵜⴰⵥⵓⵕⵉ, ⵜⴰⵃⴰⵏⵓⵜ ⵏⵖ ⵜⵉⵖⴰⵡⵙⵉⵡⵉⵏ ⵉ ⵡⴰⵣⵣⵏⵣ ?",
+      "deconnexion": "ⴼⴼⵖ",
+      "mon_profil": "ⴰⵎⴰⵖⵏⵓ ⵉⵏⵓ",
+      "nom_affiche": "ⵉⵙⵎ ⵏⵏⴽ",
+      "langue": "ⵜⵓⵜⵍⴰⵢⵜ ⵉⵜⵜⵓⵙⵜⴰⵢⵏ",
+      "enregistre": "ⵉⵜⵜⵓⵃⴹⴰ."
+    },
+    "vendre": {
+      "devenir": "ⴳ ⴰⵎⵣⵣⵏⵣ",
+      "se_connecter": "ⴽⵛⵎ ⴰⴷ ⵜⴱⴷⴷⵓⴷ",
+      "accroche": "ⵣⵣⵏⵣ ⵜⵉⴼⵔⴷⵉⵙⵉⵏ ⵏⵏⴽ ⴳ Basmarket",
+      "sous_titre": "ⵙⴽⵏ ⵜⴰⵥⵓⵕⵉ ⵏⵏⴽ ⵉ ⵜⵎⴷⵉⵏⵜ ⴰⴽⴽ.",
+      "atout_vitrine_titre": "ⵜⴰⵙⵓⴽⵏⵜ ⵏⵏⴽ ⴳ ⵓⵥⴹⴰ",
+      "atout_vitrine_texte": "ⵜⵉⴼⵔⴷⵉⵙⵉⵏ ⵏⵏⴽ ⵜⵜⵓⵙⴽⴰⵏⵜ ⵙ ⵜⵓⵜⵍⴰⵢⵜ ⵏ ⴽⵓ ⴰⵎⵙⵖⴰ.",
+      "atout_livraison_titre": "BASMA HOME ⴰⴷ ⵉⵙⵡⵓⴷⴷⵓ ⵎⴰ ⵢⵓⵢⵙⵏ",
+      "atout_livraison_texte": "ⵏⵣⵣⵏⵣ, ⵏⵙⵙⵓⴼⵓⵖ ⵜⴰⵡⵔⵉⵇⵜ, ⵏⵙⵡⵡⴹ, ⵙ ⵏⵔⴰⵔ ⴰⵙⵙⴰⵢ ⵓⵔ ⵉⵍⵍⵉ ⴳⵉⵙ ⵓⵙⵎⵖⵔ.",
+      "atout_verification_titre": "ⵜⴰⵙⴷⵡⴰⵡⵜ ⵉⵜⵜⵓⵙⵏⵇⴷⵏ",
+      "atout_verification_texte": "ⵜⴰⵔⴰⴱⴱⵓⵜ ⵜⵙⵏⵇⴰⴷ ⴽⵓ ⴰⵎⵣⵣⵏⵣ ⵇⴱⵍ ⴰⵣⵣⵏⵣ ⴰⵎⵣⵡⴰⵔⵓ.",
+      "formulaire": "ⴰⵙⵓⵜⵔ ⵏ ⵡⴰⴷ ⵜⴳⴷ ⴰⵎⵣⵣⵏⵣ",
+      "progression": "ⵜⵉⴼⴼⵓⵔⴰ ⵏ ⵓⵙⵓⵜⵔ",
+      "etape_type": "ⵏⴽⴽ ⴷ",
+      "etape_atelier": "ⵜⴰⵙⴷⵡⴰⵡⵜ ⵏⵏⴽ",
+      "etape_verifier": "ⵙⵏⵇⴷ ⴷ ⴰⵣⵏ",
+      "question_type": "ⵜⵣⵣⵏⵣⴷ ⵣⵓⵏⴷ…",
+      "titre_atelier": "ⵜⴰⵙⴷⵡⴰⵡⵜ ⵏⵖ ⵜⴰⵃⴰⵏⵓⵜ ⵏⵏⴽ",
+      "titre_vitrine": "ⵜⴰⵙⵓⴽⵏⵜ ⵏⵏⴽ",
+      "nom_atelier": "ⵉⵙⵎ ⵏ ⵜⵙⴷⵡⴰⵡⵜ ⵏⵖ ⵜⵃⴰⵏⵓⵜ",
+      "nom_vitrine": "ⵉⵙⵎ ⵏ ⵜⵙⵓⴽⵏⵜ ⵏⵏⴽ",
+      "exemple_atelier": "ⵎⴰⵙⵍⴰ : Dinanderie Benjelloun",
+      "exemple_vitrine": "ⵎⴰⵙⵍⴰ : Le grenier de Samira",
+      "metier": "ⵜⴰⵥⵓⵕⵉ",
+      "souk": "ⵙⵙⵓⵇ ⵏⵖ ⴰⴷⵔⴱ",
+      "choisir_souk": "ⴼⵔⵏ…",
+      "autre_souk": "ⵙⵙⵓⵇ ⵏⵖ ⴰⴷⵔⴱ ⵢⴰⴹⵏ",
+      "souk_libre": "ⵉⵙⵎ ⵏ ⵙⵙⵓⵇ ⵏⵖ ⵓⴷⵔⴱ",
+      "modes_vente": "ⵎⴰⵎⴽ ⴰ ⵜⵣⵣⵏⵣⴷ ?",
+      "regle_particulier": "ⴰⵢⵏⴰⵡⵏ ⵉⵣⵣⵏⵣ ⵖⴰⵙ ⵜⵉⵖⴰⵡⵙⵉⵡⵉⵏ ⵉⵜⵜⵓⵙⵎⵔⴰⵙⵏ ⵉ ⵜ ⵢⵓⴳⴰⵏ.",
+      "avant_envoi": "ⵜⴰⵔⴰⴱⴱⵓⵜ BASMA HOME ⴰⴷ ⵜⵙⵏⵇⴷ ⵜⴰⵙⴷⵡⴰⵡⵜ ⵏⵏⴽ. ⴰⵔ ⴷⵉⵏⵏ, ⵓⵔ ⵜⵣⵎⵔⴷ ⴰⴷ ⵜⵙⵙⵓⴼⵖⴷ ⴽⵔⴰ.",
+      "continuer": "ⴽⵎⵎⵍ",
+      "envoyer": "ⴰⵣⵏ ⴰⵙⵓⵜⵔ ⵉⵏⵓ",
+      "enregistrer_demande": "ⵃⴹⵓ ⴰⵙⵓⵜⵔ ⵉⵏⵓ",
+      "type": "ⴰⵏⴰⵡ ⵏ ⵓⵎⵣⵣⵏⵣ"
+    },
+    "suivi": {
+      "attente_titre": "ⴰⵙⵓⵜⵔ ⴳ ⵓⵔⴰⵊⵓ",
+      "attente_texte": "ⵜⴰⵏⵎⵎⵉⵔⵜ ! ⵜⴰⵔⴰⴱⴱⵓⵜ BASMA HOME ⴰⴷ ⵜⵙⵏⵇⴷ ⵜⴰⵙⴷⵡⴰⵡⵜ ⵏⵏⴽ.",
+      "rien_publier": "ⴰⵔ ⴷ ⵜⵜⵓⵙⵏⵇⴷ ⵜⵙⴷⵡⴰⵡⵜ ⵏⵏⴽ, ⵓⵔ ⵜⵣⵎⵔⴷ ⴰⴷ ⵜⵙⵙⵓⴼⵖⴷ ⴽⵔⴰ.",
+      "verifie_titre": "ⵜⴰⵙⴷⵡⴰⵡⵜ ⵏⵏⴽ ⵜⵜⵓⵙⵏⵇⴷ",
+      "verifie_texte": "ⵖⵉⵍⴰⴷ ⴰⴷ ⵜⵔⵏⵓⴷ ⵜⵉⴼⵔⴷⵉⵙⵉⵏ ⵏⵏⴽ ⵙⴳ ⵜⵉⵍⵉⴼⵓⵏ ⵏⵏⴽ.",
+      "suspendu_titre": "ⵜⴰⵙⴷⵡⴰⵡⵜ ⵜⵜⵓⵃⴱⵙ",
+      "motif": "ⴰⵙⵔⴰⴳ",
+      "suspendu_texte": "ⵓⵔ ⵜⵣⵎⵔⴷ ⴰⴷ ⵜⵙⵙⵓⴼⵖⴷ ⴽⵔⴰ ⵖⵉⵍⴰⴷ. ⵎⵢⴰⵡⴰⴹ ⴷ ⵜⵔⴰⴱⴱⵓⵜ BASMA HOME.",
+      "etapes": "ⵜⵉⴼⴼⵓⵔⴰ",
+      "etape_envoyee": "ⵉⵜⵜⵓⵣⵏ ⵓⵙⵓⵜⵔ",
+      "etape_verification": "ⴰⵙⵏⵇⴷ ⵙⴳ ⵜⵔⴰⴱⴱⵓⵜ",
+      "etape_publier": "ⵜⵣⵎⵔⴷ ⴰⴷ ⵜⵙⵙⵓⴼⵖⴷ ⵜⵉⴼⵔⴷⵉⵙⵉⵏ ⵏⵏⴽ",
+      "modifier": "ⵙⵏⴼⵍ ⴰⵙⵓⵜⵔ ⵉⵏⵓ",
+      "changement_equipe": "ⵉ ⵓⵙⵏⴼⵍ ⵏ ⵜⵙⴷⵡⴰⵡⵜ ⵏⵏⴽ, ⵎⵢⴰⵡⴰⴹ ⴷ ⵜⵔⴰⴱⴱⵓⵜ BASMA HOME."
+    }
   }
 }

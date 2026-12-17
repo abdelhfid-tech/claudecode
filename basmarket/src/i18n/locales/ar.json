@@ -54,7 +54,31 @@
     "acces_refuse": "الدخول مرفوض.",
     "code_invalide": "الرمز غير صحيح.",
     "interrupteur_inconnu": "مفتاح غير معروف.",
-    "nom_invalide": "طلب غير صالح."
+    "nom_invalide": "طلب غير صالح.",
+    "telephone_invalide": "يبدو أن رقم الهاتف غير صحيح.",
+    "courriel_invalide": "يبدو أن البريد الإلكتروني غير صحيح.",
+    "connexion_requise": "سجّل الدخول للمتابعة.",
+    "compte_inconnu": "حساب غير معروف.",
+    "demande_deja_faite": "لقد قدّمت طلبًا من قبل.",
+    "type_vendeur_invalide": "اختر نوع البائع.",
+    "nom_atelier_invalide": "يجب أن يتكون الاسم من 2 إلى 60 حرفًا.",
+    "texte_trop_long": "هذا النص طويل جدًا.",
+    "metier_requis": "اذكر حرفتك.",
+    "souk_requis": "اذكر سوقك أو حيّك.",
+    "mode_vente_invalide": "اختر طريقة بيع واحدة على الأقل.",
+    "mode_vente_interdit_particulier": "الفرد لا يبيع حسب الطلب.",
+    "vendeur_inconnu": "الورشة غير موجودة.",
+    "demande_non_modifiable": "ورشتك موثّقة: تواصل مع الفريق لتعديلها.",
+    "vendeur_en_attente": "ورشتك في انتظار التحقق: لا يمكنك نشر أي شيء.",
+    "vendeur_suspendu": "ورشتك موقوفة: لا يمكنك نشر أي شيء.",
+    "statut_invalide": "حالة غير صالحة.",
+    "motif_requis": "اذكر السبب.",
+    "role_sur_soi_interdit": "لا يمكن لأحد تغيير أدواره بنفسه.",
+    "role_invalide": "دور غير معروف.",
+    "role_acheteur_permanent": "دور المشتري لا يُسحب.",
+    "profil_inconnu": "الملف غير موجود.",
+    "nom_affiche_invalide": "يجب ألا يتجاوز الاسم 60 حرفًا.",
+    "langue_invalide": "لغة غير معروفة."
   },
   "actions": {
     "reessayer": "إعادة المحاولة",
@@ -63,5 +87,154 @@
     "annuler": "إلغاء",
     "valider": "تأكيد",
     "retour": "رجوع"
+  },
+  "comptes": {
+    "entete": {
+      "connexion": "الدخول",
+      "mon_compte": "حسابي"
+    },
+    "connexion": {
+      "titre": "تسجيل الدخول",
+      "intro": "برقم هاتفك: نرسل لك رمزًا عبر رسالة قصيرة. لا حاجة لكلمة مرور.",
+      "telephone": "رقم هاتفك",
+      "indicatif": "رمز البلد",
+      "aide_telephone": "مثلًا 06 12 34 56 78. الرمز ‎+212 مختار مسبقًا.",
+      "courriel": "بريدك الإلكتروني",
+      "recevoir_code": "أرسل لي الرمز",
+      "code_envoye": "أُرسل الرمز إلى",
+      "modifier": "تعديل",
+      "code_demo": "عرض تجريبي: لا تُرسل أي رسالة. رمزك هو:",
+      "remplir": "املأ",
+      "code": "رمز من 6 أرقام",
+      "se_connecter": "دخول",
+      "renvoyer": "إعادة إرسال الرمز",
+      "renvoyer_dans": "إعادة إرسال الرمز بعد {{secondes}} ثانية",
+      "par_courriel": "ليس لديك هاتف؟ استلم رمزًا عبر البريد الإلكتروني",
+      "par_telephone": "العودة إلى الدخول بالهاتف",
+      "donnees": "يُستعمل رقمك فقط لتسجيل الدخول ومتابعة طلباتك، ولا يُعرض أبدًا على الآخرين."
+    },
+    "fictifs": {
+      "titre": "حسابات وهمية (عرض تجريبي)",
+      "explication": "اختر حسابًا لتجربة التطبيق بهذا الدور. كل هؤلاء الأشخاص من نسج الخيال.",
+      "equipe": "فريق بسمة هوم",
+      "vendeurs": "البائعون",
+      "acheteurs": "المشترون",
+      "actuel": "متصل"
+    },
+    "roles": {
+      "acheteur": "مشترٍ",
+      "vendeur": "بائع",
+      "administrateur": "مدير",
+      "moderateur": "مشرف",
+      "coursier": "موزّع"
+    },
+    "statuts": {
+      "en_attente": "في انتظار التحقق",
+      "verifie": "ورشة موثّقة",
+      "suspendu": "موقوف"
+    },
+    "types": {
+      "artisan": {
+        "titre": "حرفي",
+        "description": "تصنع قطعك في ورشتك."
+      },
+      "commercant": {
+        "titre": "تاجر",
+        "description": "لديك متجر أو بازار."
+      },
+      "particulier": {
+        "titre": "فرد",
+        "description": "تبيع أشياء مستعملة تملكها."
+      }
+    },
+    "modes": {
+      "en_stock": {
+        "titre": "قطع جاهزة",
+        "description": "مصنوعة مسبقًا ومتوفرة فورًا."
+      },
+      "sur_commande": {
+        "titre": "حسب الطلب",
+        "description": "تُصنع للمشتري خلال مدة محددة."
+      }
+    },
+    "metiers": {
+      "dinandier": "نحّاس (نحاس وصفر)",
+      "maroquinier": "صانع جلد",
+      "tanneur": "دبّاغ",
+      "ebeniste": "نجّار (خشب الأرز)",
+      "potier": "فخّار (خزف)",
+      "zelligeur": "زلّايجي",
+      "tisserand": "درّاز (نسّاج)",
+      "brodeur": "طرّاز",
+      "babouchier": "بلايغي",
+      "bijoutier": "صائغ",
+      "decoration": "ديكور وصناعة تقليدية",
+      "bazar": "بازار تحف"
+    },
+    "compte": {
+      "sans_nom": "حسابك",
+      "roles": "أدوارك",
+      "telephone_prive": "رقمك مرئي لك ولفريق بسمة هوم فقط.",
+      "mon_atelier": "ورشتي",
+      "voir": "عرض",
+      "pas_vendeur": "لديك حرفة أو متجر أو أشياء للبيع؟",
+      "deconnexion": "تسجيل الخروج",
+      "mon_profil": "ملفي الشخصي",
+      "nom_affiche": "اسمك",
+      "langue": "اللغة المفضلة",
+      "enregistre": "تم الحفظ."
+    },
+    "vendre": {
+      "devenir": "كن بائعًا",
+      "se_connecter": "سجّل الدخول للبدء",
+      "accroche": "بع قطعك على بازماركت",
+      "sous_titre": "اعرض حرفتك على المدينة كلها وما وراءها.",
+      "atout_vitrine_titre": "واجهتك على الإنترنت",
+      "atout_vitrine_texte": "تُعرض قطعك بلغة كل مشترٍ.",
+      "atout_livraison_titre": "بسمة هوم تتكفل بالباقي",
+      "atout_livraison_texte": "نبيع ونحصّل ونوصل، ثم نحوّل لك المبلغ ناقص عمولة.",
+      "atout_verification_titre": "ورشة موثّقة",
+      "atout_verification_texte": "يتحقق الفريق من كل بائع قبل أول بيع: المشترون يثقون بك.",
+      "formulaire": "طلب لتصبح بائعًا",
+      "progression": "مراحل الطلب",
+      "etape_type": "من أنت",
+      "etape_atelier": "ورشتك",
+      "etape_verifier": "راجع وأرسل",
+      "question_type": "تبيع بصفتك…",
+      "titre_atelier": "ورشتك أو متجرك",
+      "titre_vitrine": "واجهتك",
+      "nom_atelier": "اسم الورشة أو المتجر",
+      "nom_vitrine": "اسم واجهتك",
+      "exemple_atelier": "مثلًا: نحاسيات بنجلون",
+      "exemple_vitrine": "مثلًا: خزانة سميرة",
+      "metier": "الحرفة",
+      "souk": "السوق أو الحي",
+      "choisir_souk": "اختر…",
+      "autre_souk": "سوق أو حي آخر",
+      "souk_libre": "اسم السوق أو الحي",
+      "modes_vente": "كيف تبيع؟",
+      "regle_particulier": "الفرد يبيع فقط أشياء مستعملة يملكها، في الفئات المفتوحة للأفراد.",
+      "avant_envoi": "سيتحقق فريق بسمة هوم من ورشتك. في الانتظار، لا يمكنك نشر أي شيء.",
+      "continuer": "متابعة",
+      "envoyer": "أرسل طلبي",
+      "enregistrer_demande": "احفظ طلبي",
+      "type": "نوع البائع"
+    },
+    "suivi": {
+      "attente_titre": "طلب في الانتظار",
+      "attente_texte": "شكرًا! سيتحقق فريق بسمة هوم من ورشتك ويتواصل معك.",
+      "rien_publier": "ما دامت ورشتك غير موثّقة، لا يمكنك نشر أي شيء.",
+      "verifie_titre": "ورشتك موثّقة",
+      "verifie_texte": "قريبًا يمكنك إضافة قطعك من هاتفك.",
+      "suspendu_titre": "ورشة موقوفة",
+      "motif": "السبب",
+      "suspendu_texte": "لا يمكنك نشر أي شيء حاليًا. تواصل مع فريق بسمة هوم.",
+      "etapes": "المراحل",
+      "etape_envoyee": "أُرسل الطلب",
+      "etape_verification": "تحقق الفريق",
+      "etape_publier": "يمكنك نشر قطعك",
+      "modifier": "تعديل طلبي",
+      "changement_equipe": "لتعديل ورشتك، تواصل مع فريق بسمة هوم."
+    }
   }
 }

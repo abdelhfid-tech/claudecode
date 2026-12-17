@@ -54,7 +54,31 @@
     "acces_refuse": "Access denied.",
     "code_invalide": "Incorrect code.",
     "interrupteur_inconnu": "Unknown switch.",
-    "nom_invalide": "Invalid request."
+    "nom_invalide": "Invalid request.",
+    "telephone_invalide": "This phone number does not look valid.",
+    "courriel_invalide": "This email address does not look valid.",
+    "connexion_requise": "Sign in to continue.",
+    "compte_inconnu": "Unknown account.",
+    "demande_deja_faite": "You have already sent a request.",
+    "type_vendeur_invalide": "Choose a seller type.",
+    "nom_atelier_invalide": "The name must be 2 to 60 characters long.",
+    "texte_trop_long": "This text is too long.",
+    "metier_requis": "Tell us your craft.",
+    "souk_requis": "Tell us your souk or neighbourhood.",
+    "mode_vente_invalide": "Choose at least one way of selling.",
+    "mode_vente_interdit_particulier": "A private seller does not sell made to order.",
+    "vendeur_inconnu": "Workshop not found.",
+    "demande_non_modifiable": "Your workshop is already verified: contact the team to change it.",
+    "vendeur_en_attente": "Your workshop is awaiting verification: you cannot publish anything.",
+    "vendeur_suspendu": "Your workshop is suspended: you cannot publish anything.",
+    "statut_invalide": "Invalid status.",
+    "motif_requis": "Give a reason.",
+    "role_sur_soi_interdit": "Nobody can change their own roles.",
+    "role_invalide": "Unknown role.",
+    "role_acheteur_permanent": "The buyer role cannot be removed.",
+    "profil_inconnu": "Profile not found.",
+    "nom_affiche_invalide": "The name must not exceed 60 characters.",
+    "langue_invalide": "Unknown language."
   },
   "actions": {
     "reessayer": "Try again",
@@ -63,5 +87,154 @@
     "annuler": "Cancel",
     "valider": "Confirm",
     "retour": "Back"
+  },
+  "comptes": {
+    "entete": {
+      "connexion": "Sign in",
+      "mon_compte": "My account"
+    },
+    "connexion": {
+      "titre": "Sign in",
+      "intro": "With your phone number: we send you a code by text message. No password to remember.",
+      "telephone": "Your phone number",
+      "indicatif": "Country code",
+      "aide_telephone": "For example 06 12 34 56 78. The +212 code is already selected.",
+      "courriel": "Your email address",
+      "recevoir_code": "Send me a code",
+      "code_envoye": "Code sent to",
+      "modifier": "Change",
+      "code_demo": "Demo: no text message is sent. Your code:",
+      "remplir": "Fill in",
+      "code": "6-digit code",
+      "se_connecter": "Sign in",
+      "renvoyer": "Resend the code",
+      "renvoyer_dans": "Resend the code in {{secondes}} s",
+      "par_courriel": "No phone? Get a code by email",
+      "par_telephone": "Back to phone sign-in",
+      "donnees": "Your number is only used to sign you in and follow your orders. It is never shown to others."
+    },
+    "fictifs": {
+      "titre": "Fictitious accounts (demo)",
+      "explication": "Pick an account to try the app with that role. All these people are made up.",
+      "equipe": "BASMA HOME team",
+      "vendeurs": "Sellers",
+      "acheteurs": "Buyers",
+      "actuel": "signed in"
+    },
+    "roles": {
+      "acheteur": "Buyer",
+      "vendeur": "Seller",
+      "administrateur": "Administrator",
+      "moderateur": "Moderator",
+      "coursier": "Courier"
+    },
+    "statuts": {
+      "en_attente": "Awaiting verification",
+      "verifie": "Verified workshop",
+      "suspendu": "Suspended"
+    },
+    "types": {
+      "artisan": {
+        "titre": "Artisan",
+        "description": "You make your pieces in your workshop."
+      },
+      "commercant": {
+        "titre": "Shopkeeper",
+        "description": "You run a shop or a bazaar."
+      },
+      "particulier": {
+        "titre": "Private seller",
+        "description": "You sell second-hand items that you own."
+      }
+    },
+    "modes": {
+      "en_stock": {
+        "titre": "Ready pieces",
+        "description": "Already made, available right away."
+      },
+      "sur_commande": {
+        "titre": "Made to order",
+        "description": "Made for the buyer, with a lead time."
+      }
+    },
+    "metiers": {
+      "dinandier": "Coppersmith (copper and brass)",
+      "maroquinier": "Leather worker",
+      "tanneur": "Tanner",
+      "ebeniste": "Cabinetmaker (cedar wood)",
+      "potier": "Potter (ceramics)",
+      "zelligeur": "Zellige craftsman",
+      "tisserand": "Weaver",
+      "brodeur": "Embroiderer",
+      "babouchier": "Babouche maker",
+      "bijoutier": "Jeweller",
+      "decoration": "Decoration and crafts",
+      "bazar": "Art bazaar"
+    },
+    "compte": {
+      "sans_nom": "Your account",
+      "roles": "Your roles",
+      "telephone_prive": "Your number is only visible to you and to the BASMA HOME team.",
+      "mon_atelier": "My workshop",
+      "voir": "View",
+      "pas_vendeur": "Do you have a craft, a shop or items to sell?",
+      "deconnexion": "Sign out",
+      "mon_profil": "My profile",
+      "nom_affiche": "Your name",
+      "langue": "Preferred language",
+      "enregistre": "Saved."
+    },
+    "vendre": {
+      "devenir": "Become a seller",
+      "se_connecter": "Sign in to get started",
+      "accroche": "Sell your pieces on Basmarket",
+      "sous_titre": "Show your craft to the whole medina, and far beyond.",
+      "atout_vitrine_titre": "Your online showcase",
+      "atout_vitrine_texte": "Your pieces are shown in each buyer's language.",
+      "atout_livraison_titre": "BASMA HOME handles the rest",
+      "atout_livraison_texte": "We sell, collect payment and deliver, then pay you the amount minus a commission.",
+      "atout_verification_titre": "A verified workshop",
+      "atout_verification_texte": "The team checks every seller before their first sale: buyers can trust you.",
+      "formulaire": "Request to become a seller",
+      "progression": "Request steps",
+      "etape_type": "You are",
+      "etape_atelier": "Your workshop",
+      "etape_verifier": "Check and send",
+      "question_type": "You sell as…",
+      "titre_atelier": "Your workshop or shop",
+      "titre_vitrine": "Your showcase",
+      "nom_atelier": "Workshop or shop name",
+      "nom_vitrine": "Showcase name",
+      "exemple_atelier": "For example: Dinanderie Benjelloun",
+      "exemple_vitrine": "For example: Samira's attic",
+      "metier": "Craft",
+      "souk": "Souk or neighbourhood",
+      "choisir_souk": "Choose…",
+      "autre_souk": "Other souk or neighbourhood",
+      "souk_libre": "Souk or neighbourhood name",
+      "modes_vente": "How do you sell?",
+      "regle_particulier": "A private seller only sells second-hand items they own, in categories open to private sellers.",
+      "avant_envoi": "The BASMA HOME team will verify your workshop. Until then, you cannot publish anything.",
+      "continuer": "Continue",
+      "envoyer": "Send my request",
+      "enregistrer_demande": "Save my request",
+      "type": "Seller type"
+    },
+    "suivi": {
+      "attente_titre": "Request pending",
+      "attente_texte": "Thank you! The BASMA HOME team will verify your workshop and contact you.",
+      "rien_publier": "Until your workshop is verified, you cannot publish anything.",
+      "verifie_titre": "Your workshop is verified",
+      "verifie_texte": "Soon you will be able to add your pieces from your phone.",
+      "suspendu_titre": "Workshop suspended",
+      "motif": "Reason",
+      "suspendu_texte": "You cannot publish anything for now. Contact the BASMA HOME team.",
+      "etapes": "Steps",
+      "etape_envoyee": "Request sent",
+      "etape_verification": "Verification by the team",
+      "etape_publier": "You can publish your pieces",
+      "modifier": "Edit my request",
+      "changement_equipe": "To change your workshop, contact the BASMA HOME team."
+    }
   }
 }

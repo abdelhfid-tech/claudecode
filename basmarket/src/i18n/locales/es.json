@@ -54,7 +54,31 @@
     "acces_refuse": "Acceso denegado.",
     "code_invalide": "Código incorrecto.",
     "interrupteur_inconnu": "Interruptor desconocido.",
-    "nom_invalide": "Solicitud no válida."
+    "nom_invalide": "Solicitud no válida.",
+    "telephone_invalide": "Este número de teléfono no parece válido.",
+    "courriel_invalide": "Este correo no parece válido.",
+    "connexion_requise": "Entra para continuar.",
+    "compte_inconnu": "Cuenta desconocida.",
+    "demande_deja_faite": "Ya has enviado una solicitud.",
+    "type_vendeur_invalide": "Elige un tipo de vendedor.",
+    "nom_atelier_invalide": "El nombre debe tener entre 2 y 60 caracteres.",
+    "texte_trop_long": "Este texto es demasiado largo.",
+    "metier_requis": "Indica tu oficio.",
+    "souk_requis": "Indica tu zoco o tu barrio.",
+    "mode_vente_invalide": "Elige al menos una forma de vender.",
+    "mode_vente_interdit_particulier": "Un particular no vende por encargo.",
+    "vendeur_inconnu": "Taller no encontrado.",
+    "demande_non_modifiable": "Tu taller ya está verificado: contacta con el equipo para modificarlo.",
+    "vendeur_en_attente": "Tu taller espera su verificación: no puedes publicar nada.",
+    "vendeur_suspendu": "Tu taller está suspendido: no puedes publicar nada.",
+    "statut_invalide": "Estado no válido.",
+    "motif_requis": "Indica un motivo.",
+    "role_sur_soi_interdit": "Nadie puede cambiar sus propios roles.",
+    "role_invalide": "Rol desconocido.",
+    "role_acheteur_permanent": "El rol de comprador no se puede quitar.",
+    "profil_inconnu": "Perfil no encontrado.",
+    "nom_affiche_invalide": "El nombre no debe superar los 60 caracteres.",
+    "langue_invalide": "Idioma desconocido."
   },
   "actions": {
     "reessayer": "Reintentar",
@@ -63,5 +87,154 @@
     "annuler": "Cancelar",
     "valider": "Confirmar",
     "retour": "Volver"
+  },
+  "comptes": {
+    "entete": {
+      "connexion": "Entrar",
+      "mon_compte": "Mi cuenta"
+    },
+    "connexion": {
+      "titre": "Iniciar sesión",
+      "intro": "Con tu número de teléfono: te enviamos un código por SMS. Sin contraseña que recordar.",
+      "telephone": "Tu número de teléfono",
+      "indicatif": "Prefijo del país",
+      "aide_telephone": "Por ejemplo 06 12 34 56 78. El prefijo +212 ya está elegido.",
+      "courriel": "Tu correo electrónico",
+      "recevoir_code": "Recibir mi código",
+      "code_envoye": "Código enviado al",
+      "modifier": "Cambiar",
+      "code_demo": "Demostración: no se envía ningún SMS. Tu código:",
+      "remplir": "Rellenar",
+      "code": "Código de 6 cifras",
+      "se_connecter": "Entrar",
+      "renvoyer": "Reenviar el código",
+      "renvoyer_dans": "Reenviar el código en {{secondes}} s",
+      "par_courriel": "¿Sin teléfono? Recibir un código por correo",
+      "par_telephone": "Volver al acceso por teléfono",
+      "donnees": "Tu número solo sirve para entrar y seguir tus pedidos. Nunca se muestra a los demás."
+    },
+    "fictifs": {
+      "titre": "Cuentas ficticias (demostración)",
+      "explication": "Elige una cuenta para probar la aplicación con ese rol. Todas estas personas son inventadas.",
+      "equipe": "Equipo BASMA HOME",
+      "vendeurs": "Vendedores",
+      "acheteurs": "Compradores",
+      "actuel": "conectado"
+    },
+    "roles": {
+      "acheteur": "Comprador",
+      "vendeur": "Vendedor",
+      "administrateur": "Administrador",
+      "moderateur": "Moderador",
+      "coursier": "Mensajero"
+    },
+    "statuts": {
+      "en_attente": "Pendiente de verificación",
+      "verifie": "Taller verificado",
+      "suspendu": "Suspendido"
+    },
+    "types": {
+      "artisan": {
+        "titre": "Artesano",
+        "description": "Fabricas tus piezas en tu taller."
+      },
+      "commercant": {
+        "titre": "Comerciante",
+        "description": "Tienes una tienda o un bazar."
+      },
+      "particulier": {
+        "titre": "Particular",
+        "description": "Vendes objetos de segunda mano que te pertenecen."
+      }
+    },
+    "modes": {
+      "en_stock": {
+        "titre": "Piezas listas",
+        "description": "Ya fabricadas, disponibles enseguida."
+      },
+      "sur_commande": {
+        "titre": "Por encargo",
+        "description": "Fabricadas para el comprador, con un plazo."
+      }
+    },
+    "metiers": {
+      "dinandier": "Calderero (cobre y latón)",
+      "maroquinier": "Marroquinero (cuero)",
+      "tanneur": "Curtidor",
+      "ebeniste": "Ebanista (madera de cedro)",
+      "potier": "Alfarero (cerámica)",
+      "zelligeur": "Artesano del zellige",
+      "tisserand": "Tejedor",
+      "brodeur": "Bordador",
+      "babouchier": "Babuchero",
+      "bijoutier": "Joyero",
+      "decoration": "Decoración y artesanía",
+      "bazar": "Bazar de arte"
+    },
+    "compte": {
+      "sans_nom": "Tu cuenta",
+      "roles": "Tus roles",
+      "telephone_prive": "Tu número solo lo ves tú y el equipo BASMA HOME.",
+      "mon_atelier": "Mi taller",
+      "voir": "Ver",
+      "pas_vendeur": "¿Tienes un oficio, una tienda u objetos para vender?",
+      "deconnexion": "Cerrar sesión",
+      "mon_profil": "Mi perfil",
+      "nom_affiche": "Tu nombre",
+      "langue": "Idioma preferido",
+      "enregistre": "Guardado."
+    },
+    "vendre": {
+      "devenir": "Hacerme vendedor",
+      "se_connecter": "Entrar para empezar",
+      "accroche": "Vende tus piezas en Basmarket",
+      "sous_titre": "Muestra tu oficio a toda la medina, y mucho más allá.",
+      "atout_vitrine_titre": "Tu escaparate en línea",
+      "atout_vitrine_texte": "Tus piezas se presentan en el idioma de cada comprador.",
+      "atout_livraison_titre": "BASMA HOME se ocupa del resto",
+      "atout_livraison_texte": "Vendemos, cobramos y entregamos, y luego te pagamos el importe menos una comisión.",
+      "atout_verification_titre": "Un taller verificado",
+      "atout_verification_texte": "El equipo verifica a cada vendedor antes de su primera venta: los compradores confían en ti.",
+      "formulaire": "Solicitud para ser vendedor",
+      "progression": "Pasos de la solicitud",
+      "etape_type": "Eres",
+      "etape_atelier": "Tu taller",
+      "etape_verifier": "Revisar y enviar",
+      "question_type": "Vendes como…",
+      "titre_atelier": "Tu taller o tu tienda",
+      "titre_vitrine": "Tu escaparate",
+      "nom_atelier": "Nombre del taller o de la tienda",
+      "nom_vitrine": "Nombre de tu escaparate",
+      "exemple_atelier": "Por ejemplo: Dinanderie Benjelloun",
+      "exemple_vitrine": "Por ejemplo: El desván de Samira",
+      "metier": "Oficio",
+      "souk": "Zoco o barrio",
+      "choisir_souk": "Elegir…",
+      "autre_souk": "Otro zoco o barrio",
+      "souk_libre": "Nombre del zoco o del barrio",
+      "modes_vente": "¿Cómo vendes?",
+      "regle_particulier": "Un particular solo vende objetos de segunda mano que le pertenecen, en las categorías abiertas a particulares.",
+      "avant_envoi": "El equipo BASMA HOME verificará tu taller. Mientras tanto, no podrás publicar nada.",
+      "continuer": "Continuar",
+      "envoyer": "Enviar mi solicitud",
+      "enregistrer_demande": "Guardar mi solicitud",
+      "type": "Tipo de vendedor"
+    },
+    "suivi": {
+      "attente_titre": "Solicitud pendiente",
+      "attente_texte": "¡Gracias! El equipo BASMA HOME verificará tu taller y te contactará.",
+      "rien_publier": "Mientras tu taller no esté verificado, no puedes publicar nada.",
+      "verifie_titre": "Tu taller está verificado",
+      "verifie_texte": "Pronto podrás subir tus piezas desde tu teléfono.",
+      "suspendu_titre": "Taller suspendido",
+      "motif": "Motivo",
+      "suspendu_texte": "Por ahora no puedes publicar nada. Contacta con el equipo BASMA HOME.",
+      "etapes": "Pasos",
+      "etape_envoyee": "Solicitud enviada",
+      "etape_verification": "Verificación por el equipo",
+      "etape_publier": "Puedes publicar tus piezas",
+      "modifier": "Modificar mi solicitud",
+      "changement_equipe": "Para modificar tu taller, contacta con el equipo BASMA HOME."
+    }
   }
 }

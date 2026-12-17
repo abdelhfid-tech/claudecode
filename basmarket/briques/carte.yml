@@ -32,3 +32,33 @@ BM-01:
 
 # Reprises de pages coquilles : Medina.tsx → BM-04 ; Couffin.tsx, Commandes.tsx → BM-05 ; Vendre.tsx → BM-02.
 # Les briques suivantes ajoutent leur section ici en même temps que leur code.
+
+BM-02:
+  fichiers:
+    - src/features/comptes/**
+    - src/pages/Vendre.tsx          # reprise de la coquille de BM-01
+    - supabase/migrations/20261218000200_bm02_comptes_roles.sql
+    - tests/db/bm02-*.test.ts
+    - tests/ui/bm02-*.test.{ts,tsx}
+  sections:
+    - src/routes.tsx : en-tête de compte (enteteDroite) et routes /connexion, /compte
+    - src/i18n/locales/*.json : clé racine « comptes » ; codes d'erreur BM-02 sous « erreurs »
+    - supabase/seed.sql : « -- BM-02 »
+  tables: [profils, vendeurs]
+  interrupteurs: [connexion, connexion_courriel, devenir_vendeur]
+  contrat:
+    sql:
+      - a_le_role                 # remplacée : lit profils.roles (même signature)
+      - mon_compte
+      - modifier_mon_profil
+      - demander_a_devenir_vendeur
+      - modifier_ma_demande_vendeur
+      - vendeur_peut_publier       # vrai seulement pour un atelier vérifié
+      - exiger_vendeur_actif       # à appeler par toute fonction qui publie (BM-04…) ; lève vendeur_en_attente / vendeur_suspendu
+      - vendeur_public             # champs publics d'un atelier vérifié, jamais de téléphone
+      - lister_vendeurs_publics
+      - definir_statut_vendeur     # équipe ; BM-03 peut l'enrichir (journal) par create or replace
+      - attribuer_role             # administrateur, jamais sur soi
+      - retirer_role
+      - normaliser_telephone
+    client: [useCompte, signalerCompteModifie, EnteteCompte, BadgeStatut, ComptesFictifs, composerTelephone, formaterTelephone, SOUKS_FES]

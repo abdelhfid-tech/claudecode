@@ -5,6 +5,9 @@ import Couffin from './pages/Couffin'
 import Commandes from './pages/Commandes'
 import Vendre from './pages/Vendre'
 import Introuvable from './pages/Introuvable'
+import Connexion from './features/comptes/Connexion'
+import Compte from './features/comptes/Compte'
+import { EnteteCompte } from './features/comptes/EnteteCompte'
 
 /**
  * Table des routes. Chaque brique ajoute ses routes dans sa section,
@@ -13,13 +16,17 @@ import Introuvable from './pages/Introuvable'
 export const routes: RouteObject[] = [
   {
     path: '/',
-    element: <Coquille />,
+    // BM-02 · l'en-tête de compte (se connecter / mon compte) dans la coquille
+    element: <Coquille enteteDroite={<EnteteCompte />} />,
     children: [
       // BM-01 · Coquille acheteur
       { index: true, element: <Medina /> },
       { path: 'couffin', element: <Couffin /> },
       { path: 'commandes', element: <Commandes /> },
-      { path: 'vendre', element: <Vendre /> },
+      { path: 'vendre', element: <Vendre /> }, // reprise par BM-02 : « Devenir vendeur »
+      // BM-02 · Comptes et rôles
+      { path: 'connexion', element: <Connexion /> },
+      { path: 'compte', element: <Compte /> },
       { path: '*', element: <Introuvable /> },
     ],
   },

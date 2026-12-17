@@ -54,7 +54,31 @@
     "acces_refuse": "Accès refusé.",
     "code_invalide": "Code incorrect.",
     "interrupteur_inconnu": "Interrupteur inconnu.",
-    "nom_invalide": "Requête invalide."
+    "nom_invalide": "Requête invalide.",
+    "telephone_invalide": "Ce numéro de téléphone ne semble pas valide.",
+    "courriel_invalide": "Cette adresse courriel ne semble pas valide.",
+    "connexion_requise": "Connectez-vous pour continuer.",
+    "compte_inconnu": "Compte inconnu.",
+    "demande_deja_faite": "Vous avez déjà fait une demande.",
+    "type_vendeur_invalide": "Choisissez un type de vendeur.",
+    "nom_atelier_invalide": "Le nom doit compter entre 2 et 60 caractères.",
+    "texte_trop_long": "Ce texte est trop long.",
+    "metier_requis": "Indiquez votre métier.",
+    "souk_requis": "Indiquez votre souk ou votre quartier.",
+    "mode_vente_invalide": "Choisissez au moins une façon de vendre.",
+    "mode_vente_interdit_particulier": "Un particulier ne vend pas sur commande.",
+    "vendeur_inconnu": "Atelier introuvable.",
+    "demande_non_modifiable": "Votre atelier est déjà vérifié : contactez l'équipe pour le modifier.",
+    "vendeur_en_attente": "Votre atelier attend sa vérification : vous ne pouvez rien publier.",
+    "vendeur_suspendu": "Votre atelier est suspendu : vous ne pouvez rien publier.",
+    "statut_invalide": "Statut invalide.",
+    "motif_requis": "Indiquez un motif.",
+    "role_sur_soi_interdit": "Personne ne peut changer ses propres rôles.",
+    "role_invalide": "Rôle inconnu.",
+    "role_acheteur_permanent": "Le rôle acheteur ne se retire pas.",
+    "profil_inconnu": "Profil introuvable.",
+    "nom_affiche_invalide": "Le nom ne doit pas dépasser 60 caractères.",
+    "langue_invalide": "Langue inconnue."
   },
   "actions": {
     "reessayer": "Réessayer",
@@ -63,5 +87,154 @@
     "annuler": "Annuler",
     "valider": "Valider",
     "retour": "Retour"
+  },
+  "comptes": {
+    "entete": {
+      "connexion": "Connexion",
+      "mon_compte": "Mon compte"
+    },
+    "connexion": {
+      "titre": "Se connecter",
+      "intro": "Avec votre numéro de téléphone : nous vous envoyons un code par SMS. Pas de mot de passe à retenir.",
+      "telephone": "Votre numéro de téléphone",
+      "indicatif": "Indicatif du pays",
+      "aide_telephone": "Par exemple 06 12 34 56 78. L'indicatif +212 est déjà choisi.",
+      "courriel": "Votre adresse courriel",
+      "recevoir_code": "Recevoir mon code",
+      "code_envoye": "Code envoyé au",
+      "modifier": "Modifier",
+      "code_demo": "Démonstration : aucun SMS n'est envoyé. Votre code :",
+      "remplir": "Remplir",
+      "code": "Code à 6 chiffres",
+      "se_connecter": "Se connecter",
+      "renvoyer": "Renvoyer le code",
+      "renvoyer_dans": "Renvoyer le code dans {{secondes}} s",
+      "par_courriel": "Pas de téléphone ? Recevoir un code par courriel",
+      "par_telephone": "Revenir à la connexion par téléphone",
+      "donnees": "Votre numéro sert seulement à vous connecter et à suivre vos commandes. Il n'est jamais montré aux autres."
+    },
+    "fictifs": {
+      "titre": "Comptes fictifs (démonstration)",
+      "explication": "Choisissez un compte pour essayer l'application avec ce rôle. Toutes ces personnes sont inventées.",
+      "equipe": "Équipe BASMA HOME",
+      "vendeurs": "Vendeurs",
+      "acheteurs": "Acheteurs",
+      "actuel": "connecté"
+    },
+    "roles": {
+      "acheteur": "Acheteur",
+      "vendeur": "Vendeur",
+      "administrateur": "Administrateur",
+      "moderateur": "Modérateur",
+      "coursier": "Coursier"
+    },
+    "statuts": {
+      "en_attente": "En attente de vérification",
+      "verifie": "Atelier vérifié",
+      "suspendu": "Suspendu"
+    },
+    "types": {
+      "artisan": {
+        "titre": "Artisan",
+        "description": "Vous fabriquez vos pièces dans votre atelier."
+      },
+      "commercant": {
+        "titre": "Commerçant",
+        "description": "Vous tenez une boutique ou un bazar."
+      },
+      "particulier": {
+        "titre": "Particulier",
+        "description": "Vous vendez des objets d'occasion qui vous appartiennent."
+      }
+    },
+    "modes": {
+      "en_stock": {
+        "titre": "Pièces prêtes",
+        "description": "Déjà fabriquées, disponibles tout de suite."
+      },
+      "sur_commande": {
+        "titre": "Sur commande",
+        "description": "Fabriquées pour l'acheteur, avec un délai."
+      }
+    },
+    "metiers": {
+      "dinandier": "Dinandier (cuivre et laiton)",
+      "maroquinier": "Maroquinier (cuir)",
+      "tanneur": "Tanneur",
+      "ebeniste": "Ébéniste (bois de cèdre)",
+      "potier": "Potier (céramique)",
+      "zelligeur": "Zelligeur",
+      "tisserand": "Tisserand",
+      "brodeur": "Brodeur",
+      "babouchier": "Babouchier",
+      "bijoutier": "Bijoutier",
+      "decoration": "Décoration et artisanat",
+      "bazar": "Bazar d'objets d'art"
+    },
+    "compte": {
+      "sans_nom": "Votre compte",
+      "roles": "Vos rôles",
+      "telephone_prive": "Votre numéro n'est visible que par vous et par l'équipe BASMA HOME.",
+      "mon_atelier": "Mon atelier",
+      "voir": "Voir",
+      "pas_vendeur": "Vous avez un savoir-faire, une boutique ou des objets à vendre ?",
+      "deconnexion": "Se déconnecter",
+      "mon_profil": "Mon profil",
+      "nom_affiche": "Votre nom",
+      "langue": "Langue préférée",
+      "enregistre": "Enregistré."
+    },
+    "vendre": {
+      "devenir": "Devenir vendeur",
+      "se_connecter": "Se connecter pour commencer",
+      "accroche": "Vendez vos pièces sur Basmarket",
+      "sous_titre": "Montrez votre savoir-faire à toute la médina, et bien au-delà.",
+      "atout_vitrine_titre": "Votre vitrine en ligne",
+      "atout_vitrine_texte": "Vos pièces sont présentées dans la langue de chaque acheteur.",
+      "atout_livraison_titre": "BASMA HOME s'occupe du reste",
+      "atout_livraison_texte": "Nous vendons, encaissons et livrons, puis vous reversons le montant moins une commission.",
+      "atout_verification_titre": "Un atelier vérifié",
+      "atout_verification_texte": "L'équipe vérifie chaque vendeur avant sa première vente : les acheteurs vous font confiance.",
+      "formulaire": "Demande pour devenir vendeur",
+      "progression": "Étapes de la demande",
+      "etape_type": "Vous êtes",
+      "etape_atelier": "Votre atelier",
+      "etape_verifier": "Vérifier et envoyer",
+      "question_type": "Vous vendez en tant que…",
+      "titre_atelier": "Votre atelier ou votre boutique",
+      "titre_vitrine": "Votre vitrine",
+      "nom_atelier": "Nom de l'atelier ou de la boutique",
+      "nom_vitrine": "Nom de votre vitrine",
+      "exemple_atelier": "Par exemple : Dinanderie Benjelloun",
+      "exemple_vitrine": "Par exemple : Le grenier de Samira",
+      "metier": "Métier",
+      "souk": "Souk ou quartier",
+      "choisir_souk": "Choisir…",
+      "autre_souk": "Autre souk ou quartier",
+      "souk_libre": "Nom du souk ou du quartier",
+      "modes_vente": "Comment vendez-vous ?",
+      "regle_particulier": "Un particulier vend uniquement des objets d'occasion, déjà en sa possession, dans les catégories ouvertes aux particuliers.",
+      "avant_envoi": "L'équipe BASMA HOME vérifiera votre atelier. En attendant, vous ne pourrez rien publier.",
+      "continuer": "Continuer",
+      "envoyer": "Envoyer ma demande",
+      "enregistrer_demande": "Enregistrer ma demande",
+      "type": "Type de vendeur"
+    },
+    "suivi": {
+      "attente_titre": "Demande en attente",
+      "attente_texte": "Merci ! L'équipe BASMA HOME va vérifier votre atelier et vous contacter.",
+      "rien_publier": "Tant que votre atelier n'est pas vérifié, vous ne pouvez rien publier.",
+      "verifie_titre": "Votre atelier est vérifié",
+      "verifie_texte": "Bientôt, vous pourrez déposer vos pièces depuis votre téléphone.",
+      "suspendu_titre": "Atelier suspendu",
+      "motif": "Motif",
+      "suspendu_texte": "Vous ne pouvez rien publier pour le moment. Contactez l'équipe BASMA HOME.",
+      "etapes": "Étapes",
+      "etape_envoyee": "Demande envoyée",
+      "etape_verification": "Vérification par l'équipe",
+      "etape_publier": "Vous pouvez publier vos pièces",
+      "modifier": "Modifier ma demande",
+      "changement_equipe": "Pour modifier votre atelier, contactez l'équipe BASMA HOME."
+    }
   }
 }

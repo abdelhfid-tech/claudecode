@@ -1,0 +1,239 @@
+import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useBackend } from '../../data/backend'
+import { ErreurMetier } from '../../data/types'
+import { Erreur } from '../../components/Erreur'
+import { useAction } from '../../lib/useRpc'
+import { ICONES_TYPE, METIERS, MODES_VENTE, SOUKS_FES, TYPES_VENDEUR, type ModeVente, type TypeVendeur } from './reperes'
+import { signalerCompteModifie, type DemandeVendeur, type Vendeur } from './useCompte'
+import { erreurDemande } from './validation'
+
+const AUTRE = '__autre__'
+
+/** Parcours « Devenir vendeur » en trois temps : type, atelier, vérification. */
+export function FormulaireVendeur({ existant, onFini }: { existant?: Vendeur | null; onFini: () => void }) {
+  const { t } = useTranslation()
+  const backend = useBackend()
+  const [etape, setEtape] = useState<1 | 2 | 3>(existant ? 2 : 1)
+  const [d, setD] = useState<DemandeVendeur>(() => ({
+    type: existant?.type ?? ('' as TypeVendeur),
+    nom_atelier: existant?.nom_atelier ?? '',
+    metier: existant?.metier ?? '',
+    souk: existant?.souk ?? '',
+    modes_vente: existant?.modes_vente ?? ['en_stock'],
+  }))
+  const [soukLibre, setSoukLibre] = useState(() => Boolean(existant?.souk) && !(SOUKS_FES as readonly string[]).includes(existant!.souk))
+  const [erreurLocale, setErreurLocale] = useState<ErreurMetier | null>(null)
+  const envoi = useAction((demande: DemandeVendeur) =>
+    backend.rpc(existant ? 'modifier_ma_demande_vendeur' : 'demander_a_devenir_vendeur', { p_demande: { ...demande } }),
+  )
+
+  const particulier = d.type === 'particulier'
+
+  function maj(p: Partial<DemandeVendeur>) {
+    setErreurLocale(null)
+    setD((x) => ({ ...x, ...p }))
+  }
+
+  function choisirType(type: TypeVendeur) {
+    maj(
+      type === 'particulier'
+        ? { type, metier: '', souk: '', modes_vente: ['en_stock'] }
+        : { type },
+    )
+  }
+
+  function basculerMode(m: ModeVente) {
+    maj({ modes_vente: d.modes_vente.includes(m) ? d.modes_vente.filter((x) => x !== m) : [...d.modes_vente, m] })
+  }
+
+  function suivant(e: FormEvent) {
+    e.preventDefault()
+    const code = erreurDemande(d, etape)
+    if (code) return setErreurLocale(new ErreurMetier(code))
+    if (etape < 3) return setEtape((etape + 1) as 2 | 3)
+    void envoi
+      .lancer({ ...d, nom_atelier: d.nom_atelier.trim(), metier: d.metier.trim(), souk: d.souk.trim() })
+      .then((r) => {
+        if (r === undefined) return
+        signalerCompteModifie()
+        onFini()
+      })
+  }
+
+  const titres = [t('comptes.vendre.etape_type'), t('comptes.vendre.etape_atelier'), t('comptes.vendre.etape_verifier')]
+
+  return (
+    <form onSubmit={suivant} noValidate className="grid gap-5" aria-label={t('comptes.vendre.formulaire')}>
+      <ol className="flex gap-2" aria-label={t('comptes.vendre.progression')}>
+        {titres.map((titre, i) => (
+          <li key={titre} className="flex-1" aria-current={etape === i + 1 ? 'step' : undefined}>
+            <span className={`block h-1.5 rounded-full ${i + 1 <= etape ? 'bg-zellige' : 'bg-bois/15'}`} />
+            <span className={`mt-1 block text-xs ${etape === i + 1 ? 'font-semibold text-bois' : 'text-bois/55'}`}>{titre}</span>
+          </li>
+        ))}
+      </ol>
+
+      {etape === 1 ? (
+        <fieldset className="grid gap-3">
+          <legend className="mb-2 font-titre text-2xl font-semibold">{t('comptes.vendre.question_type')}</legend>
+          {TYPES_VENDEUR.map((type) => (
+            <label
+              key={type}
+              className={`flex cursor-pointer items-center gap-4 rounded-2xl p-4 ring-2 transition ${
+                d.type === type ? 'bg-zellige/10 ring-zellige' : 'bg-white/70 ring-bois/10 hover:ring-bois/30'
+              }`}
+            >
+              <input type="radio" name="type" value={type} checked={d.type === type} onChange={() => choisirType(type)} className="sr-only" />
+              <span aria-hidden="true" className="arche flex h-16 w-12 shrink-0 items-center justify-center bg-chaux-fonce text-2xl">
+                {ICONES_TYPE[type]}
+              </span>
+              <span>
+                <span className="block text-lg font-medium">{t(`comptes.types.${type}.titre`)}</span>
+                <span className="block text-sm text-bois/70">{t(`comptes.types.${type}.description`)}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
+
+      {etape === 2 ? (
+        <div className="grid gap-4">
+          <h2 className="text-2xl">{t(particulier ? 'comptes.vendre.titre_vitrine' : 'comptes.vendre.titre_atelier')}</h2>
+          <div>
+            <label htmlFor="nom_atelier" className="mb-1 block font-medium">
+              {t(particulier ? 'comptes.vendre.nom_vitrine' : 'comptes.vendre.nom_atelier')}
+            </label>
+            <input
+              id="nom_atelier"
+              className="champ"
+              maxLength={60}
+              value={d.nom_atelier}
+              placeholder={t(particulier ? 'comptes.vendre.exemple_vitrine' : 'comptes.vendre.exemple_atelier')}
+              onChange={(e) => maj({ nom_atelier: e.target.value })}
+            />
+          </div>
+          {!particulier ? (
+            <>
+              <div>
+                <label htmlFor="metier" className="mb-1 block font-medium">
+                  {t('comptes.vendre.metier')}
+                </label>
+                <input
+                  id="metier"
+                  className="champ"
+                  list="metiers-suggeres"
+                  maxLength={60}
+                  value={d.metier}
+                  placeholder={t('comptes.metiers.dinandier')}
+                  onChange={(e) => maj({ metier: e.target.value })}
+                />
+                <datalist id="metiers-suggeres">
+                  {METIERS.map((m) => (
+                    <option key={m} value={t(`comptes.metiers.${m}`)} />
+                  ))}
+                </datalist>
+              </div>
+              <div>
+                <label htmlFor="souk" className="mb-1 block font-medium">
+                  {t('comptes.vendre.souk')}
+                </label>
+                <select
+                  id="souk"
+                  className="champ"
+                  value={soukLibre ? AUTRE : d.souk}
+                  onChange={(e) => {
+                    const libre = e.target.value === AUTRE
+                    setSoukLibre(libre)
+                    maj({ souk: libre ? '' : e.target.value })
+                  }}
+                >
+                  <option value="">{t('comptes.vendre.choisir_souk')}</option>
+                  {SOUKS_FES.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                  <option value={AUTRE}>{t('comptes.vendre.autre_souk')}</option>
+                </select>
+                {soukLibre ? (
+                  <input
+                    aria-label={t('comptes.vendre.souk_libre')}
+                    className="champ mt-2"
+                    maxLength={60}
+                    value={d.souk}
+                    placeholder={t('comptes.vendre.souk_libre')}
+                    onChange={(e) => maj({ souk: e.target.value })}
+                  />
+                ) : null}
+              </div>
+              <fieldset>
+                <legend className="mb-1 font-medium">{t('comptes.vendre.modes_vente')}</legend>
+                <div className="grid gap-2">
+                  {MODES_VENTE.map((m) => (
+                    <label key={m} className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl bg-white/70 px-3 ring-1 ring-bois/10">
+                      <input type="checkbox" className="h-5 w-5 accent-zellige" checked={d.modes_vente.includes(m)} onChange={() => basculerMode(m)} />
+                      <span>
+                        <span className="block">{t(`comptes.modes.${m}.titre`)}</span>
+                        <span className="block text-xs text-bois/60">{t(`comptes.modes.${m}.description`)}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </>
+          ) : (
+            <p className="rounded-xl bg-fes/10 p-3 text-sm text-fes">{t('comptes.vendre.regle_particulier')}</p>
+          )}
+        </div>
+      ) : null}
+
+      {etape === 3 ? (
+        <div className="grid gap-4">
+          <h2 className="text-2xl">{t('comptes.vendre.etape_verifier')}</h2>
+          <Recapitulatif d={d} />
+          <p className="rounded-xl bg-safran/15 p-3 text-sm">{t('comptes.vendre.avant_envoi')}</p>
+        </div>
+      ) : null}
+
+      <Erreur erreur={erreurLocale ?? envoi.erreur} />
+
+      <div className="flex gap-3">
+        {etape > 1 && !(existant && etape === 2) ? (
+          <button type="button" className="btn-secondaire" onClick={() => setEtape((etape - 1) as 1 | 2)}>
+            {t('actions.retour')}
+          </button>
+        ) : existant ? (
+          <button type="button" className="btn-secondaire" onClick={onFini}>
+            {t('actions.annuler')}
+          </button>
+        ) : null}
+        <button type="submit" className="btn-principal flex-1" disabled={envoi.enCours || (etape === 1 && !d.type)}>
+          {etape < 3 ? t('comptes.vendre.continuer') : existant ? t('comptes.vendre.enregistrer_demande') : t('comptes.vendre.envoyer')}
+        </button>
+      </div>
+    </form>
+  )
+}
+
+export function Recapitulatif({ d }: { d: DemandeVendeur | Vendeur }) {
+  const { t } = useTranslation()
+  const lignes: [string, string][] = [
+    [t('comptes.vendre.type'), t(`comptes.types.${d.type}.titre`)],
+    [t(d.type === 'particulier' ? 'comptes.vendre.nom_vitrine' : 'comptes.vendre.nom_atelier'), d.nom_atelier],
+  ]
+  if (d.type !== 'particulier') {
+    lignes.push([t('comptes.vendre.metier'), d.metier], [t('comptes.vendre.souk'), d.souk])
+  }
+  lignes.push([t('comptes.vendre.modes_vente'), d.modes_vente.map((m) => t(`comptes.modes.${m}.titre`)).join(' · ')])
+  return (
+    <dl className="divide-y divide-bois/10 rounded-2xl bg-white/70 ring-1 ring-bois/10">
+      {lignes.map(([k, v]) => (
+        <div key={k} className="flex justify-between gap-4 px-4 py-3">
+          <dt className="text-sm text-bois/60">{k}</dt>
+          <dd className="text-end font-medium">{v}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}

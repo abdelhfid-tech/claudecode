@@ -1,0 +1,20 @@
+# Décisions
+
+Une ligne par décision, datée. « Proposition à confirmer par le porteur » : choix fait par un agent pendant que le porteur n'était pas disponible ; il reste réversible.
+
+| Date | Décision |
+|---|---|
+| 2026-12-18 | BM-02 · Proposition à confirmer par le porteur : le rôle « vendeur » n'est ajouté au profil que lorsque l'équipe passe l'atelier en « vérifié » (`definir_statut_vendeur`) ; une demande seule laisse le compte acheteur, avec un atelier « en attente ». |
+| 2026-12-18 | BM-02 · Proposition à confirmer par le porteur : un vendeur ne peut modifier sa demande (type, nom, métier, souk, modes de vente) que tant qu'elle est « en attente » ; ensuite, tout changement passe par l'équipe (évite qu'un atelier vérifié change d'identité). |
+| 2026-12-18 | BM-02 · Proposition à confirmer par le porteur : métier et souk sont obligatoires pour un artisan ou un commerçant, facultatifs pour un particulier ; un particulier ne vend qu'en « pièces prêtes » (pas de sur commande), en cohérence avec R6. |
+| 2026-12-18 | BM-02 · Proposition à confirmer par le porteur : modes de vente d'un atelier = `en_stock` (pièces prêtes) et/ou `sur_commande` ; le délai par pièce viendra avec la table `pieces` (BM-04). |
+| 2026-12-18 | BM-02 · Proposition à confirmer par le porteur : le souk est un texte libre, avec une liste de souks et quartiers de Fès proposée dans le formulaire (`src/features/comptes/reperes.ts`) et « Autre » possible. Pas de table de souks tant que la vitrine (BM-04) n'en a pas besoin. |
+| 2026-12-18 | BM-02 · Proposition à confirmer par le porteur : la vitrine publique d'un atelier (`vendeur_public`, `lister_vendeurs_publics`) expose seulement : type, nom de l'atelier, métier, souk, modes de vente, date de vérification. Ni téléphone, ni nom de la personne, ni motif de statut. Seuls les ateliers vérifiés sont publics. |
+| 2026-12-18 | BM-02 · Proposition à confirmer par le porteur : suspendre un atelier exige un motif ; le vérifier, non. BM-03 ajoutera le journal en enrichissant `definir_statut_vendeur` (même signature). |
+| 2026-12-18 | BM-02 · Proposition à confirmer par le porteur : seul un administrateur attribue ou retire un rôle, jamais sur son propre compte ; le rôle « acheteur » ne se retire pas. Le coursier ne fait pas partie de `est_equipe()` (il n'entre pas dans la console). |
+| 2026-12-18 | BM-02 · Proposition à confirmer par le porteur : les téléphones sont enregistrés dans `profils` au format international « +212… » (Supabase stocke sans « + » ; `normaliser_telephone` aligne). L'interface accepte « 06… », « 6… », « +212… », « 00212… » ; indicatif +212 par défaut, quelques autres indicatifs proposés (France, Espagne, Belgique, Italie, Allemagne, Royaume-Uni, États-Unis). |
+| 2026-12-18 | BM-02 · Proposition à confirmer par le porteur : délai de 30 s avant de pouvoir redemander un code (interface). Les plafonds d'envoi de SMS par numéro et par jour se règlent dans Supabase Auth (Rate limits), pas dans l'application. |
+| 2026-12-18 | BM-02 · Proposition à confirmer par le porteur : trois interrupteurs — `connexion` (écrans de connexion et en-tête de compte), `connexion_courriel` (secours par courriel, séparé pour pouvoir l'éteindre seul), `devenir_vendeur` (parcours de l'onglet Vendre). Aucun réglage métier n'a nécessité de table de réglages dans cette brique. |
+| 2026-12-18 | BM-02 · Proposition à confirmer par le porteur : en démonstration seulement, un sélecteur « Comptes fictifs » (écrans Connexion et Mon compte) incarne un compte du seed d'un geste ; il n'existe pas avec Supabase et n'affiche aucun numéro. |
+| 2026-12-18 | BM-02 · Brouillons à faire relire (Iman) : tous les textes de la clé `comptes` et les nouveaux messages `erreurs.*` dans les 5 langues (fr d'abord ; ar relu au mieux ; es et zgh à relire). En particulier : l'accroche « Vendez vos pièces sur Basmarket », la phrase sur la commission (« moins une commission », sans chiffre), les messages « en attente » et « suspendu ». |
+| 2026-12-18 | BM-02 · Aucune nouvelle dépendance npm. |

@@ -1,0 +1,236 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { useBackend, useSession } from '../../data/backend'
+import { ErreurMetier } from '../../data/types'
+import { Erreur } from '../../components/Erreur'
+import { Interrupteur, useInterrupteur } from '../interrupteurs/Interrupteurs'
+import { ComptesFictifs } from './ComptesFictifs'
+import { PREFIXES, PREFIXE_DEFAUT, composerTelephone, courrielValide, formaterTelephone, retourSur } from './telephone'
+
+type Canal = 'telephone' | 'courriel'
+const DELAI_RENVOI_S = 30
+
+/** Écran de connexion : téléphone et code (SMS), courriel en secours. */
+export default function Connexion() {
+  return (
+    <Interrupteur nom="connexion" sinon="message">
+      <FormulaireConnexion />
+    </Interrupteur>
+  )
+}
+
+function FormulaireConnexion() {
+  const { t } = useTranslation()
+  const backend = useBackend()
+  const session = useSession()
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const retour = retourSur(params.get('retour'))
+  const courrielPermis = useInterrupteur('connexion_courriel')
+
+  const [canal, setCanal] = useState<Canal>('telephone')
+  const [prefixe, setPrefixe] = useState(PREFIXE_DEFAUT)
+  const [saisie, setSaisie] = useState('')
+  const [courriel, setCourriel] = useState('')
+  const [destinataire, setDestinataire] = useState<string | null>(null)
+  const [codeAffiche, setCodeAffiche] = useState<string | null>(null)
+  const [code, setCode] = useState('')
+  const [enCours, setEnCours] = useState(false)
+  const [erreur, setErreur] = useState<ErreurMetier | null>(null)
+  const [renvoiDans, setRenvoiDans] = useState(0)
+
+  useEffect(() => {
+    if (renvoiDans <= 0) return
+    const id = setTimeout(() => setRenvoiDans((s) => s - 1), 1000)
+    return () => clearTimeout(id)
+  }, [renvoiDans])
+
+  if (session && !destinataire) return <Navigate to={retour} replace />
+
+  async function executer(fn: () => Promise<void>) {
+    setEnCours(true)
+    setErreur(null)
+    try {
+      await fn()
+    } catch (e) {
+      setErreur(e instanceof ErreurMetier ? e : new ErreurMetier('erreur_inconnue'))
+    } finally {
+      setEnCours(false)
+    }
+  }
+
+  function demanderCode(e?: FormEvent) {
+    e?.preventDefault()
+    let cible: string | null
+    if (canal === 'telephone') {
+      cible = composerTelephone(prefixe, saisie)
+      if (!cible) return setErreur(new ErreurMetier('telephone_invalide'))
+    } else {
+      cible = courriel.trim().toLowerCase()
+      if (!courrielValide(cible)) return setErreur(new ErreurMetier('courriel_invalide'))
+    }
+    void executer(async () => {
+      const r = canal === 'telephone' ? await backend.auth.envoyerCode(cible) : await backend.auth.envoyerLienCourriel(cible)
+      setDestinataire(cible)
+      setCodeAffiche(r.codeAffiche)
+      setCode('')
+      setRenvoiDans(DELAI_RENVOI_S)
+    })
+  }
+
+  function verifier(e: FormEvent) {
+    e.preventDefault()
+    if (!destinataire) return
+    if (!/^\d{6}$/.test(code)) return setErreur(new ErreurMetier('code_invalide'))
+    void executer(async () => {
+      if (canal === 'telephone') await backend.auth.verifierCode(destinataire, code)
+      else await backend.auth.verifierCodeCourriel(destinataire, code)
+      navigate(retour, { replace: true })
+    })
+  }
+
+  function changerCanal(c: Canal) {
+    setCanal(c)
+    setDestinataire(null)
+    setCodeAffiche(null)
+    setErreur(null)
+  }
+
+  return (
+    <section className="mx-auto max-w-md px-4 pt-6 pb-10">
+      <div className="flex items-end gap-4">
+        <div aria-hidden="true" className="arche flex h-24 w-[4.5rem] shrink-0 items-center justify-center bg-zellige text-3xl">
+          🗝️
+        </div>
+        <div>
+          <p className="font-calli text-xl text-brique">{t('app.marhba')}</p>
+          <h1 className="text-3xl">{t('comptes.connexion.titre')}</h1>
+        </div>
+      </div>
+      <p className="mt-3 text-bois/75">{t('comptes.connexion.intro')}</p>
+
+      <div className="carte mt-6">
+        {!destinataire ? (
+          <form onSubmit={demanderCode} noValidate className="grid gap-4">
+            {canal === 'telephone' ? (
+              <div>
+                <label htmlFor="telephone" className="mb-1 block font-medium">
+                  {t('comptes.connexion.telephone')}
+                </label>
+                <div className="flex gap-2" dir="ltr">
+                  <select
+                    aria-label={t('comptes.connexion.indicatif')}
+                    value={prefixe}
+                    onChange={(e) => setPrefixe(e.target.value)}
+                    className="champ w-[6.5rem] shrink-0 px-2"
+                  >
+                    {PREFIXES.map((p) => (
+                      <option key={p.indicatif} value={p.indicatif}>
+                        {p.drapeau} {p.indicatif}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    id="telephone"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel-national"
+                    placeholder="6 12 34 56 78"
+                    value={saisie}
+                    onChange={(e) => setSaisie(e.target.value)}
+                    className="champ text-lg tracking-wide"
+                  />
+                </div>
+                <p className="mt-1 text-sm text-bois/60">{t('comptes.connexion.aide_telephone')}</p>
+              </div>
+            ) : (
+              <div>
+                <label htmlFor="courriel" className="mb-1 block font-medium">
+                  {t('comptes.connexion.courriel')}
+                </label>
+                <input
+                  id="courriel"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  dir="ltr"
+                  placeholder="nom@exemple.ma"
+                  value={courriel}
+                  onChange={(e) => setCourriel(e.target.value)}
+                  className="champ"
+                />
+              </div>
+            )}
+            <Erreur erreur={erreur} />
+            <button type="submit" className="btn-principal w-full" disabled={enCours}>
+              {t('comptes.connexion.recevoir_code')}
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={verifier} noValidate className="grid gap-4">
+            <p>
+              {t('comptes.connexion.code_envoye')}{' '}
+              <strong dir="ltr" className="whitespace-nowrap">
+                {canal === 'telephone' ? formaterTelephone(destinataire) : destinataire}
+              </strong>
+              <button type="button" className="ms-2 min-h-0 text-sm text-fes underline" onClick={() => changerCanal(canal)}>
+                {t('comptes.connexion.modifier')}
+              </button>
+            </p>
+            {codeAffiche ? (
+              <div role="status" data-testid="code-affiche" className="rounded-xl border-2 border-safran bg-safran/15 p-3">
+                <p className="text-sm">{t('comptes.connexion.code_demo')}</p>
+                <p className="mt-1 flex items-center justify-between gap-2">
+                  <span dir="ltr" className="font-titre text-3xl font-semibold tracking-[0.3em]">
+                    {codeAffiche}
+                  </span>
+                  <button type="button" className="btn-secondaire px-3 py-2 text-sm" onClick={() => setCode(codeAffiche)}>
+                    {t('comptes.connexion.remplir')}
+                  </button>
+                </p>
+              </div>
+            ) : null}
+            <div>
+              <label htmlFor="code" className="mb-1 block font-medium">
+                {t('comptes.connexion.code')}
+              </label>
+              <input
+                id="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                dir="ltr"
+                placeholder="••••••"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                className="champ text-center font-titre text-3xl tracking-[0.4em]"
+              />
+            </div>
+            <Erreur erreur={erreur} />
+            <button type="submit" className="btn-principal w-full" disabled={enCours || code.length !== 6}>
+              {t('comptes.connexion.se_connecter')}
+            </button>
+            <button type="button" className="min-h-[44px] text-sm text-fes underline disabled:text-bois/40 disabled:no-underline" disabled={renvoiDans > 0 || enCours} onClick={() => demanderCode()}>
+              {renvoiDans > 0 ? t('comptes.connexion.renvoyer_dans', { secondes: renvoiDans }) : t('comptes.connexion.renvoyer')}
+            </button>
+          </form>
+        )}
+      </div>
+
+      {courrielPermis ? (
+        <p className="mt-4 text-center">
+          <button type="button" className="min-h-[44px] text-fes underline" onClick={() => changerCanal(canal === 'telephone' ? 'courriel' : 'telephone')}>
+            {canal === 'telephone' ? t('comptes.connexion.par_courriel') : t('comptes.connexion.par_telephone')}
+          </button>
+        </p>
+      ) : null}
+
+      <p className="mt-4 text-center text-xs text-bois/60">{t('comptes.connexion.donnees')}</p>
+
+      <div className="mt-6">
+        <ComptesFictifs onIncarne={() => navigate(retour, { replace: true })} />
+      </div>
+    </section>
+  )
+}
