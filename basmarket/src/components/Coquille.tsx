@@ -26,7 +26,7 @@ export function Coquille({ onglets = NAV_ACHETEUR, enteteDroite }: { onglets?: O
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col bg-chaux">
       <header className="sticky top-0 z-20 bg-bois text-chaux">
         <div className="flex items-center justify-between gap-3 px-4 py-2">
-          <NavLink to="/" className="flex items-baseline gap-2">
+          <NavLink to="/" className="flex min-h-[44px] items-center gap-2">
             <span className="font-titre text-2xl font-semibold">{t('app.nom')}</span>
             <span className="hidden font-calli text-sm text-safran sm:inline">{t('app.slogan')}</span>
           </NavLink>

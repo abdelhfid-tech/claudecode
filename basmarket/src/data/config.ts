@@ -1,7 +1,6 @@
 export type ModeDonnees = 'demo' | 'supabase'
 
+/** Mode choisi au build (voir vite.config.ts) : démo (doublure PGlite) ou Supabase. */
 export function modeDonnees(): ModeDonnees {
-  const explicite = import.meta.env.VITE_DATA_MODE as string | undefined
-  if (explicite === 'demo' || explicite === 'supabase') return explicite
-  return import.meta.env.VITE_SUPABASE_URL ? 'supabase' : 'demo'
+  return __MODE_DEMO__ ? 'demo' : 'supabase'
 }

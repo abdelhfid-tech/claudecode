@@ -20,6 +20,8 @@ BM-01:
     - src/pages/{Medina,Couffin,Commandes,Vendre,Introuvable}.tsx   # coquilles vides, reprises par les briques indiquées ci-dessous
     - supabase/tests/shim-supabase.sql
     - supabase/migrations/20261218000100_bm01_socle.sql
+    - supabase/migrations/20261218000150_bm01_interrupteurs_serveur.sql
+    - src/vite-env.d.ts
     - tests/aide/**
     - tests/securite.test.ts
     - .github/workflows/**
@@ -27,8 +29,8 @@ BM-01:
   tables: [interrupteurs]
   interrupteurs: [demo]
   contrat:
-    sql: [a_le_role, est_equipe, lister_interrupteurs, basculer_interrupteur]
-    client: [useBackend, useSession, useRpc, useAction, Interrupteur, useInterrupteur, Coquille, Arche, Frise, Erreur, Chargement, EtatVide, formaterDh, dhEnCentimes]
+    sql: [a_le_role, est_equipe, lister_interrupteurs, basculer_interrupteur, interrupteur_allume, exiger_interrupteur]
+    client: [useBackend, useSession, useRpc (cache hors connexion), useAction, viderCache, __MODE_DEMO__, Interrupteur, useInterrupteur, Coquille, Arche, Frise, Erreur, Chargement, EtatVide, formaterDh, dhEnCentimes]
 
 # Reprises de pages coquilles : Medina.tsx → BM-04 ; Couffin.tsx, Commandes.tsx → BM-05 ; Vendre.tsx → BM-02.
 # Les briques suivantes ajoutent leur section ici en même temps que leur code.

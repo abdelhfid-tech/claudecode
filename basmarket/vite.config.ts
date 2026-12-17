@@ -1,10 +1,16 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  const env = { ...loadEnv(mode, process.cwd(), 'VITE_'), ...process.env }
+  // Mode démo (doublure PGlite) : choisi au build. En mode Supabase, tout le
+  // code et les ~15 Mo de PGlite disparaissent du build (branche morte).
+  const demo = env.VITE_DATA_MODE === 'demo' || (env.VITE_DATA_MODE !== 'supabase' && !env.VITE_SUPABASE_URL)
+  return {
+  define: { __MODE_DEMO__: JSON.stringify(demo) },
   plugins: [
     react(),
     tailwindcss(),
@@ -31,8 +37,10 @@ export default defineConfig({
       workbox: {
         // Pages déjà vues disponibles hors connexion
         navigateFallback: '/index.html',
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
+        // woff2 seulement (les .woff ne servent qu'aux très vieux navigateurs) ;
+        // en démo, la base PGlite (.wasm, .data) est mise en cache pour marcher hors connexion.
+        globPatterns: demo ? ['**/*.{js,css,html,svg,png,woff2,wasm,data}'] : ['**/*.{js,css,html,svg,png,woff2}'],
+        maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.destination === 'image',
@@ -53,4 +61,5 @@ export default defineConfig({
     hookTimeout: 60000,
     pool: 'forks',
   },
+}
 })

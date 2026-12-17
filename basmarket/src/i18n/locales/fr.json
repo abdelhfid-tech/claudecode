@@ -80,7 +80,8 @@
     "nom_affiche_invalide": "Le nom ne doit pas dépasser 60 caractères.",
     "langue_invalide": "Langue inconnue.",
     "statut_sur_soi_interdit": "Personne ne peut changer le statut de son propre atelier. Un autre membre de l'équipe doit le faire.",
-    "role_gere_par_statut": "Le rôle vendeur suit le statut de l'atelier : vérifiez ou suspendez l'atelier à la place."
+    "role_gere_par_statut": "Le rôle vendeur suit le statut de l'atelier : vérifiez ou suspendez l'atelier à la place.",
+    "fonction_eteinte": "Cette fonction n'est pas disponible pour le moment."
   },
   "actions": {
     "reessayer": "Réessayer",

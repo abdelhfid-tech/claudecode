@@ -80,7 +80,8 @@
     "nom_affiche_invalide": "The name must not exceed 60 characters.",
     "langue_invalide": "Unknown language.",
     "statut_sur_soi_interdit": "Nobody can change the status of their own workshop. Another team member must do it.",
-    "role_gere_par_statut": "The seller role follows the workshop status: verify or suspend the workshop instead."
+    "role_gere_par_statut": "The seller role follows the workshop status: verify or suspend the workshop instead.",
+    "fonction_eteinte": "This feature is not available right now."
   },
   "actions": {
     "reessayer": "Try again",

@@ -80,7 +80,8 @@
     "nom_affiche_invalide": "El nombre no debe superar los 60 caracteres.",
     "langue_invalide": "Idioma desconocido.",
     "statut_sur_soi_interdit": "Nadie puede cambiar el estado de su propio taller. Debe hacerlo otro miembro del equipo.",
-    "role_gere_par_statut": "El rol de vendedor sigue el estado del taller: verifica o suspende el taller en su lugar."
+    "role_gere_par_statut": "El rol de vendedor sigue el estado del taller: verifica o suspende el taller en su lugar.",
+    "fonction_eteinte": "Esta función no está disponible por ahora."
   },
   "actions": {
     "reessayer": "Reintentar",

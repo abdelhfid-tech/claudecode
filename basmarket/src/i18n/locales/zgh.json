@@ -80,7 +80,8 @@
     "nom_affiche_invalide": "ⵉⵙⵎ ⵓⵔ ⵉⵇⵇⵉⵏ ⴰⴷ ⵉⵣⵔⵢ 60 ⵏ ⵉⵙⴽⴽⵉⵍⵏ.",
     "langue_invalide": "ⵜⵓⵜⵍⴰⵢⵜ ⵓⵔ ⵜⵜⵡⴰⵙⵙⵏ.",
     "statut_sur_soi_interdit": "ⵓⵍⴰ ⵢⴰⵏ ⵓⵔ ⵉⵣⵎⵔ ⴰⴷ ⵉⵙⵏⴼⵍ ⴰⴷⴷⴰⴷ ⵏ ⵜⵙⵏⵡⴰⵔⵜ ⵏⵏⵙ. ⵢⴰⵏ ⵓⵎⴷⴰⵏ ⵢⴰⴹⵏ ⵏ ⵜⵔⴰⴱⴱⵓⵜ ⴰⴷ ⵜ ⵉⴳⵏ.",
-    "role_gere_par_statut": "ⴰⵡⵍⴰⵍ ⵏ ⵓⵎⵣⵏⵣⵉ ⵉⵜⵜⴰⴱⵄ ⴰⴷⴷⴰⴷ ⵏ ⵜⵙⵏⵡⴰⵔⵜ."
+    "role_gere_par_statut": "ⴰⵡⵍⴰⵍ ⵏ ⵓⵎⵣⵏⵣⵉ ⵉⵜⵜⴰⴱⵄ ⴰⴷⴷⴰⴷ ⵏ ⵜⵙⵏⵡⴰⵔⵜ.",
+    "fonction_eteinte": "ⵜⴰⵖⵓⵔⵉ ⴰ ⵓⵔ ⵜⵍⵍⵉ ⴷⵖⵉ."
   },
   "actions": {
     "reessayer": "ⴰⵍⵙ",
