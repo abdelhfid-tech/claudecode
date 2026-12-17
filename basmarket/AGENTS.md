@@ -3,10 +3,31 @@
 ## Le produit
 Basmarket est la place de marché web et mobile de BASMA HOME SARL (Fès, Maroc), sur le modèle de Rakuten. Artisans de la médina, commerçants et particuliers (objets d'occasion) déposent leurs pièces depuis leur téléphone. BASMA HOME vend, encaisse, livre, puis reverse le montant au vendeur moins une commission (10 % par défaut, ajustable par catégorie). Slogan : « La médina dans votre poche. » On commence par Fès.
 
+## Cap export (décision du porteur, 17 décembre 2026)
+Le porteur veut « un truc comme Rakuten mais en mieux, et plus adapté aux artisans des médinas, pour l'export ». Basmarket devient la place de marché qui fait exporter les maâlems. L'acheteur à l'étranger (particulier, diaspora, décorateur, hôtel, boutique) achète une pièce d'atelier. BASMA HOME reste le vendeur : il encaisse, collecte, emballe, expédie et dédouane. L'artisan remet sa pièce au coursier dans la médina et reçoit son dû en dirhams, sans jamais toucher à la douane, aux devises ni aux transporteurs. La vision complète, les faits sourcés et les briques de la V2 sont dans `docs/vision-export.md` : lis-le avant toute brique.
+- Tout de suite, dès BM-04, chaque brique de V1 à V1.2 se construit « prête pour l'export », sans rien ouvrir à l'étranger. Voir la section « Compléments export » des fiches BM-04, BM-05 et BM-14 :
+  - une pièce porte ses dimensions, son poids, ses matières et son caractère fragile ;
+  - une adresse est structurée avec un code pays ISO, et seul le Maroc est accepté avant la V2 ;
+  - un téléphone est au format international ;
+  - les montants restent en centimes de dirham, la monnaie de compte de BASMA HOME. La devise de l'acheteur et le taux figé à la commande arriveront en V2, par des colonnes ajoutées (R12).
+- Ensuite vient la tranche V2 « L'export », avec les briques BM-16 et suivantes (`versions/V2.md`). Rien de l'export ne s'allume sans le feu vert du porteur : un interrupteur par fonction, et l'ouverture se fait pays par pays et catégorie par catégorie (R10).
+- Les règles R1 à R12 restent entières :
+  - l'argent reste bloqué jusqu'à la réception confirmée, même quand l'acheteur reçoit à Montréal (R5) ;
+  - chaque transporteur, passerelle, service de douane, source de taux de change et canal de vente passe par un adaptateur avec sa doublure (R11) ;
+  - aucun agent n'ouvre de compte : ni transporteur, ni passerelle, ni guichet TVA, ni place de marché tierce.
+- Restent au porteur, avec juriste et expert-comptable (M1) :
+  - le cadre d'exportation de BASMA HOME : achat-revente, dépôt-vente ou mandat ;
+  - le rapatriement des devises (Office des Changes) ;
+  - la TVA et les droits dans les pays de destination ;
+  - la conformité des produits par catégorie ;
+  - le choix des transporteurs et de la passerelle de paiement ;
+  - la politique de retour depuis l'étranger.
+
 ## Le MVP, et rien d'autre
 - V1 : place de marché ; vendeurs inscrits et vérifiés par l'équipe ; pièces publiées ; couffin et commande ; paiement à la livraison ; collectes dans les ateliers ; reversements.
 - V1.1 : espace artisan ; dépôt guidé depuis le téléphone (photos, dictée, fiche proposée par l'IA) ; atelier placé sur la carte avec un repère ; suivi des ventes et des reversements.
 - V1.2 : avis vérifiés sur 4 critères ; QR code d'atelier ; paiement protégé visible ; paiement par carte derrière un interrupteur éteint ; mesures.
+- V2 · L'export (après V1.2, voir « Cap export » et `versions/V2.md`) : vitrine internationale (pays, devises), expédition internationale et douane, sur-mesure et devis, espace pro, vente sur plusieurs canaux, ce que le monde cherche, authenticité et histoire de l'atelier.
 - Hors MVP, ne pas construire : itinéraires à pied, carte des souks « près de vous », suivi du livreur en direct, applications iOS et Android natives. Le retrait à la boutique BASMA HOME (ouverture en janvier 2027) existe comme option derrière un interrupteur éteint.
 
 ## Les rôles
@@ -52,7 +73,7 @@ Basmarket est la place de marché web et mobile de BASMA HOME SARL (Fès, Maroc)
 - Tu ne touches jamais : production, secrets, domaine, comptes (Supabase, Cloudflare, SMS, paiement), vraies données, fusion sur la branche principale, interrupteurs en production, argent.
 
 ## Ta façon de travailler
-- Une séance = une brique du dossier (BM-01 à BM-15). Ne fais que ce que la brique demande.
+- Une séance = une brique du dossier (BM-01 à BM-15, puis BM-16 et suivantes pour la V2 « L'export »). Ne fais que ce que la brique demande.
 - Travaille sur une branche `brique/BM-XX-nom`. Ne fusionne jamais toi-même.
 - Écris les tests de l'étape et vérifie que ceux des étapes précédentes passent toujours.
 - Données fictives seulement.
@@ -69,7 +90,7 @@ Ces conventions complètent « La technique ». Une brique qui veut en changer u
 - **Où vit la logique.** Toute lecture et toute écriture passent par une fonction SQL du schéma `public` (appelée en RPC). Règles métier et règles d'accès (RLS) vivent en SQL, une seule fois, dans `supabase/migrations/`.
 - **Fonctions SQL.** Nom en snake_case français ; paramètres préfixés `p_` ; retour `jsonb` (ou `void`) ; arguments complexes en `jsonb`. Erreur métier : `raise exception '<code_erreur>'` (minuscules et `_`), traduite côté interface par la clé `erreurs.<code_erreur>` dans les 5 langues. Refus de droits : `raise exception 'acces_refuse' using errcode = '42501'`.
 - **Sécurité SQL.** RLS activée sur chaque table, fermée par défaut ; une politique par besoin, nommée `<table>_<qui>_<quoi>`. Les fonctions sont `security invoker` (RLS s'applique) ; `security definer` seulement si indispensable, avec `set search_path = public` et un contrôle explicite du rôle au début. Rôles : `public.a_le_role('<role>')`, `public.est_equipe()`.
-- **Migrations.** Un fichier par brique au moins : `supabase/migrations/2026121800XX00_bmXX_<nom>.sql` (XX = numéro de brique). R12 : on ajoute, on ne supprime ni ne renomme jamais (`create or replace function` est permis pour faire évoluer une fonction en gardant sa signature).
+- **Migrations.** Un fichier par brique au moins : `supabase/migrations/2026121800XX00_bmXX_<nom>.sql` (XX = numéro de brique). R12 : on ajoute, on ne supprime ni ne renomme jamais (`create or replace function` est permis pour faire évoluer une fonction en gardant sa signature). Ajouter une valeur permise, par exemple un nouveau statut de commande pour l'export, se fait en remplaçant une contrainte `check` par une plus large dans la même migration. C'est un ajout de valeurs, donc permis. Retirer une valeur permise ne l'est pas.
 - **Argent.** Toujours en centimes entiers (`bigint`, suffixe `_centimes`). Jamais de flottant. On ne modifie jamais un montant enregistré : on ajoute une ligne qui le corrige. Côté interface : `src/lib/argent.ts`.
 - **Données fictives.** `supabase/seed.sql`, une section par brique, idempotente. Jamais exécuté en production.
 - **Client.** `useBackend().rpc('fonction', { p_x })`, ou `useRpc` / `useAction` (`src/lib/useRpc.ts`). Jamais d'accès direct aux tables depuis l'interface. `useRpc` garde la dernière réponse sur le téléphone (affichage instantané, lecture hors connexion, vidé à la déconnexion) : passer `{ cache: false }` pour la console et toute donnée à ne pas laisser sur un téléphone partagé. `depuisCache` indique des données affichées hors connexion.
