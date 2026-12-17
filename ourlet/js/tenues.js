@@ -64,7 +64,11 @@ export function evaluerTenue(pieces, prefs, profil = PROFILS.find(p => p.id === 
   const total = arrondi(pieces.reduce((s, p) => s + p.prix, 0));
   const eco = arrondi(pieces.reduce((s, p) => s + economie(p), 0));
   const ratioPromo = eco / (total + eco || 1);
+  // Couleurs demandées (à la styliste) : petit bonus si la tenue en contient une.
+  const voulues = new Set((prefs.couleursPreferees ?? []).map(h => h.toUpperCase()));
+  const bonusVoulues = voulues.size && pieces.some(p => voulues.has(p.couleur.hex.toUpperCase())) ? 0.15 : 0;
   const note =
+    bonusVoulues +
     couleurs.note * 0.5 +
     style * 0.3 +
     ratioPromo * 0.2 +

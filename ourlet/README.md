@@ -14,6 +14,19 @@ produits en promotion, et renvoie vers les enseignes par des liens affiliés.
 - Mensurations facultatives (hauteur, poitrine, taille, hanches, pointure) : taille conseillée pièce par pièce d'après le tableau des tailles françaises (`js/mensurations.js`), alertes de longueur selon la hauteur, et silhouette aux proportions de la personne habillée de la tenue (`js/mannequin.js`). Aucune photo.
 - Données gardées sur l'appareil uniquement (localStorage), bouton « Effacer mes données ».
 
+## Styliste virtuelle
+
+Onglet « Styliste » : une demande en langage naturel (« une tenue sobre pour un mariage, 120 € max, sans noir »)
+devient des réglages (profil, couverture, budget, occasion, couleurs, recherche), puis l'app recompose les tenues.
+Trois moteurs, essayés dans l'ordre (`js/styliste.js`) :
+
+1. le serveur, `api/styliste.js`, qui appelle Claude (`claude-opus-5-5`, effort bas, sortie JSON contrainte par schéma) ; il faut `ANTHROPIC_API_KEY` ;
+2. Claude directement depuis la page quand elle est ouverte dans Claude ;
+3. un interprète local à mots-clés, sans réseau.
+
+Garde-fous : la styliste ne parle que de mode, ne demande ni ne reprend religion, santé ou origine, et
+la conversation n'est jamais enregistrée (ni sur l'appareil, ni côté serveur).
+
 ## Sources de produits
 
 | Source | État | Ce qu'il faut |

@@ -112,3 +112,38 @@ test('la silhouette se dessine avec ou sans mesures', () => {
     assert.ok(svg.startsWith('<svg') && !svg.includes('NaN'));
   }
 });
+
+import { interpreterLocalement, appliquer, SCHEMA, consigne } from '../js/styliste.js';
+
+test('styliste locale : comprend budget, occasion, couleurs', () => {
+  const r = interpreterLocalement('Une tenue sobre pour un mariage en juin, 120 € max, sans noir, plutôt en sauge');
+  assert.equal(r.reglages.budget, 120);
+  assert.equal(r.reglages.occasion, 'fete');
+  assert.equal(r.reglages.profil, 'sobre');
+  assert.deepEqual(r.reglages.couleurs_evitees, ['noir']);
+  assert.ok(r.reglages.couleurs_souhaitees.includes('sauge'));
+  assert.equal(r.hors_sujet, false);
+  assert.equal(interpreterLocalement('Quel temps fera-t-il demain ? météo').hors_sujet, true);
+  assert.equal(interpreterLocalement('robe longue très couvrante pour le bureau').reglages.couverture, 'tres-couvrant');
+});
+
+test('styliste : appliquer les réglages et recomposer', () => {
+  const r = interpreterLocalement('tenue élégante pour une soirée, 150 euros, en prune, sans noir');
+  const { prefs: pr, changements } = appliquer(prefs(), r);
+  assert.equal(pr.budget, 150); assert.equal(pr.occasion, 'fete'); assert.equal(pr.profil, 'elegant');
+  assert.ok(pr.couleursEvitees.includes('#1E1C1B'));
+  assert.ok(changements.length >= 4);
+  const tenues = composerTenues(CATALOGUE_DEMO, pr);
+  assert.ok(tenues.length > 0);
+  for (const t of tenues) assert.ok(t.pieces.every(x => x.couleur.hex !== '#1E1C1B'));
+  assert.ok(tenues[0].pieces.some(x => x.couleur.hex === '#5A2D4A'), 'la couleur demandée remonte en tête');
+  // Réglages inconnus ou hors bornes ignorés.
+  assert.equal(appliquer(prefs(), { reglages: { profil: 'religieux', budget: 5 } }).prefs.profil, 'sobre');
+});
+
+test('styliste : consigne sans données sensibles et schéma strict', () => {
+  const c = consigne(prefs());
+  assert.match(c, /ne demandes jamais la religion/);
+  assert.equal(SCHEMA.additionalProperties, false);
+  assert.deepEqual(SCHEMA.required, ['reponse', 'hors_sujet', 'reglages', 'recherche']);
+});

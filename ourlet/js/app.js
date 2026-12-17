@@ -8,6 +8,7 @@ import { lienSortant } from './affiliation.js';
 import * as stockage from './stockage.js';
 import { CHAMPS, tailleConseillee, alerteLongueur, mesuresCompletes } from './mensurations.js';
 import { svgMannequin } from './mannequin.js';
+import { demander, appliquer } from './styliste.js';
 
 const $ = s => document.querySelector(s);
 const vue = $('#vue');
@@ -22,6 +23,8 @@ const etat = {
   tenues: [],
   tenueOuverte: null,
   recherche: { q: '', categorie: '', promo: false, max: 0 },
+  chat: [],        // conversation avec la styliste, en mémoire seulement
+  chatOccupe: false,
 };
 
 // ——— Outils d'affichage ———
@@ -154,6 +157,67 @@ function vueTenue() {
       <p class="note">Liens affiliés : Ourlet touche une commission, sans surcoût pour toi. Prix indicatifs, vérifiés au clic.</p>
     </div>
   </section>`;
+}
+
+const SUGGESTIONS = [
+  'Une tenue sobre pour un mariage en juin, 120 € max',
+  'Je cherche une robe longue pour le bureau, sans noir',
+  'Des idées en sauge et beige pour tous les jours',
+  'Très couvrant, coupes amples, petit budget de 80 €',
+];
+
+function vueStyliste() {
+  return `
+  <div class="colonne">
+    <h1>Ta styliste</h1>
+    <p class="sous-titre">Décris l'occasion, ton budget, les couleurs que tu aimes : elle règle tout et te propose des tenues.</p>
+  </div>
+  <div class="fil" id="fil">${filHtml()}</div>
+  ${etat.chat.length ? '' : `<div class="puces">${SUGGESTIONS.map(x => `<button class="puce" data-action="suggestion">${esc(x)}</button>`).join('')}</div>`}
+  <form class="saisie" id="form-chat">
+    <input type="text" id="message" maxlength="500" placeholder="Écris ta demande…" aria-label="Message à la styliste" autocomplete="off" ${etat.chatOccupe ? 'disabled' : ''}>
+    <button class="bouton" type="submit" ${etat.chatOccupe ? 'disabled' : ''}>Envoyer</button>
+  </form>
+  <p class="note" style="text-align:left">La conversation n'est pas enregistrée. Parle-lui de style, de couleurs et de budget ; inutile de partager des informations personnelles.</p>`;
+}
+
+function filHtml() {
+  return etat.chat.map(m => m.role === 'user'
+    ? `<div class="bulle moi">${esc(m.content)}</div>`
+    : `<div class="bulle elle"><p>${esc(m.content)}</p>
+        ${m.changements?.length ? `<p class="reglages">J'ai réglé : ${esc(m.changements.join(', '))}.</p>` : ''}
+        ${m.tenues?.length ? `<div class="mini-tenues">${m.tenues.map(id => trouverTenue(id)).filter(Boolean).map(t => `
+          <button class="mini-tenue" data-action="ouvrir-tenue" data-id="${esc(t.id)}">
+            <div class="scene">${t.pieces.map(x => visuel(x, 34)).join('')}</div>
+            <strong style="font:600 18px/1.1 var(--titre)">${esc(t.nom)}</strong>
+            <span class="meta">${euros(t.total)} · ${esc(t.couleurs.accord)}</span></button>`).join('')}</div>
+          <a class="lien" href="#accueil">Voir toutes mes tenues</a>` : ''}
+        ${m.recherche ? '<a class="lien" href="#chercher">Voir les pièces correspondantes</a>' : ''}
+        ${m.moteur === 'local' ? '<p class="meta">Réponse rapide, sans IA : la styliste complète arrive avec le serveur.</p>' : ''}
+      </div>`).join('') + (etat.chatOccupe ? '<p class="attente" role="status">La styliste réfléchit…</p>' : '');
+}
+
+async function envoyer(texte) {
+  texte = texte.trim();
+  if (!texte || etat.chatOccupe) return;
+  etat.chat.push({ role: 'user', content: texte });
+  etat.chatOccupe = true; afficher(); $('#fil').lastElementChild?.scrollIntoView({ block: 'end' });
+  let r;
+  try {
+    r = await demander(etat.chat.map(({ role, content }) => ({ role, content })), etat.prefs);
+  } catch {
+    r = { reponse: 'Je n\'ai pas pu répondre, réessaie dans un instant.', reglages: {}, recherche: {}, moteur: 'local' };
+  }
+  const { prefs, recherche, changements } = r.hors_sujet ? { prefs: etat.prefs, recherche: {}, changements: [] } : appliquer(etat.prefs, r);
+  etat.prefs = { ...prefs, accueilVu: true }; sauver(); recalculer();
+  const aRecherche = Boolean(recherche.q || recherche.categorie);
+  if (aRecherche) etat.recherche = { ...etat.recherche, q: recherche.q, categorie: recherche.categorie, promo: false };
+  etat.chat.push({
+    role: 'assistant', content: r.reponse, changements, moteur: r.moteur, recherche: aRecherche,
+    tenues: r.hors_sujet ? [] : etat.tenues.slice(0, 3).map(t => t.id),
+  });
+  etat.chatOccupe = false;
+  if (location.hash.slice(1) === 'styliste') { afficher(); $('#fil').lastElementChild?.scrollIntoView({ block: 'end' }); $('#message')?.focus(); }
 }
 
 function vueChercher() {
@@ -316,11 +380,11 @@ function feuilleAchat() {
 }
 
 // ——— Routage ———
-const VUES = { accueil: vueAccueil, tenue: vueTenue, chercher: vueChercher, favoris: vueFavoris, profil: vueProfil };
+const VUES = { accueil: vueAccueil, styliste: vueStyliste, tenue: vueTenue, chercher: vueChercher, favoris: vueFavoris, profil: vueProfil };
 
 function afficher() {
   let nom = location.hash.slice(1);
-  if (!etat.prefs.accueilVu && nom !== 'profil') nom = 'profil';
+  if (!etat.prefs.accueilVu && !['profil', 'styliste'].includes(nom)) nom = 'profil';
   if (!VUES[nom]) nom = 'accueil';
   vue.innerHTML = VUES[nom]();
   const actif = nom === 'tenue' ? 'accueil' : nom;
@@ -359,6 +423,7 @@ document.addEventListener('click', e => {
   else if (a === 'remplacer') { etat.tenueOuverte = feuille._alts[+el.dataset.alt]; feuille.close(); afficher(); }
   else if (a === 'acheter') feuilleAchat();
   else if (a === 'fermer') feuille.close();
+  else if (a === 'suggestion') envoyer(el.textContent);
   else if (a === 'categorie') { etat.recherche.categorie = el.dataset.cat; majRecherche(); }
   else if (a === 'promo') { etat.recherche.promo = !etat.recherche.promo; majRecherche(); }
   else if (a === 'voir-promos') { etat.recherche = { q: '', categorie: '', promo: true, max: 0 }; }
@@ -409,6 +474,7 @@ document.addEventListener('change', e => {
 
 document.addEventListener('submit', e => {
   e.preventDefault();
+  if (e.target.id === 'form-chat') { const m = $('#message'); const v = m.value; m.value = ''; envoyer(v); return; }
   if (e.target.id === 'form-profil') { etat.prefs.accueilVu = true; sauver(); recalculer(); aller('accueil'); }
 });
 

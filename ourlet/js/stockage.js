@@ -11,6 +11,7 @@ export const PREFS_DEFAUT = {
   occasion: 'quotidien',
   couleursEvitees: [],
   foulard: 'cou',
+  couleursPreferees: [],
   mesures: { hauteur: null, poitrine: null, taille: null, hanches: null, pointure: null },
   favoris: { tenues: [], produits: [] },
   accueilVu: false,
