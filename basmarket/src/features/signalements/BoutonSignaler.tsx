@@ -3,6 +3,8 @@ import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useBackend, useSession } from '../../data/backend'
 import { Erreur } from '../../components/Erreur'
+import { Frise } from '../../components/Frise'
+import { Zellige } from '../../components/Zellige'
 import { useAction } from '../../lib/useRpc'
 import { Interrupteur } from '../interrupteurs/Interrupteurs'
 import { DETAILS_MAX, MOTIFS_PAR_CIBLE, detailsObligatoires, type CibleSignalement, type MotifSignalement } from './motifs'
@@ -140,6 +142,8 @@ function Fenetre({ cibleType, cibleId, libelle, onFermer }: Omit<BoutonSignalerP
       }}
       className="mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-chaux p-0 text-bois shadow-xl backdrop:bg-bois/60 sm:mb-auto sm:rounded-3xl"
     >
+      {/* Décor sobre (docs/charte-zellige.md) : la bande de chevrons, au bord de la fenêtre. */}
+      <Frise motif="chevrons" />
       <div className="p-5">
         <div className="mb-3 flex items-start justify-between gap-3">
           <h2 id={idTitre} className="text-2xl break-words">
@@ -173,9 +177,13 @@ function Fenetre({ cibleType, cibleId, libelle, onFermer }: Omit<BoutonSignalerP
           </div>
         ) : envoye ? (
           <div role="status" className="grid gap-3 text-center">
-            <p aria-hidden="true" className="text-4xl">
-              🕊️
-            </p>
+            {/* La colombe posée sur la table de chaux d'un médaillon, comme un état vide. */}
+            <div className="relative mx-auto grid h-24 w-24 place-items-center">
+              <Zellige motif="medaillon-table" className="absolute inset-0" />
+              <span aria-hidden="true" className="relative text-[1.625rem] leading-none">
+                🕊️
+              </span>
+            </div>
             <p className="text-lg font-medium">{t('console.signaler.merci')}</p>
             <p className="text-bois/80">{t('console.signaler.suite')}</p>
             <button

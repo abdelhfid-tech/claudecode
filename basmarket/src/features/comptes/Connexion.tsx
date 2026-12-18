@@ -11,12 +11,28 @@ import { PREFIXES, PREFIXE_DEFAUT, composerTelephone, courrielValide, formaterTe
 type Canal = 'telephone' | 'courriel'
 const DELAI_RENVOI_S = 30
 
-/** Écran de connexion : téléphone et code (SMS), courriel en secours. */
+/**
+ * Écran de connexion : téléphone et code (SMS), courriel en secours.
+ * Le titre est hors de l'interrupteur : la page a son h1 dès le premier rendu,
+ * avant la lecture des interrupteurs, et aussi quand la connexion est éteinte.
+ */
 export default function Connexion() {
+  const { t } = useTranslation()
   return (
-    <Interrupteur nom="connexion" sinon="message">
-      <FormulaireConnexion />
-    </Interrupteur>
+    <section className="mx-auto max-w-md px-4 pt-6 pb-10">
+      <div className="flex items-end gap-4">
+        <div aria-hidden="true" className="arche flex h-24 w-[4.5rem] shrink-0 items-center justify-center bg-zellige text-3xl">
+          🗝️
+        </div>
+        <div>
+          <p className="font-calli text-xl text-brique">{t('app.marhba')}</p>
+          <h1 className="text-3xl">{t('comptes.connexion.titre')}</h1>
+        </div>
+      </div>
+      <Interrupteur nom="connexion" sinon="message">
+        <FormulaireConnexion />
+      </Interrupteur>
+    </section>
   )
 }
 
@@ -98,16 +114,7 @@ function FormulaireConnexion() {
   }
 
   return (
-    <section className="mx-auto max-w-md px-4 pt-6 pb-10">
-      <div className="flex items-end gap-4">
-        <div aria-hidden="true" className="arche flex h-24 w-[4.5rem] shrink-0 items-center justify-center bg-zellige text-3xl">
-          🗝️
-        </div>
-        <div>
-          <p className="font-calli text-xl text-brique">{t('app.marhba')}</p>
-          <h1 className="text-3xl">{t('comptes.connexion.titre')}</h1>
-        </div>
-      </div>
+    <>
       <p className="mt-3 text-bois/75">{t(canal === 'telephone' ? 'comptes.connexion.intro' : 'comptes.connexion.intro_courriel')}</p>
 
       <div className="carte mt-6">
@@ -231,6 +238,6 @@ function FormulaireConnexion() {
       <div className="mt-6">
         <ComptesFictifs onIncarne={() => navigate(retour, { replace: true })} />
       </div>
-    </section>
+    </>
   )
 }

@@ -129,7 +129,7 @@ function CadreSimple({ children }: { children: ReactNode }) {
           </Link>
           <SelecteurLangue />
         </div>
-        <Frise />
+        <Frise motif="chevrons" />
       </header>
       <BandeauDemo />
       <main>{children}</main>
@@ -210,7 +210,7 @@ function CoquilleConsole({ compte }: { compte: Compte }) {
           <Link to="/console" className="px-5 pt-5 pb-4">
             <Marque />
           </Link>
-          <Frise />
+          <Frise motif="chevrons" />
           <Menu vertical tableau={tableau.donnees} />
           <div className="grid gap-2 border-t border-white/10 px-4 py-4 text-sm">
             <div className="min-w-0 px-1">
@@ -240,7 +240,7 @@ function CoquilleConsole({ compte }: { compte: Compte }) {
               <SelecteurLangue />
             </div>
             <Menu tableau={tableau.donnees} />
-            <Frise />
+            <Frise motif="chevrons" />
           </header>
           <BandeauDemo />
           {!enLigne ? (

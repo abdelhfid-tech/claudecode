@@ -22,6 +22,7 @@ import { EtatVide } from '../../src/components/EtatVide'
 import { Chargement } from '../../src/components/Chargement'
 import { Arche } from '../../src/components/Arche'
 import { Coquille } from '../../src/components/Coquille'
+import Introuvable from '../../src/pages/Introuvable'
 import { backendDeTest, nouvelleBase, type Base } from '../aide/base'
 import { rendre } from '../aide/rendu'
 
@@ -102,10 +103,29 @@ describe('BM-01 · zellige · le décor ne se lit pas', () => {
     expect(screen.getByAltText('Babouches').closest('.cadre-zellige')).toBeNull()
   })
 
+  it('EtatVide titrePage : le message est le titre de la page (h1), à côté du médaillon', () => {
+    const { container } = render(<EtatVide icone="🚪" titre="Page introuvable" titrePage />)
+    const [medaillon] = verifierDecors(container)
+    const titre = screen.getByRole('heading', { level: 1, name: 'Page introuvable' })
+    expect(medaillon.parentElement?.contains(titre)).toBe(false)
+    // Sans titrePage, le message reste un paragraphe sous le titre de la page.
+    cleanup()
+    render(<EtatVide icone="🧺" titre="Votre couffin est vide." />)
+    expect(screen.queryByRole('heading')).toBeNull()
+  })
+
   describe('Coquille', () => {
     let db: Base
     beforeAll(async () => {
       db = await nouvelleBase()
+    })
+
+    it('page introuvable : un h1 (règle axe « page-has-heading-one »), le médaillon et le retour à la médina', async () => {
+      rendre(<Introuvable />, { backend: backendDeTest(db), chemin: '/derb-perdu' })
+      verifierDecors(document.body)
+      expect(screen.getByRole('heading', { level: 1, name: 'Page introuvable' })).toBeInTheDocument()
+      expect(document.querySelector('[data-zellige="medaillon-table"]')).not.toBeNull()
+      expect(screen.getByRole('link', { name: 'Retour à la médina' })).toHaveAttribute('href', '/')
     })
 
     it('frise de rosaces sous l’en-tête, tresse au-dessus de la navigation, aucun SVG dans la page', () => {
@@ -124,6 +144,18 @@ describe('BM-01 · zellige · le décor ne se lit pas', () => {
       const classes = [...lire('src', 'components', `${f}.tsx`).matchAll(/className=[{"`]([^"`}]*)/g)].map((m) => m[1])
       for (const c of classes) expect(c, f).not.toMatch(physiques)
     }
+  })
+
+  it('le mur de zellige est adouci par un voile de bois, avec un repli sans color-mix()', () => {
+    const mur = blocUtilitaire(lire('src', 'index.css'), 'marge-zellige')
+    const fonds = [...mur.matchAll(/background:\s*([^;]+);/g)].map((m) => m[1])
+    expect(fonds).toHaveLength(2)
+    // Repli : le mur seul, pour un navigateur qui ne connaît pas color-mix().
+    expect(fonds[0]).not.toContain('color-mix')
+    expect(fonds[0]).toContain('var(--zellige-khatam)')
+    // Le voile : une couleur de la charte (bois), légère, posée sur le même mur.
+    expect(fonds[1]).toMatch(/^linear-gradient\(color-mix\(in srgb, var\(--color-bois\) 30%, transparent\)/)
+    expect(fonds[1]).toContain('var(--zellige-khatam) center top / 9rem 9rem')
   })
 
   it("le mouvement s'arrête si l'on demande moins d'animation", () => {

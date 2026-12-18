@@ -584,6 +584,58 @@ describe('BM-03 · bouton « Signaler » (réutilisable)', () => {
   })
 })
 
+/** Les décors de zellige de la page : muets (aria-hidden, sans texte ni enfant), et aucun SVG dans le DOM. */
+function decors(racine: ParentNode = document.body) {
+  const liste = [...racine.querySelectorAll('[data-zellige]')]
+  for (const d of liste) {
+    expect(d.getAttribute('aria-hidden'), d.outerHTML).toBe('true')
+    expect(d.textContent, d.outerHTML).toBe('')
+    expect(d.children.length, d.outerHTML).toBe(0)
+  }
+  expect(racine.querySelectorAll('svg')).toHaveLength(0)
+  return liste.map((d) => d.getAttribute('data-zellige'))
+}
+
+describe('BM-03 · décor zellige, version sobre (docs/charte-zellige.md)', () => {
+  it('la console ne porte que la bande de chevrons : ni rosaces, ni tresse, ni mur', async () => {
+    rendreApp(await enTantQue(ADMIN), '/console/vendeurs')
+    expect(await screen.findAllByTestId('vendeur-console')).not.toHaveLength(0)
+    const motifs = decors()
+    // Une bande sous la marque (colonne de l'ordinateur), une sous le menu (téléphone).
+    expect(motifs.filter((m) => m === 'chevrons')).toHaveLength(2)
+    expect(motifs.filter((m) => m !== 'chevrons' && m !== 'sceau')).toEqual([])
+    expect(document.querySelector('.marge-zellige, [class*="marge-zellige"], .cadre-zellige')).toBeNull()
+  })
+
+  it('le cadre simple (refus, connexion éteinte) porte aussi les chevrons', async () => {
+    rendreApp(await enTantQue(LEILA), '/console')
+    expect(await screen.findByTestId('console-refusee')).toBeInTheDocument()
+    expect(decors()).toEqual(['chevrons'])
+    expect(document.querySelector('header [data-zellige="chevrons"]')).not.toBeNull()
+  })
+
+  it('la fenêtre « Signaler » : une bande de chevrons, puis la colombe sur un médaillon une fois envoyé', async () => {
+    const u = userEvent.setup()
+    const base = await nouvelleBase(true)
+    rendre(<BoutonSignaler cibleType="vendeur" cibleId={DINANDERIE} libelle="Dinanderie Benjelloun" />, {
+      backend: await enTantQue(SOPHIE, base),
+    })
+    await u.click(await screen.findByTestId('bouton-signaler'))
+    const fenetre = await screen.findByTestId('fenetre-signaler')
+    expect(decors(fenetre)).toEqual(['chevrons'])
+    // La bande est au bord de la fenêtre, avant le titre, jamais sous un texte.
+    expect(fenetre.firstElementChild?.getAttribute('data-zellige')).toBe('chevrons')
+    await u.click(within(fenetre).getByRole('radio', { name: 'Contrefaçon ou copie' }))
+    await u.click(within(fenetre).getByRole('button', { name: 'Envoyer le signalement' }))
+    const statut = await within(fenetre).findByRole('status')
+    expect(statut).toHaveTextContent("Merci, c'est bien reçu.")
+    expect(decors(fenetre)).toEqual(['chevrons', 'medaillon-table'])
+    const medaillon = within(statut).getByText('🕊️')
+    expect(medaillon).toHaveAttribute('aria-hidden', 'true')
+    expect(within(statut).getByText("Merci, c'est bien reçu.").closest('[data-zellige]')).toBeNull()
+  })
+})
+
 describe('BM-03 · en arabe (Karim)', () => {
   it('la console passe de droite à gauche, menu et accueil traduits', async () => {
     await i18n.changeLanguage('ar')

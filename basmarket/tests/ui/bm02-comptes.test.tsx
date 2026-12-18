@@ -290,5 +290,29 @@ describe('BM-02 · interrupteurs éteints', () => {
     cleanup()
     rendreApp(backendDeTest(vierge), '/connexion')
     expect(await screen.findByTestId('interrupteur-eteint-connexion')).toBeInTheDocument()
+    // La page garde son titre : on sait où l'on est, même fonction éteinte.
+    expect(screen.getByRole('heading', { level: 1, name: 'Se connecter' })).toBeInTheDocument()
+  })
+})
+
+describe('BM-02 · chaque écran a son titre de page (h1)', () => {
+  it('la connexion a son h1 dès le premier rendu, avant la lecture des interrupteurs', async () => {
+    rendreApp(backendDeTest(db), '/connexion')
+    // Rien n'est encore lu : le formulaire attend les interrupteurs, le titre est déjà là.
+    expect(screen.queryByLabelText('Votre numéro de téléphone')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Se connecter' })).toBeInTheDocument()
+    expect(await screen.findByLabelText('Votre numéro de téléphone')).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  })
+
+  it('le formulaire « Devenir vendeur » a son h1, qui le nomme', async () => {
+    const u = userEvent.setup()
+    const backend = backendDeTest(db)
+    await backend.auth.incarner(ACHETEUSE)
+    rendreApp(backend, '/vendre')
+    await u.click(await screen.findByRole('button', { name: 'Devenir vendeur' }))
+    const titre = screen.getByRole('heading', { level: 1, name: 'Demande pour devenir vendeur' })
+    expect(screen.getAllByRole('heading', { level: 1 })).toEqual([titre])
+    expect(screen.getByRole('form', { name: 'Demande pour devenir vendeur' })).toContainElement(titre)
   })
 })

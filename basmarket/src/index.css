@@ -88,9 +88,15 @@
     background: var(--color-zellige) var(--zellige-khatam) center / 1.5rem 1.5rem;
 }
 
-/* Marge : le mur de zellige (khatam) autour de la colonne, sur grand écran */
+/* Marge : le mur de zellige (khatam) autour de la colonne, sur grand écran. Un voile de
+   bois (30 %) l'adoucit, comme un mur de riad à l'ombre : le zellige reste entier, mais
+   la colonne de chaux passe devant et la lecture n'est pas gênée. La première déclaration
+   sert de repli aux navigateurs qui ne connaissent pas color-mix(). */
 @utility marge-zellige {
     background: var(--color-zellige) var(--zellige-khatam) center top / 9rem 9rem;
+    background:
+        linear-gradient(color-mix(in srgb, var(--color-bois) 30%, transparent), color-mix(in srgb, var(--color-bois) 30%, transparent)),
+        var(--color-zellige) var(--zellige-khatam) center top / 9rem 9rem;
 }
 
 /* Motifs isolés, à la taille de l'élément : médaillon (attente), médaillon à

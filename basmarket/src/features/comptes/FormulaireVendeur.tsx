@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useBackend } from '../../data/backend'
 import { ErreurMetier } from '../../data/types'
@@ -14,6 +14,7 @@ const AUTRE = '__autre__'
 export function FormulaireVendeur({ existant, onFini }: { existant?: Vendeur | null; onFini: () => void }) {
   const { t } = useTranslation()
   const backend = useBackend()
+  const idTitre = useId()
   const [etape, setEtape] = useState<1 | 2 | 3>(existant ? 2 : 1)
   const [d, setD] = useState<DemandeVendeur>(() => ({
     type: existant?.type ?? ('' as TypeVendeur),
@@ -64,7 +65,11 @@ export function FormulaireVendeur({ existant, onFini }: { existant?: Vendeur | n
   const titres = [t('comptes.vendre.etape_type'), t('comptes.vendre.etape_atelier'), t('comptes.vendre.etape_verifier')]
 
   return (
-    <form onSubmit={suivant} noValidate className="grid gap-5" aria-label={t('comptes.vendre.formulaire')}>
+    <form onSubmit={suivant} noValidate className="grid gap-5" aria-labelledby={idTitre}>
+      {/* Le titre de la page : l'accroche de « Vendre » a laissé place au formulaire. */}
+      <h1 id={idTitre} className="text-3xl">
+        {t('comptes.vendre.formulaire')}
+      </h1>
       <ol className="flex gap-2" aria-label={t('comptes.vendre.progression')}>
         {titres.map((titre, i) => (
           <li key={titre} className="flex-1" aria-current={etape === i + 1 ? 'step' : undefined}>
