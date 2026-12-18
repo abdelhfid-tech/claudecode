@@ -8,7 +8,9 @@ const CLE = 'ourlet.v1';
 export const PREFS_DEFAUT = {
   prenom: '',
   profil: 'sobre',
-  couverture: 'couvrant',
+  couverture: 'couvrant',          // couvrant | tres-couvrant | carte
+  zones: [],                        // à la carte : bras, coudes, epaules, decollete, genoux, jambes, jupes, formes
+  decor: 'nuits',                   // nuits (Mille et une nuits) | lin (sobre)
   budget: 120,
   occasion: 'quotidien',
   couleursEvitees: [],

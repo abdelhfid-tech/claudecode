@@ -5,7 +5,7 @@ import { COUPES, SAISONS, saisonPour, refusTaille } from './contexte.js';
 import { NUANCIER } from './couleurs.js';
 import { correspond } from './recherche.js';
 import { analyserCouleurs } from './couleurs.js';
-import { PROFILS, COUVERTURES, OCCASIONS, pieceAcceptable } from './regles.js';
+import { PROFILS, COUVERTURES, OCCASIONS, ZONES, ZONES_NIVEAU, zonesDe, libelleCouverture, pieceAcceptable } from './regles.js';
 import { svgPiece } from './formes.js';
 import { lienSortant } from './affiliation.js';
 import { BOUTIQUES, boutiqueDe, estFavorite, normaliserDomaine, lienTunnel } from './boutiques.js';
@@ -162,7 +162,7 @@ function vueAccueil() {
   return `
   <section class="une">
     <div class="colonne">
-      <p class="sous-titre">${bonjour}profil ${esc(libelleProfil())} · ${esc(COUVERTURES.find(c => c.id === p.couverture).nom.toLowerCase())} · ${euros(p.budget)} · ${esc(SAISONS[saisonPour(p)].toLowerCase())}</p>
+      <p class="sous-titre">${bonjour}profil ${esc(libelleProfil())} · ${esc(p.couverture === 'carte' ? `tu couvres : ${libelleCouverture(p)}` : libelleCouverture(p))} · ${euros(p.budget)} · ${esc(SAISONS[saisonPour(p)].toLowerCase())}</p>
       <h1>Ta tenue du jour</h1>
       <div class="puces defile" role="group" aria-label="Occasion">${OCCASIONS.map(o => `<button class="puce" data-action="occasion" data-id="${o.id}" aria-pressed="${p.occasion === o.id}">${esc(o.nom)}</button>`).join('')}</div>
       ${p.saison ? `<p class="envie">Saison : <strong>${esc(SAISONS[p.saison])}</strong>${p.saisonJusquau ? ` jusqu'au ${esc(new Date(p.saisonJusquau).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }))}` : ''} <button class="lien" data-action="oublier-saison">Retirer</button></p>` : ''}
@@ -230,7 +230,7 @@ function vueTenue() {
     </div>
     <div class="colonne">
       <h1>${esc(t.nom)}</h1>
-      <p class="sous-titre">Profil ${esc(libelleProfil())} · ${esc(COUVERTURES.find(c => c.id === p.couverture).detail.toLowerCase())}</p>
+      <p class="sous-titre">Profil ${esc(libelleProfil())} · ${esc(p.couverture === 'carte' ? `tu couvres : ${libelleCouverture(p)}` : COUVERTURES.find(c => c.id === p.couverture).detail.toLowerCase())}</p>
       <div class="carte">
         <h2>Pourquoi ces couleurs vont ensemble</h2>
         <div class="bandes">${t.couleurs.repartition.map(c => `<div style="flex:${c.part};background:${esc(c.hex)}" title="${esc(c.nom)} ${c.part} %"></div>`).join('')}</div>
@@ -263,9 +263,11 @@ function vueTenue() {
 }
 
 const SUGGESTIONS = [
-  'Une tenue sobre pour un mariage en juin, 120 € max',
-  'Je cherche une robe longue pour le bureau, sans noir',
-  'Des idées en sauge et beige pour tous les jours',
+  'Des tenues chics pour le bureau, bras couverts',
+  'Invitée à un baptême en juin, 120 € max',
+  'Voyage au Maroc en août, épaules et genoux couverts',
+  'Une tenue sombre et sobre pour des obsèques',
+  'Je commence à porter le voile, des idées ?',
   'Très couvrant, coupes amples, petit budget de 80 €',
 ];
 
@@ -311,7 +313,7 @@ async function envoyer(texte) {
   } catch {
     r = { reponse: 'Je n\'ai pas pu répondre, réessaie dans un instant.', reglages: {}, recherche: {}, moteur: 'local' };
   }
-  const { prefs, recherche, changements } = r.hors_sujet ? { prefs: etat.prefs, recherche: {}, changements: [] } : appliquer(etat.prefs, r, texte);
+  const { prefs, recherche, changements, ouvrir } = r.hors_sujet ? { prefs: etat.prefs, recherche: {}, changements: [] } : appliquer(etat.prefs, r, texte);
   etat.prefs = { ...prefs, accueilVu: true }; sauver(); recalculer();
   const aRecherche = Boolean(recherche.q || recherche.categorie);
   if (aRecherche) etat.recherche = { ...etat.recherche, q: recherche.q, categorie: recherche.categorie, promo: false };
@@ -320,6 +322,7 @@ async function envoyer(texte) {
     tenues: r.hors_sujet ? [] : etat.tenues.slice(0, 3).map(t => t.id),
   });
   etat.chatOccupe = false;
+  if (ouvrir === 'capsule' && location.hash.slice(1) === 'styliste') { location.hash = 'capsule'; return; }
   if (location.hash.slice(1) === 'styliste') { afficher(); $('#fil').lastElementChild?.scrollIntoView({ block: 'end' }); $('#message')?.focus(); }
 }
 
@@ -341,13 +344,13 @@ function resultats() {
   const r = etat.recherche, p = etat.prefs;
   const q = r.q.trim().toLowerCase();
   const liste = etat.produits.filter(x =>
-    pieceAcceptable(x, p.couverture) && pieceLivrable(x, p) && !refusTaille(x, tailleDeReference(p), p.mesures?.pointure) &&
+    pieceAcceptable(x, p) && pieceLivrable(x, p) && !refusTaille(x, tailleDeReference(p), p.mesures?.pointure) &&
     (!r.categorie || x.categorie === r.categorie) &&
     (!r.promo || x.prixAvant) && (!r.max || x.prix <= r.max) &&
     correspond(x, q, `${ETIQ_CAT[x.categorie] ?? ''} ${motsContexte(x)}`));
   // Les vrais produits d'abord, puis les plus grosses économies.
   liste.sort((a, b) => (favorite(b) - favorite(a)) || (estReel(b) - estReel(a)) || (economie(b) - economie(a)));
-  return `<p class="demo">${liste.length} pièce${liste.length > 1 ? 's' : ''} compatible${liste.length > 1 ? 's' : ''} avec le niveau « ${esc(COUVERTURES.find(c => c.id === p.couverture).nom)} »${r.max ? `, à moins de ${euros(r.max)} · <button class="lien" data-action="sans-max">voir tous les prix</button>` : ''}</p>
+  return `<p class="demo">${liste.length} pièce${liste.length > 1 ? 's' : ''} compatible${liste.length > 1 ? 's' : ''} avec ta couverture (${esc(libelleCouverture(p))})${r.max ? `, à moins de ${euros(r.max)} · <button class="lien" data-action="sans-max">voir tous les prix</button>` : ''}</p>
     <div class="grille-produits" style="margin-top:12px">${liste.map(carteProduit).join('')}</div>`;
 }
 
@@ -370,8 +373,8 @@ function vueProfil() {
   const nuances = [...new Map(etat.produits.map(x => [x.couleur.hex.toUpperCase(), x.couleur])).values()].slice(0, 30);
   return `
   <div class="colonne">
-    <h1>${premiere ? 'Bienvenue sur Ourlet' : 'Ton profil'}</h1>
-    <p class="sous-titre">${premiere ? 'Trois questions et Ourlet compose des tenues élégantes, couvrantes et dans ton budget. Tu affineras ensuite si tu veux.' : 'Chaque réglage recalcule tes tenues.'} Tes choix restent sur cet appareil.</p>
+    <h1>${premiere ? 'Couvrir ce que tu veux, avec élégance' : 'Ton profil'}</h1>
+    <p class="sous-titre">${premiere ? 'Bras, jambes, épaules ou tout à la fois : tu choisis. Trois questions et Ourlet compose des tenues élégantes, dans ton budget. Tu affineras ensuite si tu veux.' : 'Chaque réglage recalcule tes tenues.'} Tes choix restent sur cet appareil.</p>
   </div>
   <form class="formulaire" id="form-profil">
     <fieldset><legend>${premiere ? '1. ' : ''}Ton style</legend><div class="choix">
@@ -379,7 +382,10 @@ function vueProfil() {
     </div></fieldset>
     <fieldset><legend>${premiere ? '2. ' : ''}Niveau de couverture</legend><div class="choix">
       ${COUVERTURES.map(x => `<label><input type="radio" name="couverture" id="couv-${x.id}" value="${x.id}" ${p.couverture === x.id ? 'checked' : ''}><strong>${x.nom}</strong><span>${x.detail}</span></label>`).join('')}
-    </div></fieldset>
+    </div>
+    <p class="demo">Ce que tu couvres (les niveaux cochent plusieurs cases, tu peux en changer) :</p>
+    <div class="puces zones" role="group" aria-label="Ce que tu couvres">${ZONES.map(z => `<label class="puce"><input type="checkbox" name="zone" value="${z.id}" ${zonesDe(p).includes(z.id) ? 'checked' : ''}> ${z.nom}</label>`).join('')}</div>
+    </fieldset>
     <fieldset><legend>${premiere ? '3. ' : ''}Budget par tenue : <span id="budget-val">${euros(p.budget)}</span></legend>
       <input type="range" id="budget" min="30" max="300" step="5" value="${p.budget}" aria-describedby="budget-val"></fieldset>
     ${premiere ? '<button class="bouton" type="submit">Voir mes tenues</button></form>' : `
@@ -391,6 +397,9 @@ function vueProfil() {
     <fieldset><legend>Sacs et chaussures</legend>
       <label class="ligne" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="accessoires" ${p.accessoiresInclus !== false ? 'checked' : ''}> Me proposer aussi un sac, un foulard ou des chaussures</label>
       <p class="demo">Décoche si tu les as déjà : les tenues se limitent alors aux vêtements, et ton budget va plus loin.</p></fieldset>
+    <fieldset><legend>Décor</legend><div class="choix">
+      ${[['nuits', 'Mille et une nuits', 'Zellige, frise bleu nuit et or'], ['lin', 'Lin', 'Sobre, fond uni, sans ornement']].map(([v, n, d]) => `<label><input type="radio" name="decor" value="${v}" ${(p.decor || 'nuits') === v ? 'checked' : ''}><strong>${n}</strong><span>${d}</span></label>`).join('')}
+    </div></fieldset>
     <fieldset><legend>Saison</legend>
       <p class="demo">Par défaut, celle du jour. Choisis-en une autre pour un voyage ou un événement à venir.</p>
       <div class="choix">${[['', 'Celle du jour'], ...Object.entries(SAISONS)].map(([v, n]) => `<label><input type="radio" name="saison" value="${v}" ${(p.saison ?? '') === v ? 'checked' : ''}><strong>${n}</strong></label>`).join('')}</div>
@@ -523,7 +532,7 @@ function ouvrirFeuille(html) {
 }
 
 function remplacantes(p, max = 4) {
-  const proche = x => x.categorie === p.categorie && x.id !== p.id && pieceAcceptable(x, etat.prefs.couverture) && pieceLivrable(x, etat.prefs);
+  const proche = x => x.categorie === p.categorie && x.id !== p.id && pieceAcceptable(x, etat.prefs) && pieceLivrable(x, etat.prefs);
   const ecart = x => (x.couleur.hex === p.couleur.hex ? 0 : 1) + Math.abs(x.prix - p.prix) / (p.prix || 1) + (x.type === p.type ? 0 : 0.5);
   return etat.produits.filter(proche).sort((a, b) => ecart(a) - ecart(b)).slice(0, max);
 }
@@ -586,7 +595,10 @@ function feuilleAchat() {
 // ——— Routage ———
 const VUES = { capsule: vueCapsule, accueil: vueAccueil, styliste: vueStyliste, tenue: vueTenue, chercher: vueChercher, favoris: vueFavoris, profil: vueProfil };
 
+function appliquerDecor() { document.documentElement.dataset.decor = etat.prefs.decor === 'lin' ? 'lin' : 'nuits'; }
+
 function afficher() {
+  appliquerDecor();
   let nom = location.hash.slice(1);
   if (!etat.prefs.accueilVu && !['profil', 'styliste'].includes(nom)) nom = 'profil';
   if (!VUES[nom]) nom = 'accueil';
@@ -723,18 +735,30 @@ document.addEventListener('change', e => {
     t.closest('.piece')?.classList.toggle('achete', t.checked); sauver();
   }
   if (t.name === 'saison') { etat.prefs.saison = t.value; etat.prefs.saisonJusquau = null; sauver(); recalculer(); }
+  if (t.name === 'decor') { etat.prefs.decor = t.value; sauver(); appliquerDecor(); }
+  if (t.name === 'zone') {
+    // Cases cochées à la main : un niveau si elles y correspondent, sinon « à la carte ».
+    const zones = [...document.querySelectorAll('input[name=zone]:checked')].map(x => x.value);
+    const niveau = Object.entries(ZONES_NIVEAU).find(([, z]) => z.length === zones.length && z.every(x => zones.includes(x)))?.[0];
+    etat.prefs.couverture = niveau ?? 'carte'; etat.prefs.zones = niveau ? [] : zones;
+    document.getElementById(`couv-${etat.prefs.couverture}`).checked = true;
+    sauver(); recalculer();
+  }
   if (t.name === 'metal') { etat.prefs.metal = t.value; sauver(); recalculer(); }
   if (t.name === 'coupe') { etat.prefs.coupes = [...document.querySelectorAll('input[name=coupe]:checked')].map(x => x.value); sauver(); recalculer(); $('#resume-taille') && ($('#resume-taille').innerHTML = resumeTaille()); }
   if (t.id === 'accessoires') { etat.prefs.accessoiresInclus = t.checked; sauver(); recalculer(); }
   if (t.id === 'taille-fr') { etat.prefs.tailleFr = t.value ? +t.value : null; sauver(); recalculer(); }
   if (t.id === 'frais-inclus') { etat.prefs.livraison = { ...etat.prefs.livraison, fraisInclus: t.checked }; sauver(); recalculer(); }
   if (['profil', 'couverture', 'occasion'].includes(t.name)) {
+    // « À la carte » part des zones du niveau actuel : rien ne change tant qu'elle ne décoche rien.
+    if (t.name === 'couverture' && t.value === 'carte') etat.prefs.zones = zonesDe(etat.prefs);
     etat.prefs[t.name] = t.value;
     if (t.name === 'profil') {
       // Le profil propose un niveau de couverture par défaut, que l'on peut ensuite changer.
       etat.prefs.couverture = PROFILS.find(x => x.id === t.value).couverture;
       document.getElementById(`couv-${etat.prefs.couverture}`).checked = true;
     }
+    if (t.name !== 'occasion') document.querySelectorAll('input[name=zone]').forEach(x => { x.checked = zonesDe(etat.prefs).includes(x.value); });
     sauver(); recalculer();
   }
   if (t.id === 'budget') recalculer();

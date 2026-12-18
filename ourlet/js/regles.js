@@ -13,9 +13,32 @@ export const PROFILS = [
 export const COUVERTURES = [
   { id: 'couvrant', nom: 'Couvrant', detail: 'Manches 3/4 minimum, jupes et robes sous le genou' },
   { id: 'tres-couvrant', nom: 'Très couvrant', detail: 'Manches longues, longueur cheville, coupes amples' },
+  { id: 'carte', nom: 'À la carte', detail: 'Tu coches ce que tu préfères couvrir' },
 ];
 
-import { OCCASIONS, tagOccasion } from './contexte.js';
+// Couverture à la carte : chaque femme couvre ce qu'elle veut. Les deux niveaux cochent plusieurs zones.
+export const ZONES = [
+  { id: 'bras', nom: 'Bras', detail: 'manches longues' },
+  { id: 'coudes', nom: 'Coudes', detail: 'manches 3/4 au moins' },
+  { id: 'epaules', nom: 'Épaules', detail: 'pas de sans-manches' },
+  { id: 'decollete', nom: 'Décolleté', detail: 'pas de col plongeant' },
+  { id: 'genoux', nom: 'Genoux', detail: 'jupes et robes sous le genou' },
+  { id: 'jambes', nom: 'Jambes', detail: 'jupes et robes longues, ou pantalon' },
+  { id: 'jupes', nom: 'Jupes et robes seulement', detail: 'pas de pantalon' },
+  { id: 'formes', nom: 'Silhouette', detail: 'coupes amples, haut long sur pantalon' },
+];
+export const ZONES_NIVEAU = {
+  couvrant: ['coudes', 'epaules', 'decollete', 'genoux'],
+  'tres-couvrant': ['bras', 'epaules', 'decollete', 'jambes', 'formes'],
+};
+/** Zones couvertes : celles du niveau, ou celles qu'elle a cochées. */
+export const zonesDe = c => (typeof c === 'string' ? ZONES_NIVEAU[c] ?? [] : c?.couverture === 'carte' ? c.zones ?? [] : ZONES_NIVEAU[c?.couverture] ?? ZONES_NIVEAU.couvrant);
+/** Libellé court : « couvrant », ou « bras, jambes » à la carte. */
+export const libelleCouverture = prefs => (prefs.couverture === 'carte'
+  ? (zonesDe(prefs).map(z => ZONES.find(x => x.id === z)?.nom.toLowerCase()).filter(Boolean).join(', ') || 'rien d\'imposé')
+  : COUVERTURES.find(c => c.id === prefs.couverture)?.nom.toLowerCase() ?? 'couvrant');
+
+import { OCCASIONS, tagOccasion, occasionValide } from './contexte.js';
 export { OCCASIONS };
 
 // Pièces « corps entier » : robe, abaya, ensemble de sport, maillot couvrant.
@@ -26,16 +49,34 @@ const rangLongueur = l => ORDRE_LONGUEUR.indexOf(l);
 const ORDRE_MANCHES = ['sans', 'courtes', '3/4', 'longues'];
 const rangManches = m => ORDRE_MANCHES.indexOf(m);
 
-const EXIGENCES = {
-  'couvrant': { manches: '3/4', longueurBas: 'mollet', hautSurPantalon: 'hanche', ajusteInterdit: false },
-  'tres-couvrant': { manches: 'longues', longueurBas: 'cheville', hautSurPantalon: 'cuisse', ajusteInterdit: true },
-};
+/** Exigences depuis un niveau ('couvrant') ou des préférences ({ couverture, zones, occasion }). */
+function exigences(c) {
+  const z = zonesDe(c);
+  return {
+    manches: z.includes('bras') ? 'longues' : z.includes('coudes') ? '3/4' : z.includes('epaules') ? 'courtes' : 'sans',
+    longueurBas: z.includes('jambes') ? 'cheville' : z.includes('genoux') ? 'mollet' : 'hanche',
+    hautSurPantalon: z.includes('formes') ? 'cuisse' : 'hanche',
+    ajusteInterdit: z.includes('formes'),
+    sansPantalon: z.includes('jupes'),
+    decollete: z.includes('decollete'),
+    epaules: z.includes('epaules') || z.includes('coudes') || z.includes('bras'),
+    // Au travail, en cérémonie ou en soirée, on garde la tenue sans le manteau : il ne couvre pas les bras.
+    interieur: typeof c === 'object' && ['travail', 'entretien', 'ceremonie', 'soiree', 'obseques'].includes(occasionValide(c.occasion)),
+  };
+}
+const texte = p => `${p.nom ?? ''} ${p.type ?? ''}`.toLowerCase();
+const PANTALON = p => p.type === 'pantalon' || /pantalon|jogging|legging|combinaison|jean\b|cargo/.test(texte(p));
+// Couche portée à l'intérieur (gilet, kimono, blazer) ou seulement dehors (manteau, trench, doudoune).
+const coucheInterieure = p => p.categorie !== 'manteau' || /veste|blazer|tailleur|boléro|bolero|gilet|cardigan|kimono/.test(texte(p));
 
 /** Une pièce seule peut-elle entrer dans une tenue à ce niveau ? (filtre de recherche) */
 export function pieceAcceptable(p, couverture) {
-  const ex = EXIGENCES[couverture];
+  const ex = exigences(couverture);
   if (p.opaque === false) return false;
   if (p.categorie === 'accessoire' || p.categorie === 'chaussures') return true;
+  if (ex.decollete && /décolleté|decollete|col v profond|plongeant|dos nu/.test(texte(p))) return false;
+  if (ex.epaules && /bustier|bretelles?|épaules dénudées|sans manches|débardeur/.test(texte(p))) return false;
+  if (ex.sansPantalon && (p.categorie === 'bas' || p.categorie === 'ensemble') && PANTALON(p)) return false;
   if (ex.ajusteInterdit && p.coupe === 'ajustee') return false;
   // Très couvrant : pas de fente sur une robe, une abaya ou un bas.
   if (ex.ajusteInterdit && p.fendue && (ENTIER.includes(p.categorie) || p.categorie === 'bas')) return false;
@@ -49,20 +90,21 @@ export function pieceAcceptable(p, couverture) {
  * Renvoie { ok, raisons[] } ; les raisons servent à expliquer un refus.
  */
 export function tenueConforme(pieces, couverture) {
-  const ex = EXIGENCES[couverture];
+  const ex = exigences(couverture);
   const raisons = [];
   const corps = pieces.filter(p => !['accessoire', 'chaussures'].includes(p.categorie));
   if (corps.some(p => p.opaque === false)) raisons.push('une pièce est transparente');
 
   // Manches : la couche la plus externe à manches compte.
-  const couche = corps.find(p => ['manteau', 'gilet', 'kimono'].includes(p.categorie));
+  const couche = corps.find(p => ['manteau', 'gilet', 'kimono'].includes(p.categorie) && (!ex.interieur || coucheInterieure(p)));
   const dessous = corps.find(p => [...ENTIER, 'haut'].includes(p.categorie));
   const manches = Math.max(rangManches(couche?.manches ?? 'sans'), rangManches(dessous?.manches ?? 'sans'));
-  if (manches < rangManches(ex.manches)) raisons.push(`manches ${ex.manches} demandées`);
+  if (ex.manches !== 'sans' && manches < rangManches(ex.manches)) raisons.push(`manches ${ex.manches} demandées`);
 
   // Longueur du bas de la silhouette.
   const robe = corps.find(p => ENTIER.includes(p.categorie));
   const bas = corps.find(p => p.categorie === 'bas');
+  if (ex.sansPantalon && corps.some(PANTALON)) raisons.push('pas de pantalon');
   if (robe) {
     if (rangLongueur(robe.longueur) < rangLongueur(ex.longueurBas)) raisons.push(`robe trop courte (${ex.longueurBas} demandé)`);
   } else if (bas) {
@@ -84,6 +126,14 @@ export function tenueConforme(pieces, couverture) {
     if (corps.some(p => p.coupe === 'ajustee') && !recouvert) raisons.push('coupe ajustée');
   }
   return { ok: raisons.length === 0, raisons };
+}
+
+/** Le haut (ou la robe) couvre-t-il les bras à lui seul ? Sinon, la tenue dépend d'une veste qu'on peut enlever. */
+export function manchesSansCouche(pieces, couverture) {
+  const ex = exigences(couverture);
+  if (ex.manches === 'sans') return true;
+  const dessous = pieces.find(p => [...ENTIER, 'haut'].includes(p.categorie));
+  return !dessous || rangManches(dessous.manches ?? 'longues') >= rangManches(ex.manches);
 }
 
 /** Adéquation 0 à 1 entre une pièce et un profil / une occasion. */

@@ -178,3 +178,14 @@ details.pli[open] { display: flex; flex-direction: column; gap: 18px }
 .case-achat { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 8px; font-size: 14px; color: var(--gris); min-height: 32px; width: auto !important }
 .case-achat input { width: 18px; height: 18px; margin: 0; accent-color: var(--prune) }
 .envie { font-size: 14px; color: var(--gris); margin: 0 }
+
+/* Tour A : décor « Lin », sobre, au choix ; cases « ce que tu couvres » */
+:root[data-decor=lin] body { background-image: none }
+:root[data-decor=lin] body::before, :root[data-decor=lin] .marque::before, :root[data-decor=lin] h1::after { display: none }
+:root[data-decor=lin] .une .carte .scene, :root[data-decor=lin] .scene.mannequin { border-radius: 16px; box-shadow: none; border-color: var(--trait); padding-top: 24px }
+:root[data-decor=lin] .une .carte, :root[data-decor=lin] .fiche > .colonne > .carte { border-top-color: var(--trait) }
+:root[data-decor=lin] .bouton:not(.second) { box-shadow: none }
+:root[data-decor=lin] { --or: var(--gris) }
+:root[data-decor=lin] .badge.occasion { background: var(--encre); color: var(--fond) }
+.zones .puce { display: inline-flex; align-items: center; gap: 6px; cursor: pointer }
+.zones .puce:has(input:checked) { background: var(--prune); color: #fff; border-color: var(--prune) }

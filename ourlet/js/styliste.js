@@ -6,26 +6,28 @@
 //   3. un interprète local à base de mots-clés, qui marche partout et sans réseau.
 // La conversation n'est jamais enregistrée : elle vit en mémoire le temps de la visite.
 
-import { PROFILS, COUVERTURES, OCCASIONS } from './regles.js';
+import { PROFILS, COUVERTURES, OCCASIONS, ZONES, ZONES_NIVEAU, zonesDe } from './regles.js';
 import { NUANCIER, couleurDepuisTexte } from './couleurs.js';
-import { SAISONS, saisonDepuisTexte } from './contexte.js';
+import { SAISONS, saisonDepuisTexte, destinationConnue } from './contexte.js';
 
 const CATEGORIES = ['robe', 'haut', 'bas', 'gilet', 'manteau', 'kimono', 'accessoire', 'chaussures', 'ensemble', 'maillot'];
 
 export const SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['reponse', 'hors_sujet', 'reglages', 'recherche'],
+  required: ['reponse', 'hors_sujet', 'reglages', 'recherche', 'ouvrir'],
   properties: {
+    ouvrir: { type: 'string', enum: ['', 'capsule'], description: 'capsule si elle demande une capsule, une garde-robe pour la rentrée ou pour toute la semaine ; vide sinon.' },
     reponse: { type: 'string', description: 'Réponse à l\'utilisatrice, en français, tutoiement, 1 à 3 phrases.' },
     hors_sujet: { type: 'boolean' },
     reglages: {
       type: 'object',
       additionalProperties: false,
-      required: ['profil', 'couverture', 'budget', 'occasion', 'couleurs_souhaitees', 'couleurs_evitees', 'etat', 'delai_max_jours', 'taille_fr', 'hauteur_cm', 'pieces_exclues', 'pieces_possedees', 'saison', 'metal', 'foulard', 'confort', 'entretien_facile'],
+      required: ['profil', 'couverture', 'zones', 'budget', 'occasion', 'couleurs_souhaitees', 'couleurs_evitees', 'etat', 'delai_max_jours', 'taille_fr', 'hauteur_cm', 'pieces_exclues', 'pieces_possedees', 'saison', 'metal', 'foulard', 'confort', 'entretien_facile'],
       properties: {
         profil: { type: 'string', enum: ['', ...PROFILS.map(p => p.id)] },
         couverture: { type: 'string', enum: ['', ...COUVERTURES.map(c => c.id)] },
+        zones: { type: 'array', items: { type: 'string', enum: ZONES.map(z => z.id) }, description: 'Ce qu\'elle dit vouloir couvrir (« je ne montre pas mes bras » → bras ; « coudes couverts » → coudes ; « que des jupes » → jupes) ; vide sinon.' },
         budget: { type: 'number', description: 'Budget maximum de la tenue en euros, 0 si non précisé.' },
         occasion: { type: 'string', enum: ['', ...OCCASIONS.map(o => o.id)] },
         couleurs_souhaitees: { type: 'array', items: { type: 'string' } },
@@ -67,8 +69,11 @@ Tu aides à composer des tenues couvrantes, aux couleurs bien accordées, dans u
 Ce que tu fais :
 - Tu traduis la demande en réglages. L'app compose ensuite les tenues elle-même à partir du catalogue : tu ne cites jamais de produit, de marque ni de prix inventés.
 - Profils possibles : ${PROFILS.map(p => `${p.id} (${p.resume})`).join(' ; ')}.
-- Couverture : couvrant (manches 3/4, sous le genou) ou tres-couvrant (manches longues, chevilles, ample).
-- Occasions : ${OCCASIONS.map(o => `${o.id} (${o.nom.toLowerCase()})`).join(', ')}. Un mariage, une soirée ou une réception comptent comme ceremonie ; un repas de fête en famille comme famille.
+- Couverture : couvrant (manches 3/4, sous le genou) ou tres-couvrant (manches longues, chevilles, ample). Chaque femme couvre ce qu'elle veut : quand elle nomme des parties (bras, coudes, épaules, décolleté, genoux, jambes, jupes seulement, silhouette), remplis zones et laisse couverture vide. Zones : ${ZONES.map(z => `${z.id} (${z.detail})`).join(' ; ')}.
+- « Je n'aime pas montrer mes bras » est une préférence de style, pas une peine : règle les zones sans consoler.
+- Occasions : ${OCCASIONS.map(o => `${o.id} (${o.nom.toLowerCase()})`).join(', ')}. Mariage, baptême, communion, bar-mitsva, fiançailles ou réception : ceremonie. Dîner, restaurant, soirée d'entreprise, pot de départ : soiree. Enterrement : obseques (tons sombres). Repas de fête en famille : famille.
+- Capsule : si elle demande une capsule, une garde-robe pour la rentrée ou pour toute la semaine, mets ouvrir à capsule.
+- Voyage : la saison est celle du pays ce mois-là (Inde en mars ou Maroc en août : ete), pas celle de la France.
 - Couverture : ne la baisse jamais (de tres-couvrant à couvrant) sans demande explicite ; « couvrante » ne veut pas dire moins couvrant.
 - Saison : si l'événement ou le voyage tombe à une autre saison (« au Maroc en août »), remplis saison.
 - Recherche : dans recherche.texte, mets les mots de la pièce demandée (« robe longue habillée », « tailleur pantalon »).
@@ -86,13 +91,14 @@ Limites :
 - Si elle parle de son corps avec peine (« je suis grosse, rien ne me va »), réponds avec douceur, sans jugement ni conseil de régime : propose des coupes fluides ou portefeuille et l'ajout facultatif de ses mensurations dans son profil.
 - Tu tutoies, tu restes chaleureuse et brève, sans emoji.
 
-Réglages actuels : profil ${prefs.profil}, couverture ${prefs.couverture}, budget ${prefs.budget} €, occasion ${prefs.occasion}, ${prefs.etatProduit === 'occasion' ? 'occasion seulement' : prefs.etatProduit === 'neuf' ? 'neuf seulement' : 'neuf et occasion'}, livraison ${prefs.livraison?.delaiMax ? `sous ${prefs.livraison.delaiMax} jours` : 'sans délai imposé'}.`;
+Réglages actuels : profil ${prefs.profil}, couverture ${prefs.couverture}${prefs.couverture === 'carte' ? ` (${(prefs.zones ?? []).join(', ')})` : ''}, budget ${prefs.budget} €, occasion ${prefs.occasion}, ${prefs.etatProduit === 'occasion' ? 'occasion seulement' : prefs.etatProduit === 'neuf' ? 'neuf seulement' : 'neuf et occasion'}, livraison ${prefs.livraison?.delaiMax ? `sous ${prefs.livraison.delaiMax} jours` : 'sans délai imposé'}.`;
 }
 
 /** Applique la réponse de la styliste aux préférences. Renvoie { prefs, recherche, changements[] }. */
 // « moins couvrant », « manches 3/4 ça va » : seule façon d'assouplir la couverture.
 const ASSOUPLIR = /couvrant,? (?:ça|ca|cela) (?:suffit|ira|va)|couvrant suffit|moins couvran|un peu moins|manches? (?:3\/4|trois[- ]quarts?)|sous le genou[^.]{0,8}(?:ça|ca) (?:va|me va|suffit)|pas besoin de tr[eè]s couvrant|juste couvrant|pas forcément tr[eè]s couvrant/;
-const RANG_COUV = { couvrant: 0, 'tres-couvrant': 1 };
+const RANG_COUV = { carte: -1, couvrant: 0, 'tres-couvrant': 1 };
+const NOM_ZONE = id => ZONES.find(z => z.id === id)?.nom.toLowerCase();
 
 export function appliquer(prefs, r, texte = '') {
   const g = r.reglages ?? {};
@@ -105,8 +111,20 @@ export function appliquer(prefs, r, texte = '') {
     const defaut = PROFILS.find(x => x.id === g.profil).couverture;
     if (!g.couverture && !plusSouple(defaut)) p.couverture = defaut;
   }
-  if (COUVERTURES.some(x => x.id === g.couverture) && g.couverture !== p.couverture && !plusSouple(g.couverture)) {
-    p.couverture = g.couverture; changements.push(COUVERTURES.find(x => x.id === g.couverture).nom.toLowerCase());
+  // Un niveau nommé (« un peu moins couvrant ») l'emporte quand les zones dites en font partie.
+  const zones = (g.zones ?? []).filter(z => ZONES.some(x => x.id === z) && !(ZONES_NIVEAU[g.couverture] ?? []).includes(z));
+  if (zones.length) {
+    // Au niveau de base, ce qu'elle nomme définit sa couverture ; au-delà, on ajoute sans jamais retirer.
+    const actuelles = zonesDe(p);
+    const remplace = p.couverture === 'couvrant' || peutAssouplir;
+    const nouvelles = [...new Set(remplace ? zones : [...actuelles, ...zones])];
+    const niveau = Object.entries(ZONES_NIVEAU).find(([, z]) => z.length === nouvelles.length && z.every(x => nouvelles.includes(x)))?.[0];
+    if (nouvelles.sort().join() !== [...actuelles].sort().join()) {
+      p.couverture = niveau ?? 'carte'; p.zones = niveau ? [] : nouvelles;
+      changements.push(`tu couvres : ${nouvelles.map(NOM_ZONE).join(', ')}`);
+    }
+  } else if (COUVERTURES.some(x => x.id === g.couverture) && g.couverture !== 'carte' && g.couverture !== p.couverture && !plusSouple(g.couverture)) {
+    p.couverture = g.couverture; p.zones = []; changements.push(COUVERTURES.find(x => x.id === g.couverture).nom.toLowerCase());
   }
   if (g.budget >= 20 && g.budget <= 2000 && g.budget !== p.budget) { p.budget = Math.round(g.budget); changements.push(`budget ${p.budget} €`); }
   if (OCCASIONS.some(x => x.id === g.occasion) && g.occasion !== p.occasion) {
@@ -152,13 +170,15 @@ export function appliquer(prefs, r, texte = '') {
   }
   // Ce qu'elle a demandé passe en tête des tenues ; une nouvelle demande remplace l'ancienne.
   const envie = { categorie: CATEGORIES.includes(r.recherche?.categorie) ? r.recherche.categorie : '', texte: String(r.recherche?.texte ?? '').slice(0, 60), jusquau: echeance };
+  // Les pièces refusées (« jamais de pantalon ») ne passent pas en tête.
+  envie.texte = envie.texte.split(/\s+/).filter(m => !(p.exclusions ?? []).some(x => m.toLowerCase().startsWith(x))).join(' ');
   if (!PIECE.test(envie.texte.toLowerCase())) envie.texte = '';
   if (envie.categorie || envie.texte) {
     if (envie.categorie !== p.envie?.categorie || envie.texte !== p.envie?.texte) changements.push(`en tête : ${envie.texte || envie.categorie}`);
     p.envie = envie;
   }
   const recherche = { q: r.recherche?.texte ?? '', categorie: CATEGORIES.includes(r.recherche?.categorie) ? r.recherche.categorie : '' };
-  return { prefs: p, recherche, changements };
+  return { prefs: p, recherche, changements, ouvrir: r.ouvrir === 'capsule' ? 'capsule' : '' };
 }
 
 /** Pièce de garde-robe depuis { categorie, nom, couleur } : longue, manches longues et ample par défaut. */
@@ -181,9 +201,9 @@ export function pieceGarderobe({ categorie, nom, couleur }) {
 
 // ——— Interprète local (sans réseau) ———
 const MOTS = {
-  occasion: [[/mariage|soirée|soiree|cérémonie|réception|gala|fiançailles/, 'ceremonie'], [/fête de famille|repas de famille|en famille|aïd|aid\b|anniversaire|fête|fete/, 'famille'], [/entretien/, 'entretien'], [/bureau|travail|réunion|boulot/, 'travail'], [/vacances|voyage|été au/, 'vacances'], [/piscine|plage|maillot|burkini|baignade/, 'piscine'], [/sport|salle de sport|running|courir|footing|fitness|yoga|rando/, 'sport'], [/tous les jours|quotidien|week-end|balade|courses|école/, 'quotidien']],
+  occasion: [[/enterrement|obsèques|obseques|funérailles|funerailles|deuil|condoléances/, 'obseques'], [/mariage|cérémonie|réception|gala|fiançailles|baptême|bapteme|communion|bar[- ]?mitsva|bat[- ]?mitsva|henné/, 'ceremonie'], [/soirée|soiree|dîner|diner|restaurant|pot de départ|afterwork|cocktail/, 'soiree'], [/fête de famille|repas de famille|en famille|aïd|aid\b|anniversaire|fête|fete/, 'famille'], [/entretien/, 'entretien'], [/bureau|travail|réunion|boulot/, 'travail'], [/vacances|voyage|été au/, 'vacances'], [/piscine|plage|maillot|burkini|baignade/, 'piscine'], [/sport|salle de sport|running|courir|footing|fitness|yoga|rando/, 'sport'], [/tous les jours|quotidien|week-end|balade|courses|école/, 'quotidien']],
   profil: [[/sobre|discr[eè]te?|minimal|classique/, 'sobre'], [/élégant|elegant|chic|habillé/, 'elegant'], [/décontract|cool|détendu/, 'decontracte'], [/coloré|colore|couleurs? vives?|pétillant|gai/, 'colore'], [/pudique/, 'pudique'], [/streetwear|urbain|street\b|sweat|hoodie|cargo|sneakers?/, 'urbain']],
-  couverture: [[/tr[eè]s couvrant|manches longues|chevilles?|tr[eè]s pudique/, 'tres-couvrant'], [/(?<!tr[eè]s )couvrant|manches 3\/4/, 'couvrant']],
+  couverture: [[/tr[eè]s couvrant|tr[eè]s pudique|tout couvrir|couvrir tout/, 'tres-couvrant'], [/(?<!tr[eè]s )couvrant|manches (?:3\/4|trois[- ]quarts?)/, 'couvrant']],
   categorie: [[/maillot|burkini/, 'maillot'], [/tenue de sport|ensemble de sport/, 'ensemble'], [/robe|abaya/, 'robe'], [/tunique|chemise|blouse|pull|sweat|hoodie|haut/, 'haut'], [/jupe|pantalon|jean|cargo|bas/, 'bas'], [/gilet|cardigan/, 'gilet'], [/manteau|veste|trench/, 'manteau'], [/kimono/, 'kimono'], [/foulard|sac|accessoire/, 'accessoire'], [/chaussure|basket|bottine|mocassin/, 'chaussures']],
 };
 const premier = (texte, regles) => regles.find(([re]) => re.test(texte))?.[1] ?? '';
@@ -191,7 +211,17 @@ const HORS_SUJET = /météo|politique|recette|cuisine|code|programm|bourse|crypt
 // Elle parle de convictions : on répond sur le style (très couvrant), sans rien en reprendre ni en garder.
 const CONVICTIONS = /religi|musulman|islam|pratiquante|chrétien|catholique|juive|croyante|ma foi\b|halal/;
 // Elle parle de son corps avec peine : réponse douce, coupes fluides, mensurations.
-const CORPS_DIFFICILE = /je suis (?:trop )?(?:grosse|ronde|forte|enrobée|maigre|trop mince|petite et ronde)|rien ne me va|complexée|je me trouve|mon ventre|mes hanches|mes bras|kilos en trop|pas de forme/;
+// « Je n'aime pas montrer mes bras » n'en est pas : c'est une préférence, réglée par les zones.
+const CORPS_DIFFICILE = /je suis (?:trop )?(?:grosse|ronde|forte|enrobée|maigre|trop mince|petite et ronde)|rien ne me va|complexée|je me trouve|(?:mon ventre|mes hanches|mes bras|mes cuisses) (?:est|sont) (?:trop|gros|énorme|moche|flasque)|je déteste mon corps|kilos en trop|pas de forme/;
+// Ce qu'elle veut couvrir, partie par partie.
+const ZONES_MOTS = [
+  [/\bbras\b|manches longues|manches jusqu'aux poignets/, 'bras'], [/coudes?\b/, 'coudes'], [/épaules|epaules/, 'epaules'],
+  [/décolleté|decollete|poitrine|col plongeant/, 'decollete'], [/genoux|sous le genou/, 'genoux'], [/jambes|mollets|chevilles/, 'jambes'],
+  [/(?:que|uniquement|seulement) des jupes|jamais de pantalon|pas de pantalon|jupes? et (?:des )?robes? seulement|je ne porte pas de pantalon/, 'jupes'],
+];
+const COUVRIR = /montr|couvr|cach|dévoil|devoil|découv|decouv|pas (?:de|d')|jamais|manches|seulement|que des|uniquement/;
+export const zonesDepuisTexte = t => (COUVRIR.test(t) ? ZONES_MOTS.filter(([re]) => re.test(t)).map(([, z]) => z) : []);
+const CAPSULE = /capsule|rentrée|rentree|toute la semaine|garde-robe (?:de base|pour)|valise pour/;
 
 // « pour demain », « sous 3 jours », « pour samedi » → jours ouvrés à partir d'aujourd'hui.
 const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
@@ -244,12 +274,13 @@ const envieDepuisTexte = t => { const m = [...new Set(t.match(VOCABULAIRE) ?? []
 export function interpreterLocalement(texte) {
   const t = texte.toLowerCase();
   const budget = Number((t.match(/(\d{2,4})\s*(?:€|euros?|e\b)/) ?? t.match(/(?:max|maximum|moins de|budget)\s*(?:de\s*)?(\d{2,4})/) ?? [])[1] ?? 0);
-  const couleurs = NUANCIER.map(([nom]) => nom).filter(n => t.includes(n));
+  // Mot entier : « couverts » n'est pas du vert.
+  const couleurs = NUANCIER.map(([nom]) => nom).filter(n => new RegExp(`(?<![a-zà-ÿ])${n}(?:e|s|es)?(?![a-zà-ÿ])`).test(t));
   // « sans noir », « pas de rouge », « je ne porte pas de jaune » : couleurs à éviter.
   const evitees = couleurs.filter(n => new RegExp(`(sans|pas d[eu]?|évite[rz]?|jamais d[eu]?)\\s+(?:l[ea]\\s+|du\\s+)?${n}`).test(t));
   const souhaitees = couleurs.filter(n => !evitees.includes(n) && !couleurs.some(m => m !== n && m.includes(n)));
   const reglages = {
-    profil: premier(t, MOTS.profil), couverture: premier(t, MOTS.couverture), budget,
+    profil: premier(t, MOTS.profil), couverture: premier(t, MOTS.couverture), zones: zonesDepuisTexte(t), budget,
     occasion: premier(t, MOTS.occasion), couleurs_souhaitees: souhaitees, couleurs_evitees: evitees,
     etat: /occasion|seconde main|vintage|friperie/.test(t) ? 'occasion' : /\bneu(?:f|ve)s?\b/.test(t) ? 'neuf' : '',
     delai_max_jours: delaiDepuisTexte(t),
@@ -267,11 +298,12 @@ export function interpreterLocalement(texte) {
   const possedes = reglages.pieces_possedees.map(x => x.couleur);
   reglages.couleurs_souhaitees = reglages.couleurs_souhaitees.filter(n => !possedes.some(c => c.includes(n) || n.includes(c)) && !(reglages.metal && /doré|argent/.test(n)));
   // Avec des pièces possédées, la recherche porte sur le reste de la phrase.
-  const sansPossedees = t.replace(/j'ai(?: déjà)? .+?(?=[.!?]| qu['e]| pour |$)/, ' ');
+  const sansPossedees = t.replace(/j'ai(?: déjà)? .+?(?=[.!?]| qu['e]| pour |$)/, ' ')
+    .replace(/(?:pas d[e']|sans|jamais d[e']|je ne porte pas d[e']|plus d[e'])\s*[a-zà-ÿ]+/g, ' ');
   const categorie = reglages.pieces_possedees.length ? '' : premier(sansPossedees, MOTS.categorie);
   const envie = reglages.pieces_possedees.length ? '' : envieDepuisTexte(sansPossedees);
   // Voyage ou météo : c'est une demande de mode (saison, valise).
-  const voyage = /voyage|valise|partir|vacances|séjour|il fera|météo/.test(t) && reglages.saison;
+  const voyage = (/voyage|valise|partir|vacances|séjour|il fera|météo/.test(t) || destinationConnue(t)) && reglages.saison;
   // Un délai seul (« demain ») ne suffit pas à dire que la demande parle de mode.
   const { delai_max_jours: _delai, ...criteres } = reglages;
   const compris = Object.values(criteres).some(v => (Array.isArray(v) ? v.length : v)) || categorie || voyage;
@@ -279,6 +311,12 @@ export function interpreterLocalement(texte) {
     return {
       hors_sujet: false, reglages, recherche: { categorie, texte: envie },
       reponse: 'Bienvenue dans ce nouveau chapitre côté style. Trois repères simples : un foulard en jersey de couleur neutre (sable, gris, marine) tient bien et va avec tout ; un haut à col montant ou rond évite de fixer le foulard au millimètre ; et accorde le foulard à une couleur déjà présente dans la tenue. J\'ai réglé le foulard sur la tête pour tes silhouettes.',
+    };
+  }
+  if (CAPSULE.test(t)) {
+    return {
+      hors_sujet: false, reglages, recherche: { categorie: '', texte: '' }, ouvrir: 'capsule',
+      reponse: 'Je t\'ouvre ta capsule : quelques pièces qui se combinent en cinq tenues, dans ton budget et tes couleurs. Tu peux revenir me demander une pièce en particulier.',
     };
   }
   if (CONVICTIONS.test(t)) {
@@ -298,14 +336,17 @@ export function interpreterLocalement(texte) {
     };
   }
   const horsSujet = HORS_SUJET.test(t) && !compris;
+  const zonesDites = reglages.zones.map(NOM_ZONE).join(', ');
   return {
     hors_sujet: horsSujet,
     reglages,
     recherche: { categorie, texte: envie },
     reponse: horsSujet
       ? 'Je suis là pour les tenues : dis-moi l\'occasion, ton budget ou les couleurs que tu aimes, et je te compose quelque chose.'
+      : zonesDites && !voyage
+        ? `C'est noté : je couvre ${zonesDites}, sans rien t'imposer de plus que ce que tu as déjà choisi. Tu retrouves ces cases dans ton profil.`
       : voyage
-        ? `Je compose des tenues pour ${{ ete: 'l\'été', hiver: 'l\'hiver', printemps: 'le printemps', automne: 'l\'automne' }[reglages.saison]} : matières adaptées et couches selon la météo.`
+        ? `Je compose des tenues pour ${destinationConnue(t) ? `le climat sur place (${{ ete: 'chaud', hiver: 'froid', printemps: 'doux', automne: 'doux' }[reglages.saison]})` : { ete: 'l\'été', hiver: 'l\'hiver', printemps: 'le printemps', automne: 'l\'automne' }[reglages.saison]} : matières adaptées et couches selon la météo.${zonesDites ? ` Je couvre : ${zonesDites}.` : ''}`
       : compris
         ? 'Voilà ce que je te propose avec ces critères. Pour un rendu élégant, garde une couleur forte et entoure-la de neutres.'
         : 'Dis-m\'en un peu plus : pour quelle occasion, avec quel budget, et quelles couleurs aimes-tu porter ?',
@@ -320,7 +361,7 @@ export async function demander(historique, prefs, { signal } = {}) {
     const r = await fetch('api/styliste', {
       method: 'POST', signal,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages, prefs: { profil: prefs.profil, couverture: prefs.couverture, budget: prefs.budget, occasion: prefs.occasion, etatProduit: prefs.etatProduit, delaiMax: prefs.livraison?.delaiMax ?? 0 } }),
+      body: JSON.stringify({ messages, prefs: { profil: prefs.profil, couverture: prefs.couverture, zones: prefs.zones ?? [], budget: prefs.budget, occasion: prefs.occasion, etatProduit: prefs.etatProduit, delaiMax: prefs.livraison?.delaiMax ?? 0 } }),
     });
     if (r.ok) { const d = await r.json(); if (valide(d)) return { ...d, moteur: 'serveur' }; }
   } catch { /* pas de serveur : on passe au suivant */ }

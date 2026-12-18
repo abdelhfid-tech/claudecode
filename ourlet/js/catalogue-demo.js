@@ -69,7 +69,7 @@ const L = [
   ['o6', 'Sac cuir vintage', 'sac', 'accessoire', 'Cognac', '#8A5A3B', 19, 0, 'F', null, null, null, 'cuir', 'sobre elegant decontracte pudique', 'quotidien travail'],
   ['s4', 'Ballerines', 'ballerines', 'chaussures', 'Doré', '#C8A04A', 24.9, 0, 'D', null, null, null, 'synthétique', 'elegant colore', 'fete'],
   // Robe abaya, coupes grossesse et allaitement (16e colonne : coupes particulières).
-  ['r12', 'Robe abaya fluide', 'abaya', 'robe', 'Sable', '#E4D5BF', 34.9, 44.9, 'E', 'cheville', 'longues', 'ample', 'crêpe', 'pudique sobre elegant', 'quotidien fete', 'grossesse'],
+  ['r12', 'Robe longue ample (abaya) fluide', 'abaya', 'robe', 'Sable', '#E4D5BF', 34.9, 44.9, 'E', 'cheville', 'longues', 'ample', 'crêpe', 'pudique sobre elegant', 'quotidien fete', 'grossesse'],
   ['r13', 'Robe de grossesse portefeuille', 'robe', 'robe', 'Bleu canard', '#1F5F66', 39.9, 0, 'A', 'cheville', 'longues', 'ample', 'jersey fluide', 'decontracte colore pudique', 'quotidien', 'grossesse allaitement'],
   ['h11', 'Chemise d\'allaitement boutonnée', 'chemise', 'haut', 'Rose poudré', '#E3C4BE', 27.9, 34.9, 'E', 'cuisse', 'longues', 'ample', 'coton', 'decontracte sobre colore', 'quotidien travail', 'allaitement grossesse'],
   ['b11', 'Pantalon de grossesse large', 'pantalon', 'bas', 'Bleu marine', '#22304A', 29.9, 0, 'A', 'cheville', null, 'ample', 'viscose', 'sobre decontracte pudique colore', 'quotidien travail', 'grossesse'],

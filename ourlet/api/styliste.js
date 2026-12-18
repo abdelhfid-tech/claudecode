@@ -33,7 +33,7 @@ export default async function handler(req, res) {
   if (!messages.length || messages[0].role !== 'user' || messages.at(-1).role !== 'user')
     return repondre(res, 400, { erreur: 'conversation invalide' });
   const p = corps.prefs ?? {};
-  const prefs = { profil: String(p.profil ?? 'sobre'), couverture: String(p.couverture ?? 'couvrant'), budget: Number(p.budget) || 120, occasion: String(p.occasion ?? 'quotidien'),
+  const prefs = { profil: String(p.profil ?? 'sobre'), couverture: String(p.couverture ?? 'couvrant'), zones: Array.isArray(p.zones) ? p.zones.map(String).slice(0, 8) : [], budget: Number(p.budget) || 120, occasion: String(p.occasion ?? 'quotidien'),
     etatProduit: ['tous', 'neuf', 'occasion'].includes(p.etatProduit) ? p.etatProduit : 'tous', livraison: { delaiMax: Math.min(30, Math.max(0, Number(p.delaiMax) || 0)) } };
 
   try {
@@ -59,6 +59,7 @@ export default async function handler(req, res) {
 const horsSujet = () => ({
   reponse: 'Je ne peux pas t\'aider là-dessus, mais je peux te composer une tenue : dis-moi l\'occasion et ton budget.',
   hors_sujet: true,
+  ouvrir: '',
   reglages: { profil: '', couverture: '', budget: 0, occasion: '', couleurs_souhaitees: [], couleurs_evitees: [] },
   recherche: { categorie: '', texte: '' },
 });

@@ -4,7 +4,7 @@
 import { analyserCouleurs } from './couleurs.js';
 import { pieceLivrable, livraisonTenue } from './livraison.js';
 import { estFavorite } from './boutiques.js';
-import { pieceAcceptable, tenueConforme, adequationStyle, PROFILS } from './regles.js';
+import { pieceAcceptable, tenueConforme, adequationStyle, manchesSansCouche, PROFILS } from './regles.js';
 import { tailleConseillee } from './mensurations.js';
 import { correspond } from './recherche.js';
 import {
@@ -49,14 +49,22 @@ export function affiniteEnvie(pieces, envie) {
   const noms = mots.filter(m => NOMS_PIECES.test(m));
   // Plusieurs pièces nommées : la catégorie seule ne suffit plus, chaque nom compte double.
   if (noms.length > 1) {
-    const trouve = m => pieces.some(p => correspond(p, m, motsContexte(p)));
+    const trouve = m => (m === 'tailleur' && pieces.length > 1 ? estTailleur(pieces) : pieces.some(p => correspond(p, m, motsContexte(p))));
     const autres = mots.filter(m => !noms.includes(m));
     return (noms.filter(trouve).length * 2 + autres.filter(trouve).length) / (noms.length * 2 + autres.length);
   }
   const cat = envie.categorie ? (pieces.some(p => p.categorie === envie.categorie || (envie.categorie === 'robe' && p.categorie === 'abaya')) ? 1 : 0) : null;
-  const txt = mots.length ? mots.filter(m => pieces.some(p => correspond(p, m, motsContexte(p)))).length / mots.length : null;
+  // Un tailleur, dans une tenue, c'est une veste et un bas de la même couleur.
+  const trouve = m => (m === 'tailleur' && pieces.length > 1 ? estTailleur(pieces) : pieces.some(p => correspond(p, m, motsContexte(p))));
+  const txt = mots.length ? mots.filter(trouve).length / mots.length : null;
   const parts = [cat, txt].filter(x => x !== null);
   return parts.reduce((s, x) => s + x, 0) / parts.length;
+}
+const estVeste = p => p.categorie === 'manteau' && /veste|blazer|tailleur/.test(`${p.type} ${p.nom}`.toLowerCase());
+/** Veste (blazer) et bas de la même couleur, ou d'un même ensemble. */
+export function estTailleur(pieces) {
+  const veste = pieces.find(estVeste), bas = pieces.find(p => p.categorie === 'bas');
+  return !!(veste && bas && (veste.couleur?.hex?.toUpperCase() === bas.couleur?.hex?.toUpperCase() || (veste.ensemble && veste.ensemble === bas.ensemble)));
 }
 /** Mots d'occasion et de style d'une pièce, pour la recherche (« soirée », « habillé »). */
 export function motsContexte(p) {
@@ -82,7 +90,7 @@ export function tailleDeReference(prefs) {
  */
 export function raisonRefus(p, prefs, contexte = {}) {
   const saison = contexte.saison ?? saisonPour(prefs, contexte.date);
-  if (!pieceAcceptable(p, prefs.couverture)) return 'couverture';
+  if (!pieceAcceptable(p, prefs)) return 'couverture';
   if (aElle(p)) return null; // ses propres pièces : ni prix, ni livraison, ni saison imposés
   const evitees = (prefs.couleursEvitees ?? []).map(h => h.toUpperCase());
   if (evitees.includes(p.couleur.hex.toUpperCase())) return 'couleur';
@@ -247,7 +255,7 @@ export function composerCapsule(catalogue, prefs, { tenues: voulu = 5, maxPieces
 }
 
 export function evaluerTenue(pieces, prefs, profil = PROFILS.find(p => p.id === prefs.profil) ?? PROFILS[0], contexte = {}) {
-  const conformite = tenueConforme(pieces, prefs.couverture);
+  const conformite = tenueConforme(pieces, prefs);
   if (!conformite.ok) return null;
   const couleurs = analyserCouleurs(pieces);
   const toutNeutre = couleurs.accord === 'Tout en neutres';
@@ -267,7 +275,10 @@ export function evaluerTenue(pieces, prefs, profil = PROFILS.find(p => p.id === 
   const bonusConfort = prefs.confort ? moyenne(p => p.coupe === 'ample' || /baskets|ballerines|mocassins/.test(p.type ?? '')) * 0.12 - moyenne(p => p.coupe === 'ajustee' || /escarpin|talon/.test(p.type ?? '')) * 0.12 : 0;
   const bonusEntretien = prefs.entretienFacile ? moyenne(p => /jersey|maille|polyester|molleton|crêpe|viscose|infroissable|sans repassage/.test(`${p.matiere} ${p.nom}`)) * 0.1 - moyenne(p => /\blin\b|soie|satin/.test(p.matiere ?? '')) * 0.08 : 0;
   // Cérémonie : à note égale, les pièces de fête seulement et les matières habillées.
-  const bonusCeremonie = occasionValide(prefs.occasion) === 'ceremonie'
+  const occ = occasionValide(prefs.occasion);
+  // Soirée : élégante sans être de cérémonie. Obsèques : sobre et uni.
+  const bonusSoiree = occ === 'soiree' ? moyenne(p => (p.styles ?? []).includes('elegant')) * 0.1 : occ === 'obseques' ? moyenne(p => (p.styles ?? []).includes('sobre')) * 0.1 : 0;
+  const bonusCeremonie = occ === 'ceremonie'
     ? moyenne(p => (p.occasions ?? []).includes('fete') && !(p.occasions ?? []).includes('quotidien')) * 0.12 + moyenne(p => /satin|crêpe|mousseline|soie/.test(p.matiere ?? '')) * 0.08 : 0;
   const totalLivre = arrondi(total + livraison.frais);
   // Couleurs demandées (à la styliste) : petit bonus si la tenue en contient une.
@@ -276,13 +287,15 @@ export function evaluerTenue(pieces, prefs, profil = PROFILS.find(p => p.id === 
   // Boutiques préférées : jusqu'à +0,1 quand toutes les pièces en viennent.
   const bonusBoutiques = (prefs.boutiques?.length ? pieces.filter(p => estFavorite(p, prefs.boutiques)).length / pieces.length : 0) * 0.1;
   const note =
-    bonusVoulues + bonusBoutiques + bonusComplet + bonusGarderobe + bonusConfort + bonusEntretien + bonusCeremonie + affiniteEnvie(pieces, prefs.envie) * 0.45 +
+    bonusSoiree + bonusVoulues + bonusBoutiques + bonusComplet + bonusGarderobe + bonusConfort + bonusEntretien + bonusCeremonie + affiniteEnvie(pieces, prefs.envie) * 0.45 +
     bonusSaison(pieces, saison) + bonusTeint(pieces, prefs.metal) + bonusCoupes(pieces, prefs.coupes) +
     couleurs.note * 0.5 +
     style * 0.3 +
     ratioPromo * 0.2 -
     (livraison.frais / (totalLivre || 1)) * 0.2 +
-    (toutNeutre ? profil.bonusNeutres : 0);
+    (toutNeutre ? profil.bonusNeutres : 0) -
+    // Un top à manches courtes sauvé par une veste : possible, mais après les autres.
+    (manchesSansCouche(pieces, prefs) ? 0 : 0.25);
   return {
     id: pieces.map(p => p.id).join('+'),
     pieces,

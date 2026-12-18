@@ -128,7 +128,7 @@ test('styliste locale : comprend budget, occasion, couleurs', () => {
 });
 
 test('styliste : appliquer les réglages et recomposer', () => {
-  const r = interpreterLocalement('tenue élégante pour une soirée, 150 euros, en prune, sans noir');
+  const r = interpreterLocalement('tenue élégante pour une soirée de gala, 150 euros, en prune, sans noir');
   const { prefs: pr, changements } = appliquer(prefs(), r);
   assert.equal(pr.budget, 150); assert.equal(pr.occasion, 'ceremonie'); assert.equal(pr.profil, 'elegant');
   assert.ok(pr.couleursEvitees.includes('#1E1C1B'));
@@ -145,7 +145,7 @@ test('styliste : consigne sans données sensibles et schéma strict', () => {
   const c = consigne(prefs());
   assert.match(c, /ne demandes jamais la religion/);
   assert.equal(SCHEMA.additionalProperties, false);
-  assert.deepEqual(SCHEMA.required, ['reponse', 'hors_sujet', 'reglages', 'recherche']);
+  assert.deepEqual(SCHEMA.required, ['reponse', 'hors_sujet', 'reglages', 'recherche', 'ouvrir']);
 });
 
 test('extraction : écarte homme, enfant, titres vides et faux mots', async () => {
@@ -481,4 +481,57 @@ test('42 : plusieurs pièces demandées, chacune compte', async () => {
   const p50 = { ...p90, budget: 50 };
   const dg = diagnostiquer(CATALOGUE_DEMO, p50, { date: d, envie: p50.envie });
   assert.ok(dg.proches.some(x => x.id.startsWith('budget')));
+});
+
+test('tour A : couverture à la carte, préférence sans réconfort, occasions, climat, tailleur, capsule', async () => {
+  const { interpreterLocalement: i, appliquer: a } = await import('../js/styliste.js');
+  const { PREFS_DEFAUT } = await import('../js/stockage.js');
+  const { estTailleur } = await import('../js/tenues.js');
+  const P = o => ({ ...structuredClone(PREFS_DEFAUT), ...o });
+  const dire = (base, q) => { const r = i(q); return { r, ...a(base, r, q) }; };
+  const D = new Date(2026, 11, 18);
+  const manches = m => ['sans', 'courtes', '3/4', 'longues'].indexOf(m ?? 'longues');
+  // Catherine : une préférence, pas une peine ; bras couverts par le haut ou une veste d'intérieur.
+  const cat = dire(P({ occasion: 'travail' }), 'Je n\'aime pas montrer mes bras, des tenues chics pour le bureau');
+  assert.doesNotMatch(cat.r.reponse, /problème|complex/);
+  assert.equal(cat.prefs.couverture, 'carte'); assert.deepEqual(cat.prefs.zones, ['bras']);
+  for (const t of composerTenues(CATALOGUE_DEMO, cat.prefs, { date: D }))
+    assert.ok(t.pieces.some(x => ['robe', 'abaya', 'haut', 'gilet', 'kimono'].includes(x.categorie) && x.manches === 'longues') || t.pieces.some(x => /blazer|veste/i.test(x.nom)), t.id);
+  // Sophie : jambes seulement, manches courtes permises.
+  const so = dire(P(), 'Je ne montre pas mes jambes, des tenues légères pour l\'été').prefs;
+  assert.deepEqual(so.zones, ['jambes']);
+  assert.equal(tenueConforme([p('h6'), p('b2')], so).ok, true, 'top manches courtes + jupe longue');
+  assert.equal(tenueConforme([p('h6'), p('b3')], so).ok, false, 'jupe mollet refusée');
+  // Clara : ni vert, ni pantalon, ni top à manches courtes en tête.
+  const cl = dire(P({ occasion: 'travail' }), 'que des jupes, jamais de pantalon, coudes couverts');
+  assert.ok(!(cl.prefs.couleursPreferees ?? []).length, 'pas de vert');
+  assert.doesNotMatch(cl.prefs.envie?.texte ?? '', /pantalon/);
+  const tc = composerTenues(CATALOGUE_DEMO, cl.prefs, { date: D });
+  assert.ok(tc.length > 0);
+  for (const t of tc) assert.ok(!t.pieces.some(x => x.type === 'pantalon'), t.id);
+  for (const t of tc.slice(0, 3)) assert.ok(t.pieces.some(x => ['haut', 'robe', 'abaya'].includes(x.categorie) && manches(x.manches) >= 2), t.id);
+  // Un manteau ne couvre pas les bras au bureau.
+  assert.equal(tenueConforme([p('h6'), p('b2'), p('c2')], { couverture: 'couvrant', occasion: 'travail' }).ok, false);
+  assert.equal(tenueConforme([p('h6'), p('b2'), p('c2')], { couverture: 'couvrant', occasion: 'quotidien' }).ok, true);
+  // Monique : obsèques, tout sombre.
+  const mo = dire(P(), 'un enterrement vendredi, une tenue noire et sobre').prefs;
+  assert.equal(mo.occasion, 'obseques');
+  const { couleurSombre } = await import('../js/contexte.js');
+  for (const t of composerTenues(CATALOGUE_DEMO, mo, { date: D })) assert.ok(t.pieces.every(x => couleurSombre(x.couleur.hex)), t.id);
+  // Isabelle : Inde en mars = chaud, ni laine ni pull.
+  const is = dire(P(), 'Inde en mars, couvrir épaules et genoux pour les temples').prefs;
+  assert.equal(is.saison, 'ete'); assert.deepEqual(is.zones.sort(), ['epaules', 'genoux']);
+  for (const t of composerTenues(CATALOGUE_DEMO, is, { date: D })) assert.ok(!t.pieces.some(x => /laine|pull/i.test(`${x.nom} ${x.matiere}`)), t.id);
+  // Anne : aucune pièce de grossesse ou d'allaitement sans les avoir cochées ; capsule ouverte.
+  const an = dire(P({ occasion: 'travail', budget: 200 }), 'C\'est la rentrée, une capsule colorée');
+  assert.equal(an.ouvrir, 'capsule');
+  for (const t of composerTenues(CATALOGUE_DEMO, an.prefs, { date: D })) assert.ok(!t.pieces.some(x => (x.coupes ?? []).length), t.id);
+  // Occasions lues : baptême, soirée d'entreprise.
+  assert.equal(dire(P(), 'invitée à un baptême en juin').prefs.occasion, 'ceremonie');
+  assert.equal(dire(P(), 'Soirée d\'entreprise au restaurant').prefs.occasion, 'soiree');
+  // Emma : la 1re tenue est un tailleur (veste et bas de même couleur).
+  const em = dire(P({ occasion: 'travail' }), 'Un tailleur pantalon pour plaider, bleu marine ou noir').prefs;
+  assert.ok(estTailleur(composerTenues(CATALOGUE_DEMO, em, { date: D })[0].pieces));
+  // Pudique : une zone dite n'enlève rien au très couvrant.
+  assert.equal(dire(P({ profil: 'pudique', couverture: 'tres-couvrant' }), 'je ne montre pas mes jambes').prefs.couverture, 'tres-couvrant');
 });
