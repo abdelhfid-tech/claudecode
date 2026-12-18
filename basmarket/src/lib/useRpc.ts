@@ -25,6 +25,7 @@ export interface OptionsRpc {
 function estPanneReseau(e: unknown): boolean {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return true
   if (!(e instanceof ErreurMetier)) return true
+  if (e.code === 'hors_connexion') return true
   return e.code === 'erreur_inconnue' && /fetch|network|réseau|timeout|load failed/i.test(e.message)
 }
 
@@ -42,6 +43,16 @@ export function useRpc<T>(fonction: string | null, args: RpcArgs = {}, options: 
   const [chargement, setChargement] = useState(fonction !== null)
   const [erreur, setErreur] = useState<ErreurMetier | null>(null)
   const derniere = useRef(0)
+  // Une autre personne se connecte sur le même téléphone : on n'affiche jamais,
+  // même un instant, les données lues pour la précédente.
+  const [personne, setPersonne] = useState(session?.userId ?? null)
+  if (personne !== (session?.userId ?? null)) {
+    setPersonne(session?.userId ?? null)
+    const garde = avecCache && cleLocale ? lireCache<T>(cleLocale) : null
+    setDonnees(garde?.v)
+    setDepuisCache(Boolean(garde))
+    setErreur(null)
+  }
 
   const recharger = useCallback(async () => {
     if (!fonction) return

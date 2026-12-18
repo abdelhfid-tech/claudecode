@@ -90,7 +90,12 @@ function MonCompte() {
       <button
         type="button"
         className="btn-secondaire mt-6 w-full"
-        onClick={() => void backend.auth.deconnecter().then(() => navigate('/', { replace: true }))}
+        onClick={() => {
+          // D'abord quitter l'écran du compte, puis déconnecter : la déconnexion
+          // locale est immédiate, même sans réseau (relecture BM-02).
+          navigate('/', { replace: true })
+          void backend.auth.deconnecter()
+        }}
       >
         {t('comptes.compte.deconnexion')}
       </button>

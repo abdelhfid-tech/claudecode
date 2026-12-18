@@ -15,7 +15,7 @@ export function EnteteCompte() {
     return (
       <Link
         to={`/connexion${retour}`}
-        className="inline-flex min-h-[44px] items-center rounded-lg px-2 text-sm font-medium text-safran underline-offset-4 hover:underline"
+        className="inline-flex min-h-[44px] max-w-[6.5rem] items-center rounded-lg px-1.5 text-center text-sm leading-tight font-medium text-safran underline-offset-4 hover:underline sm:max-w-none"
       >
         {t('comptes.entete.connexion')}
       </Link>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useBackend, useSession } from '../../data/backend'
 import { estDemo, listerComptesFictifs, type CompteFictif } from './comptes-fictifs'
@@ -7,11 +7,17 @@ import { initiale } from './useCompte'
 const GROUPES = ['equipe', 'vendeurs', 'acheteurs'] as const
 const ROLES_EQUIPE = ['administrateur', 'moderateur', 'coursier']
 
+type Props = { ouvert?: boolean; onIncarne?: () => void }
+
 /**
  * Sélecteur « Comptes fictifs » : en démonstration seulement, pour tester
  * chaque rôle en un geste. Aucun numéro de téléphone n'y est affiché.
+ * Gardé par __MODE_DEMO__ (convention de AGENTS.md) : hors démo, le
+ * composant est vide et son code disparaît du build.
  */
-export function ComptesFictifs({ ouvert = false, onIncarne }: { ouvert?: boolean; onIncarne?: () => void }) {
+export const ComptesFictifs: (p: Props) => ReactNode = __MODE_DEMO__ ? ComptesFictifsDemo : () => null
+
+function ComptesFictifsDemo({ ouvert = false, onIncarne }: Props) {
   const { t } = useTranslation()
   const backend = useBackend()
   const session = useSession()
@@ -43,7 +49,7 @@ export function ComptesFictifs({ ouvert = false, onIncarne }: { ouvert?: boolean
   }
 
   return (
-    <details open={ouvert} className="carte border-2 border-dashed border-safran/70 bg-safran/10" data-testid="comptes-fictifs">
+    <details open={ouvert} className="carte min-w-0 border-2 border-dashed border-safran/70 bg-safran/10" data-testid="comptes-fictifs">
       <summary className="flex min-h-[44px] cursor-pointer items-center gap-2 font-medium">
         <span aria-hidden="true">🎭</span>
         {t('comptes.fictifs.titre')}
@@ -54,12 +60,14 @@ export function ComptesFictifs({ ouvert = false, onIncarne }: { ouvert?: boolean
         if (liste.length === 0) return null
         return (
           <div key={g} className="mt-4">
-            <h3 className="text-lg">{t(`comptes.fictifs.${g}`)}</h3>
-            <ul className="mt-2 grid gap-2">
+            {/* h2 : le sélecteur suit directement le h1 de Connexion (ordre des titres). */}
+            <h2 className="text-lg">{t(`comptes.fictifs.${g}`)}</h2>
+            {/* minmax(0, 1fr) : les noms longs se tronquent au lieu d'élargir la page à 360 px. */}
+            <ul className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2">
               {liste.map((c) => {
                 const actuel = session?.userId === c.id
                 return (
-                  <li key={c.id}>
+                  <li key={c.id} className="min-w-0">
                     <button
                       type="button"
                       onClick={() => void incarner(c.id)}
@@ -80,7 +88,7 @@ export function ComptesFictifs({ ouvert = false, onIncarne }: { ouvert?: boolean
                         <span className="block truncate font-medium">{c.nom_affiche}</span>
                         <span className={`block truncate text-xs ${actuel ? 'text-chaux/80' : 'text-bois/75'}`}>{sousTitre(c)}</span>
                       </span>
-                      {actuel ? <span className="text-xs">{t('comptes.fictifs.actuel')}</span> : null}
+                      {actuel ? <span className="shrink-0 text-xs">{t('comptes.fictifs.actuel')}</span> : null}
                     </button>
                   </li>
                 )

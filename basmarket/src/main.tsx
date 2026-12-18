@@ -21,10 +21,21 @@ import './index.css'
 import './i18n'
 import App from './App'
 import { obtenirBackend } from './data/backend'
+import { Demarrage, EchecDemarrage, type Progression } from './components/Demarrage'
 
 const racine = createRoot(document.getElementById('root')!)
 
-obtenirBackend()
+// Écran de démarrage traduit, tout de suite (l'écran statique de index.html est en français).
+racine.render(<Demarrage />)
+let dernierPourcent = -1
+function progresser(p: Progression) {
+  const pourcent = p.total > 0 ? Math.floor((p.recu / p.total) * 100) : Math.floor(p.recu / 1e5)
+  if (pourcent === dernierPourcent) return
+  dernierPourcent = pourcent
+  racine.render(<Demarrage progression={p} />)
+}
+
+obtenirBackend(progresser)
   .then((backend) => {
     racine.render(
       <StrictMode>
@@ -34,7 +45,5 @@ obtenirBackend()
   })
   .catch((e: unknown) => {
     console.error(e)
-    racine.render(
-      <p style={{ padding: 24 }}>Basmarket ne peut pas démarrer. Rechargez la page.</p>,
-    )
+    racine.render(<EchecDemarrage />)
   })

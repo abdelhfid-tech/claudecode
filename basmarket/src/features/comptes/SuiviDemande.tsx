@@ -9,7 +9,8 @@ export function SuiviDemande({ vendeur, onModifier }: { vendeur: Vendeur; onModi
   const { t } = useTranslation()
   const etapes = [
     { cle: 'envoyee', fait: true },
-    { cle: 'verification', fait: vendeur.statut === 'verifie' },
+    // Un atelier suspendu après vérification a bien passé la vérification.
+    { cle: 'verification', fait: vendeur.statut === 'verifie' || (vendeur.statut === 'suspendu' && vendeur.verifie_le !== null) },
     { cle: 'publier', fait: vendeur.statut === 'verifie' },
   ]
   return (
@@ -62,7 +63,10 @@ export function SuiviDemande({ vendeur, onModifier }: { vendeur: Vendeur; onModi
             >
               {e.fait ? '✓' : i + 1}
             </span>
-            <span className={e.fait ? '' : 'text-bois/75'}>{t(`comptes.suivi.etape_${e.cle}`)}</span>
+            <span className={e.fait ? '' : 'text-bois/75'}>
+              {t(`comptes.suivi.etape_${e.cle}`)}
+              {e.fait ? <span className="sr-only"> · {t('comptes.suivi.etape_faite')}</span> : null}
+            </span>
           </li>
         ))}
       </ol>

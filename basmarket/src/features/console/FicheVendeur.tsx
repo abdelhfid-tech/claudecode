@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useBackend } from '../../data/backend'
+import { ErreurMetier } from '../../data/types'
 import { Chargement } from '../../components/Chargement'
 import { Erreur } from '../../components/Erreur'
 import { useAction, useRpc } from '../../lib/useRpc'
@@ -64,6 +65,7 @@ export default function FicheVendeur() {
         void recharger()
         rafraichirTableau()
       }}
+      onPerime={() => void recharger()}
     />
   )
 
@@ -171,7 +173,16 @@ export default function FicheVendeur() {
 }
 
 /** Vérifier, suspendre (motif obligatoire, montré au vendeur) ou remettre en attente. */
-function ChangerStatut({ fiche, onFait }: { fiche: FicheVendeurConsole; onFait: (s: StatutVendeur) => void }) {
+function ChangerStatut({
+  fiche,
+  onFait,
+  onPerime,
+}: {
+  fiche: FicheVendeurConsole
+  onFait: (s: StatutVendeur) => void
+  /** La fiche a changé depuis qu'elle a été lue (relecture BM-02) : on la recharge. */
+  onPerime: () => void
+}) {
   const { t } = useTranslation()
   const backend = useBackend()
   const idMotif = useId()
@@ -179,9 +190,22 @@ function ChangerStatut({ fiche, onFait }: { fiche: FicheVendeurConsole; onFait: 
   const v = fiche.vendeur
   const [choix, setChoix] = useState<StatutVendeur>(PASSAGES[v.statut][0])
   const [motif, setMotif] = useState('')
-  const action = useAction((statut: StatutVendeur, m: string) =>
-    backend.rpc('definir_statut_vendeur', { p_vendeur_id: v.id, p_statut: statut, p_motif: m || null }),
-  )
+  const action = useAction(async (statut: StatutVendeur, m: string) => {
+    try {
+      // La date de modification lue est envoyée : si le vendeur a changé sa demande
+      // entre-temps, la base refuse (demande_modifiee) au lieu de vérifier autre chose,
+      // et la fiche est rechargée (le message reste affiché).
+      return await backend.rpc('definir_statut_vendeur', {
+        p_vendeur_id: v.id,
+        p_statut: statut,
+        p_motif: m || null,
+        p_modifie_le: v.modifie_le,
+      })
+    } catch (e) {
+      if (e instanceof ErreurMetier && e.code === 'demande_modifiee') onPerime()
+      throw e
+    }
+  })
   const suspension = choix === 'suspendu'
   const motifManquant = suspension && !motif.trim()
 

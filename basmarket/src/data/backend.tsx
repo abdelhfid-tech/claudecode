@@ -4,13 +4,16 @@ import { viderCache } from '../lib/cacheLectures'
 
 let promesse: Promise<Backend> | null = null
 
-/** Crée le backend une seule fois. La doublure PGlite n'est chargée qu'en mode démo. */
-export function obtenirBackend(): Promise<Backend> {
+/**
+ * Crée le backend une seule fois. La doublure PGlite n'est chargée qu'en mode démo.
+ * `surProgression` : téléchargement de la base de démonstration (octets reçus).
+ */
+export function obtenirBackend(surProgression?: (p: { recu: number; total: number }) => void): Promise<Backend> {
   if (!promesse) {
     // __MODE_DEMO__ est une constante remplacée au build (vite.config.ts) :
     // la branche inutile, et ses imports, disparaissent du build.
     if (__MODE_DEMO__) {
-      promesse = import('./demo/creer-demo').then(({ creerBackendDemo }) => creerBackendDemo())
+      promesse = import('./demo/creer-demo').then(({ creerBackendDemo }) => creerBackendDemo(surProgression))
     } else {
       promesse = import('./supabase-backend').then(
         ({ SupabaseBackend }) =>

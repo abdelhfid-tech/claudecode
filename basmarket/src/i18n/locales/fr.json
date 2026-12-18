@@ -13,6 +13,13 @@
     "mode_demo": "Démonstration · données fictives",
     "reinitialiser_demo": "Réinitialiser la démo"
   },
+  "demarrage": {
+    "base_demo": "Préparation de la démonstration…",
+    "pourcent": "{{n}} %",
+    "mo": "{{n}} Mo reçus",
+    "premiere_fois": "La première ouverture télécharge la base de démonstration (environ 16 Mo). Les suivantes seront immédiates, même hors connexion.",
+    "echec": "Basmarket n'a pas pu démarrer. Vérifiez votre connexion à Internet, puis réessayez."
+  },
   "nav": {
     "medina": "Médina",
     "couffin": "Couffin",
@@ -47,7 +54,8 @@
     }
   },
   "interrupteur": {
-    "eteint": "Cette fonction n'est pas encore disponible."
+    "eteint": "Cette fonction n'est pas encore disponible.",
+    "inconnu": "Impossible de vérifier si cette fonction est ouverte : vous êtes hors connexion. Réessayez une fois connecté."
   },
   "erreurs": {
     "erreur_inconnue": "Une erreur est survenue. Réessayez.",
@@ -105,7 +113,17 @@
     "retrait_indisponible": "Le retrait de cet élément n'est pas encore possible.",
     "fonction_eteinte": "Cette fonction n'est pas disponible pour le moment.",
     "categorie_interdite_r6": "Cette catégorie est interdite par la règle R6 : elle ne peut être ni rouverte ni ouverte aux particuliers.",
-    "filtre_invalide": "Filtre du journal invalide."
+    "filtre_invalide": "Filtre du journal invalide.",
+    "texte_invalide": "Ce texte contient des caractères non permis (caractères invisibles ou de contrôle).",
+    "demande_modifiee": "Le vendeur a modifié sa demande pendant votre relecture. La fiche a été rechargée : relisez-la avant de décider.",
+    "hors_connexion": "Pas de connexion à Internet. Vérifiez votre réseau, puis réessayez.",
+    "trop_de_demandes": "Trop d'essais en peu de temps. Patientez quelques minutes avant de réessayer.",
+    "code_expire": "Ce code est incorrect ou a expiré. Vérifiez-le, ou demandez un nouveau code.",
+    "envoi_sms_echoue": "Le SMS n'a pas pu être envoyé. Vérifiez le numéro, ou recevez un code par courriel.",
+    "verification_echouee": "La vérification anti-robot a échoué. Rechargez la page et réessayez.",
+    "telephone_fixe": "Ce numéro semble être un fixe (05…) : indiquez un numéro de portable (06… ou 07…) pour recevoir le SMS.",
+    "depot_echoue": "Le fichier n'a pas pu être enregistré. Réessayez.",
+    "fichier_introuvable": "Fichier introuvable."
   },
   "actions": {
     "reessayer": "Réessayer",
@@ -128,6 +146,7 @@
       "indicatif": "Indicatif du pays",
       "aide_telephone": "Par exemple 06 12 34 56 78. L'indicatif +212 est déjà choisi.",
       "courriel": "Votre adresse courriel",
+      "exemple_courriel": "nom@exemple.ma",
       "recevoir_code": "Recevoir mon code",
       "code_envoye": "Code envoyé au",
       "modifier": "Modifier",
@@ -216,6 +235,7 @@
     "vendre": {
       "devenir": "Devenir vendeur",
       "se_connecter": "Se connecter pour commencer",
+      "connexion_bientot": "La connexion n'est pas encore ouverte : vous pourrez bientôt créer votre compte et envoyer votre demande.",
       "accroche": "Vendez vos pièces sur Basmarket",
       "sous_titre": "Montrez votre savoir-faire à toute la médina, et bien au-delà.",
       "atout_vitrine_titre": "Votre vitrine en ligne",
@@ -262,6 +282,7 @@
       "etape_envoyee": "Demande envoyée",
       "etape_verification": "Vérification par l'équipe",
       "etape_publier": "Vous pouvez publier vos pièces",
+      "etape_faite": "étape franchie",
       "modifier": "Modifier ma demande",
       "changement_equipe": "Pour modifier votre atelier, contactez l'équipe BASMA HOME."
     }

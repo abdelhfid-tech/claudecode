@@ -75,6 +75,8 @@ export interface FicheVendeurConsole {
     cree_le: string
     verifie_le: string | null
     statut_modifie_le: string
+    /** Version lue, renvoyée à definir_statut_vendeur (relecture BM-02). */
+    modifie_le: string
   }
   profil: {
     id: string

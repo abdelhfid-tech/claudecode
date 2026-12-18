@@ -136,14 +136,20 @@ describe('BM-02 · Les tests des règles d’accès sont verts', () => {
     await expect(sql(db, null, 'select id from public.profils')).rejects.toThrow()
   })
 
-  it('profils : personne ne modifie le profil d’un autre', async () => {
-    await sql(db, ACHETEUR, `update public.profils set nom_affiche = 'pirate' where id = $1`, [VENDEUR_SEFFARINE])
-    const [p] = await admin<{ nom_affiche: string }>(db, 'select nom_affiche from public.profils where id = $1', [VENDEUR_SEFFARINE])
-    expect(p.nom_affiche).not.toBe('pirate')
-    // L'équipe non plus, par une requête directe.
-    await sql(db, ADMIN, `update public.profils set nom_affiche = 'pirate' where id = $1`, [VENDEUR_SEFFARINE])
-    const [q] = await admin<{ nom_affiche: string }>(db, 'select nom_affiche from public.profils where id = $1', [VENDEUR_SEFFARINE])
-    expect(q.nom_affiche).not.toBe('pirate')
+  it('profils : personne ne modifie un profil par une requête directe, le sien compris (relecture)', async () => {
+    // Avant la relecture, la requête directe sur son propre profil passait sans
+    // les contrôles de modifier_mon_profil (caractères de contrôle, sens d'écriture).
+    for (const [qui, cible] of [
+      [ACHETEUR, VENDEUR_SEFFARINE],
+      [ADMIN, VENDEUR_SEFFARINE],
+      [ACHETEUR, ACHETEUR],
+    ]) {
+      await expect(sql(db, qui, `update public.profils set nom_affiche = 'pirate' where id = $1`, [cible])).rejects.toThrow(
+        /permission denied/,
+      )
+    }
+    const lignes = await admin(db, `select 1 from public.profils where nom_affiche = 'pirate'`)
+    expect(lignes).toHaveLength(0)
   })
 
   it('profils : personne ne crée, ne supprime, ni ne change son téléphone directement', async () => {
@@ -179,7 +185,9 @@ describe('BM-02 · Les tests des règles d’accès sont verts', () => {
   })
 
   it('vendeurs : un vendeur ne modifie pas l’atelier d’un autre, ni ne crée d’atelier pour un autre', async () => {
-    await sql(db, VENDEUR_EN_ATTENTE, `update public.vendeurs set nom_atelier = 'pirate' where id = $1`, [ATELIER_CHOUARA])
+    await expect(
+      sql(db, VENDEUR_EN_ATTENTE, `update public.vendeurs set nom_atelier = 'pirate' where id = $1`, [ATELIER_CHOUARA]),
+    ).rejects.toThrow(/permission denied/)
     const [v] = await admin<{ nom_atelier: string }>(db, 'select nom_atelier from public.vendeurs where id = $1', [ATELIER_CHOUARA])
     expect(v.nom_atelier).toBe('Maroquinerie Tazi')
     const intrus = await creerUtilisateur(db)
@@ -314,7 +322,9 @@ describe('BM-02 · règles métier de la demande', () => {
     await expect(rpc(db, id, 'modifier_ma_demande_vendeur', { p_demande: DEMANDE_ARTISAN })).rejects.toMatchObject({
       code: 'demande_non_modifiable',
     })
-    await expect(sql(db, id, `update public.vendeurs set nom_atelier = 'Changé en douce' where id = $1`, [v.id])).resolves.toBeDefined()
+    await expect(sql(db, id, `update public.vendeurs set nom_atelier = 'Changé en douce' where id = $1`, [v.id])).rejects.toThrow(
+      /permission denied/,
+    )
     const [x] = await admin<{ nom_atelier: string }>(db, 'select nom_atelier from public.vendeurs where id = $1', [v.id])
     expect(x.nom_atelier).toBe('Nouveau nom fictif')
   })

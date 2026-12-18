@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useBackend, useSession } from '../../data/backend'
@@ -6,10 +6,16 @@ import { ErreurMetier } from '../../data/types'
 import { Erreur } from '../../components/Erreur'
 import { Interrupteur, useInterrupteur } from '../interrupteurs/Interrupteurs'
 import { ComptesFictifs } from './ComptesFictifs'
-import { PREFIXES, PREFIXE_DEFAUT, composerTelephone, courrielValide, formaterTelephone, retourSur } from './telephone'
+import { chiffresLatins } from '../../lib/chiffres'
+import { PREFIXES, PREFIXE_DEFAUT, analyserTelephone, courrielValide, formaterTelephone, retourSur } from './telephone'
 
 type Canal = 'telephone' | 'courriel'
-const DELAI_RENVOI_S = 30
+/**
+ * Délai avant de pouvoir redemander un code : 60 s, comme l'intervalle minimal
+ * d'envoi par défaut de Supabase Auth (sms.max_frequency). Si Supabase répond
+ * « trop de demandes » avec une attente plus longue, c'est elle qui s'affiche.
+ */
+const DELAI_RENVOI_S = 60
 
 /**
  * Écran de connexion : téléphone et code (SMS), courriel en secours.
@@ -55,6 +61,8 @@ function FormulaireConnexion() {
   const [enCours, setEnCours] = useState(false)
   const [erreur, setErreur] = useState<ErreurMetier | null>(null)
   const [renvoiDans, setRenvoiDans] = useState(0)
+  const idErreur = useId()
+  const champ = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (renvoiDans <= 0) return
@@ -64,13 +72,20 @@ function FormulaireConnexion() {
 
   if (session && !destinataire) return <Navigate to={retour} replace />
 
+  /** Une erreur s'affiche sous le champ concerné, qui la décrit et reprend le focus. */
+  function signaler(e: ErreurMetier) {
+    setErreur(e)
+    if (e.attenteS) setRenvoiDans(e.attenteS)
+    setTimeout(() => champ.current?.focus(), 0)
+  }
+
   async function executer(fn: () => Promise<void>) {
     setEnCours(true)
     setErreur(null)
     try {
       await fn()
     } catch (e) {
-      setErreur(e instanceof ErreurMetier ? e : new ErreurMetier('erreur_inconnue'))
+      signaler(e instanceof ErreurMetier ? e : new ErreurMetier('erreur_inconnue'))
     } finally {
       setEnCours(false)
     }
@@ -78,13 +93,14 @@ function FormulaireConnexion() {
 
   function demanderCode(e?: FormEvent) {
     e?.preventDefault()
-    let cible: string | null
+    let cible: string
     if (canal === 'telephone') {
-      cible = composerTelephone(prefixe, saisie)
-      if (!cible) return setErreur(new ErreurMetier('telephone_invalide'))
+      const analyse = analyserTelephone(prefixe, saisie)
+      if ('erreur' in analyse) return signaler(new ErreurMetier(analyse.erreur))
+      cible = analyse.numero
     } else {
       cible = courriel.trim().toLowerCase()
-      if (!courrielValide(cible)) return setErreur(new ErreurMetier('courriel_invalide'))
+      if (!courrielValide(cible)) return signaler(new ErreurMetier('courriel_invalide'))
     }
     void executer(async () => {
       const r = canal === 'telephone' ? await backend.auth.envoyerCode(cible) : await backend.auth.envoyerLienCourriel(cible)
@@ -98,7 +114,7 @@ function FormulaireConnexion() {
   function verifier(e: FormEvent) {
     e.preventDefault()
     if (!destinataire) return
-    if (!/^\d{6}$/.test(code)) return setErreur(new ErreurMetier('code_invalide'))
+    if (!/^\d{6}$/.test(code)) return signaler(new ErreurMetier('code_invalide'))
     void executer(async () => {
       if (canal === 'telephone') await backend.auth.verifierCode(destinataire, code)
       else await backend.auth.verifierCodeCourriel(destinataire, code)
@@ -140,16 +156,21 @@ function FormulaireConnexion() {
                   </select>
                   <input
                     id="telephone"
+                    ref={champ}
                     type="tel"
                     inputMode="tel"
                     autoComplete="tel-national"
                     placeholder="6 12 34 56 78"
                     value={saisie}
                     onChange={(e) => setSaisie(e.target.value)}
-                    className="champ text-lg tracking-wide"
+                    aria-invalid={erreur ? true : undefined}
+                    aria-describedby={erreur ? `${idErreur} aide-telephone` : 'aide-telephone'}
+                    className="champ min-w-0 text-lg tracking-wide"
                   />
                 </div>
-                <p className="mt-1 text-sm text-bois/75">{t('comptes.connexion.aide_telephone')}</p>
+                <p id="aide-telephone" className="mt-1 text-sm text-bois/75">
+                  {t('comptes.connexion.aide_telephone')}
+                </p>
               </div>
             ) : (
               <div>
@@ -158,18 +179,27 @@ function FormulaireConnexion() {
                 </label>
                 <input
                   id="courriel"
+                  ref={champ}
                   type="email"
                   inputMode="email"
                   autoComplete="email"
                   dir="ltr"
-                  placeholder="nom@exemple.ma"
+                  placeholder={t('comptes.connexion.exemple_courriel')}
                   value={courriel}
                   onChange={(e) => setCourriel(e.target.value)}
+                  aria-invalid={erreur ? true : undefined}
+                  aria-describedby={erreur ? idErreur : undefined}
                   className="champ"
                 />
               </div>
             )}
-            <Erreur erreur={erreur} />
+            <Erreur erreur={erreur} id={idErreur} />
+            {erreur?.code === 'trop_de_demandes' && renvoiDans > 0 ? (
+              // Attente donnée par Supabase (« after 42 seconds ») : affichée, sans être annoncée chaque seconde.
+              <p data-testid="attente-envoi" className="text-sm text-bois/75">
+                {t('comptes.connexion.renvoyer_dans', { secondes: renvoiDans })}
+              </p>
+            ) : null}
             <button type="submit" className="btn-principal w-full" disabled={enCours}>
               {t('comptes.connexion.recevoir_code')}
             </button>
@@ -204,17 +234,20 @@ function FormulaireConnexion() {
               </label>
               <input
                 id="code"
+                ref={champ}
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                maxLength={6}
                 dir="ltr"
                 placeholder="••••••"
                 value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                // Chiffres arabes acceptés (clavier arabe) ; collé avec des espaces aussi.
+                onChange={(e) => setCode(chiffresLatins(e.target.value).replace(/\D/g, '').slice(0, 6))}
+                aria-invalid={erreur ? true : undefined}
+                aria-describedby={erreur ? idErreur : undefined}
                 className="champ text-center font-titre text-3xl tracking-[0.4em]"
               />
             </div>
-            <Erreur erreur={erreur} />
+            <Erreur erreur={erreur} id={idErreur} />
             <button type="submit" className="btn-principal w-full" disabled={enCours || code.length !== 6}>
               {t('comptes.connexion.se_connecter')}
             </button>

@@ -1118,20 +1118,35 @@ describe('BM-03 · interrupteurs dans la console', () => {
     })
   })
 
-  it('une écriture directe de l’équipe dans la table est journalisée aussi', async () => {
-    await sql(db, ADMIN, `update public.interrupteurs set allume = false where nom = 'demo'`)
+  // Adaptation de la relecture BM-01 : la table n'a plus de droit d'écriture
+  // directe (ni l'équipe ni personne). Le déclencheur journalise toujours une
+  // écriture faite au nom d'une personne (fonction security definer, ou
+  // propriétaire de la base avec le jeton d'une personne) : c'est ce chemin qu'on vérifie.
+  it('une écriture directe de l’équipe dans la table est refusée ; faite au nom d’une personne, elle est journalisée', async () => {
+    await expect(sql(db, ADMIN, `update public.interrupteurs set allume = false where nom = 'demo'`)).rejects.toThrow(/permission denied/)
+    await expect(sql(db, MODERATEUR, `insert into public.interrupteurs (nom, allume) values ('brique_future', true)`)).rejects.toThrow(
+      /permission denied/,
+    )
+    await expect(sql(db, MODERATEUR, `update public.interrupteurs set nom = 'renomme' where nom = 'signaler'`)).rejects.toThrow(
+      /permission denied/,
+    )
+    await expect(sql(db, LEILA, `update public.interrupteurs set allume = true where nom = 'demo' returning nom`)).rejects.toThrow()
+    const auNomDe = (qui: string, requete: string, params: unknown[] = []) =>
+      db.transaction(async (tx) => {
+        await tx.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: qui, role: 'authenticated' })])
+        await tx.query(requete, params)
+      })
+    await auNomDe(ADMIN, `update public.interrupteurs set allume = false where nom = 'demo'`)
     expect(await derniereLigne(db)).toMatchObject({ action: 'interrupteur.eteint', cible_id: 'demo', auteur_id: ADMIN })
-    // Hors équipe : aucune ligne touchée.
-    expect(await sql(db, LEILA, `update public.interrupteurs set allume = true where nom = 'demo' returning nom`)).toEqual([])
     // Une description changée, un interrupteur créé à la main : au journal aussi.
-    await sql(db, MODERATEUR, `update public.interrupteurs set commentaire = 'Écran de démonstration (fictif)' where nom = 'demo'`)
+    await auNomDe(MODERATEUR, `update public.interrupteurs set commentaire = 'Écran de démonstration (fictif)' where nom = 'demo'`)
     expect(await derniereLigne(db)).toMatchObject({
       action: 'interrupteur.commentaire_modifie',
       cible_id: 'demo',
       auteur_id: MODERATEUR,
       details: { avant: 'Écran de démonstration du socle', apres: 'Écran de démonstration (fictif)' },
     })
-    await sql(db, ADMIN, `insert into public.interrupteurs (nom, commentaire, pour_profils) values ('essai_fictif', 'Essai fictif', array[$1::uuid])`, [SOPHIE])
+    await auNomDe(ADMIN, `insert into public.interrupteurs (nom, commentaire, pour_profils) values ('essai_fictif', 'Essai fictif', array[$1::uuid])`, [SOPHIE])
     expect(await derniereLigne(db)).toMatchObject({
       action: 'interrupteur.cree',
       cible_id: 'essai_fictif',

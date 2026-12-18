@@ -1,4 +1,7 @@
 import { PGlite } from '@electric-sql/pglite'
+import urlPgliteWasm from '@electric-sql/pglite/pglite.wasm?url'
+import urlInitdbWasm from '@electric-sql/pglite/initdb.wasm?url'
+import urlPgliteData from '@electric-sql/pglite/pglite.data?url'
 import shim from '../../../supabase/tests/shim-supabase.sql?raw'
 import seed from '../../../supabase/seed.sql?raw'
 import { PgliteBackend, preparerBase } from './pglite-backend'
@@ -24,7 +27,79 @@ function empreinte(): string {
 
 const CLE_VERSION = 'basmarket.demo.version'
 
-export async function creerBackendDemo(): Promise<PgliteBackend> {
+export type SurProgression = (p: { recu: number; total: number }) => void
+
+async function ouvrirCachePglite(): Promise<Cache | null> {
+  try {
+    return typeof caches === 'undefined' ? null : await caches.open('pglite')
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Télécharge les fichiers de PGlite (moteur et base, environ 16 Mo) en
+ * comptant les octets, pour afficher une progression : sur un réseau lent, la
+ * première ouverture de la démo prend plusieurs minutes. Ils sont rangés dans
+ * le cache « pglite » : les visites suivantes démarrent sans réseau.
+ */
+async function telechargerPglite(surProgression?: SurProgression) {
+  const urls = [urlPgliteWasm, urlInitdbWasm, urlPgliteData].map((u) => new URL(u, location.href).href)
+  // Le cache « pglite » est le même que celui du service worker (vite.config.ts) :
+  // il sert dès la première visite, même avant que le service worker contrôle la page.
+  const cache = await ouvrirCachePglite()
+  const reponses = await Promise.all(
+    urls.map(async (u) => {
+      const enCache = await cache?.match(u).catch(() => undefined)
+      if (enCache?.body) return { r: enCache, aRanger: false }
+      const r = await fetch(u)
+      if (!r.ok || !r.body) throw new Error(`Téléchargement impossible : ${u} (${r.status})`)
+      return { r, aRanger: true }
+    }),
+  ).then((liste) => {
+    // Les anciennes versions (noms avec empreinte) sont retirées du cache.
+    void cache
+      ?.keys()
+      .then((cles) => Promise.all(cles.filter((c) => !urls.includes(c.url)).map((c) => cache.delete(c))))
+      .catch(() => undefined)
+    return liste
+  })
+  // Les serveurs compressent souvent ces fichiers : content-length manque ou compte
+  // les octets compressés. La taille décompressée est connue au build.
+  const total = __TAILLE_PGLITE__
+  const recus = urls.map(() => 0)
+  const signaler = () => surProgression?.({ recu: recus.reduce((a, b) => a + b, 0), total })
+  signaler()
+  const contenus = await Promise.all(
+    reponses.map(async ({ r, aRanger }, i) => {
+      const lecteur = r.body!.getReader()
+      const morceaux: Uint8Array[] = []
+      for (;;) {
+        const { done, value } = await lecteur.read()
+        if (done) break
+        morceaux.push(value)
+        recus[i] += value.byteLength
+        signaler()
+      }
+      const blob = new Blob(morceaux as BlobPart[])
+      if (aRanger && cache) {
+        const entetes = new Headers({ 'content-length': String(blob.size) })
+        const type = r.headers.get('content-type')
+        if (type) entetes.set('content-type', type)
+        await cache.put(urls[i], new Response(blob, { headers: entetes })).catch(() => undefined)
+      }
+      return blob
+    }),
+  )
+  const [pglite, initdb, donnees] = contenus
+  const [pgliteWasmModule, initdbWasmModule] = await Promise.all([
+    WebAssembly.compile(await pglite.arrayBuffer()),
+    WebAssembly.compile(await initdb.arrayBuffer()),
+  ])
+  return { pgliteWasmModule, initdbWasmModule, fsBundle: donnees }
+}
+
+export async function creerBackendDemo(surProgression?: SurProgression): Promise<PgliteBackend> {
   const version = empreinte()
   const nomBase = `basmarket-demo-${version}`
   const ancienne = localStorage.getItem(CLE_VERSION)
@@ -32,7 +107,8 @@ export async function creerBackendDemo(): Promise<PgliteBackend> {
     indexedDB.deleteDatabase(`/pglite/basmarket-demo-${ancienne}`)
     localStorage.removeItem('basmarket.demo.session')
   }
-  const db = await PGlite.create(`idb://${nomBase}`)
+  const fichiers = await telechargerPglite(surProgression)
+  const db = await PGlite.create(`idb://${nomBase}`, fichiers)
   const dejaPrete = await db
     .query<{ ok: boolean }>(`select to_regclass('demo.pret') is not null as ok`)
     .then((r) => r.rows[0]?.ok)

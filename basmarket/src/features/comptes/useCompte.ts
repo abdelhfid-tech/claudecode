@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { useBackend, useSession } from '../../data/backend'
-import { ErreurMetier } from '../../data/types'
+import { createContext, createElement, useContext, useEffect, type ReactNode } from 'react'
+import { useSession } from '../../data/backend'
+import type { ErreurMetier, Session } from '../../data/types'
+import { useRpc } from '../../lib/useRpc'
 import type { ModeVente, TypeVendeur } from './reperes'
 
 export type Role = 'acheteur' | 'vendeur' | 'administrateur' | 'moderateur' | 'coursier'
@@ -49,45 +50,54 @@ export function signalerCompteModifie() {
   bus.dispatchEvent(new Event('compte'))
 }
 
-/** Le compte de l'utilisateur connecté (fonction SQL `mon_compte`), relu à chaque changement de session. */
-export function useCompte() {
-  const backend = useBackend()
+export interface EtatCompte {
+  session: Session | null
+  compte: Compte | null
+  chargement: boolean
+  erreur: ErreurMetier | null
+  /** Le compte affiché vient du téléphone (réseau coupé) : il peut avoir changé depuis. */
+  depuisCache: boolean
+  recharger: () => Promise<void>
+}
+
+const CompteContext = createContext<EtatCompte | null>(null)
+
+/**
+ * Lecture de `mon_compte` par le cache des lectures (useRpc) : le compte déjà
+ * vu se réaffiche tout de suite et hors connexion ; il est effacé du téléphone
+ * à la déconnexion. `actif` faux : ne lit rien (un CompteProvider s'en charge).
+ */
+function useLectureCompte(actif: boolean): EtatCompte {
   const session = useSession()
-  const userId = session?.userId ?? null
-  const [compte, setCompte] = useState<Compte | null>(null)
-  const [chargement, setChargement] = useState(userId !== null)
-  const [erreur, setErreur] = useState<ErreurMetier | null>(null)
-  const derniere = useRef(0)
-
-  const recharger = useCallback(async () => {
-    const id = ++derniere.current
-    if (!userId) {
-      setCompte(null)
-      setChargement(false)
-      return
-    }
-    setChargement(true)
-    try {
-      const r = await backend.rpc<Compte | null>('mon_compte')
-      if (id === derniere.current) {
-        setCompte(r ?? null)
-        setErreur(null)
-      }
-    } catch (e) {
-      if (id === derniere.current) setErreur(e instanceof ErreurMetier ? e : new ErreurMetier('erreur_inconnue'))
-    } finally {
-      if (id === derniere.current) setChargement(false)
-    }
-  }, [backend, userId])
-
+  const lecture = useRpc<Compte | null>(actif && session ? 'mon_compte' : null)
+  const { recharger } = lecture
   useEffect(() => {
-    void recharger()
+    if (!actif) return
     const ecoute = () => void recharger()
     bus.addEventListener('compte', ecoute)
     return () => bus.removeEventListener('compte', ecoute)
-  }, [recharger])
+  }, [actif, recharger])
+  return {
+    session,
+    compte: session ? (lecture.donnees ?? null) : null,
+    chargement: session ? lecture.chargement : false,
+    erreur: session ? lecture.erreur : null,
+    depuisCache: session ? lecture.depuisCache : false,
+    recharger,
+  }
+}
 
-  return { session, compte, chargement, erreur, recharger }
+/** Une seule lecture du compte pour toute l'application (en-tête, onglets, console). */
+export function CompteProvider({ children }: { children: ReactNode }) {
+  const etat = useLectureCompte(true)
+  return createElement(CompteContext.Provider, { value: etat }, children)
+}
+
+/** Le compte de l'utilisateur connecté (fonction SQL `mon_compte`), relu à chaque changement de session. */
+export function useCompte(): EtatCompte {
+  const partage = useContext(CompteContext)
+  const local = useLectureCompte(partage === null)
+  return partage ?? local
 }
 
 export function initiale(nom: string | undefined | null): string {

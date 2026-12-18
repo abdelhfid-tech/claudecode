@@ -32,10 +32,11 @@ export function Coquille({ onglets = NAV_ACHETEUR, enteteDroite }: { onglets?: O
         <header className="sticky top-0 z-20 bg-bois text-chaux">
           <div className="flex items-center justify-between gap-2 px-4 py-2">
             <NavLink to="/" className="flex min-h-[44px] min-w-0 items-center gap-2">
-              <span className="font-titre text-2xl font-semibold">{t('app.nom')}</span>
+              <span className="truncate font-titre text-2xl font-semibold">{t('app.nom')}</span>
               <span className="hidden font-calli text-sm text-safran sm:inline">{t('app.slogan')}</span>
             </NavLink>
-            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            {/* À 320-360 px, les cinq langues tiennent sur une ligne : le sélecteur et le lien se resserrent. */}
+            <div className="flex min-w-0 shrink-0 items-center gap-1 sm:gap-2">
               {enteteDroite}
               <SelecteurLangue />
             </div>

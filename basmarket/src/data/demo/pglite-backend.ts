@@ -2,6 +2,7 @@ import type { PGlite, Transaction } from '@electric-sql/pglite'
 import {
   ErreurMetier,
   codeErreur,
+  codeErreurSql,
   verifierNomSql,
   type AuthAdapter,
   type Backend,
@@ -79,7 +80,8 @@ export async function appelerRpc<T>(
     return res.rows[0]?.r as T
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e)
-    throw new ErreurMetier(codeErreur(message), message)
+    const sqlstate = (e as { code?: unknown } | null)?.code
+    throw new ErreurMetier(codeErreurSql(message, typeof sqlstate === 'string' ? sqlstate : null), message)
   }
 }
 
@@ -138,13 +140,34 @@ class AuthDoublure implements AuthAdapter {
     this.abonnes.forEach((cb) => cb(s))
   }
 
+  /**
+   * Comme Supabase Auth : un compte inconnu ne se crée que si le crochet
+   * « Before User Created » (avant_creation_compte) l'accepte, et Supabase
+   * l'appelle dès la demande de code (avant tout SMS). Renvoie l'id du compte
+   * existant, ou null s'il sera créé.
+   */
+  private async compteOuCreationPermise(champ: 'phone' | 'email', valeur: string): Promise<string | null> {
+    const existant = await this.db.query<{ id: string }>(`select id from auth.users where ${champ} = $1`, [valeur])
+    if (existant.rows[0]) return existant.rows[0].id
+    const evenement = { user: { [champ]: valeur, app_metadata: { provider: champ } } }
+    const r = await this.db.query<{ r: { error?: { message?: string } } | null }>(
+      'select public.avant_creation_compte($1::jsonb) as r',
+      [JSON.stringify(evenement)],
+    )
+    const refus = r.rows[0]?.r?.error
+    if (refus) throw new ErreurMetier(codeErreur(refus.message ?? ''), refus.message)
+    return null
+  }
+
   async envoyerCode(telephone: string): Promise<DemandeCode> {
+    await this.compteOuCreationPermise('phone', telephoneAuth(telephone))
     const code = codeAleatoire()
     this.codes.set(`tel:${telephone}`, code)
     return { codeAffiche: code }
   }
 
   async envoyerLienCourriel(email: string): Promise<DemandeCode> {
+    await this.compteOuCreationPermise('email', email.toLowerCase())
     const code = codeAleatoire()
     this.codes.set(`mail:${email.toLowerCase()}`, code)
     return { codeAffiche: code }
@@ -153,11 +176,7 @@ class AuthDoublure implements AuthAdapter {
   private async connecter(cle: string, code: string, champ: 'phone' | 'email', valeur: string) {
     if (this.codes.get(cle) !== code) throw new ErreurMetier('code_invalide')
     this.codes.delete(cle)
-    const existant = await this.db.query<{ id: string }>(
-      `select id from auth.users where ${champ} = $1`,
-      [valeur],
-    )
-    let id = existant.rows[0]?.id
+    let id = await this.compteOuCreationPermise(champ, valeur)
     if (!id) {
       const cree = await this.db.query<{ id: string }>(
         `insert into auth.users (${champ}) values ($1) returning id`,
@@ -210,13 +229,15 @@ class StockageDoublure implements StorageAdapter {
     this.db = db
   }
 
+  /** Écriture unique, comme StockageSupabase (R2) : un fichier déposé ne se remplace pas. */
   async deposer(bucket: string, chemin: string, fichier: Blob) {
     const dataUrl = await blobEnDataUrl(fichier)
-    await this.db.query(
+    const r = await this.db.query(
       `insert into demo.fichiers (bucket, chemin, type_mime, donnees) values ($1, $2, $3, $4)
-       on conflict (bucket, chemin) do update set donnees = excluded.donnees, type_mime = excluded.type_mime`,
+       on conflict (bucket, chemin) do nothing returning chemin`,
       [bucket, chemin, fichier.type || 'application/octet-stream', dataUrl],
     )
+    if (r.rows.length === 0) throw new ErreurMetier('depot_echoue', `Fichier déjà présent : ${bucket}/${chemin}`)
     return chemin
   }
 

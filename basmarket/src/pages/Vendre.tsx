@@ -9,23 +9,27 @@ import { FormulaireVendeur } from '../features/comptes/FormulaireVendeur'
 import { SuiviDemande } from '../features/comptes/SuiviDemande'
 import { useCompte } from '../features/comptes/useCompte'
 
-/** Onglet Vendre (BM-02) : devenir vendeur, puis suivre la vérification de son atelier. */
+/**
+ * Onglet Vendre (BM-02) : devenir vendeur, puis suivre la vérification de son atelier.
+ * L'interrupteur « devenir_vendeur » ouvre la demande ; le suivi d'un atelier
+ * déjà demandé n'en dépend pas (convention de AGENTS.md, relecture BM-02) :
+ * éteindre la fonction ne fait pas disparaître l'atelier de son vendeur.
+ */
 export default function Vendre() {
-  const { t } = useTranslation()
   return (
     <section className="mx-auto max-w-md px-4 pt-6 pb-10">
-      <Interrupteur
-        nom="devenir_vendeur"
-        sinon={
-          <>
-            <h1 className="text-3xl">{t('pages.vendre.titre')}</h1>
-            <EtatVide icone="🏺" titre={t('pages.vendre.vide')} />
-          </>
-        }
-      >
-        <EspaceVendre />
-      </Interrupteur>
+      <EspaceVendre />
     </section>
+  )
+}
+
+function Bientot() {
+  const { t } = useTranslation()
+  return (
+    <>
+      <h1 className="text-3xl">{t('pages.vendre.titre')}</h1>
+      <EtatVide icone="🏺" titre={t('pages.vendre.vide')} />
+    </>
   )
 }
 
@@ -41,7 +45,11 @@ function EspaceVendre() {
     return <FormulaireVendeur existant={vendeur} onFini={() => setFormulaire(false)} />
   }
   if (vendeur) return <SuiviDemande vendeur={vendeur} onModifier={() => setFormulaire(true)} />
-  return <Presentation connecte={Boolean(session)} onCommencer={() => setFormulaire(true)} />
+  return (
+    <Interrupteur nom="devenir_vendeur" sinon={<Bientot />}>
+      <Presentation connecte={Boolean(session)} onCommencer={() => setFormulaire(true)} />
+    </Interrupteur>
+  )
 }
 
 function Presentation({ connecte, onCommencer }: { connecte: boolean; onCommencer: () => void }) {
@@ -80,7 +88,11 @@ function Presentation({ connecte, onCommencer }: { connecte: boolean; onCommence
         <Link to="/connexion?retour=/vendre" className="btn-principal w-full text-lg">
           {t('comptes.vendre.se_connecter')}
         </Link>
-      ) : null}
+      ) : (
+        <p data-testid="connexion-bientot" className="carte border-s-4 border-safran text-center">
+          {t('comptes.vendre.connexion_bientot')}
+        </p>
+      )}
     </div>
   )
 }

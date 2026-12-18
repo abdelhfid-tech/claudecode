@@ -56,10 +56,13 @@ export interface Backend {
 
 export class ErreurMetier extends Error {
   readonly code: string
-  constructor(code: string, message?: string) {
+  /** Secondes à attendre avant de réessayer, quand le service le dit (plafond d'envoi de SMS). */
+  readonly attenteS?: number
+  constructor(code: string, message?: string, options: { attenteS?: number } = {}) {
     super(message ?? code)
     this.code = code
     this.name = 'ErreurMetier'
+    this.attenteS = options.attenteS
   }
 }
 
@@ -74,4 +77,15 @@ export function verifierNomSql(nom: string): string {
 export function codeErreur(message: string): string {
   const m = message.trim().match(/^([a-z][a-z0-9_]*)$/)
   return m ? m[1] : 'erreur_inconnue'
+}
+
+/**
+ * Code d'erreur d'un appel de fonction SQL. Un refus de droit de Postgres
+ * (« permission denied for function … », SQLSTATE 42501) devient
+ * `acces_refuse`, comme les refus levés par les fonctions elles-mêmes.
+ */
+export function codeErreurSql(message: string, sqlstate?: string | null): string {
+  const code = codeErreur(message)
+  if (code === 'erreur_inconnue' && sqlstate === '42501') return 'acces_refuse'
+  return code
 }

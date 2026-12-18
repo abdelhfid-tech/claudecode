@@ -23,7 +23,13 @@ describe('Sécurité du dépôt (R9)', () => {
   })
 
   it("aucun jeton JWT ni clé d'API écrit en clair", () => {
-    const motifs = [/eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\./, /sk-ant-[A-Za-z0-9-]{10,}/, /sk_live_[A-Za-z0-9]{10,}/]
+    const motifs = [
+      /eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\./,
+      /sk-ant-[A-Za-z0-9-]{10,}/,
+      /sk_live_[A-Za-z0-9]{10,}/,
+      // Nouvelles clés secrètes de Supabase (« sb_secret_… »).
+      /sb_secret_[A-Za-z0-9_-]{10,}/,
+    ]
     const fautifs = tous
       .filter((f) => !f.endsWith('package-lock.json'))
       .filter((f) => motifs.some((m) => m.test(readFileSync(f, 'utf8'))))

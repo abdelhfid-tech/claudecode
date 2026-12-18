@@ -13,6 +13,13 @@
     "mode_demo": "ⴰⵙⴽⴰⵏ · ⵉⵙⴼⴽⴰ ⵉⵎⵙⵜⵔⵓⵏ",
     "reinitialiser_demo": "ⴰⵍⵙ ⴰⵙⴽⴰⵏ"
   },
+  "demarrage": {
+    "base_demo": "ⴰⵙⵡⵊⴷ ⵏ ⵓⵙⴽⴰⵏ…",
+    "pourcent": "{{n}} %",
+    "mo": "{{n}} Mo",
+    "premiere_fois": "ⴰⵔⵣⵣⵓⵎ ⴰⵎⵣⵡⴰⵔⵓ ⵉⵙⴰⴳⵎ ⵉⵙⴼⴽⴰ ⵏ ⵓⵙⴽⴰⵏ (16 Mo). ⵉⵎⴰⵍⴰⵙⵏ ⴰⴷ ⵖⵓⴷⵏ ⵖⵉⵍⴰⴼ, ⵓⵍⴰ ⴱⵍⴰ ⴰⵏⵜⵔⵏⵉⵜ.",
+    "echec": "ⵓⵔ ⵉⵣⵎⵉⵔ Basmarket ⴰⴷ ⵉⴱⴷⵓ. ⵥⵕ ⴰⵏⵜⵔⵏⵉⵜ ⵏⵏⴽ, ⵜⵍⵙⴷ."
+  },
   "nav": {
     "medina": "ⵜⴰⵎⴷⵉⵏⵜ",
     "couffin": "ⵜⴰⵇⴼⴼⵓⵜ",
@@ -47,7 +54,8 @@
     }
   },
   "interrupteur": {
-    "eteint": "ⵜⴰⵖⵓⵔⵉ ⴰ ⵓⵔ ⵜⵍⵍⵉ ⴰⵔ ⴷⵖⵉ."
+    "eteint": "ⵜⴰⵖⵓⵔⵉ ⴰ ⵓⵔ ⵜⵍⵍⵉ ⴰⵔ ⴷⵖⵉ.",
+    "inconnu": "ⵓⵔ ⵜⵇⵇⵏⴷ : ⵓⵔ ⵏⵣⵎⵉⵔ ⴰⴷ ⵏⵥⵕ ⵉⵙ ⵜⵍⵍⴰ ⵜⴰⵖⵓⵔⵉ ⴰ. ⴰⵍⵙ ⵎⵍ ⵜⵇⵇⵏⴷ."
   },
   "erreurs": {
     "erreur_inconnue": "ⵢⵍⵍⴰ ⵓⵣⴳⴰⵍ. ⴰⵍⵙ.",
@@ -105,7 +113,17 @@
     "retrait_indisponible": "ⴰⴽⴽⵙ ⵏ ⵡⴰ ⵓⵔ ⵉⵣⵎⵉⵔ ⵖⵉⵍⴰ.",
     "fonction_eteinte": "ⵜⴰⵖⵓⵔⵉ ⴰ ⵓⵔ ⵜⵍⵍⵉ ⴷⵖⵉ.",
     "categorie_interdite_r6": "ⵜⴰⵙⵓⵜ ⴰ ⵜⵜⵓⴳⴷⵍ ⵙ ⵜⵍⴳⴰⵎⵜ R6 : ⵓⵔ ⵜⵜⵓⵕⵥⵎ ⴷⴰⵖ, ⵓⵍⴰ ⵉ ⵉⵢⵏⴰⵡⵏ.",
-    "filtre_invalide": "ⴰⵙⵙⵓⴼⵖ ⵏ ⵓⵖⵎⵉⵙ ⵓⵔ ⵉⵚⵃⵉⵃ."
+    "filtre_invalide": "ⴰⵙⵙⵓⴼⵖ ⵏ ⵓⵖⵎⵉⵙ ⵓⵔ ⵉⵚⵃⵉⵃ.",
+    "texte_invalide": "ⴰⴹⵕⵉⵚ ⴰⴷ ⵖⵓⵔⵙ ⵉⵙⴽⴽⵉⵍⵏ ⵓⵔ ⵉⵜⵜⵓⵙⵓⵔⵔⵓⵏ.",
+    "demande_modifiee": "ⴰⵎⵣⵏⵣⴰ ⵉⴱⴷⴷⵍ ⴰⵙⵓⵜⵔ ⵏⵏⵙ. ⵜⴰⴼⵍⵓⵢⵜ ⵜⵓⵍⵙ ⴰⵙⴰⵍⵉ : ⵖⵔ ⵜⵜ ⴷⴰⵖ.",
+    "hors_connexion": "ⵓⵔ ⵜⵇⵇⵏⴷ ⵙ ⵓⵏⵜⵔⵏⵉⵜ. ⴰⵍⵙ.",
+    "trop_de_demandes": "ⴰⵟⵟⴰⵙ ⵏ ⵜⵉⵔⵎⵉⵜⵉⵏ. ⵕⵊⵓ ⴽⵔⴰ ⵏ ⵜⵓⵙⴷⵉⴷⵉⵏ.",
+    "code_expire": "ⴰⴽⵓⴷ ⴰⴷ ⵓⵔ ⵉⵚⵃⵉ ⵏⵖ ⵉⵎⵎⵓⵜ. ⵥⵕ ⵜ, ⵏⵖ ⵙⵓⵜⵔ ⴰⴽⵓⴷ ⴰⵎⴰⵢⵏⵓ.",
+    "envoi_sms_echoue": "ⵓⵔ ⵉⵜⵜⵓⵣⵏ ⵓⵣⵏ (SMS). ⵥⵕ ⵓⵟⵟⵓⵏ ⵏⵖ ⴰⵡⵉ ⴰⴽⵓⴷ ⵙ ⵉⵎⴰⵢⵍ.",
+    "verification_echouee": "ⵓⵔ ⵉⵚⵃⵉ ⵓⵙⵏⵇⴷ. ⴰⵍⵙ ⴰⵙⴰⵍⵉ ⵏ ⵜⴰⵙⵏⴰ.",
+    "telephone_fixe": "ⵓⵟⵟⵓⵏ ⴰⴷ ⵏ ⵜⵉⵍⵉⴼⵓⵏ ⵉⵙⵜⵜⵓⵏ (05…). ⵙⵙⴽⵛⵎ ⵓⵟⵟⵓⵏ ⵏ ⵓⴱⵉⴳⴰⵡ (06… ⵏⵖ 07…).",
+    "depot_echoue": "ⵓⵔ ⵉⵜⵜⵓⵃⴹⴰ ⵓⴼⴰⵢⵍⵓ. ⴰⵍⵙ.",
+    "fichier_introuvable": "ⵓⵔ ⵉⵜⵜⵓⴼⴰ ⵓⴼⴰⵢⵍⵓ."
   },
   "actions": {
     "reessayer": "ⴰⵍⵙ",
@@ -128,6 +146,7 @@
       "indicatif": "ⴰⴽⵓⴷ ⵏ ⵜⵎⵓⵔⵜ",
       "aide_telephone": "ⵎⴰⵙⵍⴰ 06 12 34 56 78. +212 ⵉⵜⵜⵓⴼⵔⵏ ⵢⴰⴷ.",
       "courriel": "ⵜⴰⵏⵙⴰ ⵏⵏⴽ ⵏ ⵉⵎⴰⵢⵍ",
+      "exemple_courriel": "nom@exemple.ma",
       "recevoir_code": "ⴰⵡⵉ ⴰⴽⵓⴷ ⵉⵏⵓ",
       "code_envoye": "ⵉⵜⵜⵓⵣⵏ ⵓⴽⵓⴷ ⵖⵔ",
       "modifier": "ⵙⵏⴼⵍ",
@@ -216,6 +235,7 @@
     "vendre": {
       "devenir": "ⴳ ⴰⵎⵣⵣⵏⵣ",
       "se_connecter": "ⴽⵛⵎ ⴰⴷ ⵜⴱⴷⴷⵓⴷ",
+      "connexion_bientot": "ⴰⴽⵛⵛⵓⵎ ⵓⵔ ⵉⵍⴽⵉⵎ ⴰⵔ ⴷⵖⵉ : ⵖⵉⵍⴰⴼ ⴰⴷ ⵜⵙⵏⵓⵍⴼⴷ ⴰⵎⵉⴹⴰⵏ ⵏⵏⴽ.",
       "accroche": "ⵣⵣⵏⵣ ⵜⵉⴼⵔⴷⵉⵙⵉⵏ ⵏⵏⴽ ⴳ Basmarket",
       "sous_titre": "ⵙⴽⵏ ⵜⴰⵥⵓⵕⵉ ⵏⵏⴽ ⵉ ⵜⵎⴷⵉⵏⵜ ⴰⴽⴽ.",
       "atout_vitrine_titre": "ⵜⴰⵙⵓⴽⵏⵜ ⵏⵏⴽ ⴳ ⵓⵥⴹⴰ",
@@ -262,6 +282,7 @@
       "etape_envoyee": "ⵉⵜⵜⵓⵣⵏ ⵓⵙⵓⵜⵔ",
       "etape_verification": "ⴰⵙⵏⵇⴷ ⵙⴳ ⵜⵔⴰⴱⴱⵓⵜ",
       "etape_publier": "ⵜⵣⵎⵔⴷ ⴰⴷ ⵜⵙⵙⵓⴼⵖⴷ ⵜⵉⴼⵔⴷⵉⵙⵉⵏ ⵏⵏⴽ",
+      "etape_faite": "ⵜⵜⵓⴳⴰ",
       "modifier": "ⵙⵏⴼⵍ ⴰⵙⵓⵜⵔ ⵉⵏⵓ",
       "changement_equipe": "ⵉ ⵓⵙⵏⴼⵍ ⵏ ⵜⵙⴷⵡⴰⵡⵜ ⵏⵏⴽ, ⵎⵢⴰⵡⴰⴹ ⴷ ⵜⵔⴰⴱⴱⵓⵜ BASMA HOME."
     }

@@ -13,6 +13,13 @@
     "mode_demo": "Demo · fictitious data",
     "reinitialiser_demo": "Reset the demo"
   },
+  "demarrage": {
+    "base_demo": "Preparing the demo…",
+    "pourcent": "{{n}}%",
+    "mo": "{{n}} MB received",
+    "premiere_fois": "The first visit downloads the demo database (about 16 MB). Later visits will be instant, even offline.",
+    "echec": "Basmarket could not start. Check your internet connection, then try again."
+  },
   "nav": {
     "medina": "Medina",
     "couffin": "Couffin",
@@ -47,7 +54,8 @@
     }
   },
   "interrupteur": {
-    "eteint": "This feature is not available yet."
+    "eteint": "This feature is not available yet.",
+    "inconnu": "We can't check whether this feature is open: you are offline. Try again once you're connected."
   },
   "erreurs": {
     "erreur_inconnue": "Something went wrong. Please try again.",
@@ -105,7 +113,17 @@
     "retrait_indisponible": "Removing this item is not possible yet.",
     "fonction_eteinte": "This feature is not available right now.",
     "categorie_interdite_r6": "This category is forbidden by rule R6: it can be neither reopened nor opened to private sellers.",
-    "filtre_invalide": "Invalid log filter."
+    "filtre_invalide": "Invalid log filter.",
+    "texte_invalide": "This text contains characters that aren't allowed (invisible or control characters).",
+    "demande_modifiee": "The seller changed their request while you were reviewing it. The record has been reloaded: read it again before deciding.",
+    "hors_connexion": "No internet connection. Check your network, then try again.",
+    "trop_de_demandes": "Too many attempts in a short time. Wait a few minutes before trying again.",
+    "code_expire": "This code is wrong or has expired. Check it, or ask for a new code.",
+    "envoi_sms_echoue": "The text message could not be sent. Check the number, or get a code by email.",
+    "verification_echouee": "The anti-robot check failed. Reload the page and try again.",
+    "telephone_fixe": "This looks like a landline number (05…): enter a mobile number (06… or 07…) to receive the text message.",
+    "depot_echoue": "The file could not be saved. Try again.",
+    "fichier_introuvable": "File not found."
   },
   "actions": {
     "reessayer": "Try again",
@@ -128,6 +146,7 @@
       "indicatif": "Country code",
       "aide_telephone": "For example 06 12 34 56 78. The +212 code is already selected.",
       "courriel": "Your email address",
+      "exemple_courriel": "name@example.com",
       "recevoir_code": "Send me a code",
       "code_envoye": "Code sent to",
       "modifier": "Change",
@@ -216,6 +235,7 @@
     "vendre": {
       "devenir": "Become a seller",
       "se_connecter": "Sign in to get started",
+      "connexion_bientot": "Login is not open yet: you will soon be able to create your account and send your request.",
       "accroche": "Sell your pieces on Basmarket",
       "sous_titre": "Show your craft to the whole medina, and far beyond.",
       "atout_vitrine_titre": "Your online showcase",
@@ -262,6 +282,7 @@
       "etape_envoyee": "Request sent",
       "etape_verification": "Verification by the team",
       "etape_publier": "You can publish your pieces",
+      "etape_faite": "step completed",
       "modifier": "Edit my request",
       "changement_equipe": "To change your workshop, contact the BASMA HOME team."
     }

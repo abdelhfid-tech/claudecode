@@ -5,10 +5,27 @@ import { ErreurMetier } from '../../data/types'
 import { Erreur } from '../../components/Erreur'
 import { useAction } from '../../lib/useRpc'
 import { ICONES_TYPE, METIERS, MODES_VENTE, SOUKS_FES, TYPES_VENDEUR, type ModeVente, type TypeVendeur } from './reperes'
-import { signalerCompteModifie, type DemandeVendeur, type Vendeur } from './useCompte'
-import { erreurDemande } from './validation'
+import { signalerCompteModifie, type Compte, type DemandeVendeur, type Vendeur } from './useCompte'
+import { champTexteInvalide, erreurDemande } from './validation'
 
 const AUTRE = '__autre__'
+
+/** Champ concerné par chaque erreur de la demande (étape 1 ou 2), pour le signaler et y ramener le focus. */
+const CHAMP_ERREUR: Record<string, { champ: string; etape: 1 | 2 }> = {
+  type_vendeur_invalide: { champ: 'type', etape: 1 },
+  nom_atelier_invalide: { champ: 'nom_atelier', etape: 2 },
+  metier_requis: { champ: 'metier', etape: 2 },
+  souk_requis: { champ: 'souk', etape: 2 },
+  mode_vente_invalide: { champ: 'modes', etape: 2 },
+  mode_vente_interdit_particulier: { champ: 'modes', etape: 2 },
+  texte_invalide: { champ: 'nom_atelier', etape: 2 },
+  texte_trop_long: { champ: 'nom_atelier', etape: 2 },
+}
+
+/** Panne réseau : on ne sait pas si la demande est arrivée. */
+function reponseIncertaine(e: unknown) {
+  return !(e instanceof ErreurMetier) || e.code === 'hors_connexion' || e.code === 'erreur_inconnue'
+}
 
 /** Parcours « Devenir vendeur » en trois temps : type, atelier, vérification. */
 export function FormulaireVendeur({ existant, onFini }: { existant?: Vendeur | null; onFini: () => void }) {
@@ -25,9 +42,45 @@ export function FormulaireVendeur({ existant, onFini }: { existant?: Vendeur | n
   }))
   const [soukLibre, setSoukLibre] = useState(() => Boolean(existant?.souk) && !(SOUKS_FES as readonly string[]).includes(existant!.souk))
   const [erreurLocale, setErreurLocale] = useState<ErreurMetier | null>(null)
-  const envoi = useAction((demande: DemandeVendeur) =>
-    backend.rpc(existant ? 'modifier_ma_demande_vendeur' : 'demander_a_devenir_vendeur', { p_demande: { ...demande } }),
-  )
+  const idErreur = useId()
+  const envoi = useAction(async (demande: DemandeVendeur) => {
+    try {
+      return await backend.rpc(existant ? 'modifier_ma_demande_vendeur' : 'demander_a_devenir_vendeur', { p_demande: { ...demande } })
+    } catch (e) {
+      if (!existant && e instanceof ErreurMetier && e.code === 'demande_deja_faite') {
+        // La demande est déjà en base (réponse perdue, double envoi) : on montre le suivi.
+        return true
+      }
+      if (!existant && reponseIncertaine(e)) {
+        // Réponse perdue : la demande est peut-être arrivée. On vérifie avant d'inviter à réessayer.
+        const compte = await backend.rpc<Compte | null>('mon_compte').catch(() => null)
+        if (compte?.vendeur) return compte.vendeur
+      }
+      const champ = e instanceof ErreurMetier ? CHAMP_ERREUR[e.code] : undefined
+      if (champ) {
+        setEtape(champ.etape)
+        signalerChamp(e as ErreurMetier)
+        return undefined
+      }
+      throw e
+    }
+  })
+  /** Champ à signaler : pour un caractère refusé, celui qui le contient. */
+  const champDe = (code: string) => (code === 'texte_invalide' ? (champTexteInvalide(d) ?? 'nom_atelier') : CHAMP_ERREUR[code]?.champ)
+  const champEnErreur = erreurLocale ? champDe(erreurLocale.code) : undefined
+  /** Propriétés d'accessibilité d'un champ : en erreur, il est marqué et décrit par le message. */
+  const aria = (champ: string) =>
+    champEnErreur === champ ? { 'aria-invalid': true as const, 'aria-describedby': idErreur } : {}
+
+  function signalerChamp(e: ErreurMetier) {
+    setErreurLocale(e)
+    const cible = champDe(e.code)
+    setTimeout(() => {
+      const id = cible === 'type' ? `${idErreur}-type` : cible === 'modes' ? `${idErreur}-modes` : cible === 'souk' && soukLibre ? 'souk_libre' : cible
+      const el = id ? document.getElementById(id) : null
+      ;(el?.tagName === 'FIELDSET' ? el.querySelector<HTMLElement>('input') : el)?.focus()
+    }, 0)
+  }
 
   const particulier = d.type === 'particulier'
 
@@ -51,7 +104,7 @@ export function FormulaireVendeur({ existant, onFini }: { existant?: Vendeur | n
   function suivant(e: FormEvent) {
     e.preventDefault()
     const code = erreurDemande(d, etape)
-    if (code) return setErreurLocale(new ErreurMetier(code))
+    if (code) return signalerChamp(new ErreurMetier(code))
     if (etape < 3) return setEtape((etape + 1) as 2 | 3)
     void envoi
       .lancer({ ...d, nom_atelier: d.nom_atelier.trim(), metier: d.metier.trim(), souk: d.souk.trim() })
@@ -80,7 +133,7 @@ export function FormulaireVendeur({ existant, onFini }: { existant?: Vendeur | n
       </ol>
 
       {etape === 1 ? (
-        <fieldset className="grid gap-3">
+        <fieldset id={`${idErreur}-type`} className="grid gap-3" {...aria('type')}>
           <legend className="mb-2 font-titre text-2xl font-semibold">{t('comptes.vendre.question_type')}</legend>
           {TYPES_VENDEUR.map((type) => (
             <label
@@ -116,6 +169,7 @@ export function FormulaireVendeur({ existant, onFini }: { existant?: Vendeur | n
               value={d.nom_atelier}
               placeholder={t(particulier ? 'comptes.vendre.exemple_vitrine' : 'comptes.vendre.exemple_atelier')}
               onChange={(e) => maj({ nom_atelier: e.target.value })}
+              {...aria('nom_atelier')}
             />
           </div>
           {!particulier ? (
@@ -132,6 +186,7 @@ export function FormulaireVendeur({ existant, onFini }: { existant?: Vendeur | n
                   value={d.metier}
                   placeholder={t('comptes.metiers.dinandier')}
                   onChange={(e) => maj({ metier: e.target.value })}
+                  {...aria('metier')}
                 />
                 <datalist id="metiers-suggeres">
                   {METIERS.map((m) => (
@@ -147,6 +202,7 @@ export function FormulaireVendeur({ existant, onFini }: { existant?: Vendeur | n
                   id="souk"
                   className="champ"
                   value={soukLibre ? AUTRE : d.souk}
+                  {...(soukLibre ? {} : aria('souk'))}
                   onChange={(e) => {
                     const libre = e.target.value === AUTRE
                     setSoukLibre(libre)
@@ -163,16 +219,18 @@ export function FormulaireVendeur({ existant, onFini }: { existant?: Vendeur | n
                 </select>
                 {soukLibre ? (
                   <input
+                    id="souk_libre"
                     aria-label={t('comptes.vendre.souk_libre')}
                     className="champ mt-2"
                     maxLength={60}
+                    {...aria('souk')}
                     value={d.souk}
                     placeholder={t('comptes.vendre.souk_libre')}
                     onChange={(e) => maj({ souk: e.target.value })}
                   />
                 ) : null}
               </div>
-              <fieldset>
+              <fieldset id={`${idErreur}-modes`} {...aria('modes')}>
                 <legend className="mb-1 font-medium">{t('comptes.vendre.modes_vente')}</legend>
                 <div className="grid gap-2">
                   {MODES_VENTE.map((m) => (
@@ -201,7 +259,7 @@ export function FormulaireVendeur({ existant, onFini }: { existant?: Vendeur | n
         </div>
       ) : null}
 
-      <Erreur erreur={erreurLocale ?? envoi.erreur} />
+      <Erreur erreur={erreurLocale ?? envoi.erreur} id={idErreur} />
 
       <div className="flex gap-3">
         {etape > 1 && !(existant && etape === 2) ? (

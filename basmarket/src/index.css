@@ -16,10 +16,13 @@
   --color-fes: #1f4e96;       /* Bleu de Fès : position, suivi */
   --color-safran: #e2a42b;    /* Safran : onglet actif, repères */
   --color-brique: #a5401f;    /* Brique : prix, étiquettes */
+  --color-brique-fonce: #873318; /* Survol des boutons de refus (contraste ≥ 4,5:1 sur la chaux) */
 
-  --font-titre: 'Markazi Text', 'Readex Pro', serif;
+  /* Noto Sans Tifinagh avant la police générique : en tamazight, titres et
+     calligraphie gardent des lettres tifinagh lisibles (relecture BM-01). */
+  --font-titre: 'Markazi Text', 'Readex Pro', 'Noto Sans Tifinagh', serif;
   --font-texte: 'Readex Pro', 'Noto Sans Tifinagh', system-ui, sans-serif;
-  --font-calli: 'Aref Ruqaa', 'Markazi Text', serif;
+  --font-calli: 'Aref Ruqaa', 'Markazi Text', 'Noto Sans Tifinagh', serif;
 }
 
 @layer base {
@@ -137,7 +140,7 @@
 }
 
 @utility btn-danger {
-    @apply btn bg-brique text-chaux hover:opacity-90;
+    @apply btn bg-brique text-chaux hover:bg-brique-fonce;
 }
 
 @utility carte {
