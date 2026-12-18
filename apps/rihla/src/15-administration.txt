@@ -1,0 +1,109 @@
+/* ---------- administration ---------- */
+const SOURCES_REV = [["svc", "Frais de service", "payés par la personne qui demande"], ["urg", "Option urgente", "demandes passées en tête de liste"], ["chg", "Marge de change", "objets payés dans une autre monnaie"], ["com", "Commission sur les récompenses", "retenue sur la récompense du voyageur"]];
+/* Revenu de Rihla, en euros : encaissé (transactions payées) et attendu (voyageur choisi, paiement à venir). */
+function revenus() {
+  const z = () => ({ svc: 0, urg: 0, chg: 0, com: 0 }), enc = z(), att = z();
+  let n = 0, gmvE = 0;
+  for (const d of D) {
+    if (!d.choix || d.statut === "retiree") continue;
+    const k = etat(d).k;
+    if (k === "lache") continue;
+    const su = DATA.suivi.get(d.id) || {}, c = chiffrer(d), t = su.paye ? enc : att;
+    for (const x in t) t[x] += c.revE[x];
+    if (su.paye) { n++; gmvE += conv(c.dir || su.encaisse == null ? c.totalB[1] : su.encaisse, c.curB, "EUR", c.cfg); }
+  }
+  const tot = o => o.svc + o.urg + o.chg + o.com;
+  return { enc, att, n, gmvE, tEnc: tot(enc), tAtt: tot(att) };
+}
+function cfgDraft() {
+  const c = ST.cfg;
+  if (!DRAFT.cfg || !DRAFT.cfg.touche) DRAFT.cfg = { paiement: c.paiement, commission: String(round2(c.commission * 100)), fraisMin: String(c.fraisMin), comVoy: String(round2(c.comVoy * 100)), margeChange: String(round2(c.margeChange * 100)), prixUrgent: String(c.prixUrgent), eurMad: String(c.eurMad), usdMad: String(c.usdMad), lien: c.lien || "", touche: false };
+  return DRAFT.cfg;
+}
+const CFG_CHAMPS = [["commission", "Frais de service (%)", "du prix et de la récompense", 0, 50, 100], ["fraisMin", "Frais minimum (€)", "par demande", 0, 100, 1], ["comVoy", "Commission voyageur (%)", "de la récompense", 0, 50, 100], ["margeChange", "Marge de change (%)", "quand les monnaies diffèrent", 0, 5, 100], ["prixUrgent", "Option urgente (€)", "par demande", 0, 100, 1], ["eurMad", "DH pour 1 €", "cours du jour", 5, 20, 1], ["usdMad", "DH pour 1 $", "cours du jour", 5, 20, 1]];
+function contactTxt(uid) {
+  const c = DATA.contacts.get(uid);
+  if (!c || !c.tel) return h("span", { class: "mute" }, "pas de numéro");
+  const digits = c.tel.replace(/\D/g, "");
+  return h("span", {}, h("a", { href: "https://wa.me/" + digits, target: "_blank", rel: "noopener" }, c.tel), c.ville ? " (" + c.ville + ")" : "");
+}
+function transactionCard(d) {
+  const c = chiffrer(d), su = DATA.suivi.get(d.id) || {}, o = BY.o.get(d.choix.offre), e = etat(d);
+  const taxesP = o && o.taxes != null ? o.taxes : null;
+  const encaisse = su.encaisse != null ? su.encaisse : c.totalB[1];
+  const ecart = taxesP != null && !c.dir ? Math.max(0, encaisse - c.payeB - taxesP) : null;
+  const garde = c.revE.svc + c.revE.urg + c.revE.chg + c.revE.com;
+  const pb = [d.probleme ? "la personne qui demande, le " + fdate(new Date(d.probleme).toISOString().slice(0, 10)) : "", o && o.probleme ? "le voyageur, le " + fdate(new Date(o.probleme).toISOString().slice(0, 10)) : ""].filter(Boolean);
+  return h("article", { class: "card" },
+    pb.length ? box("bad", "Problème signalé", "Par " + pb.join(" et par ") + ". Contactez les deux personnes avant toute autre étape.") : null,
+    h("div", { class: "r1" }, h("span", {}, routeTxt(d)), badge(e)),
+    h("h3", { style: "cursor:pointer", onclick: () => openDemande(d.id) }, d.titre, d.urgent ? h("span", { class: "bd bad", style: "margin-left:6px" }, "Urgent") : null),
+    h("div", { class: "lines small" },
+      c.dir ? h("div", { class: "ln" }, h("span", {}, "Demandeur : ", who(d.uid), h("small", {}, contactTxt(d.uid))), h("span", { class: "v" }, (su.paye ? "frais encaissés " : "frais à encaisser ") + money(su.paye && su.encaisse != null ? su.encaisse : c.aRihlaB, c.curB), h("small", {}, "le reste est payé au voyageur à la remise")))
+        : h("div", { class: "ln" }, h("span", {}, "Demandeur : ", who(d.uid), h("small", {}, contactTxt(d.uid))), h("span", { class: "v" }, (su.paye ? "encaissé " : "à encaisser ") + money(encaisse, c.curB), h("small", {}, su.paye ? "taxes comptées au plus haut" : "aux tarifs du jour"))),
+      c.dir ? h("div", { class: "ln" }, h("span", {}, "Voyageur : ", who(d.choix.uid), h("small", {}, contactTxt(d.choix.uid))), h("span", { class: "v" }, "payé à la remise", h("small", {}, "par le demandeur : " + moneyR(c.voyB, c.curB) + (taxesP != null ? " (taxes déclarées : " + money(taxesP, c.curB) + ")" : ""))))
+        : h("div", { class: "ln" }, h("span", {}, "Voyageur : ", who(d.choix.uid), h("small", {}, contactTxt(d.choix.uid))), h("span", { class: "v" }, "reverser " + money(c.achat + c.netVoy, c.curA), h("small", {}, (taxesP != null ? "+ " + money(taxesP, c.curB) + " de taxes" : "+ taxes sur quittance") + " ; achat " + money(c.achat, c.curA) + ", gain net " + money(c.netVoy, c.curA)))),
+      ecart != null ? h("div", { class: "ln" }, h("span", {}, "Écart de taxes", h("small", {}, "à rendre au demandeur")), h("span", { class: "v" }, money(ecart, c.curB))) : null,
+      h("div", { class: "ln" }, h("span", {}, "Rihla garde", h("small", {}, ["frais " + money(c.svc, c.curA), c.urg ? "urgence " + money(c.urg, c.curA) : "", c.margeB ? "change " + money(c.margeB, c.curB) : "", "commission " + money(c.comVoy, c.curA)].filter(Boolean).join(", "))), h("span", { class: "v" }, money(garde, "EUR")))),
+    su.tarif ? h("p", { class: "small mute", style: "margin-top:6px" }, "Tarifs figés au paiement : " + fraisTxt(su.tarif) + (direct(su.tarif) ? ", paiement direct au voyageur." : ", commission " + pct(su.tarif.comVoy) + ".")) : null,
+    h("div", { class: "btns" },
+      su.paye ? confirmBtn("Annuler « payé »", "Confirmer", () => setSuivi(d.id, { paye: false, encaisse: null, tarif: null, dem: null, voy: null }), "ghost")
+        : e.k === "lache" ? null : h("button", { type: "button", class: "btn pri", onclick: () => setSuivi(d.id, { paye: true, encaisse: c.dir ? c.aRihlaB : round2(c.totalB[1]), tarif: tarifDe(ST.cfg), dem: d.uid, voy: d.choix.uid }) }, c.dir ? "Frais reçus" : "Paiement reçu"),
+      d.statut === "recue" && !su.regle && !c.dir ? h("button", { type: "button", class: "btn pri", onclick: () => setSuivi(d.id, { regle: true }) }, "Voyageur réglé") : null));
+}
+/* d’abord ce qui attend l’équipe : un paiement à recevoir, un voyageur à régler */
+const aProbleme = d => !!(d.probleme || (d.choix && BY.o.get(d.choix.offre)?.probleme));
+const prioAdmin = d => aProbleme(d) ? -1 : ["choisie", "recue"].includes(etat(d).k) ? 0 : 1;
+function renderAdmin(el) {
+  if (busy(el)) { ST.defer = true; return; }
+  const suivis = D.filter(d => d.choix && d.statut !== "retiree");
+  const aTraiter = suivis.filter(d => etat(d).k !== "close");
+  const ouvertes = D.filter(d => etat(d).k === "ouverte");
+  const I = [...DATA.idees.values()], actives = I.filter(i => i.actif), nonRent = actives.filter(i => !(chiffrerIdee(i).eco > 0));
+  const sig = JSON.stringify([suivis.map(sigDem), suivis.map(d => [BY.o.get(d.choix.offre), DATA.contacts.get(d.uid), DATA.contacts.get(d.choix.uid)]), ouvertes.length, I.length, actives.length, nonRent.length, ST.cfg, DRAFT.cfg && DRAFT.cfg.touche]);
+  if (el._sig === sig) return;
+  el._sig = sig;
+  const R = revenus(), f = cfgDraft();
+  const erreurs = h("div", { role: "alert" });
+  setBody(el,
+    h("h2", {}, "Administration"),
+    h("p", { class: "mute small", style: "margin:-6px 0 12px" }, "Visible seulement par l’équipe de Rihla."),
+    h("div", { class: "kpis" },
+      kpi(money(R.tEnc, "EUR", 0), "revenu encaissé"),
+      kpi(money(R.tAtt, "EUR", 0), "revenu attendu"),
+      kpi(String(R.n), R.n > 1 ? "transactions payées" : "transaction payée"),
+      kpi(money(R.gmvE, "EUR", 0), "volume payé"),
+      kpi(String(aTraiter.length), "à suivre"),
+      kpi(String(ouvertes.length), ouvertes.length > 1 ? "demandes ouvertes" : "demande ouverte")),
+    h("h3", { style: "margin:18px 0 8px" }, "D’où vient le revenu"),
+    h("div", { class: "card" }, h("div", { class: "lines" }, SOURCES_REV.map(([k, l, x]) => h("div", { class: "ln" }, h("span", {}, l, h("small", {}, x)), h("span", { class: "v" }, money(R.enc[k], "EUR"), R.att[k] ? h("small", {}, "+ " + money(R.att[k], "EUR") + " attendus") : null)))),
+      h("p", { class: "small mute", style: "margin-top:8px" }, "En euros, au change de chaque transaction. Le revenu attendu vient des demandes où un voyageur est choisi mais le paiement pas encore reçu.")),
+    h("h3", { style: "margin:18px 0 8px" }, "Transactions"),
+    aTraiter.length ? h("div", { class: "list" }, aTraiter.sort((a, b) => prioAdmin(a) - prioAdmin(b) || IDX[etat(b).k] - IDX[etat(a).k]).map(transactionCard)) : h("p", { class: "mute" }, "Aucune transaction en cours."),
+    h("h3", { style: "margin:18px 0 8px" }, "Idées de Rihla"),
+    h("div", { class: "card" },
+      h("p", {}, I.length ? plur(actives.length, "idée active", "idées actives") + (I.length > actives.length ? ", " + plur(I.length - actives.length, "désactivée", "désactivées") : "") + (nonRent.length ? ", dont " + plur(nonRent.length, "pas rentable", "pas rentables") + " aux tarifs actuels (cachées aux membres)" : "") + "." : "Aucune idée publiée. Les idées s’affichent aux membres quand personne n’a encore demandé l’objet."),
+      h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => openFormIdee() }, ico("plus"), "Ajouter une idée"), I.length ? h("button", { type: "button", class: "btn", onclick: () => openIdees() }, "Voir toutes") : null)),
+    h("h3", { style: "margin:18px 0 8px" }, "Tarifs et réglages"),
+    h("form", { class: "card", novalidate: true, onsubmit: async ev => {
+      ev.preventDefault();
+      const v = {}, e = [];
+      for (const [k, l, , lo, hi, div] of CFG_CHAMPS) { const x = num(f[k]); if (!(x >= lo && x <= hi)) e.push(l + " : entre " + lo + " et " + hi + "."); else v[k] = round2(x) / div; }
+      let lien = "";
+      if (f.lien.trim()) { lien = ourl(f.lien.trim()); if (!lien) e.push("Le lien de partage doit commencer par https://."); }
+      if (e.length) return setBody(erreurs, box("bad", "À corriger", e.join(" ")));
+      setBody(erreurs);
+      v.paiement = f.paiement === "direct" ? "direct" : "rihla";
+      if (await act(() => retry1(() => db.doc("config/app").set({ ...v, lien, maj: Date.now() })), "Tarifs enregistrés")) { DRAFT.cfg = null; el._sig = ""; }
+    } },
+      h("fieldset", { class: "f modes" }, h("legend", { class: "lab" }, "Mode de paiement"),
+        [["direct", "Frais à Rihla, le reste au voyageur à la remise", "Rihla n’encaisse que ses propres frais. Pas de commission sur la récompense ni de marge de change dans ce mode."],
+         ["rihla", "Rihla encaisse tout et reverse au voyageur", "Encaisser l’argent d’un client pour le reverser à un tiers est un service de paiement réglementé (ACPR en France, Bank Al-Maghrib au Maroc) : n’utilisez ce mode qu’avec un prestataire de paiement agréé."]].map(([k, l, x]) =>
+          h("label", { class: "mode" }, h("input", { type: "radio", name: "a-paiement", value: k, checked: f.paiement === k, onchange: () => { f.paiement = k; f.touche = true; } }), h("span", {}, h("b", {}, l), h("small", {}, x))))),
+      h("div", { class: "g2" }, CFG_CHAMPS.map(([k, l, x]) => h("div", { class: "f" }, h("label", { for: "a-" + k }, l), h("input", { id: "a-" + k, inputmode: "decimal", autocomplete: "off", value: f[k], oninput: ev => { f[k] = ev.target.value; f.touche = true; } }), h("p", { class: "hint" }, x)))),
+      h("div", { class: "f" }, h("label", { for: "a-lien" }, "Lien de partage de Rihla"), h("input", { id: "a-lien", type: "url", inputmode: "url", autocomplete: "off", placeholder: "https://", value: f.lien, oninput: ev => { f.lien = ev.target.value; f.touche = true; } }), h("p", { class: "hint" }, "Ajouté à la fin des messages que les voyageurs partagent sur WhatsApp.")),
+      h("p", { class: "hint", style: "margin:-4px 0 14px" }, "Change par défaut : cours billets de Bank Al-Maghrib du 17/12/2026. Les transactions déjà payées gardent les tarifs du jour du paiement."),
+      erreurs,
+      h("div", { class: "btns" }, h("button", { type: "submit", class: "btn pri" }, "Enregistrer les tarifs"), f.touche ? h("button", { type: "button", class: "btn ghost", onclick: () => { DRAFT.cfg = null; el._sig = ""; renderAdmin(el); } }, "Annuler les modifications") : null)));
+}
+

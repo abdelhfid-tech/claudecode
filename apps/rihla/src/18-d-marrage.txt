@@ -1,0 +1,18 @@
+/* ---------- démarrage ---------- */
+buildTabs();
+go(VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : "demandes");
+const cl = window.claude;
+if (cl && typeof cl.use === "function") {
+  cl.use("user").then(async u => {
+    usr = u || null;
+    if (usr) {
+      try { const me = await usr.me(); ST.me = { id: me.id || null, isOwner: !!me.isOwner, canEdit: !!me.canEdit }; } catch {}
+      try { if ((await usr.can("data.write")) === false) ST.ro = true; } catch {}
+    }
+    ST.userPret = true;
+    if (ST.tab === "moi" || ST.tab === "demandes") go(ST.tab, true); else changed();
+  }, () => { ST.userPret = true; changed(); });
+  cl.use("db").then(d => { db = d || null; startDb(); }, () => { db = null; startDb(); });
+} else { ST.userPret = true; startDb(); }
+}
+</script>

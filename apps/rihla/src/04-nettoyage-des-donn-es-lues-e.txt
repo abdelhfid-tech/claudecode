@@ -1,0 +1,84 @@
+/* ---------- nettoyage des données lues (elles viennent d’autres personnes) ---------- */
+const str = (v, n) => typeof v === "string" ? v.trim().slice(0, n) : "";
+const nb = (v, lo, hi, d) => { const x = typeof v === "number" ? v : parseFloat(v); return isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
+/* Jamais un nom réservé d’objet JavaScript comme identifiant : il servirait de clé dans des tables. */
+const RESERVE = new Set(["__proto__", "constructor", "prototype", "toString", "valueOf", "hasOwnProperty"]);
+const oid = v => typeof v === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(v) && !RESERVE.has(v) ? v : null;
+const ouid = v => typeof v === "string" && /^[A-Za-z0-9_.~:@+-]{1,200}$/.test(v) && !RESERVE.has(v) ? v : null;
+const odate = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+function ourl(v) { const s = str(v, 500); if (!s) return ""; try { const u = new URL(s); return u.protocol === "https:" ? u.href : ""; } catch { return ""; } }
+const opays = v => PAYS[v] ? v : null;
+const okRoute = (de, vers) => de && vers && de !== vers && (de === "MA") !== (vers === "MA");
+function listeVilles(v, p, sauf) {
+  if (!Array.isArray(v)) return [];
+  const out = [];
+  for (const x of v.slice(0, 12)) { const c = canonVille(p, str(x, 40)); if (c && !villeEq(c, sauf) && !out.some(y => villeEq(y, c))) out.push(c); }
+  return out.slice(0, 6);
+}
+function cDem(x) {
+  if (!x || typeof x !== "object") return null;
+  const id = oid(x.id), de = opays(x.de), vers = opays(x.vers);
+  if (!id || !okRoute(de, vers)) return null;
+  const sens = sensOf(de, vers);
+  const cat = CAT[x.cat] && CAT[x.cat].s === sens ? x.cat : sens === "vers" ? "autre_vers" : "autre_depuis";
+  const ch = x.choix && typeof x.choix === "object" && oid(x.choix.offre) && ouid(x.choix.uid) ? { offre: x.choix.offre, uid: x.choix.uid } : null;
+  const partout = x.partout === true;
+  return { id, de, vers, cat, titre: str(x.titre, 120) || "Objet", villeDe: partout ? "" : canonVille(de, str(x.villeDe, 40)), villeVers: canonVille(vers, str(x.villeVers, 40)), partout,
+    prix: nb(x.prix, 0, 1e6, 0), qte: Math.round(nb(x.qte, 1, 99, 1)), kg: nb(x.kg, .05, 60, 1), avant: odate(x.avant),
+    rec: nb(x.rec, 0, 1e5, 0), origine: x.origine === "pref" ? "pref" : "autre", lien: ourl(x.lien), note: str(x.note, 400),
+    urgent: x.urgent === true, idee: oid(x.idee),
+    statut: ["ouverte", "retiree", "recue"].includes(x.statut) ? x.statut : "ouverte", choix: ch, probleme: nb(x.probleme, 0, 1e14, 0), cree: nb(x.cree, 0, 1e14, 0) };
+}
+function cVoy(x) {
+  if (!x || typeof x !== "object") return null;
+  const id = oid(x.id), de = opays(x.de), vers = opays(x.vers), date = odate(x.date);
+  if (!id || !okRoute(de, vers) || !date) return null;
+  const villeVers = canonVille(vers, str(x.villeVers, 40));
+  return { id, de, vers, date, villeDe: canonVille(de, str(x.villeDe, 40)), villeVers, remise: listeVilles(x.remise, vers, villeVers),
+    kg: nb(x.kg, 0, 200, 5), bagage: nb(x.bagage, 0, 5000, 0), note: str(x.note, 300), statut: x.statut === "annule" ? "annule" : "actif", cree: nb(x.cree, 0, 1e14, 0) };
+}
+function cOff(x) {
+  if (!x || typeof x !== "object") return null;
+  const id = oid(x.id), dem = oid(x.demande), duid = ouid(x.duid), voy = oid(x.voyage);
+  if (!id || !dem || !duid || !voy) return null;
+  return { id, demande: dem, duid, voyage: voy, message: str(x.message, 400), statut: ["proposee", "retiree", "achetee", "remise"].includes(x.statut) ? x.statut : "proposee", taxes: x.taxes == null ? null : nb(x.taxes, 0, 1e6, null), probleme: nb(x.probleme, 0, 1e14, 0), cree: nb(x.cree, 0, 1e14, 0) };
+}
+function cTarif(x) {
+  return { commission: nb(x?.commission, 0, .5, DEF.commission), fraisMin: nb(x?.fraisMin, 0, 100, DEF.fraisMin), comVoy: nb(x?.comVoy, 0, .5, DEF.comVoy),
+    margeChange: nb(x?.margeChange, 0, .05, DEF.margeChange), prixUrgent: nb(x?.prixUrgent, 0, 100, DEF.prixUrgent), eurMad: nb(x?.eurMad, 5, 20, DEF.eurMad), usdMad: nb(x?.usdMad, 5, 20, DEF.usdMad),
+    paiement: x?.paiement === "direct" ? "direct" : x?.paiement === "rihla" ? "rihla" : DEF.paiement };
+}
+const cCfg = x => ({ ...cTarif(x), lien: ourl(x?.lien) });
+const cSuivi = x => x && typeof x === "object" ? { paye: x.paye === true, regle: x.regle === true, encaisse: x.encaisse == null ? null : nb(x.encaisse, 0, 1e7, null), tarif: x.tarif && typeof x.tarif === "object" ? cTarif(x.tarif) : null,
+  dem: ouid(x.dem), voy: ouid(x.voy), maj: nb(x.maj, 0, 1e14, 0) } : null;
+/* Un avis : une note de 1 à 5 sur l’autre personne d’un échange terminé. */
+function cAvis(x) {
+  if (!x || typeof x !== "object") return null;
+  const id = oid(x.id), dem = oid(x.demande), cible = ouid(x.cible), n = Math.round(nb(x.note, 0, 5, 0));
+  if (!id || !dem || !cible || n < 1) return null;
+  return { id, demande: dem, cible, note: n, texte: str(x.texte, 300), cree: nb(x.cree, 0, 1e14, 0) };
+}
+const cContact = x => x && typeof x === "object" ? { tel: str(x.tel, 30).replace(/[^\d+ ]/g, ""), ville: str(x.ville, 40) } : null;
+function cIdee(x, id) {
+  if (!x || typeof x !== "object" || !oid(id)) return null;
+  const de = opays(x.de), vers = opays(x.vers);
+  if (!okRoute(de, vers)) return null;
+  const sens = sensOf(de, vers);
+  const cat = CAT[x.cat] && CAT[x.cat].s === sens ? x.cat : sens === "vers" ? "autre_vers" : "autre_depuis";
+  const prixDe = nb(x.prixDe, 0, 1e6, 0), prixVers = nb(x.prixVers, 0, 1e7, 0);
+  if (!(prixDe > 0) || !(prixVers > 0)) return null;
+  return { id, de, vers, cat, titre: str(x.titre, 120) || "Idée", prixDe, prixVers, kg: nb(x.kg, .05, 60, CAT[cat].kg), origine: x.origine === "pref" ? "pref" : "autre",
+    magasinDe: str(x.magasinDe, 80), magasinVers: str(x.magasinVers, 80), lienDe: ourl(x.lienDe), lienVers: ourl(x.lienVers), villeVers: canonVille(vers, str(x.villeVers, 40)),
+    releve: odate(x.releve), tendance: str(x.tendance, 200), lienTendance: ourl(x.lienTendance), moment: str(x.moment, 40), note: str(x.note, 400),
+    actif: x.actif !== false, maj: nb(x.maj, 0, 1e14, 0) };
+}
+
+function rebuild() {
+  D = []; V = []; O = [];
+  for (const [uid, its] of DATA.demandes) for (const it of its) D.push({ ...it, uid });
+  for (const [uid, its] of DATA.voyages) for (const it of its) V.push({ ...it, uid });
+  for (const [uid, its] of DATA.offres) for (const it of its) O.push({ ...it, uid });
+  BY.d = new Map(D.map(x => [x.id, x])); BY.v = new Map(V.map(x => [x.id, x])); BY.o = new Map(O.map(x => [x.id, x]));
+  NOTES = calcNotes();
+}
+

@@ -1,0 +1,187 @@
+/* ---------- vues ---------- */
+const VIEWS = {};
+function setRole(r) { ST.role = r; LS.set("role", r); if (ST.tab === "demandes") go("demandes", true); }
+function fabVisible() { const b = blocage(); return b !== "absent" && b !== "lecture" && b !== "inconnu"; }
+/* Le bouton flottant ne double pas un bouton « Faire une demande » ou « Annoncer un voyage » déjà visible à l’écran. */
+function majFab() {
+  majFab.r = 0;
+  const fab = $("#fab"); if (!fab) return;
+  let vu = false;
+  for (const b of document.querySelectorAll("main [data-cta]")) { const r = b.getBoundingClientRect(); if (r.height && r.bottom > 0 && r.top < innerHeight) { vu = true; break; } }
+  fab.hidden = !fabVisible() || vu;
+}
+addEventListener("scroll", () => { if (!majFab.r) majFab.r = requestAnimationFrame(majFab); }, { passive: true });
+function setF(k, v) { ST.f[k] = v; LS.set("f", ST.f); drawArc(); VIEWS.demandes.update(); }
+const recE = d => conv(d.rec, PAYS[d.de].dev, "EUR");
+const TRIS = { __proto__: null, avant: (a, b) => (a.avant || "9999").localeCompare(b.avant || "9999"), rec: (a, b) => recE(b) - recE(a), kg: (a, b) => recE(b) / b.kg - recE(a) / a.kg, recent: (a, b) => b.cree - a.cree };
+
+VIEWS.demandes = {
+  build(m) {
+    const voy = ST.role === "voyageur";
+    add(m, 
+      h("section", { class: "hero" }, h("div", { class: "hin" },
+        h("h1", {}, voy ? "Des demandes à rapporter" : "Ce que vous voulez, rapporté par un voyageur"),
+        h("p", { class: "sub" }, voy ? "Gagnez une récompense en rapportant, déclaré à la douane, un objet neuf demandé sur votre trajet." : "Entre la France et le Maroc, de ville à ville : un voyageur achète l’objet neuf, le déclare et vous le remet. Autres pays d’Europe et États-Unis en bêta."),
+        h("div", { class: "hx", id: "h-x" }),
+        h("div", { class: "f3", id: "h-kpi", hidden: true },
+          h("div", {}, h("b", { id: "k1" }, "—"), h("span", { id: "k1l" }, "demandes ouvertes")),
+          h("div", {}, h("b", { id: "k2" }, "—"), h("span", { id: "k2l" }, "voyages à venir")),
+          h("div", {}, h("b", { id: "k3" }, "—"), h("span", {}, "de récompenses offertes"))),
+        h("div", { class: "seg", role: "group", "aria-label": "Je viens pour" },
+          h("button", { type: "button", "aria-pressed": String(!voy), onclick: () => setRole("demandeur") }, "J’ai besoin d’un objet"),
+          h("button", { type: "button", "aria-pressed": String(voy), onclick: () => setRole("voyageur") }, "Je voyage")),
+        h("div", { class: "arc", id: "arc" }))),
+      h("section", { class: "wrap", id: "focus" }),
+      h("section", { class: "wrap", id: "idees" }),
+      h("section", { class: "wrap" },
+        h("div", { class: "lh" }, h("h2", {}, "Demandes ouvertes"), h("span", { class: "mute small", id: "l-n" })),
+        h("div", { class: "chips", role: "group", "aria-label": "Sens du trajet" }, [["tout", "Tout"], ["vers", "Vers le Maroc"], ["depuis", "Depuis le Maroc"]].map(([k, l]) =>
+          h("button", { type: "button", class: "chip", "data-sens": k, "aria-pressed": String(ST.f.sens === k), onclick: () => { for (const b of document.querySelectorAll("[data-sens]")) b.setAttribute("aria-pressed", String(b.dataset.sens === k)); setF("sens", k); } }, l))),
+        h("div", { class: "fsel" },
+          h("label", {}, h("span", { class: "vh" }, "Pays"), h("select", { id: "f-pays", onchange: ev => setF("pays", ev.target.value) },
+            h("option", { value: "", selected: !ST.f.pays }, "Tous les pays"),
+            h("optgroup", { label: "Union européenne" }, UE.map(k => h("option", { value: k, selected: ST.f.pays === k }, PAYS[k].nom))),
+            h("optgroup", { label: "Amérique du Nord" }, h("option", { value: "US", selected: ST.f.pays === "US" }, PAYS.US.nom)))),
+          h("label", {}, h("span", { class: "vh" }, "Ville"), h("select", { id: "f-ville", onchange: ev => setF("ville", ev.target.value) }, h("option", { value: "" }, "Toutes les villes"))),
+          h("label", {}, h("span", { class: "vh" }, "Trier"), h("select", { id: "f-tri", onchange: ev => setF("tri", ev.target.value) },
+            [["avant", "Date limite proche"], ["rec", "Récompense haute"], ["kg", "Récompense au kilo"], ["recent", "Plus récentes"]].map(([v, l]) => h("option", { value: v, selected: ST.f.tri === v }, l))))),
+        h("div", { id: "dl", class: "list" })),
+      h("button", { type: "button", class: "btn pri fab", id: "fab", hidden: true, onclick: () => voy ? openTrip() : openNewDemande() }, ico("plus"), voy ? "Annoncer un voyage" : "Faire une demande"));
+    heroX(); drawArc();
+    arcObs.disconnect(); arcObs.observe($("#arc"));
+  },
+  update() {
+    const t = today();
+    const open = D.filter(d => etat(d).k === "ouverte");
+    const trips = V.filter(v => v.statut === "actif" && v.date >= t);
+    const any = open.length || trips.length;
+    $("#h-kpi").hidden = !any;
+    if (any) {
+      $("#k1").textContent = String(open.length); $("#k1l").textContent = open.length > 1 ? "demandes ouvertes" : "demande ouverte";
+      $("#k2").textContent = String(trips.length); $("#k2l").textContent = trips.length > 1 ? "voyages à venir" : "voyage à venir";
+      $("#k3").textContent = money(open.reduce((s, d) => s + recE(d), 0), "EUR", 0);
+    }
+    if (!majFab.r) majFab.r = requestAnimationFrame(majFab);
+    renderFocus(open, trips);
+    renderIdees();
+    let L = open.slice();
+    if (ST.f.sens === "vers") L = L.filter(d => d.vers === "MA"); else if (ST.f.sens === "depuis") L = L.filter(d => d.de === "MA");
+    if (ST.f.pays) L = L.filter(d => autreBout(d) === ST.f.pays);
+    villesFiltre(L);
+    if (ST.f.ville) L = L.filter(d => villeEq(d.villeVers, ST.f.ville) || (!d.partout && villeEq(d.villeDe, ST.f.ville)));
+    const tri = TRIS[ST.f.tri] || TRIS.avant;
+    L.sort((a, b) => (b.urgent - a.urgent) || tri(a, b));
+    $("#l-n").textContent = L.length ? plur(L.length, "demande", "demandes") : "";
+    const box = $("#dl");
+    if (!L.length) {
+      if (ST.db === "absent") return setBody(box, h("p", { class: "mute" }, "Aucune annonce à afficher ici."));
+      const ls = loadingState();
+      if (ls && ST.db !== "ok") return setBody(box, ls);
+      const voy = ST.role === "voyageur", filtre = open.length > 0;
+      return setBody(box, emptyState(filtre ? "Rien pour ce filtre" : "Aucune demande ouverte pour l’instant",
+        filtre ? "Changez de pays ou de ville, ou regardez toutes les demandes." : voy ? "Annoncez votre voyage : les personnes qui ont besoin d’un objet sur votre trajet le verront." : "Soyez la première personne à demander un objet : un voyageur sur le trajet pourra vous l’apporter.",
+        filtre ? h("button", { type: "button", class: "btn", onclick: () => { Object.assign(ST.f, { sens: "tout", pays: "", ville: "" }); LS.set("f", ST.f); go("demandes", true); } }, "Voir toutes les demandes")
+          : fabVisible() ? h("button", { type: "button", class: "btn pri", "data-cta": "", onclick: () => voy ? openTrip() : openNewDemande() }, voy ? "Annoncer un voyage" : "Faire une demande") : null));
+    }
+    if (box.firstElementChild && !box.firstElementChild.classList.contains("tap")) box.replaceChildren();
+    patch(box, L, d => d.id, sigDem, cardDemande);
+  },
+};
+function villesFiltre(L) {
+  const sel = $("#f-ville"); if (!sel || document.activeElement === sel) return;
+  const vs = [];
+  for (const d of L) for (const v of [d.villeVers, d.partout ? "" : d.villeDe]) if (v && !vs.some(x => villeEq(x, v))) vs.push(v);
+  vs.sort((a, b) => a.localeCompare(b, "fr"));
+  if (ST.f.ville && !vs.some(x => villeEq(x, ST.f.ville))) vs.unshift(ST.f.ville);
+  const k = vs.join("|") + "#" + ST.f.ville;
+  if (sel._k === k) return;
+  sel._k = k;
+  sel.replaceChildren(h("option", { value: "", selected: !ST.f.ville }, "Toutes les villes"), ...vs.map(v => h("option", { value: v, selected: villeEq(v, ST.f.ville) }, v)));
+}
+function heroX() {
+  const x = $("#h-x"); if (!x) return;
+  const ms = moments(75).slice(0, 2);
+  setBody(x, ms.length ? h("button", { type: "button", class: "mom lk", onclick: () => openChiffres("cal"), "aria-label": "Bientôt : " + ms.map(momentTxt).join(", ") + ". Voir le calendrier" }, ico("cal"), "Bientôt : " + ms.map(momentTxt).join(" · ")) : null,
+    h("button", { type: "button", class: "lk", onclick: () => openChiffres() }, ico("chart"), "Le marché en chiffres"));
+}
+function miniIdees(list) {
+  return h("div", { class: "mini" }, list.map(({ i, x }) => h("button", { type: "button", onclick: () => openIdee(i.id) }, h("span", {}, i.titre), h("b", {}, pct0(x.ecoPct) + " moins cher"))));
+}
+function renderFocus(open, trips) {
+  const f = $("#focus"); if (!f) return;
+  if (busy(f)) { ST.defer = true; return; }
+  const b = blocage();
+  if (b === "absent" || b === "lecture" || b === "inconnu") return setBody(f, h("div", { style: "margin-top:16px" }, b === "absent" ? loadingState() : box("brand", b === "lecture" ? "Accès en lecture seule" : "Compte non reconnu", BLOC_TXT[b])));
+  if (ST.role === "voyageur") {
+    const mine = trips.filter(isMine).sort((a, b) => a.date.localeCompare(b.date));
+    if (!mine.length) {
+      const ids = ideesListe(i => i.actif).filter(o => o.x.eco > 0).slice(0, 3);
+      return setBody(f, h("div", { class: "card", style: "margin-top:16px" },
+        h("h3", {}, "Vous partez bientôt ?"),
+        h("p", { class: "mute", style: "margin-top:6px" }, "Annoncez votre trajet, vos villes et vos kilos libres : Rihla choisit les demandes qui rapportent le plus pour la place que vous avez."),
+        ids.length ? [h("p", { class: "lab", style: "margin-top:12px" }, ico("idee"), " Ce que Rihla propose de rapporter"), miniIdees(ids)] : null,
+        h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", "data-cta": "", onclick: () => openTrip() }, "Annoncer un voyage"))));
+    }
+    const v = mine[0], pick = remplir(v), gain = pick.reduce((s, d) => s + chiffrer(d).netVoy, 0), poids = pick.reduce((s, d) => s + d.kg, 0);
+    const ids = ideesTrajet(v).slice(0, 3);
+    return setBody(f, h("div", { class: "card", style: "margin-top:16px" },
+      h("div", { class: "r1" }, h("span", {}, "Votre prochain voyage"), h("span", { class: "bd brand" }, fdate(v.date))),
+      h("h3", {}, routeTxt(v)),
+      v.remise.length ? h("p", { class: "mute small" }, "Remise aussi à " + v.remise.join(", ")) : null,
+      pick.length ? h("p", { style: "margin-top:6px" }, h("b", {}, money(gain, PAYS[v.de].dev)), " de gains nets avec ", plur(pick.length, "demande", "demandes"), " (", kg(poids), " sur ", kg(v.kg), ").")
+        : h("p", { class: "mute", style: "margin-top:6px" }, "Aucune demande compatible pour l’instant. Les nouvelles demandes sur votre trajet apparaîtront ici."),
+      ids.length ? [h("p", { class: "lab", style: "margin-top:12px" }, ico("idee"), " Rihla vous propose"), miniIdees(ids)] : null,
+      h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => go("voyages") }, ico("valise"), "Remplir ma valise"),
+        h("button", { type: "button", class: "btn", onclick: () => openPartage(v.id) }, ico("share"), "Partager mon voyage"))));
+  }
+  const mesD = D.filter(d => isMine(d) && !["retiree", "close"].includes(etat(d).k));
+  const prochains = trips.filter(v => !isMine(v) && (!ST.f.pays || autreBout(v) === ST.f.pays)).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
+  const blocs = [];
+  if (mesD.length) {
+    blocs.push(h("div", { class: "card", style: "margin-top:16px" }, h("div", { class: "r1" }, h("span", {}, "Vos demandes"), h("button", { type: "button", class: "btn ghost", onclick: () => go("moi") }, "Tout voir")),
+      h("div", { class: "rows" }, mesD.slice(0, 3).map(d => h("div", { class: "row", style: "cursor:pointer", onclick: () => openDemande(d.id) }, h("b", {}, d.titre), h("div", { class: "p" }, badge(etat(d))))))));
+  } else {
+    blocs.push(h("div", { class: "card", style: "margin-top:16px" },
+      h("h3", {}, "Un objet vous manque ?"),
+      h("p", { class: "mute", style: "margin-top:6px" }, "Décrivez-le, indiquez votre ville et fixez une récompense. Le prix complet, taxes et frais compris, s’affiche avant de publier."),
+      h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", "data-cta": "", onclick: () => openNewDemande() }, "Faire une demande"), h("button", { type: "button", class: "btn", onclick: () => go("calculer") }, "Calculer les taxes"))));
+  }
+  if (prochains.length) blocs.push(h("h2", {}, "Prochains voyages"), h("div", { class: "card" }, h("div", { class: "rows" }, prochains.map(v =>
+    h("div", { class: "row" }, h("span", {}, h("b", {}, routeTxt(v)), h("span", { class: "mute" }, ", ", fdate(v.date))), h("div", { class: "p" }, h("span", { class: "bd" }, kg(v.kg) + " libres")),
+      h("p", {}, who(v.uid), v.remise.length ? " · remise aussi à " + v.remise.join(", ") : "", " · ", h("a", { href: "#", onclick: ev => { ev.preventDefault(); openNewDemande({ de: v.de, vers: v.vers, villeDe: v.villeDe, partout: false, villeVers: v.villeVers, avant: addDays(v.date, 3) }); } }, "Demander un objet pour ce trajet")))))));
+  setBody(f, blocs);
+}
+function renderIdees() {
+  const s = $("#idees"); if (!s) return;
+  if (ST.role === "voyageur") { s._sig = ""; return setBody(s); }
+  const L = ideesListe(filtreSens(ST.f.sens, ST.f.pays));
+  const vis = ST.me.canEdit ? L : L.filter(o => o.i.actif && o.x.eco > 0);
+  const top = vis.slice(0, 3);
+  const sig = JSON.stringify([top.map(sigIdee), vis.length, ST.me.canEdit, ST.db === "ok", DATA.idees.size]);
+  if (s._sig === sig) return;
+  s._sig = sig;
+  if (!top.length) {
+    if (ST.me.canEdit && ST.db === "ok" && !DATA.idees.size) return setBody(s, h("div", { class: "card idee", style: "margin-top:16px" }, h("h3", {}, "Idées de Rihla"),
+      h("p", { class: "mute", style: "margin-top:6px" }, "Aucune idée publiée. Ajoutez des écarts de prix relevés et sourcés : ils s’affichent ici, surtout quand personne n’a encore fait de demande."),
+      h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => openFormIdee() }, ico("plus"), "Ajouter une idée"))));
+    return setBody(s);
+  }
+  setBody(s,
+    h("div", { class: "lh" }, h("h2", {}, "Idées de Rihla"), h("button", { type: "button", class: "btn ghost", onclick: () => openIdees() }, vis.length > top.length ? "Toutes (" + vis.length + ")" : "Voir tout")),
+    h("p", { class: "mute small", style: "margin:-6px 0 12px" }, "Des écarts de prix repérés et sourcés par Rihla : demandez l’objet en un geste, un voyageur vous l’apporte."),
+    h("div", { class: "list" }, top.map(cardIdee)));
+}
+const arcObs = new ResizeObserver(() => drawArc());
+function drawArc() {
+  const b = $("#arc"); if (!b) return;
+  const W = Math.max(240, b.clientWidth || 340), H = 72;
+  let loin = ST.f.pays ? PAYS[ST.f.pays].nom : "France", maroc = "Maroc";
+  if (ST.f.ville) { if (PAYS.MA.villes.some(v => villeEq(v, ST.f.ville))) maroc = ST.f.ville; else loin = ST.f.ville; }
+  const L = ST.f.sens === "depuis" ? [maroc, loin] : [loin, maroc];
+  const x1 = 10, x2 = W - 10, y = 44, cx = W / 2, cy = 0, t = 0.6;
+  const px = (1 - t) ** 2 * x1 + 2 * (1 - t) * t * cx + t * t * x2, py = (1 - t) ** 2 * y + 2 * (1 - t) * t * cy + t * t * y;
+  const dx = 2 * (1 - t) * (cx - x1) + 2 * t * (x2 - cx), dy = 2 * (1 - t) * (cy - y) + 2 * t * (y - cy);
+  const ang = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+  b.innerHTML = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><path d="M' + x1 + " " + y + "Q" + cx + " " + cy + " " + x2 + " " + y + '" fill="none" stroke="rgb(255 255 255 / .6)" stroke-width="2.2" stroke-dasharray="1 8" stroke-linecap="round"/><circle cx="' + x1 + '" cy="' + y + '" r="5.5" fill="#fff"/><circle cx="' + x2 + '" cy="' + y + '" r="5.5" fill="#f3b84a"/><g transform="translate(' + px.toFixed(1) + " " + py.toFixed(1) + ") rotate(" + ang.toFixed(1) + ')"><path d="M0-12 2.4-3.8 11 1.2v2.6L2.4 1.6v6l2.8 2.1v2L0 10.6-5.2 11.7v-2l2.8-2.1v-6L-11 3.8V1.2l8.6-5z" fill="#fff"/></g><text x="' + x1 + '" y="' + (H - 4) + '" fill="#fff" font-size="15" font-weight="700">' + esc(L[0]) + '</text><text x="' + x2 + '" y="' + (H - 4) + '" fill="#fff" font-size="15" font-weight="700" text-anchor="end">' + esc(L[1]) + "</text></svg>";
+}
+

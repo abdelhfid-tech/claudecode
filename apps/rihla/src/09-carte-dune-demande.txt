@@ -1,0 +1,58 @@
+/* ---------- carte d’une demande ---------- */
+function cardDemande(d) {
+  const e = etat(d), c = chiffrer(d), C = CAT[d.cat], voy = ST.role === "voyageur";
+  const el = h("article", { class: "card tap", tabindex: "-1" },
+    h("div", { class: "r1" }, h("span", {}, d.urgent && e.k === "ouverte" ? h("span", { class: "bd bad", style: "margin-right:6px" }, ico("bolt"), "Urgent") : null, C.nom), h("span", {}, betaBadge(d), " ", badge(e))),
+    h("h3", {}, d.titre, d.qte > 1 ? h("span", { class: "mute" }, " ×" + d.qte) : null),
+    h("div", { class: "route" }, routeTxt(d), d.avant ? ", avant le " + fdate(d.avant) : ""),
+    h("div", { class: "figs" },
+      h("div", {}, h("span", {}, "Prix"), h("b", {}, money(c.achat, c.curA))),
+      voy ? h("div", { class: "g" }, h("span", {}, "Gain net"), h("b", {}, money(c.netVoy, c.curA))) : h("div", { class: "g" }, h("span", {}, "Récompense"), h("b", {}, money(d.rec, c.curA))),
+      h("div", {}, h("span", {}, "Taxes à l’arrivée"), h("b", {}, moneyR(c.e.tot, c.curB))),
+      h("div", {}, h("span", {}, "Poids"), h("b", {}, kg(d.kg)))),
+    h("div", { class: "r3" }, h("span", { class: "mute" }, "Demandé par ", who(d.uid)), h("button", { type: "button", class: "btn", onclick: ev => { ev.stopPropagation(); openDemande(d.id); } }, "Voir")));
+  el.addEventListener("click", () => openDemande(d.id));
+  return el;
+}
+const sigDem = d => JSON.stringify([d, etat(d), cfgFor(d), ST.me.id, ST.role, DATA.suivi.get(d.id)]);
+
+/* ---------- carte d’une idée de Rihla ---------- */
+function ideesListe(filtre) {
+  const out = [];
+  for (const i of DATA.idees.values()) {
+    if (!i.actif && !ST.me.canEdit) continue;
+    if (filtre && !filtre(i)) continue;
+    const x = chiffrerIdee(i);
+    if (!(x.eco > 0) && !ST.me.canEdit) continue;
+    out.push({ i, x });
+  }
+  return out.sort((a, b) => (b.i.actif - a.i.actif) || (b.x.ecoPct - a.x.ecoPct));
+}
+const filtreSens = (sens, pays) => i => (sens === "vers" ? i.vers === "MA" : sens === "depuis" ? i.de === "MA" : true) && (!pays || autreBout(i) === pays);
+const routeIdee = i => (PAYS[i.de].nom) + " → " + (i.villeVers || PAYS[i.vers].nom);
+function ideeBadge(o) {
+  if (!o.i.actif) return h("span", { class: "bd" }, "Désactivée");
+  return o.x.eco > 0 ? h("span", { class: "bd ok" }, pct0(o.x.ecoPct) + " moins cher") : h("span", { class: "bd warn" }, "Pas rentable aux tarifs actuels");
+}
+function ideeTags(i) {
+  const m = i.moment ? MOM(i.moment) : null, t = [];
+  if (i.tendance) t.push(h("span", { class: "tag" }, ico("trend"), i.tendance));
+  if (m && m.fin >= today()) t.push(h("span", { class: "tag" }, ico("cal"), momentTxt(m)));
+  if (i.releve) t.push(h("span", { class: "tag" }, "Prix relevés le " + fdate(i.releve)));
+  return t.length ? h("div", { class: "tags" }, t) : null;
+}
+function cardIdee(o) {
+  const { i, x } = o, curB = x.c.curB;
+  const el = h("article", { class: "card tap idee", tabindex: "-1" },
+    h("div", { class: "r1" }, h("span", {}, ico("idee"), " Idée de Rihla"), ideeBadge(o)),
+    h("h3", {}, i.titre),
+    h("div", { class: "route" }, routeIdee(i)),
+    h("div", { class: "cmp" },
+      h("div", {}, h("span", {}, "Prix " + PAYS[i.vers].en), h("b", {}, money(i.prixVers, curB))),
+      h("div", { class: x.eco > 0 ? "g" : "" }, h("span", {}, "Via Rihla, tout compris"), h("b", {}, money(x.c.totalB[1], curB)))),
+    ideeTags(i));
+  el.addEventListener("click", () => openIdee(i.id));
+  return el;
+}
+const sigIdee = o => JSON.stringify([o.i, ST.cfg, ST.me.canEdit, ST.role]);
+

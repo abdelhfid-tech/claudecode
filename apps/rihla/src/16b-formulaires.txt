@@ -1,0 +1,163 @@
+/* ---------- feuilles : nouvelle demande, nouveau voyage ---------- */
+function datalist(id, pays) { return h("datalist", { id }, PAYS[pays].villes.map(v => h("option", { value: v }))); }
+/* Sens du trajet et pays hors du Maroc : la France d’abord, les autres pays en bêta. */
+function sensBloc(f, redraw, onSwitch) {
+  const sens = f.vers === "MA" ? "vers" : "depuis", loin = autreBout(f);
+  const set = (s, p) => {
+    if (s !== sens) [f.villeDe, f.villeVers] = [f.villeVers, f.villeDe];
+    else if (p !== loin) { if (s === "vers") f.villeDe = ""; else f.villeVers = ""; }
+    Object.assign(f, s === "vers" ? { de: p, vers: "MA" } : { de: "MA", vers: p });
+    setPays(p); onSwitch && onSwitch(s !== sens); redraw();
+  };
+  return [
+    h("div", { class: "seg light", role: "group", "aria-label": "Sens du trajet", style: "margin-bottom:12px" },
+      h("button", { type: "button", "aria-pressed": String(sens === "vers"), onclick: () => sens !== "vers" && set("vers", loin) }, "Vers le Maroc"),
+      h("button", { type: "button", "aria-pressed": String(sens === "depuis"), onclick: () => sens !== "depuis" && set("depuis", loin) }, "Depuis le Maroc")),
+    h("div", { class: "f" }, h("label", { for: "f-loin" }, sens === "vers" ? "Pays de départ" : "Pays d’arrivée"), paysSelect("f-loin", loin, ev => set(sens, ev.target.value))),
+    betaBox(f)];
+}
+function blocForm() { const b = blocage(); return b && b !== "attente" ? box("bad", "Publication impossible", BLOC_TXT[b]) : null; }
+/* Une ville saisie : reconnue, hors des territoires non couverts. */
+function villeErr(v, p, lab, oblig) {
+  const s = String(v || "").trim();
+  if (!s) return oblig ? "Indiquez la " + lab + "." : "";
+  if (s.length < 2) return "La " + lab + " est trop courte.";
+  if (horsZone(s)) return HORS_TXT;
+  return "";
+}
+const erreurs = (el, e) => { setBody(el, box("bad", "À corriger", null, h("ul", { class: "err small", style: "margin:4px 0 0;padding-left:20px" }, e.map(x => h("li", {}, x))))); el.scrollIntoView({ block: "nearest" }); };
+
+function openNewDemande(pre) {
+  if (pre) DRAFT.dem = null;
+  const base = { titre: "", de: ST.pays, vers: "MA", cat: "", partout: true, villeDe: "", villeVers: "", prix: "", qte: "1", kg: "", avant: addDays(today(), 21), rec: "", origine: "autre", lien: "", note: "", urgent: false, idee: null, recTouche: false };
+  const f = DRAFT.dem ||= Object.assign(base, pre || {});
+  if (pre && !("partout" in pre) && pre.villeDe) f.partout = false;
+  if (pre && pre.rec) f.recTouche = true;
+  if (!f.villeVers && f.vers === "MA") { const mc = ST.me.id && DATA.contacts.get(ST.me.id); if (mc && PAYS.MA.villes.some(v => villeEq(v, mc.ville))) f.villeVers = canonVille("MA", mc.ville); }
+  openSheet("Nouvelle demande", () => formDemande(f), false);
+}
+function formDemande(f) {
+  if (!PAYS[f.de] || !PAYS[f.vers] || !okRoute(f.de, f.vers)) { f.de = ST.pays; f.vers = "MA"; }
+  if (f.cat && (!CAT[f.cat] || CAT[f.cat].s !== sensOf(f.de, f.vers))) f.cat = "";
+  const A = PAYS[f.de];
+  const errs = h("div", { id: "fd-err", role: "alert" });
+  const sum = h("div", { id: "fd-sum" });
+  const alertes = h("div", { id: "fd-al" });
+  const recIn = h("input", { id: "fd-rec", inputmode: "decimal", autocomplete: "off", value: f.rec, oninput: ev => { f.rec = ev.target.value; f.recTouche = true; recalc(); } });
+  const kgIn = h("input", { id: "fd-kg", inputmode: "decimal", autocomplete: "off", value: f.kg, oninput: ev => { f.kg = ev.target.value; recalc(); } });
+  const recHint = h("p", { class: "hint", id: "fd-rec-h" });
+  const redraw = () => { $("#sh-b").replaceChildren(formDemande(f)); };
+  const n = () => Math.max(1, Math.round(num(f.qte) || 1));
+  function poids() { const k = num(f.kg); if (k > 0) return k; const C = CAT[f.cat]; return C ? C.kg * n() : 1; }
+  function verifier() {
+    const al = alertesPour(f.titre + " " + f.note, f.vers);
+    setBody(alertes, al.map(a => box(a.niv === "non" ? "bad" : "warn", a.nom, a.t)));
+  }
+  function recalc() {
+    const p = num(f.prix), C = CAT[f.cat];
+    kgIn.placeholder = C ? nf(C.kg * n(), 1) : "1";
+    if (!(p > 0) || !C) { recHint.textContent = ""; setBody(sum, h("p", { class: "mute small" }, "Le total, taxes et frais compris, s’affiche dès que la catégorie et le prix sont indiqués.")); return; }
+    const sug = suggestion(p * n(), A.dev, poids());
+    recHint.textContent = "Conseillé : " + money(sug, A.dev) + ". Une récompense plus haute attire plus vite un voyageur.";
+    if (!f.recTouche) { f.rec = String(sug); recIn.value = f.rec; }
+    const rec = num(f.rec) >= 0 ? num(f.rec) : sug;
+    const d = { de: f.de, vers: f.vers, cat: f.cat, prix: p, qte: n(), kg: poids(), rec, origine: f.origine, urgent: f.urgent };
+    const c = chiffrer(d, ST.cfg);
+    setBody(sum, h("div", { class: "box brand" }, h("b", { class: "bt" }, "Ce que vous paierez"), lignesPrix(d, c, "Total à payer"),
+      h("p", { class: "small mute", style: "margin-top:6px" }, c.dir ? "Rien n’est payé avant que vous ayez choisi un voyageur. Vous réglez alors les frais de Rihla ; l’objet, la récompense et les taxes réelles de la quittance se paient au voyageur, à la remise." : "Rien n’est payé avant que vous ayez choisi un voyageur. Vous payez l’estimation haute des taxes ; l’écart avec la quittance vous est rendu.")));
+  }
+  const pref = origOpts(f.de, f.vers).find(x => x[0] === "pref");
+  const form = h("form", { novalidate: true, onsubmit: ev => { ev.preventDefault(); submitDemande(f, errs); } },
+    blocForm(),
+    sensBloc(f, redraw, switched => { if (switched) { f.cat = ""; f.origine = f.vers === "MA" ? "autre" : "pref"; } }),
+    h("div", { class: "f" }, h("label", { for: "fd-titre" }, "Objet demandé"), h("input", { id: "fd-titre", maxlength: "120", autocomplete: "off", placeholder: f.vers === "MA" ? "Baskets Nike Air Max 90, taille 42, blanches" : "Babouches en cuir jaune, pointure 40", value: f.titre, oninput: ev => { f.titre = ev.target.value; verifier(); } })),
+    alertes,
+    h("div", { class: "f" }, h("label", { for: "fd-cat" }, "Catégorie"), catSelect("fd-cat", f.de, f.vers, f.cat, ev => { f.cat = ev.target.value; recalc(); redrawNote(); }, "Choisir…")),
+    h("div", { id: "fd-cn" }),
+    h("div", { class: "f" }, h("span", { class: "lab" }, "Où l’acheter"), radioGroup("fd-ou", [["partout", "N’importe où " + A.en, "Le voyageur l’achète où il veut, au prix indiqué"], ["ville", "Dans une ville précise", "Un magasin ou un quartier en particulier"]], f.partout ? "partout" : "ville", v => { f.partout = v === "partout"; redraw(); })),
+    f.partout ? null : villeField("fd-vde", "Ville d’achat (" + A.nom + ")", f.de, f.villeDe, v => { f.villeDe = v; }),
+    villeField("fd-vvers", "Ville de remise (" + PAYS[f.vers].nom + ")", f.vers, f.villeVers, v => { f.villeVers = v; }, "Le voyageur vous remet l’objet en main propre dans cette ville."),
+    h("div", { class: "g2" },
+      h("div", { class: "f" }, h("label", { for: "fd-prix" }, "Prix en magasin"), h("div", { class: "sfx" }, h("input", { id: "fd-prix", inputmode: "decimal", autocomplete: "off", value: f.prix, oninput: ev => { f.prix = ev.target.value; recalc(); } }), h("span", {}, SYM[A.dev]))),
+      h("div", { class: "f" }, h("label", { for: "fd-qte" }, "Quantité"), h("input", { id: "fd-qte", inputmode: "numeric", value: f.qte, oninput: ev => { f.qte = ev.target.value; recalc(); } }))),
+    h("div", { class: "g2" },
+      h("div", { class: "f" }, h("label", { for: "fd-avant" }, "À recevoir avant le"), h("input", { id: "fd-avant", type: "date", min: addDays(today(), 1), value: f.avant, oninput: ev => { f.avant = ev.target.value; } })),
+      h("div", { class: "f" }, h("label", { for: "fd-kg" }, "Poids total (kg)"), kgIn)),
+    pref ? h("label", { class: "chk" }, h("input", { type: "checkbox", id: "fd-orig", checked: f.origine === "pref", onchange: ev => { f.origine = ev.target.checked ? "pref" : "autre"; recalc(); } }),
+      h("span", {}, pref[1], h("small", { class: "mute", style: "display:block" }, pref[2]))) : null,
+    h("div", { class: "f", style: "margin-top:8px" }, h("label", { for: "fd-rec" }, "Récompense pour le voyageur"), h("div", { class: "sfx" }, recIn, h("span", {}, SYM[A.dev])), recHint),
+    h("label", { class: "chk" }, h("input", { type: "checkbox", id: "fd-urg", checked: !!f.urgent, onchange: ev => { f.urgent = ev.target.checked; recalc(); } }),
+      h("span", {}, "Demande urgente (" + money(conv(ST.cfg.prixUrgent, "EUR", A.dev), A.dev) + ")", h("small", { class: "mute", style: "display:block" }, "Affichée en tête de liste pour les voyageurs."))),
+    h("div", { class: "f", style: "margin-top:8px" }, h("label", { for: "fd-lien" }, "Lien vers le produit (facultatif)"), h("input", { id: "fd-lien", type: "url", inputmode: "url", autocomplete: "off", placeholder: "https://", value: f.lien, oninput: ev => { f.lien = ev.target.value; } })),
+    h("div", { class: "f" }, h("label", { for: "fd-note" }, "Précisions pour le voyageur (facultatif)"), h("textarea", { id: "fd-note", maxlength: "400", placeholder: "Taille, couleur, magasin…", oninput: ev => { f.note = ev.target.value; verifier(); } }, f.note), h("p", { class: "hint" }, "Ni numéro ni adresse : tous les membres lisent la demande.")),
+    sum, errs,
+    h("button", { type: "submit", class: "btn pri wide", style: "margin-top:12px", disabled: !!blocForm() }, "Publier la demande"));
+  function redrawNote() { const el = form.querySelector("#fd-cn"); if (el) setBody(el, CAT[f.cat] && CAT[f.cat].note ? box("warn", "", CAT[f.cat].note) : null); }
+  redrawNote(); verifier(); recalc();
+  return form;
+}
+async function submitDemande(f, errs) {
+  const e = [];
+  const titre = f.titre.trim(), p = num(f.prix), n = Math.round(num(f.qte) || 0), rec = num(f.rec), k = num(f.kg);
+  if (titre.length < 3) e.push("Décrivez l’objet demandé.");
+  if (!CAT[f.cat]) e.push("Choisissez une catégorie.");
+  if (!(p > 0 && p <= 1e6)) e.push("Indiquez le prix en magasin.");
+  if (!(n >= 1 && n <= 99)) e.push("Quantité entre 1 et 99.");
+  if (!(rec >= 0 && rec <= 1e5)) e.push("Indiquez la récompense du voyageur.");
+  if (String(f.kg).trim() && !(k >= .05 && k <= 60)) e.push("Poids entre 0,05 et 60 kg.");
+  if (!f.avant || f.avant <= today()) e.push("La date limite doit être après aujourd’hui.");
+  const ev1 = f.partout ? "" : villeErr(f.villeDe, f.de, "ville d’achat", true), ev2 = villeErr(f.villeVers, f.vers, "ville de remise", true);
+  if (ev1) e.push(ev1); if (ev2 && ev2 !== ev1) e.push(ev2);
+  let lien = "";
+  if (f.lien.trim()) { lien = ourl(f.lien.trim()); if (!lien) e.push("Le lien doit commencer par https://."); }
+  for (const a of alertesPour(titre + " " + f.note, f.vers).filter(a => a.niv === "non")) e.push(a.nom + " : " + a.t);
+  if (e.length) return erreurs(errs, e);
+  setBody(errs);
+  const C = CAT[f.cat];
+  const item = { id: nid("d"), titre, cat: f.cat, de: f.de, vers: f.vers, partout: !!f.partout, villeDe: f.partout ? "" : canonVille(f.de, f.villeDe), villeVers: canonVille(f.vers, f.villeVers),
+    prix: p, qte: n, kg: k > 0 ? k : Math.round(C.kg * n * 10) / 10, avant: f.avant, rec, origine: f.origine === "pref" && origOpts(f.de, f.vers).some(x => x[0] === "pref") ? "pref" : "autre",
+    lien, note: f.note.trim().slice(0, 400), urgent: !!f.urgent, idee: oid(f.idee), statut: "ouverte", choix: null, cree: Date.now() };
+  if (await act(() => editItems("demandes", ST.me.id, pushItem(item)), "Demande publiée")) { DRAFT.dem = null; SH.close(); ST.role = "demandeur"; LS.set("role", "demandeur"); go("moi"); }
+}
+
+function openTrip(pre) {
+  if (pre) DRAFT.trip = null;
+  const f = DRAFT.trip ||= Object.assign({ de: ST.pays, vers: "MA", villeDe: "", villeVers: "", date: addDays(today(), 7), kg: "5", bagage: "", note: "" }, pre || {});
+  openSheet("Annoncer un voyage", () => formTrip(f), false);
+}
+function bagHint(f) {
+  if (f.de === "FR" && f.vers === "MA") return "Royal Air Maroc : 66 € le bagage de 23 kg prépayé (relevé le 05/12/2026).";
+  if (f.de === "MA" && f.vers === "FR") return "Royal Air Maroc : 560 DH le bagage de 23 kg prépayé (relevé le 05/12/2026).";
+  return "Indiquez le prix d’un bagage de 23 kg chez votre compagnie.";
+}
+function formTrip(f) {
+  if (!PAYS[f.de] || !PAYS[f.vers] || !okRoute(f.de, f.vers)) { f.de = ST.pays; f.vers = "MA"; }
+  const A = PAYS[f.de];
+  const errs = h("div", { role: "alert" });
+  const redraw = () => { $("#sh-b").replaceChildren(formTrip(f)); };
+  return h("form", { novalidate: true, onsubmit: async ev => {
+    ev.preventDefault();
+    const e = [], k = num(f.kg), bag = String(f.bagage).trim() ? num(f.bagage) : 0;
+    const e1 = villeErr(f.villeDe, f.de, "ville de départ", true), e2 = villeErr(f.villeVers, f.vers, "ville d’arrivée", true);
+    if (e1) e.push(e1); if (e2 && e2 !== e1) e.push(e2);
+    if (!f.date || f.date < today()) e.push("La date du voyage doit être aujourd’hui ou plus tard.");
+    if (f.date && f.date > addDays(today(), 365)) e.push("Annoncez un voyage dans les douze prochains mois.");
+    if (!(k > 0 && k <= 200)) e.push("Indiquez vos kilos libres pour les demandes.");
+    if (!(bag >= 0 && bag <= 5000)) e.push("Prix du bagage invalide.");
+    if (e.length) return erreurs(errs, e);
+    const it = { id: nid("v"), de: f.de, vers: f.vers, villeDe: canonVille(f.de, f.villeDe), villeVers: canonVille(f.vers, f.villeVers), remise: [], date: f.date, kg: k, bagage: bag || 0, note: f.note.trim().slice(0, 300), statut: "actif", cree: Date.now() };
+    if (await act(() => editItems("voyages", ST.me.id, pushItem(it)), "Voyage annoncé")) { DRAFT.trip = null; SH.close(); ST.role = "voyageur"; LS.set("role", "voyageur"); go("voyages"); }
+  } },
+    blocForm(),
+    sensBloc(f, redraw),
+    villeField("ft-vde", "Ville de départ (" + A.nom + ")", f.de, f.villeDe, v => { f.villeDe = v; }, "Là où vous pouvez acheter avant de partir."),
+    villeField("ft-vvers", "Ville d’arrivée (" + PAYS[f.vers].nom + ")", f.vers, f.villeVers, v => { f.villeVers = v; }, "Vous pourrez ajouter d’autres villes de remise ensuite."),
+    h("div", { class: "g2" },
+      h("div", { class: "f" }, h("label", { for: "ft-date" }, "Date du voyage"), h("input", { id: "ft-date", type: "date", min: today(), max: addDays(today(), 365), value: f.date, oninput: ev => { f.date = ev.target.value; } })),
+      h("div", { class: "f" }, h("label", { for: "ft-kg" }, "Kilos libres"), h("input", { id: "ft-kg", inputmode: "decimal", value: f.kg, oninput: ev => { f.kg = ev.target.value; } }))),
+    h("div", { class: "f" }, h("label", { for: "ft-bag" }, "Prix d’un bagage en plus (facultatif)"), h("div", { class: "sfx" }, h("input", { id: "ft-bag", inputmode: "decimal", autocomplete: "off", value: f.bagage, oninput: ev => { f.bagage = ev.target.value; } }), h("span", {}, SYM[A.dev])), h("p", { class: "hint" }, bagHint(f) + " Rihla vous dira si un bagage de plus est rentable.")),
+    h("div", { class: "f" }, h("label", { for: "ft-note" }, "Précisions (facultatif)"), h("textarea", { id: "ft-note", maxlength: "300", placeholder: "Quartiers où je peux acheter, quand je peux remettre…", oninput: ev => { f.note = ev.target.value; } }, f.note), h("p", { class: "hint" }, "Ni numéro ni adresse : tous les membres lisent l’annonce.")),
+    box("brand", "Ce que vous acceptez", "Vous achetez vous-même chaque objet, neuf, avec le ticket ; vous ne prenez jamais un paquet fermé par quelqu’un d’autre ; vous déclarez les objets à la douane en arrivant. Rihla vous rembourse l’achat et les taxes payées, sur justificatifs."),
+    errs,
+    h("button", { type: "submit", class: "btn pri wide", disabled: !!blocForm() }, "Annoncer le voyage"));
+}

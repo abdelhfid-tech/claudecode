@@ -1,0 +1,274 @@
+/* ---------- suivi en direct et messages, chiffrés de bout en bout ----------
+   Chaque appareil crée une paire de clés ECDH P-256. La clé privée, non exportable, reste dans le navigateur (IndexedDB).
+   La clé publique est publiée dans cles/<uid>. Les deux personnes d’un échange en déduisent la même clé AES-GCM :
+   ni l’équipe de Rihla ni les autres membres ne peuvent lire positions, étapes et messages. La base ne voit que des données chiffrées. */
+const E2E = { p: null, key: null, kid: "", ok: null, failT: 0, persist: true, imp: new Map(), der: new Map(), dec: new Map(), busy: new Set() };
+const b64 = u8 => { let s = ""; for (const x of u8) s += String.fromCharCode(x); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const ob64 = (v, n) => typeof v === "string" && v.length <= n && /^[A-Za-z0-9+/=]+$/.test(v) ? v : null;
+const ob64u = v => typeof v === "string" && /^[A-Za-z0-9_-]{20,64}$/.test(v) ? v : null;
+function cCles(x) {
+  if (!x || !Array.isArray(x.keys)) return [];
+  return x.keys.slice(0, 3).map(k => k && oid(k.kid) && k.jwk && ob64u(k.jwk.x) && ob64u(k.jwk.y) ? { kid: k.kid, x: k.jwk.x, y: k.jwk.y, cree: nb(k.cree, 0, 1e14, 0) } : null).filter(Boolean);
+}
+const cLive = x => x && oid(x.id) && ouid(x.to) && oid(x.kf) && oid(x.kt) && ob64(x.iv, 24) && ob64(x.ct, 3000) ? { id: x.id, to: x.to, kf: x.kf, kt: x.kt, iv: x.iv, ct: x.ct, maj: nb(x.maj, 0, 1e14, 0) } : null;
+const cMsg = x => x && oid(x.id) && oid(x.d) && ouid(x.to) && oid(x.kf) && oid(x.kt) && ob64(x.iv, 24) && ob64(x.ct, 3000) ? { id: x.id, d: x.d, to: x.to, kf: x.kf, kt: x.kt, iv: x.iv, ct: x.ct, t: nb(x.t, 0, 1e14, 0) } : null;
+
+function idb(put) {
+  return new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error("idb"));
+    const r = indexedDB.open("rihla-cles", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("k");
+    r.onerror = () => rej(r.error);
+    r.onsuccess = () => {
+      try {
+        const t = r.result.transaction("k", put ? "readwrite" : "readonly"), s = t.objectStore("k");
+        const q = put ? s.put(put, ST.me.id) : s.get(ST.me.id);
+        q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+      } catch (e) { rej(e); }
+    };
+  });
+}
+/* Crée la clé de cet appareil au besoin et publie sa partie publique. */
+function ensureKeys() {
+  if (E2E.p) return E2E.p;
+  if (Date.now() - E2E.failT < 30e3) return Promise.reject(new Error("attente"));
+  E2E.p = (async () => {
+    if (!window.crypto || !crypto.subtle || !db || !ST.me.id || blocage()) throw new Error("indisponible");
+    let rec = null;
+    try { rec = await idb(); } catch { rec = null; }
+    if (!rec || !rec.priv || !oid(rec.kid) || !rec.x) {
+      const kp = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveKey"]);
+      const j = await crypto.subtle.exportKey("jwk", kp.publicKey);
+      rec = { priv: kp.privateKey, kid: nid("k"), x: j.x, y: j.y };
+      try { await idb(rec); E2E.persist = true; } catch { E2E.persist = false; }
+    }
+    E2E.key = rec.priv; E2E.kid = rec.kid;
+    const pub = DATA.cles.get(ST.me.id) || [];
+    if (!pub.length || pub[0].kid !== rec.kid) {
+      const ref = db.doc("cles/" + ST.me.id);
+      await enqueue(ref.path, () => retry1(async () => {
+        const s = await ref.get();
+        if (s.metadata && s.metadata.fromCache) throw { code: "unavailable" };
+        const old = cCles(s.exists ? s.data() : null).filter(k => k.kid !== rec.kid);
+        await ref.set({ keys: [{ kid: rec.kid, jwk: { kty: "EC", crv: "P-256", x: rec.x, y: rec.y }, cree: Date.now() }, ...old.slice(0, 2).map(k => ({ kid: k.kid, jwk: { kty: "EC", crv: "P-256", x: k.x, y: k.y }, cree: k.cree }))], maj: Date.now() });
+      }));
+    }
+    E2E.ok = true;
+    return true;
+  })().catch(e => { E2E.p = null; E2E.failT = Date.now(); E2E.ok = window.crypto && crypto.subtle ? null : false; throw e; });
+  return E2E.p;
+}
+async function cleAvec(uid, kid) {
+  const k = (DATA.cles.get(uid) || []).find(x => x.kid === kid);
+  if (!k || !E2E.key) return null;
+  const tag = uid + "|" + kid + "|" + E2E.kid;
+  if (E2E.der.has(tag)) return E2E.der.get(tag);
+  const pub = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", x: k.x, y: k.y, ext: true }, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const aes = await crypto.subtle.deriveKey({ name: "ECDH", public: pub }, E2E.key, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  E2E.der.set(tag, aes);
+  return aes;
+}
+const aad = (sorte, d, de, a) => new TextEncoder().encode("rihla|" + sorte + "|" + d + "|" + de + "|" + a);
+/* Chiffre pour l’autre personne, avec sa clé la plus récente. */
+async function chiffrePour(to, sorte, d, obj) {
+  await ensureKeys();
+  const k = (DATA.cles.get(to) || [])[0];
+  if (!k) throw { code: "nokey" };
+  const aes = await cleAvec(to, k.kid);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: aad(sorte, d, ST.me.id, to) }, aes, new TextEncoder().encode(JSON.stringify(obj))));
+  return { to, kf: E2E.kid, kt: k.kid, iv: b64(iv), ct: b64(ct) };
+}
+/* Lecture : résultat en cache, sinon déchiffrement en tâche de fond puis nouveau rendu de la feuille. */
+function lis(it, auteur, sorte, d) {
+  const tag = it.iv + it.ct.slice(0, 16);
+  if (E2E.dec.has(tag)) return E2E.dec.get(tag);
+  if (!E2E.key || E2E.busy.has(tag)) return undefined;
+  const moi = ST.me.id, autre = auteur === moi ? it.to : auteur;
+  const maCle = auteur === moi ? it.kf : it.kt, saCle = auteur === moi ? it.kt : it.kf;
+  if (maCle !== E2E.kid) { E2E.dec.set(tag, null); return null; }
+  E2E.busy.add(tag);
+  (async () => {
+    let v = null;
+    try {
+      const aes = await cleAvec(autre, saCle);
+      if (aes) v = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(it.iv), additionalData: aad(sorte, d, auteur, it.to) }, aes, unb64(it.ct))));
+    } catch { v = null; }
+    E2E.dec.set(tag, v); E2E.busy.delete(tag);
+    if (ST.sheet && SH.open) { if (ST.sheet.live) refreshSheet(); }
+    badgeMoi();
+  })();
+  return undefined;
+}
+
+/* ---- étapes et position ---- */
+const ETAPES_V = [["achat", "Objet acheté, ticket en main"], ["aeroport", "À l’aéroport"], ["atterri", "Atterri"], ["douane", "Douane passée, taxes payées"], ["route", "En route vers le lieu de remise"], ["arrive", "Arrivé au lieu de remise"]];
+const ETAPES_X = Object.assign(Object.create(null), Object.fromEntries(ETAPES_V));
+const LIVE_MAX = 8 * 3600e3;
+const LV = Object.create(null), nettoye = new Set();
+const partieDe = d => !ST.me.id || !d.choix ? "" : d.uid === ST.me.id ? "dem" : d.choix.uid === ST.me.id ? "voy" : "";
+const autreDe = d => partieDe(d) === "dem" ? d.choix.uid : d.uid;
+const directActif = k => ["payee", "achetee", "remise"].includes(k);
+const msgActif = (d, k) => ["choisie", "payee", "achetee", "remise", "lache"].includes(k) || (["recue", "close"].includes(k) && (Date.now() - ((DATA.suivi.get(d.id) || {}).maj || 0)) < 7 * 864e5);
+function cleanPos(p) {
+  if (!p || typeof p !== "object") return null;
+  const lat = nb(p.lat, -90, 90, NaN), lng = nb(p.lng, -180, 180, NaN);
+  return isFinite(lat) && isFinite(lng) ? { lat, lng, acc: nb(p.acc, 0, 1e5, 0), t: nb(p.t, 0, 1e14, 0) } : null;
+}
+function cleanLive(v) { return v && typeof v === "object" ? { pos: cleanPos(v.pos), etape: ETAPES_X[v.etape] ? v.etape : "", te: nb(v.te, 0, 1e14, 0) } : null; }
+async function ecrisLive(d) {
+  const s = LV[d.id] || {};
+  const enc = await chiffrePour(autreDe(d), "live", d.id, { pos: s.partage ? s.pos || null : null, etape: s.etape || "", te: s.te || 0 });
+  await editItems("live", ST.me.id, items => { const i = items.findIndex(x => x && x.id === d.id), it = { id: d.id, ...enc, maj: Date.now() }; if (i >= 0) items[i] = it; else items.push(it); return items.slice(-20); });
+  s.lastW = Date.now(); s.lastPos = s.pos;
+}
+async function effaceLive(id) { const mine = DATA.live.get(ST.me.id) || []; if (mine.some(x => x.id === id)) await editItems("live", ST.me.id, items => items.filter(x => x && x.id !== id)); }
+function etapeVoy(d, k) {
+  const s = LV[d.id] ||= {};
+  s.etape = k; s.te = Date.now();
+  act(() => ecrisLive(d), "Étape envoyée : " + ETAPES_X[k]).then(() => { if (ST.sheet) drawSheet(); });
+}
+function metres(a, b) { const R = 6371e3, r = x => x * Math.PI / 180, dLa = r(b.lat - a.lat), dLo = r(b.lng - a.lng); const q = Math.sin(dLa / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.min(1, Math.sqrt(q))); }
+function cap(a, b) { const r = x => x * Math.PI / 180, y = Math.sin(r(b.lng - a.lng)) * Math.cos(r(b.lat)), x = Math.cos(r(a.lat)) * Math.sin(r(b.lat)) - Math.sin(r(a.lat)) * Math.cos(r(b.lat)) * Math.cos(r(b.lng - a.lng)); return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; }
+const DIRS = ["au nord", "au nord-est", "à l’est", "au sud-est", "au sud", "au sud-ouest", "à l’ouest", "au nord-ouest"];
+const dirTxt = deg => DIRS[Math.round(deg / 45) % 8];
+const distTxt = m => m < 1000 ? Math.round(m / 10) * 10 + "\u00a0m" : (m < 10000 ? (m / 1000).toFixed(1).replace(".", ",") : Math.round(m / 1000)) + "\u00a0km";
+function ilya(t) { const s = Math.max(0, (Date.now() - t) / 1000); return s < 50 ? "à l’instant" : s < 3600 ? "il y a " + Math.round(s / 60) + "\u00a0min" : "il y a " + Math.round(s / 3600) + "\u00a0h"; }
+function partage(d, on) {
+  const s = LV[d.id] ||= {};
+  if (!on) {
+    if (s.watch != null) navigator.geolocation.clearWatch(s.watch);
+    clearTimeout(s.attente); s.attente = 0;
+    s.watch = null; s.partage = false; s.pos = null;
+    act(() => ecrisLive(d)).then(() => { if (ST.sheet) drawSheet(); });
+    return;
+  }
+  if (!navigator.geolocation) return toast("La position n’est pas disponible sur cet appareil : utilisez les étapes.", true);
+  s.partage = true; s.debut = Date.now(); s.err = ""; s.lastW = 0; s.lastPos = null;
+  s.watch = navigator.geolocation.watchPosition(p => {
+    const k = BY.d.get(d.id) ? etat(BY.d.get(d.id)).k : "";
+    if (!directActif(k) || Date.now() - s.debut > LIVE_MAX) { partage(d, false); toast("Partage de position arrêté."); return; }
+    s.pos = { lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5), acc: Math.round(p.coords.accuracy || 0), t: Date.now() };
+    const loin = !s.lastPos || metres(s.lastPos, s.pos) >= 50, vieux = !s.lastW || Date.now() - s.lastW >= 60e3;
+    if (!(loin || vieux)) return;
+    const reste = s.lastW ? 15e3 - (Date.now() - s.lastW) : 0;
+    if (reste > 0) { if (!s.attente) s.attente = setTimeout(() => { s.attente = 0; if (s.partage) ecrisLive(d).catch(() => {}); }, reste); return; }
+    ecrisLive(d).catch(() => {});
+    if (ST.sheet && SH.open) refreshSheet();
+  }, e => {
+    s.partage = false; s.watch = null;
+    s.err = e && e.code === 1 ? "La position est refusée ou bloquée dans cette page. Utilisez les étapes, ou autorisez la position pour claude.ai." : "Position introuvable pour l’instant.";
+    if (ST.sheet) drawSheet();
+  }, { enableHighAccuracy: true, maximumAge: 15e3, timeout: 30e3 });
+  if (ST.sheet) drawSheet();
+}
+window.addEventListener("pagehide", () => { for (const id in LV) if (LV[id].watch != null) { navigator.geolocation.clearWatch(LV[id].watch); LV[id].watch = null; LV[id].partage = false; } });
+function radar(moi, lui, nom) {
+  const m = metres(moi, lui), a = cap(moi, lui) * Math.PI / 180;
+  const r = Math.min(70, 14 + 18 * Math.log10(1 + m / 50));
+  const x = 80 + r * Math.sin(a), y = 80 - r * Math.cos(a);
+  const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg");
+  s.setAttribute("viewBox", "0 0 160 160"); s.setAttribute("class", "radar"); s.setAttribute("role", "img");
+  s.setAttribute("aria-label", nom + " est à " + distTxt(m) + " " + dirTxt(cap(moi, lui)) + " de vous");
+  const el = (t, at) => { const e = document.createElementNS(ns, t); for (const k in at) e.setAttribute(k, at[k]); s.append(e); return e; };
+  for (const rr of [32, 50, 70]) el("circle", { cx: 80, cy: 80, r: rr, class: "rg" });
+  el("text", { x: 80, y: 12, class: "rn" }).textContent = "N";
+  el("line", { x1: 80, y1: 80, x2: x, y2: y, class: "rl" });
+  el("circle", { cx: 80, cy: 80, r: 6, class: "rm" });
+  el("circle", { cx: x, cy: y, r: 8, class: "rp" });
+  return s;
+}
+function directBloc(d, e) {
+  const role = partieDe(d);
+  if (!role || !d.choix) return null;
+  const autre = autreDe(d), actif = directActif(e.k), voirMsg = msgActif(d, e.k);
+  if (!actif && !voirMsg) return null;
+  if (E2E.ok === null && !E2E.p && Date.now() - E2E.failT >= 30e3) ensureKeys().then(() => { if (ST.sheet && SH.open) refreshSheet(); }, () => {});
+  if (!actif && !nettoye.has(d.id) && (DATA.live.get(ST.me.id) || []).some(x => x.id === d.id)) { nettoye.add(d.id); effaceLive(d.id).catch(() => {}); }
+  const out = h("div", {});
+  const sesCles = DATA.cles.get(autre) || [];
+  /* Épinglage : on retient les clés déjà vues pour cette personne et on prévient si une nouvelle apparaît. */
+  if (sesCles.length) {
+    const vues = LS.get("pin:" + autre, null), kid = sesCles[0].kid;
+    if (!Array.isArray(vues)) LS.set("pin:" + autre, [kid]);
+    else if (!vues.includes(kid)) add(out, box("warn", "La clé de sécurité de cette personne a changé", "C’est normal si elle a changé de téléphone ou de navigateur. En cas de doute, vérifiez-le avec elle par un autre moyen avant d’envoyer une information sensible.",
+      h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: () => { LS.set("pin:" + autre, [...vues, kid].slice(-6)); drawSheet(); } }, "J’ai compris"))));
+  }
+  if (E2E.ok === false) return box("warn", "Suivi et messages indisponibles", "Ce navigateur ne permet pas le chiffrement de bout en bout ici. Ouvrez Rihla dans un navigateur à jour.");
+  if (actif) {
+    const s = LV[d.id] ||= {};
+    const sien = (DATA.live.get(autre) || []).find(x => x.id === d.id && x.to === ST.me.id);
+    const v = sien ? cleanLive(lis(sien, autre, "live", d.id)) : null;
+    const card = h("div", { class: "card direct", style: "margin-top:12px" }, h("h3", {}, ico("pin"), " Suivi en direct"));
+    if (sien && v === null && E2E.dec.get(sien.iv + sien.ct.slice(0, 16)) === null) add(card, h("p", { class: "small mute" }, "Les informations de ", who(autre), " ont été chiffrées pour un autre de vos appareils."));
+    else if (!sien) add(card, h("p", { class: "small mute" }, role === "dem" ? "Le voyageur n’a encore partagé ni étape ni position." : "La personne qui a demandé ne partage pas sa position."));
+    if (v) {
+      if (v.etape) add(card, h("p", { class: "etape" }, h("b", {}, ETAPES_X[v.etape]), h("span", { class: "small mute" }, " " + ilya(v.te))));
+      const pos = v.pos && Date.now() - v.pos.t < LIVE_MAX ? v.pos : null;
+      if (pos) {
+        const vieux = Date.now() - pos.t > 10 * 60e3;
+        const ligne = h("p", { class: "small" + (vieux ? " mute" : "") }, "Position de ", who(autre), " " + ilya(pos.t) + (pos.acc ? ", à " + distTxt(pos.acc) + " près" : "") + (vieux ? " (ancienne)" : "") + ". ");
+        add(ligne, h("a", { href: "https://www.openstreetmap.org/?mlat=" + pos.lat + "&mlon=" + pos.lng + "#map=16/" + pos.lat + "/" + pos.lng, target: "_blank", rel: "noopener noreferrer" }, "Voir sur la carte"));
+        if (s.pos) add(card, h("div", { class: "rad" }, radar(s.pos, pos, NAMES.get(autre) || "L’autre personne"), h("p", {}, h("b", {}, distTxt(metres(s.pos, pos))), " " + dirTxt(cap(s.pos, pos)) + " de vous")));
+        add(card, ligne);
+      }
+    }
+    if (role === "voy") add(card, h("p", { class: "lab", style: "margin-top:10px" }, "Prévenir de l’étape où vous êtes"),
+      h("div", { class: "chips" }, ETAPES_V.map(([k, lab]) => h("button", { type: "button", class: "chip" + (s.etape === k ? " on" : ""), "aria-pressed": s.etape === k ? "true" : "false", onclick: () => etapeVoy(d, k) }, lab))));
+    if (!sesCles.length) add(card, box("warn", "", "L’autre personne n’a pas encore ouvert Rihla depuis votre choix : le suivi démarrera à sa prochaine visite."));
+    else add(card, ...[h("div", { class: "btns" }, h("button", { type: "button", class: "btn" + (s.partage ? " pri" : ""), "aria-pressed": s.partage ? "true" : "false", onclick: () => partage(d, !s.partage) }, ico("pin"), s.partage ? "Arrêter le partage de ma position" : "Partager ma position en direct")),
+      s.err ? h("p", { class: "small bad-t" }, s.err) : null,
+      h("p", { class: "hint" }, "Seule l’autre personne de cet échange la voit, chiffrée de bout en bout : ni l’équipe de Rihla ni les autres membres ne peuvent la lire. Le partage s’arrête quand vous fermez cette page, à la remise, ou après 8 heures. Gardez la page ouverte pendant le trajet.")].filter(Boolean));
+    add(out, card);
+  }
+  if (voirMsg) add(out, messagesBloc(d, autre, sesCles.length > 0));
+  return out;
+}
+
+/* ---- messages ---- */
+const MSG_MAX = 60;
+function filDe(d, autre) {
+  const a = (DATA.msg.get(ST.me.id) || []).filter(m => m.d === d.id && m.to === autre).map(m => ({ ...m, de: ST.me.id }));
+  const b = (DATA.msg.get(autre) || []).filter(m => m.d === d.id && m.to === ST.me.id).map(m => ({ ...m, de: autre }));
+  return [...a, ...b].sort((x, y) => x.t - y.t);
+}
+const luKey = id => "lu:" + id;
+function nonLus() {
+  if (!ST.me.id) return 0;
+  let n = 0;
+  for (const [auteur, its] of DATA.msg) { if (auteur === ST.me.id) continue; for (const m of its) if (m.to === ST.me.id && m.t > (LS.get(luKey(m.d), 0) || 0)) { const d = BY.d.get(m.d); if (d && partieDe(d)) n++; } }
+  return n;
+}
+function messagesBloc(d, autre, peutEcrire) {
+  const fil = filDe(d, autre).slice(-40);
+  if (fil.length) { const last = fil[fil.length - 1].t; if (last > (LS.get(luKey(d.id), 0) || 0)) { LS.set(luKey(d.id), last); setTimeout(badgeMoi, 0); } }
+  const dr = DRAFT["m" + d.id] ||= { t: "" };
+  const list = h("div", { class: "fil", role: "log", "aria-live": "polite", "aria-label": "Messages" });
+  if (!fil.length) add(list, h("p", { class: "small mute" }, "Aucun message. Convenez ici du lieu et de l’heure de la remise."));
+  for (const m of fil) {
+    const v = lis(m, m.de, "msg", d.id), moi = m.de === ST.me.id;
+    const txt = v && typeof v.txt === "string" ? v.txt.slice(0, 400) : v === null ? "Message chiffré pour un autre appareil." : "…";
+    add(list, h("div", { class: "bulle" + (moi ? " moi" : "") + (v ? "" : " mute") }, h("span", {}, txt), h("small", {}, new Date(m.t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))));
+  }
+  const envoyer = async ev => {
+    ev.preventDefault();
+    const t = dr.t.trim().slice(0, 400);
+    if (!t) return;
+    if (/\b(iban|rib|code\s*(cb|carte)|cvv|mot de passe)\b/i.test(t)) return toast("Ne partagez jamais de coordonnées bancaires ou de mot de passe dans les messages.", true);
+    const ok = await act(async () => {
+      let enc;
+      try { enc = await chiffrePour(autre, "msg", d.id, { txt: t }); } catch (e) { throw e && e.code === "nokey" ? { code: "nokey" } : e; }
+      await editItems("msg", ST.me.id, items => { items.push({ id: nid("m"), d: d.id, ...enc, t: Date.now() }); while (items.length > MSG_MAX) items.shift(); return items; });
+    });
+    if (ok) { dr.t = ""; if (ST.sheet) drawSheet(); }
+  };
+  return h("div", { class: "card", style: "margin-top:12px" }, h("h3", {}, "Messages avec ", who(autre)),
+    h("p", { class: "small mute", style: "margin:2px 0 8px" }, "Chiffrés de bout en bout : seules vous deux pouvez les lire."),
+    list,
+    peutEcrire ? h("form", { class: "envoi", onsubmit: envoyer },
+      h("label", { for: "m-" + d.id, class: "vh" }, "Votre message"),
+      h("textarea", { id: "m-" + d.id, rows: "2", maxlength: "400", placeholder: "Lieu, heure de remise…", oninput: ev => { dr.t = ev.target.value; } }, dr.t),
+      h("button", { type: "submit", class: "btn pri" }, "Envoyer")) : h("p", { class: "small mute" }, "Vous pourrez écrire dès que l’autre personne aura ouvert Rihla."),
+    h("p", { class: "hint" }, "Pour votre sécurité : remise dans un lieu public, jamais de paiement en dehors de ce qui est prévu, jamais de coordonnées bancaires ici."));
+}

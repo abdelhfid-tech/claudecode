@@ -1,0 +1,162 @@
+/* ---------- feuilles : détail d’une demande ---------- */
+const SH = $("#sheet");
+function openSheet(title, render, live) {
+  ST.sheet = { render, live: !!live, title };
+  $("#sh-t").textContent = title;
+  drawSheet(true);
+  if (!SH.open) { try { SH.showModal(); } catch { SH.setAttribute("open", ""); } }
+}
+function drawSheet(top) { if (!ST.sheet) return; const b = $("#sh-b"), y = b.scrollTop; const el = ST.sheet.render(); if (!el) { SH.close(); return; } b.replaceChildren(el); b.scrollTop = top ? 0 : y; paintNames(); }
+function refreshSheet() {
+  if (!ST.sheet || !SH.open || !ST.sheet.live) return;
+  const a = document.activeElement;
+  if (a && SH.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) { ST.sheetDirty = true; return; }
+  drawSheet();
+}
+SH.addEventListener("focusout", () => { if (!ST.sheetDirty) return; setTimeout(() => { const a = document.activeElement; if (!(a && SH.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) { ST.sheetDirty = false; drawSheet(); } }, 0); });
+SH.addEventListener("close", () => { ST.sheet = null; const t = $("#toast"); if (t.parentNode !== document.body) document.body.append(t); });
+SH.addEventListener("click", ev => { if (ev.target === SH) SH.close(); });
+
+const ligne = (lab, det, v, cls) => h("div", { class: "ln" + (cls ? " " + cls : "") }, h("span", {}, lab, det ? h("small", {}, det) : null), h("span", { class: "v" }, v));
+/* Les lignes de prix d’une demande, frais de Rihla compris, telles que le demandeur les paie. */
+function lignesPrix(d, c, tot) {
+  return h("div", { class: "lines" },
+    ligne("Prix de l’objet", d.qte > 1 ? d.qte + " × " + money(d.prix, c.curA) : "", money(c.achat, c.curA)),
+    ligne("Récompense du voyageur", c.dir ? "payée au voyageur à la remise, sans commission" : "il reçoit " + money(c.netVoy, c.curA) + " après la commission de Rihla (" + pct(c.cfg.comVoy) + ")", money(d.rec, c.curA)),
+    ligne("Frais de service Rihla", fraisTxt(c.cfg), money(c.svc, c.curA)),
+    c.urg ? ligne("Option urgente", "en tête de liste pour les voyageurs", money(c.urg, c.curA)) : null,
+    c.margeB ? ligne("Marge de change Rihla", pct(c.m) + " du montant converti ; " + changeTxt(c.curA, c.curB, c.cfg), money(c.margeB, c.curB)) : null,
+    ligne("Taxes à l’arrivée", d.origine === "pref" ? "origine préférentielle déclarée" : "sans preuve d’origine", moneyR(c.e.tot, c.curB)),
+    c.e.lignes.map(l => ligne(l.lab, l.det, moneyR(l.r, c.curB), "sub")),
+    ligne(tot || "Total pour le demandeur", "", h("span", {}, moneyR(c.totalB, c.curB), c.curA !== c.curB ? h("small", {}, moneyR(c.totalA, c.curA)) : null), "tot"),
+    c.dir ? ligne("À régler à Rihla", "ses frais, quand vous choisissez un voyageur", money(c.aRihlaB, c.curB), "sub") : null,
+    c.dir ? ligne("À payer au voyageur à la remise", "objet et récompense" + (c.curA !== c.curB ? " (montant en " + SYM[c.curA] + " converti à titre indicatif)" : "") + ", plus les taxes de la quittance", moneyR(c.voyB, c.curB), "sub") : null);
+}
+
+function openDemande(id) { const d = BY.d.get(id); if (!d) return; openSheet(d.titre, () => sheetDemande(id), true); }
+function prochaineEtape(d, e, c, mine) {
+  const out = [];
+  if (mine) {
+    if (e.k === "ouverte" && !e.n) out.push(box("brand", "En attente de voyageurs", "Les voyageurs qui font ce trajet et passent par " + (d.villeVers || PAYS[d.vers].nom) + " voient votre demande. Une récompense plus haute, ou l’option urgente, attire plus vite."));
+    if (e.k === "ouverte" && e.n) out.push(box("warn", "Choisissez un voyageur", "Comparez les propositions ci-dessous et choisissez-en une."));
+    if (e.k === "choisie") out.push(c.dir ? box("warn", "Prochaine étape : les frais de Rihla", "Réglez " + money(c.aRihlaB, c.curB) + " de frais avec l’équipe de Rihla. Le voyageur achète dès que c’est confirmé. À la remise, vous lui payez l’objet et sa récompense (" + money(conv(c.base, c.curA, c.curB, c.cfg), c.curB) + " environ) et les taxes inscrites sur la quittance.")
+      : box("warn", "Prochaine étape : le paiement", "Réglez " + money(c.totalB[1], c.curB) + " avec l’équipe de Rihla (taxes comptées au plus haut, l’écart vous est rendu). Le voyageur achète dès que le paiement est confirmé."), contactPrompt("cpd", "Pour organiser le paiement et la remise."));
+    if (e.k === "payee") out.push(box("ok", c.dir ? "Frais reçus" : "Paiement reçu", "Le voyageur peut acheter l’objet."));
+    if (e.k === "achetee") out.push(box("brand", "Objet acheté", "Il voyage avec le voyageur, qui le déclarera à l’arrivée."));
+    if (e.k === "remise") out.push(box("warn", "Le voyageur indique vous l’avoir remis", "Vérifiez l’objet, puis confirmez la réception.", h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => act(() => editItems("demandes", ST.me.id, upd(d.id, { statut: "recue" })), "Réception confirmée, merci !") }, "J’ai bien reçu l’objet"))));
+    if (e.k === "lache") out.push(box("bad", "Le voyageur s’est désisté", "Rouvrez la demande pour qu’un autre voyageur la prenne.", h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => act(() => editItems("demandes", ST.me.id, upd(d.id, { choix: null })), "Demande rouverte") }, "Rouvrir aux voyageurs"))));
+    if (e.k === "recue") out.push(box("ok", "Merci !", "Rihla règle le voyageur et vous rend l’écart de taxes s’il y en a un."));
+    if (e.k === "remise" && c.dir) out.push(box("brand", "À la remise", "Vérifiez l’objet, le ticket et la quittance de douane, puis payez au voyageur l’objet, sa récompense et les taxes de la quittance."));
+    if (e.k === "expiree") out.push(box("warn", "La date limite est passée", "Retirez la demande ou publiez-en une nouvelle avec une autre date."));
+  }
+  if (d.choix && d.choix.uid === ST.me.id) { const o = BY.o.get(d.choix.offre); if (o && o.uid === ST.me.id) out.push(...voyActions(d, o, "sh")); }
+  out.push(problemeDe(d, e, mine, true));
+  return out;
+}
+/* Un problème signalé s’affiche en haut ; le bouton pour en signaler un vient après les messages. */
+function problemeDe(d, e, mine, haut) {
+  let col = "demandes", it = mine ? d : null;
+  if (d.choix && d.choix.uid === ST.me.id) { const o = BY.o.get(d.choix.offre); col = "offres"; it = o && o.uid === ST.me.id ? o : null; }
+  if (!it || !!it.probleme !== haut) return null;
+  return problemeBloc(d, e, col, it);
+}
+/* « Signaler un problème » pendant un échange : l’équipe de Rihla le voit et contacte les deux personnes. */
+function problemeBloc(d, e, col, it) {
+  if (!["choisie", "payee", "achetee", "remise", "lache"].includes(e.k) || !ST.me.id) return null;
+  if (it.probleme) return box("bad", "Problème signalé le " + new Date(it.probleme).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }), "L’équipe de Rihla vous contacte sur votre numéro WhatsApp.",
+    contactPrompt("cpb", "Pour que l’équipe puisse vous joindre."),
+    h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: () => act(() => editItems(col, ST.me.id, upd(it.id, { probleme: 0 })), "C’est noté, merci") }, "Le problème est réglé")));
+  return h("div", { class: "btns" }, confirmBtn("Signaler un problème", "Confirmer le signalement", () => act(() => editItems(col, ST.me.id, upd(it.id, { probleme: Date.now() })), "Signalement envoyé : l’équipe de Rihla vous contacte"), "ghost bad"));
+}
+/* Formulaire « Je peux l’apporter » du voyageur. */
+function proposerBloc(d, alerts) {
+  const t = today();
+  const mesV = V.filter(v => isMine(v) && v.statut === "actif" && v.date >= t && v.de === d.de && v.vers === d.vers && (!d.avant || d.avant >= v.date))
+    .sort((a, b) => (villeOk(d, b) && achatOk(d, b)) - (villeOk(d, a) && achatOk(d, a)) || a.date.localeCompare(b.date));
+  if (dejaPropose(d.id)) return [box("ok", "Proposition envoyée", "Le demandeur choisira parmi les voyageurs. Vous la suivez dans Moi.")];
+  if (alerts.some(a => a.niv === "non")) return [box("bad", "Demande hors des règles de Rihla", "Ne la transportez pas.")];
+  if (!fabVisible()) return [h("p", { class: "mute small" }, BLOC_TXT[blocage()] || "")];
+  if (!mesV.length) return [h("div", { class: "card", style: "margin-top:12px" }, h("h3", {}, "Vous faites ce trajet ?"),
+    h("p", { class: "mute", style: "margin-top:6px" }, "Annoncez votre voyage" + (d.avant ? " (vol avant le " + fdate(d.avant) + ")" : "") + " pour proposer de l’apporter."),
+    h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => openTrip({ de: d.de, vers: d.vers, villeDe: d.partout ? "" : d.villeDe, villeVers: d.villeVers }) }, "Annoncer ce voyage")))];
+  const dr = DRAFT["p" + d.id] ||= { voyage: mesV[0].id, message: "" };
+  if (!mesV.some(v => v.id === dr.voyage)) dr.voyage = mesV[0].id;
+  const v = BY.v.get(dr.voyage);
+  const ajout = v && !villeOk(d, v) ? d.villeVers : "";
+  const out = [h("form", { class: "card", style: "margin-top:12px", onsubmit: async ev => {
+    ev.preventDefault();
+    const w = BY.v.get(dr.voyage); if (!w) return;
+    const plus = !villeOk(d, w) ? d.villeVers : "";
+    if (plus && w.remise.length >= 6) return toast("Six villes de remise au plus : retirez-en une dans Voyages.", true);
+    const it = { id: nid("o"), demande: d.id, duid: d.uid, voyage: w.id, message: dr.message.trim().slice(0, 400), statut: "proposee", cree: Date.now() };
+    const ok = await act(async () => {
+      if (plus) await editItems("voyages", ST.me.id, upd(w.id, { remise: [...w.remise, plus] }));
+      await editItems("offres", ST.me.id, pushItem(it));
+    }, plus ? "Proposition envoyée, " + plus + " ajoutée à vos villes de remise" : "Proposition envoyée");
+    if (ok) delete DRAFT["p" + d.id];
+  } },
+    h("h3", { style: "margin-bottom:10px" }, "Je peux l’apporter"),
+    h("div", { class: "f" }, h("label", { for: "p-v" }, "Mon voyage"), h("select", { id: "p-v", onchange: ev => { dr.voyage = ev.target.value; drawSheet(); } }, mesV.map(w => h("option", { value: w.id, selected: w.id === dr.voyage }, routeTxt(w) + ", " + fdate(w.date))))),
+    v && !achatOk(d, v) ? box("warn", "Achat à " + d.villeDe, "Vous partez de " + (v.villeDe || PAYS[v.de].nom) + ". Proposez seulement si vous pouvez l’acheter à " + d.villeDe + " avant votre vol.") : null,
+    ajout ? box("brand", "Remise à " + ajout, "Vous arrivez à " + (v.villeVers || PAYS[v.vers].nom) + ". En proposant, " + ajout + " s’ajoute aux villes où vous pouvez remettre les objets de ce voyage.") : null,
+    h("div", { class: "f" }, h("label", { for: "p-m" }, "Message (facultatif)"), h("textarea", { id: "p-m", maxlength: "400", placeholder: "Où et quand je peux l’acheter, quand je peux le remettre…", oninput: ev => { dr.message = ev.target.value; } }, dr.message), h("p", { class: "hint" }, "Ni numéro ni adresse ici : tout le monde le lit.")),
+    h("button", { type: "submit", class: "btn pri wide" }, "Proposer de l’apporter"))];
+  const cp = contactPrompt("cpp", "Pour que Rihla vous prévienne si vous êtes choisi.");
+  if (cp) out.push(cp);
+  return out;
+}
+function sheetDemande(id) {
+  const d = BY.d.get(id); if (!d) return null;
+  const c = chiffrer(d), e = etat(d), mine = isMine(d), C = CAT[d.cat], su = DATA.suivi.get(d.id) || {};
+  const offs = offresDe(d.id).filter(o => o.statut !== "retiree");
+  const idx = IDX[e.k];
+  const out = h("div", {});
+  add(out, 
+    h("div", { class: "r1" }, h("span", {}, d.urgent && e.k === "ouverte" ? h("span", { class: "bd bad", style: "margin-right:6px" }, ico("bolt"), "Urgent") : null, C.nom + (d.qte > 1 ? " ×" + d.qte : "")), badge(e)),
+    h("p", { class: "route" }, d.partout ? "À acheter n’importe où " + PAYS[d.de].en : "À acheter à " + (d.villeDe || PAYS[d.de].nom), ", à remettre à " + (d.villeVers || PAYS[d.vers].nom), d.avant ? ", avant le " + fdate(d.avant, true) : ""),
+    h("p", { class: "small", style: "margin-top:4px" }, "Demandé par ", who(d.uid), " ", mine ? null : noteBadge(d.uid)), betaBox(d));
+  if (idx >= 0) add(out, h("ol", { class: "prog", "aria-hidden": "true" }, ETAPES_D.map((s, i) => h("li", { class: i < idx ? "done" : i === idx ? "now" : "" }))), h("p", { class: "stepl" }, idx >= 6 ? "Terminée" : "Étape " + (idx + 1) + " sur 6 : " + etapesD(d)[Math.min(idx, 5)]));
+  add(out, ...prochaineEtape(d, e, c, mine).filter(Boolean));
+  const nb = notesBloc(d); if (nb) add(out, nb);
+  const db2 = directBloc(d, e); if (db2) add(out, db2);
+  add(out, problemeDe(d, e, mine, false));
+  if (d.note) add(out, h("p", { style: "margin-top:10px" }, d.note));
+  if (d.lien) add(out, h("p", { style: "margin-top:8px" }, h("a", { href: d.lien, target: "_blank", rel: "noopener noreferrer" }, "Voir le produit"), h("span", { class: "mute small" }, " (" + new URL(d.lien).hostname + ")")));
+  const idee = d.idee && DATA.idees.get(d.idee);
+  if (idee) add(out, h("p", { class: "small", style: "margin-top:6px" }, ico("idee"), " Demande faite à partir d’une ", h("a", { href: "#", onclick: ev => { ev.preventDefault(); openIdee(idee.id); } }, "idée de Rihla"), "."));
+  const alerts = alertesPour(d.titre + " " + d.note, d.vers);
+  for (const a of alerts) add(out, box(a.niv === "non" ? "bad" : "warn", a.nom, a.t));
+  if (e.k === "ouverte" || mine || ST.me.canEdit) {
+    add(out, h("h3", { style: "margin:18px 0 8px" }, offs.length ? "Propositions (" + offs.length + ")" : "Propositions"));
+    if (!offs.length) add(out, h("p", { class: "mute" }, mine ? "Aucune proposition pour l’instant." : "Personne n’a encore proposé de l’apporter."));
+    for (const o of offs) {
+      const v = BY.v.get(o.voyage);
+      const row = h("div", { class: "card", style: "margin-bottom:10px" },
+        h("div", { class: "r1" }, h("span", {}, who(o.uid), " ", o.uid === ST.me.id ? null : noteBadge(o.uid)), d.choix && d.choix.offre === o.id ? h("span", { class: "bd ok" }, "Choisi") : null),
+        h("p", {}, v ? routeTxt(v) + ", vol le " + fdate(v.date) : "Voyage retiré"),
+        v && v.remise.length ? h("p", { class: "mute small" }, "Remise aussi à " + v.remise.join(", ")) : null,
+        o.message ? h("p", { class: "mute small", style: "margin-top:4px" }, o.message) : null);
+      if (mine && !d.choix && d.statut === "ouverte" && v && v.statut === "actif") add(row, h("div", { class: "btns" }, confirmBtn("Choisir ce voyageur", "Confirmer le choix", () => act(() => editItems("demandes", ST.me.id, upd(d.id, { choix: { offre: o.id, uid: o.uid } })), "Voyageur choisi. Réglez maintenant avec Rihla."), "pri")));
+      add(out, row);
+    }
+  }
+  if (!mine && e.k === "ouverte" && ST.me.id) add(out, ...proposerBloc(d, alerts));
+  add(out, ...[h("h3", { style: "margin:18px 0 4px" }, "Le calcul"), lignesPrix(d, c),
+    su.tarif ? h("p", { class: "small mute", style: "margin-top:6px" }, "Tarifs de Rihla figés le jour du paiement.") : null,
+    box("brand", "Pour le voyageur", c.dir ? "Il gagne toute la récompense, " + money(d.rec, c.curA) + ". Il avance " + money(c.achat, c.curA) + " d’achat et " + moneyR(c.e.tot, c.curB) + " de taxes à l’arrivée ; la personne qui demande les lui rembourse à la remise, sur présentation du ticket et de la quittance, avec la récompense."
+      : "Il gagne " + money(c.netVoy, c.curA) + " net : la récompense de " + money(d.rec, c.curA) + " moins " + money(c.comVoy, c.curA) + " de commission. Il avance " + money(c.achat, c.curA) + " d’achat et " + moneyR(c.e.tot, c.curB) + " de taxes à l’arrivée, remboursés sur présentation du ticket et de la quittance.")].filter(Boolean));
+  if (C.note) add(out, box("warn", "", C.note));
+  if (mine) {
+    const b = h("div", { class: "btns" });
+    if (["ouverte", "expiree", "choisie", "lache"].includes(e.k) && !su.paye) add(b, confirmBtn("Retirer la demande", "Confirmer le retrait", () => act(() => editItems("demandes", ST.me.id, upd(d.id, { statut: "retiree" })), "Demande retirée"), "ghost bad"));
+    if (b.childNodes.length) add(out, b);
+  }
+  if (ST.me.canEdit && !mine && d.statut !== "retiree") add(out, h("div", { class: "sep" }), h("p", { class: "lab" }, "Modération"), h("div", { class: "btns" }, confirmBtn("Retirer cette demande", "Confirmer le retrait", () => act(() => editItems("demandes", d.uid, upd(d.id, { statut: "retiree" })), "Demande retirée"), "ghost bad")));
+  return out;
+}
+function alertesPour(text, vers) {
+  const out = [], dest = vers === "MA" ? "MA" : vers === "US" ? "us" : "ue";
+  for (const r of REGLES) if (r.k && r.k.test(text)) { const niv = r[dest]; if (niv !== "ok") out.push({ nom: r.nom, t: r["t" + dest] || r.t, niv }); }
+  return out;
+}
+

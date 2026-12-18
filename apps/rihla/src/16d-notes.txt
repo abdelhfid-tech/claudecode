@@ -1,0 +1,92 @@
+/* ---------- notes ----------
+   Un avis ne compte que s’il porte sur un échange que l’équipe de Rihla a vu payé (suivi.paye, écrit par l’administration seule)
+   et qui est terminé (objet reçu ou voyageur réglé), entre les deux personnes de cet échange, une seule fois par personne. */
+function partiesDe(id) {
+  const su = DATA.suivi.get(id), d = BY.d.get(id);
+  if (!su || !su.paye) return null;
+  const fini = su.regle || (d && d.statut === "recue");
+  if (!fini) return null;
+  const dem = su.dem || (d && d.uid), voy = su.voy || (d && d.choix && d.choix.uid);
+  return dem && voy && dem !== voy ? { dem, voy } : null;
+}
+function calcNotes() {
+  const N = new Map(), vus = new Set();
+  const get = uid => { let x = N.get(uid); if (!x) N.set(uid, x = { sum: 0, n: 0, dist: [0, 0, 0, 0, 0, 0], list: [], fins: 0 }); return x; };
+  for (const id of DATA.suivi.keys()) { const p = partiesDe(id); if (p) { get(p.dem).fins++; get(p.voy).fins++; } }
+  for (const [auteur, its] of DATA.avis) for (const a of its) {
+    const k = auteur + "|" + a.demande;
+    if (vus.has(k)) continue;
+    const p = partiesDe(a.demande);
+    if (!p) continue;
+    const role = auteur === p.dem && a.cible === p.voy ? "voyageur" : auteur === p.voy && a.cible === p.dem ? "demandeur" : "";
+    if (!role) continue;
+    vus.add(k);
+    const x = get(a.cible);
+    x.sum += a.note; x.n++; x.dist[a.note]++;
+    x.list.push({ ...a, auteur, role });
+  }
+  for (const x of N.values()) x.list.sort((a, b) => b.cree - a.cree);
+  return N;
+}
+const monAvis = id => (DATA.avis.get(ST.me.id) || []).find(a => a.demande === id);
+const virgule = x => x.toFixed(1).replace(".", ",");
+function etoiles(n) { return h("span", { class: "stars", "aria-label": n + " sur 5" }, [1, 2, 3, 4, 5].map(i => h("span", { class: i <= n ? "on" : "", "aria-hidden": "true" }, "★"))); }
+/* Pastille à côté d’un nom : « ★ 4,8 · 12 avis », ou « Nouveau ». Elle ouvre le profil. */
+function noteBadge(uid) {
+  if (!uid) return null;
+  const x = NOTES.get(uid);
+  const lab = x && x.n ? "★ " + virgule(x.sum / x.n) + " · " + plur(x.n, "avis", "avis") : x && x.fins ? plur(x.fins, "échange", "échanges") : "Nouveau";
+  return h("button", { type: "button", class: "nb" + (x && x.n ? "" : " new"), onclick: ev => { ev.stopPropagation(); openProfil(uid); }, "aria-label": "Profil et avis : " + lab }, lab);
+}
+function openProfil(uid) { openSheet("Profil", () => sheetProfil(uid), true); }
+function sheetProfil(uid) {
+  const x = NOTES.get(uid) || { sum: 0, n: 0, dist: [0, 0, 0, 0, 0, 0], list: [], fins: 0 };
+  const out = h("div", {}, h("h3", {}, who(uid)));
+  add(out, h("div", { class: "stats", style: "margin-top:10px" },
+    h("div", { class: "stat" }, h("b", {}, x.n ? virgule(x.sum / x.n) + " ★" : "–"), h("span", {}, x.n ? plur(x.n, "avis", "avis") : "Pas encore d’avis")),
+    h("div", { class: "stat" }, h("b", {}, String(x.fins)), h("span", {}, x.fins > 1 ? "échanges terminés" : "échange terminé"))));
+  if (x.n) add(out, h("div", { class: "dist", role: "list", "aria-label": "Répartition des notes" }, [5, 4, 3, 2, 1].map(k => h("div", { role: "listitem", "aria-label": k + " étoiles : " + plur(x.dist[k], "avis", "avis") },
+    h("span", {}, k + " ★"), h("span", { class: "tr" }, h("span", { class: "fl", style: "width:" + Math.round(100 * x.dist[k] / x.n) + "%" })), h("span", { class: "n" }, String(x.dist[k]))))));
+  add(out, h("p", { class: "small mute", style: "margin-top:10px" }, "Seuls comptent les avis laissés après un échange confirmé par Rihla et terminé, par l’autre personne de cet échange."));
+  const avecTexte = x.list.slice(0, 30);
+  if (avecTexte.length) {
+    add(out, h("h3", { style: "margin:18px 0 8px" }, "Derniers avis"));
+    for (const a of avecTexte) add(out, h("div", { class: "card", style: "margin-bottom:8px" },
+      h("div", { class: "r1" }, etoiles(a.note), h("span", { class: "small mute" }, (a.role === "voyageur" ? "comme voyageur" : "comme demandeur") + (a.cree ? ", " + new Date(a.cree).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }) : ""))),
+      a.texte ? h("p", { style: "margin-top:6px" }, a.texte) : null,
+      ST.me.canEdit ? h("div", { class: "btns" }, confirmBtn("Retirer cet avis", "Confirmer le retrait", () => act(() => editItems("avis", a.auteur, items => items.filter(y => y.id !== a.id)), "Avis retiré"), "ghost bad")) : null));
+  }
+  return out;
+}
+/* Bloc « Notez l’autre personne », une fois l’objet reçu. */
+function notesBloc(d) {
+  const p = partiesDe(d.id);
+  if (!p || !ST.me.id || (ST.me.id !== p.dem && ST.me.id !== p.voy)) return null;
+  const cible = ST.me.id === p.dem ? p.voy : p.dem, mien = monAvis(d.id);
+  if (mien) return h("div", { class: "card", style: "margin-top:12px" }, h("p", { class: "lab" }, "Votre avis sur ", who(cible)), etoiles(mien.note), mien.texte ? h("p", { class: "small", style: "margin-top:6px" }, mien.texte) : null);
+  const dr = DRAFT["av" + d.id] ||= { n: 0, t: "" };
+  const lbls = [];
+  const set = n => { dr.n = n; lbls.forEach((l, i) => l.classList.toggle("on", i < n)); };
+  const name = "av-" + d.id;
+  return h("form", { class: "card", style: "margin-top:12px", onsubmit: async ev => {
+    ev.preventDefault();
+    if (!(dr.n >= 1 && dr.n <= 5)) return toast("Choisissez de 1 à 5 étoiles.", true);
+    const it = { id: nid("a"), demande: d.id, cible, note: dr.n, texte: dr.t.trim().slice(0, 300), cree: Date.now() };
+    const ok = await act(() => editItems("avis", ST.me.id, items => { if (items.some(y => y && y.demande === d.id)) return null; items.push(it); while (items.length > 300) items.shift(); return items; }), "Merci pour votre avis");
+    if (ok) delete DRAFT["av" + d.id];
+  } },
+    h("h3", {}, ST.me.id === p.dem ? "Notez le voyageur" : "Notez la personne qui a demandé"),
+    h("p", { class: "small mute", style: "margin:4px 0 8px" }, "Votre avis aide les autres membres à choisir. Il est public et lié à cet échange."),
+    h("fieldset", { class: "starin" }, h("legend", { class: "vh" }, "Votre note sur 5"),
+      [1, 2, 3, 4, 5].map(i => { const l = h("label", { class: i <= dr.n ? "on" : "" }, h("input", { type: "radio", name, value: String(i), checked: dr.n === i, onchange: () => set(i) }), h("span", { "aria-hidden": "true" }, "★"), h("span", { class: "vh" }, plur(i, "étoile", "étoiles"))); lbls.push(l); return l; })),
+    h("div", { class: "f" }, h("label", { for: "av-t-" + d.id }, "Un mot (facultatif)"), h("textarea", { id: "av-t-" + d.id, maxlength: "300", placeholder: "Ponctualité, état de l’objet, échanges…", oninput: ev => { dr.t = ev.target.value; } }, dr.t),
+      h("p", { class: "hint" }, "Restez factuel. Ni numéro, ni adresse, ni propos blessant : l’équipe retire les avis qui ne respectent pas ces règles.")),
+    h("button", { type: "submit", class: "btn pri wide" }, "Publier mon avis"));
+}
+/* Avis encore à donner par la personne connectée. */
+function avisAFaire() {
+  if (!ST.me.id) return 0;
+  let n = 0;
+  for (const id of DATA.suivi.keys()) { const p = partiesDe(id); if (p && (p.dem === ST.me.id || p.voy === ST.me.id) && !monAvis(id)) n++; }
+  return n;
+}

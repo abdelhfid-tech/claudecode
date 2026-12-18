@@ -1,0 +1,37 @@
+/* ---------- statut d’une demande ---------- */
+const offresDe = id => O.filter(o => o.demande === id && o.duid === BY.d.get(id)?.uid);
+function etat(d) {
+  if (d.statut === "retiree") return { k: "retiree", lab: "Retirée", tone: "" };
+  const su = DATA.suivi.get(d.id) || {};
+  const dir = direct(cfgFor(d));
+  if (d.statut === "recue") return su.regle || dir ? { k: "close", lab: "Terminée", tone: "ok" } : { k: "recue", lab: "Reçue, voyageur à régler", tone: "ok" };
+  if (d.choix) {
+    const o = BY.o.get(d.choix.offre);
+    if (o && o.uid === d.choix.uid) {
+      if (o.statut === "remise") return { k: "remise", lab: "Remise, à confirmer", tone: "warn" };
+      if (o.statut === "achetee") return { k: "achetee", lab: "Achetée, en route", tone: "brand" };
+      if (o.statut === "retiree") return { k: "lache", lab: "Voyageur désisté", tone: "bad" };
+    }
+    if (su.paye) return { k: "payee", lab: dir ? "Frais réglés : achat possible" : "Payée : achat possible", tone: "brand" };
+    return { k: "choisie", lab: dir ? "Voyageur choisi, frais attendus" : "Voyageur choisi, paiement attendu", tone: "warn" };
+  }
+  if (d.avant && d.avant < today()) return { k: "expiree", lab: "Date dépassée", tone: "" };
+  const n = offresDe(d.id).filter(o => o.statut !== "retiree").length;
+  return { k: "ouverte", lab: n ? plur(n, "proposition", "propositions") : "Ouverte", tone: n ? "gold" : "", n };
+}
+const routeTxt = x => (x.partout ? "Partout " + PAYS[x.de].en : x.villeDe || PAYS[x.de].nom) + " → " + (x.villeVers || PAYS[x.vers].nom);
+const isMine = x => !!ST.me.id && x.uid === ST.me.id;
+const ETAPES_D = ["Publiée", "Voyageur choisi", "Payée à Rihla", "Achetée", "Remise", "Reçue"];
+const etapesD = d => direct(cfgFor(d)) ? ETAPES_D.map((s, i) => i === 2 ? "Frais réglés" : s) : ETAPES_D;
+const IDX = Object.assign(Object.create(null), { ouverte: 0, expiree: 0, choisie: 1, lache: 1, payee: 2, achetee: 3, remise: 4, recue: 5, close: 6, retiree: -1 });
+function aFaire() {
+  let n = 0;
+  for (const d of D) {
+    const k = etat(d).k;
+    if (isMine(d) && (["choisie", "remise", "lache"].includes(k) || (k === "ouverte" && etat(d).n))) n++;
+    if (d.choix && d.choix.uid === ST.me.id && ["payee", "achetee"].includes(k)) n++;
+    if (ST.me.canEdit && (k === "choisie" || k === "recue" || (d.choix && !["close", "retiree"].includes(k) && (d.probleme || BY.o.get(d.choix.offre)?.probleme)))) n++;
+  }
+  return n + avisAFaire();
+}
+

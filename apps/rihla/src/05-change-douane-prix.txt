@@ -1,0 +1,119 @@
+/* ---------- change, douane, prix ---------- */
+function eurPer(cur, cfg) { cfg = cfg || ST.cfg; return cur === "EUR" ? 1 : cur === "MAD" ? 1 / cfg.eurMad : cur === "USD" ? cfg.usdMad / cfg.eurMad : 1; }
+const conv = (v, a, b, cfg) => a === b ? v : v * eurPer(a, cfg) / eurPer(b, cfg);
+function sensOf(de, vers) { return vers === "MA" ? "vers" : "depuis"; }
+const autreBout = x => x.de === "MA" ? x.vers : x.de;
+function catsFor(de, vers) { const s = sensOf(de, vers); return CATS.filter(c => c.s === s); }
+
+function estimer(q, cfg) {
+  cfg = cfg || ST.cfg;
+  const A = PAYS[q.de], B = PAYS[q.vers], sens = sensOf(q.de, q.vers);
+  const C = CAT[q.cat] && CAT[q.cat].s === sens ? CAT[q.cat] : CAT[sens === "vers" ? "autre_vers" : "autre_depuis"];
+  const n = Math.max(1, Math.round(num(q.qte) || 1)), p = Math.max(0, num(q.prix) || 0);
+  const valA = p * n, val = conv(valA, A.dev, B.dev, cfg), poids = num(q.kg) > 0 ? num(q.kg) : C.kg * n;
+  const pref = q.origine === "pref";
+  const o = { C, cur: B.dev, curA: A.dev, valA, val, lignes: [], tot: [0, 0], franchise: "", docs: [], notes: [], src: [] };
+  const add = (lab, r, det) => { r = RG(r); o.lignes.push({ lab, r, det }); o.tot[0] += r[0]; o.tot[1] += r[1]; };
+  if (q.vers === "MA") {
+    o.src.push("a2m", "adii");
+    if (q.usage === "perso") {
+      const mre = q.statut === "mre", fr = mre ? 25000 : 2000;
+      o.src.push(mre ? "mre" : "franchise_ma");
+      if (val <= fr) { o.franchise = "Rien à payer : vos achats restent sous la franchise de " + money(fr, "MAD") + (mre ? " par an des Marocains résidant à l’étranger" : " des résidents et des touristes") + ", pour des objets sans caractère commercial (montant relayé par la presse : à vérifier)."; return o; }
+      o.notes.push("Au-delà de la franchise de " + money(fr, "MAD") + ", l’objet est taxé. Le calcul porte sur la valeur entière : la part taxée reste à vérifier auprès de la douane.");
+    } else o.notes.push("Au Maroc, un achat fait pour quelqu’un d’autre ou pour revendre n’a droit à aucune franchise : couloir rouge, déclaration, quittance.");
+    const di = pref ? [0, 0] : RG(C.ma);
+    const DI = di.map(t => t * val), TPI = 0.0025 * val;
+    add("Droit d’importation", DI, pref ? (A.zone === "us" ? "0 % : produit d’origine américaine (accord de libre-échange)" : "0 % : origine européenne prouvée (accord UE–Maroc)") : pctR(di) + " de la valeur, position " + C.sh);
+    add("Taxe parafiscale", TPI, "0,25 % de la valeur");
+    add("TVA à l’import", DI.map(x => 0.2 * (val + x + TPI)), "20 % de la valeur, droit et taxe compris");
+    if (q.usage === "lot" && C.ctl) add("Contrôle de conformité", 420, "350 DH HT par contrôle (textile, cuir, plastique, contact alimentaire)");
+    o.docs.push("Le ticket ou la facture, sur le dessus de la valise");
+    if (pref) o.docs.push(A.zone === "us" ? "Une preuve que l’objet est fabriqué aux États-Unis (pas de certificat exigé : vous déclarez l’origine)" : "La déclaration d’origine du vendeur sur la facture");
+  } else if (B.zone === "ue") {
+    const tvaR = C.alim ? RG((TVA_ALIM[q.vers] || {})[C.id] ?? B.tva) : [B.tva, B.tva];
+    const valE = conv(valA, A.dev, "EUR", cfg);
+    o.src.push("a2m", "a2m_tva", "pays:" + q.vers);
+    let di;
+    if (q.usage === "perso") {
+      o.src.push("dgddi_calcul", "a2m_origine");
+      if (valE <= FRANCHISE_UE) { o.franchise = "Rien à payer : vos achats restent sous la franchise de 430 € par adulte en avion (usage personnel ou cadeaux, sans caractère commercial)."; return o; }
+      const normal = pref ? [0, 0] : RG(C.ue), forf = valE <= 700;
+      di = forf ? normal.map(t => Math.min(t, 0.025)) : normal;
+      add("Droit de douane", di.map(t => t * val), pref ? "0 % : fait au Maroc (pas de preuve à fournir jusqu’à 1 200 € de bagages personnels)" : forf ? "Taux forfaitaire de 2,5 % pour des achats personnels jusqu’à 700 €, ou le taux normal s’il est plus bas" : pctR(di) + " de la valeur, position " + C.sh);
+      o.notes.push("Au-delà de 430 €, la franchise ne se déduit pas : droits et TVA portent sur la valeur entière de l’objet.");
+    } else {
+      di = pref ? [0, 0] : RG(C.ue);
+      add("Droit de douane", di.map(t => t * val), pref ? "0 % : origine marocaine prouvée (accord UE–Maroc)" : pctR(di) + " sans preuve d’origine, position " + C.sh);
+      o.notes.push("Un objet transporté pour quelqu’un contre une récompense, ou à revendre, n’entre pas dans la franchise de 430 € : couloir rouge. Jusqu’à 1 000 €, la déclaration peut se faire oralement.");
+    }
+    add("TVA à l’import (" + B.nom + ")", [tvaR[0] * (val + di[0] * val), tvaR[1] * (val + di[1] * val)], pctR(tvaR) + " de la valeur, droit compris" + (C.alim ? " (taux des aliments)" : ""));
+    o.docs.push("Le ticket ou la facture de l’artisan");
+    if (pref && q.usage !== "perso") o.docs.push("La déclaration d’origine marocaine sur la facture (ou un certificat EUR.1)");
+  } else {
+    o.src.push("a2m_us", "pays:US");
+    const mfn = C.us == null ? [0, C.id === "autre_depuis" ? 0.2 : 0.1] : RG(C.us);
+    const mfnTxt = C.us == null ? "taux américain non relevé : fourchette indicative, à vérifier" : pctR(mfn) + " (tarif américain), position " + C.sh;
+    const prefTxt = "0 % : produit d’origine marocaine (accord de libre-échange)";
+    if (q.usage === "perso") {
+      const visiteur = q.statut === "visiteur", ex = visiteur ? 100 : 800;
+      o.src.push(visiteur ? "cbp_visiteurs" : "ecfr_148");
+      if (val <= ex) { o.franchise = visiteur ? "Rien à payer : cadeaux sous la franchise de 100 $ des visiteurs (séjour d’au moins 72 heures)." : "Rien à payer : vos achats restent sous la franchise de 800 $ des résidents (au moins 48 heures à l’étranger, une fois tous les 30 jours ; sinon 200 $)."; return o; }
+      if (visiteur) add("Droit de douane", (pref ? [0, 0] : mfn).map(t => t * (val - ex)), pref ? prefTxt : mfnTxt + ", au-delà des 100 $");
+      else {
+        const tr = Math.min(val - ex, 1000), reste = Math.max(0, val - ex - 1000);
+        add("Droit forfaitaire", pref ? 0 : [0.03 * tr, 0.04 * tr], pref ? prefTxt : "3 % sur les 1 000 $ qui suivent la franchise (4 % selon une page de la CBP : à vérifier)");
+        if (reste > 0) add("Droit de douane", (pref ? [0, 0] : mfn).map(t => t * reste), pref ? prefTxt : mfnTxt + ", au-delà de 1 800 $");
+      }
+      o.notes.push("Les effets personnels dans vos bagages échappent à la surtaxe de 12,5 % sur les produits marocains.");
+    } else {
+      o.src.push("ecfr_148", "cbp_fta", "ustr_301");
+      add("Droit de douane", pref ? 0 : mfn.map(t => t * val), pref ? prefTxt : mfnTxt);
+      if (C.usKg && !pref) add("Droit au kilo", C.usKg * poids, "13,2 cents de dollar le kilo (dattes entières en boîtes de 4,6 kg au plus)");
+      add("Surtaxe sur les produits marocains", 0.125 * val, "12,5 % (section 301) depuis le 24/07/2026, contestée en justice : à vérifier avant le vol");
+      o.notes.push("Un objet acheté pour quelqu’un d’autre, avec ou sans récompense, est exclu de la franchise de 800 $ : tout se déclare.");
+    }
+    o.notes.push("Pas de TVA ni de taxe de vente à la frontière américaine. Des frais de traitement de la douane peuvent s’ajouter (non chiffrés).");
+    o.docs.push("Le ticket ou la facture de l’artisan");
+    if (C.alim) { o.docs.push("La déclaration des aliments sur le formulaire de douane (contrôle de l’USDA)"); o.src.push("usda"); }
+  }
+  return o;
+}
+function suggestion(total, cur, poids) {
+  const e = conv(total, cur, "EUR");
+  let r = 0.10 * Math.min(e, 500) + 0.05 * Math.max(0, e - 500) + 4 * Math.max(0, poids - 0.5);
+  r = Math.max(10, r);
+  const v = conv(r, "EUR", cur), step = cur === "MAD" ? 10 : 5;
+  return Math.ceil(v / step) * step;
+}
+/* Tarifs d’une demande : ceux bloqués au paiement, sinon ceux du moment. */
+const tarifDe = c => Object.fromEntries(TARIFS.map(k => [k, c[k]]));
+function cfgFor(d) { const t = d && d.id ? (DATA.suivi.get(d.id) || {}).tarif : null; return t || ST.cfg; }
+function chiffrer(d, cfg) {
+  cfg = cfg || cfgFor(d);
+  const e = estimer({ de: d.de, vers: d.vers, cat: d.cat, prix: d.prix, qte: d.qte, kg: d.kg, origine: d.origine, usage: "tiers" }, cfg);
+  const curA = PAYS[d.de].dev, curB = PAYS[d.vers].dev, achat = d.prix * d.qte, base = achat + d.rec;
+  const svc = round2(Math.max(conv(cfg.fraisMin, "EUR", curA, cfg), cfg.commission * base));
+  const urg = d.urgent ? round2(conv(cfg.prixUrgent, "EUR", curA, cfg)) : 0;
+  const dir = direct(cfg), frais = svc + urg, m = curA !== curB && !dir ? cfg.margeChange : 0;
+  const brutB = conv(base + frais, curA, curB, cfg), margeB = round2(brutB * m), payeB = brutB + margeB;
+  const totalB = e.tot.map(t => payeB + t);
+  const comVoy = dir ? 0 : round2(cfg.comVoy * d.rec), netVoy = round2(d.rec - comVoy);
+  /* en mode direct : ce qui va à Rihla (ses frais) et ce qui va au voyageur à la remise (objet, récompense, taxes) */
+  const aRihlaB = dir ? round2(conv(frais, curA, curB, cfg)) : null, voyB = dir ? totalB.map(t => t - aRihlaB) : null;
+  const revE = { svc: conv(svc, curA, "EUR", cfg), urg: conv(urg, curA, "EUR", cfg), chg: conv(margeB, curB, "EUR", cfg), com: conv(comVoy, curA, "EUR", cfg) };
+  return { e, cfg, dir, curA, curB, achat, base, svc, urg, frais, m, brutB, margeB, payeB, totalB, totalA: totalB.map(x => conv(x, curB, curA, cfg)), comVoy, netVoy, revE, aRihlaB, voyB };
+}
+function changeTxt(curA, curB, cfg) {
+  if (curA === curB) return "";
+  const fx = curA === "MAD" ? curB : curA;
+  return "1\u00a0" + SYM[fx] + " = " + nf(fx === "USD" ? cfg.usdMad : cfg.eurMad, 2) + "\u00a0DH";
+}
+const fraisTxt = cfg => pct(cfg.commission) + " du prix et de la récompense, " + money(cfg.fraisMin, "EUR") + " au minimum";
+/* Une idée de Rihla, chiffrée comme une demande avec la récompense conseillée. */
+function chiffrerIdee(i) {
+  const rec = suggestion(i.prixDe, PAYS[i.de].dev, i.kg);
+  const c = chiffrer({ de: i.de, vers: i.vers, cat: i.cat, prix: i.prixDe, qte: 1, kg: i.kg, rec, origine: i.origine, urgent: false }, ST.cfg);
+  const eco = i.prixVers - c.totalB[1];
+  return { c, rec, eco, ecoPct: eco / i.prixVers };
+}

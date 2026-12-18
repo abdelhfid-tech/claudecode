@@ -1,0 +1,157 @@
+/* ---------- feuilles : idées de Rihla ---------- */
+const hote = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
+const lienExt = (u, txt) => u ? h("a", { href: u, target: "_blank", rel: "noopener noreferrer" }, txt || hote(u)) : null;
+function openIdee(id) { const i = DATA.idees.get(id); if (!i) return toast("Cette idée n’est plus disponible.", true); openSheet(i.titre, () => sheetIdee(id), true); }
+function sheetIdee(id) {
+  const i = DATA.idees.get(id); if (!i) return null;
+  const x = chiffrerIdee(i), c = x.c, C = CAT[i.cat], o = { i, x };
+  const out = h("div", {});
+  add(out, 
+    h("div", { class: "r1" }, h("span", {}, ico("idee"), " Idée de Rihla · ", C.nom), ideeBadge(o)),
+    h("p", { class: "route" }, routeIdee(i)),
+    betaBox(i),
+    h("div", { class: "cmp", style: "margin-top:12px" },
+      h("div", {}, h("span", {}, "Prix " + PAYS[i.vers].en), h("b", {}, money(i.prixVers, c.curB)), i.magasinVers ? h("small", {}, i.magasinVers) : null),
+      h("div", { class: x.eco > 0 ? "g" : "" }, h("span", {}, "Via Rihla, tout compris"), h("b", {}, money(c.totalB[1], c.curB)), h("small", {}, x.eco > 0 ? money(x.eco, c.curB) + " de moins" : "pas d’économie aux tarifs actuels"))),
+    ideeTags(i));
+  if (i.note) add(out, h("p", { style: "margin-top:10px" }, i.note));
+  add(out, h("h3", { style: "margin:18px 0 6px" }, "D’où viennent ces prix"),
+    h("ul", { class: "small", style: "margin:0;padding-left:20px" },
+      h("li", {}, "Prix " + PAYS[i.de].en + " : " + money(i.prixDe, c.curA) + (i.magasinDe ? ", " + i.magasinDe : ""), i.lienDe ? [" (", lienExt(i.lienDe), ")"] : null),
+      h("li", {}, "Prix " + PAYS[i.vers].en + " : " + money(i.prixVers, c.curB) + (i.magasinVers ? ", " + i.magasinVers : ""), i.lienVers ? [" (", lienExt(i.lienVers), ")"] : null),
+      i.tendance ? h("li", {}, "Tendance : " + i.tendance, i.lienTendance ? [" (", lienExt(i.lienTendance), ")"] : null) : null),
+    i.releve ? h("p", { class: "small mute", style: "margin-top:6px" }, "Prix relevés le " + fdate(i.releve, true) + ". Ils ont pu changer depuis : le voyageur achète au prix du jour.")
+      : box("warn", "", "Date de relevé inconnue : prix à vérifier avant de demander."));
+  add(out, h("h3", { style: "margin:18px 0 4px" }, "Le calcul"), lignesPrix({ prix: i.prixDe, qte: 1, rec: x.rec, origine: i.origine }, c, "Total via Rihla"),
+    h("p", { class: "small mute", style: "margin-top:6px" }, "Avec la récompense conseillée pour le voyageur (" + money(x.rec, c.curA) + ")."));
+  if (C.note) add(out, box("warn", "", C.note));
+  const al = alertesPour(i.titre + " " + i.note, i.vers);
+  for (const a of al) add(out, box(a.niv === "non" ? "bad" : "warn", a.nom, a.t));
+  const b = h("div", { class: "btns" });
+  if (i.actif && !al.some(a => a.niv === "non")) add(b, h("button", { type: "button", class: "btn pri", onclick: () => { SH.close(); openNewDemande({ de: i.de, vers: i.vers, cat: i.cat, titre: i.titre, prix: String(i.prixDe), qte: "1", kg: String(i.kg), rec: String(x.rec), origine: i.origine, villeVers: i.villeVers, partout: true, idee: i.id }); } }, "Demander cet objet"));
+  if (ST.me.canEdit) {
+    add(b, h("button", { type: "button", class: "btn", onclick: () => openFormIdee(i.id) }, ico("edit"), "Modifier"),
+      h("button", { type: "button", class: "btn", onclick: () => majIdee(i.id, { actif: !i.actif }, i.actif ? "Idée désactivée" : "Idée réactivée") }, i.actif ? "Désactiver" : "Réactiver"),
+      confirmBtn("Supprimer", "Confirmer la suppression", async () => { if (await delIdee(i.id)) SH.close(); }, "ghost bad"));
+  }
+  if (b.childNodes.length) add(out, b);
+  return out;
+}
+function openIdees() { openSheet("Idées de Rihla", () => sheetIdees(), true); }
+function sheetIdees() {
+  const f = ST.fi;
+  const L = ideesListe(filtreSens(f.sens, f.pays));
+  const vis = ST.me.canEdit ? L : L.filter(o => o.i.actif && o.x.eco > 0);
+  const seg = (v, l) => h("button", { type: "button", "aria-pressed": String(f.sens === v), onclick: () => { f.sens = v; drawSheet(); } }, l);
+  return h("div", {},
+    h("p", { class: "mute small" }, "Des écarts de prix relevés et sourcés par Rihla. Chaque idée compare le prix sur place au prix via Rihla, taxes, frais et récompense du voyageur compris."),
+    h("div", { class: "seg light", role: "group", "aria-label": "Sens", style: "margin:12px 0" }, seg("tout", "Tout"), seg("vers", "Vers le Maroc"), seg("depuis", "Depuis le Maroc")),
+    ST.me.canEdit ? h("div", { class: "btns", style: "margin:0 0 12px" }, h("button", { type: "button", class: "btn", onclick: () => openFormIdee() }, ico("plus"), "Ajouter une idée")) : null,
+    vis.length ? h("div", { class: "list" }, vis.map(cardIdee)) : h("p", { class: "mute" }, "Aucune idée pour ce sens pour le moment."));
+}
+
+/* Formulaire d’idée (administration) : chaque idée doit être sourcée. */
+function openFormIdee(id) {
+  if (!ST.me.canEdit) return;
+  const i = id ? DATA.idees.get(id) : null;
+  const key = "idee" + (id || "");
+  const f = DRAFT[key] ||= i ? { ...i, prixDe: String(i.prixDe), prixVers: String(i.prixVers), kg: String(i.kg), villeDe: "" }
+    : { titre: "", de: ST.pays, vers: "MA", cat: "", prixDe: "", prixVers: "", kg: "", origine: "autre", magasinDe: "", magasinVers: "", lienDe: "", lienVers: "", villeDe: "", villeVers: "", releve: today(), tendance: "", lienTendance: "", moment: "", note: "", actif: true };
+  openSheet(i ? "Modifier l’idée" : "Nouvelle idée", () => formIdee(f, id, key), false);
+}
+function formIdee(f, id, key) {
+  if (!PAYS[f.de] || !PAYS[f.vers] || !okRoute(f.de, f.vers)) { f.de = ST.pays; f.vers = "MA"; }
+  if (f.cat && (!CAT[f.cat] || CAT[f.cat].s !== sensOf(f.de, f.vers))) f.cat = "";
+  const A = PAYS[f.de], B = PAYS[f.vers];
+  const errs = h("div", { role: "alert" });
+  const redraw = () => { $("#sh-b").replaceChildren(formIdee(f, id, key)); };
+  const inp = (k, lab, o) => {
+    const { area, hint, ...rest } = o || {};
+    return h("div", { class: "f" }, h("label", { for: "fi-" + k }, lab),
+      h(area ? "textarea" : "input", Object.assign({ id: "fi-" + k, autocomplete: "off", oninput: ev => { f[k] = ev.target.value; } }, area ? {} : { value: f[k] }, rest), area ? f[k] : null),
+      hint ? h("p", { class: "hint" }, hint) : null);
+  };
+  const pref = origOpts(f.de, f.vers).find(x => x[0] === "pref");
+  return h("form", { novalidate: true, onsubmit: async ev => {
+    ev.preventDefault();
+    const e = [], pd = num(f.prixDe), pv = num(f.prixVers), k = num(f.kg);
+    const titre = String(f.titre).trim();
+    if (titre.length < 3) e.push("Donnez un titre.");
+    if (!CAT[f.cat]) e.push("Choisissez une catégorie.");
+    if (!(pd > 0)) e.push("Indiquez le prix " + A.en + ".");
+    if (!(pv > 0)) e.push("Indiquez le prix " + B.en + ".");
+    if (String(f.kg).trim() && !(k >= .05 && k <= 60)) e.push("Poids entre 0,05 et 60 kg.");
+    const liens = {};
+    for (const [kk, lab] of [["lienDe", "le prix " + A.en], ["lienVers", "le prix " + B.en], ["lienTendance", "la tendance"]]) {
+      const s = String(f[kk] || "").trim(); liens[kk] = s ? ourl(s) : "";
+      if (s && !liens[kk]) e.push("Le lien vers " + lab + " doit commencer par https://.");
+    }
+    if (!liens.lienDe && !liens.lienVers) e.push("Ajoutez au moins un lien vers une source de prix : une idée de Rihla est toujours sourcée.");
+    if (!odate(f.releve) || f.releve > today()) e.push("Indiquez la date du relevé des prix.");
+    const ve = villeErr(f.villeVers, f.vers, "ville de remise", false); if (ve) e.push(ve);
+    for (const a of alertesPour(titre + " " + f.note, f.vers).filter(a => a.niv === "non")) e.push(a.nom + " : " + a.t);
+    if (e.length) return erreurs(errs, e);
+    const C = CAT[f.cat];
+    const data = { de: f.de, vers: f.vers, cat: f.cat, titre, prixDe: pd, prixVers: pv, kg: k > 0 ? k : C.kg, origine: f.origine === "pref" && pref ? "pref" : "autre",
+      magasinDe: String(f.magasinDe).trim().slice(0, 80), magasinVers: String(f.magasinVers).trim().slice(0, 80), lienDe: liens.lienDe, lienVers: liens.lienVers,
+      villeVers: f.villeVers ? canonVille(f.vers, f.villeVers) : "", releve: f.releve, tendance: String(f.tendance).trim().slice(0, 200), lienTendance: liens.lienTendance,
+      moment: MOM(f.moment) ? f.moment : "", note: String(f.note).trim().slice(0, 400), actif: f.actif !== false };
+    const nid2 = id || nid("i");
+    if (await saveIdee(nid2, data, id ? "Idée mise à jour" : "Idée publiée")) { delete DRAFT[key]; openIdee(nid2); }
+  } },
+    sensBloc(f, redraw, switched => { if (switched) { f.cat = ""; f.origine = f.vers === "MA" ? "autre" : "pref"; } }),
+    inp("titre", "Objet", { maxlength: "120", placeholder: f.vers === "MA" ? "Sèche-cheveux Dyson Supersonic" : "Babouches en cuir, pointure 40" }),
+    h("div", { class: "f" }, h("label", { for: "fi-cat" }, "Catégorie"), catSelect("fi-cat", f.de, f.vers, f.cat, ev => { f.cat = ev.target.value; }, "Choisir…")),
+    h("div", { class: "g2" },
+      h("div", { class: "f" }, h("label", { for: "fi-pde" }, "Prix " + A.en), h("div", { class: "sfx" }, h("input", { id: "fi-pde", inputmode: "decimal", autocomplete: "off", value: f.prixDe, oninput: ev => { f.prixDe = ev.target.value; } }), h("span", {}, SYM[A.dev]))),
+      h("div", { class: "f" }, h("label", { for: "fi-pv" }, "Prix " + B.en), h("div", { class: "sfx" }, h("input", { id: "fi-pv", inputmode: "decimal", autocomplete: "off", value: f.prixVers, oninput: ev => { f.prixVers = ev.target.value; } }), h("span", {}, SYM[B.dev])))),
+    h("div", { class: "g2" }, inp("magasinDe", "Magasin " + A.en, { maxlength: "80" }), inp("magasinVers", "Magasin " + B.en, { maxlength: "80" })),
+    inp("lienDe", "Lien vers le prix " + A.en, { type: "url", inputmode: "url", placeholder: "https://" }),
+    inp("lienVers", "Lien vers le prix " + B.en, { type: "url", inputmode: "url", placeholder: "https://" }),
+    h("div", { class: "g2" },
+      h("div", { class: "f" }, h("label", { for: "fi-rel" }, "Prix relevés le"), h("input", { id: "fi-rel", type: "date", max: today(), value: f.releve, oninput: ev => { f.releve = ev.target.value; } })),
+      inp("kg", "Poids (kg)", { inputmode: "decimal" })),
+    villeField("fi-vv", "Ville de remise conseillée (facultatif)", f.vers, f.villeVers, v => { f.villeVers = v; }),
+    pref ? h("label", { class: "chk" }, h("input", { type: "checkbox", checked: f.origine === "pref", onchange: ev => { f.origine = ev.target.checked ? "pref" : "autre"; } }), h("span", {}, pref[1], h("small", { class: "mute", style: "display:block" }, pref[2]))) : null,
+    inp("tendance", "Tendance observée (facultatif)", { maxlength: "200", placeholder: "Recherches en hausse sur Google Trends au Maroc" }),
+    inp("lienTendance", "Lien vers la tendance (facultatif)", { type: "url", inputmode: "url", placeholder: "https://" }),
+    MOMENTS.length ? h("div", { class: "f" }, h("label", { for: "fi-mom" }, "Moment de l’année (facultatif)"), h("select", { id: "fi-mom", onchange: ev => { f.moment = ev.target.value; } }, h("option", { value: "" }, "Aucun"), MOMENTS.map(m => h("option", { value: m.id, selected: m.id === f.moment }, m.nom)))) : null,
+    inp("note", "Note pour les membres (facultatif)", { area: true, maxlength: "400" }),
+    h("label", { class: "chk" }, h("input", { type: "checkbox", checked: f.actif !== false, onchange: ev => { f.actif = ev.target.checked; } }), h("span", {}, "Visible par les membres")),
+    errs,
+    h("button", { type: "submit", class: "btn pri wide", style: "margin-top:12px" }, id ? "Enregistrer l’idée" : "Publier l’idée"));
+}
+
+/* ---------- feuille : le marché en chiffres ---------- */
+function grand(v) {
+  if (v >= 1e6) return nf(v / 1e6, v >= 1e7 ? 1 : 2).replace(/,0+$/, "") + "\u00a0millions";
+  return nf(v, 0);
+}
+function openChiffres(ancre) {
+  openSheet("Le marché en chiffres", () => sheetChiffres(), false);
+  if (ancre === "cal") { const el = $("#sh-cal"); if (el) requestAnimationFrame(() => el.scrollIntoView({ block: "start" })); }
+}
+function sheetChiffres() {
+  const out = h("div", {}, h("p", { class: "mute small" }, "Combien de personnes voyagent entre la France et le Maroc, et combien de Marocains vivent à l’étranger : autant de voyageurs possibles pour Rihla. Chiffres officiels relevés le " + CHIFFRES.maj + ", sauf mention contraire."));
+  for (const b of CHIFFRES.blocs) {
+    add(out, h("h3", { style: "margin:18px 0 8px" }, b.titre, b.beta ? h("span", { class: "bd warn", style: "margin-left:8px" }, "Bêta") : null));
+    add(out, h("div", { class: "stats" }, b.items.map(it => h("div", { class: "stat" },
+      h("b", {}, grand(it.v), it.u ? h("small", {}, " " + it.u) : null),
+      h("span", {}, it.n),
+      it.d ? h("p", { class: "small mute" }, it.d) : null,
+      h("p", { class: "small" }, it.m ? "Source secondaire : " : "Source : ", srcA(it.s))))));
+  }
+  const prochains = MOMENTS.filter(m => m.fin >= today()).sort((a, b) => a.debut.localeCompare(b.debut));
+  if (prochains.length) add(out, h("h3", { id: "sh-cal", style: "margin:18px 0 8px" }, "Le calendrier des voyages"),
+    h("p", { class: "small mute" }, "Vacances, soldes et fêtes qui font partir les voyageurs et monter les demandes. Les fêtes religieuses suivent l’observation du croissant : leurs dates sont estimées."),
+    h("ul", { class: "cal" }, prochains.map(m => h("li", {},
+      h("b", {}, fcourt(m.debut) + (m.fin !== m.debut ? " → " + fcourt(m.fin) : "")),
+      h("span", {}, m.nom, m.approx ? h("span", { class: "bd" }, "Estimée") : null, m.beta ? h("span", { class: "bd warn" }, "Bêta") : null),
+      m.effet ? h("p", { class: "small mute" }, m.effet) : null,
+      h("p", { class: "small" }, "Source : ", srcA(m.src))))));
+  const nI = [...DATA.idees.values()].filter(i => i.actif).length;
+  add(out, ...[h("h3", { style: "margin:18px 0 8px" }, "Les écarts de prix"),
+    h("p", {}, "Il n’existe pas de comparaison officielle des prix entre la France et le Maroc objet par objet. Rihla relève donc des prix réels, avec leurs sources, dans ses idées : chacune compare le prix sur place au prix via Rihla, taxes et frais compris."),
+    nI ? h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: () => openIdees() }, ico("idee"), "Voir les idées (" + nI + ")")) : null].filter(Boolean));
+  return out;
+}

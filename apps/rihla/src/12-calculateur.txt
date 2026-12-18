@@ -1,0 +1,96 @@
+/* ---------- calculateur ---------- */
+function catSelect(id, de, vers, val, onch, vide) {
+  const groups = {};
+  for (const c of catsFor(de, vers)) (groups[c.g] ||= []).push(c);
+  return h("select", { id, onchange: onch }, vide ? h("option", { value: "", selected: !val }, vide) : null, Object.entries(groups).map(([g, cs]) => h("optgroup", { label: g }, cs.map(c => h("option", { value: c.id, selected: c.id === val }, c.nom)))));
+}
+function radioGroup(name, opts, val, onch) {
+  return h("div", { class: "radios", role: "radiogroup" }, opts.map(([v, l, s]) => h("label", { class: "radio" }, h("input", { type: "radio", name, value: v, checked: v === val, onchange: () => onch(v) }), h("span", {}, l, s ? h("small", {}, s) : null))));
+}
+function lignes(e) { return h("div", { class: "lines" }, e.lignes.map(l => h("div", { class: "ln" }, h("span", {}, l.lab, h("small", {}, l.det)), h("span", { class: "v" }, moneyR(l.r, e.cur))))); }
+function origOpts(de, vers) {
+  if (vers === "MA") return de === "US"
+    ? [["autre", "Fabriqué hors des États-Unis", "Chine, Vietnam, Mexique… : le cas le plus courant"], ["pref", "Fabriqué aux États-Unis", "Accord de libre-échange : plus de 95 % des produits sans droit"]]
+    : [["autre", "Fabriqué hors de l’Union", "Chine, Vietnam, Turquie… : le cas le plus courant"], ["pref", "Fabriqué dans l’Union, origine prouvée", "Déclaration d’origine du vendeur sur la facture"]];
+  return vers === "US"
+    ? [["pref", "Fait au Maroc", "Accord de libre-échange : pas de droit, l’origine se déclare"], ["autre", "Fait ailleurs, ou origine douteuse", "Tarif américain normal"]]
+    : [["pref", "Fait au Maroc, origine prouvée", "Déclaration d’origine sur la facture ou EUR.1 ; inutile pour vos bagages personnels jusqu’à 1 200 €"], ["autre", "Sans preuve d’origine", "Taux normal de l’Union"]];
+}
+function statutOpts(vers) {
+  if (vers === "MA") return [["resident", "Je vis au Maroc, ou je suis touriste", "Franchise de 2 000 DH"], ["mre", "Marocain résidant à l’étranger", "Franchise de 25 000 DH par an"]];
+  if (vers === "US") return [["resident", "Je réside aux États-Unis", "Franchise de 800 $"], ["visiteur", "Je suis visiteur", "Cadeaux jusqu’à 100 $"]];
+  return null;
+}
+VIEWS.calculer = {
+  build(m) {
+    const q = ST.calc;
+    if (!PAYS[q.de] || !PAYS[q.vers] || !okRoute(q.de, q.vers)) Object.assign(q, { de: ST.pays, vers: "MA" });
+    if (!CAT[q.cat] || CAT[q.cat].s !== sensOf(q.de, q.vers)) q.cat = catsFor(q.de, q.vers)[0].id;
+    if (!["perso", "tiers", "lot"].includes(q.usage)) q.usage = "tiers";
+    const save = () => { LS.set("calc", q); VIEWS.calculer.update(); };
+    const rebuildForm = () => { LS.set("calc", q); const mm = $("#main"); mm.replaceChildren(); VIEWS.calculer.build(mm); VIEWS.calculer.update(); };
+    const A = PAYS[q.de], so = statutOpts(q.vers);
+    if (so && !so.some(x => x[0] === q.statut)) q.statut = so[0][0];
+    const usageOpts = [["perso", "Pour moi ou en cadeau", "Franchise possible, sans caractère commercial"], ["tiers", "Pour quelqu’un, contre une récompense", "Le cas des demandes Rihla : tout se déclare"], ["lot", "Un lot à revendre", "Marchandise commerciale"]];
+    const deSel = paysSelect("c-de", q.de, ev => { const v = ev.target.value; if (v === "MA") { q.de = "MA"; q.vers = ST.pays; q.origine = "pref"; } else { setPays(v); q.de = v; q.vers = "MA"; q.origine = "autre"; } q.cat = catsFor(q.de, q.vers)[0].id; rebuildForm(); }, true);
+    const versSel = q.de === "MA" ? paysSelect("c-vers", q.vers, ev => { setPays(ev.target.value); q.vers = ev.target.value; if (!CAT[q.cat] || CAT[q.cat].s !== "depuis") q.cat = catsFor(q.de, q.vers)[0].id; rebuildForm(); }) : h("select", { id: "c-vers", disabled: true }, h("option", {}, PAYS.MA.nom));
+    add(m, h("section", { class: "wrap wide top" },
+      h("h1", {}, "Calculer les taxes"),
+      h("p", { class: "lead" }, "Droits de douane, TVA et franchises à l’arrivée, avant d’acheter. Taux officiels relevés le 17/12/2026."),
+      h("div", { class: "calc", style: "margin-top:18px" },
+        h("div", {},
+          h("div", { class: "gsw" },
+            h("div", { class: "f" }, h("label", { for: "c-de" }, "Acheté en"), deSel),
+            h("button", { type: "button", class: "ib", "aria-label": "Inverser le trajet", onclick: () => { [q.de, q.vers] = [q.vers, q.de]; q.cat = catsFor(q.de, q.vers)[0].id; q.origine = q.vers === "MA" ? "autre" : "pref"; rebuildForm(); } }, ico("swap")),
+            h("div", { class: "f" }, h("label", { for: "c-vers" }, "Arrivée"), versSel)),
+          h("div", { class: "f" }, h("label", { for: "c-cat" }, "Objet"), catSelect("c-cat", q.de, q.vers, q.cat, ev => { q.cat = ev.target.value; save(); })),
+          h("div", { class: "g2" },
+            h("div", { class: "f" }, h("label", { for: "c-prix" }, "Prix payé (pièce)"), h("div", { class: "sfx" }, h("input", { id: "c-prix", inputmode: "decimal", autocomplete: "off", placeholder: q.de === "MA" ? "800" : "120", value: q.prix, oninput: ev => { q.prix = ev.target.value; save(); } }), h("span", {}, SYM[A.dev]))),
+            h("div", { class: "f" }, h("label", { for: "c-qte" }, "Quantité"), h("input", { id: "c-qte", inputmode: "numeric", value: q.qte, oninput: ev => { q.qte = ev.target.value; save(); } }))),
+          h("div", { class: "f" }, h("span", { class: "lab" }, "Origine"), radioGroup("c-o", origOpts(q.de, q.vers), q.origine, v => { q.origine = v; save(); })),
+          h("div", { class: "f" }, h("span", { class: "lab" }, "C’est pour"), radioGroup("c-u", usageOpts, q.usage, v => { q.usage = v; save(); })),
+          so ? h("div", { class: "f", id: "c-st-f" }, h("span", { class: "lab" }, "Vous êtes"), radioGroup("c-st", so, q.statut, v => { q.statut = v; save(); })) : null,
+          h("div", { class: "f", id: "c-rec-f" }, h("label", { for: "c-rec" }, "Récompense du voyageur"), h("div", { class: "sfx" }, h("input", { id: "c-rec", inputmode: "decimal", autocomplete: "off", value: q.rec, oninput: ev => { q.rec = ev.target.value; save(); } }), h("span", {}, SYM[A.dev])), h("p", { class: "hint", id: "c-rec-h" }))),
+        h("div", {}, betaBox(q), h("div", { class: "res", id: "c-res", "aria-live": "polite" }))),
+      h("div", { class: "sticky", id: "c-sticky" })));
+  },
+  update() {
+    const q = ST.calc, e = estimer(q), A = PAYS[q.de], B = PAYS[q.vers];
+    const rf = $("#c-rec-f"); if (rf) rf.hidden = q.usage !== "tiers";
+    const sf = $("#c-st-f"); if (sf) sf.hidden = q.usage !== "perso";
+    const p = num(q.prix), n = Math.max(1, Math.round(num(q.qte) || 1));
+    const sug = isFinite(p) && p > 0 ? suggestion(p * n, A.dev, (CAT[q.cat]?.kg || 1) * n) : null;
+    const hint = $("#c-rec-h"); if (hint) hint.textContent = sug ? "Conseillé : " + money(sug, A.dev) + " (10 % du prix jusqu’à 500 €, puis 5 %, et 4 € par kilo au-delà d’un demi-kilo ; 10 € au minimum)." : "";
+    const res = $("#c-res"), st = $("#c-sticky");
+    if (!(p > 0)) {
+      setBody(res, h("p", { class: "k" }, "Résultat"), h("p", { class: "mute", style: "margin-top:6px" }, "Indiquez le prix payé pour voir les droits, la TVA et ce qui est exonéré."), h("div", { class: "sep" }), h("p", { class: "src" }, "Taux de droit : ", srcLink("a2m"), "."));
+      setBody(st, h("span", {}, "Indiquez un prix"), h("a", { href: "#c-res" }, "Détail"));
+      return;
+    }
+    const kids = [h("p", { class: "k" }, "À payer à l’arrivée " + (q.vers === "MA" ? "au Maroc" : q.vers === "US" ? "aux États-Unis" : "en " + B.nom))];
+    const fx = B.dev !== A.dev ? " (" + money(e.valA, A.dev) + " ; " + changeTxt(A.dev, B.dev, ST.cfg) + ")" : "";
+    if (e.franchise) kids.push(h("div", { class: "big", style: "color:var(--ok)" }, money(0, e.cur)), box("ok", "Couloir vert", e.franchise));
+    else kids.push(h("div", { class: "big" }, moneyR(e.tot, e.cur)), h("p", { class: "mute small" }, "sur une valeur de ", money(e.val, e.cur), fx), lignes(e));
+    if (q.usage === "tiers") {
+      const rec = num(q.rec), recV = isFinite(rec) && rec >= 0 ? rec : (sug || 0);
+      const c = chiffrer({ de: q.de, vers: q.vers, cat: q.cat, prix: p, qte: n, kg: (CAT[q.cat]?.kg || 1) * n, rec: recV, origine: q.origine });
+      kids.push(h("div", { class: "sep" }), h("p", { class: "k" }, "Total pour la personne qui demande"),
+        h("div", { class: "lines" },
+          h("div", { class: "ln" }, h("span", {}, "Prix de l’objet"), h("span", { class: "v" }, money(c.achat, c.curA))),
+          h("div", { class: "ln" }, h("span", {}, "Récompense du voyageur", isFinite(rec) ? null : h("small", {}, "montant conseillé")), h("span", { class: "v" }, money(recV, c.curA))),
+          h("div", { class: "ln" }, h("span", {}, "Frais de service Rihla", h("small", {}, fraisTxt(ST.cfg))), h("span", { class: "v" }, money(c.svc, c.curA))),
+          c.margeB ? h("div", { class: "ln" }, h("span", {}, "Marge de change Rihla", h("small", {}, pct(c.m) + " du montant converti ; " + changeTxt(c.curA, c.curB, ST.cfg))), h("span", { class: "v" }, money(c.margeB, c.curB))) : null,
+          h("div", { class: "ln" }, h("span", {}, "Taxes à l’arrivée"), h("span", { class: "v" }, moneyR(c.e.tot, c.curB))),
+          h("div", { class: "ln tot" }, h("span", {}, "Total"), h("span", { class: "v" }, moneyR(c.totalB, c.curB), c.curA !== c.curB ? h("small", {}, moneyR(c.totalA, c.curA)) : null))),
+        h("p", { class: "small mute", style: "margin-top:6px" }, "Le voyageur reçoit ", h("b", {}, money(c.netVoy, c.curA)), c.dir ? " : toute la récompense, payée à la remise." : " : la récompense moins la commission de Rihla (" + pct(ST.cfg.comVoy) + ")."),
+        fabVisible() ? h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => openNewDemande({ de: q.de, vers: q.vers, cat: q.cat, prix: q.prix, qte: q.qte, rec: String(recV), origine: q.origine }) }, "Publier cette demande")) : null);
+    }
+    for (const t of e.notes) kids.push(box("brand", "", t));
+    if (e.C.note) kids.push(box("warn", "", e.C.note));
+    if (e.docs.length && !e.franchise) kids.push(h("p", { class: "small", style: "margin-top:10px" }, h("b", {}, "À présenter : "), e.docs.join(" ; ") + "."));
+    kids.push(h("div", { class: "sep" }), h("p", { class: "src" }, "Sources : ", sources(e.src.concat(B.dev !== A.dev ? ["cours"] : [])), ". Estimation, pas un avis de la douane : les taux changent avec chaque loi de finances."));
+    setBody(res, kids);
+    setBody(st, h("span", {}, e.franchise ? "Rien à payer" : "Taxes " + moneyR(e.tot, e.cur)), h("a", { href: "#c-res" }, "Détail"));
+  },
+};
+

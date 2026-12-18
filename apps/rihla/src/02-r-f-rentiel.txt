@@ -1,0 +1,211 @@
+/* ---------- référentiel ---------- */
+const UE = ["FR", "ES", "IT", "BE", "NL", "DE", "PT"];
+const AUTRES = [...UE, "US"];
+const PAYS = {
+  MA: { nom: "Maroc", en: "au Maroc", dev: "MAD", villes: ["Casablanca", "Rabat", "Fès", "Marrakech", "Tanger", "Agadir", "Meknès", "Oujda", "Kénitra", "Tétouan", "Salé", "Témara", "Mohammédia", "El Jadida", "Safi", "Nador", "Béni Mellal", "Khouribga", "Settat", "Berrechid", "Taza", "Khémisset", "Larache", "Ksar El Kébir", "Inezgane", "Aït Melloul", "Tiznit", "Taroudant", "Guelmim", "Essaouira", "Ouarzazate", "Errachidia", "Al Hoceïma", "Berkane", "Taourirt", "Guercif", "Sefrou", "Ifrane", "Azrou", "Khénifra", "Midelt", "Chefchaouen", "Ouazzane", "Fnideq", "M’diq", "Martil", "Sidi Kacem", "Sidi Slimane", "Youssoufia", "Ben Guerir", "Laâyoune", "Dakhla"] },
+  FR: { nom: "France", en: "en France", dev: "EUR", zone: "ue", tva: 0.20, villes: ["Paris", "Marseille", "Lyon", "Toulouse", "Nice", "Nantes", "Montpellier", "Strasbourg", "Bordeaux", "Lille", "Rennes", "Reims", "Toulon", "Saint-Étienne", "Le Havre", "Grenoble", "Dijon", "Angers", "Nîmes", "Villeurbanne", "Clermont-Ferrand", "Le Mans", "Aix-en-Provence", "Brest", "Tours", "Amiens", "Limoges", "Perpignan", "Metz", "Besançon", "Orléans", "Rouen", "Mulhouse", "Caen", "Nancy", "Avignon", "Valence", "Béziers", "Beauvais", "Saint-Denis", "Montreuil", "Argenteuil", "Nanterre", "Créteil", "Vitry-sur-Seine", "Aubervilliers", "Colombes", "Boulogne-Billancourt", "Versailles", "Évry-Courcouronnes", "Cergy", "Mantes-la-Jolie", "Sarcelles", "Aulnay-sous-Bois", "Bobigny"], src: ["Douane française, franchises (mise à jour le 10/12/2026)", "https://www.douane.gouv.fr/fiche/franchises-douanieres-et-fiscales-en-valeur-et-en-quantites"] },
+  ES: { nom: "Espagne", beta: true, en: "en Espagne", dev: "EUR", zone: "ue", tva: 0.21, villes: ["Madrid", "Barcelone", "Valence", "Séville", "Saragosse", "Malaga", "Murcie", "Palma de Majorque", "Bilbao", "Alicante", "Cordoue", "Valladolid", "Vigo", "Gijón", "Grenade", "Almería", "Algésiras", "Tarragone", "Gérone", "Reus", "Lérida", "Santander", "Saint-Sébastien", "Pampelune", "Badajoz", "Huelva", "Cadix", "Jerez de la Frontera", "Tarifa", "Castellón"], src: ["Agencia Tributaria, franchises des voyageurs", "https://sede.agenciatributaria.gob.es/Sede/viajeros-trabajadores-desplazados-fronterizos/viajeros/franquicias-tabaco-alcohol-otras-mercancias.html"] },
+  IT: { nom: "Italie", beta: true, en: "en Italie", dev: "EUR", zone: "ue", tva: 0.22, villes: ["Rome", "Milan", "Naples", "Turin", "Palerme", "Gênes", "Bologne", "Florence", "Bari", "Catane", "Venise", "Vérone", "Bergame", "Brescia", "Padoue", "Trieste", "Pise", "Trévise", "Parme", "Modène", "Reggio d’Émilie", "Pérouse", "Ancône", "Cagliari", "Rimini"], src: ["Agenzia delle Dogane, carte du voyageur", "https://www.adm.gov.it/portale/documents/20182/909411/Carta-viaggiatore-2019_ITA_per_sito.pdf/1b7194f1-ad42-451c-9340-29e6a4023292"] },
+  BE: { nom: "Belgique", beta: true, en: "en Belgique", dev: "EUR", zone: "ue", tva: 0.21, villes: ["Bruxelles", "Anvers", "Gand", "Charleroi", "Liège", "Bruges", "Namur", "Louvain", "Mons", "Malines", "La Louvière", "Verviers", "Hasselt", "Courtrai", "Ostende"], src: ["SPF Finances, voyager hors de l’Union", "https://fin.belgium.be/fr/particuliers/international/voyager-bagages/voyager-dehors-ue/marchandises"] },
+  NL: { nom: "Pays-Bas", beta: true, en: "aux Pays-Bas", dev: "EUR", zone: "ue", tva: 0.21, villes: ["Amsterdam", "Rotterdam", "La Haye", "Utrecht", "Eindhoven", "Groningue", "Tilburg", "Almere", "Bréda", "Nimègue", "Arnhem", "Haarlem", "Zaanstad", "Leyde", "Maastricht", "Gouda"], src: ["Belastingdienst, bagages hors de l’Union", "https://belastingdienst.nl/wps/wcm/connect/bldcontenten/belastingdienst/individuals/abroad_and_customs/luggage/from_a_non_eu_country"] },
+  DE: { nom: "Allemagne", beta: true, en: "en Allemagne", dev: "EUR", zone: "ue", tva: 0.19, villes: ["Berlin", "Hambourg", "Munich", "Cologne", "Francfort", "Stuttgart", "Düsseldorf", "Dortmund", "Essen", "Leipzig", "Brême", "Dresde", "Hanovre", "Nuremberg", "Duisbourg", "Bochum", "Wuppertal", "Bielefeld", "Bonn", "Münster", "Mannheim", "Karlsruhe", "Wiesbaden", "Mayence", "Aix-la-Chapelle"], src: ["Zoll, franchises des voyageurs", "https://www.zoll.de/EN/Private-individuals/Travel/Entering-Germany/Duties-and-taxes/Travellers-allowances/travellers-allowances.html"] },
+  PT: { nom: "Portugal", beta: true, en: "au Portugal", dev: "EUR", zone: "ue", tva: 0.23, villes: ["Lisbonne", "Porto", "Faro", "Braga", "Coimbra", "Setúbal", "Aveiro", "Évora", "Leiria", "Viseu", "Guimarães", "Amadora", "Almada", "Portimão"], src: ["Portal das Finanças, guide du voyageur", "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/Folhetos_informativos/Documents/Guia_viajantes.pdf"] },
+  US: { nom: "États-Unis", beta: true, en: "aux États-Unis", dev: "USD", zone: "us", villes: ["New York", "Washington", "Boston", "Philadelphie", "Miami", "Orlando", "Tampa", "Atlanta", "Charlotte", "Chicago", "Detroit", "Minneapolis", "Houston", "Dallas", "Austin", "Denver", "Phoenix", "Las Vegas", "Los Angeles", "San Diego", "San Francisco", "Seattle", "Baltimore", "Newark", "Jersey City", "Paterson"], src: ["U.S. Customs and Border Protection, retour aux États-Unis", "https://www.cbp.gov/travel/us-citizens/know-before-you-go/what-expect-when-you-return"] },
+};
+/* France ↔ Maroc est le trajet de référence, vérifié en priorité ; les autres pays restent en bêta. */
+const BETA_TXT = "Règles relevées sur les sources officielles, mais moins contrôlées que pour la France : vérifiez auprès de la douane avant de voyager.";
+const estBeta = x => !!(x && ((PAYS[x.de] || {}).beta || (PAYS[x.vers] || {}).beta));
+/* Autres noms courants d’une ville (forme simplifiée) vers le nom de la liste. */
+const ALIAS = {
+  MA: { fez: "Fès", casa: "Casablanca", "dar el beida": "Casablanca", marrakesh: "Marrakech", tangier: "Tanger", tangiers: "Tanger", tanja: "Tanger", "el hoceima": "Al Hoceïma", hoceima: "Al Hoceïma", mogador: "Essaouira", benguerir: "Ben Guerir", mdiq: "M’diq", "el aaiun": "Laâyoune", "ad dakhla": "Dakhla", "beni mellal": "Béni Mellal" },
+  FR: { cdg: "Paris", roissy: "Paris", "paris cdg": "Paris", orly: "Paris", "st etienne": "Saint-Étienne", "st denis": "Saint-Denis", aix: "Aix-en-Provence", "bale mulhouse": "Mulhouse", "basel mulhouse": "Mulhouse", euroairport: "Mulhouse", evry: "Évry-Courcouronnes", boulogne: "Boulogne-Billancourt", vitry: "Vitry-sur-Seine", aulnay: "Aulnay-sous-Bois", mantes: "Mantes-la-Jolie", "cergy pontoise": "Cergy", clermont: "Clermont-Ferrand", "beauvais tille": "Beauvais" },
+  ES: { barcelona: "Barcelone", valencia: "Valence", sevilla: "Séville", seville: "Séville", zaragoza: "Saragosse", murcia: "Murcie", palma: "Palma de Majorque", "palma de mallorca": "Palma de Majorque", mallorca: "Palma de Majorque", majorque: "Palma de Majorque", cordoba: "Cordoue", granada: "Grenade", algeciras: "Algésiras", tarragona: "Tarragone", girona: "Gérone", lleida: "Lérida", "san sebastian": "Saint-Sébastien", donostia: "Saint-Sébastien", pamplona: "Pampelune", cadiz: "Cadix", jerez: "Jerez de la Frontera", alacant: "Alicante", "castellon de la plana": "Castellón" },
+  IT: { roma: "Rome", milano: "Milan", napoli: "Naples", torino: "Turin", palermo: "Palerme", genova: "Gênes", bologna: "Bologne", firenze: "Florence", venezia: "Venise", verona: "Vérone", bergamo: "Bergame", "orio al serio": "Bergame", padova: "Padoue", catania: "Catane", pisa: "Pise", treviso: "Trévise", parma: "Parme", modena: "Modène", "reggio emilia": "Reggio d’Émilie", perugia: "Pérouse", ancona: "Ancône" },
+  BE: { brussel: "Bruxelles", brussels: "Bruxelles", molenbeek: "Bruxelles", schaerbeek: "Bruxelles", anderlecht: "Bruxelles", ixelles: "Bruxelles", "saint gilles": "Bruxelles", "saint josse": "Bruxelles", antwerpen: "Anvers", antwerp: "Anvers", gent: "Gand", ghent: "Gand", luik: "Liège", brugge: "Bruges", leuven: "Louvain", mechelen: "Malines", kortrijk: "Courtrai", oostende: "Ostende", bergen: "Mons" },
+  NL: { "den haag": "La Haye", "the hague": "La Haye", "s gravenhage": "La Haye", groningen: "Groningue", nijmegen: "Nimègue", leiden: "Leyde" },
+  DE: { frankfurt: "Francfort", "frankfurt am main": "Francfort", koln: "Cologne", koeln: "Cologne", munchen: "Munich", muenchen: "Munich", hamburg: "Hambourg", duesseldorf: "Düsseldorf", bremen: "Brême", dresden: "Dresde", hannover: "Hanovre", nurnberg: "Nuremberg", nuernberg: "Nuremberg", duisburg: "Duisbourg", mainz: "Mayence", aachen: "Aix-la-Chapelle" },
+  PT: { lisboa: "Lisbonne", lisbon: "Lisbonne", oporto: "Porto" },
+  US: { nyc: "New York", "new york city": "New York", brooklyn: "New York", queens: "New York", bronx: "New York", manhattan: "New York", "staten island": "New York", dc: "Washington", "washington dc": "Washington", "washington d c": "Washington", philadelphia: "Philadelphie", la: "Los Angeles", sf: "San Francisco", vegas: "Las Vegas" },
+};
+function canonVille(p, s) {
+  s = String(s || "").replace(/\s+/g, " ").trim().slice(0, 40);
+  if (!s || !PAYS[p]) return s;
+  const k = nv(s), hit = PAYS[p].villes.find(v => nv(v) === k);
+  if (hit) return hit;
+  return (ALIAS[p] && ALIAS[p][k]) || s.charAt(0).toUpperCase() + s.slice(1);
+}
+const villeEq = (a, b) => !!a && !!b && nv(a) === nv(b);
+/* Territoires à fiscalité à part, que Rihla ne couvre pas. */
+const HORS = /\b(ceuta|sebta|melilla|canaries|canarias|las palmas|tenerife|lanzarote|fuerteventura|gran canaria|madere|madeira|funchal|acores|azores|ponta delgada|livigno|campione|heligoland|helgoland|busingen)\b/;
+const horsZone = s => HORS.test(nv(s));
+const HORS_TXT = "Ceuta, Melilla, les Canaries, Madère et les Açores ont leur propre régime de taxes : Rihla ne les couvre pas.";
+/* TVA à l'import des aliments venant du Maroc, par pays (Access2Markets, relevé du 17/12/2026, notes de taux lues). */
+const TVA_ALIM = {
+  FR: { dattes: .055, epices: .055, the: .055, amlou: .055, huile: .055, patisseries: .055 },
+  ES: { dattes: .04, epices: .10, the: .10, amlou: .10, huile: [.04, .10], patisseries: .10 },
+  IT: { dattes: .04, epices: .10, the: .10, amlou: .10, huile: .04, patisseries: .10 },
+  BE: { dattes: .06, epices: .06, the: .06, amlou: .06, huile: .06, patisseries: .06 },
+  NL: { dattes: .09, epices: .09, the: .09, amlou: .09, huile: .09, patisseries: .09 },
+  DE: { dattes: .07, epices: .07, the: .07, amlou: .07, huile: .07, patisseries: .07 },
+  PT: { dattes: .06, epices: .23, the: .23, amlou: .23, huile: [.06, .23], patisseries: [.06, .23] },
+};
+/* Droits relevés sur Access2Markets (Commission européenne) le 17/12/2026.
+   ma : droit marocain hors préférence (0 % pour l'origine UE prouvée et la plupart des produits d'origine américaine) ;
+   ue : droit de l'Union hors préférence (0 % pour l'origine marocaine prouvée) ;
+   us : droit américain hors accord (0 % pour un produit d'origine marocaine sous l'accord de libre-échange). */
+const CATS = [
+  { id: "telephone", nom: "Smartphone", g: "Électronique", s: "vers", sh: "8517.13", ma: .025, kg: .5, note: "Droit marocain ramené de 17,5 % à 2,5 % le 1er janvier 2026 (circulaire ADII 6702/210)." },
+  { id: "ordinateur", nom: "Ordinateur portable, tablette", g: "Électronique", s: "vers", sh: "8471.30", ma: .025, kg: 2 },
+  { id: "audio", nom: "Écouteurs, casque, enceinte", g: "Électronique", s: "vers", sh: "8518.30 / 8518.22", ma: .025, kg: .5 },
+  { id: "console", nom: "Console de jeux", g: "Électronique", s: "vers", sh: "9504.50", ma: .025, kg: 3.5 },
+  { id: "montre", nom: "Montre, montre connectée", g: "Électronique", s: "vers", sh: "9102 / 8517.62", ma: .025, kg: .3 },
+  { id: "coiffure", nom: "Sèche-cheveux, lisseur, boucleur", g: "Beauté", s: "vers", sh: "8516.31 / 8516.32", ma: .30, kg: 1.2 },
+  { id: "electromenager", nom: "Petit électroménager", g: "Maison et loisirs", s: "vers", sh: "8516.71 / 8509 / 8510 / 8508", ma: [.025, .30], kg: 3, note: "Machine à café, robot de cuisine, rasoir, tondeuse : 30 % ; aspirateur : 2,5 %." },
+  { id: "parfum", nom: "Parfum", g: "Beauté", s: "vers", sh: "3303", ma: .025, kg: .4, note: "Flacon neuf et scellé, acheté chez un distributeur officiel : les copies sont saisies. Plus de 100 ml : en soute." },
+  { id: "soins", nom: "Crèmes, maquillage", g: "Beauté", s: "vers", sh: "3304.99", ma: .025, kg: .3, note: "Pour un usage personnel. Revendre des cosmétiques au Maroc demande un enregistrement à l’AMMPS." },
+  { id: "baskets", nom: "Baskets de sport", g: "Mode", s: "vers", sh: "6404.11", ma: .025, kg: 1.2 },
+  { id: "chaussures", nom: "Chaussures de ville, bottes", g: "Mode", s: "vers", sh: "6403.99", ma: .30, kg: 1.4 },
+  { id: "vetements", nom: "Vêtements", g: "Mode", s: "vers", sh: "6109 / 6110", ma: .30, kg: .6, ctl: true },
+  { id: "sac", nom: "Sac à main, maroquinerie", g: "Mode", s: "vers", sh: "4202.21 / 4202.22", ma: .30, kg: .9 },
+  { id: "lunettes", nom: "Lunettes de soleil", g: "Mode", s: "vers", sh: "9004.10", ma: .025, kg: .2 },
+  { id: "bijoux", nom: "Bijoux", g: "Mode", s: "vers", sh: "7113 / 7117", ma: .025, kg: .1, note: "Bijou en or ou de valeur : déclarez-le, facture à l’appui." },
+  { id: "bebe", nom: "Vêtements bébé", g: "Bébé et enfants", s: "vers", sh: "6111.20", ma: .30, kg: .4, ctl: true },
+  { id: "laitbebe", nom: "Lait infantile en poudre", g: "Bébé et enfants", s: "vers", sh: "1901.10", ma: .025, kg: 1, note: "Boîtes fermées, quantité familiale. Un lot à revendre demande une autorisation de l’ONSSA." },
+  { id: "jouets", nom: "Jouets, figurines", g: "Bébé et enfants", s: "vers", sh: "9503", ma: .025, kg: 1, note: "Des jouets à revendre doivent porter le marquage de conformité marocain." },
+  { id: "siegeauto", nom: "Siège auto, poussette", g: "Bébé et enfants", s: "vers", sh: "9401.20 / 8715", ma: .30, kg: 7, note: "Taux du siège auto (30 %). Celui de la poussette (8715) n’a pas été relevé : à vérifier." },
+  { id: "livres", nom: "Livres", g: "Maison et loisirs", s: "vers", sh: "4901.99", ma: .025, kg: .6, note: "L’exonération de TVA des livres à l’import reste à vérifier : la TVA est comptée par prudence." },
+  { id: "sport", nom: "Articles de sport", g: "Maison et loisirs", s: "vers", sh: "9506.99", ma: .025, kg: 1 },
+  { id: "cafe", nom: "Café, chocolat", g: "Épicerie", s: "vers", sh: "0901.21 / 1806.90", ma: .30, kg: .5 },
+  { id: "complements", nom: "Compléments alimentaires", g: "Épicerie", s: "vers", sh: "2106.90", ma: .10, kg: .3, note: "Pour un usage personnel. La revente demande une autorisation de l’ONSSA." },
+  { id: "pieceauto", nom: "Pièce auto", g: "Autre", s: "vers", sh: "8708", ma: [.025, .30], kg: 2, note: "Le taux dépend de la pièce : 2,5 %, 17,5 % ou 30 %." },
+  { id: "autre_vers", nom: "Autre objet", g: "Autre", s: "vers", sh: "à préciser", ma: [.025, .30], kg: 1, note: "Taux le plus courant entre 2,5 % et 30 % : vérifiez la position tarifaire de l’objet." },
+  { id: "babouches", nom: "Babouches, chaussures en cuir", g: "Artisanat", s: "depuis", sh: "6403.59", ue: [.05, .08], us: [.025, .10], kg: .7 },
+  { id: "caftan", nom: "Caftan, djellaba, takchita", g: "Mode", s: "depuis", sh: "6204.4x", ue: .12, us: [.055, .118], kg: 1.2 },
+  { id: "maroquinerie", nom: "Sac en cuir, maroquinerie", g: "Artisanat", s: "depuis", sh: "4202.21", ue: .03, us: [.053, .10], kg: .8 },
+  { id: "bijouxargent", nom: "Bijoux en argent", g: "Artisanat", s: "depuis", sh: "7113.11", ue: .025, us: [.05, .135], kg: .1 },
+  { id: "paniers", nom: "Paniers, sacs en palmier", g: "Artisanat", s: "depuis", sh: "4602.19", ue: [.017, .037], us: [0, .18], kg: .6 },
+  { id: "ceramique", nom: "Céramique décorative, zellige", g: "Artisanat", s: "depuis", sh: "6913.90", ue: [.035, .06], us: [0, .06], kg: 2, note: "Fragile : emballez chaque pièce." },
+  { id: "tajine", nom: "Tajine, vaisselle émaillée", g: "Artisanat", s: "depuis", sh: "6912", ue: [.05, .09], us: [.007, .098], kg: 2.5, note: "Pour servir des aliments, l’émail doit être sans plomb ni cadmium : en cas de doute, c’est un objet de décoration." },
+  { id: "tapis", nom: "Tapis, kilim", g: "Artisanat", s: "depuis", sh: "5702", ue: [.03, .08], us: 0, kg: 4 },
+  { id: "lanterne", nom: "Lanterne, luminaire en métal", g: "Artisanat", s: "depuis", sh: "9405.50", ue: .027, us: [.029, .06], kg: 1.5, note: "Avec une douille ou un câble, le marquage CE est obligatoire pour la vendre en Europe." },
+  { id: "laiton", nom: "Plateau, objets en laiton", g: "Artisanat", s: "depuis", sh: "8306.29", ue: 0, us: 0, kg: 1.5 },
+  { id: "pouf", nom: "Pouf en cuir", g: "Artisanat", s: "depuis", sh: "4205", ue: [.02, .03], us: null, kg: 1, note: "Taux américain non relevé : fourchette indicative à vérifier." },
+  { id: "argan", nom: "Huile d’argan, savon noir, ghassoul", g: "Beauté", s: "depuis", sh: "3304.99 / 3401", ue: 0, us: 0, kg: .5, note: "Plus de 100 ml : en soute." },
+  { id: "epices", nom: "Épices, safran", g: "Épicerie", s: "depuis", sh: "0910 / 0909", ue: [0, .125], us: [0, .048], kg: .3, alim: true },
+  { id: "dattes", nom: "Dattes", g: "Épicerie", s: "depuis", sh: "0804.10", ue: .077, us: 0, usKg: .132, kg: 1, alim: true, note: "Les dattes entrent dans l’Union sans certificat phytosanitaire." },
+  { id: "amlou", nom: "Amlou, pâtes d’amande", g: "Épicerie", s: "depuis", sh: "2008.19", ue: [.07, .128], us: [0, .224], kg: .5, alim: true, note: "Le miel est accepté jusqu’à 2 kg par voyageur entrant dans l’Union." },
+  { id: "the", nom: "Thé vert", g: "Épicerie", s: "depuis", sh: "0902.10", ue: .032, us: [0, .064], kg: .5, alim: true },
+  { id: "huile", nom: "Huile d’argan ou d’olive alimentaire", g: "Épicerie", s: "depuis", sh: "1515.90 / 1509", ue: [0, .096], us: [0, .032], kg: 1, alim: true, note: "L’huile d’olive peut avoir en plus un droit au kilo : à vérifier." },
+  { id: "patisseries", nom: "Pâtisseries, gâteaux secs", g: "Épicerie", s: "depuis", sh: "1905.90", ue: [.09, .30], us: [0, .045], kg: 1, alim: true, note: "Dans l’Union, droit composé selon la recette (9 % et un élément agricole). Sans viande ni crème." },
+  { id: "autre_depuis", nom: "Autre objet", g: "Autre", s: "depuis", sh: "à préciser", ue: [0, .12], us: null, kg: 1 },
+];
+const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
+const DEST = { MA: "au Maroc", ue: "en Europe", us: "aux États-Unis" };
+const REGLES = [
+  { nom: "Téléphones, ordinateurs, consoles", MA: "ok", ue: "ok", us: "ok", t: "Neufs, avec facture, déclarés. Batteries de rechange en cabine." },
+  { nom: "Vêtements, chaussures, sacs", MA: "ok", ue: "ok", us: "ok", t: "Neufs, avec étiquette et ticket." },
+  { nom: "Artisanat : babouches, céramique, tapis, laiton", MA: "ok", ue: "ok", us: "ok", t: "Facture de l’artisan.", tue: "Facture de l’artisan ; avec une déclaration d’origine marocaine, pas de droit de douane.", tus: "Facture de l’artisan. Sans droit sous l’accord de libre-échange, mais surtaxe de 12,5 % sur les produits marocains transportés pour autrui depuis le 24/07/2026 (contestée, à vérifier)." },
+  { nom: "Parfums, cosmétiques", MA: "cond", ue: "cond", us: "cond", t: "Usage personnel. Plus de 100 ml en soute.", tMA: "Usage personnel. Pour revendre : enregistrement à l’AMMPS. Plus de 100 ml en soute.", tue: "Usage personnel. Pour revendre : personne responsable dans l’Union et notification CPNP. Plus de 100 ml en soute." },
+  { nom: "Épices, thé, dattes, gâteaux secs", MA: "ok", ue: "ok", us: "cond", t: "Emballés, en quantité familiale, sans viande ni produit laitier.", tus: "Tout aliment se déclare à l’arrivée : l’inspection agricole (USDA) décide." },
+  { nom: "Lait infantile, compléments alimentaires", MA: "cond", ue: "cond", us: "cond", t: "Boîtes fermées, quantité familiale.", tue: "Lait infantile et aliments médicaux : jusqu’à 2 kg par voyageur." },
+  { nom: "Viande, lait, fromage, beurre, khlii, jben", MA: "cond", ue: "non", us: "cond", tMA: "Règles marocaines non vérifiées : quantité familiale, à déclarer.", tue: "Interdits dans les bagages venant d’un pays tiers (règlement (UE) 2019/2122). Exceptions : lait infantile et aliments médicaux jusqu’à 2 kg, poisson jusqu’à 20 kg, miel jusqu’à 2 kg.", tus: "Viande et khlii : interdits pour la plupart. Fromage solide sans viande et beurre : acceptés s’ils sont déclarés (USDA).", k: /viande|charcuterie|khl[iy]|fromage|jben|beurre(?! de (karit[ée]|cacao|cacahu[eè]tes?))|smen|yaourt|lait (de vache|frais|cru)|\boeufs?\b|\bœufs?\b/i },
+  { nom: "Fruits frais, plantes, menthe fraîche", MA: "cond", ue: "non", us: "cond", tMA: "Règles marocaines non vérifiées (ONSSA).", tue: "Certificat phytosanitaire obligatoire, quelle que soit la quantité, sauf bananes, ananas, noix de coco, durians et dattes.", tus: "À déclarer : autorisé ou non selon le fruit et le pays d’origine (base de l’USDA).", k: /menthe fra[iî]che|plantes? (en pot|vertes?|vivantes?)|boutures?|graines? (à semer|a semer|de semis)|fruits? frais|cl[ée]mentines?|figues? fra[iî]ches?/i },
+  { nom: "Médicaments", MA: "non", ue: "non", us: "non", t: "Pas de transport pour quelqu’un d’autre contre paiement. Pour vous : ordonnance et quantité du traitement.", k: /m[ée]dicament|ordonnance|doliprane|parac[ée]tamol|antibio|insuline|ozempic|pilules?/i },
+  { nom: "Contrefaçons, copies, « dupes »", MA: "non", ue: "non", us: "non", t: "Saisie et amende douanière.", tue: "Saisie, amende de 1 à 2 fois la valeur du produit authentique et jusqu’à 3 ans de prison en France.", k: /contrefa|r[ée]plique|\bdupes?\b|\bfake\b/i },
+  { nom: "Drones", MA: "non", ue: "ok", us: "ok", t: "Neufs, avec facture.", tMA: "Importation interdite sans autorisation préalable : le drone est saisi (presse de 2015, à vérifier).", k: /\bdrones?\b/i },
+  { nom: "Talkies-walkies, émetteurs radio", MA: "cond", ue: "ok", us: "ok", t: "Neufs, avec facture.", tMA: "Autorisation de l’ANRT (presse, à vérifier).", k: /talkie|walkie|[ée]metteur radio|brouilleur/i },
+  { nom: "Tabac, cigarettes, vapoteuses, alcool", MA: "non", ue: "non", us: "non", t: "Quantités limitées à votre usage personnel : pas de transport pour autrui dans Rihla.", k: /cigarettes?|tabac|chicha|\bpuffs?\b|vapoteuse|e-?cig|alcool|whisky|vodka|\bvins?\b|bi[eè]res?/i },
+  { nom: "Armes, munitions, imitations", MA: "non", ue: "non", us: "non", t: "Interdits ou soumis à autorisation.", k: /\barmes?\b|munitions?|\btaser\b|lacrymo|pistolet(?! (de massage|à colle|a colle|à peinture|a peinture|à eau|a eau))|airsoft|\bfusils?\b/i },
+  { nom: "Cannabis, CBD, stupéfiants", MA: "non", ue: "non", us: "non", t: "Interdits.", k: /cannabis|\bkif\b|\bcbd\b|haschich|\bhash\b|\bchira\b/i },
+  { nom: "Argent liquide pour quelqu’un", MA: "non", ue: "non", us: "non", t: "Rihla ne transporte pas d’argent.", tMA: "Rihla ne transporte pas d’argent. Au Maroc : déclaration des devises dès 100 000 DH, billets marocains limités à 2 000 DH.", tue: "Rihla ne transporte pas d’argent. Dans l’Union : déclaration obligatoire dès 10 000 €.", tus: "Rihla ne transporte pas d’argent. Aux États-Unis : déclaration (FinCEN 105) au-delà de 10 000 $.", k: /argent liquide|\bcash\b|billets de banque|esp[eè]ces (en|de) (euros?|dirhams?|dollars?)|devises [ée]trang[eè]res/i },
+  { nom: "Paquet fermé par quelqu’un d’autre", MA: "non", ue: "non", us: "non", t: "Jamais : vous ne savez pas ce qu’il contient et vous en répondez devant la douane.", k: /paquet ferm[ée]|enveloppe ferm[ée]|colis ferm[ée]|colis (de|d’|d'|pour) (ma|mon|sa|son|la|une?) ?(famille|m[eè]re|p[eè]re|s[oœ]e?ur|fr[eè]re|cousine?|tante|oncle|ami)/i },
+  { nom: "Batteries externes", MA: "cond", ue: "cond", us: "cond", t: "En cabine seulement, jamais en soute ; au-delà de 100 Wh, accord de la compagnie.", k: /batterie externe|power ?bank/i },
+];
+const SRC = {
+  a2m: ["Access2Markets, Commission européenne (droits relevés le 17/12/2026)", "https://trade.ec.europa.eu/access-to-markets/fr/home"],
+  a2m_tva: ["Access2Markets, TVA à l’import par pays (relevée le 17/12/2026)", "https://trade.ec.europa.eu/access-to-markets/fr/home"],
+  a2m_us: ["Access2Markets, droits américains (relevés le 17/12/2026)", "https://trade.ec.europa.eu/access-to-markets/fr/home"],
+  a2m_origine: ["Access2Markets, règles d’origine paneuro-méditerranéennes", "https://trade.ec.europa.eu/access-to-markets/en/content/rules-origin-pan-euro-mediterranean-convention"],
+  adii: ["Administration des douanes marocaine (ADII)", "https://www.douane.gov.ma/"],
+  franchise_ma: ["Le360, franchise de 2 000 DH (décret 2-77-862, article 190)", "https://fr.le360.ma/economie/desintox-pour-les-formalites-et-taxes-douanieres-dans-les-aeroports-aucun-changement-de-prevu-269409"],
+  franchise_ma2: ["Médias24, contrôle des voyageurs (31/10/2022)", "https://medias24.com/2022/10/31/controle-des-voyageurs-la-reglementation-na-connu-aucun-changement-source-douaniere/"],
+  mre: ["Médias24, franchise de 25 000 DH des Marocains du monde (02/06/2023)", "https://medias24.com/2023/06/02/marhaba-2023-de-nouvelles-facilitations-douanieres-pour-accueillir-les-mre/"],
+  mre2026: ["Médias24, facilités douanières de Marhaba 2026 (06/06/2026)", "https://medias24.com/2026/06/06/marhaba-2026-de-nouvelles-facilites-douanieres-pour-les-marocains-du-monde-document-1693815/"],
+  devises_ma: ["Le360, déclaration des devises dès 100 000 DH", "https://fr.le360.ma/societe/douanes-voyageurs-la-declaration-est-desormais-obligatoire-pour-tout-montant-superieur-a-100000-259141/"],
+  drones_ma: ["Médias24, drones soumis à autorisation (25/02/2015)", "https://medias24.com/2015/02/25/limportation-et-lutilisation-des-drones-soumise-a-autorisation-prealable/"],
+  dgddi_franchises: ["Douane française, franchises (mise à jour le 10/12/2026)", "https://www.douane.gouv.fr/fiche/franchises-douanieres-et-fiscales-en-valeur-et-en-quantites"],
+  dgddi_calcul: ["Douane française, calcul des droits sur les achats à l’étranger (15/10/2026)", "https://www.douane.gouv.fr/fiche/calcul-des-droits-et-taxes-sur-les-achats-letranger"],
+  dgddi_animaux: ["Douane française, produits d’origine animale dans les bagages", "https://www.douane.gouv.fr/demarche/vous-recevez-par-colis-ou-transportez-dans-vos-bagages-des-produits-dorigine-animale"],
+  dgddi_aliments: ["Douane française, aliments dans la valise (20/04/2026)", "https://www.douane.gouv.fr/actualites/voyage-letranger-quels-aliments-peut-transporter-dans-sa-valise"],
+  dgddi_contrefacon: ["Douane française, contrefaçons (04/05/2026)", "https://www.douane.gouv.fr/fiche/infractions-douanieres-en-matiere-de-contrefacon"],
+  ecfr_148: ["19 CFR partie 148, franchises des voyageurs américains", "https://www.ecfr.gov/current/title-19/chapter-I/part-148/subpart-D"],
+  ecfr_148e: ["19 CFR partie 148, sous-partie E (non-résidents)", "https://www.ecfr.gov/current/title-19/chapter-I/part-148/subpart-E"],
+  cbp_argent: ["CBP, argent liquide et formulaire FinCEN 105", "https://cbp.gov/travel/international-visitors/kbyg/money"],
+  r2122: ["Règlement délégué (UE) 2019/2122, produits animaux des voyageurs", "https://eur-lex.europa.eu/eli/reg_del/2019/2122/oj"],
+  cbp_visiteurs: ["CBP, droits pour les visiteurs", "https://cbp.gov/travel/international-visitors/know-before-you-visit/customs-duty-information"],
+  ustr_301: ["USTR, surtaxes section 301 (juillet 2026)", "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/july/ustr-takes-action-forced-labor-section-301-investigations"],
+  cbp_fta: ["CBP, accord de libre-échange avec le Maroc", "https://cbp.gov/trade/free-trade-agreements/morocco/faqs"],
+  usda: ["USDA APHIS, aliments dans les bagages", "https://www.aphis.usda.gov/node/2212"],
+  cours: ["Cours billets de Bank Al-Maghrib du 17/12/2026, relayés par la presse", "https://leseco.ma/business/devises-vs-dirham-les-cours-du-jeudi-17-decembre.html"],
+  ram: ["Royal Air Maroc, excédents de bagages (vu le 05/12/2026)", "https://www.royalairmaroc.com/"],
+};
+/* Tarifs par défaut de Rihla (modifiables par l’administration) et change par défaut (cours billets de Bank Al-Maghrib du 17/12/2026). */
+const DEF = { commission: 0.10, fraisMin: 3, comVoy: 0.05, margeChange: 0.01, prixUrgent: 3, eurMad: 10.7, usdMad: 10.0, paiement: "direct" };
+const TARIFS = Object.keys(DEF);
+/* Mode de paiement. « rihla » : Rihla encaisse tout et reverse au voyageur (service de paiement réglementé : prestataire agréé obligatoire).
+   « direct » : Rihla n’encaisse que ses frais ; le demandeur paie l’objet, la récompense et les taxes au voyageur à la remise. */
+const direct = cfg => !!cfg && cfg.paiement === "direct";
+/* Moments de l’année qui font bouger la demande, relevés le 17/12/2026.
+   approx : date estimée (fêtes religieuses fixées par l’observation du croissant, annoncées par le ministère des Habous). beta : hors France ↔ Maroc. */
+const SP = ["service-public.gouv.fr, vacances scolaires", "https://www.service-public.gouv.fr/particuliers/vosdroits/F31952"];
+const MEN = ["Le Matin, calendrier officiel du ministère de l’Éducation nationale", "https://lematin.ma/enseignement/voici-le-calendrier-officiel-des-vacances-scolaires-2026-2027/354881"];
+const MOMENTS = [
+  { id: "noel-fr-26", nom: "Vacances de Noël en France", debut: "2026-12-19", fin: "2027-01-04", src: SP, effet: "Départs de fin d’année vers le Maroc : beaucoup de voyageurs disponibles." },
+  { id: "soldes-hiver-fr-27", nom: "Soldes d’hiver en France", debut: "2027-01-06", fin: "2027-02-02", src: ["economie.gouv.fr", "https://www.economie.gouv.fr/particuliers/mes-droits-conso/bien-consommer/les-dates-des-soldes-dhiver-en-2027"], effet: "Prix bas en France : vêtements, chaussures, équipement. Dès le 2 janvier en Moselle, Meurthe-et-Moselle, Meuse et Vosges." },
+  { id: "vac-jan-ma-27", nom: "Vacances de mi-année au Maroc", debut: "2027-01-24", fin: "2027-01-31", src: MEN, effet: "Des familles voyagent vers la France pendant les soldes : de la place au retour." },
+  { id: "hiver-fr-27", nom: "Vacances d’hiver en France", debut: "2027-02-06", fin: "2027-03-08", src: SP, effet: "Zone C du 6 au 22 février, zone A du 13 février au 1er mars, zone B du 20 février au 8 mars : départs vers le Maroc pendant le ramadan." },
+  { id: "ramadan-27", nom: "Ramadan", debut: "2027-02-08", fin: "2027-03-09", approx: true, src: ["Médias24", "https://medias24.com/2026/12/17/ramadan-1804165"], effet: "Préparatifs du ramadan et de l’Aïd : vêtements traditionnels, cadeaux." },
+  { id: "aid-fitr-27", nom: "Aïd al-Fitr", debut: "2027-03-10", fin: "2027-03-11", approx: true, src: ["Wafir, dates estimées", "https://wafir.ma/fr/guide/ramadan-2027-maroc-dates-aid-al-fitr-budget"], effet: "Pic d’achats de vêtements neufs et de cadeaux juste avant la fête." },
+  { id: "vac-mars-ma-27", nom: "Vacances de mars au Maroc", debut: "2027-03-21", fin: "2027-03-28", src: MEN, effet: "Visites familiales et voyages vers la France après l’Aïd." },
+  { id: "printemps-fr-27", nom: "Vacances de printemps en France", debut: "2027-04-03", fin: "2027-05-03", src: SP, effet: "Zone C du 3 au 19 avril, zone A du 10 au 26 avril, zone B du 17 avril au 3 mai." },
+  { id: "ascension-fr-27", nom: "Pont de l’Ascension", debut: "2027-05-06", fin: "2027-05-09", src: ["service-public.gouv.fr", "https://www.service-public.gouv.fr/particuliers/actualites/A18563"], effet: "Long week-end : courts séjours vers le Maroc." },
+  { id: "vac-mai-ma-27", nom: "Vacances de mai au Maroc", debut: "2027-05-09", fin: "2027-05-16", src: MEN, effet: "Semaine de pause juste avant l’Aïd al-Adha." },
+  { id: "aid-adha-27", nom: "Aïd al-Adha", debut: "2027-05-17", fin: "2027-05-18", approx: true, src: ["Wafir, dates estimées", "https://wafir.ma/fr/guide/aid-al-adha-2027-maroc-date-budget"], effet: "Grande fête familiale : départs vers le Maroc, cadeaux et vêtements." },
+  { id: "achoura-27", nom: "Achoura", debut: "2027-06-15", fin: "2027-06-15", approx: true, src: ["iCalendrier, date estimée", "https://icalendrier.fr/religion/fetes-musulmanes/achoura"], effet: "Fête des enfants au Maroc : jouets très cherchés les jours précédents." },
+  { id: "soldes-ete-fr-27", nom: "Soldes d’été en France", debut: "2027-06-23", fin: "2027-07-20", approx: true, src: ["Arrêté du 27 mai 2019, règle de calcul (date à confirmer)", "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000038524721"], effet: "Prix bas en France juste avant les grands départs d’été." },
+  { id: "ete-fr-27", nom: "Grandes vacances en France", debut: "2027-07-03", fin: "2027-09-02", src: SP, effet: "Pic de départs vers le Maroc (l’opération Marhaba 2026 a duré du 10 juin au 15 septembre) : beaucoup de kilos disponibles." },
+  { id: "mariages-ma-27", nom: "Saison des mariages au Maroc", debut: "2027-07-01", fin: "2027-08-31", approx: true, src: ["Bladi.net", "https://www.bladi.net/marrakech-mre-desertent-mariages-effondrent,122756.html"], effet: "Tenues de fête, cadeaux et accessoires très cherchés." },
+  { id: "mawlid-27", nom: "Aïd al-Mawlid", debut: "2027-08-15", fin: "2027-08-16", approx: true, src: ["Wafir, dates estimées", "https://wafir.ma/en/guide/mawlid-2026-maroc-financement-budget-fete-religieuse"], effet: "Jour férié en plein été, quand beaucoup de Marocains de l’étranger sont sur place." },
+  { id: "toussaint-fr-27", nom: "Vacances de la Toussaint", debut: "2027-10-23", fin: "2027-11-08", src: SP, effet: "Départs d’automne vers le Maroc." },
+  { id: "black-friday-us-27", nom: "Black Friday aux États-Unis", debut: "2027-11-26", fin: "2027-11-29", beta: true, src: ["CalendarDate", "https://www.calendardate.com/black_friday_2027.htm"], effet: "Promotions américaines jusqu’au Cyber Monday (29 novembre)." },
+  { id: "noel-fr-27", nom: "Vacances de Noël en France", debut: "2027-12-18", fin: "2028-01-03", src: SP, effet: "Départs de fin d’année vers le Maroc." },
+];
+/* Chiffres du marché, sourcés (relevés le 17/12/2026). m : chiffre de presse ou de source secondaire. */
+const CHIFFRES = {
+  maj: "17/12/2026",
+  blocs: [
+    { titre: "France ↔ Maroc", items: [
+      { v: 9840976, n: "passagers aériens entre la France et le Maroc en 2025", d: "Arrivées et départs des aéroports français : +5,8 % sur 2024 (9 306 294), 8 000 785 en 2023.", s: ["DGAC, bulletin statistique du trafic aérien 2025", "https://www.ecologie.gouv.fr/sites/default/files/documents/Bulletin_Statistiques_transport_aerien_2025.pdf"] },
+      { v: 853000, n: "immigrés nés au Maroc vivant en France en 2023", d: "Chiffre arrondi, sans les enfants nés en France.", s: ["INSEE, Insee Première n° 2010", "https://www.insee.fr/fr/statistiques/8237722"] },
+      { v: 5763404, n: "arrivées au Maroc depuis la France en 2025", d: "Résidents de France, Marocains du monde compris ; +11 % sur un an.", s: ["Hespress, d’après l’Office national marocain du tourisme", "https://fr.hespress.com/463331-le-maroc-confirme-son-statut-de-destination-majeure-pour-les-voyageurs-francais.html"], m: true },
+    ] },
+    { titre: "Le Maroc", items: [
+      { v: 4137594, n: "Marocains du monde entrés au Maroc pendant l’opération Marhaba 2026", d: "Du 10 juin au 15 septembre 2026, par avion, par bateau et par la route ; +1,8 % sur 2025.", s: ["Portail national maroc.ma", "https://maroc.ma/fr/actualites/marhaba-2026-plus-de-41-millions-de-mre-accueillis"] },
+      { v: 36300000, n: "passagers dans les aéroports marocains en 2025", d: "+11 % sur un an. Casablanca dépasse 11 millions, Marrakech 10 millions.", s: ["ONDA, communiqué sur le trafic aérien 2025", "https://www.onda.ma/content/download/18877/236694/version/62/fichier/CP+Trafic+ae%CC%81rien+2025+FR.pdf"] },
+      { v: 119, u: "milliards de dirhams", n: "envoyés au Maroc par les Marocains du monde en 2024", d: "Record, +3,3 % sur un an.", s: ["Office des changes, repris par maroc.ma", "https://www.maroc.ma/fr/actualites/recettes-mre-un-niveau-record-de-119-mmdh-en-2024"] },
+      { v: 19800000, n: "arrivées touristiques au Maroc en 2025", d: "Marocains du monde compris ; +14 % sur un an.", s: ["Ministère du Tourisme du Maroc", "https://mtaess.gov.ma/fr/tourisme-le-maroc-atteint-un-seuil-historique-de-pres-de-20-millions-de-touristes-en-2025/"] },
+    ] },
+    { titre: "Autres pays", beta: true, items: [
+      { v: 1003312, n: "résidents de nationalité marocaine en Espagne au 1er janvier 2026", d: "Premiers résultats, provisoires.", s: ["INE, recensement annuel 2026", "https://www.ine.es/dyngs/Prensa/Censo22026.htm"] },
+      { v: 412457, n: "citoyens marocains résidant en Italie au 1er janvier 2025", d: "Site privé qui reprend les données de l’ISTAT.", s: ["Tuttitalia, d’après l’ISTAT", "https://www.tuttitalia.it/statistiche/cittadini-stranieri/marocco/"], m: true },
+      { v: 359491, n: "résidents en Belgique de première nationalité marocaine au 1er janvier 2025", d: "Environ trois sur quatre sont devenus belges.", s: ["Myria, d’après Statbel", "https://www.myria.be/files/2026_MYRIA_Population_et_mouvements.pdf"] },
+      { v: 177329, n: "résidents des Pays-Bas nés au Maroc au 1er janvier 2025", d: "Sans les 256 008 personnes nées aux Pays-Bas d’origine marocaine.", s: ["CBS, StatLine 85371NED", "https://www.cbs.nl/nl-nl/cijfers/detail/85371NED"] },
+      { v: 177000, n: "personnes d’origine marocaine aux États-Unis en 2024", d: "Analyse d’un centre de recherche, chiffre maximal.", s: ["Pew Research Center, d’après le Census Bureau", "https://www.pewresearch.org/decoded/2026/11/02/how-many-people-in-the-us-are-middle-eastern-or-north-african/"], m: true },
+      { v: 3488208, n: "passagers de l’opération Paso del Estrecho 2025", d: "Ports espagnols du détroit vers l’Afrique du Nord, du 15 juin au 15 septembre.", s: ["Gouvernement espagnol, La Moncloa", "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/interior/paginas/2025/160925-operacion-paso-estrecho.aspx"] },
+    ] },
+  ],
+};
+const FRANCHISE_UE = 430;
+/* Tables sans prototype : une clé venue de la base comme « toString » ou « __proto__ » n’y trouve rien. */
+for (const o of [PAYS, ALIAS, ...Object.values(ALIAS), CAT, SRC, SYM]) Object.setPrototypeOf(o, null);
+

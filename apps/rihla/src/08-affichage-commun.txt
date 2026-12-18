@@ -1,0 +1,138 @@
+/* ---------- affichage commun ---------- */
+let toastT = 0;
+function toast(msg, bad) {
+  const t = $("#toast"), host = SH.open ? SH : document.body;
+  if (t.parentNode !== host) host.append(t);
+  t.textContent = msg; t.className = bad ? "bad" : ""; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, bad ? 6000 : 3200);
+}
+function who(uid) { return h("span", { class: "who", "data-uid": uid }, uid === ST.me.id ? "Vous" : (NAMES.get(uid) || "Un membre")); }
+let namesSeq = 0;
+async function paintNames() {
+  const ids = [...new Set([...document.querySelectorAll("[data-uid]")].map(e => e.dataset.uid))].filter(Boolean);
+  if (!ids.length || !usr) return;
+  const seq = ++namesSeq;
+  let ps; try { ps = await usr.profiles(ids); } catch { return; }
+  if (seq !== namesSeq) return;
+  for (const id of ids) { const n = ps && ps[id] && ps[id].name; if (n) NAMES.set(id, n); }
+  for (const el of document.querySelectorAll("[data-uid]")) { const id = el.dataset.uid; el.textContent = id === ST.me.id ? "Vous" : (NAMES.get(id) || "Un membre"); }
+}
+function badge(e) { return h("span", { class: "bd " + (e.tone || "") }, e.lab); }
+function confirmBtn(label, sure, fn, cls) {
+  let armed = false, t = 0;
+  const b = h("button", { type: "button", class: "btn " + (cls || "") }, label);
+  b.addEventListener("click", async () => {
+    if (!armed) { armed = true; b.textContent = sure; t = setTimeout(() => { armed = false; b.textContent = label; }, 4000); return; }
+    clearTimeout(t); b.disabled = true; await fn(); b.disabled = false; armed = false; b.textContent = label;
+  });
+  return b;
+}
+function box(kind, title, text, ...extra) { return h("div", { class: "box " + kind }, h("div", { class: "al" }, ico(kind === "bad" ? "stop" : kind === "warn" ? "warn" : kind === "ok" ? "ok" : "info"), h("div", {}, title ? h("b", { class: "bt" }, title) : null, text ? h("span", {}, text) : null, ...extra))); }
+function srcLink(k) {
+  if (k.startsWith("pays:")) { const p = PAYS[k.slice(5)]; return p && p.src ? h("a", { href: p.src[1], target: "_blank", rel: "noopener" }, p.src[0]) : null; }
+  const s = SRC[k]; return s ? h("a", { href: s[1], target: "_blank", rel: "noopener" }, s[0]) : null;
+}
+function sources(keys) { const ks = [...new Set(keys)]; const out = []; ks.forEach((k, i) => { const l = srcLink(k); if (l) { if (out.length) out.push(" ; "); out.push(l); } }); return out; }
+function emptyArt() {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 160 120"); s.setAttribute("aria-hidden", "true");
+  s.innerHTML = '<ellipse cx="80" cy="110" rx="58" ry="6" style="fill:var(--soft)"/><rect x="40" y="34" width="80" height="72" rx="12" style="fill:var(--brand)"/><path d="M64 34v-9a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v9" style="fill:none;stroke:var(--ink);stroke-width:5"/><rect x="58" y="34" width="8" height="72" fill="#f3b84a"/><rect x="94" y="34" width="8" height="72" fill="#f3b84a"/><circle cx="56" cy="108" r="5" style="fill:var(--ink)"/><circle cx="104" cy="108" r="5" style="fill:var(--ink)"/><path d="M118 52l18-8v22l-18-6z" fill="#f3b84a"/><circle cx="131" cy="55" r="2.2" style="fill:var(--brand)"/>';
+  return s;
+}
+function emptyState(title, text, btn) { return h("div", { class: "card empty" }, emptyArt(), h("h3", {}, title), text ? h("p", { class: "mute" }, text) : null, btn); }
+function loadingState() {
+  if (ST.db === "attente" || ST.db === "cache") return h("p", { class: "mute" }, "Chargement des annonces…");
+  if (ST.db === "lent") return box("warn", "Les annonces ne répondent pas encore", "Vérifiez votre connexion. Ce qui s’affiche peut ne pas être à jour.");
+  if (ST.db === "absent") return box("brand", "Annonces indisponibles ici", "Les demandes et les voyages s’affichent quand Rihla est ouvert depuis claude.ai. Le calculateur et les règles fonctionnent sans.", h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: () => go("calculer") }, "Ouvrir le calculateur")));
+  if (ST.db === "erreur") return box("bad", "Annonces indisponibles pour le moment", "La connexion à la base s’est interrompue. Rouvrez Rihla un peu plus tard.");
+  return null;
+}
+function patch(boxEl, items, key, sig, render) {
+  const old = boxEl._m || new Map(), m = new Map(), els = [];
+  for (const it of items) { const k = key(it), s = sig(it); let r = old.get(k); if (!r || r.s !== s) r = { s, el: render(it) }; m.set(k, r); els.push(r.el); }
+  boxEl._m = m;
+  const cur = [...boxEl.children];
+  if (cur.length !== els.length || cur.some((c, i) => c !== els[i])) boxEl.replaceChildren(...els);
+}
+function setBody(el, ...kids) { el._m = null; el.replaceChildren(...kids.flat().filter(Boolean)); }
+/* La France d’abord ; les autres pays sont en bêta. */
+function paysSelect(id, val, onch, avecMaroc) {
+  return h("select", { id, onchange: onch },
+    avecMaroc ? h("option", { value: "MA", selected: val === "MA" }, PAYS.MA.nom) : null,
+    h("option", { value: "FR", selected: val === "FR" }, PAYS.FR.nom),
+    h("optgroup", { label: "En bêta" }, AUTRES.filter(k => PAYS[k].beta).map(k => h("option", { value: k, selected: k === val }, PAYS[k].nom + " (bêta)"))));
+}
+const betaBadge = x => estBeta(x) ? h("span", { class: "bd warn", title: BETA_TXT }, "Bêta") : null;
+const betaBox = x => estBeta(x) ? box("warn", "Trajet en bêta", BETA_TXT) : null;
+/* un champ de la page est en cours de saisie : ne pas redessiner autour */
+const busy = el => { const a = document.activeElement; return !!(a && el && el.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)); };
+function srcA(s) { return s && /^https:\/\//.test(s[1]) ? h("a", { href: s[1], target: "_blank", rel: "noopener" }, s[0]) : s ? s[0] : null; }
+function villeField(id, label, pays, val, onin, hint) {
+  return h("div", { class: "f" }, h("label", { for: id }, label),
+    h("input", { id, list: id + "-l", autocomplete: "off", autocapitalize: "words", enterkeyhint: "next", placeholder: PAYS[pays].villes[0], value: val, oninput: ev => onin(ev.target.value) }),
+    h("datalist", { id: id + "-l" }, PAYS[pays].villes.map(v => h("option", { value: v }))),
+    hint ? h("p", { class: "hint" }, hint) : null);
+}
+function partageBloc(texte, pfx) {
+  const ta = h("textarea", { id: pfx + "-msg", readonly: true, rows: "7", "aria-label": "Message à partager" }, texte);
+  const copier = async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(texte); ok = true; } catch {}
+    if (!ok) { try { ta.focus(); ta.select(); ok = document.execCommand("copy"); } catch {} }
+    toast(ok ? "Message copié" : "Copie impossible : sélectionnez le texte et copiez-le.", !ok);
+  };
+  return h("div", { class: "share" }, ta, h("div", { class: "btns" },
+    h("button", { type: "button", class: "btn", onclick: copier }, ico("copy"), "Copier"),
+    h("a", { class: "btn pri", href: "https://wa.me/?text=" + encodeURIComponent(texte), target: "_blank", rel: "noopener" }, ico("share"), "Envoyer sur WhatsApp")));
+}
+/* barres horizontales classées : une série, valeur au bout, infobulle au survol et au clavier */
+function barres(rows, opts) {
+  opts = opts || {};
+  const wrap = h("div", { class: "bars" + (opts.une ? " one" : ""), role: "list", "aria-label": opts.titre || "" });
+  const tip = h("div", { class: "tip", role: "tooltip", hidden: true });
+  const max = opts.max || Math.max(...rows.map(r => r.v), 1e-9);
+  const show = (el, r) => {
+    tip.replaceChildren(h("b", {}, r.txt), h("span", {}, r.nom), r.tip ? h("span", { class: "mute", style: "display:block" }, r.tip) : null);
+    tip.hidden = false;
+    const wb = wrap.getBoundingClientRect(), eb = el.getBoundingClientRect();
+    tip.style.top = Math.max(0, eb.top - wb.top - tip.offsetHeight - 6) + "px";
+    tip.style.left = Math.min(Math.max(0, eb.left - wb.left + eb.width * .3), Math.max(0, wb.width - tip.offsetWidth)) + "px";
+  };
+  const hide = () => { tip.hidden = true; };
+  for (const r of rows) {
+    const k = Math.max(0, Math.min(1, r.v / max));
+    const el = h("div", { class: "bar" + (r.em ? " em" : ""), role: "listitem", tabindex: "0", "aria-label": r.nom + " : " + r.txt + (r.tip ? ". " + r.tip : "") },
+      h("span", { class: "nm" }, r.nom),
+      h("span", { class: "tr" }, h("span", { class: "fl", style: "width:calc((100% - 5em) * " + k.toFixed(4) + ")" }), h("span", { class: "vl" }, r.txt)));
+    el.addEventListener("pointerenter", () => show(el, r)); el.addEventListener("pointerleave", hide);
+    el.addEventListener("focus", () => show(el, r)); el.addEventListener("blur", hide);
+    add(wrap, el);
+  }
+  add(wrap, tip);
+  return wrap;
+}
+function tableau(titre, cols, rows) {
+  return h("details", {}, h("summary", {}, "Voir le tableau"),
+    h("table", { class: "tbl" }, h("caption", { class: "vh" }, titre),
+      h("thead", {}, h("tr", {}, cols.map((c, i) => h("th", { scope: "col", class: i ? "n" : "" }, c)))),
+      h("tbody", {}, rows.map(r => h("tr", {}, r.map((x, i) => i ? h("td", { class: "n" }, x) : h("th", { scope: "row" }, x)))))));
+}
+function moments(jours, avecBeta) {
+  const t = today(), lim = addDays(t, jours || 75);
+  return MOMENTS.filter(m => m.fin >= t && m.debut <= lim && (avecBeta || !m.beta)).sort((a, b) => a.debut.localeCompare(b.debut));
+}
+const MOM = id => MOMENTS.find(m => m.id === id);
+function momentTxt(m) { return m.debut <= today() ? m.nom + " jusqu’au " + fcourt(m.fin) : m.nom + (m.approx ? " vers le " : " le ") + fcourt(m.debut); }
+const kpi = (v, l) => h("div", {}, h("b", {}, v), h("span", {}, l));
+function contactPrompt(pfx, why) {
+  if (blocage() || !ST.me.id) return null;
+  const mc = DATA.contacts.get(ST.me.id);
+  if (mc && mc.tel) return null;
+  const c = DRAFT.cp ||= { tel: "" };
+  return h("form", { class: "box warn", onsubmit: async ev => { ev.preventDefault(); await saveContact(c.tel, mc ? mc.ville : ""); } },
+    h("div", { class: "al" }, ico("tel"), h("div", {},
+      h("label", { class: "lab", for: pfx + "-tel" }, "Votre numéro WhatsApp"),
+      h("p", { class: "small" }, why + " Seule l’équipe de Rihla le voit."),
+      h("div", { class: "cp" }, h("input", { id: pfx + "-tel", type: "tel", inputmode: "tel", autocomplete: "tel", placeholder: "+212 6… ou +33 6…", value: c.tel, oninput: ev => { c.tel = ev.target.value; } }), h("button", { type: "submit", class: "btn pri" }, "Enregistrer")))));
+}
+

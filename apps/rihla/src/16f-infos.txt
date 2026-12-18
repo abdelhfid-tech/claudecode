@@ -1,0 +1,55 @@
+/* ---------- vos données et le fonctionnement de Rihla ---------- */
+function openInfos() { openSheet("Vos données et le fonctionnement", () => sheetInfos(), false); }
+function sheetInfos() {
+  const dir = direct(ST.cfg);
+  const sec = (t, ...k) => [h("h3", { style: "margin:16px 0 6px" }, t), ...k];
+  const ul = items => h("ul", { class: "ul" }, items.map(t => h("li", {}, t)));
+  return h("div", {},
+    sec("Le rôle de Rihla",
+      h("p", {}, "Rihla met en relation des personnes qui ont besoin d’un objet et des voyageurs qui font le trajet. Rihla n’achète pas, ne vend pas et ne transporte pas les objets : le voyageur les achète en son nom, neufs, les déclare à la douane et les remet en main propre."),
+      h("p", { class: "small mute", style: "margin-top:6px" }, "Les montants de douane sont des estimations faites à partir des sources officielles ; seule la douane fixe le montant dû.")),
+    sec("Le paiement",
+      h("p", {}, dir
+        ? "Quand vous choisissez un voyageur, vous réglez à Rihla ses frais de service. Rihla ne détient pas d’autre argent : à la remise, vous payez directement au voyageur l’objet, sa récompense et les taxes inscrites sur la quittance de douane."
+        : "Quand vous choisissez un voyageur, vous réglez le total à l’équipe de Rihla. Rihla rembourse ensuite le voyageur sur présentation du ticket et de la quittance, lui verse sa récompense et vous rend l’écart de taxes."),
+      h("p", { class: "small mute", style: "margin-top:6px" }, "Tant que le paiement n’est pas confirmé, vous pouvez retirer votre demande sans frais.")),
+    sec("Qui voit quoi",
+      ul([
+        "Tous les membres : les demandes (objet, villes, prix, récompense, date), les voyages (trajet, date, kilos disponibles), les propositions, les avis, et le nom de votre compte.",
+        "L’équipe de Rihla seulement : votre numéro WhatsApp et votre ville de contact.",
+        "Les deux personnes d’un échange seulement : les étapes, la position partagée et les messages. Ils sont chiffrés de bout en bout sur votre appareil : la base de Rihla ne stocke que des données illisibles.",
+      ])),
+    sec("Combien de temps",
+      ul([
+        "Position : partagée seulement quand vous l’activez, effacée quand vous arrêtez, ignorée après 8 heures.",
+        "Messages : les 60 derniers que vous avez envoyés.",
+        "Demandes, voyages et avis : jusqu’à ce que vous les effaciez.",
+      ])),
+    sec("Vos droits",
+      h("p", {}, "Vous pouvez effacer à tout moment, depuis Moi, toutes vos données de Rihla, sauf pendant un échange en cours. Pour toute question, écrivez à l’équipe de Rihla. Au Maroc, la loi 09-08 protège vos données personnelles ; en Europe, le RGPD.")),
+    sec("Sécurité",
+      ul([
+        "Remettez les objets dans un lieu public, de jour si possible.",
+        "Ne transportez jamais un paquet fermé par quelqu’un d’autre.",
+        "Ne partagez jamais de coordonnées bancaires ni de mot de passe dans les messages.",
+        "Si quelque chose ne va pas, touchez « Signaler un problème » sur l’échange avant de confirmer la réception : l’équipe de Rihla vous contacte.",
+      ])));
+}
+/* Échange en cours : un voyageur choisi, et l’objet pas encore reçu. */
+function echangeEnCours() {
+  if (!ST.me.id) return false;
+  return D.some(d => partieDe(d) && ["choisie", "payee", "achetee", "remise", "lache"].includes(etat(d).k));
+}
+async function effacerMesDonnees() {
+  if (!canAct()) return;
+  if (echangeEnCours()) return toast("Un échange est en cours : terminez-le ou retirez la demande avant d’effacer vos données.", true);
+  for (const id in LV) if (LV[id].watch != null) { navigator.geolocation.clearWatch(LV[id].watch); LV[id].watch = null; LV[id].partage = false; }
+  const cols = ["demandes", "voyages", "offres", "avis", "live", "msg", "cles", "contacts"];
+  const ok = await act(async () => {
+    for (const c of cols) await retry1(() => db.doc(c + "/" + ST.me.id).delete());
+    try { indexedDB.deleteDatabase("rihla-cles"); } catch {}
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith("rihla.")) localStorage.removeItem(k); } catch {}
+    E2E.p = null; E2E.key = null; E2E.kid = ""; E2E.ok = null; E2E.dec.clear(); E2E.der.clear();
+  }, "Vos données de Rihla sont effacées");
+  if (ok) { DRAFT.contact = { tel: "", ville: "", charge: true }; go("demandes", true); }
+}

@@ -1,0 +1,28 @@
+/* ---------- navigation ---------- */
+const TABS = [["demandes", "Demandes", "dem"], ["voyages", "Voyages", "vol"], ["calculer", "Calculer", "calc"], ["regles", "Règles", "regle"], ["moi", "Moi", "moi"]];
+function buildTabs() { $("#tabsin").replaceChildren(...TABS.map(([id, l, i]) => h("button", { type: "button", "data-tab": id, onclick: () => go(id) }, ico(i), h("span", {}, l), id === "moi" ? h("span", { class: "tbn", id: "tb-moi", hidden: true }) : null))); }
+function go(tab, keep) {
+  if (!VIEWS[tab]) tab = "demandes";
+  ST.tab = tab;
+  if (location.hash.slice(1) !== tab) try { history.replaceState(null, "", "#" + tab); } catch {}
+  for (const b of document.querySelectorAll("#tabsin button")) { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
+  const m = $("#main"); m.replaceChildren(); VIEWS[tab].build(m); VIEWS[tab].update?.();
+  if (!keep) window.scrollTo(0, 0);
+  paintNames(); badgeMoi();
+}
+function badgeMoi() {
+  const n = aFaire() + nonLus(), b = $("#tb-moi"); if (!b) return;
+  b.hidden = !n; b.textContent = n > 9 ? "9+" : String(n);
+  const btn = b.parentNode; btn.setAttribute("aria-label", n ? "Moi, " + plur(n, "action", "actions") + " à faire" : "Moi");
+}
+function refresh() {
+  VIEWS[ST.tab].update?.(); refreshSheet(); paintNames(); badgeMoi();
+  if (E2E.ok === null && !E2E.p && ST.db === "ok" && ST.me.id && !blocage() && Date.now() - E2E.failT >= 30e3 && D.some(d => partieDe(d))) ensureKeys().catch(() => {});
+}
+window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (t !== ST.tab && VIEWS[t]) go(t); });
+/* un champ de la page a perdu le focus : redessiner ce qui avait été mis en attente */
+const inField = () => { const a = document.activeElement; return !!(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)); };
+document.addEventListener("focusout", () => setTimeout(() => { if (ST.defer && !inField()) { ST.defer = false; refresh(); } }, 0));
+$("#sh-x").append(ico("x"));
+$("#sh-x").addEventListener("click", () => SH.close());
+

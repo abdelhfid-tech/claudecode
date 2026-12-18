@@ -1,0 +1,92 @@
+/* ---------- règles ---------- */
+function etapes(cfg) {
+  return [
+    "La personne qui demande décrit l’objet, sa ville et une récompense ; Rihla affiche le total, taxes et frais compris, avant de publier.",
+    "Des voyageurs qui font le trajet et passent par sa ville proposent de l’apporter ; elle choisit l’un d’eux.",
+    ...(direct(cfg) ? [
+      "Elle règle à Rihla ses frais de service. Pendant le test, ils se règlent avec l’équipe de Rihla, hors de l’application.",
+      "Le voyageur achète l’objet neuf, garde le ticket et le déclare à l’arrivée.",
+      "Il le remet en main propre dans la ville prévue. Elle lui paie alors l’objet, la récompense entière et les taxes de la quittance, puis confirme la réception dans Rihla.",
+    ] : [
+      "Elle paie Rihla : prix, récompense, frais de service et taxes estimées au plus haut. Pendant le test, le paiement se règle avec l’équipe de Rihla, hors de l’application.",
+      "Le voyageur achète l’objet neuf, garde le ticket et le déclare à l’arrivée.",
+      "Il le remet en main propre dans la ville prévue ; elle confirme la réception dans Rihla.",
+      "Rihla rembourse le voyageur (achat, et taxes sur quittance), lui verse sa récompense moins " + pct(cfg.comVoy) + " de commission, rend l’écart de taxes au demandeur et garde ses frais.",
+    ]),
+    "Après la remise, chacun note l’autre : les notes ne comptent que pour un échange confirmé par Rihla.",
+  ];
+}
+function tarifsCard(cfg) {
+  const rows = [
+    ["Frais de service", fraisTxt(cfg), "Payés par la personne qui demande, affichés avant de publier."],
+    direct(cfg) ? ["Récompense du voyageur", "sans commission", "Payée en entier par la personne qui demande, à la remise, avec l’objet et les taxes."] : ["Commission sur la récompense", pct(cfg.comVoy), "Retenue sur la récompense du voyageur : le gain net est affiché sur chaque demande."],
+    direct(cfg) ? ["Change", "aucune marge", "Rihla ne convertit pas d’argent : les montants dans l’autre monnaie sont indicatifs. " + changeTxt("EUR", "MAD", cfg) + " ; " + changeTxt("USD", "MAD", cfg) + "."] : ["Change", pct(cfg.margeChange) + " de marge", "Quand l’objet est payé dans une autre monnaie que celle du pays d’arrivée. " + changeTxt("EUR", "MAD", cfg) + " ; " + changeTxt("USD", "MAD", cfg) + "."],
+    ["Demande urgente", money(cfg.prixUrgent, "EUR") + " en option", "La demande passe en tête de liste, signalée « Urgent » aux voyageurs."],
+  ];
+  return h("div", { class: "card" }, h("div", { class: "rows" }, rows.map(([t, v, x]) => h("div", { class: "row" }, h("b", {}, t), h("div", { class: "p" }, h("span", { class: "bd brand" }, v)), h("p", {}, x)))),
+    h("p", { class: "small mute", style: "margin-top:10px" }, "Rien d’autre n’est prélevé. Les tarifs d’une transaction sont figés le jour où Rihla confirme " + (direct(cfg) ? "les frais" : "le paiement") + " : un changement ultérieur ne s’y applique pas."));
+}
+const FRANCHISES = {
+  MA: { titre: "En arrivant au Maroc", items: [
+    "Résidents et touristes : 2 000 DH d’achats et de cadeaux sans caractère commercial.",
+    "Marocains résidant à l’étranger : 25 000 DH par an pour des objets sans caractère commercial, une fois par an ; 40 000 DH pour un retour définitif depuis 2026.",
+    "Achat pour quelqu’un ou pour revendre : aucune franchise. Droit d’importation de 2,5 % à 30 % selon l’objet (0 % pour un produit d’origine européenne prouvée et pour la plupart des produits d’origine américaine), taxe parafiscale de 0,25 %, TVA de 20 %.",
+    "Une marchandise commerciale ne se déclare pas oralement : déclaration en détail, parfois par un transitaire.",
+    "Devises : déclaration dès 100 000 DH ; billets marocains limités à 2 000 DH."], src: ["adii", "franchise_ma", "franchise_ma2", "mre", "mre2026", "devises_ma", "a2m"], note: "Montants des franchises relayés par la presse d’après l’ADII : à vérifier sur douane.gov.ma." },
+  ue: { titre: "En arrivant en Europe", items: [
+    "Franchise de 430 € par adulte en avion (300 € par voie terrestre) ; enfants de moins de 15 ans : 150 €, ou 175 € en Belgique et en Allemagne. Même règle dans les sept pays.",
+    "Au-delà, droits et TVA sur la valeur entière de l’objet (la franchise ne se déduit pas). Achats personnels jusqu’à 700 € : droit forfaitaire de 2,5 %.",
+    "Pour quelqu’un contre une récompense : pas de franchise. Droit selon l’objet (0 % pour un produit d’origine marocaine prouvée) et TVA du pays. Déclaration orale possible jusqu’à 1 000 €.",
+    "TVA à l’import : France 20 %, Espagne 21 %, Italie 22 %, Belgique 21 %, Pays-Bas 21 %, Allemagne 19 %, Portugal 23 %. Aliments : de 4 % à 10 % selon le pays (jusqu’à 23 % au Portugal pour certains).",
+    "Viande, lait et produits laitiers venant d’un pays tiers : interdits. Fruits et plantes : certificat phytosanitaire, sauf bananes, ananas, noix de coco, durians et dattes.",
+    "Argent liquide : déclaration obligatoire dès 10 000 €."], src: ["dgddi_franchises", "dgddi_calcul", "a2m_tva", "dgddi_animaux", "dgddi_aliments", "r2122", "dgddi_contrefacon", "a2m_origine", "pays:ES", "pays:IT", "pays:BE", "pays:NL", "pays:DE", "pays:PT"] },
+  us: { titre: "En arrivant aux États-Unis", items: [
+    "Résidents de retour : 800 $ par personne (au moins 48 heures à l’étranger, une fois tous les 30 jours ; sinon 200 $). Visiteurs : 100 $ de cadeaux.",
+    "Exclu de la franchise : un objet acheté pour quelqu’un d’autre, avec ou sans récompense.",
+    "Au-delà de la franchise : 3 % sur les 1 000 $ suivants (4 % selon une page de la CBP : à vérifier), rien pour un produit d’origine marocaine ; ensuite, le tarif normal.",
+    "Produits marocains : sans droit grâce à l’accord de libre-échange, mais surtaxe de 12,5 % (section 301) depuis le 24/07/2026, sauf effets personnels dans les bagages. Elle est contestée en justice : vérifiez avant le vol.",
+    "Pas de TVA ni de taxe de vente à la frontière. Tout aliment se déclare.",
+    "Argent liquide : déclaration (FinCEN 105) au-delà de 10 000 $."], src: ["pays:US", "ecfr_148", "ecfr_148e", "cbp_visiteurs", "cbp_fta", "ustr_301", "usda", "cbp_argent", "a2m_us"] },
+};
+VIEWS.regles = {
+  build(m) {
+    const pillTxt = { ok: "Oui", cond: "Conditions", non: "Non" };
+    const dest = ST.regles;
+    const regles = [
+      ["Tout se déclare", "Un objet acheté pour quelqu’un contre une récompense n’est pas un effet personnel : pas de franchise, pas de couloir vert. Couloir rouge, déclaration, quittance gardée."],
+      ["Jamais de paquet fermé", "N’acceptez rien qu’un autre a emballé. Vous achetez l’objet neuf vous-même, en magasin ou en ligne."],
+      ["Le ticket voyage avec l’objet", "Facture ou ticket sur le dessus de la valise : il fixe la valeur en douane et prouve que l’objet est authentique."],
+      ["Vous répondez de votre valise", "Devant la douane, c’est le voyageur qui répond de ce qu’il transporte. En cas de doute, refusez la demande."],
+      ["Pas de détaxe sur une demande", "Le remboursement de la TVA européenne est réservé aux achats personnels d’un voyageur qui vit hors de l’Union, pas à un objet acheté pour quelqu’un contre une récompense."],
+    ];
+    const F = FRANCHISES[dest];
+    add(m, h("section", { class: "wrap top" },
+      h("h1", {}, "Règles du voyage"),
+      h("p", { class: "lead" }, "Comment fonctionne Rihla, ce qu’on peut transporter et les seuils de douane, pays par pays."),
+      h("h2", {}, "Comment ça marche"),
+      h("div", { class: "card", id: "r-etapes" }),
+      h("h2", { id: "r-tarifs" }, "Tarifs de Rihla"),
+      h("div", { id: "r-tc" }),
+      h("h2", {}, "Les règles de Rihla"),
+      h("div", { class: "list" }, regles.map(([t, x], i) => h("div", { class: "card" }, h("div", { class: "al" }, ico(i === 4 ? "info" : "regle"), h("div", {}, h("h3", { style: "font-size:17px" }, t), h("p", { class: "mute", style: "margin-top:4px" }, x)))))),
+      h("h2", { id: "r-dest" }, "Selon le pays d’arrivée"),
+      h("div", { class: "seg light s3", role: "group", "aria-labelledby": "r-dest", style: "margin-bottom:14px" }, [["MA", "Maroc"], ["ue", "Europe"], ["us", "États-Unis"]].map(([k, l]) =>
+        h("button", { type: "button", "aria-pressed": String(dest === k), onclick: () => { ST.regles = k; LS.set("regles", k); const y = window.scrollY; go("regles", true); window.scrollTo(0, y); } }, l))),
+      dest !== "MA" ? box("warn", "En bêta", BETA_TXT) : null,
+      h("div", { class: "card" }, h("h3", {}, F.titre), h("ul", { class: "ul" }, F.items.map(t => h("li", {}, t))), F.note ? h("p", { class: "small mute", style: "margin-top:8px" }, F.note) : null, h("p", { class: "src", style: "margin-top:8px" }, sources(F.src), ".")),
+      h("h2", {}, "Ce qu’on peut transporter " + DEST[dest]),
+      h("div", { class: "card" }, h("div", { class: "rows" }, REGLES.map(r => { const niv = r[dest]; const tx = r["t" + dest] || r.t; return h("div", { class: "row" }, h("b", {}, r.nom), h("div", { class: "p" }, h("span", { class: "pill " + niv }, pillTxt[niv])), tx ? h("p", {}, tx) : null); }))),
+      box("brand", "Territoires couverts", "La France et le Maroc. En bêta : l’Espagne, l’Italie, la Belgique, les Pays-Bas, l’Allemagne, le Portugal et les États-Unis. " + HORS_TXT),
+      h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: () => openChiffres() }, ico("chart"), "Le marché en chiffres"), h("button", { type: "button", class: "btn", onclick: () => openInfos() }, ico("info"), "Vos données et le fonctionnement")),
+      h("p", { class: "src", style: "margin-top:14px" }, "Rihla donne des estimations à partir des sources officielles ; seule la douane fixe le montant dû. Vérifiez avant chaque voyage.")));
+  },
+  /* les tarifs arrivent de la base après le premier affichage */
+  update() {
+    const t = $("#r-tc"), k = JSON.stringify(ST.cfg);
+    if (!t || t._k === k) return;
+    t._k = k;
+    setBody(t, tarifsCard(ST.cfg));
+    setBody($("#r-etapes"), h("ol", { class: "steps" }, etapes(ST.cfg).map(s => h("li", {}, s))));
+  },
+};
+

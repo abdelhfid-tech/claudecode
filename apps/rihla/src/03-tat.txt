@@ -1,0 +1,31 @@
+/* ---------- état ---------- */
+const okPays = v => AUTRES.includes(v);
+const ST = {
+  tab: "demandes",
+  role: LS.get("role", "demandeur") === "voyageur" ? "voyageur" : "demandeur",
+  pays: okPays(LS.get("pays", "FR")) ? LS.get("pays", "FR") : "FR",
+  f: Object.assign({ sens: "tout", pays: "", ville: "", tri: "avant" }, LS.get("f", {})),
+  fi: { sens: "tout", pays: "" },
+  calc: Object.assign({ de: "FR", vers: "MA", cat: "telephone", prix: "", qte: "1", origine: "autre", usage: "tiers", statut: "resident", rec: "" }, LS.get("calc", {})),
+  regles: ["MA", "ue", "us"].includes(LS.get("regles", "MA")) ? LS.get("regles", "MA") : "MA",
+  db: "attente", ro: false, userPret: false,
+  me: { id: null, isOwner: false, canEdit: false },
+  cfg: { ...DEF, lien: "" },
+  defer: false,
+  sheet: null, sheetDirty: false,
+};
+if (ST.f.pays && !okPays(ST.f.pays)) ST.f.pays = "";
+if (typeof ST.f.ville !== "string") ST.f.ville = "";
+if (!["tout", "vers", "depuis"].includes(ST.f.sens)) ST.f.sens = "tout";
+if (!["avant", "rec", "kg", "recent"].includes(ST.f.tri)) ST.f.tri = "avant";
+for (const k of ["de", "vers", "cat", "prix", "qte", "origine", "usage", "statut", "rec"]) if (typeof ST.calc[k] !== "string") ST.calc[k] = "";
+const DATA = { demandes: new Map(), voyages: new Map(), offres: new Map(), suivi: new Map(), contacts: new Map(), idees: new Map(), avis: new Map(), cles: new Map(), live: new Map(), msg: new Map() };
+/* Notes par membre, recalculées à chaque changement : uid → { sum, n, dist[1..5], list, fins } */
+let NOTES = new Map();
+let D = [], V = [], O = [];
+const BY = { d: new Map(), v: new Map(), o: new Map() };
+const DRAFT = Object.create(null);
+let db = null, usr = null;
+const NAMES = new Map();
+function setPays(p) { if (okPays(p)) { ST.pays = p; LS.set("pays", p); } }
+

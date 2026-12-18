@@ -1,0 +1,74 @@
+/* ---------- base partagée ---------- */
+let reqFrame = 0;
+function changed() { rebuild(); if (!reqFrame) reqFrame = requestAnimationFrame(() => { reqFrame = 0; refresh(); }); }
+function startDb() {
+  if (!db) { ST.db = "absent"; refresh(); return; }
+  ST.db = "attente"; refresh();
+  const slow = setTimeout(() => { if (ST.db === "attente" || ST.db === "cache") { ST.db = "lent"; refresh(); } }, 10000);
+  const fail = e => { clearTimeout(slow); ST.db = "erreur"; changed(); };
+  const perUser = (col, clean) => db.collection(col).onSnapshot(s => {
+    const m = new Map();
+    for (const d of s.docs) { const v = d.data(); const its = v && Array.isArray(v.items) ? v.items.map(clean).filter(Boolean) : []; if (ouid(d.id)) m.set(d.id, its); }
+    DATA[col] = m;
+    if (col === "demandes") { if (!s.metadata.fromCache) { clearTimeout(slow); ST.db = "ok"; } else if (ST.db === "attente") ST.db = "cache"; }
+    changed();
+  }, fail);
+  perUser("demandes", cDem); perUser("voyages", cVoy); perUser("offres", cOff); perUser("avis", cAvis); perUser("live", cLive); perUser("msg", cMsg);
+  db.collection("cles").onSnapshot(s => { const m = new Map(); for (const d of s.docs) { const k = cCles(d.data()); if (k.length && ouid(d.id)) m.set(d.id, k); } DATA.cles = m; changed(); }, () => {});
+  db.collection("suivi").onSnapshot(s => { const m = new Map(); for (const d of s.docs) { const c = cSuivi(d.data()); if (c && oid(d.id)) m.set(d.id, c); } DATA.suivi = m; changed(); }, () => {});
+  db.doc("config/app").onSnapshot(s => { ST.cfg = cCfg(s.exists ? s.data() : {}); changed(); }, () => {});
+  db.collection("contacts").onSnapshot(s => { const m = new Map(); for (const d of s.docs) { const c = cContact(d.data()); if (c && ouid(d.id)) m.set(d.id, c); } DATA.contacts = m; changed(); }, () => {});
+  db.collection("idees").onSnapshot(s => { const m = new Map(); for (const d of s.docs) { const c = cIdee(d.data(), d.id); if (c) m.set(c.id, c); } DATA.idees = m; changed(); }, () => {});
+}
+const queues = new Map();
+function enqueue(key, fn) { const prev = queues.get(key) || Promise.resolve(); const p = prev.then(() => fn()); queues.set(key, p.catch(() => {})); return p; }
+async function retry1(fn) { try { return await fn(); } catch (e) { if (e && e.code === "unavailable") { await new Promise(r => setTimeout(r, 400 + Math.random() * 600)); return fn(); } throw e; } }
+function blocage() {
+  if (!db) return ST.db === "attente" ? "attente" : "absent";
+  if (ST.userPret && !ST.me.id) return "inconnu";
+  if (ST.ro) return "lecture";
+  return "";
+}
+const BLOC_TXT = { __proto__: null,
+  attente: "Connexion à Rihla en cours : réessayez dans un instant.",
+  absent: "Les annonces ne sont pas disponibles ici : ouvrez Rihla depuis claude.ai, connecté à votre compte.",
+  inconnu: "Votre compte n’est pas reconnu sur cette page : impossible d’enregistrer.",
+  lecture: "Votre accès est en lecture seule : demandez à l’administrateur de Rihla l’accès Contributeur pour publier.",
+};
+function canAct() { const b = blocage(); if (b || !ST.me.id) { toast(BLOC_TXT[b || "attente"], true); return false; } return true; }
+function editItems(col, uid, fn) {
+  const ref = db.doc(col + "/" + uid);
+  return enqueue(ref.path, () => retry1(async () => {
+    const s = await ref.get();
+    if (s.metadata && s.metadata.fromCache) throw { code: "unavailable" };
+    const v = s.exists ? s.data() : null;
+    const cur = v && Array.isArray(v.items) ? JSON.parse(JSON.stringify(v.items)) : [];
+    const next = fn(cur);
+    if (!next) return;
+    await ref.set({ items: next, maj: Date.now() });
+  }));
+}
+function writeErr(e) {
+  const c = e && e.code;
+  if (c === "invalid_argument") { ST.ro = true; toast("Enregistrement refusé : votre accès ne permet pas d’écrire ici.", true); refresh(); }
+  else if (c === "quota_exceeded") toast("Votre liste est pleine : retirez d’anciennes annonces.", true);
+  else if (c === "nokey") toast("L’autre personne n’a pas encore ouvert Rihla depuis votre échange : réessayez plus tard.", true);
+  else toast("L’enregistrement n’a pas abouti. Réessayez dans un instant.", true);
+}
+async function act(fn, ok) { if (!canAct()) return false; try { await fn(); if (ok) toast(ok); return true; } catch (e) { writeErr(e); return false; } }
+const upd = (id, patch) => items => { const i = items.findIndex(x => x && x.id === id); if (i < 0) return null; items[i] = { ...items[i], ...patch, maj: Date.now() }; return items; };
+const MAXI = 60;
+function pushItem(item) { return items => { if (items.length >= MAXI) { const j = items.findIndex(x => x && ["retiree", "recue", "annule"].includes(x.statut)); if (j >= 0) items.splice(j, 1); else throw { code: "quota_exceeded" }; } items.push(item); return items; }; }
+async function setSuivi(id, patch) {
+  const ref = db.doc("suivi/" + id);
+  return act(() => enqueue(ref.path, () => retry1(async () => { const s = await ref.get(); const cur = cSuivi(s.exists ? s.data() : {}) || {}; await ref.set({ ...cur, ...patch, maj: Date.now() }); })), "Suivi mis à jour");
+}
+function saveIdee(id, data, ok) { return act(() => retry1(() => db.doc("idees/" + id).set({ ...data, maj: Date.now() })), ok || "Idée enregistrée"); }
+function majIdee(id, patch, ok) { return act(() => retry1(() => db.doc("idees/" + id).update({ ...patch, maj: Date.now() })), ok || "Idée mise à jour"); }
+function delIdee(id) { return act(() => retry1(() => db.doc("idees/" + id).delete()), "Idée supprimée"); }
+async function saveContact(tel, ville) {
+  tel = String(tel || "").replace(/[^\d+ ]/g, "").trim();
+  if (tel && tel.replace(/\D/g, "").length < 8) { toast("Ce numéro semble incomplet.", true); return false; }
+  return act(() => retry1(() => db.doc("contacts/" + ST.me.id).set({ tel, ville: String(ville || "").trim().slice(0, 40), maj: Date.now() })), "Contact enregistré");
+}
+
