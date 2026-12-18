@@ -25,7 +25,7 @@ export const ZONES = [
   { id: 'genoux', nom: 'Genoux', detail: 'jupes et robes sous le genou' },
   { id: 'jambes', nom: 'Jambes', detail: 'jupes et robes longues, ou pantalon' },
   { id: 'jupes', nom: 'Jupes et robes seulement', detail: 'pas de pantalon' },
-  { id: 'formes', nom: 'Silhouette', detail: 'coupes amples, haut long sur pantalon' },
+  { id: 'formes', nom: 'Pas de coupe moulante', detail: 'coupes amples, haut long sur pantalon' },
 ];
 export const ZONES_NIVEAU = {
   couvrant: ['coudes', 'epaules', 'decollete', 'genoux'],

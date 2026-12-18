@@ -8,7 +8,7 @@
 
 import { PROFILS, COUVERTURES, OCCASIONS, ZONES, ZONES_NIVEAU, zonesDe } from './regles.js';
 import { NUANCIER, couleurDepuisTexte } from './couleurs.js';
-import { SAISONS, saisonDepuisTexte, destinationConnue } from './contexte.js';
+import { SAISONS, saisonDepuisTexte, destinationConnue, COUPES } from './contexte.js';
 
 const CATEGORIES = ['robe', 'haut', 'bas', 'gilet', 'manteau', 'kimono', 'accessoire', 'chaussures', 'ensemble', 'maillot'];
 
@@ -23,10 +23,11 @@ export const SCHEMA = {
     reglages: {
       type: 'object',
       additionalProperties: false,
-      required: ['profil', 'couverture', 'zones', 'budget', 'occasion', 'couleurs_souhaitees', 'couleurs_evitees', 'etat', 'delai_max_jours', 'taille_fr', 'hauteur_cm', 'pieces_exclues', 'pieces_possedees', 'saison', 'metal', 'foulard', 'confort', 'entretien_facile'],
+      required: ['profil', 'couverture', 'zones', 'coupes', 'budget', 'occasion', 'couleurs_souhaitees', 'couleurs_evitees', 'etat', 'delai_max_jours', 'taille_fr', 'hauteur_cm', 'pieces_exclues', 'pieces_possedees', 'saison', 'metal', 'foulard', 'confort', 'entretien_facile'],
       properties: {
         profil: { type: 'string', enum: ['', ...PROFILS.map(p => p.id)] },
         couverture: { type: 'string', enum: ['', ...COUVERTURES.map(c => c.id)] },
+        coupes: { type: 'array', items: { type: 'string', enum: COUPES.map(c => c.id) }, description: 'Seulement si elle dit elle-même être enceinte (grossesse) ou allaiter (allaitement) ; vide sinon. Ne pose jamais la question.' },
         zones: { type: 'array', items: { type: 'string', enum: ZONES.map(z => z.id) }, description: 'Ce qu\'elle dit vouloir couvrir (« je ne montre pas mes bras » → bras ; « coudes couverts » → coudes ; « que des jupes » → jupes) ; vide sinon.' },
         budget: { type: 'number', description: 'Budget maximum de la tenue en euros, 0 si non précisé.' },
         occasion: { type: 'string', enum: ['', ...OCCASIONS.map(o => o.id)] },
@@ -82,7 +83,9 @@ Ce que tu fais :
 - Neuf ou occasion : etat vaut neuf, occasion (seconde main, vintage) ou tous.
 - Livraison : si la personne a une échéance (« pour samedi », « vite », « demain »), donne delai_max_jours en jours ouvrés à partir d'aujourd'hui (${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}). L'app ne garde alors que les pièces livrées à temps et compte les frais de port dans le budget.
 - Ne change que ce que la demande précise ; laisse vide ou à 0 le reste.
-- Ta réponse explique en une à trois phrases ce que tu as compris et donne un conseil d'accord de couleurs (camaïeu, neutres et une couleur, règle 60/30/10…).
+- Ta réponse explique en une à trois phrases ce que tu as compris et donne un conseil adapté à l'occasion (sobriété et tons sombres pour des obsèques, lumière pour une cérémonie, praticité pour le travail, légèreté en voyage). Pas de « couleur forte » si la palette est sombre ou le profil sobre.
+- Quand tu règles des zones, écris « je couvre tes bras », « tes épaules et tes genoux ».
+- Si elle dit elle-même être enceinte ou allaiter, remplis coupes et dis-lui qu'elle peut les décocher dans son profil.
 
 Limites :
 - Tu ne parles que de mode, de couleurs, de tailles et d'achats de vêtements. Pour tout autre sujet, mets hors_sujet à true et ramène poliment la conversation vers les tenues.
@@ -99,6 +102,25 @@ Réglages actuels : profil ${prefs.profil}, couverture ${prefs.couverture}${pref
 const ASSOUPLIR = /couvrant,? (?:ça|ca|cela) (?:suffit|ira|va)|couvrant suffit|moins couvran|un peu moins|manches? (?:3\/4|trois[- ]quarts?)|sous le genou[^.]{0,8}(?:ça|ca) (?:va|me va|suffit)|pas besoin de tr[eè]s couvrant|juste couvrant|pas forcément tr[eè]s couvrant/;
 const RANG_COUV = { carte: -1, couvrant: 0, 'tres-couvrant': 1 };
 const NOM_ZONE = id => ZONES.find(z => z.id === id)?.nom.toLowerCase();
+// « je couvre tes bras, tes épaules et tes genoux »
+const TES_ZONES = { bras: 'tes bras', coudes: 'tes coudes', epaules: 'tes épaules', decollete: 'ton décolleté', genoux: 'tes genoux', jambes: 'tes jambes', jupes: 'des jupes et des robes seulement', formes: 'sans coupe moulante' };
+export const zonesEnPhrase = zones => { const l = zones.map(z => TES_ZONES[z]).filter(Boolean); return l.length > 1 ? `${l.slice(0, -1).join(', ')} et ${l.at(-1)}` : l[0] ?? ''; };
+// Conseil selon l'occasion et la palette, plutôt qu'une phrase unique.
+export function conseilOccasion(occasion, { profil = '', sombre = false } = {}) {
+  const c = {
+    obseques: 'Reste sur une seule teinte sombre, des matières mates et des lignes simples : la sobriété fait l\'élégance.',
+    ceremonie: 'Une matière qui accroche la lumière (satin, crêpe) et un accessoire doré ou argenté suffisent à faire la différence.',
+    soiree: 'Une pièce habillée avec une autre plus simple : chic sans en faire trop.',
+    famille: 'Une couleur gaie et des matières confortables pour être à l\'aise toute la journée.',
+    travail: 'Des pièces qui se repassent peu et se combinent entre elles : tu gagnes du temps chaque matin.',
+    entretien: 'Des tons neutres et une coupe nette : on retient ce que tu dis, pas ta tenue.',
+    vacances: 'Des matières légères qui sèchent vite et une couche fine pour le soir.',
+    sport: 'Des matières respirantes et une coupe qui laisse bouger.',
+    piscine: 'Un tissu qui sèche vite et une couche légère pour la sortie de bain.',
+  }[occasion];
+  if (c) return c;
+  return sombre || profil === 'sobre' ? 'Un camaïeu de neutres, et une seule matière qui change, suffit à donner du relief.' : 'Pour un rendu élégant, garde une couleur forte et entoure-la de neutres.';
+}
 
 export function appliquer(prefs, r, texte = '') {
   const g = r.reglages ?? {};
@@ -113,6 +135,8 @@ export function appliquer(prefs, r, texte = '') {
   }
   // Un niveau nommé (« un peu moins couvrant ») l'emporte quand les zones dites en font partie.
   const zones = (g.zones ?? []).filter(z => ZONES.some(x => x.id === z) && !(ZONES_NIVEAU[g.couverture] ?? []).includes(z));
+  const coupes = (g.coupes ?? []).filter(c => COUPES.some(x => x.id === c) && !(p.coupes ?? []).includes(c));
+  if (coupes.length) { p.coupes = [...(p.coupes ?? []), ...coupes]; changements.push(`coupes ${coupes.join(' et ')} (à décocher dans ton profil si besoin)`); }
   if (zones.length) {
     // Au niveau de base, ce qu'elle nomme définit sa couverture ; au-delà, on ajoute sans jamais retirer.
     const actuelles = zonesDe(p);
@@ -281,6 +305,7 @@ export function interpreterLocalement(texte) {
   const souhaitees = couleurs.filter(n => !evitees.includes(n) && !couleurs.some(m => m !== n && m.includes(n)));
   const reglages = {
     profil: premier(t, MOTS.profil), couverture: premier(t, MOTS.couverture), zones: zonesDepuisTexte(t), budget,
+    coupes: [/enceinte|grossesse|future maman/.test(t) && 'grossesse', /j'allaite|allaitement|allaiter|j'allaiterai/.test(t) && 'allaitement'].filter(Boolean),
     occasion: premier(t, MOTS.occasion), couleurs_souhaitees: souhaitees, couleurs_evitees: evitees,
     etat: /occasion|seconde main|vintage|friperie/.test(t) ? 'occasion' : /\bneu(?:f|ve)s?\b/.test(t) ? 'neuf' : '',
     delai_max_jours: delaiDepuisTexte(t),
@@ -336,7 +361,9 @@ export function interpreterLocalement(texte) {
     };
   }
   const horsSujet = HORS_SUJET.test(t) && !compris;
-  const zonesDites = reglages.zones.map(NOM_ZONE).join(', ');
+  const zonesDites = zonesEnPhrase(reglages.zones);
+  const coupesDites = reglages.coupes.length ? ` J'ai coché les coupes ${reglages.coupes.join(' et ')} ; tu peux les décocher dans ton profil.` : '';
+  const sombre = reglages.couleurs_souhaitees.length > 0 && reglages.couleurs_souhaitees.every(n => /noir|marine|nuit|anthracite|gris|chocolat|bordeaux/.test(n));
   return {
     hors_sujet: horsSujet,
     reglages,
@@ -344,11 +371,11 @@ export function interpreterLocalement(texte) {
     reponse: horsSujet
       ? 'Je suis là pour les tenues : dis-moi l\'occasion, ton budget ou les couleurs que tu aimes, et je te compose quelque chose.'
       : zonesDites && !voyage
-        ? `C'est noté : je couvre ${zonesDites}, sans rien t'imposer de plus que ce que tu as déjà choisi. Tu retrouves ces cases dans ton profil.`
+        ? `C'est noté : je couvre ${zonesDites}, sans rien t'imposer de plus que ce que tu as déjà choisi. Tu retrouves ces cases dans ton profil. ${conseilOccasion(reglages.occasion, { profil: reglages.profil, sombre })}${coupesDites}`
       : voyage
-        ? `Je compose des tenues pour ${destinationConnue(t) ? `le climat sur place (${{ ete: 'chaud', hiver: 'froid', printemps: 'doux', automne: 'doux' }[reglages.saison]})` : { ete: 'l\'été', hiver: 'l\'hiver', printemps: 'le printemps', automne: 'l\'automne' }[reglages.saison]} : matières adaptées et couches selon la météo.${zonesDites ? ` Je couvre : ${zonesDites}.` : ''}`
+        ? `Je compose des tenues pour ${destinationConnue(t) ? `le climat sur place (${{ ete: 'chaud', hiver: 'froid', printemps: 'doux', automne: 'doux' }[reglages.saison]})` : { ete: 'l\'été', hiver: 'l\'hiver', printemps: 'le printemps', automne: 'l\'automne' }[reglages.saison]} : matières adaptées et couches selon la météo.${zonesDites ? ` Je couvre ${zonesDites}.` : ''}${coupesDites}`
       : compris
-        ? 'Voilà ce que je te propose avec ces critères. Pour un rendu élégant, garde une couleur forte et entoure-la de neutres.'
+        ? `Voilà ce que je te propose avec ces critères. ${conseilOccasion(reglages.occasion, { profil: reglages.profil, sombre })}${coupesDites}`
         : 'Dis-m\'en un peu plus : pour quelle occasion, avec quel budget, et quelles couleurs aimes-tu porter ?',
   };
 }

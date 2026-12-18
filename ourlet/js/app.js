@@ -383,7 +383,10 @@ function vueProfil() {
     <fieldset><legend>${premiere ? '2. ' : ''}Niveau de couverture</legend><div class="choix">
       ${COUVERTURES.map(x => `<label><input type="radio" name="couverture" id="couv-${x.id}" value="${x.id}" ${p.couverture === x.id ? 'checked' : ''}><strong>${x.nom}</strong><span>${x.detail}</span></label>`).join('')}
     </div>
-    <p class="demo">Ce que tu couvres (les niveaux cochent plusieurs cases, tu peux en changer) :</p>
+    <details class="detail-couv"><summary class="lien">voir le détail</summary>
+      ${Object.entries(ZONES_NIVEAU).map(([n, z]) => `<p class="demo">${esc(COUVERTURES.find(c => c.id === n).nom)} : ${esc(z.map(x => ZONES.find(y => y.id === x).nom.toLowerCase()).join(', '))}</p>`).join('')}
+    </details>
+    <p class="demo zones-aide">Coche ce que tu préfères couvrir :</p>
     <div class="puces zones" role="group" aria-label="Ce que tu couvres">${ZONES.map(z => `<label class="puce"><input type="checkbox" name="zone" value="${z.id}" ${zonesDe(p).includes(z.id) ? 'checked' : ''}> ${z.nom}</label>`).join('')}</div>
     </fieldset>
     <fieldset><legend>${premiere ? '3. ' : ''}Budget par tenue : <span id="budget-val">${euros(p.budget)}</span></legend>

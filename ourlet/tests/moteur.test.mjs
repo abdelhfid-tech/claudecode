@@ -535,3 +535,16 @@ test('tour A : couverture à la carte, préférence sans réconfort, occasions, 
   // Pudique : une zone dite n'enlève rien au très couvrant.
   assert.equal(dire(P({ profil: 'pudique', couverture: 'tres-couvrant' }), 'je ne montre pas mes jambes').prefs.couverture, 'tres-couvrant');
 });
+
+test('tour B : grossesse dite, conseil selon l\'occasion, « tes bras »', async () => {
+  const { interpreterLocalement: i, appliquer: a } = await import('../js/styliste.js');
+  const { PREFS_DEFAUT } = await import('../js/stockage.js');
+  const P = o => ({ ...structuredClone(PREFS_DEFAUT), ...o });
+  const dire = (base, q) => { const r = i(q); return { r, ...a(base, r, q) }; };
+  const ju = dire(P(), 'je suis enceinte de 5 mois, invitée à un baptême en juin');
+  assert.ok(ju.prefs.coupes.includes('grossesse')); assert.match(ju.r.reponse, /décocher/);
+  const mo = dire(P(), 'un enterrement vendredi, une tenue noire et sobre');
+  assert.doesNotMatch(mo.r.reponse, /couleur forte/); assert.match(mo.r.reponse, /sobriété/);
+  assert.match(dire(P(), 'Inde en mars, couvrir épaules et genoux').r.reponse, /tes épaules et tes genoux/);
+  assert.match(dire(P(), 'je n\'aime pas montrer mes bras').r.reponse, /je couvre tes bras/);
+});

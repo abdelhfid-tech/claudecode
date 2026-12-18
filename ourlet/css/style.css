@@ -189,3 +189,6 @@ details.pli[open] { display: flex; flex-direction: column; gap: 18px }
 :root[data-decor=lin] .badge.occasion { background: var(--encre); color: var(--fond) }
 .zones .puce { display: inline-flex; align-items: center; gap: 6px; cursor: pointer }
 .zones .puce:has(input:checked) { background: var(--prune); color: #fff; border-color: var(--prune) }
+.formulaire fieldset:has(#couv-carte:not(:checked)) :is(.zones, .zones-aide) { display: none }
+.formulaire fieldset:has(#couv-carte:checked) .detail-couv { display: none }
+.detail-couv summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; list-style: none }
