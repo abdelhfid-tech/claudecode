@@ -7,7 +7,7 @@ const ST = {
   f: Object.assign({ sens: "tout", pays: "", ville: "", tri: "avant" }, LS.get("f", {})),
   fi: { sens: "tout", pays: "" },
   calc: Object.assign({ de: "FR", vers: "MA", cat: "telephone", prix: "", qte: "1", origine: "autre", usage: "tiers", statut: "resident", rec: "" }, LS.get("calc", {})),
-  regles: ["MA", "ue", "us"].includes(LS.get("regles", "MA")) ? LS.get("regles", "MA") : "MA",
+  regles: ["MA", "ue", "us", "afr"].includes(LS.get("regles", "MA")) ? LS.get("regles", "MA") : "MA",
   db: "attente", ro: false, userPret: false,
   me: { id: null, isOwner: false, canEdit: false },
   cfg: { ...DEF, lien: "" },

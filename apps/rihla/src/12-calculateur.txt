@@ -9,6 +9,7 @@ function radioGroup(name, opts, val, onch) {
 }
 function lignes(e) { return h("div", { class: "lines" }, e.lignes.map(l => h("div", { class: "ln" }, h("span", {}, l.lab, h("small", {}, l.det)), h("span", { class: "v" }, moneyR(l.r, e.cur))))); }
 function origOpts(de, vers) {
+  if ((PAYS[de] || {}).zone === "afr" || (PAYS[vers] || {}).zone === "afr") return [["autre", "Sans préférence d’origine", "Bêta : Rihla n’applique pas d’accord commercial sur ce trajet"]];
   if (vers === "MA") return de === "US"
     ? [["autre", "Fabriqué hors des États-Unis", "Chine, Vietnam, Mexique… : le cas le plus courant"], ["pref", "Fabriqué aux États-Unis", "Accord de libre-échange : plus de 95 % des produits sans droit"]]
     : [["autre", "Fabriqué hors de l’Union", "Chine, Vietnam, Turquie… : le cas le plus courant"], ["pref", "Fabriqué dans l’Union, origine prouvée", "Déclaration d’origine du vendeur sur la facture"]];
@@ -25,7 +26,7 @@ VIEWS.calculer = {
   build(m) {
     const q = ST.calc;
     if (!PAYS[q.de] || !PAYS[q.vers] || !okRoute(q.de, q.vers)) Object.assign(q, { de: ST.pays, vers: "MA" });
-    if (!CAT[q.cat] || CAT[q.cat].s !== sensOf(q.de, q.vers)) q.cat = catsFor(q.de, q.vers)[0].id;
+    if (!catOk(q.cat, q.de, q.vers)) q.cat = catsFor(q.de, q.vers)[0].id;
     if (!["perso", "tiers", "lot"].includes(q.usage)) q.usage = "tiers";
     const save = () => { LS.set("calc", q); VIEWS.calculer.update(); };
     const rebuildForm = () => { LS.set("calc", q); const mm = $("#main"); mm.replaceChildren(); VIEWS.calculer.build(mm); VIEWS.calculer.update(); };
@@ -33,7 +34,7 @@ VIEWS.calculer = {
     if (so && !so.some(x => x[0] === q.statut)) q.statut = so[0][0];
     const usageOpts = [["perso", "Pour moi ou en cadeau", "Franchise possible, sans caractère commercial"], ["tiers", "Pour quelqu’un, contre une récompense", "Le cas des demandes Rihla : tout se déclare"], ["lot", "Un lot à revendre", "Marchandise commerciale"]];
     const deSel = paysSelect("c-de", q.de, ev => { const v = ev.target.value; if (v === "MA") { q.de = "MA"; q.vers = ST.pays; q.origine = "pref"; } else { setPays(v); q.de = v; q.vers = "MA"; q.origine = "autre"; } q.cat = catsFor(q.de, q.vers)[0].id; rebuildForm(); }, true);
-    const versSel = q.de === "MA" ? paysSelect("c-vers", q.vers, ev => { setPays(ev.target.value); q.vers = ev.target.value; if (!CAT[q.cat] || CAT[q.cat].s !== "depuis") q.cat = catsFor(q.de, q.vers)[0].id; rebuildForm(); }) : h("select", { id: "c-vers", disabled: true }, h("option", {}, PAYS.MA.nom));
+    const versSel = q.de === "MA" ? paysSelect("c-vers", q.vers, ev => { setPays(ev.target.value); q.vers = ev.target.value; if (!catOk(q.cat, q.de, q.vers)) q.cat = catsFor(q.de, q.vers)[0].id; rebuildForm(); }) : h("select", { id: "c-vers", disabled: true }, h("option", {}, PAYS.MA.nom));
     add(m, h("section", { class: "wrap wide top" },
       h("h1", {}, "Calculer les taxes"),
       h("p", { class: "lead" }, "Droits de douane, TVA et franchises à l’arrivée, avant d’acheter. Taux officiels relevés le 17/12/2026."),
@@ -45,9 +46,9 @@ VIEWS.calculer = {
             h("div", { class: "f" }, h("label", { for: "c-vers" }, "Arrivée"), versSel)),
           h("div", { class: "f" }, h("label", { for: "c-cat" }, "Objet"), catSelect("c-cat", q.de, q.vers, q.cat, ev => { q.cat = ev.target.value; save(); })),
           h("div", { class: "g2" },
-            h("div", { class: "f" }, h("label", { for: "c-prix" }, "Prix payé (pièce)"), h("div", { class: "sfx" }, h("input", { id: "c-prix", inputmode: "decimal", autocomplete: "off", placeholder: q.de === "MA" ? "800" : "120", value: q.prix, oninput: ev => { q.prix = ev.target.value; save(); } }), h("span", {}, SYM[A.dev]))),
+            h("div", { class: "f" }, h("label", { for: "c-prix" }, "Prix payé (pièce)"), h("div", { class: "sfx" }, h("input", { id: "c-prix", inputmode: "decimal", autocomplete: "off", placeholder: q.de === "MA" ? "800" : A.zone === "afr" ? String(Math.round(conv(120, "EUR", A.dev) / PAS[A.dev]) * PAS[A.dev]) : "120", value: q.prix, oninput: ev => { q.prix = ev.target.value; save(); } }), h("span", {}, SYM[A.dev]))),
             h("div", { class: "f" }, h("label", { for: "c-qte" }, "Quantité"), h("input", { id: "c-qte", inputmode: "numeric", value: q.qte, oninput: ev => { q.qte = ev.target.value; save(); } }))),
-          h("div", { class: "f" }, h("span", { class: "lab" }, "Origine"), radioGroup("c-o", origOpts(q.de, q.vers), q.origine, v => { q.origine = v; save(); })),
+          origOpts(q.de, q.vers).length > 1 ? h("div", { class: "f" }, h("span", { class: "lab" }, "Origine"), radioGroup("c-o", origOpts(q.de, q.vers), q.origine, v => { q.origine = v; save(); })) : null,
           h("div", { class: "f" }, h("span", { class: "lab" }, "C’est pour"), radioGroup("c-u", usageOpts, q.usage, v => { q.usage = v; save(); })),
           so ? h("div", { class: "f", id: "c-st-f" }, h("span", { class: "lab" }, "Vous êtes"), radioGroup("c-st", so, q.statut, v => { q.statut = v; save(); })) : null,
           h("div", { class: "f", id: "c-rec-f" }, h("label", { for: "c-rec" }, "Récompense du voyageur"), h("div", { class: "sfx" }, h("input", { id: "c-rec", inputmode: "decimal", autocomplete: "off", value: q.rec, oninput: ev => { q.rec = ev.target.value; save(); } }), h("span", {}, SYM[A.dev])), h("p", { class: "hint", id: "c-rec-h" }))),
@@ -67,7 +68,7 @@ VIEWS.calculer = {
       setBody(st, h("span", {}, "Indiquez un prix"), h("a", { href: "#c-res" }, "Détail"));
       return;
     }
-    const kids = [h("p", { class: "k" }, "À payer à l’arrivée " + (q.vers === "MA" ? "au Maroc" : q.vers === "US" ? "aux États-Unis" : "en " + B.nom))];
+    const kids = [h("p", { class: "k" }, "À payer à l’arrivée " + B.en)];
     const fx = B.dev !== A.dev ? " (" + money(e.valA, A.dev) + " ; " + changeTxt(A.dev, B.dev, ST.cfg) + ")" : "";
     if (e.franchise) kids.push(h("div", { class: "big", style: "color:var(--ok)" }, money(0, e.cur)), box("ok", "Couloir vert", e.franchise));
     else kids.push(h("div", { class: "big" }, moneyR(e.tot, e.cur)), h("p", { class: "mute small" }, "sur une valeur de ", money(e.val, e.cur), fx), lignes(e));

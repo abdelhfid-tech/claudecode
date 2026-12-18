@@ -38,7 +38,7 @@ function openNewDemande(pre) {
 }
 function formDemande(f) {
   if (!PAYS[f.de] || !PAYS[f.vers] || !okRoute(f.de, f.vers)) { f.de = ST.pays; f.vers = "MA"; }
-  if (f.cat && (!CAT[f.cat] || CAT[f.cat].s !== sensOf(f.de, f.vers))) f.cat = "";
+  if (f.cat && !catOk(f.cat, f.de, f.vers)) f.cat = "";
   const A = PAYS[f.de];
   const errs = h("div", { id: "fd-err", role: "alert" });
   const sum = h("div", { id: "fd-sum" });
@@ -100,7 +100,7 @@ async function submitDemande(f, errs) {
   const e = [];
   const titre = f.titre.trim(), p = num(f.prix), n = Math.round(num(f.qte) || 0), rec = num(f.rec), k = num(f.kg);
   if (titre.length < 3) e.push("Décrivez l’objet demandé.");
-  if (!CAT[f.cat]) e.push("Choisissez une catégorie.");
+  if (!catOk(f.cat, f.de, f.vers)) e.push("Choisissez une catégorie.");
   if (!(p > 0 && p <= 1e6)) e.push("Indiquez le prix en magasin.");
   if (!(n >= 1 && n <= 99)) e.push("Quantité entre 1 et 99.");
   if (!(rec >= 0 && rec <= 1e5)) e.push("Indiquez la récompense du voyageur.");

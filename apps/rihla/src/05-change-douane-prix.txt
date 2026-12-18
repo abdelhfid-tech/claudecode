@@ -1,19 +1,26 @@
 /* ---------- change, douane, prix ---------- */
-function eurPer(cur, cfg) { cfg = cfg || ST.cfg; return cur === "EUR" ? 1 : cur === "MAD" ? 1 / cfg.eurMad : cur === "USD" ? cfg.usdMad / cfg.eurMad : 1; }
+function eurPer(cur, cfg) { cfg = cfg || ST.cfg; return cur === "EUR" ? 1 : cur === "MAD" ? 1 / cfg.eurMad : cur === "USD" ? cfg.usdMad / cfg.eurMad : CHG[cur] ? 1 / CHG[cur].v : 1; }
 const conv = (v, a, b, cfg) => a === b ? v : v * eurPer(a, cfg) / eurPer(b, cfg);
 function sensOf(de, vers) { return vers === "MA" ? "vers" : "depuis"; }
 const autreBout = x => x.de === "MA" ? x.vers : x.de;
-function catsFor(de, vers) { const s = sensOf(de, vers); return CATS.filter(c => c.s === s); }
+function catsFor(de, vers) { return CATS.filter(c => catOk(c.id, de, vers)); }
 
 function estimer(q, cfg) {
   cfg = cfg || ST.cfg;
   const A = PAYS[q.de], B = PAYS[q.vers], sens = sensOf(q.de, q.vers);
-  const C = CAT[q.cat] && CAT[q.cat].s === sens ? CAT[q.cat] : CAT[sens === "vers" ? "autre_vers" : "autre_depuis"];
+  const C = catOk(q.cat, q.de, q.vers) ? CAT[q.cat] : CAT[sens === "vers" ? "autre_vers" : "autre_depuis"];
   const n = Math.max(1, Math.round(num(q.qte) || 1)), p = Math.max(0, num(q.prix) || 0);
   const valA = p * n, val = conv(valA, A.dev, B.dev, cfg), poids = num(q.kg) > 0 ? num(q.kg) : C.kg * n;
-  const pref = q.origine === "pref";
+  const afr = A.zone === "afr" || B.zone === "afr", pref = q.origine === "pref" && !afr;
   const o = { C, cur: B.dev, curA: A.dev, valA, val, lignes: [], tot: [0, 0], franchise: "", docs: [], notes: [], src: [] };
   const add = (lab, r, det) => { r = RG(r); o.lignes.push({ lab, r, det }); o.tot[0] += r[0]; o.tot[1] += r[1]; };
+  /* Afrique : vols, règles du pays et cours de change, avec leur source */
+  if (afr) {
+    const P = A.zone === "afr" ? A : B;
+    for (const [t, s] of [P.vol, ...P.avis]) { o.notes.push(t); if (s) o.src.push(s); }
+    for (const c of [A.dev, B.dev]) if (CHG[c]) o.src.push(CHG[c].src);
+    o.notes.push("Rihla n’applique aucune préférence d’origine sur ce trajet : les accords commerciaux entre le Maroc et " + P.le + " n’ont pas été vérifiés.");
+  }
   if (q.vers === "MA") {
     o.src.push("a2m", "adii");
     if (q.usage === "perso") {
@@ -50,6 +57,27 @@ function estimer(q, cfg) {
     add("TVA à l’import (" + B.nom + ")", [tvaR[0] * (val + di[0] * val), tvaR[1] * (val + di[1] * val)], pctR(tvaR) + " de la valeur, droit compris" + (C.alim ? " (taux des aliments)" : ""));
     o.docs.push("Le ticket ou la facture de l’artisan");
     if (pref && q.usage !== "perso") o.docs.push("La déclaration d’origine marocaine sur la facture (ou un certificat EUR.1)");
+  } else if (B.zone === "afr") {
+    /* Arrivée en Afrique : tarif du pays (hors préférence), prélèvements et TVA relevés sur Access2Markets. */
+    const T = AFR_TX[q.vers][C.id] || AFR_TX[q.vers].autre_depuis;
+    o.src.push("a2m_afr", "pays:" + q.vers);
+    if (q.usage === "perso") {
+      const F = B.franchise;
+      if (F && val <= F.v) { o.franchise = F.ok; return o; }
+      o.notes.push(F ? F.au : (B.sansFranchise ? B.sansFranchise + " " : "") + "Aucune franchise des voyageurs en valeur n’a été confirmée " + B.en + " : le calcul porte sur la valeur entière.");
+    } else o.notes.push("Un objet transporté pour quelqu’un contre une récompense, ou à revendre, a un caractère commercial : pas de franchise, tout se déclare.");
+    const di = RG(T.di), DI = di.map(t => t * val), s = [0, 0];
+    add("Droit de douane", DI, pctR(di) + " hors préférence (" + B.tarif + "), position " + C.sh);
+    for (const [lab, lo, hi, base, inc, min] of T.l) {
+      const r = [lo, hi].map((t, i) => { const x = t * (base === "vd" ? val + DI[i] : val); return min && x > 0 ? Math.max(x, min) : x; });
+      if (inc) r[0] = 0;
+      add(lab, r, pctR([lo, hi]) + (base === "vd" ? " de la valeur, droit compris" : " de la valeur") + (min ? ", " + money(min, B.dev) + " au moins" : "") + (inc ? " ; peut ne pas s’appliquer à un particulier" : ""));
+      s[0] += r[0]; s[1] += r[1];
+    }
+    const tv = RG(T.tva);
+    add("TVA à l’import", tv[1] ? [tv[0] * (val + DI[0] + s[0]), tv[1] * (val + DI[1] + s[1])] : 0, tv[1] ? pctR(tv) + " de la valeur, droit et prélèvements compris" : "exonérée pour ce produit");
+    if (T.f.length) o.notes.push("Frais fixes en plus, non comptés : " + T.f.join(" ; ") + ".");
+    o.docs.push("Le ticket ou la facture de l’artisan");
   } else {
     o.src.push("a2m_us", "pays:US");
     const mfn = C.us == null ? [0, C.id === "autre_depuis" ? 0.2 : 0.1] : RG(C.us);
@@ -83,7 +111,7 @@ function suggestion(total, cur, poids) {
   const e = conv(total, cur, "EUR");
   let r = 0.10 * Math.min(e, 500) + 0.05 * Math.max(0, e - 500) + 4 * Math.max(0, poids - 0.5);
   r = Math.max(10, r);
-  const v = conv(r, "EUR", cur), step = cur === "MAD" ? 10 : 5;
+  const v = conv(r, "EUR", cur), step = PAS[cur] || 5;
   return Math.ceil(v / step) * step;
 }
 /* Tarifs d’une demande : ceux bloqués au paiement, sinon ceux du moment. */
@@ -107,6 +135,7 @@ function chiffrer(d, cfg) {
 function changeTxt(curA, curB, cfg) {
   if (curA === curB) return "";
   const fx = curA === "MAD" ? curB : curA;
+  if (CHG[fx]) return "1\u00a0€ = " + nf(CHG[fx].v, CHG[fx].fixe ? 3 : CHG[fx].v >= 100 ? 0 : 2) + "\u00a0" + SYM[fx] + (CHG[fx].fixe ? " (parité fixe)" : " (cours approché)") + " et " + nf(cfg.eurMad, 2) + "\u00a0DH";
   return "1\u00a0" + SYM[fx] + " = " + nf(fx === "USD" ? cfg.usdMad : cfg.eurMad, 2) + "\u00a0DH";
 }
 const fraisTxt = cfg => pct(cfg.commission) + " du prix et de la récompense, " + money(cfg.fraisMin, "EUR") + " au minimum";

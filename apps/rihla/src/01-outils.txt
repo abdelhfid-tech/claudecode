@@ -59,7 +59,7 @@ function money(n, cur, d) {
 function moneyR(r, cur) {
   const a = Math.round(r[0]), b = Math.round(r[1]);
   if (b - a <= Math.max(1, b * 0.03)) return "≈\u202f" + money(b, cur, 0);
-  return money(a, cur, 0) + " à " + money(b, cur, 0);
+  return money(a, cur, 0) + "\u00a0à " + money(b, cur, 0);
 }
 const PF = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
 const pct = t => PF.format(t * 100) + "\u202f%";

@@ -1,0 +1,88 @@
+/* ---------- Afrique (bêta) ---------- */
+/* Trajets Maroc ↔ Maghreb et Afrique de l’Ouest et centrale, en bêta comme l’Europe hors France et les États-Unis.
+   Seuls les chiffres relevés sur une source entrent dans les calculs ; le reste est signalé « à vérifier ». */
+const AFR = ["DZ", "TN", "MR", "SN", "CI", "ML", "GN", "CM"];
+AUTRES.push(...AFR);
+Object.assign(SYM, { XOF: "F\u00a0CFA", XAF: "F\u00a0CFA", DZD: "DA", TND: "DT", MRU: "UM", GNF: "FG" });
+/* Unités locales pour 1 €. Franc CFA : parité fixe. Les autres : cours approché, à vérifier avant le voyage. */
+const CHG = Object.assign(Object.create(null), {
+  XOF: { v: 655.957, src: "chg_cfa", fixe: true }, XAF: { v: 655.957, src: "chg_cfa", fixe: true },
+  DZD: { v: 150.22, src: "chg_bam" }, MRU: { v: 43.99, src: "chg_bam" }, TND: { v: 3.355, src: "chg_tnd" }, GNF: { v: 9607, src: "chg_gnf" },
+});
+/* Arrondi de la récompense conseillée, par monnaie. */
+const PAS = Object.assign(Object.create(null), { MAD: 10, EUR: 5, USD: 5, XOF: 1000, XAF: 1000, DZD: 100, TND: 1, MRU: 50, GNF: 10000 });
+const BETA_AFR_TXT = "Droits et taxes relevés sur Access2Markets (Commission européenne) le 17/12/2026. Les franchises des voyageurs, les accords avec le Maroc et une partie des cours de change ne sont pas confirmés : vérifiez auprès de la douane avant de voyager.";
+const AFR_PAYS = {
+  DZ: { nom: "Algérie", le: "l’Algérie", en: "en Algérie", dev: "DZD", tva: .19, tarif: "tarif algérien", src: ["Douanes algériennes, guide du voyageur", "https://www.douane.gov.dz/spip.php?article553=&lang=fr"],
+    vol: ["Aucun vol direct entre le Maroc et l’Algérie : l’espace aérien algérien est fermé aux avions marocains depuis le 22/09/2021 et la frontière terrestre reste fermée. Passage par un pays tiers (Tunis, Paris, Madrid, Istanbul).", "dz_vol"],
+    avis: [["Visa exigé des détenteurs d’un passeport marocain depuis le 26/09/2024.", "dz_visa"], ["Devises : déclaration écrite au-delà de 1 000 €, à l’entrée comme à la sortie.", "dz_devises"]],
+    franchise: { v: 150000, ok: "Rien à payer : vos achats restent sous la franchise de 150 000 DA par voyageur, pour des objets à usage personnel ou familial sans caractère commercial.", au: "Au-delà de 150 000 DA, la douane applique en principe une taxe forfaitaire de 30 % aux objets neufs, hors téléphones et ordinateurs ; son plafond reste à vérifier. Rihla montre ici le calcul au tarif normal." } },
+  TN: { nom: "Tunisie", le: "la Tunisie", en: "en Tunisie", dev: "TND", tva: .19, tarif: "tarif tunisien", src: ["Douane tunisienne, guide du voyageur", "https://www.douane.gov.tn/fileadmin/guides_formulaires/guides/Guide_Voyageur_FR.pdf"],
+    vol: ["Royal Air Maroc, Tunisair et Nouvelair relient Casablanca et Tunis : environ 18 vols directs par semaine en mai 2026.", "tn_vol"],
+    avis: [["Dinar tunisien : importation et exportation interdites ; il s’achète en Tunisie.", "tn_dinar"]],
+    sansFranchise: "Le forfait de 10 % jusqu’à 200 DT et la franchise de 5 000 DT par an des Tunisiens de l’étranger, cités par la douane, n’ont pas pu être relus : Rihla ne les applique pas." },
+  MR: { nom: "Mauritanie", le: "la Mauritanie", en: "en Mauritanie", dev: "MRU", tva: .16, tarif: "tarif mauritanien", src: ["Code des douanes de Mauritanie (loi 2017-035)", "https://finances.gov.mr/Recueil_des_textes_relatifs_a_la_mission_du_Ministere/Textes/BUDGET/Loi%202017-035%20CDouanes.pdf"],
+    vol: ["Royal Air Maroc relie Casablanca et Nouakchott en vol direct (7 vols par semaine en avril 2025 ; fréquence 2026 non confirmée). Par la route : poste frontière de Guerguerat.", "mr_vol"],
+    avis: [["Alcool interdit à l’entrée. Devises à déclarer à l’entrée et à la sortie.", "mr_alcool"]] },
+  SN: { nom: "Sénégal", le: "le Sénégal", en: "au Sénégal", dev: "XOF", tva: .18, tarif: "tarif extérieur commun de la CEDEAO", src: ["U.S. Commercial Service, douane du Sénégal", "https://www.trade.gov/country-commercial-guides/senegal-customs-regulations"],
+    vol: ["Vols directs Royal Air Maroc entre Casablanca et Dakar : fréquence à vérifier.", null],
+    avis: [["Espèces : déclaration dès 5 000 000 F CFA en venant d’un pays hors UEMOA.", "sn_especes"]] },
+  CI: { nom: "Côte d’Ivoire", le: "la Côte d’Ivoire", en: "en Côte d’Ivoire", dev: "XOF", tva: .18, tarif: "tarif extérieur commun de la CEDEAO", src: ["U.S. Commercial Service, droits de douane en Côte d’Ivoire", "https://www.trade.gov/country-commercial-guides/cote-divoire-import-tariffs"],
+    vol: ["Vols directs Royal Air Maroc entre Casablanca et Abidjan : à vérifier.", null], avis: [] },
+  ML: { nom: "Mali", le: "le Mali", en: "au Mali", dev: "XOF", tva: .18, tarif: "tarif extérieur commun de l’UEMOA", src: ["Code des douanes du Mali (loi 2022-013), Journal officiel", "https://sgg-mali.ml/JO/2022/mali-jo-2022-09-sp.pdf"],
+    vol: ["Vols directs Royal Air Maroc entre Casablanca et Bamako : à vérifier.", null], avis: [] },
+  GN: { nom: "Guinée", le: "la Guinée", en: "en Guinée", dev: "GNF", tva: .18, tarif: "tarif extérieur commun de la CEDEAO", src: ["Code des douanes de Guinée (2015)", "https://journal-officiel.sgg.gov.gn/codes/guinee-code-2015-douanes.pdf"],
+    vol: ["Royal Air Maroc relie Casablanca et Conakry en vol direct (environ 3 h 45 ; une douzaine de départs par semaine en 2026 selon un comparateur).", "gn_vol"],
+    avis: [["Sortie limitée à 100 000 FG par voyageur ; devises à déclarer au-delà de 10 000 € ou 10 000 $.", "gn_especes"]] },
+  CM: { nom: "Cameroun", le: "le Cameroun", en: "au Cameroun", dev: "XAF", tva: .1925, tarif: "tarif extérieur commun de la CEMAC", src: ["Ministère des Finances du Cameroun, douanes (2024)", "https://minfi.gov.cm/wp-content/uploads/2024/01/EXPOSE_lancement_2024_DGD.pdf"],
+    vol: ["Royal Air Maroc annonce 11 vols par semaine depuis Casablanca (7 vers Douala, 4 vers Yaoundé) ; lignes suspendues fin mai 2026, puis reprises en juin.", "cm_vol"],
+    avis: [["Téléphones : dédouanement en ligne avec le numéro IMEI depuis le 01/04/2026 ; les appareils non dédouanés sont bloqués depuis le 01/09/2026 (touristes exemptés).", "cm_imei"], ["Espèces : au-delà de 5 000 000 FCFA, il faut justifier l’origine des fonds.", "pays:CM"]],
+    sansFranchise: "Une franchise d’environ 200 000 FCFA pour les cadeaux et souvenirs est citée par des sources non officielles : Rihla ne l’applique pas." },
+};
+for (const k of AFR) {
+  PAYS[k] = Object.assign({ beta: true, zone: "afr", villes: AFR_VILLES[k] }, AFR_PAYS[k]);
+  ALIAS[k] = Object.assign(Object.create(null), AFR_ALIAS[k]);
+}
+DEST.afr = "en Afrique";
+/* Produits d’Afrique apportés au Maroc (droit marocain relevé sur Access2Markets le 17/12/2026). z : seulement sur les trajets de cette zone. */
+for (const c of [
+  { id: "wax", nom: "Tissu wax, pagne", g: "Produits d’Afrique", s: "vers", sh: "5208.52", ma: .10, kg: 1, z: "afr" },
+  { id: "cajou", nom: "Noix de cajou", g: "Produits d’Afrique", s: "vers", sh: "0801.32", ma: .10, kg: 1, z: "afr" },
+  { id: "bissap", nom: "Fleurs d’hibiscus (bissap)", g: "Produits d’Afrique", s: "vers", sh: "1211.90", ma: [.025, .40], kg: .5, z: "afr", note: "Position à confirmer : le taux marocain va de 2,5 % à 40 % selon la sous-position." },
+  { id: "harissa", nom: "Harissa, sauces", g: "Produits d’Afrique", s: "vers", sh: "2103.90", ma: [.30, .40], kg: .5, z: "afr" },
+  { id: "deglet", nom: "Dattes Deglet Nour", g: "Produits d’Afrique", s: "vers", sh: "0804.10", ma: .40, kg: 1, z: "afr" },
+]) { CATS.splice(CATS.findIndex(x => x.id === "autre_vers"), 0, c); CAT[c.id] = c; }
+/* Catégorie valable pour un trajet : bon sens et, s’il y a lieu, bonne zone. */
+const catOk = (id, de, vers) => { const c = CAT[id], p = PAYS[de === "MA" ? vers : de]; return !!c && c.s === (vers === "MA" ? "vers" : "depuis") && (!c.z || (!!p && p.zone === c.z)); };
+/* Ce qu’on peut transporter vers l’Afrique : les interdits de Rihla restent interdits, le reste dépend du pays. */
+const REG_AFR_TXT = "Règles du pays d’arrivée non vérifiées par Rihla : renseignez-vous auprès de sa douane avant d’accepter.";
+const REG_AFR = {
+  "Téléphones, ordinateurs, consoles": ["cond", "Neufs, avec facture, déclarés. Au Cameroun, chaque téléphone se dédouane avec son numéro IMEI depuis le 01/04/2026 (touristes exemptés)."],
+  "Drones": ["cond", "Autorisation préalable en Algérie, en Tunisie et au Cameroun ; ailleurs, à vérifier."],
+};
+for (const r of REGLES) {
+  const n = [r.MA, r.ue, r.us], x = REG_AFR[r.nom];
+  if (x) [r.afr, r.tafr] = x;
+  else if (n.every(v => v === "non")) r.afr = "non";
+  else if (n.every(v => v === "ok")) r.afr = "ok";
+  else { r.afr = "cond"; r.tafr = r.t && n.every(v => v === "cond") ? r.t : REG_AFR_TXT; }
+}
+Object.assign(SRC, {
+  a2m_afr: ["Access2Markets, droits et taxes à l’import des pays africains (relevés le 17/12/2026)", "https://trade.ec.europa.eu/access-to-markets/fr/home"],
+  chg_cfa: ["BCEAO, parité fixe du franc CFA (1 € = 655,957 F CFA)", "https://www.bceao.int/en/content/history-cfa-franc"],
+  chg_bam: ["Bank Al-Maghrib, cours de référence du 27/11/2026 (cours croisés du dinar algérien et de l’ouguiya)", "https://www.bkam.ma/fr/Marches/Principaux-indicateurs/Marche-des-changes/Cours-de-change/Cours-de-reference"],
+  chg_tnd: ["La Presse de Tunisie, cours de la Banque centrale (06/12/2026)", "https://www.lapresse.tn/2026/12/06/le-dinar-tunisien-gagne-pres-de-2-face-a-leuro-en-un-an-que-disent-les-chiffres-de-la-bct/"],
+  chg_gnf: ["Currencylive, euro en francs guinéens (taux de marché, à vérifier)", "https://currencylive.com/exchange-rate/1-eur-to-gnf-exchange-rate-today/"],
+  dz_vol: ["Africanews, fermeture de l’espace aérien algérien aux avions marocains (23/09/2021)", "https://www.africanews.com/2021/09/23/algeria-announces-closure-of-airspace-to-morocco-over-diplomatic-row/"],
+  dz_visa: ["Radio algérienne, visa pour les passeports marocains", "https://news.radioalgerie.dz/fr/node/52587"],
+  dz_devises: ["Douanes algériennes, déclaration des devises (2026)", "https://www.douane.gov.dz/IMG/pdf/01_depliant_se_monnaie_2026_fr_.pdf"],
+  tn_vol: ["FlightConnections, vols directs Tunis–Casablanca", "https://www.flightconnections.com/flights-from-tun-to-cmn"],
+  tn_dinar: ["Affaires étrangères belges, informations pratiques pour la Tunisie", "https://diplomatie.belgium.be/fr/pays/tunisie/voyager-en-tunisie-conseils-aux-voyageurs/informations-pratiques-pour-la-tunisie"],
+  mr_vol: ["AllAfrica, Royal Air Maroc et Mauritania Airlines (avril 2025)", "https://fr.allafrica.com/stories/202504070497.html"],
+  mr_alcool: ["France Diplomatie, Mauritanie : entrée et séjour", "https://www.diplomatie.gouv.fr/fr/information-par-pays/mauritanie/conseils-aux-voyageurs-entree-sejour"],
+  sn_especes: ["BCEAO, seuil de déclaration des espèces (2024)", "https://bceao.int/sites/default/files/2024-07/0483%20PJ1%20Courriel%20DGCC%20-%20231%20-%20Instruction%20fixant%20le%20seuil%20pour%20la%20d%C3%A9claration%20des%20transports%20physiques%20internationaux%20d%27esp%C3%A8ces%20et%20instruments%20n%C3%A9gociables%20au%20porteur.pdf"],
+  gn_vol: ["Royal Air Maroc, vols pour Conakry", "https://www.royalairmaroc.com/fr_ma/vols-pour-conakry"],
+  gn_especes: ["France Diplomatie, Guinée : entrée et séjour", "https://www.diplomatie.gouv.fr/fr/information-par-pays/guinee/conseils-aux-voyageurs-entree-sejour"],
+  cm_vol: ["Le Matin, Royal Air Maroc au Cameroun", "https://lematin.ma/economie/royal-air-maroc-prevoit-six-vols-hebdomadaires-de-plus-au-cameroun/378310"],
+  cm_imei: ["AllAfrica, dédouanement des téléphones au Cameroun (31/03/2026)", "https://fr.allafrica.com/stories/202603310614.html"],
+});

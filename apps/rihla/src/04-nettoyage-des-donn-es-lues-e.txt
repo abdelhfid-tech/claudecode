@@ -20,7 +20,7 @@ function cDem(x) {
   const id = oid(x.id), de = opays(x.de), vers = opays(x.vers);
   if (!id || !okRoute(de, vers)) return null;
   const sens = sensOf(de, vers);
-  const cat = CAT[x.cat] && CAT[x.cat].s === sens ? x.cat : sens === "vers" ? "autre_vers" : "autre_depuis";
+  const cat = catOk(x.cat, de, vers) ? x.cat : sens === "vers" ? "autre_vers" : "autre_depuis";
   const ch = x.choix && typeof x.choix === "object" && oid(x.choix.offre) && ouid(x.choix.uid) ? { offre: x.choix.offre, uid: x.choix.uid } : null;
   const partout = x.partout === true;
   return { id, de, vers, cat, titre: str(x.titre, 120) || "Objet", villeDe: partout ? "" : canonVille(de, str(x.villeDe, 40)), villeVers: canonVille(vers, str(x.villeVers, 40)), partout,
@@ -64,7 +64,7 @@ function cIdee(x, id) {
   const de = opays(x.de), vers = opays(x.vers);
   if (!okRoute(de, vers)) return null;
   const sens = sensOf(de, vers);
-  const cat = CAT[x.cat] && CAT[x.cat].s === sens ? x.cat : sens === "vers" ? "autre_vers" : "autre_depuis";
+  const cat = catOk(x.cat, de, vers) ? x.cat : sens === "vers" ? "autre_vers" : "autre_depuis";
   const prixDe = nb(x.prixDe, 0, 1e6, 0), prixVers = nb(x.prixVers, 0, 1e7, 0);
   if (!(prixDe > 0) || !(prixVers > 0)) return null;
   return { id, de, vers, cat, titre: str(x.titre, 120) || "Idée", prixDe, prixVers, kg: nb(x.kg, .05, 60, CAT[cat].kg), origine: x.origine === "pref" ? "pref" : "autre",

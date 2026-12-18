@@ -61,7 +61,7 @@ function openFormIdee(id) {
 }
 function formIdee(f, id, key) {
   if (!PAYS[f.de] || !PAYS[f.vers] || !okRoute(f.de, f.vers)) { f.de = ST.pays; f.vers = "MA"; }
-  if (f.cat && (!CAT[f.cat] || CAT[f.cat].s !== sensOf(f.de, f.vers))) f.cat = "";
+  if (f.cat && !catOk(f.cat, f.de, f.vers)) f.cat = "";
   const A = PAYS[f.de], B = PAYS[f.vers];
   const errs = h("div", { role: "alert" });
   const redraw = () => { $("#sh-b").replaceChildren(formIdee(f, id, key)); };
@@ -77,7 +77,7 @@ function formIdee(f, id, key) {
     const e = [], pd = num(f.prixDe), pv = num(f.prixVers), k = num(f.kg);
     const titre = String(f.titre).trim();
     if (titre.length < 3) e.push("Donnez un titre.");
-    if (!CAT[f.cat]) e.push("Choisissez une catégorie.");
+    if (!catOk(f.cat, f.de, f.vers)) e.push("Choisissez une catégorie.");
     if (!(pd > 0)) e.push("Indiquez le prix " + A.en + ".");
     if (!(pv > 0)) e.push("Indiquez le prix " + B.en + ".");
     if (String(f.kg).trim() && !(k >= .05 && k <= 60)) e.push("Poids entre 0,05 et 60 kg.");

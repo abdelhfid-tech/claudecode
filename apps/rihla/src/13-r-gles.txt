@@ -47,6 +47,16 @@ const FRANCHISES = {
     "Produits marocains : sans droit grâce à l’accord de libre-échange, mais surtaxe de 12,5 % (section 301) depuis le 24/07/2026, sauf effets personnels dans les bagages. Elle est contestée en justice : vérifiez avant le vol.",
     "Pas de TVA ni de taxe de vente à la frontière. Tout aliment se déclare.",
     "Argent liquide : déclaration (FinCEN 105) au-delà de 10 000 $."], src: ["pays:US", "ecfr_148", "ecfr_148e", "cbp_visiteurs", "cbp_fta", "ustr_301", "usda", "cbp_argent", "a2m_us"] },
+  afr: { titre: "En arrivant en Afrique", items: [
+    "Droit de douane selon le tarif de chaque pays, sans préférence pour les produits marocains dans Rihla : 0 à 35 % au Sénégal, en Côte d’Ivoire, en Guinée, au Mali et en Mauritanie ; 0 à 30 % au Cameroun ; jusqu’à 50 % en Tunisie et 60 % en Algérie.",
+    "TVA : 19 % en Algérie et en Tunisie, 16 % en Mauritanie, 18 % au Sénégal, en Côte d’Ivoire, au Mali et en Guinée, 19,25 % au Cameroun. S’y ajoutent des prélèvements de quelques pour cent (statistique, CEDEAO, UEMOA, Union africaine…), détaillés dans le calculateur.",
+    "Franchise des voyageurs : 150 000 DA en Algérie pour des objets à usage personnel ou familial. Ailleurs, aucun montant n’a été confirmé : Rihla calcule sur la valeur entière.",
+    "Pour quelqu’un contre une récompense : caractère commercial, pas de franchise, tout se déclare.",
+    "Algérie : aucun vol direct depuis le Maroc (espace aérien fermé depuis le 22/09/2021) ; visa pour les passeports marocains depuis le 26/09/2024.",
+    "Cameroun : chaque téléphone se dédouane avec son numéro IMEI depuis le 01/04/2026 (touristes exemptés). Tunisie : dinars interdits à l’import et à l’export. Mauritanie : alcool interdit.",
+    "Espèces : déclaration au-delà de 1 000 € en Algérie, dès 5 000 000 F CFA au Sénégal (en venant d’un pays hors UEMOA), au-delà de 10 000 € ou 10 000 $ en Guinée ; au Cameroun, l’origine des fonds se justifie au-delà de 5 000 000 FCFA."],
+    src: ["a2m_afr", "pays:DZ", "dz_vol", "dz_visa", "dz_devises", "cm_imei", "tn_dinar", "mr_alcool", "sn_especes", "gn_especes", "pays:CM"],
+    note: "Bêta : plusieurs sites officiels n’ont pas pu être lus. Franchises, accords commerciaux avec le Maroc et cours du dinar tunisien et du franc guinéen restent à vérifier." },
 };
 VIEWS.regles = {
   build(m) {
@@ -70,13 +80,13 @@ VIEWS.regles = {
       h("h2", {}, "Les règles de Rihla"),
       h("div", { class: "list" }, regles.map(([t, x], i) => h("div", { class: "card" }, h("div", { class: "al" }, ico(i === 4 ? "info" : "regle"), h("div", {}, h("h3", { style: "font-size:17px" }, t), h("p", { class: "mute", style: "margin-top:4px" }, x)))))),
       h("h2", { id: "r-dest" }, "Selon le pays d’arrivée"),
-      h("div", { class: "seg light s3", role: "group", "aria-labelledby": "r-dest", style: "margin-bottom:14px" }, [["MA", "Maroc"], ["ue", "Europe"], ["us", "États-Unis"]].map(([k, l]) =>
+      h("div", { class: "seg light s4", role: "group", "aria-labelledby": "r-dest", style: "margin-bottom:14px" }, [["MA", "Maroc"], ["ue", "Europe"], ["us", "États-Unis"], ["afr", "Afrique"]].map(([k, l]) =>
         h("button", { type: "button", "aria-pressed": String(dest === k), onclick: () => { ST.regles = k; LS.set("regles", k); const y = window.scrollY; go("regles", true); window.scrollTo(0, y); } }, l))),
-      dest !== "MA" ? box("warn", "En bêta", BETA_TXT) : null,
+      dest !== "MA" ? box("warn", "En bêta", dest === "afr" ? BETA_AFR_TXT : BETA_TXT) : null,
       h("div", { class: "card" }, h("h3", {}, F.titre), h("ul", { class: "ul" }, F.items.map(t => h("li", {}, t))), F.note ? h("p", { class: "small mute", style: "margin-top:8px" }, F.note) : null, h("p", { class: "src", style: "margin-top:8px" }, sources(F.src), ".")),
       h("h2", {}, "Ce qu’on peut transporter " + DEST[dest]),
       h("div", { class: "card" }, h("div", { class: "rows" }, REGLES.map(r => { const niv = r[dest]; const tx = r["t" + dest] || r.t; return h("div", { class: "row" }, h("b", {}, r.nom), h("div", { class: "p" }, h("span", { class: "pill " + niv }, pillTxt[niv])), tx ? h("p", {}, tx) : null); }))),
-      box("brand", "Territoires couverts", "La France et le Maroc. En bêta : l’Espagne, l’Italie, la Belgique, les Pays-Bas, l’Allemagne, le Portugal et les États-Unis. " + HORS_TXT),
+      box("brand", "Territoires couverts", "La France et le Maroc. En bêta : l’Espagne, l’Italie, la Belgique, les Pays-Bas, l’Allemagne, le Portugal, les États-Unis, l’Algérie, la Tunisie, la Mauritanie, le Sénégal, la Côte d’Ivoire, le Mali, la Guinée et le Cameroun. " + HORS_TXT),
       h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: () => openChiffres() }, ico("chart"), "Le marché en chiffres"), h("button", { type: "button", class: "btn", onclick: () => openInfos() }, ico("info"), "Vos données et le fonctionnement")),
       h("p", { class: "src", style: "margin-top:14px" }, "Rihla donne des estimations à partir des sources officielles ; seule la douane fixe le montant dû. Vérifiez avant chaque voyage.")));
   },

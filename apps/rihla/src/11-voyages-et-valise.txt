@@ -40,7 +40,10 @@ function avantDePartir(v) {
   const items = [(direct(ST.cfg) ? "Achetez seulement quand Rihla a confirmé que le demandeur a réglé ses frais" : "Achetez seulement après la confirmation du paiement par Rihla") + ", et gardez chaque ticket sur le dessus de la valise.", "Batteries et appareils à batterie en cabine ; liquides de plus de 100 ml en soute."];
   if (v.vers === "MA") items.push("À l’arrivée, couloir rouge : déclarez les objets des demandes, payez les droits, gardez la quittance (elle vous est remboursée).");
   else if (v.vers === "US") items.push("Inscrivez tout sur la déclaration de douane, aliments compris : un objet acheté pour autrui n’a pas droit à la franchise de 800 $.", "Gardez la quittance des droits payés : elle vous est remboursée.");
+  else if (PAYS[v.vers].zone === "afr") items.push("À l’arrivée, déclarez les objets des demandes et payez les droits : aucune franchise ne couvre un objet transporté contre une récompense. Gardez la quittance, elle vous est remboursée.");
   else items.push("À l’arrivée, couloir rouge : une marchandise de moins de 1 000 € peut se déclarer oralement. Gardez la quittance, elle vous est remboursée.");
+  const P = PAYS[autreBout(v)];
+  if (P && P.zone === "afr") items.push(P.vol[0], ...P.avis.map(a => a[0]));
   return h("details", {}, h("summary", {}, ico("valise"), "Avant de partir"), h("ul", {}, items.map(t => h("li", {}, t))));
 }
 function setRemise(v, list) { return act(() => editItems("voyages", ST.me.id, upd(v.id, { remise: list })), "Villes de remise mises à jour"); }

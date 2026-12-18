@@ -4,7 +4,7 @@ Application mobile (une page HTML publiée comme artefact sur claude.ai) qui met
 - des personnes qui ont besoin d’un objet neuf acheté de l’autre côté ;
 - des voyageurs qui font le trajet et le rapportent, déclaré à la douane, contre une récompense.
 
-**Le cœur, c’est France ↔ Maroc, de ville à ville.** Les autres pays d’Europe et les États-Unis restent dans l’application, marqués « bêta » (badge et avertissement).
+**Le cœur, c’est France ↔ Maroc, de ville à ville.** Les autres pays d’Europe, les États-Unis et huit pays d’Afrique restent dans l’application, marqués « bêta » (badge et avertissement). Chaque trajet part du Maroc ou y arrive.
 
 ## Ce que fait l’application
 
@@ -13,6 +13,12 @@ Application mobile (une page HTML publiée comme artefact sur claude.ai) qui met
   - Maroc : franchise, droit d’importation par position tarifaire, taxe parafiscale, TVA.
   - Union européenne : franchise de 430 €, forfait, TVA par pays.
   - États-Unis : en bêta.
+  - Afrique, en bêta : Algérie, Tunisie, Mauritanie, Sénégal, Côte d’Ivoire, Mali, Guinée, Cameroun.
+    - Droit de douane, prélèvements et TVA du pays d’arrivée, tels que relevés sur Access2Markets le 17/12/2026. Un prélèvement dont l’application est incertaine ne compte que dans le haut de la fourchette. Les frais fixes sont cités, pas calculés.
+    - Aucune préférence d’origine n’est appliquée entre le Maroc et ces pays.
+    - Franchise appliquée seulement quand elle est confirmée par la douane du pays (Algérie, 150 000 DA). Ailleurs, elle est citée « à vérifier », sans effet sur le calcul.
+    - Monnaies : parité fixe pour le franc CFA ; cours croisés de Bank Al-Maghrib pour le dinar algérien et l’ouguiya ; cours relevés dans la presse ou sur le marché pour le dinar tunisien et le franc guinéen, marqués « cours approché ».
+    - Villes de chaque pays et leurs autres noms courants (Babi pour Abidjan, par exemple).
   - Chaque taux cite sa source. Les montants sont des estimations : seule la douane fixe le montant dû.
 - **Suivi de l’échange en six étapes.**
   - Messages et suivi en direct entre les deux parties : position partagée sur demande, limitée à 8 h, et étapes du voyage.
@@ -45,9 +51,19 @@ node scenario.js   # parcours complet où Rihla encaisse tout, avec notes, calcu
 node modes.js      # mode « frais seuls », signalement d’un problème, effacement des données
 node direct.js     # clés, étapes, messages chiffrés, position, ce que voit un tiers
 node securite.js   # données piégées : identifiants réservés, pays inconnus, HTML, liens javascript:
+node afrique.js    # trajets Maroc ↔ Afrique : droits, prélèvements, monnaies, franchise, villes, demande
 ```
 
 `rep.py` fait des remplacements exacts dans les morceaux. `a2m_*.py` relèvent les droits de douane publics sur Access2Markets (Commission européenne).
+
+`src/02c-afrique-donnees.txt` est généré, ne pas le modifier à la main :
+
+```sh
+python3 -I tools/a2m_afr.py <dossier>          # relevé Access2Markets, écrit <dossier>/afr.json
+python3 -I tools/afr_gen.py <dossier>/afr.json <recherche.json> src/02c-afrique-donnees.txt
+```
+
+`recherche.json` contient, par pays, les villes et leurs autres noms. Les règles des pays (vols, espèces, franchises) et leurs sources sont écrites à la main dans `src/02d-afrique.txt`.
 
 ## Publier
 

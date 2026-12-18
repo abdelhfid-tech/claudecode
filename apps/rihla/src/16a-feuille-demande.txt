@@ -155,7 +155,7 @@ function sheetDemande(id) {
   return out;
 }
 function alertesPour(text, vers) {
-  const out = [], dest = vers === "MA" ? "MA" : vers === "US" ? "us" : "ue";
+  const out = [], dest = vers === "MA" ? "MA" : PAYS[vers].zone;
   for (const r of REGLES) if (r.k && r.k.test(text)) { const niv = r[dest]; if (niv !== "ok") out.push({ nom: r.nom, t: r["t" + dest] || r.t, niv }); }
   return out;
 }
