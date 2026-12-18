@@ -9,7 +9,7 @@ import { useAction, useRpc } from '../../lib/useRpc'
 import type { StatutSignalement } from '../signalements/motifs'
 import { EnTetePage, Puces } from './commun'
 import { useConsole } from './contexte'
-import { depuis, formaterDate } from './format'
+import { LIGNES_MAX, MOTIF_MIN, depuis, formaterDate } from './format'
 import type { SignalementConsole } from './types'
 
 const FILTRES = ['ouvert', 'retenu', 'rejete', 'tous'] as const
@@ -30,7 +30,7 @@ export default function Signalements() {
   const filtre: Filtre = (FILTRES as readonly string[]).includes(brut) ? (brut as Filtre) : 'ouvert'
   const { donnees, erreur, chargement, recharger } = useRpc<SignalementConsole[]>(
     'console_lister_signalements',
-    { p_statut: filtre === 'tous' ? null : filtre },
+    { p_statut: filtre === 'tous' ? null : filtre, p_limite: LIGNES_MAX },
     { cache: false },
   )
   return (
@@ -46,6 +46,11 @@ export default function Signalements() {
       />
       {erreur ? <Erreur erreur={erreur} onReessayer={() => void recharger()} /> : null}
       {!donnees && chargement ? <Chargement /> : null}
+      {donnees && donnees.length >= LIGNES_MAX ? (
+        <p data-testid="liste-tronquee" className="mb-2 text-sm font-medium text-brique">
+          {t('console.liste_tronquee', { n: LIGNES_MAX })}
+        </p>
+      ) : null}
       {donnees && donnees.length === 0 ? (
         <EtatVide icone="🕊️" titre={filtre === 'ouvert' ? t('console.signalements.vide_ouverts') : t('console.signalements.vide')} />
       ) : null}
@@ -121,6 +126,10 @@ export function CarteSignalement({ signalement: s, onFait, sansLienCible = false
         <p data-testid="signalement-sur-moi" className="mt-3 border-t border-bois/10 pt-3 text-sm font-medium text-bois/80">
           {t('erreurs.decision_sur_soi_interdite')}
         </p>
+      ) : s.statut === 'ouvert' && s.par_moi ? (
+        <p data-testid="signalement-par-moi" className="mt-3 border-t border-bois/10 pt-3 text-sm font-medium text-bois/80">
+          {t('erreurs.decision_sur_son_signalement_interdite')}
+        </p>
       ) : s.statut === 'ouvert' ? (
         <Decisions signalement={s} onFait={onFait} />
       ) : (
@@ -182,17 +191,25 @@ function Decisions({ signalement: s, onFait }: { signalement: SignalementConsole
     if (c) boutons.current[c]?.focus()
   }
 
+  // Le motif d'un retrait est montré au propriétaire de la cible : 5 caractères au moins.
+  const longueur = Array.from(texte.trim()).length
+  const motifManquant = choix === 'retirer' && longueur < MOTIF_MIN
+  const motifCourt = motifManquant && longueur > 0
+
   async function confirmer(e: FormEvent) {
     e.preventDefault()
-    if (!choix || (choix === 'retirer' && !texte.trim())) return
+    if (!choix || motifManquant) return
     const r = await action.lancer(choix, texte.trim())
     if (r !== undefined) onFait()
   }
 
+  // Trois choix de même poids : aucun n'est mis en avant tant que rien n'est choisi
+  // (relecture : un grand bouton rouge en tête poussait au retrait). La couleur du
+  // danger n'apparaît que sur le bouton qui confirme un retrait.
   const options: { c: Choix; libelle: string; classe: string }[] = [
-    { c: 'retirer', libelle: t(`console.signalements.retirer.${s.cible_type}`), classe: 'btn-danger' },
-    { c: 'retenu', libelle: t('console.signalements.retenir'), classe: 'btn-secondaire' },
     { c: 'rejete', libelle: t('console.signalements.classer'), classe: 'btn-secondaire' },
+    { c: 'retenu', libelle: t('console.signalements.retenir'), classe: 'btn-secondaire' },
+    { c: 'retirer', libelle: t(`console.signalements.retirer.${s.cible_type}`), classe: 'btn-secondaire text-brique' },
   ]
 
   return (
@@ -229,9 +246,13 @@ function Decisions({ signalement: s, onFait }: { signalement: SignalementConsole
             maxLength={500}
             value={texte}
             aria-required={choix === 'retirer'}
+            aria-invalid={motifCourt}
             aria-describedby={idAide}
             placeholder={choix === 'retirer' ? t('console.signalements.motif_retrait_exemple') : ''}
-            onChange={(e) => setTexte(e.target.value)}
+            onChange={(e) => {
+              action.effacerErreur()
+              setTexte(e.target.value)
+            }}
           />
           <p id={idAide} className="text-sm text-bois/75">
             {choix === 'retirer'
@@ -239,13 +260,14 @@ function Decisions({ signalement: s, onFait }: { signalement: SignalementConsole
               : choix === 'retenu'
                 ? t('console.signalements.aide_retenu')
                 : t('console.signalements.aide_rejete')}
+            {motifCourt ? <span className="block font-medium text-brique">{t('erreurs.motif_trop_court')}</span> : null}
           </p>
           <Erreur erreur={action.erreur} />
           <div className="flex flex-wrap gap-2">
             <button
               type="submit"
               className={choix === 'retirer' ? 'btn-danger' : 'btn-principal'}
-              disabled={action.enCours || (choix === 'retirer' && !texte.trim())}
+              disabled={action.enCours || motifManquant}
             >
               {t(`console.signalements.confirmer.${choix}`)}
             </button>

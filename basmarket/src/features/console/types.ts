@@ -15,6 +15,8 @@ export interface LigneJournal {
   cible_type: string
   cible_id: string | null
   cible_libelle: string
+  /** Pour une catégorie : ses noms actuels dans les 5 langues (le libellé garde le nom français du moment). */
+  cible_noms?: Partial<Record<string, string>> | null
   details: Record<string, unknown>
 }
 
@@ -59,6 +61,8 @@ export interface SignalementConsole {
   autres_ouverts: number
   /** La cible est à la personne connectée (son atelier) : elle ne décide pas, un autre membre de l'équipe le fera. */
   sur_moi: boolean
+  /** La personne connectée a envoyé ce signalement : elle ne le décide pas non plus. */
+  par_moi?: boolean
 }
 
 export interface FicheVendeurConsole {
@@ -114,7 +118,8 @@ export interface ProfilCourt {
   nom_affiche: string
   roles: Role[]
   nom_atelier: string | null
-  telephone?: string | null
+  /** Les 4 derniers chiffres du téléphone, pour distinguer deux homonymes (R8 : jamais le numéro complet ici). */
+  telephone_fin?: string | null
 }
 
 export interface InterrupteurConsole {

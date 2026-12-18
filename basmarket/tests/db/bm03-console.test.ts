@@ -602,7 +602,7 @@ describe('BM-03 · catégories', () => {
     await expect(rpc(db, MODERATEUR, 'creer_categorie', { p_categorie: { noms: { fr: 'Bijoux' } } })).rejects.toMatchObject({
       code: 'acces_refuse',
     })
-    // Deux noms sans lettre latine n'ont pas de forme comparable : ce ne sont pas des doublons.
+    // Deux noms différents sans lettre latine ne sont pas des doublons (le même nom deux fois, si : bm03-relecture).
     const a = await rpc<Categorie>(db, ADMIN, 'creer_categorie', { p_categorie: { noms: { fr: '« ⵣ »' } } })
     const b = await rpc<Categorie>(db, ADMIN, 'creer_categorie', { p_categorie: { noms: { fr: 'زربية' } } })
     expect([a.code, b.code]).toEqual(['categorie', 'categorie_2'])
@@ -677,9 +677,10 @@ describe('BM-03 · catégories', () => {
         JSON.stringify(p_modifs),
       ).rejects.toMatchObject({ code: 'categorie_interdite_r6' })
     }
-    // Même par une requête directe de l'administrateur, et même pour le propriétaire de la base.
+    // L'administrateur n'écrit pas en direct dans la table (relecture) ; même le
+    // propriétaire de la base ne rouvre pas une catégorie R6.
     await expect(sql(db, ADMIN, 'update public.categories set interdite = false where id = $1', [armes.id])).rejects.toThrow(
-      /categorie_interdite_r6/,
+      /permission denied/,
     )
     await expect(sql(db, ADMIN, 'update public.categories set interdite_r6 = false where id = $1', [armes.id])).rejects.toThrow(
       /permission denied/,
@@ -694,40 +695,37 @@ describe('BM-03 · catégories', () => {
     })
     expect(traduite).toMatchObject({ interdite: true, interdite_r6: true, noms: { en: 'Weapons and arms' } })
     // Une catégorie créée dans la console n'est jamais « R6 » : elle peut être rouverte.
-    const [{ id }] = await sql<{ id: string }>(
-      db,
-      ADMIN,
-      `insert into public.categories (code, noms, interdite) values ('essai_interdite', '{"fr": "Essai interdit"}', true) returning id`,
-    )
+    const { id } = await rpc<Categorie>(db, ADMIN, 'creer_categorie', {
+      p_categorie: { noms: { fr: 'Essai interdit' }, interdite: true, ouverte_particuliers: true },
+    })
     const [c] = await admin<Categorie>(db, 'select * from public.categories where id = $1', [id])
     expect(c).toMatchObject({ interdite: true, interdite_r6: false, ouverte_particuliers: false })
     const rouvrable = await rpc<Categorie>(db, ADMIN, 'modifier_categorie', { p_categorie_id: id, p_modifs: { interdite: false } })
     expect(rouvrable.interdite).toBe(false)
   })
 
-  it('règles d’accès de la table : lecture pour tous, écriture directe pour l’administrateur seulement, code figé', async () => {
+  it('règles d’accès de la table : lecture pour tous, écriture par les fonctions seulement (même pour l’administrateur), code figé', async () => {
     const cedre = await categorie(db, 'cedre')
     const total = (await admin(db, 'select 1 from public.categories')).length
     for (const qui of [null, LEILA]) {
       expect((await sql(db, qui, 'select code from public.categories')).length).toBe(total)
     }
-    // Hors administrateur : la modification ne touche aucune ligne, la création est refusée.
-    for (const qui of [MODERATEUR, LEILA, VENDEUR_SEFFARINE]) {
-      expect(await sql(db, qui, 'update public.categories set taux_commission_pb = 1 where id = $1 returning id', [cedre.id])).toEqual([])
+    // Personne n'écrit en direct, administrateur compris : une écriture directe
+    // passait à côté du contrôle des doublons (relecture).
+    for (const qui of [null, ADMIN, MODERATEUR, LEILA, VENDEUR_SEFFARINE]) {
+      await expect(sql(db, qui, 'update public.categories set taux_commission_pb = 1 where id = $1', [cedre.id]), String(qui)).rejects.toThrow(
+        /permission denied/,
+      )
       await expect(sql(db, qui, `insert into public.categories (code, noms) values ('pirate', '{"fr": "Pirate"}')`)).rejects.toThrow(
-        /row-level security/,
+        /permission denied/,
       )
       await expect(sql(db, qui, 'delete from public.categories where id = $1', [cedre.id])).rejects.toThrow(/permission denied/)
     }
-    await expect(sql(db, null, 'update public.categories set taux_commission_pb = 1 where id = $1', [cedre.id])).rejects.toThrow(
-      /permission denied/,
-    )
-    expect((await categorie(db, 'cedre')).taux_commission_pb).toBe(1000)
-    // L'administrateur, même en direct : journalisé ; le code ne change pas ; aucune suppression.
-    await sql(db, ADMIN, 'update public.categories set taux_commission_pb = 1200 where id = $1', [cedre.id])
-    expect((await derniereLigne(db)).details.changements).toEqual({ taux_commission_pb: { avant: 1000, apres: 1200 } })
     await expect(sql(db, ADMIN, `update public.categories set code = 'bois' where id = $1`, [cedre.id])).rejects.toThrow(/permission denied/)
-    await expect(sql(db, ADMIN, 'delete from public.categories where id = $1', [cedre.id])).rejects.toThrow(/permission denied/)
+    expect((await categorie(db, 'cedre')).taux_commission_pb).toBe(1000)
+    // Par la fonction : journalisé.
+    await rpc(db, ADMIN, 'modifier_categorie', { p_categorie_id: cedre.id, p_modifs: { taux_commission_pb: 1200 } })
+    expect((await derniereLigne(db)).details.changements).toEqual({ taux_commission_pb: { avant: 1000, apres: 1200 } })
   })
 })
 
@@ -826,9 +824,9 @@ describe('BM-03 · signalements', () => {
 
   it('personne hors équipe ne décide, ne falsifie ni n’efface un signalement', async () => {
     for (const qui of [LEILA, VENDEUR_ATTARINE]) {
-      expect(
-        await sql(db, qui, `update public.signalements set statut = 'rejete' where id = $1 returning id`, [SIGNALEMENT_ATTARINE_CONTREFACON]),
-      ).toEqual([])
+      await expect(
+        sql(db, qui, `update public.signalements set statut = 'rejete' where id = $1 returning id`, [SIGNALEMENT_ATTARINE_CONTREFACON]),
+      ).rejects.toThrow(/permission denied/)
       await expect(sql(db, qui, 'delete from public.signalements where id = $1', [SIGNALEMENT_ATTARINE_CONTREFACON])).rejects.toThrow(
         /permission denied/,
       )
@@ -983,23 +981,33 @@ describe('BM-03 · signalements', () => {
     expect(await statutSignalement(db, id)).toBe('ouvert')
   })
 
-  it('une décision directe dans la table par l’équipe est contrôlée et journalisée aussi', async () => {
+  it('l’équipe décide par les fonctions seulement ; le déclencheur contrôle encore toute écriture de la base', async () => {
     const [{ id }] = await admin<{ id: string }>(
       db,
       `insert into public.signalements (cible_type, cible_id, motif, auteur_id, details) values ('vendeur', $1, 'arnaque', $2, 'Signalement fictif') returning id`,
       [ATELIER_TAZI, CARLOS],
     )
-    await expect(
-      sql(db, MODERATEUR, `update public.signalements set statut = 'ouvert', decision = 'x' where id = $1`, [id]),
-    ).rejects.toThrow(/decision_invalide/)
-    await expect(
-      sql(db, MODERATEUR, `update public.signalements set statut = 'rejete', cible_retiree = true where id = $1`, [id]),
-    ).rejects.toThrow(/decision_invalide|signalements_retrait_retenu/)
-    await sql(db, MODERATEUR, `update public.signalements set statut = 'rejete', decision = 'Doublon (fictif)' where id = $1`, [id])
-    expect(await derniereLigne(db)).toMatchObject({ action: 'signalement.rejete', cible_id: id, auteur_id: MODERATEUR })
-    await expect(sql(db, MODERATEUR, `update public.signalements set statut = 'retenu' where id = $1`, [id])).rejects.toThrow(
-      /signalement_deja_traite/,
+    // Plus d'écriture directe (relecture) : un modérateur écrivait « retenu,
+    // cible retirée » sans rien retirer.
+    for (const ecriture of [
+      `update public.signalements set statut = 'rejete', decision = 'Doublon (fictif)' where id = $1`,
+      `update public.signalements set statut = 'retenu', cible_retiree = true where id = $1`,
+    ]) {
+      await expect(sql(db, MODERATEUR, ecriture, [id]), ecriture).rejects.toThrow(/permission denied/)
+    }
+    expect(await statutSignalement(db, id)).toBe('ouvert')
+    // Le déclencheur reste un filet pour la base elle-même.
+    await expect(admin(db, `update public.signalements set statut = 'ouvert', decision = 'x' where id = $1`, [id])).rejects.toThrow(
+      /decision_invalide/,
     )
+    await expect(
+      admin(db, `update public.signalements set statut = 'rejete', cible_retiree = true where id = $1`, [id]),
+    ).rejects.toThrow(/decision_invalide|signalements_retrait_retenu/)
+    await rpc(db, MODERATEUR, 'decider_signalement', { p_signalement_id: id, p_decision: 'rejete', p_note: 'Doublon (fictif)' })
+    expect(await derniereLigne(db)).toMatchObject({ action: 'signalement.rejete', cible_id: id, auteur_id: MODERATEUR })
+    await expect(rpc(db, MODERATEUR, 'decider_signalement', { p_signalement_id: id, p_decision: 'retenu' })).rejects.toMatchObject({
+      code: 'signalement_deja_traite',
+    })
   })
 
   it('un membre de l’équipe ne décide pas d’un signalement sur son propre atelier, par aucun chemin', async () => {
@@ -1021,7 +1029,7 @@ describe('BM-03 · signalements', () => {
       rpc(db, profilBasma, 'retirer_cible_signalee', { p_signalement_id: id, p_motif: 'Motif fictif' }),
     ).rejects.toMatchObject({ code: 'decision_sur_soi_interdite' })
     await expect(sql(db, profilBasma, `update public.signalements set statut = 'rejete' where id = $1`, [id])).rejects.toThrow(
-      /decision_sur_soi_interdite/,
+      /permission denied/,
     )
     expect(await statutSignalement(db, id)).toBe('ouvert')
     expect(await nombreLignes(db)).toBe(n)
@@ -1217,35 +1225,36 @@ describe('BM-03 · réglages', () => {
     expect(await rpc(db, null, 'lire_reglage', { p_cle: 'delai_confirmation_auto_jours' })).toBe(5)
   })
 
-  it('règles d’accès : seul l’administrateur change une valeur, personne ne change la définition d’un réglage', async () => {
+  it('règles d’accès : seul l’administrateur change une valeur, par la console ; personne ne change la définition d’un réglage', async () => {
     await expect(rpc(db, MODERATEUR, 'modifier_reglage', { p_cle: 'signalements_par_jour_max', p_valeur: 99 })).rejects.toMatchObject({
       code: 'acces_refuse',
     })
-    for (const qui of [MODERATEUR, LEILA]) {
-      expect(await sql(db, qui, `update public.reglages set valeur = '99' where cle = 'signalements_par_jour_max' returning cle`)).toEqual([])
+    // Plus d'écriture directe, administrateur compris (relecture) : modifier_reglage seulement.
+    for (const qui of [null, ADMIN, MODERATEUR, LEILA]) {
+      await expect(
+        sql(db, qui, `update public.reglages set valeur = '99' where cle = 'signalements_par_jour_max'`),
+        String(qui),
+      ).rejects.toThrow(/permission denied/)
       await expect(
         sql(db, qui, `insert into public.reglages (cle, valeur, type, brique) values ('pirate', '1', 'entier', 'BM-03')`),
       ).rejects.toThrow(/permission denied/)
       await expect(sql(db, qui, `delete from public.reglages where cle = 'signalements_par_jour_max'`)).rejects.toThrow(/permission denied/)
     }
-    await expect(sql(db, null, `update public.reglages set valeur = '99' where cle = 'signalements_par_jour_max'`)).rejects.toThrow(
-      /permission denied/,
-    )
-    expect(await rpc(db, null, 'lire_reglage', { p_cle: 'signalements_par_jour_max' })).toBe(10)
-    // L'administrateur lui-même ne change ni les bornes, ni le type, ni la mise en service.
     await expect(sql(db, ADMIN, `update public.reglages set maximum = 1000000 where cle = 'signalements_par_jour_max'`)).rejects.toThrow(
       /permission denied/,
     )
-    await expect(sql(db, ADMIN, `update public.reglages set en_service = false where cle = 'signalements_par_jour_max'`)).rejects.toThrow(
-      /permission denied/,
-    )
-    // En direct, la valeur est contrôlée et journalisée comme par la console.
-    await expect(sql(db, ADMIN, `update public.reglages set valeur = '5000' where cle = 'signalements_par_jour_max'`)).rejects.toThrow(
-      /valeur_reglage_invalide/,
-    )
-    await sql(db, ADMIN, `update public.reglages set valeur = '12' where cle = 'signalements_par_jour_max'`)
+    expect(await rpc(db, null, 'lire_reglage', { p_cle: 'signalements_par_jour_max' })).toBe(10)
+    // La valeur est contrôlée et journalisée.
+    await expect(rpc(db, ADMIN, 'modifier_reglage', { p_cle: 'signalements_par_jour_max', p_valeur: 5000 })).rejects.toMatchObject({
+      code: 'valeur_reglage_invalide',
+    })
+    await rpc(db, ADMIN, 'modifier_reglage', { p_cle: 'signalements_par_jour_max', p_valeur: 12 })
     expect(await derniereLigne(db)).toMatchObject({ action: 'reglage.modifie', details: { avant: 10, apres: 12 } })
+    // Le déclencheur garde la définition, même pour une écriture de la base (filet).
+    const [{ maximum }] = await admin<{ maximum: number }>(db, `select maximum from public.reglages where cle = 'signalements_par_jour_max'`)
+    expect(maximum).toBe(1000)
   })
+
 
   it('une brique suivante ajoute ses réglages par sa migration ; un type inconnu est refusé', async () => {
     await admin(

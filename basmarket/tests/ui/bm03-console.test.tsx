@@ -208,7 +208,9 @@ describe('BM-03 · accès à la console', () => {
     const router = rendreApp(await enTantQue(null, base), '/console/signalements')
     const ecran = await screen.findByTestId('console-connexion-eteinte')
     expect(within(ecran).getByRole('heading', { level: 1 })).toHaveTextContent('La connexion est éteinte')
-    expect(ecran).toHaveTextContent('Supabase (table « interrupteurs », ligne « connexion »)')
+    // Une consigne pour l'administrateur, sans nommer de table ni de ligne internes (relecture).
+    expect(ecran).toHaveTextContent("l'administrateur rallume cet interrupteur dans la base de données de Basmarket")
+    expect(ecran).not.toHaveTextContent(/table|ligne « connexion »|Supabase/)
     expect(within(ecran).getByRole('button', { name: 'Recharger la page' })).toBeInTheDocument()
     expect(within(ecran).getByRole('link', { name: 'Retour à la médina' })).toHaveAttribute('href', '/')
     // On reste sur l'adresse demandée : recharger y ramène une fois la connexion rallumée.
@@ -274,10 +276,20 @@ describe('BM-03 · vendeurs', () => {
     await u.click(screen.getByRole('link', { name: /Maroquinerie Tazi/ }))
 
     const formulaire = await screen.findByTestId('changer-statut')
-    expect(within(formulaire).getByRole('radio', { name: 'Suspendu' })).toBeChecked()
+    // Atelier vérifié : rien n'est coché d'avance, surtout pas la suspension (relecture).
+    for (const radio of within(formulaire).getAllByRole('radio')) expect(radio).not.toBeChecked()
+    expect(within(formulaire).getByRole('button', { name: 'Choisissez un nouveau statut' })).toBeDisabled()
+    await u.click(within(formulaire).getByRole('radio', { name: 'Suspendu' }))
     const bouton = within(formulaire).getByRole('button', { name: "Suspendre l'atelier" })
     expect(bouton).toBeDisabled()
-    await u.type(within(formulaire).getByLabelText('Motif de la suspension (obligatoire)'), 'Pièces en cuir synthétique (motif fictif)')
+    const motif = within(formulaire).getByLabelText('Motif de la suspension (obligatoire)')
+    // Un motif de moins de 5 caractères ne dit rien au vendeur.
+    await u.type(motif, 'ok.')
+    expect(bouton).toBeDisabled()
+    expect(motif).toHaveAttribute('aria-invalid', 'true')
+    expect(texte(formulaire)).toContain('Motif trop court : écrivez au moins 5 caractères.')
+    await u.clear(motif)
+    await u.type(motif, 'Pièces en cuir synthétique (motif fictif)')
     expect(within(formulaire).getByText('Le vendeur verra ce motif dans son espace. Restez factuel et poli.')).toBeInTheDocument()
     await u.click(bouton)
     await waitFor(() => expect(screen.getAllByTestId('statut-vendeur')[0]).toHaveAttribute('data-statut', 'suspendu'))
@@ -430,7 +442,7 @@ describe('BM-03 · réglages', () => {
     const champ = within(carte).getByRole('textbox', { name: 'Signalements par personne et par jour Nouvelle valeur' })
     await u.clear(champ)
     await u.type(champ, '0')
-    expect(texte(within(carte).getByText(/^Valeur non permise/))).toBe('Valeur non permise. Entre 1 par jour et 1 000 par jour')
+    expect(texte(within(carte).getByText(/^Valeur non permise/))).toBe('Valeur non permise. Entre 1 par jour et 1.000 par jour')
     expect(within(carte).getByRole('button', { name: 'Enregistrer' })).toBeDisabled()
     await u.clear(champ)
     await u.type(champ, '١٢') // clavier arabe

@@ -1,15 +1,21 @@
 /** Mise en forme de la console : commissions (points de base), montants, durées, dates. */
 
 /**
- * Locale Intl d'une langue de l'application. L'arabe du Maroc garde les
- * chiffres latins (comme les prix, voir lib/argent) ; l'amazigh n'est pas
- * connu des navigateurs : dates et nombres suivent alors le français.
+ * Locale Intl d'une langue de l'application, la même que pour les prix
+ * (lib/argent, formaterDh) : les usages du Maroc (« 1.000 » en français comme
+ * dans un prix en DH). L'arabe du Maroc garde les chiffres latins ; l'amazigh
+ * n'est pas connu des navigateurs : dates et nombres suivent le français.
  */
 export function locale(langue: string): string {
-  if (langue === 'ar') return 'ar-MA'
   if (langue === 'zgh') return 'fr-MA'
-  return langue
+  return `${langue}-MA`
 }
+
+/** Nombre de lignes au plus d'une liste de la console (vendeurs, signalements), comme la base. */
+export const LIGNES_MAX = 500
+
+/** Longueur minimale d'un motif montré au vendeur (suspension, retrait), comme la base (motif_trop_court). */
+export const MOTIF_MIN = 5
 
 /** 1000 points de base → « 10 % » ; 850 → « 8,5 % » (selon la langue). */
 export function formaterTaux(pb: number, langue: string): string {
@@ -109,9 +115,41 @@ function majuscule(s: string): string {
   return s ? s.charAt(0).toLocaleUpperCase() + s.slice(1) : s
 }
 
-/** Clé de traduction d'une action du journal : « vendeur.verifie » → « vendeur_verifie ». */
+/**
+ * Actions que la console écrit elle-même et sait dire en clair. La base les
+ * réserve (action_journal_reservee) : aucune autre brique ne les écrit.
+ */
+export const ACTIONS_CONSOLE = [
+  'vendeur.verifie',
+  'vendeur.suspendu',
+  'vendeur.en_attente',
+  'categorie.creee',
+  'categorie.modifiee',
+  'signalement.retenu',
+  'signalement.rejete',
+  'interrupteur.allume',
+  'interrupteur.eteint',
+  'interrupteur.cree',
+  'interrupteur.commentaire_modifie',
+  'interrupteur.profil_ajoute',
+  'interrupteur.profil_retire',
+  'reglage.modifie',
+] as const
+
+export type ActionConsole = (typeof ACTIONS_CONSOLE)[number]
+
+export function estActionConsole(action: string): action is ActionConsole {
+  return (ACTIONS_CONSOLE as readonly string[]).includes(action)
+}
+
+/**
+ * Clé de traduction d'une action du journal : « vendeur.verifie » →
+ * « vendeur_verifie ». Seulement pour les actions de la console, à
+ * l'identique : « vendeur.en.attente », écrite par une autre brique, ne se lit
+ * pas « a remis en attente l'atelier » ; elle s'affiche telle quelle (« inconnue »).
+ */
 export function cleAction(action: string): string {
-  return action.replace(/\./g, '_')
+  return estActionConsole(action) ? action.replace('.', '_') : 'inconnue'
 }
 
 /** Nom d'une catégorie dans la langue de l'écran, sinon en français. */

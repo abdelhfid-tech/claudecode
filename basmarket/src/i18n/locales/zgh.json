@@ -81,6 +81,7 @@
     "vendeur_suspendu": "ⵜⴰⵙⴷⵡⴰⵡⵜ ⵏⵏⴽ ⵜⵜⵓⵃⴱⵙ : ⵓⵔ ⵜⵣⵎⵔⴷ ⴰⴷ ⵜⵙⵙⵓⴼⵖⴷ ⴽⵔⴰ.",
     "statut_invalide": "ⴰⴷⴷⴰⴷ ⵓⵔ ⵉⵚⵃⵉⵃ.",
     "motif_requis": "ⵎⵍ ⴰⵙⵔⴰⴳ.",
+    "motif_trop_court": "ⴰⵙⵔⴰⴳ ⵉⵎⵥⵥⵉ : ⴰⵔⵓ 5 ⵏ ⵉⵙⴽⴽⵉⵍⵏ ⵖⵓⵔ ⵓⴷⴷⵉ.",
     "role_sur_soi_interdit": "ⵓⵍⴰ ⵢⴰⵏ ⵓⵔ ⵉⵣⵎⵔ ⴰⴷ ⵉⵙⵏⴼⵍ ⵉⵎⴽⴰⵏⵏ ⵏⵏⵙ.",
     "role_invalide": "ⴰⵎⴽⴰⵏ ⵓⵔ ⵉⵜⵜⵡⴰⵙⵙⵏ.",
     "role_acheteur_permanent": "ⴰⵎⴽⴰⵏ ⵏ ⵓⵎⵙⵖⴰ ⵓⵔ ⵉⵜⵜⵓⴽⴽⴰⵙ.",
@@ -109,6 +110,7 @@
     "signalement_inconnu": "ⵓⵔ ⵉⵍⵍⵉ ⵓⵙⵎⵎⴰⵍ.",
     "signalement_deja_traite": "ⴰⵙⵎⵎⴰⵍ ⴰⴷ ⵉⵜⵜⵓⵙⴳⴷ ⵢⴰⴷ.",
     "decision_sur_soi_interdite": "ⴰⵙⵎⵎⴰⵍ ⴰⴷ ⵉⵇⵇⴰⵏ ⵜⴰⵙⴷⵡⴰⵡⵜ ⵏⵏⴽ : ⵢⴰⵏ ⵓⵎⴷⴰⵏ ⵢⴰⴹⵏ ⵏ ⵜⵔⴰⴱⴱⵓⵜ ⴰⴷ ⵜ ⵉⵙⴳⴷ.",
+    "decision_sur_son_signalement_interdite": "ⴽⵢⵢⵉ ⴰⵢ ⵉⵣⵏⵏ ⴰⵙⵎⵎⴰⵍ ⴰⴷ : ⵢⴰⵏ ⵓⵎⴷⴰⵏ ⵢⴰⴹⵏ ⵏ ⵜⵔⴰⴱⴱⵓⵜ ⴰⴷ ⵜ ⵉⵙⴳⴷ.",
     "decision_invalide": "ⵜⴰⴳⵜⵜⴰ ⵓⵔ ⵉⵚⵃⵉⵃⵏ.",
     "retrait_indisponible": "ⴰⴽⴽⵙ ⵏ ⵡⴰ ⵓⵔ ⵉⵣⵎⵉⵔ ⵖⵉⵍⴰ.",
     "fonction_eteinte": "ⵜⴰⵖⵓⵔⵉ ⴰ ⵓⵔ ⵜⵍⵍⵉ ⴷⵖⵉ.",
@@ -290,6 +292,7 @@
   "console": {
     "titre": "ⵜⴰⴼⵍⵡⵉⵜ",
     "sans_nom": "ⴱⵍⴰ ⵉⵙⵎ",
+    "liste_tronquee": "ⵖⴰⵙ {{n}} ⵉⵎⵣⵡⵓⵔⴰ ⴰⵢ ⴷ ⵉⴱⴰⵢⵏⵏ : ⵙⵏⵇⴷ ⴰⵔⵣⵣⵓ.",
     "retour_medina": "ⴰⵖⵓⵍ ⵖⵔ ⵜⵎⴷⵉⵏⵜ",
     "deconnexion": "ⴼⴼⵖ",
     "aller_au_contenu": "ⴷⴷⵓ ⵖⵔ ⵜⵓⵎⴰⵢⵜ",
@@ -311,7 +314,7 @@
     },
     "connexion_eteinte": {
       "titre": "ⴰⴽⵛⵛⵓⵎ ⵉⵙⵏⵙⴰ",
-      "texte": "ⴰⵙⵏⴼⵍ «ⴰⴽⵛⵛⵓⵎ» ⵉⵙⵏⵙⴰ : ⵢⴰⵏ ⵓⵔ ⵉⵣⵎⵔ ⴰⴷ ⵢⴰⴽⵛⵎ, ⵓⵍⴰ ⵜⴰⵔⴰⴱⴱⵓⵜ. ⵉ ⵓⴽⵛⵛⵓⵎ ⵖⵔ ⵜⴼⵍⵡⵉⵜ, ⴰⵏⵙⴱⴰⴷⵓ ⴰⴷ ⵜ ⵉⵙⵙⵓⵖ ⴳ Supabase (ⵜⴰⴼⵍⵡⵉⵜ «interrupteurs», ⴰⵣⵔⵉⵔⵓ «connexion»), ⵙ ⵉⵙⵙⴰⵍⵉ ⵜⴰⵙⵏⴰ ⴰⴷ.",
+      "texte": "ⴰⵙⵏⴼⵍ «ⴰⴽⵛⵛⵓⵎ» ⵉⵙⵏⵙⴰ : ⵢⴰⵏ ⵓⵔ ⵉⵣⵎⵔ ⴰⴷ ⵢⴰⴽⵛⵎ, ⵓⵍⴰ ⵜⴰⵔⴰⴱⴱⵓⵜ. ⵉ ⵓⵍⵍⵉⵙ ⵏ ⵜⴼⵍⵡⵉⵜ, ⴰⵏⵙⴱⴰⴷⵓ ⴰⴷ ⵉⵙⵙⵓⵖ ⴰⵙⵏⴼⵍ ⴰⴷ ⴳ ⵓⵙⴽⴰⵏ ⵏ Basmarket, ⵙ ⵉⵙⵙⴰⵍⵉ ⵜⴰⵙⵏⴰ ⴰⴷ.",
       "recharger": "ⵙⵙⴰⵍⵉ ⵜⴰⵙⵏⴰ"
     },
     "tableau": {
@@ -373,7 +376,8 @@
       "confirmer": {
         "verifie": "ⵙⵏⵇⴷ ⵜⴰⵙⴷⵡⴰⵡⵜ",
         "suspendu": "ⵃⴱⵙ ⵜⴰⵙⴷⵡⴰⵡⵜ",
-        "en_attente": "ⵔⴰⵔ ⵖⵔ ⵓⵔⴰⵊⵓ"
+        "en_attente": "ⵔⴰⵔ ⵖⵔ ⵓⵔⴰⵊⵓ",
+        "aucun": "ⴼⵔⵏ ⴰⴷⴷⴰⴷ ⴰⵎⴰⵢⵏⵓ"
       },
       "statut_change": "ⵉⵜⵜⵓⴱⴷⴷⵍ ⵓⴷⴷⴰⴷ : {{statut}}. ⵜⴰⴳⴰⵡⵜ ⵜⵜⵓⵔⴰ ⴳ ⵓⵖⵎⵉⵙ.",
       "atelier": "ⵜⴰⵙⴷⵡⴰⵡⵜ",
@@ -526,6 +530,7 @@
       "chercher_exemple": "ⵉⵙⵎ, ⵜⴰⵙⴷⵡⴰⵡⵜ ⵏⵖ ⵜⵉⵍⵉⴼⵓⵏ (2 ⵏ ⵉⵙⴽⴽⵉⵍⵏ ⵓⴳⴳⴰⵔ)",
       "personne_introuvable": "ⵓⵍⴰ ⵢⴰⵏ ⵉⵎⵙⴰⵙⴰⵏ.",
       "deja_en_essai": "ⵢⴰⴷ ⴳ ⵓⵔⵎ",
+      "telephone_fin": "ⵜⵉⵍⵉⴼⵓⵏ … {{fin}}",
       "ajouter": "ⵔⵏⵓ",
       "ajouter_a_essai": "ⵔⵏⵓ {{nom}} ⵖⵔ ⵓⵔⵎ"
     },

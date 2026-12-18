@@ -1,7 +1,7 @@
 import { Fragment, useId, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { cleAction, depuis, formaterDate, formaterHeure, formaterTaux, jourLocal, libelleJour } from './format'
+import { cleAction, depuis, estActionConsole, formaterDate, formaterHeure, formaterTaux, jourLocal, libelleJour, nomCategorie } from './format'
 import { useValeurLisible } from './valeurs'
 import type { LigneJournal } from './types'
 
@@ -202,6 +202,9 @@ function Resume({ ligne: l }: { ligne: LigneJournal }) {
   const lisible = useValeurLisible()
   const d = l.details
   const morceaux: ReactNode[] = []
+  // Les détails ne se lisent que pour les actions de la console : ceux d'une
+  // autre brique (journaliser) n'ont pas la même forme ni la même garantie.
+  if (!estActionConsole(l.action)) return null
   // Texte écrit par quelqu'un (motif, note, description) : isolé (<bdi>) pour qu'un texte latin
   // dans une phrase arabe, ou l'inverse, garde sa ponctuation à sa place.
   const libre = (cle: string, nom: string, valeur: string) => <Phrase cle={cle} morceaux={{ [nom]: <bdi>{valeur}</bdi> }} />
@@ -282,7 +285,9 @@ export function LigneJournalVue({ ligne: l, compacte = false, heureSeule = false
       ? t(`console.interrupteurs.noms.${l.cible_id ?? ''}`, { defaultValue: l.cible_libelle || l.cible_id || '' })
       : l.cible_type === 'reglage'
         ? t(`console.reglages.cles.${l.cible_id ?? ''}.titre`, { defaultValue: l.cible_libelle || l.cible_id || '' })
-        : l.cible_libelle || t('console.sans_nom')
+        : l.cible_type === 'categorie' && l.cible_noms
+          ? nomCategorie({ noms: l.cible_noms }, i18n.language) || l.cible_libelle || t('console.sans_nom')
+          : l.cible_libelle || t('console.sans_nom')
   // Le lien (inline-block) est déjà isolé ; un nom sans lien est isolé par <bdi>.
   const cible = vers ? (
     <Link

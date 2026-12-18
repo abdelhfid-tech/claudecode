@@ -4,7 +4,6 @@ import { useBackend } from '../../data/backend'
 import { Chargement } from '../../components/Chargement'
 import { Erreur } from '../../components/Erreur'
 import { useAction, useRpc } from '../../lib/useRpc'
-import { formaterTelephone } from '../comptes/telephone'
 import { useInterrupteurs } from '../interrupteurs/Interrupteurs'
 import { Bascule, EnTetePage, Succes } from './commun'
 import { useConsole } from './contexte'
@@ -75,8 +74,14 @@ function CarteInterrupteur({ interrupteur: i, onChange }: { interrupteur: Interr
           <code dir="ltr" className="rounded bg-bois/5 px-1">
             {i.nom}
           </code>
-          {i.commentaire ? ` · ${i.commentaire}` : null}
         </p>
+        {/* La description, écrite par l'équipe (souvent en français), a sa propre ligne et est
+            isolée (<bdi>) : en arabe, elle ne se mélange plus au nom de code (relecture). */}
+        {i.commentaire ? (
+          <p data-testid="interrupteur-description" className="text-sm text-bois/75">
+            <bdi dir="auto">{i.commentaire}</bdi>
+          </p>
+        ) : null}
       </div>
       <p className="text-sm">
         <span
@@ -233,10 +238,12 @@ function Essai({ interrupteur: i, nom, onChange }: { interrupteur: InterrupteurC
                       <span className="block font-medium break-words">{nomDe(p)}</span>
                       <span className="block text-bois/75">
                         {[p.nom_atelier, p.roles.map((r) => t(`comptes.roles.${r}`)).join(', ')].filter(Boolean).join(' · ')}
-                        {p.telephone ? (
+                        {p.telephone_fin ? (
                           <>
                             {' · '}
-                            <span dir="ltr">{formaterTelephone(p.telephone)}</span>
+                            <span className="whitespace-nowrap">
+                              {t('console.interrupteurs.telephone_fin', { fin: p.telephone_fin })}
+                            </span>
                           </>
                         ) : null}
                       </span>

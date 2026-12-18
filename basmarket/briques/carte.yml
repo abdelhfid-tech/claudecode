@@ -82,7 +82,8 @@ BM-03:
     - src/features/console/**
     - src/features/signalements/**
     - supabase/migrations/20261218000300_bm03_console.sql
-    - tests/db/bm03-*.test.ts
+    - supabase/migrations/20261218000330_bm03_relecture.sql   # relecture : droits, journal, catégories, signalements, textes
+    - tests/db/bm03-*.test.ts   # dont bm03-concurrence (vrai PostgreSQL, binaires par BASMARKET_PG_BIN)
     - tests/ui/bm03-*.test.{ts,tsx}
   sections:
     - src/routes.tsx : route /console/* (ConsoleDifferee, sa propre mise en page)
@@ -90,13 +91,19 @@ BM-03:
     - supabase/seed.sql : « -- BM-03 » (signalements et lignes de journal fictifs, interrupteur signaler allumé en démo)
     - src/features/console/pages.ts : chaque brique suivante ajoute ses pages de console dans sa section (« // BM-04 · … »)
   tables: [journal, reglages, categories, signalements]
+  # Écriture de categories, reglages et des décisions de signalements : par les fonctions seulement (même l'administrateur).
+  # reglages se lit colonne par colonne : une colonne publique ajoutée par une autre brique demande son grant select (colonne).
+  # categories : un nom unique par langue (index categories_nom_<langue>_unique sur cle_nom_categorie).
   # Sur la table interrupteurs de BM-01 : le déclencheur interrupteurs_journaliser (chaque bascule, essai ou description au journal).
   interrupteurs: [signaler]
   contrat:
     sql:
       - exiger_equipe              # lève acces_refuse hors administrateur et modérateur
       - exiger_administrateur      # lève acces_refuse hors administrateur
-      - journaliser                # (action, cible_type, cible_id, cible_libelle, details) : équipe seulement, au nom de la personne connectée ; refuse les actions réservées à la console (action_journal_reservee)
+      - journaliser                # (action, cible_type, cible_id, cible_libelle, details) : équipe seulement, au nom de la personne connectée ; refuse les actions réservées à la console (action_journal_reservee) ; details 8 Ko au plus ; cible_id en [A-Za-z0-9_.:-]
+      - action_journal_reservee    # compare après « . » → « _ » ; BM-30 la remplace (même signature) pour lire actions_journal_reservees et garde cette comparaison
+      - texte_propre_multiligne    # comme texte_propre (BM-02), en gardant les retours à la ligne (précisions d'un signalement)
+      - motif_montre_au_vendeur    # motif de suspension ou de retrait : texte_propre, 5 à 500 caractères (motif_requis, motif_trop_court, texte_trop_long)
       - lire_reglage               # valeur jsonb d'un réglage (lisible par tous)
       - reglage_entier             # valeur entière d'un réglage ; une brique ajoute ses réglages par sa migration (insert dans reglages)
       - lister_categories          # catégories ouvertes (et interdites sur demande), noms dans les 5 langues
@@ -108,15 +115,16 @@ BM-03:
       - cible_signalable           #   motifs permis, cible visible du public,
       - cible_est_a_moi            #   cible appartenant à la personne connectée,
       - libelle_cible              #   nom affiché dans la console,
-      - retirer_cible              #   retrait en un geste (lève retrait_indisponible tant que la brique n'est pas là)
+      - retirer_cible              #   retrait en un geste (lève retrait_indisponible tant que la brique n'est pas là) ; interne : EXECUTE fermé à tous, appelée par retirer_cible_signalee
       - definir_statut_vendeur     # de BM-02, remplacée (même signature) : journalise chaque changement de statut
-      - console_lister_journal     # et les autres console_* : équipe seulement (lecture pour les écrans de la console)
+      - console_lister_journal     # et les autres console_* : équipe seulement (lecture pour les écrans de la console) ; EXECUTE fermé à anon ; lignes du journal avec cible_noms (catégories)
     client:
       - BoutonSignaler             # <BoutonSignaler cibleType="piece" cibleId=… libelle=… discret? />, derrière l'interrupteur signaler
       - MOTIFS_PAR_CIBLE
       - PAGES_CONSOLE              # registre des pages de la console (menu, pastille, chargement à la demande)
       - useConsole                 # compte, administrateur, compteurs du tableau, rafraichirTableau()
       - EnTetePage, LigneJournalVue, Bascule, Succes, LectureSeule   # briques d'écran de la console
+      - ACTIONS_CONSOLE, cleAction # actions que la console affiche en clair ; une autre action s'affiche avec son code brut
 
 # ─────────────────────────────────────────────────────────────────────────────
 # V2 · L'export et le patrimoine (sections écrites d'avance le 18 décembre 2026,

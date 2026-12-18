@@ -81,6 +81,7 @@
     "vendeur_suspendu": "Your workshop is suspended: you cannot publish anything.",
     "statut_invalide": "Invalid status.",
     "motif_requis": "Give a reason.",
+    "motif_trop_court": "Reason too short: write at least 5 characters.",
     "role_sur_soi_interdit": "Nobody can change their own roles.",
     "role_invalide": "Unknown role.",
     "role_acheteur_permanent": "The buyer role cannot be removed.",
@@ -109,6 +110,7 @@
     "signalement_inconnu": "Report not found.",
     "signalement_deja_traite": "This report has already been handled.",
     "decision_sur_soi_interdite": "This report concerns your own workshop: another team member must handle it.",
+    "decision_sur_son_signalement_interdite": "You sent this report: another team member will decide on it.",
     "decision_invalide": "Invalid decision.",
     "retrait_indisponible": "Removing this item is not possible yet.",
     "fonction_eteinte": "This feature is not available right now.",
@@ -290,6 +292,7 @@
   "console": {
     "titre": "Console",
     "sans_nom": "No name",
+    "liste_tronquee": "Only the first {{n}} results are shown: narrow the search or the filter.",
     "retour_medina": "Back to the medina",
     "deconnexion": "Log out",
     "aller_au_contenu": "Skip to content",
@@ -311,7 +314,7 @@
     },
     "connexion_eteinte": {
       "titre": "Login is switched off",
-      "texte": "The “Login” switch is off: nobody can log in, not even the team. To enter the console, the administrator turns it back on in Supabase (table “interrupteurs”, row “connexion”), then reloads this page.",
+      "texte": "The “Login” switch is off: nobody can log in, not even the team. To reopen the console, the administrator turns this switch back on in the Basmarket database, then reloads this page.",
       "recharger": "Reload the page"
     },
     "tableau": {
@@ -373,7 +376,8 @@
       "confirmer": {
         "verifie": "Verify the workshop",
         "suspendu": "Suspend the workshop",
-        "en_attente": "Set back to pending"
+        "en_attente": "Set back to pending",
+        "aucun": "Choose a new status"
       },
       "statut_change": "Status changed: {{statut}}. The action is recorded in the log.",
       "atelier": "The workshop",
@@ -461,7 +465,7 @@
         "avis": "Remove the review",
         "reponse": "Remove the reply"
       },
-      "retenir": "Founded, no removal",
+      "retenir": "Upheld, no removal",
       "classer": "Dismiss",
       "motif_retrait_obligatoire": "Reason for removal (required)",
       "motif_retrait_exemple": "E.g. counterfeit confirmed",
@@ -526,6 +530,7 @@
       "chercher_exemple": "Name, workshop or phone (at least 2 characters)",
       "personne_introuvable": "Nobody matches.",
       "deja_en_essai": "Already in the trial",
+      "telephone_fin": "phone ending in {{fin}}",
       "ajouter": "Add",
       "ajouter_a_essai": "Add {{nom}} to the trial"
     },

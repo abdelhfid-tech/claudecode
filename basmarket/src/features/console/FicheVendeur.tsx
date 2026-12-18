@@ -12,14 +12,14 @@ import { formaterTelephone } from '../comptes/telephone'
 import type { StatutVendeur } from '../comptes/useCompte'
 import { EnTetePage, LigneJournalVue, Succes } from './commun'
 import { useConsole } from './contexte'
-import { formaterDate } from './format'
+import { MOTIF_MIN, formaterDate } from './format'
 import { CarteSignalement } from './Signalements'
 import type { FicheVendeurConsole } from './types'
 
 /** Changements de statut possibles depuis chaque statut (le premier est proposé par défaut). */
 const PASSAGES: Record<StatutVendeur, StatutVendeur[]> = {
   en_attente: ['verifie', 'suspendu'],
-  verifie: ['suspendu', 'en_attente'],
+  verifie: ['en_attente', 'suspendu'],
   suspendu: ['verifie', 'en_attente'],
 }
 
@@ -188,7 +188,10 @@ function ChangerStatut({
   const idMotif = useId()
   const idAide = useId()
   const v = fiche.vendeur
-  const [choix, setChoix] = useState<StatutVendeur>(PASSAGES[v.statut][0])
+  // Une demande en attente propose « Vérifier » (l'action attendue). Sur un atelier déjà
+  // vérifié ou suspendu, rien n'est choisi d'avance : la suspension, montrée au vendeur,
+  // ne doit jamais être l'option déjà cochée (relecture).
+  const [choix, setChoix] = useState<StatutVendeur | null>(v.statut === 'en_attente' ? 'verifie' : null)
   const [motif, setMotif] = useState('')
   const action = useAction(async (statut: StatutVendeur, m: string) => {
     try {
@@ -207,7 +210,10 @@ function ChangerStatut({
     }
   })
   const suspension = choix === 'suspendu'
-  const motifManquant = suspension && !motif.trim()
+  // Le motif est montré au vendeur : 5 caractères au moins (« . » ou « ok » ne lui disent rien).
+  const longueurMotif = Array.from(motif.trim()).length
+  const motifManquant = suspension && longueurMotif < MOTIF_MIN
+  const motifCourt = motifManquant && longueurMotif > 0
 
   if (fiche.est_moi) {
     return (
@@ -219,7 +225,7 @@ function ChangerStatut({
 
   async function envoyer(e: FormEvent) {
     e.preventDefault()
-    if (motifManquant) return
+    if (choix === null || motifManquant) return
     const r = await action.lancer(choix, motif.trim())
     if (r !== undefined) onFait(choix)
   }
@@ -276,21 +282,26 @@ function ChangerStatut({
           maxLength={500}
           value={motif}
           aria-required={suspension}
+          aria-invalid={motifCourt}
           aria-describedby={idAide}
-          onChange={(e) => setMotif(e.target.value)}
+          onChange={(e) => {
+            action.effacerErreur()
+            setMotif(e.target.value)
+          }}
           placeholder={suspension ? t('console.fiche.motif_exemple') : t('console.fiche.note_exemple')}
         />
         <p id={idAide} className="mt-1 text-sm text-bois/75">
           {suspension ? t('console.fiche.motif_visible') : t('console.fiche.note_aide')}
+          {motifCourt ? <span className="block font-medium text-brique">{t('erreurs.motif_trop_court')}</span> : null}
         </p>
       </div>
       <Erreur erreur={action.erreur} />
       <button
         type="submit"
-        disabled={action.enCours || motifManquant}
+        disabled={action.enCours || choix === null || motifManquant}
         className={`${suspension ? 'btn-danger' : 'btn-principal'} sm:justify-self-start`}
       >
-        {t(`console.fiche.confirmer.${choix}`)}
+        {choix === null ? t('console.fiche.confirmer.aucun') : t(`console.fiche.confirmer.${choix}`)}
       </button>
     </form>
   )

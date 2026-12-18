@@ -81,6 +81,7 @@
     "vendeur_suspendu": "Tu taller está suspendido: no puedes publicar nada.",
     "statut_invalide": "Estado no válido.",
     "motif_requis": "Indica un motivo.",
+    "motif_trop_court": "Motivo demasiado corto: escriba al menos 5 caracteres.",
     "role_sur_soi_interdit": "Nadie puede cambiar sus propios roles.",
     "role_invalide": "Rol desconocido.",
     "role_acheteur_permanent": "El rol de comprador no se puede quitar.",
@@ -109,6 +110,7 @@
     "signalement_inconnu": "Denuncia no encontrada.",
     "signalement_deja_traite": "Esta denuncia ya fue tratada.",
     "decision_sur_soi_interdite": "Esta denuncia afecta a tu propio taller: debe tratarla otro miembro del equipo.",
+    "decision_sur_son_signalement_interdite": "Usted envió esta denuncia: otro miembro del equipo decidirá.",
     "decision_invalide": "Decisión no válida.",
     "retrait_indisponible": "Todavía no es posible retirar este elemento.",
     "fonction_eteinte": "Esta función no está disponible por ahora.",
@@ -290,6 +292,7 @@
   "console": {
     "titre": "Consola",
     "sans_nom": "Sin nombre",
+    "liste_tronquee": "Solo se muestran los {{n}} primeros resultados: precise la búsqueda o el filtro.",
     "retour_medina": "Volver a la medina",
     "deconnexion": "Cerrar sesión",
     "aller_au_contenu": "Ir al contenido",
@@ -311,7 +314,7 @@
     },
     "connexion_eteinte": {
       "titre": "El inicio de sesión está apagado",
-      "texte": "El interruptor «Inicio de sesión» está apagado: nadie puede iniciar sesión, tampoco el equipo. Para entrar en la consola, el administrador lo vuelve a encender en Supabase (tabla «interrupteurs», fila «connexion») y recarga esta página.",
+      "texte": "El interruptor «Inicio de sesión» está apagado: nadie puede iniciar sesión, tampoco el equipo. Para reabrir la consola, el administrador vuelve a encender este interruptor en la base de datos de Basmarket y recarga esta página.",
       "recharger": "Recargar la página"
     },
     "tableau": {
@@ -373,7 +376,8 @@
       "confirmer": {
         "verifie": "Verificar el taller",
         "suspendu": "Suspender el taller",
-        "en_attente": "Volver a poner pendiente"
+        "en_attente": "Volver a poner pendiente",
+        "aucun": "Elija un nuevo estado"
       },
       "statut_change": "Estado cambiado: {{statut}}. La acción queda en el registro.",
       "atelier": "El taller",
@@ -526,6 +530,7 @@
       "chercher_exemple": "Nombre, taller o teléfono (2 caracteres como mínimo)",
       "personne_introuvable": "Nadie coincide.",
       "deja_en_essai": "Ya en prueba",
+      "telephone_fin": "tel. terminado en {{fin}}",
       "ajouter": "Añadir",
       "ajouter_a_essai": "Añadir a {{nom}} a la prueba"
     },

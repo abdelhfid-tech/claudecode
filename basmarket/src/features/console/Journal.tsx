@@ -12,7 +12,8 @@ import type { LigneJournal, PageJournal } from './types'
 
 const FILTRES = ['tout', 'vendeur', 'signalement', 'categorie', 'interrupteur', 'reglage'] as const
 type Filtre = (typeof FILTRES)[number]
-const PAR_PAGE = 30
+// Comme annoncé dans docs/decisions.md : le journal se lit par pages de 50.
+const PAR_PAGE = 50
 
 /** Le journal : chaque action de l'équipe, du plus récent au plus ancien. Personne ne peut l'effacer. */
 export default function Journal() {

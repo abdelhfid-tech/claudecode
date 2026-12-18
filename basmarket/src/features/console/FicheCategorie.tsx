@@ -16,6 +16,12 @@ import type { Categorie, LangueNom, PageJournal } from './types'
 /** Prix d'exemple pour montrer ce que la commission représente : 1 000 DH. */
 const PRIX_EXEMPLE = 100_000
 
+/**
+ * Champ désactivé (modérateur, lecture seule) : il doit se voir inactif, pas
+ * seulement l'être. La classe « champ » (BM-01) n'a pas d'état désactivé.
+ */
+const CHAMP_INACTIF = 'disabled:cursor-not-allowed disabled:bg-chaux-fonce disabled:text-bois/75 disabled:shadow-none'
+
 /** Créer (/console/categories/nouvelle) ou modifier une catégorie. */
 export default function FicheCategorie() {
   const { id = '' } = useParams()
@@ -142,13 +148,16 @@ function Formulaire({ categorie, tauxDefaut = 1000, creee = false, onEnregistre 
                 id={`nom-${l}`}
                 dir={direction(l)}
                 lang={l}
-                className="champ"
+                className={`champ ${CHAMP_INACTIF}`}
                 maxLength={60}
                 aria-required={l === 'fr'}
                 aria-invalid={l === 'fr' && noms.fr !== '' && !nomFrValide}
                 placeholder={l === 'fr' ? '' : t('console.categories.a_traduire')}
                 value={noms[l]}
-                onChange={(e) => setNoms({ ...noms, [l]: e.target.value })}
+                onChange={(e) => {
+                  action.effacerErreur()
+                  setNoms({ ...noms, [l]: e.target.value })
+                }}
               />
             </div>
           ))}
@@ -166,11 +175,14 @@ function Formulaire({ categorie, tauxDefaut = 1000, creee = false, onEnregistre 
                 id={idTaux}
                 inputMode="decimal"
                 autoComplete="off"
-                className="champ max-w-[8rem] text-end font-titre text-2xl"
+                className={`champ max-w-[8rem] text-end font-titre text-2xl ${CHAMP_INACTIF}`}
                 value={taux}
                 aria-invalid={pb === null}
                 aria-describedby={idAideTaux}
-                onChange={(e) => setTaux(e.target.value)}
+                onChange={(e) => {
+                  action.effacerErreur()
+                  setTaux(e.target.value)
+                }}
               />
               <span aria-hidden="true" className="font-titre text-2xl">
                 %
@@ -193,7 +205,10 @@ function Formulaire({ categorie, tauxDefaut = 1000, creee = false, onEnregistre 
             aide={interdite ? t('console.categories.particuliers_interdite') : t('console.categories.particuliers_aide')}
             valeur={!interdite && particuliers}
             disabled={lecture || interdite}
-            onChange={setParticuliers}
+            onChange={(v) => {
+              action.effacerErreur()
+              setParticuliers(v)
+            }}
           />
           <Bascule
             id="categorie-interdite"
@@ -203,6 +218,7 @@ function Formulaire({ categorie, tauxDefaut = 1000, creee = false, onEnregistre 
             disabled={lecture || verrouR6}
             danger
             onChange={(v) => {
+              action.effacerErreur()
               setInterdite(v)
               if (v) setParticuliers(false)
             }}

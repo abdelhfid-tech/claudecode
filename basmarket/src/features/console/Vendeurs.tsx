@@ -8,7 +8,7 @@ import { useRpc } from '../../lib/useRpc'
 import { BadgeStatut } from '../comptes/BadgeStatut'
 import { EnTetePage, Puces, Vignette } from './commun'
 import { useConsole } from './contexte'
-import { depuis, initiale } from './format'
+import { LIGNES_MAX, depuis, initiale } from './format'
 import type { VendeurConsole } from './types'
 import { useValeurDifferee } from './useValeurDifferee'
 
@@ -78,6 +78,11 @@ export default function Vendeurs() {
       {donnees ? (
         <p className="mb-2 text-sm text-bois/75" aria-live="polite">
           {t('console.vendeurs.resultats', { n: donnees.length })}
+          {donnees.length >= LIGNES_MAX ? (
+            <span data-testid="liste-tronquee" className="block font-medium text-brique">
+              {t('console.liste_tronquee', { n: LIGNES_MAX })}
+            </span>
+          ) : null}
         </p>
       ) : null}
       {donnees && donnees.length === 0 ? (
