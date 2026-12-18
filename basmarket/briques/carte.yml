@@ -117,3 +117,458 @@ BM-03:
       - PAGES_CONSOLE              # registre des pages de la console (menu, pastille, chargement à la demande)
       - useConsole                 # compte, administrateur, compteurs du tableau, rafraichirTableau()
       - EnTetePage, LigneJournalVue, Bascule, Succes, LectureSeule   # briques d'écran de la console
+
+# ─────────────────────────────────────────────────────────────────────────────
+# V2 · L'export et le patrimoine (sections écrites d'avance le 18 décembre 2026,
+# d'après les fiches BM-16 à BM-38 ; chaque gardien les corrige en même temps que son code).
+# Migrations de la V2 : nommées dans l'ordre de construction, pas dans l'ordre des numéros,
+# car BM-30 doit passer avant BM-24, BM-29, BM-22… (proposition notée dans docs/decisions.md).
+# Ordre : 01 BM-30, 02 BM-24, 03 BM-29, 04 BM-22, 05 BM-18, 06 BM-23, 07 BM-31, 08 BM-16,
+# 09 BM-25, 10 BM-17, 11 BM-32, 12 BM-26, 13 BM-33, 14 BM-27, 15 BM-34, 16 BM-28, 17 BM-35,
+# 18 BM-20, 19 BM-36, 20 BM-19, 21 BM-37, 22 BM-21, 23 BM-38 (V2.1).
+# « accord de BM-xx » : la brique change une table ou une fonction de BM-xx, avec l'accord de son gardien.
+# ─────────────────────────────────────────────────────────────────────────────
+
+BM-30:
+  fichiers:
+    - supabase/migrations/20270101010000_bm30_socle_v2.sql
+    - src/features/a-traiter/**          # page « À traiter » et registre FILES_A_TRAITER (partagé par section)
+    - src/features/taches/**             # page « Tâches planifiées »
+    - tests/db/bm30-*.test.ts
+    - tests/ui/bm30-*.test.{ts,tsx}
+  sections:
+    - src/features/console/pages.ts : « // BM-30 » (À traiter, Tâches planifiées)
+    - src/i18n/locales/*.json : clé racine « socle_v2 » ; erreurs reserve_administrateur, nom_interrupteur_invalide, interrupteur_existe
+    - supabase/seed.sql : « -- BM-30 »
+    - tests/aide/base.ts : avancerHorloge (accord de BM-01)
+    - src/features/interrupteurs/** : cadenas « administrateur » (accord de BM-01 et BM-03)
+  tables: [interrupteurs_reserves, actions_journal_reservees, taches_planifiees, executions_taches]
+  # Sur interrupteurs (BM-01) : politiques restrictives update et insert. Sur reglages (BM-03) : colonne prive et politique restrictive de lecture.
+  interrupteurs: []
+  contrat:
+    sql:
+      - interrupteur_reserve
+      - creer_interrupteur_export   # administrateur ; ^(export|transporteur)_[a-z][a-z0-9_]*$
+      - basculer_interrupteur       # de BM-01, remplacée (même signature) : reserve_administrateur
+      - action_journal_reservee     # de BM-03, remplacée (même signature) : liste de BM-03 + actions_journal_reservees
+      - maintenant                  # l'horloge de la V2
+      - executer_taches_dues
+    client: [FILES_A_TRAITER, avancerHorloge]
+
+BM-24:
+  fichiers:
+    - supabase/migrations/20270101020000_bm24_patrimoine.sql
+    - src/features/patrimoine/**
+    - tests/db/bm24-*.test.ts
+    - tests/ui/bm24-*.test.{ts,tsx}
+  sections:
+    - src/routes.tsx : routes /metiers, /metiers/:code, /souks/:code, /glossaire
+    - src/i18n/locales/*.json : clé racine « patrimoine »
+    - supabase/seed.sql : « -- BM-24 »
+  tables: [metiers, contenus_patrimoine]
+  # Colonne metier_code sur vendeurs (accord de BM-02) et sur categories (accord de BM-03) ; metier_code fait référence.
+  interrupteurs: [patrimoine]
+  contrat:
+    sql: [lister_metiers, page_metier, page_souk, glossaire]   # noms à confirmer par le gardien (la fiche ne les fixe pas)
+    client: [MotDuGlossaire, LienMetier]
+
+BM-29:
+  fichiers:
+    - supabase/migrations/20270101030000_bm29_messages.sql
+    - src/features/messages/**
+    - src/features/a-faire/**           # liste « À faire » et « Mes réglages » de l'espace artisan
+    - src/services/sms/**               # adaptateur SMS et sa doublure (seul propriétaire)
+    - tests/db/bm29-*.test.ts
+    - tests/ui/bm29-*.test.{ts,tsx}
+  sections:
+    - src/features/console/pages.ts : « // BM-29 » (À envoyer)
+    - src/features/a-traiter/files.ts : « // BM-29 »
+    - src/i18n/locales/*.json : clé racine « messages »
+    - supabase/seed.sql : « -- BM-29 »
+  tables: [consentements_messages, modeles_messages, evenements_messages, messages_a_envoyer, messages_recus, taches_artisan]
+  interrupteurs: [messages_manuels, sms_alertes]
+  contrat:
+    sql:
+      - notifier                    # le crochet des autres briques (security definer, idempotent)
+      - donner_accord
+      - retirer_accord
+      - console_messages_a_envoyer
+      - console_marquer_envoye
+      - console_rattacher
+    client: [Sms, ListeAFaire, MesReglages]
+
+BM-22:
+  fichiers:
+    - supabase/migrations/20270101040000_bm22_passeport.sql
+    - src/features/passeport/**
+    - tests/db/bm22-*.test.ts
+    - tests/ui/bm22-*.test.{ts,tsx}
+  sections:
+    - src/routes.tsx : route /passeport/:numero
+    - src/i18n/locales/*.json : clé racine « passeport »
+    - supabase/seed.sql : « -- BM-22 »
+  tables: [membres_atelier, passeports, roles_piece, consentements_artisan, visites_atelier, certifications_atelier, vocabulaire_controle, histoires_atelier]
+  # Colonne source_vente sur la commande (accord de BM-05) ; cible « passeport » des signalements (accord de BM-03).
+  interrupteurs: [passeport_piece, histoire_atelier, part_artisan_affichee, suivre_atelier]
+  contrat:
+    sql:
+      - verifier_passeport
+      - verifier_vocabulaire        # remplacée par BM-25 (même signature)
+      - detail_prix                 # remplacée par BM-26 (même signature)
+    client: [CartePasseport, DetailPrix, HistoireAtelier]
+
+BM-18:
+  fichiers:
+    - supabase/migrations/20270101050000_bm18_sur_mesure.sql
+    - src/features/sur-mesure/**
+    - tests/db/bm18-*.test.ts
+    - tests/ui/bm18-*.test.{ts,tsx}
+  sections:
+    - src/routes.tsx : routes /sur-mesure/*
+    - src/features/a-traiter/files.ts : « // BM-18 »
+    - src/i18n/locales/*.json : clé racine « sur_mesure »
+    - supabase/seed.sql : « -- BM-18 »
+  tables: [demandes_sur_mesure, accords_atelier, devis_sur_mesure, jalons_sur_mesure, messages_demande, capacites_atelier, echantillons, avances_matieres]
+  interrupteurs: [sur_mesure, sur_mesure_avance_matieres]
+  contrat:
+    sql:
+      - demander_sur_mesure         # remplacée par BM-35 (même signature)
+      - proposer_a_l_atelier
+      - accord_atelier
+      - console_saisir_accord_atelier
+      - envoyer_devis               # remplacée par BM-35 (même signature)
+      - accepter_devis              # remplacée par BM-35 (même signature)
+      - libelle_commander
+    client: [BoutonCommanderAtelier, AccordTroisBoutons]
+
+BM-23:
+  fichiers:
+    - supabase/migrations/20270101060000_bm23_stages.sql
+    - src/features/stages/**
+    - tests/db/bm23-*.test.ts
+    - tests/ui/bm23-*.test.{ts,tsx}
+  sections:
+    - src/routes.tsx : routes /stages/*
+    - src/features/a-traiter/files.ts : « // BM-23 »
+    - src/i18n/locales/*.json : clé racine « stages »
+    - supabase/seed.sql : « -- BM-23 »
+    - src/features/patrimoine/** : liste des stages sur la page d'un métier (accord de BM-24)
+  tables: [offres_stage, creneaux_stage, demandes_stage]
+  interrupteurs: [stages, stage_paiement_sur_place, stage_accompagnement]
+  contrat:
+    sql: [lister_stages, demander_stage]   # noms à confirmer par le gardien (la fiche ne les fixe pas)
+    client: [CarteStage]
+
+BM-31:
+  fichiers:
+    - supabase/migrations/20270101070000_bm31_vente_assistee.sql
+    - src/features/vente-assistee/**
+    - tests/db/bm31-*.test.ts
+    - tests/ui/bm31-*.test.{ts,tsx}
+  sections:
+    - src/features/console/pages.ts : « // BM-31 » (Vente assistée, Dossiers de change, Rapport du pilote)
+    - src/i18n/locales/*.json : clé racine « vente_assistee »
+    - supabase/seed.sql : « -- BM-31 »
+  tables: [commandes_assistees, paiements_constates, envois_assistes, couts_reels, temps_passes, dossiers_change]
+  # Canal « assiste » de la commande (accord de BM-05). dossiers_change est la seule table de dossiers de change du dépôt.
+  interrupteurs: [export_pilote, export_fr, export_be, export_ae, export_qa]
+  contrat:
+    sql:
+      - ouvrir_dossier_change       # interne ; utilisée par BM-27 (carte) et BM-19 (virement)
+      - console_dates_change        # utilisée par BM-32 et BM-33
+      - console_constater_paiement
+      - console_marquer_rapatrie
+      - rapport_pilote
+    client: []
+
+BM-16:
+  fichiers:
+    - supabase/migrations/20270101080000_bm16_vitrine_internationale.sql
+    - src/features/international/**
+    - src/services/taux-change/**
+    - src/services/courriel/**          # seul propriétaire de l'adaptateur de courriel
+    - tests/db/bm16-*.test.ts
+    - tests/ui/bm16-*.test.{ts,tsx}
+  sections:
+    - src/routes.tsx : préfixe de marché et page /service-client
+    - src/i18n/locales/*.json : clé racine « international »
+    - supabase/seed.sql : « -- BM-16 »
+  tables: [devises, pays, marches, sources_taux, taux_change, guides_tailles, demandes_ouverture]
+  # Colonnes marche, devise, taux_millioniemes, montant_devise_mineur, taux_fixe_le, cadeau, message_cadeau sur la commande, et colonnes d'adresse (accord de BM-05) : seule copie de la devise et du taux.
+  interrupteurs: [vitrine_internationale, etre_prevenu_pays]
+  contrat:
+    sql:
+      - pays_ouvert
+      - marche_par_defaut
+      - taux_du_jour
+      - convertir_centimes
+      - convertir_vers_centimes
+      - prix_affiche
+      - prix_reference_30_jours
+      - valider_adresse
+    client: [Courriel, TauxChange, PrixIndicatif, useMarche]
+
+BM-25:
+  fichiers:
+    - supabase/migrations/20270101090000_bm25_piece_prete_export.sql
+    - src/features/export/**
+    - tests/db/bm25-*.test.ts
+    - tests/ui/bm25-*.test.{ts,tsx}
+  sections:
+    - src/features/a-traiter/files.ts : « // BM-25 »
+    - src/i18n/locales/*.json : clé racine « export »
+    - supabase/seed.sql : « -- BM-25 »
+  tables: [fiches_export, codes_sh_reference, codes_sh_pays, essais_produit, ouvertures_export, responsables_ue]
+  # contact_alimentaire de BM-04 fait référence ; fiches_export n'ajoute que decoratif_seulement.
+  interrupteurs: [fiche_export, export_cat_tissage, export_cat_ceramique, export_cat_cuir, export_cat_cuivre_laiton, export_cat_cedre, export_cat_babouches]
+  contrat:
+    sql:
+      - piece_exportable
+      - lister_pays_exportables
+      - ou_ma_piece_peut_partir
+      - verifier_vocabulaire        # de BM-22, remplacée (même signature)
+    client: [OuMaPiecePeutPartir]
+
+BM-17:
+  fichiers:
+    - supabase/migrations/20270101100000_bm17_transport.sql
+    - src/features/transport/**
+    - src/services/transporteur/**
+    - tests/db/bm17-*.test.ts
+    - tests/ui/bm17-*.test.{ts,tsx}
+  sections:
+    - src/features/console/pages.ts : « // BM-17 » (grilles, surcharges, transits, jours fériés)
+    - src/i18n/locales/*.json : clé racine « transport »
+    - supabase/seed.sql : « -- BM-17 »
+  tables: [transporteurs, services_transport, zones_transport, grilles_transport, surcharges_transport, transits, jours_feries, cartons_standard]
+  # Fonction des frais de livraison de BM-05 étendue sans changer sa signature (accord de BM-05).
+  interrupteurs: [expedition_internationale]   # et transporteur_<code>, créés par creer_interrupteur_export
+  contrat:
+    sql: [promesse_livraison, date_limite_commande]
+    client: [Transporteur, DatesLivraison]
+
+BM-32:
+  fichiers:
+    - supabase/migrations/20270101110000_bm32_hub.sql
+    - src/features/hub/**
+    - tests/db/bm32-*.test.ts
+    - tests/ui/bm32-*.test.{ts,tsx}
+  sections:
+    - src/features/console/pages.ts : « // BM-32 » (Hub)
+    - src/features/a-traiter/files.ts : « // BM-32 »
+    - src/i18n/locales/*.json : clé racine « hub »
+    - supabase/seed.sql : « -- BM-32 »
+  tables: [protocoles_emballage, colis, etapes_colis, inspections, evenements_suivi, reclamations_transport]
+  interrupteurs: [hub_fes]
+  contrat:
+    sql: [recevoir_au_hub, remettre_au_transporteur, enregistrer_evenement]
+    client: []
+
+BM-26:
+  fichiers:
+    - supabase/migrations/20270101120000_bm26_cout_rendu.sql
+    - src/features/cout-rendu/**
+    - src/services/cout-rendu/**
+    - tests/db/bm26-*.test.ts
+    - tests/ui/bm26-*.test.{ts,tsx}
+  sections:
+    - src/features/console/pages.ts : « // BM-26 » (règles de droits, taxes, forfaits, seuils, régimes)
+    - src/i18n/locales/*.json : clé racine « cout_rendu »
+    - supabase/seed.sql : « -- BM-26 »
+  tables: [regles_droits, taxes_pays, forfaits_import, seuils_pays, regimes_pays, cout_rendu_commande]
+  interrupteurs: [cout_rendu]
+  contrat:
+    sql:
+      - calculer_cout_rendu         # la seule fonction de calcul ; centimes de dirham seulement
+      - figer_cout_rendu
+      - detail_prix                 # de BM-22, remplacée (même signature) : cinq lignes à l'étranger
+    client: [CoutRendu]
+
+BM-33:
+  fichiers:
+    - supabase/migrations/20270101130000_bm33_documents_douane.sql
+    - src/features/douane/**
+    - tests/db/bm33-*.test.ts
+    - tests/ui/bm33-*.test.{ts,tsx}
+  sections:
+    - src/features/console/pages.ts : « // BM-33 »
+    - src/features/a-traiter/files.ts : « // BM-33 »
+    - src/i18n/locales/*.json : clé racine « douane »
+    - supabase/seed.sql : « -- BM-33 »
+  tables: [dossiers_douane]
+  interrupteurs: [documents_douane]
+  contrat:
+    sql: [console_generer_documents, console_relire_documents, console_transmettre]
+    client: []
+
+BM-27:
+  fichiers:
+    - supabase/migrations/20270101140000_bm27_paiement_etranger.sql
+    - src/features/paiement-international/**
+    - src/services/paypal/**
+    - tests/db/bm27-*.test.ts
+    - tests/ui/bm27-*.test.{ts,tsx}
+  sections:
+    - src/services/paiement/** : 3-D Secure, e-DCC, montant débité (accord de BM-14)
+    - src/i18n/locales/*.json : clé racine « paiement_international »
+    - supabase/seed.sql : « -- BM-27 »
+  tables: [acquereurs]
+  # Colonnes montant_debite_centimes, devise_dcc, montant_dcc_mineur sur le paiement (accord de BM-14) : des faits constatés, jamais recalculés.
+  interrupteurs: [paiement_international, paiement_dcc, paiement_paypal]
+  contrat:
+    sql: [montant_a_debiter, accepter_dcc, rembourser_international]
+    client: [EcranPaiementInternational]
+
+BM-34:
+  fichiers:
+    - supabase/migrations/20270101150000_bm34_preuves_contestations.sql
+    - src/features/contestations/**
+    - tests/db/bm34-*.test.ts
+    - tests/ui/bm34-*.test.{ts,tsx}
+  sections:
+    - src/features/console/pages.ts : « // BM-34 »
+    - src/features/a-traiter/files.ts : « // BM-34 »
+    - src/i18n/locales/*.json : clé racine « contestations »
+    - supabase/seed.sql : « -- BM-34 »
+  tables: [preuves_commande, contestations, lignes_a_recuperer]
+  interrupteurs: []
+  contrat:
+    sql:
+      - dossier_preuves
+      - ouvrir_contestation
+      - ouvrir_ligne_a_recuperer    # interne ; utilisée par BM-28
+    client: []
+
+BM-28:
+  fichiers:
+    - supabase/migrations/20270101160000_bm28_retours.sql
+    - src/features/retours/**
+    - tests/db/bm28-*.test.ts
+    - tests/ui/bm28-*.test.{ts,tsx}
+  sections:
+    - src/routes.tsx : routes /retours/*
+    - src/features/a-traiter/files.ts : « // BM-28 »
+    - src/i18n/locales/*.json : clé racine « retours »
+    - supabase/seed.sql : « -- BM-28 »
+  tables: [politiques_retour, acceptations_sur_mesure, retractations, retours]
+  # Motifs de BM-06 étendus (accord de BM-06) : une seule liste de motifs.
+  interrupteurs: [retours_internationaux, retractation_ue]
+  contrat:
+    sql: [politique_retour, se_retracter, demander_retour]
+    client: [BoutonRetractation]
+
+BM-35:
+  fichiers:
+    - supabase/migrations/20270101170000_bm35_sur_mesure_etranger.sql
+    - tests/db/bm35-*.test.ts
+    - tests/ui/bm35-*.test.{ts,tsx}
+  sections:
+    - src/features/sur-mesure/** : affichage du coût rendu et du paiement à l'étranger (accord de BM-18)
+    - src/i18n/locales/*.json : clés ajoutées sous « sur_mesure »
+    - supabase/seed.sql : « -- BM-35 »
+  tables: []
+  # create or replace de demander_sur_mesure, envoyer_devis et accepter_devis de BM-18 (mêmes signatures, accord de BM-18).
+  interrupteurs: [export_sur_mesure]
+  contrat:
+    sql: []
+    client: []
+
+BM-20:
+  fichiers:
+    - supabase/migrations/20270101180000_bm20_google.sql
+    - src/features/google/**
+    - src/services/google-marchand/**
+    - tests/db/bm20-*.test.ts
+    - tests/ui/bm20-*.test.{ts,tsx}
+  sections:
+    - src/features/console/pages.ts : « // BM-20 »
+    - src/i18n/locales/*.json : clé racine « google »
+    - supabase/seed.sql : « -- BM-20 »
+  tables: [publications_google, file_google, liens_partage]
+  interrupteurs: [canal_google, lien_partage]
+  contrat:
+    sql: [controle_completude, generer_jsonld, creer_lien_partage]
+    client: [DonneesStructurees]
+
+BM-36:
+  fichiers:
+    - supabase/migrations/20270101190000_bm36_zellige.sql
+    - src/features/zellige/**
+    - tests/db/bm36-*.test.ts
+    - tests/ui/bm36-*.test.{ts,tsx}
+  sections:
+    - src/routes.tsx : routes /zellige/*
+    - src/i18n/locales/*.json : clé racine « zellige »
+    - supabase/seed.sql : « -- BM-36 »
+  tables: [modeles_zellige, lots_cuisson, lignes_zellige]
+  interrupteurs: [zellige_m2, zellige_echantillons]
+  contrat:
+    sql: [calculer_quantite, reserver_lot]
+    client: [CalculateurZellige]
+
+BM-19:
+  fichiers:
+    - supabase/migrations/20270101200000_bm19_espace_pro.sql
+    - src/features/pro/**
+    - tests/db/bm19-*.test.ts
+    - tests/ui/bm19-*.test.{ts,tsx}
+  sections:
+    - src/routes.tsx : routes /pro/*
+    - src/features/a-traiter/files.ts : « // BM-19 »
+    - src/i18n/locales/*.json : clé racine « pro »
+    - supabase/seed.sql : « -- BM-19 »
+  tables: [comptes_pro, modeles_serie, demandes_prix_pro, devis_groupage]
+  interrupteurs: [espace_pro, pro_paiement_virement]
+  contrat:
+    sql: [prix_pro, demander_compte_pro, demander_prix_pro]
+    client: []
+
+BM-37:
+  fichiers:
+    - supabase/migrations/20270101210000_bm37_whatsapp_auto.sql
+    - src/services/messagerie/**
+    - tests/db/bm37-*.test.ts
+    - tests/ui/bm37-*.test.{ts,tsx}
+  sections:
+    - src/features/messages/** : accord « Suivre mon colis sur WhatsApp » et page de coût (accord de BM-29)
+    - src/i18n/locales/*.json : clés ajoutées sous « messages »
+    - supabase/seed.sql : « -- BM-37 »
+  tables: []
+  # Colonnes ajoutées aux modèles et aux messages de BM-29 (accord de BM-29).
+  interrupteurs: [whatsapp_auto, whatsapp_acheteurs]
+  contrat:
+    sql: [recevoir_message]
+    client: [Messagerie]
+
+BM-21:
+  fichiers:
+    - supabase/migrations/20270101220000_bm21_radar.sql
+    - src/features/radar/**
+    - tests/db/bm21-*.test.ts
+    - tests/ui/bm21-*.test.{ts,tsx}
+  sections:
+    - src/features/console/pages.ts : « // BM-21 »
+    - src/i18n/locales/*.json : clé racine « radar »
+    - supabase/seed.sql : « -- BM-21 »
+  tables: [releves_demande, mots_temoins, faux_amis, saisons, conseils_artisan]
+  interrupteurs: [radar_demande, conseils_artisan]
+  contrat:
+    sql: [mes_conseils]
+    client: [CarteConseil]
+
+BM-38:   # V2.1
+  fichiers:
+    - supabase/migrations/20270101230000_bm38_places_de_marche.sql
+    - src/features/canaux/**
+    - src/services/canaux/**
+    - tests/db/bm38-*.test.ts
+    - tests/ui/bm38-*.test.{ts,tsx}
+  sections:
+    - src/features/console/pages.ts : « // BM-38 »
+    - src/i18n/locales/*.json : clé racine « canaux »
+    - supabase/seed.sql : « -- BM-38 »
+  tables: [disponibilites, canaux, commandes_canal, conflits_canal]
+  interrupteurs: [canaux_externes, canal_jumia, canal_flux]
+  contrat:
+    sql: [reserver_piece, recevoir_commande_canal]
+    client: [Canal]
