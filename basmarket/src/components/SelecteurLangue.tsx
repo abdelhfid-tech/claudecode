@@ -6,11 +6,13 @@ export function SelecteurLangue() {
   return (
     <label className="flex items-center gap-2 text-sm">
       <span className="sr-only">{t('langue.choisir')}</span>
-      <span aria-hidden="true">🌐</span>
+      <span aria-hidden="true" className="hidden min-[400px]:inline">
+        🌐
+      </span>
       <select
         value={i18n.language}
         onChange={(e) => void i18n.changeLanguage(e.target.value)}
-        className="min-h-[44px] max-w-[9.5rem] rounded-lg border border-chaux/30 bg-bois-clair px-2 py-1 text-sm text-chaux"
+        className="min-h-[44px] max-w-[7.25rem] sm:max-w-[9.5rem] rounded-lg border border-chaux/30 bg-bois-clair px-2 py-1 text-sm text-chaux"
         aria-label={t('langue.choisir')}
       >
         {LANGUES.map((l) => (
