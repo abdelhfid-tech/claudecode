@@ -9,6 +9,8 @@ import Connexion from './features/comptes/Connexion'
 import Compte from './features/comptes/Compte'
 import { EnteteCompte } from './features/comptes/EnteteCompte'
 import { ConsoleDifferee } from './features/console/ConsoleDifferee'
+import PageFichePiece from './features/pieces/FichePiece'
+import PageAtelier from './features/pieces/PageAtelier'
 
 /**
  * Table des routes. Chaque brique ajoute ses routes dans sa section,
@@ -28,6 +30,9 @@ export const routes: RouteObject[] = [
       // BM-02 · Comptes et rôles
       { path: 'connexion', element: <Connexion /> },
       { path: 'compte', element: <Compte /> },
+      // BM-04 · Pièces et vitrine (la Médina est la page d'accueil, ci-dessus)
+      { path: 'piece/:id', element: <PageFichePiece /> },
+      { path: 'atelier/:id', element: <PageAtelier /> },
       { path: '*', element: <Introuvable /> },
     ],
   },

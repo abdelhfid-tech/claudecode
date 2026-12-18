@@ -44,8 +44,21 @@ export interface StorageAdapter {
   deposer(bucket: string, chemin: string, fichier: Blob): Promise<string>
   /** Adresse affichable d'un fichier (URL signée ou data URL en démo). */
   adresse(bucket: string, chemin: string): Promise<string>
+  /**
+   * Adresses de plusieurs fichiers en une seule requête (une page de la vitrine : une
+   * requête, pas vingt-quatre). Un fichier absent ou illisible vaut ''. Ajout de BM-04.
+   */
+  adresses(bucket: string, chemins: string[]): Promise<Record<string, string>>
+  /**
+   * Supprime un fichier. Refusé pour le bucket « pieces » (`suppression_interdite`) :
+   * l'original d'une photo de pièce est gardé tel quel (R2, BM-04) ; le bucket n'a
+   * d'ailleurs aucune règle de suppression.
+   */
   supprimer(bucket: string, chemin: string): Promise<void>
 }
+
+/** Buckets dont aucun fichier ne se supprime (R2). */
+export const BUCKETS_INEFFACABLES: readonly string[] = ['pieces']
 
 export interface Backend {
   readonly mode: 'demo' | 'supabase'

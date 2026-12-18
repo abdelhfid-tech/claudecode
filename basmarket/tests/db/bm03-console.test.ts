@@ -377,7 +377,8 @@ describe('BM-03 · journal dans la console (pages et filtres) et tableau de bord
     expect(await f({ action: 'vend' })).toEqual([])
     expect((await f({ action: 'vendeur.suspendu' })).map((l) => l.cible_libelle)).toEqual(['Lanternes Kettani'])
     expect((await f({ cible_id: ATELIER_SEFFARINE })).map((l) => l.action)).toEqual(['vendeur.verifie'])
-    expect((await f({ auteur_id: MODERATEUR })).map((l) => l.auteur_nom)).toEqual(['Karim Saidi', 'Karim Saidi'])
+    // BM-04 ajoute au seed deux lignes « pièce » de Karim (relecture, retrait).
+    expect((await f({ auteur_id: MODERATEUR })).filter((l) => l.cible_type !== 'piece').map((l) => l.auteur_nom)).toEqual(['Karim Saidi', 'Karim Saidi'])
     expect(await f({ action: 'vendeur', auteur_id: MODERATEUR })).toHaveLength(1)
     await expect(rpc(db, ADMIN, 'console_lister_journal', { p_filtre: { inconnu: 'x' } })).rejects.toMatchObject({ code: 'filtre_invalide' })
     await expect(rpc(db, ADMIN, 'console_lister_journal', { p_filtre: [1] })).rejects.toMatchObject({ code: 'filtre_invalide' })
@@ -395,13 +396,14 @@ describe('BM-03 · journal dans la console (pages et filtres) et tableau de bord
     }>(db, MODERATEUR, 'console_tableau_de_bord')
     expect(t.vendeurs).toMatchObject({ en_attente: 1, verifie: 8, suspendu: 1 })
     expect(t.vendeurs.attente_depuis).not.toBeNull()
-    expect(t.signalements.ouverts).toBe(3)
+    expect(t.signalements.ouverts).toBe(4) // dont un sur une pièce (seed BM-04)
     // Le plus ancien signalement ouvert date de deux jours (seed).
     expect(Date.now() - new Date(t.signalements.ouvert_depuis!).getTime()).toBeGreaterThan(47 * 3600_000)
     expect(t.categories).toEqual({ ouvertes: 7, interdites: 4 })
     expect(t.interrupteurs.allumes).toBe(t.interrupteurs.total)
-    expect(t.journal.length).toBe(5)
-    expect(t.journal[0].action).toBe('signalement.rejete')
+    // Les six dernières lignes, toutes briques confondues (seed BM-03 et BM-04).
+    expect(t.journal.length).toBe(6)
+    expect(t.journal.filter((l) => l.cible_type !== 'piece')[0].action).toBe('signalement.rejete')
     expect(t.administrateur).toBe(false)
     expect((await rpc<{ administrateur: boolean }>(db, ADMIN, 'console_tableau_de_bord')).administrateur).toBe(true)
   })
@@ -973,16 +975,23 @@ describe('BM-03 · signalements', () => {
     })
   })
 
-  it('le retrait d’une pièce ou d’un avis attend sa brique (retrait_indisponible), sans rien changer', async () => {
-    const [{ id }] = await admin<{ id: string }>(
-      db,
-      `insert into public.signalements (cible_type, cible_id, motif, auteur_id) values ('piece', $1, 'contrefacon', $2) returning id`,
-      [INCONNU, LEILA],
-    )
-    await expect(rpc(db, ADMIN, 'retirer_cible_signalee', { p_signalement_id: id, p_motif: 'Contrefaçon (fictif)' })).rejects.toMatchObject({
-      code: 'retrait_indisponible',
-    })
-    expect(await statutSignalement(db, id)).toBe('ouvert')
+  it('le retrait d’un avis attend sa brique (retrait_indisponible) ; une pièce inconnue est refusée ; rien ne change', async () => {
+    // BM-04 branche le retrait des pièces (crochet retirer_cible) : une pièce
+    // qui n'existe pas est refusée (cible_inconnue) ; les avis attendent BM-12.
+    for (const [type, code] of [
+      ['piece', 'cible_inconnue'],
+      ['avis', 'retrait_indisponible'],
+    ]) {
+      const [{ id }] = await admin<{ id: string }>(
+        db,
+        `insert into public.signalements (cible_type, cible_id, motif, auteur_id) values ($1, $2, 'contrefacon', $3) returning id`,
+        [type, INCONNU, LEILA],
+      )
+      await expect(rpc(db, ADMIN, 'retirer_cible_signalee', { p_signalement_id: id, p_motif: 'Contrefaçon (fictif)' })).rejects.toMatchObject({
+        code,
+      })
+      expect(await statutSignalement(db, id)).toBe('ouvert')
+    }
   })
 
   it('l’équipe décide par les fonctions seulement ; le déclencheur contrôle encore toute écriture de la base', async () => {
@@ -1199,8 +1208,9 @@ describe('BM-03 · réglages', () => {
       duree_validite_code_achat_jours: 30,
       alerte_commande_bloquee_jours: 7,
       alerte_reversement_retard_jours: 10,
+      photo_principale_min_px: 500, // BM-04
     })
-    expect(r.filter((x) => x.en_service).map((x) => x.cle).sort()).toEqual(['commission_par_defaut_pb', 'signalements_par_jour_max'])
+    expect(r.filter((x) => x.en_service).map((x) => x.cle).sort()).toEqual(['commission_par_defaut_pb', 'photo_principale_min_px', 'signalements_par_jour_max'])
     expect(r.every((x) => x.type === 'entier' && x.minimum !== null && x.maximum !== null)).toBe(true)
     // Rien de secret : un visiteur lit un réglage (frais de livraison montrés avant la commande).
     expect(await rpc(db, null, 'lire_reglage', { p_cle: 'frais_livraison_fes_medina_centimes' })).toBe(2000)
@@ -1358,7 +1368,8 @@ describe('BM-03 · données fictives', () => {
         )
       )[0]
     const avant = await compter()
-    expect(avant).toEqual({ s: 5, j: 5, c: 11, r: 9 })
+    // BM-04 ajoute un signalement (pièce), quatre lignes de journal et un réglage.
+    expect(avant).toEqual({ s: 6, j: 9, c: 11, r: 10 })
     await db.exec(lireSources(true).seed!)
     expect(await compter()).toEqual(avant)
     const [i] = await admin<{ allume: boolean }>(db, `select allume from public.interrupteurs where nom = 'signaler'`)

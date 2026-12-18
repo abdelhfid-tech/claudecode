@@ -1,5 +1,6 @@
 import { createClient, isAuthRetryableFetchError, type SupabaseClient } from '@supabase/supabase-js'
 import {
+  BUCKETS_INEFFACABLES,
   ErreurMetier,
   codeErreur,
   codeErreurSql,
@@ -197,7 +198,18 @@ class StockageSupabase implements StorageAdapter {
     return data.signedUrl
   }
 
+  async adresses(bucket: string, chemins: string[]) {
+    const uniques = [...new Set(chemins)]
+    const resultat: Record<string, string> = Object.fromEntries(uniques.map((c) => [c, '']))
+    if (uniques.length === 0) return resultat
+    const { data, error } = await this.client.storage.from(bucket).createSignedUrls(uniques, 3600)
+    if (error) throw new ErreurMetier('fichier_introuvable', error.message)
+    for (const l of data ?? []) if (l.path && l.signedUrl && !l.error) resultat[l.path] = l.signedUrl
+    return resultat
+  }
+
   async supprimer(bucket: string, chemin: string) {
+    if (BUCKETS_INEFFACABLES.includes(bucket)) throw new ErreurMetier('suppression_interdite')
     await this.client.storage.from(bucket).remove([chemin])
   }
 }

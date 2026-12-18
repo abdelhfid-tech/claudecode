@@ -134,6 +134,56 @@ BM-03:
       - EnTetePage, LigneJournalVue, Bascule, Succes, LectureSeule   # briques d'écran de la console
       - ACTIONS_CONSOLE, cleAction # actions que la console affiche en clair ; une autre action s'affiche avec son code brut
 
+BM-04:
+  fichiers:
+    - src/features/pieces/**        # vitrine (Vitrine, CartePiece, FichePiece, PageAtelier, atelier.tsx), console/ (pièces, photos, traductions, présentation des ateliers), fictives.ts (illustrations SVG du seed)
+    - src/pages/Medina.tsx          # reprise de la coquille de BM-01
+    - scripts/pieces-fictives.mjs   # écrit les illustrations du seed pour le bucket « pieces » de la préproduction
+    - supabase/migrations/20261218000400_bm04_pieces_vitrine.sql
+    - tests/db/bm04-*.test.ts       # dont bm04-concurrence (vrai PostgreSQL, binaires par BASMARKET_PG_BIN)
+    - tests/ui/bm04-*.test.{ts,tsx}
+  sections:
+    - src/routes.tsx : routes /piece/:id et /atelier/:id (la Médina reste la page d'accueil)
+    - src/i18n/locales/*.json : clé racine « pieces » ; codes d'erreur BM-04 sous « erreurs »
+    - supabase/seed.sql : « -- BM-04 » (30 pièces, 84 fichiers de photos, traductions, présentations ; signalement 3006 de BM-03 déplacé sur une pièce)
+    - src/features/console/pages.ts : « // BM-04 · Pièces et vitrine » (pieces, pieces/ateliers, pieces/ateliers/:id, pieces/:id)
+  # Adaptations de fichiers de BM-01, à confirmer par son gardien (docs/decisions.md) :
+  #   src/data/types.ts : StorageAdapter.adresses (plusieurs adresses en une requête), BUCKETS_INEFFACABLES (supprimer refusé pour « pieces », R2) ;
+  #   src/data/supabase-backend.ts et src/data/demo/pglite-backend.ts : leur mise en œuvre ; enTantQue appelle db.syncToFs() après chaque transaction
+  #     (la démo perdait une écriture au rechargement, point relevé par BM-03) ;
+  #   src/data/demo/creer-demo.ts : dépose les photos fictives (empreinte + VERSION_DESSINS) ;
+  #   src/components/Coquille.tsx : OngletNav.actifSur (l'onglet Médina reste allumé sur /piece/ et /atelier/).
+  # Sur les fonctions de BM-03, remplacées (même signature) : cible_signalable, cible_est_a_moi, libelle_cible, retirer_cible (pièce),
+  #   action_journal_reservee (actions « piece.* » et « atelier.presentation_modifiee » réservées à BM-04) ;
+  #   tests/db/bm03-console.test.ts adapté (compteurs du seed, retrait d'une pièce désormais possible).
+  # Écriture des 4 tables : par les fonctions console_* seulement (équipe). Lecture directe : l'équipe, et le vendeur pour ce qui est à lui.
+  # Le public ne lit que par vitrine_* (pieces_visibles : publiée, atelier vérifié avec le rôle vendeur, catégorie permise R6).
+  # Photos : l'original n'est ni modifié ni supprimé (déclencheur et bucket sans règle update/delete) ; une photo se « retire » de la fiche.
+  # Verrous : basmarket.vendeur_pieces:<vendeur> (décision « première pièce ») et basmarket.presentation:<vendeur>.
+  tables: [matieres, pieces, photos, traductions, presentations_ateliers]
+  reglages: [photo_principale_min_px]   # 500 par défaut, modifiable dans la console (Réglages)
+  interrupteurs: [vitrine]
+  contrat:
+    sql:
+      - vitrine_lister             # (p_filtres jsonb : langue, categorie, souk, recherche, limite 1 à 60, apres) → pièces visibles, 24 par page par défaut, compteurs par catégorie et par souk
+      - vitrine_piece              # (p_piece_id text, p_langue text) → fiche d'une pièce visible (texte validé dans la langue, sinon original + mention R3) ; piece_inconnue sinon, même pour une pièce à relire
+      - vitrine_atelier            # (p_vendeur_id text, p_langue text) → atelier vérifié, maâlem (nom avec accord), pièces (sur commande d'abord)
+      - piece_publique             # (uuid) vrai si la pièce est en vitrine (crochet des signalements)
+      - piece_est_a_moi            # (uuid) vrai si la pièce est à l'atelier de la personne connectée
+      - photo_lisible              # (chemin) règle de lecture du bucket « pieces »
+      - chemin_photo_permis        # (chemin) règle de dépôt du bucket « pieces » (équipe, <pièce>/<photo>/origine|optimisee|vignette)
+      - console_lister_pieces      # et les autres console_* de BM-04 : équipe seulement, EXECUTE fermé à anon ; gestes datés (p_modifiee_le → piece_modifiee)
+      # Colonnes de pieces qui font référence pour la V2 : longueur_mm, largeur_mm, hauteur_mm, poids_g, matieres (codes de la table matieres),
+      #   fragile, contact_alimentaire (lu par BM-25), origine_texte et traductions.origine (R3).
+    client:
+      - CartePiece, CarteFantome   # une pièce dans une liste (photo, titre, prix, atelier)
+      - BlocAtelier, BadgeVerifie, MetierSouk, RetourMedina
+      - libelleCommander, nomPersonne   # « Commander à cet atelier / ce maâlem / cette maâlma / cette coopérative »
+      - useAdressesPhotos          # adresses des photos d'un écran en une requête, gardées 50 min
+      - useTitreOnglet
+      - formaterDimensions, formaterPoids, listeLisible, nomsMatieres, nomSouk
+      - MATIERES, types (CartePiece, FichePiece, AtelierPublic, PieceConsole…)
+
 # ─────────────────────────────────────────────────────────────────────────────
 # V2 · L'export et le patrimoine (sections écrites d'avance le 18 décembre 2026,
 # d'après les fiches BM-16 à BM-38 ; chaque gardien les corrige en même temps que son code).

@@ -5,6 +5,9 @@ import urlPgliteData from '@electric-sql/pglite/pglite.data?url'
 import shim from '../../../supabase/tests/shim-supabase.sql?raw'
 import seed from '../../../supabase/seed.sql?raw'
 import { PgliteBackend, preparerBase } from './pglite-backend'
+// BM-04 · photos fictives des pièces du seed, déposées dans la doublure du stockage.
+import { VERSION_DESSINS } from '../../features/pieces/fictives'
+import { deposerPhotosFictives } from '../../features/pieces/photos-demo'
 
 const fichiers = import.meta.glob('../../../supabase/migrations/*.sql', {
   query: '?raw',
@@ -19,7 +22,7 @@ const migrations = Object.entries(fichiers).map(([chemin, sql]) => ({
 
 /** Empreinte du schéma : si elle change, la base de démo est recréée. */
 function empreinte(): string {
-  const tout = shim + migrations.map((m) => m.nom + m.sql).join('') + seed
+  const tout = shim + migrations.map((m) => m.nom + m.sql).join('') + seed + `dessins:${VERSION_DESSINS}`
   let h = 0
   for (let i = 0; i < tout.length; i++) h = (Math.imul(31, h) + tout.charCodeAt(i)) | 0
   return (h >>> 0).toString(36)
@@ -115,6 +118,7 @@ export async function creerBackendDemo(surProgression?: SurProgression): Promise
     .catch(() => false)
   if (!dejaPrete) {
     await preparerBase(db, { shim, migrations, seed })
+    await deposerPhotosFictives(db)
     await db.exec('create table demo.pret (le timestamptz default now()); insert into demo.pret default values;')
   }
   localStorage.setItem(CLE_VERSION, version)

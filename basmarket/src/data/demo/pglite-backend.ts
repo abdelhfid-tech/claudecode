@@ -1,5 +1,6 @@
 import type { PGlite, Transaction } from '@electric-sql/pglite'
 import {
+  BUCKETS_INEFFACABLES,
   ErreurMetier,
   codeErreur,
   codeErreurSql,
@@ -48,7 +49,7 @@ export async function enTantQue<T>(
   identite: Identite,
   fn: (tx: Transaction) => Promise<T>,
 ): Promise<T> {
-  return db.transaction(async (tx) => {
+  const resultat = await db.transaction(async (tx) => {
     const claims = identite
       ? { sub: identite.userId, role: 'authenticated' }
       : { role: 'anon' }
@@ -56,6 +57,11 @@ export async function enTantQue<T>(
     await tx.exec(identite ? 'set local role authenticated' : 'set local role anon')
     return fn(tx)
   })
+  // PGlite n'écrit pas la base dans IndexedDB à la fin d'une transaction, seulement
+  // après la requête suivante hors transaction : recharger la page juste après
+  // une écriture (publier une pièce, enregistrer un réglage) la perdait.
+  await db.syncToFs()
+  return resultat
 }
 
 function serialiser(v: RpcArgs[string]): unknown {
@@ -249,7 +255,20 @@ class StockageDoublure implements StorageAdapter {
     return r.rows[0]?.donnees ?? ''
   }
 
+  async adresses(bucket: string, chemins: string[]) {
+    const uniques = [...new Set(chemins)]
+    const resultat: Record<string, string> = Object.fromEntries(uniques.map((c) => [c, '']))
+    if (uniques.length === 0) return resultat
+    const r = await this.db.query<{ chemin: string; donnees: string }>(
+      'select chemin, donnees from demo.fichiers where bucket = $1 and chemin = any($2::text[])',
+      [bucket, uniques],
+    )
+    for (const l of r.rows) resultat[l.chemin] = l.donnees
+    return resultat
+  }
+
   async supprimer(bucket: string, chemin: string) {
+    if (BUCKETS_INEFFACABLES.includes(bucket)) throw new ErreurMetier('suppression_interdite')
     await this.db.query('delete from demo.fichiers where bucket = $1 and chemin = $2', [bucket, chemin])
   }
 }

@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Frise } from './Frise'
 import { SelecteurLangue } from './SelecteurLangue'
@@ -9,10 +9,12 @@ export interface OngletNav {
   vers: string
   cle: string
   icone: string
+  /** Autres débuts d'adresse où l'onglet reste allumé (BM-04 : la fiche d'une pièce et la page d'un atelier sont dans la Médina). */
+  actifSur?: string[]
 }
 
 export const NAV_ACHETEUR: OngletNav[] = [
-  { vers: '/', cle: 'nav.medina', icone: '🕌' },
+  { vers: '/', cle: 'nav.medina', icone: '🕌', actifSur: ['/piece/', '/atelier/'] },
   { vers: '/couffin', cle: 'nav.couffin', icone: '🧺' },
   { vers: '/commandes', cle: 'nav.commandes', icone: '📦' },
   { vers: '/vendre', cle: 'nav.vendre', icone: '🏺' },
@@ -26,6 +28,7 @@ export const NAV_ACHETEUR: OngletNav[] = [
 export function Coquille({ onglets = NAV_ACHETEUR, enteteDroite }: { onglets?: OngletNav[]; enteteDroite?: React.ReactNode }) {
   const { t } = useTranslation()
   const enLigne = useEnLigne()
+  const { pathname } = useLocation()
   return (
     <div className="min-h-dvh md:marge-zellige">
       <div className="mx-auto flex min-h-dvh max-w-3xl flex-col bg-chaux md:shadow-[0_0_0_3px_var(--color-chaux),0_0_0_7px_var(--color-bois)]">
@@ -62,7 +65,7 @@ export function Coquille({ onglets = NAV_ACHETEUR, enteteDroite }: { onglets?: O
                   end={o.vers === '/'}
                   className={({ isActive }) =>
                     `flex min-h-[60px] flex-col items-center justify-center gap-0.5 text-xs ${
-                      isActive ? 'font-semibold text-safran' : 'text-chaux/80'
+                      isActive || o.actifSur?.some((d) => pathname.startsWith(d)) ? 'font-semibold text-safran' : 'text-chaux/80'
                     }`
                   }
                 >

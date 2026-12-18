@@ -59,4 +59,14 @@ export const PAGES_CONSOLE: PageConsole[] = [
     composant: lazy(() => import('./Reglages')),
     menu: { libelle: 'console.nav.reglages', icone: '⚙️' },
   },
+
+  // BM-04 · Pièces et vitrine
+  {
+    chemin: 'pieces',
+    composant: lazy(() => import('../pieces/console/PiecesConsole')),
+    menu: { libelle: 'pieces.console.nav', icone: '🏺' },
+  },
+  { chemin: 'pieces/ateliers', composant: lazy(() => import('../pieces/console/AteliersPieces')) },
+  { chemin: 'pieces/ateliers/:id', composant: lazy(() => import('../pieces/console/PresentationAtelier')) },
+  { chemin: 'pieces/:id', composant: lazy(() => import('../pieces/console/FichePieceConsole')) },
 ]
