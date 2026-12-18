@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "zellige": "node scripts/zellige.mjs"
   },
   "dependencies": {
     "@fontsource/aref-ruqaa": "^5.3.1",

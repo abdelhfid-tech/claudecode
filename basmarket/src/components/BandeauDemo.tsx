@@ -9,7 +9,7 @@ export function BandeauDemo() {
   // l'import de la doublure disparaissent du code livré.
   if (!__MODE_DEMO__ || backend.mode !== 'demo') return null
   return (
-    <div className="flex items-center justify-between gap-2 bg-safran/90 ps-4 pe-2 text-xs text-bois">
+    <aside aria-label={t('app.mode_demo')} className="flex items-center justify-between gap-2 bg-safran/90 ps-4 pe-2 text-xs text-bois">
       <span>{t('app.mode_demo')}</span>
       <button
         type="button"
@@ -18,6 +18,6 @@ export function BandeauDemo() {
       >
         {t('app.reinitialiser_demo')}
       </button>
-    </div>
+    </aside>
   )
 }

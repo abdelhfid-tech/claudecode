@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Motifs de zellige : une variable CSS par motif (généré par `npm run zellige`) */
+@import './zellige.css';
 
 /* ==========================================================================
    Charte « médina de Fès » — fichier de thème unique (BM-01).
@@ -50,17 +52,70 @@
     overflow: hidden;
 }
 
-/* Frise de zellige sous les en-têtes et la navigation */
+/* ==========================================================================
+   Décor zellige (docs/charte-zellige.md). Les motifs sont des fonds CSS, posés
+   par les utilitaires ci-dessous : aucun SVG dans la page, et jamais de texte
+   dessus. Tailles de tuile en pixels entiers : pas de couture entre deux tuiles.
+   ========================================================================== */
+
+/* Bandes : rosaces (sous l'en-tête), tresse (au-dessus de la navigation),
+   chevrons (la plus fine, pour la console). Symétriques : justes en arabe. */
+@utility bande-rosaces {
+    height: 1.5rem;
+    background: var(--zellige-rosaces) center / 1.25rem 1.5rem repeat-x;
+    @media (width >= 48rem) {
+        height: 1.875rem;
+        background-size: 1.5625rem 1.875rem;
+    }
+}
+@utility bande-tresse {
+    height: 0.75rem;
+    background: var(--zellige-tresse) center / 1rem 0.75rem repeat-x;
+}
+@utility bande-chevrons {
+    height: 0.375rem;
+    background: var(--zellige-chevrons) center / 0.75rem 0.375rem repeat-x;
+}
+
+/* Frise de la charte : la bande de rosaces */
 @utility frise {
-    height: 10px;
-    background-color: var(--color-zellige);
-    background-image:
-      linear-gradient(45deg, var(--color-safran) 25%, transparent 25%),
-      linear-gradient(-45deg, var(--color-safran) 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, var(--color-chaux) 75%),
-      linear-gradient(-45deg, transparent 75%, var(--color-chaux) 75%);
-    background-size: 10px 10px;
-    background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+    @apply bande-rosaces;
+}
+
+/* Cadre : une marge de zellige autour d'un élément ; l'enfant, plein, la recouvre */
+@utility cadre-zellige {
+    padding: 0.375rem;
+    background: var(--color-zellige) var(--zellige-khatam) center / 1.5rem 1.5rem;
+}
+
+/* Marge : le mur de zellige (khatam) autour de la colonne, sur grand écran */
+@utility marge-zellige {
+    background: var(--color-zellige) var(--zellige-khatam) center top / 9rem 9rem;
+}
+
+/* Motifs isolés, à la taille de l'élément : médaillon (attente), médaillon à
+   table de chaux (écran vide, l'icône posée au centre), sceau (petites tailles) */
+@utility medaillon {
+    background: var(--zellige-medaillon) center / contain no-repeat;
+}
+@utility medaillon-table {
+    background: var(--zellige-medaillon-table) center / contain no-repeat;
+}
+@utility sceau {
+    background: var(--zellige-sceau) center / contain no-repeat;
+}
+
+/* Rotation lente d'un médaillon (attente) ; immobile si l'on demande moins d'animation */
+@keyframes tourner {
+    to {
+        transform: rotate(1turn);
+    }
+}
+@utility tourne {
+    animation: tourner 8s linear infinite;
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
 }
 
 @utility btn {
