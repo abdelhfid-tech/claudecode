@@ -41,15 +41,27 @@ Contrôles automatiques à chaque écran :
 
 ### V2 · L'export
 
-| Persona | Qui | Appareil, langue, devise | Parcours |
-|---|---|---|---|
-| Sarah | Décoratrice d'intérieur à New York | Ordinateur et téléphone, anglais, USD | Compte pro, tapis sur mesure de 8 × 10 ft, devis, acompte, jalons en photo, prix droits payés, suivi, certificat d'authenticité |
-| Hessa | Acheteuse à Dubaï, prépare le Ramadan | Téléphone, arabe, AED | Lanternes et caftan, prix en dirhams émiratis, délai garanti avant une date, écran de droite à gauche |
-| Lukas | Acheteur à Berlin, l'application n'est pas en allemand | Téléphone, anglais, EUR | Tapis Beni Ouarain : dimensions en cm, prix TVA et droits compris, délai, règles de retour |
-| Youssef | Diaspora à Lyon, cette fois livré chez lui | Téléphone, français, EUR | Cadeau de mariage livré à Lyon, suivi international, réception confirmée |
-| Karim au hub | Coursier et préparateur au hub de Fès | Téléphone et ordinateur, arabe | Recevoir les pièces collectées, contrôler, peser, emballer, imprimer les documents (doublure), remettre au transporteur (doublure) |
-| Le porteur | Administrateur | Ordinateur, français | Ouvrir un pays, régler les taux de change et la marge, vérifier le coût rendu, ouvrir une catégorie à l'export |
-| Le fraudeur | Cherche la faille | Tous | Cartes volées (3-D Secure en échec), contestation après réception, livraison vers un pays fermé, arrondis de conversion, double vente d'une pièce unique sur deux canaux |
+Un parcours de la V2 se rejoue dès que ses briques sont construites, même si leurs interrupteurs sont éteints en production : il tourne sur l'aperçu, avec les interrupteurs allumés pour le test et toutes les doublures (paiement, transport, change, messages). Sarah, Hessa, Lukas, Emma et Claire tournent sur les doublures tant que leur pays n'est pas ouvert (décisions M1-7 et M1-8). L'Allemagne et le Royaume-Uni sont proposés en vague 3 : le parcours de Lukas et celui d'Emma se jouent aussi une fois pays fermé, et doivent alors finir sur « Être prévenu ».
+
+| Persona | Qui | Appareil, langue, devise | Parcours | Briques |
+|---|---|---|---|---|
+| Sarah | Décoratrice d'intérieur à New York | Ordinateur et téléphone, anglais, USD | Compte pro, tapis sur mesure de 8 × 10 ft, devis accepté par l'atelier, acompte, jalons en photo, prix droits payés, suivi, passeport de pièce | BM-19, BM-35, BM-18, BM-26, BM-22 |
+| Hessa | Acheteuse à Dubaï, prépare le Ramadan | Téléphone, arabe, AED | Lanternes et caftan, prix en dirhams émiratis, « commandez avant le … » pour une date donnée, écran de droite à gauche | BM-16, BM-17, BM-26 |
+| Lukas | Acheteur à Berlin ; l'application n'existe pas en allemand | Téléphone, anglais, EUR, marché en-de | Tapis Beni Ouarain : dimensions en cm, prix TVA et droits compris, délai ; la composition, les consignes et le droit de rétractation lui sont montrés en allemand (textes obligatoires) ; tant qu'ils manquent, le pays ne s'ouvre pas (`langue_obligatoire_manquante`) | BM-16, BM-25, BM-26, BM-28 |
+| Youssef | Diaspora à Lyon, cette fois livré chez lui | Téléphone, français, EUR | Cadeau de mariage livré à Lyon avec un message et un bordereau sans prix, paiement par carte, suivi international, réception confirmée | BM-16, BM-27, BM-32, BM-17 |
+| Emma, de retour à Londres | La touriste de la V1, après un stage de poterie à Fès | Téléphone, anglais, GBP | Fin du stage : « Suivre cet atelier » ; trois mois plus tard, depuis Londres, « Commander depuis chez soi » à cet atelier ; la commande porte la provenance « stage » | BM-23, BM-13, BM-22, BM-16 |
+| Claire | Architecte d'intérieur à Paris | Ordinateur, français, EUR | Zellige au m² : calcule 12,4 m² de crédence (15 boîtes), commande un échantillon, puis un lot de cuisson ; compte pro, demande de prix en DAP (droits à sa charge), guide de pose | BM-36, BM-19, BM-26 |
+| Maâlem Driss, en V2 | Le dinandier de la V1, qui reçoit une demande de l'étranger | Android d'entrée de gamme, darija à la voix | Proposition de sur-mesure lue en vocal : net et délai en grands chiffres, trois boutons « Oui », « Non », « Appelez-moi » ; photo du jalon « matières » et avance versée ; « Payé vers le … » à l'écran et en vocal ; il voit que son net est le même qu'au Maroc | BM-18, BM-29, BM-07 |
+| Fatima, en V2 | Tisserande, membre d'une coopérative | Petit Android, arabe ; la présidente a l'ordinateur | Sa pièce nomme « Fait par Fatima » si elle l'a accepté ; la présidente ouvre « Par membre » et voit, ce mois-ci, les pièces vendues et le net de Fatima ; Fatima fait retirer son accord « photo » par la présidente (« Ce que je montre ») et sa photo disparaît aussitôt | BM-22, BM-29 |
+| Iman, en V2 | Modératrice | Ordinateur, français | Page « À traiter » : fiches export à compléter et codes SH à choisir, histoires et traductions à relire (R1), photos de jalons à valider, messages WhatsApp à envoyer à la main, dossiers de change qui approchent de leur échéance | BM-30, BM-25, BM-22, BM-24, BM-18, BM-29, BM-31 |
+| Karim au hub | Coursier et préparateur au hub de Fès | Téléphone et ordinateur, arabe | Recevoir les pièces collectées, contrôler, peser, emballer (plié, vide, démonté), imprimer les documents (doublure), remettre au transporteur (doublure) | BM-32, BM-33 |
+| Le porteur | Administrateur | Ordinateur, français | Pilote assisté : une vente export faite à la main, du devis au rapatriement ; ouvrir un pays ; saisir le taux du jour ; vérifier le coût rendu ; ouvrir une catégorie à l'export ; créer un interrupteur d'export par la fonction réservée | BM-31, BM-30, BM-16, BM-26, BM-25 |
+| Le fraudeur | Cherche la faille | Tous | Cartes volées (3-D Secure en échec), contestation après réception, livraison vers un pays fermé, arrondis de conversion dans les deux sens, double vente d'une pièce unique sur deux canaux, devis accepté sans l'accord de l'atelier, basculer un interrupteur `export_` sans être administrateur, lire le relevé d'une autre coopérative | BM-16, BM-34, BM-18, BM-30, BM-38, BM-22 |
+
+Mesures propres à la V2 :
+- un montant converti dans la devise de l'acheteur, puis reconverti en dirhams au même taux (celui de la commande), s'écarte au plus d'une unité mineure, comme le prévoit BM-16 ;
+- un écran de l'artisan n'affiche jamais une devise étrangère seule : le net est toujours en dirhams ;
+- chaque texte d'un artisan traduit pour l'étranger porte la date de sa relecture (R1).
 
 ## La boucle
 

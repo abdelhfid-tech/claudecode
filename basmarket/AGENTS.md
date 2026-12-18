@@ -1,21 +1,22 @@
 # Brief permanent · Basmarket by BASMA HOME
 
 ## Le produit
-Basmarket est la place de marché web et mobile de BASMA HOME SARL (Fès, Maroc), sur le modèle de Rakuten. Artisans de la médina, commerçants et particuliers (objets d'occasion) déposent leurs pièces depuis leur téléphone. BASMA HOME vend, encaisse, livre, puis reverse le montant au vendeur moins une commission (10 % par défaut, ajustable par catégorie). Slogan : « La médina dans votre poche. » On commence par Fès.
+Basmarket est la place de marché web et mobile de BASMA HOME SARL (Fès, Maroc), inspirée de Rakuten, sans galerie marchande : BASMA HOME vend et expédie, pas chaque marchand. Artisans de la médina, commerçants et particuliers (objets d'occasion) déposent leurs pièces depuis leur téléphone. BASMA HOME vend, encaisse, livre, puis reverse le montant au vendeur moins une commission (10 % par défaut, ajustable par catégorie). Slogan : « La médina dans votre poche. » On commence par Fès.
 
 ## Cap export (décision du porteur, 17 décembre 2026)
-Le porteur veut « un truc comme Rakuten mais en mieux, et plus adapté aux artisans des médinas, pour l'export ». Basmarket devient la place de marché qui fait exporter les maâlems. L'acheteur à l'étranger (particulier, diaspora, décorateur, hôtel, boutique) achète une pièce d'atelier. BASMA HOME reste le vendeur : il encaisse, collecte, emballe, expédie et fait dédouaner par un transitaire ou un courtier. L'artisan remet sa pièce au coursier dans la médina et reçoit son dû en dirhams, sans jamais toucher à la douane, aux devises ni aux transporteurs. La vision complète, les faits sourcés et les briques de la V2 sont dans `docs/vision-export.md` : lis-le avant toute brique.
-- Tout de suite, dès BM-04, chaque brique de V1 à V1.2 se construit « prête pour l'export », sans rien ouvrir à l'étranger. Voir la section « Compléments export » des fiches BM-04 à BM-15 :
+Le porteur veut « un truc comme Rakuten mais en mieux, et plus adapté aux artisans des médinas, pour l'export ». Basmarket devient la place de marché qui fait exporter les maâlems. L'acheteur à l'étranger (particulier, diaspora, décorateur, hôtel, boutique) achète une pièce d'atelier. BASMA HOME reste le vendeur : il encaisse, collecte, emballe, expédie et fait dédouaner par un transitaire ou un courtier. L'artisan fabrique, dit la vérité sur sa pièce, donne son accord sur chaque prix et chaque délai, remet sa pièce au coursier dans la médina et reçoit son dû en dirhams, sans jamais toucher à la douane, aux devises ni aux transporteurs. L'export ne réduit jamais son net. La vision complète, les faits sourcés et les briques de la V2 sont dans `docs/vision-export.md` : lis-le avant toute brique.
+- Tout de suite, dès BM-04, chaque brique de V1 à V1.2 se construit « prête pour l'export », sans rien ouvrir à l'étranger. Voir la section « Compléments export » des fiches BM-04 à BM-08, BM-10 et BM-12 à BM-15 (BM-09 et BM-11 n'en ont pas besoin) :
   - une pièce porte ses dimensions, son poids, ses matières et son caractère fragile ;
   - une adresse est structurée avec un code pays ISO, et seul le Maroc est accepté avant la V2 ;
   - un téléphone est au format international ;
-  - les montants restent en centimes de dirham, la monnaie de compte de BASMA HOME. La devise de l'acheteur et le taux figé à la commande arriveront en V2, par des colonnes ajoutées (R12).
-- Ensuite vient la tranche V2 « L'export », avec les briques BM-16 et suivantes (`versions/V2.md`). Rien de l'export ne s'allume sans le feu vert du porteur : un interrupteur par fonction, et l'ouverture se fait pays par pays et catégorie par catégorie (R10).
+  - les montants restent en centimes de dirham, la monnaie de compte de BASMA HOME. La devise d'affichage et le taux figé arriveront en V2, écrits une seule fois, sur la commande (BM-16), par des colonnes ajoutées (R12).
+- Ensuite vient la tranche V2 « L'export », avec les briques BM-16 à BM-37, et BM-38 en V2.1 (`versions/V2.md`). Construire n'attend pas les décisions ; allumer les attend. Rien de l'export ne s'allume sans le feu vert du porteur : un interrupteur par fonction, et l'ouverture se fait pays par pays et catégorie par catégorie (R10). Les interrupteurs d'export sont réservés à l'administrateur (BM-30). On démarre par un pilote assisté (BM-31) : des commandes export saisies par l'équipe, pour mesurer le coût réel avant d'ouvrir.
 - Les règles R1 à R12 restent entières :
   - l'argent reste bloqué jusqu'à la réception confirmée, même quand l'acheteur reçoit à Montréal (R5) ;
   - chaque transporteur, passerelle, service de douane, source de taux de change et canal de vente passe par un adaptateur avec sa doublure (R11) ;
   - aucun agent n'ouvre de compte : ni transporteur, ni passerelle, ni guichet TVA, ni place de marché tierce.
-- Restent au porteur, avec juriste et expert-comptable (M1) :
+- Restent au porteur, avec juriste, expert-comptable, banque ou transitaire : les décisions M1-1 à M1-23 du tableau de `docs/vision-export.md`, inscrites « en attente » dans `docs/decisions.md`. Les principales :
+  - l'identité des artisans et leurs accords ; l'accord de l'atelier sur chaque prix et la relecture des traductions (précision de R1 proposée) ;
   - le cadre d'exportation de BASMA HOME : achat-revente, dépôt-vente ou mandat ;
   - le rapatriement des devises (Office des Changes) ;
   - la TVA et les droits dans les pays de destination ;
@@ -30,19 +31,20 @@ Le porteur veut « un truc comme Rakuten mais en mieux, et plus adapté aux arti
 - **Les mots protégés ne servent qu'à qui y a droit, preuve à l'appui.** « Zellige de Fès » est une marque de certification, « Morocco Handmade » un label d'État. Comme titre accolé à un nom, « maître-artisan » serait un statut de la loi 50-17 (à confirmer) ; « maâlem » reste le mot juste pour parler du métier. Pas de badge maison « équitable » ou « durable » (BM-22).
 - **Le décor est fait de zellige.** Voir la charte ci-dessous et `docs/charte-zellige.md`.
 - **On peut demander un stage d'artisanat chez un maâlem** via l'application : une initiation de quelques heures, un stage de plusieurs jours ou un apprentissage (BM-23).
-- **On peut aussi passer commande à un maâlem.** Trois cas :
+- **On peut aussi passer commande à un atelier.** Trois cas :
   - une pièce en stock (BM-05) ;
   - une pièce « sur commande », sur le modèle de l'atelier, avec son délai (BM-04, BM-05) ;
-  - une pièce sur mesure, avec demande, devis, acompte et jalons en photo (BM-18).
+  - une pièce sur mesure, avec demande, accord de l'atelier, devis, acompte et jalons en photo (BM-18).
 
-  Le sur-mesure est ouvert au Maroc comme à l'étranger. La page d'un atelier et celle d'un stage proposent toujours « Commander à ce maâlem ».
+  Le sur-mesure s'ouvre au Maroc d'abord (BM-18), puis à l'étranger (BM-35). La page d'un atelier et celle d'un stage proposent toujours « Commander à cet atelier ». Le libellé vient du profil : « … à ce maâlem » ou « … à cette maâlma » si la personne l'a choisi, « … à cette coopérative » pour une coopérative.
+- **La coopérative a sa place.** C'est un vendeur de type artisan, certifié « coopérative » par l'équipe, avec ses membres (BM-22). La tisserande est nommée si elle l'accepte.
 - **Les métiers et les souks de Fès ont leurs pages**, reliées aux ateliers, aux pièces et aux stages (BM-24).
 
 ## Le MVP, et rien d'autre
 - V1 : place de marché ; vendeurs inscrits et vérifiés par l'équipe ; pièces publiées ; couffin et commande ; paiement à la livraison ; collectes dans les ateliers ; reversements.
 - V1.1 : espace artisan ; dépôt guidé depuis le téléphone (photos, dictée, fiche proposée par l'IA) ; atelier placé sur la carte avec un repère ; suivi des ventes et des reversements.
 - V1.2 : avis vérifiés sur 4 critères ; QR code d'atelier ; paiement protégé visible ; paiement par carte derrière un interrupteur éteint ; mesures.
-- V2 · L'export (après V1.2, voir « Cap export » et `versions/V2.md`) : vitrine internationale (pays, devises), expédition internationale et douane, sur-mesure et devis, espace pro, vente sur plusieurs canaux, ce que le monde cherche, authenticité et histoire de l'atelier ; stages chez les maâlems ; les métiers et les souks de Fès.
+- V2 · L'export (après V1.2, voir « Cap export » et `versions/V2.md`) : socle, métiers et souks de Fès, messages à l'artisan à la main, passeport et histoire de l'atelier, sur-mesure, stages ; pilote assisté ; vitrine internationale, pièce prête pour l'export, transport, hub, coût rendu, douane, paiement à l'étranger, contestations, retours, sur-mesure à l'étranger, Google ; zellige au m², espace pro, WhatsApp automatique, ce que le monde cherche. En V2.1 : les autres places de marché.
 - Hors MVP, ne pas construire : itinéraires à pied, carte des souks « près de vous », suivi du livreur en direct, applications iOS et Android natives. Le retrait à la boutique BASMA HOME (ouverture en janvier 2027) existe comme option derrière un interrupteur éteint.
 
 ## Les rôles
@@ -107,7 +109,7 @@ Ces conventions complètent « La technique ». Une brique qui veut en changer u
 - **Fonctions SQL.** Nom en snake_case français ; paramètres préfixés `p_` ; retour `jsonb` (ou `void`) ; arguments complexes en `jsonb`. Erreur métier : `raise exception '<code_erreur>'` (minuscules et `_`), traduite côté interface par la clé `erreurs.<code_erreur>` dans les 5 langues. Refus de droits : `raise exception 'acces_refuse' using errcode = '42501'`.
 - **Sécurité SQL.** RLS activée sur chaque table, fermée par défaut ; une politique par besoin, nommée `<table>_<qui>_<quoi>`. Les fonctions sont `security invoker` (RLS s'applique) ; `security definer` seulement si indispensable, avec `set search_path = public` et un contrôle explicite du rôle au début. Rôles : `public.a_le_role('<role>')`, `public.est_equipe()`.
 - **Migrations.** Un fichier par brique au moins : `supabase/migrations/2026121800XX00_bmXX_<nom>.sql` (XX = numéro de brique). R12 : on ajoute, on ne supprime ni ne renomme jamais (`create or replace function` est permis pour faire évoluer une fonction en gardant sa signature). Ajouter une valeur permise, par exemple un nouveau statut de commande pour l'export, se fait en remplaçant une contrainte `check` par une plus large dans la même migration. C'est un ajout de valeurs, donc permis. Retirer une valeur permise ne l'est pas.
-- **Argent.** Toujours en centimes entiers (`bigint`, suffixe `_centimes`). Jamais de flottant. On ne modifie jamais un montant enregistré : on ajoute une ligne qui le corrige. Côté interface : `src/lib/argent.ts`.
+- **Argent.** Toujours en centimes entiers (`bigint`, suffixe `_centimes`). Un montant dans une autre devise (V2) s'écrit en unités mineures de cette devise (`bigint`, suffixe `_mineur`, avec son code ISO à côté) ; un taux de change en millionièmes (`taux_millioniemes` : 1 EUR = 10,80 DH s'écrit 10 800 000) ; un pourcentage en points de base (`_pb` : 1000 = 10 %). Jamais de flottant. On ne modifie jamais un montant enregistré : on ajoute une ligne qui le corrige. Côté interface : `src/lib/argent.ts`.
 - **Données fictives.** `supabase/seed.sql`, une section par brique, idempotente. Jamais exécuté en production.
 - **Client.** `useBackend().rpc('fonction', { p_x })`, ou `useRpc` / `useAction` (`src/lib/useRpc.ts`). Jamais d'accès direct aux tables depuis l'interface. `useRpc` garde la dernière réponse sur le téléphone (affichage instantané, lecture hors connexion, vidé à la déconnexion) : passer `{ cache: false }` pour la console et toute donnée à ne pas laisser sur un téléphone partagé. `depuisCache` indique des données affichées hors connexion.
 - **Mode démo.** `__MODE_DEMO__` est une constante de build (vite.config.ts) : tout code propre à la démo (comptes fictifs, réinitialisation) est gardé par `if (__MODE_DEMO__)` pour disparaître du build de production. N'importer `src/data/demo/*` qu'en `import type` ou derrière ce garde.
@@ -119,4 +121,14 @@ Ces conventions complètent « La technique ». Une brique qui veut en changer u
 - **Routes.** `src/routes.tsx`, une section par brique.
 - **Tests.** `npm test` (Vitest). Règles d'accès et règles métier : `tests/db/bmXX-*.test.ts` avec `tests/aide/base.ts` (`nouvelleBase`, `creerUtilisateur`, `rpc`, `sql`, `admin`). Écrans : `tests/ui/bmXX-*.test.tsx` avec `tests/aide/rendu.tsx`. Chaque critère d'acceptation de l'étape a au moins un test qui porte son texte.
 - **Outils de vérification.** Playwright est installé (`require('playwright')`, `chromium.launch()` sans option) : rejouer les parcours sur `npx vite preview` (mode démo), en émulant un petit Android (`devices['Galaxy S9+']` ou viewport 360×740), réseau lent (CDP `Network.emulateNetworkConditions`) et processeur lent (CDP `Emulation.setCPUThrottlingRate`, 4). Audit d'accessibilité : axe-core et Lighthouse sont installés hors du dépôt dans `/tmp/claude-0/s/032173440517/scratchpad/outils` (voir son README). Aucun outil de test ne s'ajoute aux dépendances du dépôt sans le noter dans `docs/decisions.md`.
+- **Conventions de la V2 (BM-30 et suivantes).**
+  - Les fonctions `console_*` marchent interrupteur éteint : elles exigent `exiger_equipe` ou `exiger_administrateur`, jamais un interrupteur. L'équipe prépare avant d'ouvrir.
+  - Les interrupteurs dont le nom commence par `export_` ou `transporteur_`, et ceux de `interrupteurs_reserves`, sont réservés à l'administrateur. Hors migration, ils naissent par `creer_interrupteur_export`.
+  - Une action sensible du journal est écrite par `journal_ecrire` depuis une fonction `security definer`, au participe passé, et inscrite dans `actions_journal_reservees` : `journaliser` ne peut pas l'imiter.
+  - Un réglage qui ne doit pas être public est marqué `prive`.
+  - On lit l'heure par `public.maintenant()`, jamais `now()` directement ; les tests avancent l'horloge (`avancerHorloge`). Les tâches planifiées s'inscrivent dans `taches_planifiees`.
+  - Pour prévenir quelqu'un, une brique appelle `notifier` (BM-29) ; elle ne modifie pas les fonctions d'une autre brique sans l'accord de son gardien, écrit dans sa fiche.
+  - Le courriel passe par l'adaptateur de BM-16, le SMS par celui de BM-29.
+  - R1 à l'export : aucun prix ni délai ne part sans l'accord daté de l'atelier (devis, stage, prix pro, prix au m²).
+  - Les migrations de la V2 sont nommées dans l'ordre de construction, pas dans l'ordre des numéros (`20270101SS0000_bmXX_<nom>.sql`, SS donné dans `briques/carte.yml`) : BM-30 doit passer avant BM-24, BM-29 ou BM-22. Proposition à confirmer par le porteur.
 - **Avant de dire « terminé ».** `npm run typecheck && npm test && npm run build` passent ; `briques/BM-XX.md` et `JOURNAL.md` sont à jour.
