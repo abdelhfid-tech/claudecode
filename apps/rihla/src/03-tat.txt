@@ -16,10 +16,10 @@ const ST = {
 };
 if (ST.f.pays && !okPays(ST.f.pays)) ST.f.pays = "";
 if (typeof ST.f.ville !== "string") ST.f.ville = "";
-if (!["tout", "vers", "depuis"].includes(ST.f.sens)) ST.f.sens = "tout";
+if (!["tout", "vers", "depuis", "int"].includes(ST.f.sens)) ST.f.sens = "tout";
 if (!["avant", "rec", "kg", "recent"].includes(ST.f.tri)) ST.f.tri = "avant";
 for (const k of ["de", "vers", "cat", "prix", "qte", "origine", "usage", "statut", "rec"]) if (typeof ST.calc[k] !== "string") ST.calc[k] = "";
-const DATA = { demandes: new Map(), voyages: new Map(), offres: new Map(), suivi: new Map(), contacts: new Map(), idees: new Map(), avis: new Map(), cles: new Map(), live: new Map(), msg: new Map() };
+const DATA = { demandes: new Map(), voyages: new Map(), offres: new Map(), suivi: new Map(), contacts: new Map(), idees: new Map(), avis: new Map(), cles: new Map(), live: new Map(), msg: new Map(), preuves: new Map() };
 /* Notes par membre, recalculées à chaque changement : uid → { sum, n, dist[1..5], list, fins } */
 let NOTES = new Map();
 let D = [], V = [], O = [];

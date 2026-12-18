@@ -14,7 +14,7 @@ const PAYS = {
 };
 /* France ↔ Maroc est le trajet de référence, vérifié en priorité ; les autres pays restent en bêta. */
 const BETA_TXT = "Règles relevées sur les sources officielles, mais moins contrôlées que pour la France : vérifiez auprès de la douane avant de voyager.";
-const estBeta = x => !!(x && ((PAYS[x.de] || {}).beta || (PAYS[x.vers] || {}).beta));
+const estBeta = x => !!(x && (interieur(x) || (PAYS[x.de] || {}).beta || (PAYS[x.vers] || {}).beta));
 /* Autres noms courants d’une ville (forme simplifiée) vers le nom de la liste. */
 const ALIAS = {
   MA: { fez: "Fès", casa: "Casablanca", "dar el beida": "Casablanca", marrakesh: "Marrakech", tangier: "Tanger", tangiers: "Tanger", tanja: "Tanger", "el hoceima": "Al Hoceïma", hoceima: "Al Hoceïma", mogador: "Essaouira", benguerir: "Ben Guerir", mdiq: "M’diq", "el aaiun": "Laâyoune", "ad dakhla": "Dakhla", "beni mellal": "Béni Mellal" },

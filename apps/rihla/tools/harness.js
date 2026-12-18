@@ -10,6 +10,7 @@ const RULES = [
   { path: "voyages", read: "view", write: "admin" }, { path: "voyages/{self}", read: "view", write: "interact" },
   { path: "offres", read: "view", write: "admin" }, { path: "offres/{self}", read: "view", write: "interact" },
   { path: "contacts", read: "admin", write: "self" }, { path: "contacts/{self}", read: "view", write: "interact" },
+  { path: "preuves", read: "admin", write: "self" }, { path: "preuves/{self}", read: "view", write: "interact" },
   { path: "config", read: "view", write: "admin" }, { path: "suivi", read: "view", write: "admin" }, { path: "idees", read: "view", write: "admin" },
   { path: "avis", read: "view", write: "admin" }, { path: "avis/{self}", read: "view", write: "interact" },
   ...["cles", "live", "msg"].flatMap(c => [{ path: c, read: "view", write: "self" }, { path: c + "/{self}", read: "view", write: "interact" }]),

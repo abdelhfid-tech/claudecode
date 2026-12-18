@@ -13,7 +13,7 @@ function calcNotes() {
   const N = new Map(), vus = new Set();
   const get = uid => { let x = N.get(uid); if (!x) N.set(uid, x = { sum: 0, n: 0, dist: [0, 0, 0, 0, 0, 0], list: [], fins: 0 }); return x; };
   for (const id of DATA.suivi.keys()) { const p = partiesDe(id); if (p) { get(p.dem).fins++; get(p.voy).fins++; } }
-  for (const [auteur, its] of DATA.avis) for (const a of its) {
+  for (const [auteur, its] of DATA.avis) if (!banni(auteur)) for (const a of its) {
     const k = auteur + "|" + a.demande;
     if (vus.has(k)) continue;
     const p = partiesDe(a.demande);

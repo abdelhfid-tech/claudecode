@@ -35,7 +35,7 @@ VIEWS.demandes = {
       h("section", { class: "wrap", id: "idees" }),
       h("section", { class: "wrap" },
         h("div", { class: "lh" }, h("h2", {}, "Demandes ouvertes"), h("span", { class: "mute small", id: "l-n" })),
-        h("div", { class: "chips", role: "group", "aria-label": "Sens du trajet" }, [["tout", "Tout"], ["vers", "Vers le Maroc"], ["depuis", "Depuis le Maroc"]].map(([k, l]) =>
+        h("div", { class: "chips", role: "group", "aria-label": "Sens du trajet" }, [["tout", "Tout"], ["vers", "Vers le Maroc"], ["depuis", "Depuis le Maroc"], ["int", "Au Maroc"]].map(([k, l]) =>
           h("button", { type: "button", class: "chip", "data-sens": k, "aria-pressed": String(ST.f.sens === k), onclick: () => { for (const b of document.querySelectorAll("[data-sens]")) b.setAttribute("aria-pressed", String(b.dataset.sens === k)); setF("sens", k); } }, l))),
         h("div", { class: "fsel" },
           h("label", {}, h("span", { class: "vh" }, "Pays"), h("select", { id: "f-pays", onchange: ev => setF("pays", ev.target.value) },
@@ -66,7 +66,7 @@ VIEWS.demandes = {
     renderFocus(open, trips);
     renderIdees();
     let L = open.slice();
-    if (ST.f.sens === "vers") L = L.filter(d => d.vers === "MA"); else if (ST.f.sens === "depuis") L = L.filter(d => d.de === "MA");
+    if (ST.f.sens !== "tout") L = L.filter(filtreSens(ST.f.sens, ""));
     if (ST.f.pays) L = L.filter(d => autreBout(d) === ST.f.pays);
     villesFiltre(L);
     if (ST.f.ville) L = L.filter(d => villeEq(d.villeVers, ST.f.ville) || (!d.partout && villeEq(d.villeDe, ST.f.ville)));

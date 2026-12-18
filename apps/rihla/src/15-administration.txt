@@ -49,18 +49,19 @@ function transactionCard(d) {
     h("div", { class: "btns" },
       su.paye ? confirmBtn("Annuler « payé »", "Confirmer", () => setSuivi(d.id, { paye: false, encaisse: null, tarif: null, dem: null, voy: null }), "ghost")
         : e.k === "lache" ? null : h("button", { type: "button", class: "btn pri", onclick: () => setSuivi(d.id, { paye: true, encaisse: c.dir ? c.aRihlaB : round2(c.totalB[1]), tarif: tarifDe(ST.cfg), dem: d.uid, voy: d.choix.uid }) }, c.dir ? "Frais reçus" : "Paiement reçu"),
-      d.statut === "recue" && !su.regle && !c.dir ? h("button", { type: "button", class: "btn pri", onclick: () => setSuivi(d.id, { regle: true }) }, "Voyageur réglé") : null));
+      d.statut === "recue" && !su.regle && !c.dir ? h("button", { type: "button", class: "btn pri", onclick: () => setSuivi(d.id, { regle: true }) }, "Voyageur réglé") : null),
+    ...dossierAdmin(d, o && o.uid === d.choix.uid ? o : null, su));
 }
 /* d’abord ce qui attend l’équipe : un paiement à recevoir, un voyageur à régler */
 const aProbleme = d => !!(d.probleme || (d.choix && BY.o.get(d.choix.offre)?.probleme));
-const prioAdmin = d => aProbleme(d) ? -1 : ["choisie", "recue"].includes(etat(d).k) ? 0 : 1;
+const prioAdmin = d => aProbleme(d) || etat(d).k === "litige" ? -1 : ["choisie", "recue"].includes(etat(d).k) ? 0 : 1;
 function renderAdmin(el) {
   if (busy(el)) { ST.defer = true; return; }
   const suivis = D.filter(d => d.choix && d.statut !== "retiree");
   const aTraiter = suivis.filter(d => etat(d).k !== "close");
   const ouvertes = D.filter(d => etat(d).k === "ouverte");
   const I = [...DATA.idees.values()], actives = I.filter(i => i.actif), nonRent = actives.filter(i => !(chiffrerIdee(i).eco > 0));
-  const sig = JSON.stringify([suivis.map(sigDem), suivis.map(d => [BY.o.get(d.choix.offre), DATA.contacts.get(d.uid), DATA.contacts.get(d.choix.uid)]), ouvertes.length, I.length, actives.length, nonRent.length, ST.cfg, DRAFT.cfg && DRAFT.cfg.touche]);
+  const sig = JSON.stringify([suivis.map(sigDem), suivis.map(d => [BY.o.get(d.choix.offre), DATA.contacts.get(d.uid), DATA.contacts.get(d.choix.uid), DATA.suivi.get(d.id), [...DATA.preuves].map(([u, its]) => its.filter(p => p.d === d.id).length)]), ouvertes.length, I.length, actives.length, nonRent.length, ST.cfg, DRAFT.cfg && DRAFT.cfg.touche, CONFLITS]);
   if (el._sig === sig) return;
   el._sig = sig;
   const R = revenus(), f = cfgDraft();
@@ -84,6 +85,8 @@ function renderAdmin(el) {
     h("div", { class: "card" },
       h("p", {}, I.length ? plur(actives.length, "idée active", "idées actives") + (I.length > actives.length ? ", " + plur(I.length - actives.length, "désactivée", "désactivées") : "") + (nonRent.length ? ", dont " + plur(nonRent.length, "pas rentable", "pas rentables") + " aux tarifs actuels (cachées aux membres)" : "") + "." : "Aucune idée publiée. Les idées s’affichent aux membres quand personne n’a encore demandé l’objet."),
       h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => openFormIdee() }, ico("plus"), "Ajouter une idée"), I.length ? h("button", { type: "button", class: "btn", onclick: () => openIdees() }, "Voir toutes") : null)),
+    h("h3", { style: "margin:18px 0 8px" }, "Sécurité et modération"),
+    blocSecurite(),
     h("h3", { style: "margin:18px 0 8px" }, "Tarifs et réglages"),
     h("form", { class: "card", novalidate: true, onsubmit: async ev => {
       ev.preventDefault();
@@ -94,7 +97,7 @@ function renderAdmin(el) {
       if (e.length) return setBody(erreurs, box("bad", "À corriger", e.join(" ")));
       setBody(erreurs);
       v.paiement = f.paiement === "direct" ? "direct" : "rihla";
-      if (await act(() => retry1(() => db.doc("config/app").set({ ...v, lien, maj: Date.now() })), "Tarifs enregistrés")) { DRAFT.cfg = null; el._sig = ""; }
+      if (await act(() => retry1(() => db.doc("config/app").set({ ...cfgAutres(), ...v, lien, maj: Date.now() })), "Tarifs enregistrés")) { DRAFT.cfg = null; el._sig = ""; }
     } },
       h("fieldset", { class: "f modes" }, h("legend", { class: "lab" }, "Mode de paiement"),
         [["direct", "Frais à Rihla, le reste au voyageur à la remise", "Rihla n’encaisse que ses propres frais. Pas de commission sur la récompense ni de marge de change dans ce mode."],

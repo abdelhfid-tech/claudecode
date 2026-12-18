@@ -1,7 +1,7 @@
 /* ---------- change, douane, prix ---------- */
 function eurPer(cur, cfg) { cfg = cfg || ST.cfg; return cur === "EUR" ? 1 : cur === "MAD" ? 1 / cfg.eurMad : cur === "USD" ? cfg.usdMad / cfg.eurMad : CHG[cur] ? 1 / CHG[cur].v : 1; }
 const conv = (v, a, b, cfg) => a === b ? v : v * eurPer(a, cfg) / eurPer(b, cfg);
-function sensOf(de, vers) { return vers === "MA" ? "vers" : "depuis"; }
+function sensOf(de, vers) { return de === "MA" && vers === "MA" ? "int" : vers === "MA" ? "vers" : "depuis"; }
 const autreBout = x => x.de === "MA" ? x.vers : x.de;
 function catsFor(de, vers) { return CATS.filter(c => catOk(c.id, de, vers)); }
 
@@ -14,6 +14,8 @@ function estimer(q, cfg) {
   const afr = A.zone === "afr" || B.zone === "afr", pref = q.origine === "pref" && !afr;
   const o = { C, cur: B.dev, curA: A.dev, valA, val, lignes: [], tot: [0, 0], franchise: "", docs: [], notes: [], src: [] };
   const add = (lab, r, det) => { r = RG(r); o.lignes.push({ lab, r, det }); o.tot[0] += r[0]; o.tot[1] += r[1]; };
+  /* Trajet intérieur : ni douane ni TVA */
+  if (sens === "int") { o.notes.push(BETA_INT_TXT); o.docs.push("Le ticket d’achat"); return o; }
   /* Afrique : vols, règles du pays et cours de change, avec leur source */
   if (afr) {
     const P = A.zone === "afr" ? A : B;
@@ -107,7 +109,9 @@ function estimer(q, cfg) {
   }
   return o;
 }
-function suggestion(total, cur, poids) {
+function suggestion(total, cur, poids, int) {
+  /* trajet intérieur : 10 % du prix, 30 DH au moins */
+  if (int) return Math.ceil(Math.max(30, 0.10 * conv(total, cur, "MAD")) / 10) * 10;
   const e = conv(total, cur, "EUR");
   let r = 0.10 * Math.min(e, 500) + 0.05 * Math.max(0, e - 500) + 4 * Math.max(0, poids - 0.5);
   r = Math.max(10, r);
@@ -141,7 +145,7 @@ function changeTxt(curA, curB, cfg) {
 const fraisTxt = cfg => pct(cfg.commission) + " du prix et de la récompense, " + money(cfg.fraisMin, "EUR") + " au minimum";
 /* Une idée de Rihla, chiffrée comme une demande avec la récompense conseillée. */
 function chiffrerIdee(i) {
-  const rec = suggestion(i.prixDe, PAYS[i.de].dev, i.kg);
+  const rec = suggestion(i.prixDe, PAYS[i.de].dev, i.kg, interieur(i));
   const c = chiffrer({ de: i.de, vers: i.vers, cat: i.cat, prix: i.prixDe, qte: 1, kg: i.kg, rec, origine: i.origine, urgent: false }, ST.cfg);
   const eco = i.prixVers - c.totalB[1];
   return { c, rec, eco, ecoPct: eco / i.prixVers };

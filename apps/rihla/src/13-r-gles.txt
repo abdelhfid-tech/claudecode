@@ -5,14 +5,17 @@ function etapes(cfg) {
     "Des voyageurs qui font le trajet et passent par sa ville proposent de l’apporter ; elle choisit l’un d’eux.",
     ...(direct(cfg) ? [
       "Elle règle à Rihla ses frais de service. Pendant le test, ils se règlent avec l’équipe de Rihla, hors de l’application.",
-      "Le voyageur achète l’objet neuf, garde le ticket et le déclare à l’arrivée.",
-      "Il le remet en main propre dans la ville prévue. Elle lui paie alors l’objet, la récompense entière et les taxes de la quittance, puis confirme la réception dans Rihla.",
+      "Au magasin, le voyageur l’appelle en vidéo et fait ouvrir l’emballage devant le vendeur ; elle valide l’objet dans Rihla. Il l’achète et lui envoie la facture et la garantie.",
+      "Rihla lui rappelle chaque précaution : objet en cabine dans son emballage d’origine, assurance au-delà de 500 €, déclaration à l’arrivée avec le ticket.",
+      "Il le remet en main propre dans la ville prévue. Elle vérifie que c’est l’objet validé, intact, lui paie l’objet, la récompense entière et les taxes de la quittance, puis confirme la réception dans Rihla.",
     ] : [
       "Elle paie Rihla : prix, récompense, frais de service et taxes estimées au plus haut. Pendant le test, le paiement se règle avec l’équipe de Rihla, hors de l’application.",
-      "Le voyageur achète l’objet neuf, garde le ticket et le déclare à l’arrivée.",
-      "Il le remet en main propre dans la ville prévue ; elle confirme la réception dans Rihla.",
+      "Au magasin, le voyageur l’appelle en vidéo et fait ouvrir l’emballage devant le vendeur ; elle valide l’objet dans Rihla. Il l’achète et lui envoie la facture et la garantie.",
+      "Rihla lui rappelle chaque précaution : objet en cabine dans son emballage d’origine, assurance au-delà de 500 €, déclaration à l’arrivée avec le ticket.",
+      "Il le remet en main propre dans la ville prévue ; elle vérifie que c’est l’objet validé, intact, et confirme la réception dans Rihla.",
       "Rihla rembourse le voyageur (achat, et taxes sur quittance), lui verse sa récompense moins " + pct(cfg.comVoy) + " de commission, rend l’écart de taxes au demandeur et garde ses frais.",
     ]),
+    "Un objet validé en magasin ne se refuse pas à la remise, sauf faute du voyageur : abîmé pendant le transport, différent, incomplet ou remis en retard sans accord. L’équipe de Rihla tranche alors sur le dossier." + (direct(cfg) ? "" : " Sans réponse 72 h après la remise, elle débloque le paiement du voyageur."),
     "Après la remise, chacun note l’autre : les notes ne comptent que pour un échange confirmé par Rihla.",
   ];
 }
@@ -67,6 +70,7 @@ VIEWS.regles = {
       ["Jamais de paquet fermé", "N’acceptez rien qu’un autre a emballé. Vous achetez l’objet neuf vous-même, en magasin ou en ligne."],
       ["Le ticket voyage avec l’objet", "Facture ou ticket sur le dessus de la valise : il fixe la valeur en douane et prouve que l’objet est authentique."],
       ["Vous répondez de votre valise", "Devant la douane, c’est le voyageur qui répond de ce qu’il transporte. En cas de doute, refusez la demande."],
+      ["L’objet validé ne se refuse pas", "Le voyageur rend un service et prend toutes les précautions : appel depuis le magasin, objet ouvert devant le vendeur, facture envoyée, valise préparée. Une fois l’objet validé, la personne qui demande ne peut le refuser que pour une faute du voyageur."],
       ["Pas de détaxe sur une demande", "Le remboursement de la TVA européenne est réservé aux achats personnels d’un voyageur qui vit hors de l’Union, pas à un objet acheté pour quelqu’un contre une récompense."],
     ];
     const F = FRANCHISES[dest];
@@ -78,7 +82,7 @@ VIEWS.regles = {
       h("h2", { id: "r-tarifs" }, "Tarifs de Rihla"),
       h("div", { id: "r-tc" }),
       h("h2", {}, "Les règles de Rihla"),
-      h("div", { class: "list" }, regles.map(([t, x], i) => h("div", { class: "card" }, h("div", { class: "al" }, ico(i === 4 ? "info" : "regle"), h("div", {}, h("h3", { style: "font-size:17px" }, t), h("p", { class: "mute", style: "margin-top:4px" }, x)))))),
+      h("div", { class: "list" }, regles.map(([t, x], i) => h("div", { class: "card" }, h("div", { class: "al" }, ico(i === 5 ? "info" : "regle"), h("div", {}, h("h3", { style: "font-size:17px" }, t), h("p", { class: "mute", style: "margin-top:4px" }, x)))))),
       h("h2", { id: "r-dest" }, "Selon le pays d’arrivée"),
       h("div", { class: "seg light s4", role: "group", "aria-labelledby": "r-dest", style: "margin-bottom:14px" }, [["MA", "Maroc"], ["ue", "Europe"], ["us", "États-Unis"], ["afr", "Afrique"]].map(([k, l]) =>
         h("button", { type: "button", "aria-pressed": String(dest === k), onclick: () => { ST.regles = k; LS.set("regles", k); const y = window.scrollY; go("regles", true); window.scrollTo(0, y); } }, l))),
@@ -86,7 +90,7 @@ VIEWS.regles = {
       h("div", { class: "card" }, h("h3", {}, F.titre), h("ul", { class: "ul" }, F.items.map(t => h("li", {}, t))), F.note ? h("p", { class: "small mute", style: "margin-top:8px" }, F.note) : null, h("p", { class: "src", style: "margin-top:8px" }, sources(F.src), ".")),
       h("h2", {}, "Ce qu’on peut transporter " + DEST[dest]),
       h("div", { class: "card" }, h("div", { class: "rows" }, REGLES.map(r => { const niv = r[dest]; const tx = r["t" + dest] || r.t; return h("div", { class: "row" }, h("b", {}, r.nom), h("div", { class: "p" }, h("span", { class: "pill " + niv }, pillTxt[niv])), tx ? h("p", {}, tx) : null); }))),
-      box("brand", "Territoires couverts", "La France et le Maroc. En bêta : l’Espagne, l’Italie, la Belgique, les Pays-Bas, l’Allemagne, le Portugal, les États-Unis, l’Algérie, la Tunisie, la Mauritanie, le Sénégal, la Côte d’Ivoire, le Mali, la Guinée et le Cameroun. " + HORS_TXT),
+      box("brand", "Territoires couverts", "La France et le Maroc. En bêta : les trajets d’une ville à l’autre du Maroc, sans douane ; l’Espagne, l’Italie, la Belgique, les Pays-Bas, l’Allemagne, le Portugal, les États-Unis, l’Algérie, la Tunisie, la Mauritanie, le Sénégal, la Côte d’Ivoire, le Mali, la Guinée et le Cameroun. " + HORS_TXT),
       h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: () => openChiffres() }, ico("chart"), "Le marché en chiffres"), h("button", { type: "button", class: "btn", onclick: () => openInfos() }, ico("info"), "Vos données et le fonctionnement")),
       h("p", { class: "src", style: "margin-top:14px" }, "Rihla donne des estimations à partir des sources officielles ; seule la douane fixe le montant dû. Vérifiez avant chaque voyage.")));
   },

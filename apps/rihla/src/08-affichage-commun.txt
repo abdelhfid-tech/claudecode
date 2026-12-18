@@ -64,7 +64,7 @@ function paysSelect(id, val, onch, avecMaroc) {
       h("optgroup", { label: l }, ks.filter(k => PAYS[k].beta).map(k => h("option", { value: k, selected: k === val }, PAYS[k].nom + " (bêta)")))));
 }
 const betaBadge = x => estBeta(x) ? h("span", { class: "bd warn", title: BETA_TXT }, "Bêta") : null;
-const betaBox = x => { if (!estBeta(x)) return null; const p = PAYS[autreBout(x)]; return p && p.zone === "afr" ? box("warn", "Trajet en bêta", BETA_AFR_TXT + " " + p.vol[0]) : box("warn", "Trajet en bêta", BETA_TXT); };
+const betaBox = x => { if (!estBeta(x)) return null; if (interieur(x)) return box("warn", "Trajet en bêta", BETA_INT_TXT); const p = PAYS[autreBout(x)]; return p && p.zone === "afr" ? box("warn", "Trajet en bêta", BETA_AFR_TXT + " " + p.vol[0]) : box("warn", "Trajet en bêta", BETA_TXT); };
 /* un champ de la page est en cours de saisie : ne pas redessiner autour */
 const busy = el => { const a = document.activeElement; return !!(a && el && el.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)); };
 function srcA(s) { return s && /^https:\/\//.test(s[1]) ? h("a", { href: s[1], target: "_blank", rel: "noopener" }, s[0]) : s ? s[0] : null; }

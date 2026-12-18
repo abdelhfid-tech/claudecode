@@ -16,13 +16,14 @@ function sheetInfos() {
     sec("Qui voit quoi",
       ul([
         "Tous les membres : les demandes (objet, villes, prix, récompense, date), les voyages (trajet, date, kilos disponibles), les propositions, les avis, et le nom de votre compte.",
-        "L’équipe de Rihla seulement : votre numéro WhatsApp et votre ville de contact.",
-        "Les deux personnes d’un échange seulement : les étapes, la position partagée et les messages. Ils sont chiffrés de bout en bout sur votre appareil : la base de Rihla ne stocke que des données illisibles.",
+        "Vous seul : les villes que vous suivez.",
+        "L’équipe de Rihla seulement : votre numéro WhatsApp et votre ville de contact ; pendant un échange, la copie de la facture et, en cas de défaut signalé, ce que chacun écrit.",
+        "Les deux personnes d’un échange seulement : les étapes, la position partagée et les messages. Avant le choix, la personne qui demande et chaque voyageur qui a proposé peuvent s’écrire. Ces échanges sont chiffrés de bout en bout sur votre appareil : la base de Rihla ne stocke que des données illisibles.",
       ])),
     sec("Combien de temps",
       ul([
         "Position : partagée seulement quand vous l’activez, effacée quand vous arrêtez, ignorée après 8 heures.",
-        "Messages : les 60 derniers que vous avez envoyés.",
+        "Messages : les 60 derniers que vous avez envoyés. Pièces des dossiers (facture, défaut signalé, votre version) : les 60 dernières, gardées pour régler un litige.",
         "Demandes, voyages et avis : jusqu’à ce que vous les effaciez.",
       ])),
     sec("Vos droits",
@@ -38,15 +39,16 @@ function sheetInfos() {
 /* Échange en cours : un voyageur choisi, et l’objet pas encore reçu. */
 function echangeEnCours() {
   if (!ST.me.id) return false;
-  return D.some(d => partieDe(d) && ["choisie", "payee", "achetee", "remise", "lache"].includes(etat(d).k));
+  return D.some(d => partieDe(d) && ["choisie", "payee", "achetee", "remise", "litige", "lache"].includes(etat(d).k));
 }
 async function effacerMesDonnees() {
   if (!canAct()) return;
   if (echangeEnCours()) return toast("Un échange est en cours : terminez-le ou retirez la demande avant d’effacer vos données.", true);
   for (const id in LV) if (LV[id].watch != null) { navigator.geolocation.clearWatch(LV[id].watch); LV[id].watch = null; LV[id].partage = false; }
-  const cols = ["demandes", "voyages", "offres", "avis", "live", "msg", "cles", "contacts"];
+  const cols = ["demandes", "voyages", "offres", "avis", "live", "msg", "cles", "contacts", "preuves"];
   const ok = await act(async () => {
     for (const c of cols) await retry1(() => db.doc(c + "/" + ST.me.id).delete());
+    await retry1(() => aboRef().delete());
     try { indexedDB.deleteDatabase("rihla-cles"); } catch {}
     try { for (const k of Object.keys(localStorage)) if (k.startsWith("rihla.")) localStorage.removeItem(k); } catch {}
     E2E.p = null; E2E.key = null; E2E.kid = ""; E2E.ok = null; E2E.dec.clear(); E2E.der.clear();

@@ -26,7 +26,7 @@ function lignesPrix(d, c, tot) {
     ligne("Frais de service Rihla", fraisTxt(c.cfg), money(c.svc, c.curA)),
     c.urg ? ligne("Option urgente", "en tête de liste pour les voyageurs", money(c.urg, c.curA)) : null,
     c.margeB ? ligne("Marge de change Rihla", pct(c.m) + " du montant converti ; " + changeTxt(c.curA, c.curB, c.cfg), money(c.margeB, c.curB)) : null,
-    ligne("Taxes à l’arrivée", d.origine === "pref" ? "origine préférentielle déclarée" : "sans preuve d’origine", moneyR(c.e.tot, c.curB)),
+    ligne("Taxes à l’arrivée", interieur(d) ? "aucune : trajet à l’intérieur du Maroc" : d.origine === "pref" ? "origine préférentielle déclarée" : "sans preuve d’origine", moneyR(c.e.tot, c.curB)),
     c.e.lignes.map(l => ligne(l.lab, l.det, moneyR(l.r, c.curB), "sub")),
     ligne(tot || "Total pour le demandeur", "", h("span", {}, moneyR(c.totalB, c.curB), c.curA !== c.curB ? h("small", {}, moneyR(c.totalA, c.curA)) : null), "tot"),
     c.dir ? ligne("À régler à Rihla", "ses frais, quand vous choisissez un voyageur", money(c.aRihlaB, c.curB), "sub") : null,
@@ -41,12 +41,12 @@ function prochaineEtape(d, e, c, mine) {
     if (e.k === "ouverte" && e.n) out.push(box("warn", "Choisissez un voyageur", "Comparez les propositions ci-dessous et choisissez-en une."));
     if (e.k === "choisie") out.push(c.dir ? box("warn", "Prochaine étape : les frais de Rihla", "Réglez " + money(c.aRihlaB, c.curB) + " de frais avec l’équipe de Rihla. Le voyageur achète dès que c’est confirmé. À la remise, vous lui payez l’objet et sa récompense (" + money(conv(c.base, c.curA, c.curB, c.cfg), c.curB) + " environ) et les taxes inscrites sur la quittance.")
       : box("warn", "Prochaine étape : le paiement", "Réglez " + money(c.totalB[1], c.curB) + " avec l’équipe de Rihla (taxes comptées au plus haut, l’écart vous est rendu). Le voyageur achète dès que le paiement est confirmé."), contactPrompt("cpd", "Pour organiser le paiement et la remise."));
-    if (e.k === "payee") out.push(box("ok", c.dir ? "Frais reçus" : "Paiement reçu", "Le voyageur peut acheter l’objet."));
+    if (e.k === "payee" || e.k === "remise" || e.k === "litige") out.push(...dossierDem(d, e, c));
     if (e.k === "achetee") out.push(box("brand", "Objet acheté", "Il voyage avec le voyageur, qui le déclarera à l’arrivée."));
-    if (e.k === "remise") out.push(box("warn", "Le voyageur indique vous l’avoir remis", "Vérifiez l’objet, puis confirmez la réception.", h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => act(() => editItems("demandes", ST.me.id, upd(d.id, { statut: "recue" })), "Réception confirmée, merci !") }, "J’ai bien reçu l’objet"))));
-    if (e.k === "lache") out.push(box("bad", "Le voyageur s’est désisté", "Rouvrez la demande pour qu’un autre voyageur la prenne.", h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => act(() => editItems("demandes", ST.me.id, upd(d.id, { choix: null })), "Demande rouverte") }, "Rouvrir aux voyageurs"))));
+    if (e.k === "lache") out.push(box("bad", "Le voyageur s’est désisté", "Rouvrez la demande pour qu’un autre voyageur la prenne.", h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => act(() => editItems("demandes", ST.me.id, upd(d.id, { choix: null, valide: 0, litige: null })), "Demande rouverte") }, "Rouvrir aux voyageurs"))));
     if (e.k === "recue") out.push(box("ok", "Merci !", "Rihla règle le voyageur et vous rend l’écart de taxes s’il y en a un."));
-    if (e.k === "remise" && c.dir) out.push(box("brand", "À la remise", "Vérifiez l’objet, le ticket et la quittance de douane, puis payez au voyageur l’objet, sa récompense et les taxes de la quittance."));
+    if (e.k === "close" && (DATA.suivi.get(d.id) || {}).issue) out.push(box("ok", "Échange clos par l’équipe de Rihla", issueTxt(d, DATA.suivi.get(d.id))));
+    if (e.k === "remise" && c.dir) out.push(box("brand", "À la remise", interieur(d) ? "Vérifiez l’objet et le ticket, puis payez au voyageur l’objet et sa récompense." : "Vérifiez l’objet, le ticket et la quittance de douane, puis payez au voyageur l’objet, sa récompense et les taxes de la quittance."));
     if (e.k === "expiree") out.push(box("warn", "La date limite est passée", "Retirez la demande ou publiez-en une nouvelle avec une autre date."));
   }
   if (d.choix && d.choix.uid === ST.me.id) { const o = BY.o.get(d.choix.offre); if (o && o.uid === ST.me.id) out.push(...voyActions(d, o, "sh")); }
@@ -136,11 +136,17 @@ function sheetDemande(id) {
         h("p", {}, v ? routeTxt(v) + ", vol le " + fdate(v.date) : "Voyage retiré"),
         v && v.remise.length ? h("p", { class: "mute small" }, "Remise aussi à " + v.remise.join(", ")) : null,
         o.message ? h("p", { class: "mute small", style: "margin-top:4px" }, o.message) : null);
-      if (mine && !d.choix && d.statut === "ouverte" && v && v.statut === "actif") add(row, h("div", { class: "btns" }, confirmBtn("Choisir ce voyageur", "Confirmer le choix", () => act(() => editItems("demandes", ST.me.id, upd(d.id, { choix: { offre: o.id, uid: o.uid } })), "Voyageur choisi. Réglez maintenant avec Rihla."), "pri")));
+      const bt = h("div", { class: "btns" });
+      if (mine && !d.choix && d.statut === "ouverte" && v && v.statut === "actif") add(bt, confirmBtn("Choisir ce voyageur", "Confirmer le choix", () => act(() => editItems("demandes", ST.me.id, upd(d.id, { choix: { offre: o.id, uid: o.uid }, valide: 0, litige: null })), "Voyageur choisi. Réglez maintenant avec Rihla."), "pri"));
+      const parle = mine && conversePre(d) && o.statut === "proposee", ouvert = parle && DRAFT["mo" + d.id] === o.uid, n = parle ? nonLusDe(d, o.uid) : 0;
+      if (parle) add(bt, h("button", { type: "button", class: "btn" + (n && !ouvert ? " gold" : ""), "aria-expanded": ouvert ? "true" : "false", onclick: () => { DRAFT["mo" + d.id] = ouvert ? "" : o.uid; drawSheet(); } }, ouvert ? "Fermer les messages" : n ? plur(n, "message non lu", "messages non lus") : "Poser une question"));
+      if (bt.childNodes.length) add(row, bt);
+      if (ouvert) add(row, filPre(d, o.uid));
       add(out, row);
     }
   }
   if (!mine && e.k === "ouverte" && ST.me.id) add(out, ...proposerBloc(d, alerts));
+  if (!mine && conversePre(d)) add(out, filPre(d, d.uid));
   add(out, ...[h("h3", { style: "margin:18px 0 4px" }, "Le calcul"), lignesPrix(d, c),
     su.tarif ? h("p", { class: "small mute", style: "margin-top:6px" }, "Tarifs de Rihla figés le jour du paiement.") : null,
     box("brand", "Pour le voyageur", c.dir ? "Il gagne toute la récompense, " + money(d.rec, c.curA) + ". Il avance " + money(c.achat, c.curA) + " d’achat et " + moneyR(c.e.tot, c.curB) + " de taxes à l’arrivée ; la personne qui demande les lui rembourse à la remise, sur présentation du ticket et de la quittance, avec la récompense."
@@ -151,7 +157,7 @@ function sheetDemande(id) {
     if (["ouverte", "expiree", "choisie", "lache"].includes(e.k) && !su.paye) add(b, confirmBtn("Retirer la demande", "Confirmer le retrait", () => act(() => editItems("demandes", ST.me.id, upd(d.id, { statut: "retiree" })), "Demande retirée"), "ghost bad"));
     if (b.childNodes.length) add(out, b);
   }
-  if (ST.me.canEdit && !mine && d.statut !== "retiree") add(out, h("div", { class: "sep" }), h("p", { class: "lab" }, "Modération"), h("div", { class: "btns" }, confirmBtn("Retirer cette demande", "Confirmer le retrait", () => act(() => editItems("demandes", d.uid, upd(d.id, { statut: "retiree" })), "Demande retirée"), "ghost bad")));
+  if (ST.me.canEdit && !mine && d.statut !== "retiree") add(out, h("div", { class: "sep" }), h("p", { class: "lab" }, "Modération"), h("div", { class: "btns" }, confirmBtn("Retirer cette demande", "Confirmer le retrait", () => act(() => editItems("demandes", d.uid, upd(d.id, { statut: "retiree" })), "Demande retirée"), "ghost bad"), btnBloquer(d.uid)));
   return out;
 }
 function alertesPour(text, vers) {

@@ -1,5 +1,5 @@
 <title>Rihla voyageurs</title>
-<meta name="claude:search" content="Application mobile qui met en relation des voyageurs entre la France et le Maroc, de ville à ville, et des personnes qui ont besoin d’un objet neuf acheté de l’autre côté ; autres pays d’Europe, États-Unis, Maghreb et Afrique de l’Ouest et centrale en bêta. On publie une demande avec récompense ou un voyage, on choisit un voyageur, on suit l’échange étape par étape avec messages chiffrés, position partagée et notes. Droits de douane, TVA et franchises sont calculés avant de publier, comme un service de livraison entre particuliers.">
+<meta name="claude:search" content="Application mobile qui met en relation des voyageurs entre la France et le Maroc, ou de ville à ville au Maroc, et des personnes qui ont besoin d’un objet neuf acheté de l’autre côté ; autres pays en bêta. On publie une demande avec récompense ou un voyage, on suit ses villes, on choisit un voyageur, puis on suit l’échange étape par étape : appel depuis le magasin, facture, valise, remise, avec messages chiffrés et notes. Douane, TVA et franchises sont calculées avant de publier.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root{color-scheme:light dark;
@@ -230,7 +230,19 @@ details ul{margin:4px 0 0;padding-left:20px;display:grid;gap:6px;font-size:15px}
 .radar .rm{fill:var(--ink)}
 .radar .rp{fill:var(--brand);stroke:var(--card);stroke-width:2}
 .radar .rn{font-size:11px;fill:var(--mute);text-anchor:middle;font-weight:650}
-.bad-t{color:var(--bad)}
+.bad-t{color:var(--bad)}.ok-t{color:var(--ok)}
+.nvl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.nv{display:grid;gap:3px;justify-items:start;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.nv:hover{border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+.btn.gold{background:var(--goldbg);color:var(--gold);border-color:color-mix(in srgb,var(--gold) 40%,var(--line))}
+.bulle span{white-space:pre-line}
+.dossier{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px;counter-reset:dos}
+.dos{counter-increment:dos;position:relative;padding:10px 12px 10px 44px;border:1px solid var(--line);border-radius:12px}
+.dos::before{content:counter(dos);position:absolute;left:12px;top:10px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--soft);color:var(--mute)}
+.dos.ok{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+.dos.ok::before{content:"✓";background:var(--okbg);color:var(--ok)}
+.dos>b{display:block}
+.dos .btns{margin-top:8px}
 .fil{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto;padding:2px}
 .bulle{align-self:flex-start;max-width:85%;padding:8px 12px;border-radius:14px 14px 14px 4px;background:var(--soft);overflow-wrap:anywhere}
 .bulle.moi{align-self:flex-end;border-radius:14px 14px 4px 14px;background:var(--brandbg)}

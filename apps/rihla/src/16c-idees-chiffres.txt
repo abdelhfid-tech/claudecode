@@ -45,7 +45,7 @@ function sheetIdees() {
   const seg = (v, l) => h("button", { type: "button", "aria-pressed": String(f.sens === v), onclick: () => { f.sens = v; drawSheet(); } }, l);
   return h("div", {},
     h("p", { class: "mute small" }, "Des écarts de prix relevés et sourcés par Rihla. Chaque idée compare le prix sur place au prix via Rihla, taxes, frais et récompense du voyageur compris."),
-    h("div", { class: "seg light", role: "group", "aria-label": "Sens", style: "margin:12px 0" }, seg("tout", "Tout"), seg("vers", "Vers le Maroc"), seg("depuis", "Depuis le Maroc")),
+    h("div", { class: "seg light s4", role: "group", "aria-label": "Sens", style: "margin:12px 0" }, seg("tout", "Tout"), seg("vers", "Vers le Maroc"), seg("depuis", "Depuis le Maroc"), seg("int", "Au Maroc")),
     ST.me.canEdit ? h("div", { class: "btns", style: "margin:0 0 12px" }, h("button", { type: "button", class: "btn", onclick: () => openFormIdee() }, ico("plus"), "Ajouter une idée")) : null,
     vis.length ? h("div", { class: "list" }, vis.map(cardIdee)) : h("p", { class: "mute" }, "Aucune idée pour ce sens pour le moment."));
 }

@@ -10,11 +10,12 @@ function cardDemande(d) {
       voy ? h("div", { class: "g" }, h("span", {}, "Gain net"), h("b", {}, money(c.netVoy, c.curA))) : h("div", { class: "g" }, h("span", {}, "Récompense"), h("b", {}, money(d.rec, c.curA))),
       h("div", {}, h("span", {}, "Taxes à l’arrivée"), h("b", {}, moneyR(c.e.tot, c.curB))),
       h("div", {}, h("span", {}, "Poids"), h("b", {}, kg(d.kg)))),
+    nonLusDem(d) ? h("p", { class: "small", style: "margin-top:6px;font-weight:650;color:var(--brand)" }, plur(nonLusDem(d), "message non lu", "messages non lus")) : null,
     h("div", { class: "r3" }, h("span", { class: "mute" }, "Demandé par ", who(d.uid)), h("button", { type: "button", class: "btn", onclick: ev => { ev.stopPropagation(); openDemande(d.id); } }, "Voir")));
   el.addEventListener("click", () => openDemande(d.id));
   return el;
 }
-const sigDem = d => JSON.stringify([d, etat(d), cfgFor(d), ST.me.id, ST.role, DATA.suivi.get(d.id)]);
+const sigDem = d => JSON.stringify([d, etat(d), cfgFor(d), ST.me.id, ST.role, DATA.suivi.get(d.id), nonLusDem(d)]);
 
 /* ---------- carte d’une idée de Rihla ---------- */
 function ideesListe(filtre) {
@@ -28,7 +29,7 @@ function ideesListe(filtre) {
   }
   return out.sort((a, b) => (b.i.actif - a.i.actif) || (b.x.ecoPct - a.x.ecoPct));
 }
-const filtreSens = (sens, pays) => i => (sens === "vers" ? i.vers === "MA" : sens === "depuis" ? i.de === "MA" : true) && (!pays || autreBout(i) === pays);
+const filtreSens = (sens, pays) => i => (sens === "vers" ? i.vers === "MA" && i.de !== "MA" : sens === "depuis" ? i.de === "MA" && i.vers !== "MA" : sens === "int" ? interieur(i) : true) && (!pays || autreBout(i) === pays);
 const routeIdee = i => (PAYS[i.de].nom) + " → " + (i.villeVers || PAYS[i.vers].nom);
 function ideeBadge(o) {
   if (!o.i.actif) return h("span", { class: "bd" }, "Désactivée");

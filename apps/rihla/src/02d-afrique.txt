@@ -53,7 +53,7 @@ for (const c of [
   { id: "deglet", nom: "Dattes Deglet Nour", g: "Produits d’Afrique", s: "vers", sh: "0804.10", ma: .40, kg: 1, z: "afr" },
 ]) { CATS.splice(CATS.findIndex(x => x.id === "autre_vers"), 0, c); CAT[c.id] = c; }
 /* Catégorie valable pour un trajet : bon sens et, s’il y a lieu, bonne zone. */
-const catOk = (id, de, vers) => { const c = CAT[id], p = PAYS[de === "MA" ? vers : de]; return !!c && c.s === (vers === "MA" ? "vers" : "depuis") && (!c.z || (!!p && p.zone === c.z)); };
+const catOk = (id, de, vers) => { const c = CAT[id], p = PAYS[de === "MA" ? vers : de]; if (c && de === "MA" && vers === "MA") return !c.z && id !== "autre_vers"; return !!c && c.s === (vers === "MA" ? "vers" : "depuis") && (!c.z || (!!p && p.zone === c.z)); };
 /* Ce qu’on peut transporter vers l’Afrique : les interdits de Rihla restent interdits, le reste dépend du pays. */
 const REG_AFR_TXT = "Règles du pays d’arrivée non vérifiées par Rihla : renseignez-vous auprès de sa douane avant d’accepter.";
 const REG_AFR = {

@@ -1,0 +1,178 @@
+/* ---------- dossier de l’échange : chaque étape demandée, notée et datée ---------- */
+const DOSS = ["appel", "ouverture", "facture", "valise", "assurance", "declaration", "remise"];
+function cDoss(x) { const o = {}; if (x && typeof x === "object") for (const k of DOSS) { const t = nb(x[k], 0, 1e14, 0); if (t) o[k] = t; } return o; }
+/* Les seuls motifs de refus à la remise : une faute du voyageur après la validation en magasin. */
+const MOTIFS = { __proto__: null,
+  abime: "Objet abîmé pendant le transport",
+  different: "Objet différent de celui validé en magasin",
+  manquant: "Pièce ou accessoire manquant par rapport à la facture",
+  retard: "Remise après la date convenue, sans accord",
+};
+function cLitige(x) { return x && typeof x === "object" && MOTIFS[x.motif] ? { motif: x.motif, t: nb(x.t, 0, 1e14, 0) } : null; }
+/* Pièces du dossier, lisibles seulement par leur auteur et l’équipe de Rihla. */
+function cPreuve(x) {
+  if (!x || typeof x !== "object" || !oid(x.id) || !oid(x.d) || !["facture", "litige", "reponse"].includes(x.type)) return null;
+  return { id: x.id, d: x.d, type: x.type, texte: str(x.texte, 1000), magasin: str(x.magasin, 80), numero: str(x.numero, 40), montant: nb(x.montant, 0, 1e6, 0), garantie: Math.round(nb(x.garantie, 0, 120, 0)), serie: str(x.serie, 60), t: nb(x.t, 0, 1e14, 0) };
+}
+const LIBERATION_H = 72;
+const valeurE = d => conv(d.prix * d.qte, PAYS[d.de].dev, "EUR");
+const assuranceUtile = d => valeurE(d) >= 500;
+const ajoutePreuve = p => editItems("preuves", ST.me.id, items => { items.push({ id: nid("p"), ...p, t: Date.now() }); while (items.length > MAXI) items.shift(); return items; });
+const factureTxt = f => ["Facture de l’achat", f.magasin && "Magasin : " + f.magasin, f.numero && "Ticket ou facture n° " + f.numero, f.montant && "Montant payé : " + f.montant, f.garantie ? "Garantie : " + f.garantie + " mois" : "", f.serie && "N° de série : " + f.serie].filter(Boolean).join("\n");
+
+/* Avant le choix : le demandeur et chaque voyageur qui a proposé peuvent s’écrire. */
+function conversePre(d) {
+  if (!ST.me.id || d.choix || d.statut !== "ouverte") return false;
+  const offs = offresDe(d.id).filter(o => o.statut === "proposee");
+  return d.uid === ST.me.id ? offs.length > 0 : offs.some(o => o.uid === ST.me.id);
+}
+
+/* ---- côté voyageur ---- */
+function etapeLi(fait, titre, txt, ...rest) {
+  return h("li", { class: "dos" + (fait ? " ok" : "") }, h("b", {}, titre, fait ? h("span", { class: "vh" }, " : fait") : null), txt ? h("p", { class: "small" }, txt) : null, ...rest);
+}
+function dossierVoy(d, o, c) {
+  const k = o.dossier || {}, int = interieur(d), su = DATA.suivi.get(d.id) || {};
+  const marque = (cle, msg) => act(() => editItems("offres", ST.me.id, upd(o.id, { dossier: { ...k, [cle]: Date.now() } })), msg || "Étape notée");
+  const bouton = (cle, lab) => k[cle] ? h("p", { class: "small mute" }, "Noté " + ilya(k[cle]) + ".") : h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: () => marque(cle) }, lab));
+  if (d.litige) {
+    const dr = DRAFT["rep" + d.id] ||= { t: "" };
+    if (su.issue) return [box("ok", "Échange clos par l’équipe de Rihla", issueTxt(d, su))];
+    return [box("bad", "Défaut signalé à la remise", MOTIFS[d.litige.motif] + ". L’équipe de Rihla examine le dossier : validation en magasin, facture, étapes notées, messages et votre version." + (c.dir ? " Elle vous recontacte tous les deux." : " Le paiement reste bloqué jusqu’à sa décision."),
+      h("form", { novalidate: true, onsubmit: ev => { ev.preventDefault(); const t = dr.t.trim(); if (t.length < 20) return toast("Expliquez en quelques phrases ce qui s’est passé.", true); act(() => ajoutePreuve({ d: d.id, type: "reponse", texte: t.slice(0, 1000) }), "Votre version est transmise à l’équipe").then(okk => { if (okk) dr.t = ""; }); } },
+        h("label", { for: "rep-" + d.id, class: "lab" }, "Votre version, pour l’équipe seulement"),
+        h("textarea", { id: "rep-" + d.id, rows: "3", maxlength: "1000", oninput: ev => { dr.t = ev.target.value; } }, dr.t),
+        h("div", { class: "btns" }, h("button", { type: "submit", class: "btn pri" }, "Envoyer ma version"))))];
+  }
+  if (o.statut === "proposee") {
+    const f = DRAFT["fa" + o.id] ||= { magasin: "", numero: "", montant: "", garantie: "", serie: "" };
+    const pret = !!(k.appel && k.ouverture && d.valide);
+    const champ = (id, lab, cle, attrs) => h("div", { class: "f" }, h("label", { for: id }, lab), h("input", { id, value: f[cle], autocomplete: "off", ...attrs, oninput: ev => { f[cle] = ev.target.value; } }));
+    return [h("div", { class: "card", style: "margin-top:10px" }, h("h3", {}, "Au magasin, étape par étape"),
+      h("ol", { class: "dossier" },
+        etapeLi(!!k.appel, "Appel vidéo depuis le magasin", "Avant de payer, appelez " + (NAMES.get(d.uid) || "la personne qui demande") + " en vidéo : elle voit l’objet, le modèle, la taille, la couleur et le prix. Échangez vos numéros dans les messages chiffrés.", bouton("appel", "Appel fait")),
+        etapeLi(!!k.ouverture, "Ouverture dans l’enseigne", "Pendant l’appel, faites ouvrir l’emballage devant le vendeur : objet neuf, complet, sans défaut, accessoires présents. Un produit scellé qui ne s’ouvre pas (parfum, crème) se vérifie sans l’ouvrir.", bouton("ouverture", "Objet vérifié")),
+        etapeLi(!!d.valide, "Validation par la personne qui demande", d.valide ? "Objet validé " + ilya(d.valide) + " : il ne peut plus être refusé, sauf faute de transport." : "Elle valide l’objet dans Rihla pendant l’appel. N’achetez pas avant."),
+        etapeLi(false, "Achat, facture et garantie", "Payez, gardez le ticket ou la facture et le bon de garantie. Photographiez-les avec l’objet et envoyez les photos à la personne qui demande pendant l’appel.",
+          h("div", { class: "g2" }, champ("fa-m-" + o.id, "Magasin", "magasin", { maxlength: "80" }), champ("fa-n-" + o.id, "N° de ticket", "numero", { maxlength: "40" })),
+          h("div", { class: "g2" }, champ("fa-p-" + o.id, "Montant payé (" + SYM[c.curA] + ")", "montant", { inputmode: "decimal" }), champ("fa-g-" + o.id, "Garantie (mois)", "garantie", { inputmode: "numeric" })),
+          champ("fa-s-" + o.id, "N° de série ou IMEI (facultatif)", "serie", { maxlength: "60" }),
+          h("p", { class: "hint" }, "Ces informations vont à la personne qui demande, chiffrées, et à l’équipe de Rihla en cas de litige."),
+          h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", disabled: !pret, onclick: () => acheter(d, o, f) }, "J’ai acheté : envoyer la facture")),
+          pret ? null : h("p", { class: "small mute" }, "Le bouton s’active après l’appel, l’ouverture et la validation."))))];
+  }
+  if (o.statut === "achetee") {
+    const tx = DRAFT["tx" + o.id] ||= { v: "" };
+    const besoinAss = assuranceUtile(d), pret = !!(k.valise && (!besoinAss || k.assurance));
+    return [h("div", { class: "card", style: "margin-top:10px" }, h("h3", {}, "Le voyage, étape par étape"),
+      h("ol", { class: "dossier" },
+        etapeLi(true, "Achat et facture", "Noté " + ilya(k.facture || Date.now()) + "."),
+        etapeLi(!!k.valise, "Précautions dans la valise", null,
+          h("ul", { class: "small", style: "margin:4px 0;padding-left:18px" }, h("li", {}, "Électronique, objet fragile ou de valeur : en cabine, jamais en soute."), h("li", {}, "Emballage d’origine gardé, ticket et facture sur le dessus."), h("li", {}, "Objet calé entre des vêtements, à l’abri de l’humidité."), h("li", {}, "Ne rouvrez pas l’emballage après le contrôle en magasin ; photographiez la valise fermée.")),
+          bouton("valise", "Valise prête")),
+        besoinAss ? etapeLi(!!k.assurance, "Assurance", "Objet de plus de 500 € : vérifiez que votre assurance (carte bancaire, voyage ou habitation) couvre un objet transporté pour quelqu’un d’autre, ou convenez d’une solution avec la personne qui demande avant le départ.", bouton("assurance", "Couverture vérifiée")) : null,
+        int ? null : etapeLi(!!k.declaration, "Déclaration à l’arrivée", "Couloir rouge : déclarez l’objet avec son ticket, payez les taxes et gardez la quittance.",
+          h("div", { class: "f", style: "margin:8px 0 0" }, h("label", { for: "sh-tx-" + o.id }, "Taxes payées (" + SYM[c.curB] + ", sur la quittance)"), h("input", { id: "sh-tx-" + o.id, inputmode: "decimal", value: tx.v, placeholder: String(Math.round(c.e.tot[1])), oninput: ev => { tx.v = ev.target.value; } }))),
+        etapeLi(false, "Remise en main propre", "Dans un lieu public, à " + (d.villeVers || PAYS[d.vers].nom) + ". La personne vérifie que c’est l’objet validé, intact, puis confirme la réception" + (c.dir ? " et vous paie l’objet, la récompense et les taxes." : " : Rihla débloque alors votre paiement."),
+          h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", disabled: !pret, onclick: () => remettre(d, o, tx) }, "J’ai remis l’objet")),
+          pret ? null : h("p", { class: "small mute" }, "Le bouton s’active quand la valise" + (besoinAss ? " et l’assurance sont notées." : " est notée.")))))];
+  }
+  if (o.statut === "remise") return [su.issue ? box("ok", "Échange clos par l’équipe de Rihla", issueTxt(d, su)) : h("p", { class: "mute small", style: "margin-top:8px" }, "En attente de la confirmation de la personne qui demande." + (c.dir ? "" : " Sans réponse " + LIBERATION_H + " h après la remise, l’équipe de Rihla peut débloquer votre paiement."))];
+  return [];
+}
+async function acheter(d, o, f) {
+  const montant = num(f.montant), garantie = num(f.garantie || "0");
+  const e = [];
+  if (str(f.magasin, 80).length < 2) e.push("le magasin");
+  if (str(f.numero, 40).length < 2) e.push("le numéro du ticket ou de la facture");
+  if (!(montant > 0)) e.push("le montant payé");
+  if (!(garantie >= 0 && garantie <= 120)) e.push("la garantie, en mois");
+  if (e.length) return toast("Indiquez " + e.join(", ") + ".", true);
+  const p = { d: d.id, type: "facture", magasin: str(f.magasin, 80), numero: str(f.numero, 40), montant, garantie: Math.round(garantie), serie: str(f.serie, 60) };
+  const ok = await act(async () => {
+    await ajoutePreuve(p);
+    await editItems("offres", ST.me.id, upd(o.id, { statut: "achetee", dossier: { ...(o.dossier || {}), facture: Date.now() } }));
+  }, "Achat noté, facture transmise");
+  if (!ok) return;
+  DRAFT["fa" + o.id] = null;
+  try {
+    const enc = await chiffrePour(d.uid, "msg", d.id, { txt: factureTxt({ ...p, montant: money(montant, PAYS[d.de].dev) }).slice(0, 400) });
+    await editItems("msg", ST.me.id, items => { items.push({ id: nid("m"), d: d.id, ...enc, t: Date.now() }); while (items.length > MSG_MAX) items.shift(); return items; });
+  } catch { toast("La facture est notée. Elle sera visible par la personne qui demande dans les messages quand elle aura ouvert Rihla : envoyez-lui aussi la photo.", true); }
+}
+function remettre(d, o, tx) {
+  const t = num(tx.v);
+  if (tx.v && !(t >= 0)) return toast("Montant de taxes invalide.", true);
+  const now = Date.now(), k = { ...(o.dossier || {}), remise: now };
+  if (!interieur(d)) k.declaration = now;
+  return act(() => editItems("offres", ST.me.id, upd(o.id, { statut: "remise", taxes: isFinite(t) && tx.v ? t : null, dossier: k })), "Remise notée");
+}
+
+/* ---- côté demandeur ---- */
+function dossierDem(d, e, c) {
+  const o = d.choix ? BY.o.get(d.choix.offre) : null, k = (o && o.uid === d.choix.uid && o.dossier) || {};
+  const out = [];
+  if (e.k === "payee") {
+    out.push(box(d.valide ? "ok" : "warn", "Au moment de l’achat", d.valide ? "Vous avez validé l’objet " + ilya(d.valide) + ". Le voyageur l’achète et vous envoie la facture dans les messages."
+      : "Le voyageur vous appelle en vidéo depuis le magasin, avant de payer. Vérifiez avec lui le modèle, la taille, la couleur, l’état neuf et le prix, l’emballage ouvert devant le vendeur. Puis validez ici.",
+      h("ul", { class: "small", style: "margin:6px 0 0;padding-left:18px" }, h("li", {}, (k.appel ? "✓ " : "… ") + "Appel depuis le magasin"), h("li", {}, (k.ouverture ? "✓ " : "… ") + "Objet ouvert et vérifié en magasin")),
+      d.valide ? null : h("p", { class: "small", style: "margin-top:6px" }, "Après votre validation, l’objet ne peut plus être refusé, sauf faute de transport : abîmé, différent ou incomplet."),
+      d.valide ? null : h("div", { class: "btns" }, confirmBtn("Je valide cet objet", "Confirmer : l’objet est conforme", () => act(() => editItems("demandes", ST.me.id, upd(d.id, { valide: Date.now() })), "Objet validé")))));
+  }
+  if (e.k === "remise") {
+    const dr = DRAFT["lit" + d.id] ||= { open: false, motif: "", t: "" };
+    const form = dr.open ? h("form", { novalidate: true, style: "margin-top:10px", onsubmit: ev => { ev.preventDefault(); signaler(d, dr); } },
+      h("span", { class: "lab" }, "Ce qui ne va pas"),
+      radioGroup("lit-m-" + d.id, Object.keys(MOTIFS).map(m => [m, MOTIFS[m]]), dr.motif, v => { dr.motif = v; }),
+      h("label", { for: "lit-t-" + d.id, class: "lab" }, "Décrivez le défaut, pour l’équipe de Rihla"),
+      h("textarea", { id: "lit-t-" + d.id, rows: "3", maxlength: "1000", oninput: ev => { dr.t = ev.target.value; } }, dr.t),
+      h("p", { class: "hint" }, "Gardez l’objet, son emballage et vos photos. Un changement d’avis ou un prix trouvé ailleurs n’est pas un motif de refus."),
+      h("div", { class: "btns" }, h("button", { type: "submit", class: "btn pri" }, "Envoyer à l’équipe de Rihla"), h("button", { type: "button", class: "btn ghost", onclick: () => { dr.open = false; drawSheet(); } }, "Annuler"))) : null;
+    out.push(box("warn", "Vérifiez à la remise", "Même objet que celui validé en magasin (modèle, numéro de série de la facture), emballage et accessoires complets, sans dégât de transport." + (c.dir ? "" : " Votre confirmation débloque le paiement du voyageur."),
+      h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => act(() => editItems("demandes", ST.me.id, upd(d.id, { statut: "recue" })), "Réception confirmée, merci !") }, "J’ai bien reçu l’objet"),
+        dr.open ? null : h("button", { type: "button", class: "btn ghost bad", onclick: () => { dr.open = true; drawSheet(); } }, "Signaler un défaut de transport")),
+      form,
+      c.dir ? null : h("p", { class: "small mute", style: "margin-top:6px" }, "Sans confirmation ni défaut signalé " + LIBERATION_H + " h après la remise, l’équipe de Rihla peut débloquer le paiement du voyageur.")));
+  }
+  if (e.k === "litige") out.push(box("bad", "Défaut signalé : " + MOTIFS[d.litige.motif], "L’équipe de Rihla examine le dossier : validation en magasin, facture, étapes notées, messages, et la version du voyageur. " + (c.dir ? "Elle vous recontacte tous les deux pour trouver une solution : paiement complet, remise sur le prix, ou objet rendu." : "Elle décide : paiement débloqué au voyageur, remboursement partiel, ou objet rendu et remboursement.") + " Gardez l’objet et son emballage d’ici là."));
+  return out;
+}
+function issueTxt(d, su) {
+  const dir = direct(su.tarif || cfgFor(d));
+  if (su.issue === "voyageur") return dir ? "Après examen du dossier, l’équipe donne raison au voyageur : l’objet, la récompense et les taxes lui sont dus." : "Après examen du dossier, l’équipe donne raison au voyageur : son paiement est débloqué.";
+  if (su.issue === "demandeur") return "Après examen du dossier, l’équipe donne raison à la personne qui demande : l’objet est rendu au voyageur" + (dir ? "." : " et elle est remboursée.");
+  if (su.issue === "partiel") return "Après examen du dossier, l’équipe accorde un remboursement partiel de " + money(su.rembourse || 0, PAYS[d.vers].dev) + " à la personne qui demande.";
+  return "Sans confirmation ni défaut signalé " + LIBERATION_H + " h après la remise, l’équipe a débloqué le paiement du voyageur.";
+}
+async function signaler(d, dr) {
+  const t = dr.t.trim();
+  if (!MOTIFS[dr.motif]) return toast("Choisissez ce qui ne va pas.", true);
+  if (t.length < 20) return toast("Décrivez le défaut en quelques phrases.", true);
+  const ok = await act(async () => {
+    await ajoutePreuve({ d: d.id, type: "litige", texte: MOTIFS[dr.motif] + " : " + t.slice(0, 900) });
+    await editItems("demandes", ST.me.id, upd(d.id, { litige: { motif: dr.motif, t: Date.now() } }));
+  }, "Défaut signalé à l’équipe de Rihla");
+  if (ok) DRAFT["lit" + d.id] = null;
+}
+
+/* ---- côté équipe ---- */
+function dossierAdmin(d, o, su) {
+  const k = (o && o.dossier) || {}, int = interieur(d), dir = direct(su.tarif || cfgFor(d));
+  const pas = [["appel", "appel"], ["ouverture", "ouverture"], ["valide", "validé"], ["facture", "facture"], ["valise", "valise"], ...(assuranceUtile(d) ? [["assurance", "assurance"]] : []), ...(int ? [] : [["declaration", "déclaration"]]), ["remise", "remise"]];
+  const fait = c => c === "valide" ? !!d.valide : !!k[c];
+  const pieces = [...DATA.preuves].flatMap(([uid, its]) => its.filter(p => p.d === d.id).map(p => ({ ...p, uid }))).sort((a, b) => a.t - b.t);
+  const out = [h("p", { class: "small", style: "margin-top:6px" }, "Dossier : ", pas.map(([c, l]) => (fait(c) ? "✓ " : "· ") + l).join("  "))];
+  for (const p of pieces) out.push(h("div", { class: "small", style: "margin-top:4px;white-space:pre-line" }, h("b", {}, who(p.uid), p.type === "facture" ? " — facture" : p.type === "litige" ? " — défaut signalé" : " — sa version", " "), p.type === "facture" ? factureTxt({ ...p, montant: money(p.montant, PAYS[d.de].dev) }) : p.texte));
+  const remiseVieille = !dir && k.remise && Date.now() - k.remise > LIBERATION_H * 3600e3;
+  if (!su.issue && su.paye && d.statut === "ouverte" && (d.litige || remiseVieille)) {
+    const dr = DRAFT["iss" + d.id] ||= { m: "" };
+    out.push(d.litige ? box("bad", "Litige : " + MOTIFS[d.litige.motif], "Décidez au vu du dossier. La validation en magasin vaut accord sur l’objet : seule une faute de transport justifie un remboursement.") : box("warn", "Remise sans réponse depuis plus de " + LIBERATION_H + " h", "Vous pouvez débloquer le paiement du voyageur."),
+      h("div", { class: "btns" },
+        confirmBtn(d.litige ? "Donner raison au voyageur" : "Débloquer le paiement", "Confirmer", () => setSuivi(d.id, { issue: d.litige ? "voyageur" : "delai", regle: true }), "pri"),
+        d.litige ? confirmBtn(dir ? "Donner raison à la personne qui demande" : "Rembourser la personne qui demande", dir ? "Confirmer : objet rendu" : "Confirmer : objet rendu, remboursement", () => setSuivi(d.id, { issue: "demandeur", regle: true }), "ghost bad") : null),
+      d.litige && !dir ? h("div", { class: "f", style: "margin-top:8px" }, h("label", { for: "iss-" + d.id }, "Remboursement partiel (" + SYM[PAYS[d.vers].dev] + ")"),
+        h("div", { class: "sfx" }, h("input", { id: "iss-" + d.id, inputmode: "decimal", value: dr.m, oninput: ev => { dr.m = ev.target.value; } }), h("button", { type: "button", class: "btn", onclick: () => { const m = num(dr.m); if (!(m > 0)) return toast("Indiquez le montant à rembourser.", true); setSuivi(d.id, { issue: "partiel", rembourse: m, regle: true }); } }, "Valider"))) : null);
+  }
+  if (su.issue) out.push(h("p", { class: "small ok-t", style: "margin-top:6px" }, issueTxt(d, su)), h("div", { class: "btns" }, confirmBtn("Annuler cette décision", "Confirmer l’annulation", () => setSuivi(d.id, { issue: "", rembourse: 0, regle: false }), "ghost")));
+  return out;
+}

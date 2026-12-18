@@ -7,8 +7,10 @@ VIEWS.moi = {
     const secO = h("section", { class: "wrap" }, h("div", { class: "lh" }, h("h2", {}, "Mes transports"), fabVisible() ? h("button", { type: "button", class: "btn", onclick: () => openTrip() }, ico("plus"), "Voyage") : null), h("div", { id: "mo", class: "list" }));
     add(m, 
       h("section", { class: "wrap top" }, h("h1", {}, "Moi"), h("p", { class: "lead", id: "moi-l" })),
+      h("section", { class: "wrap", id: "villes-nv", hidden: true }),
       h("section", { class: "wrap", id: "admin", hidden: true }),
       ...(voy ? [secO, secD] : [secD, secO]),
+      h("section", { class: "wrap", id: "villes" }),
       h("section", { class: "wrap" }, h("h2", {}, "Mon contact"),
         h("form", { class: "card", id: "f-contact", onsubmit: async ev => { ev.preventDefault(); await saveContact(c.tel, c.ville); } },
           h("p", { class: "small mute", style: "margin-bottom:12px" }, "Visible seulement par l’équipe de Rihla, pour organiser le paiement et la remise. Les autres membres ne le voient pas."),
@@ -35,6 +37,7 @@ VIEWS.moi = {
     if (busy(mo)) ST.defer = true;
     else if (!offs.length) setBody(mo, h("p", { class: "mute" }, "Vous n’avez proposé d’apporter aucune demande. Annoncez un voyage pour voir celles de votre trajet."));
     else { if (mo.firstElementChild && !mo.firstElementChild.matches("article")) mo.replaceChildren(); patch(mo, offs, o => o.id, o => JSON.stringify([o, BY.d.get(o.demande), DATA.suivi.get(o.demande), BY.v.get(o.voyage), BY.d.get(o.demande) && etat(BY.d.get(o.demande)), ST.cfg]), offreCard); }
+    for (const [id, fn] of [["#villes-nv", renderNv], ["#villes", renderVilles]]) { const el = $(id); if (el) { if (busy(el)) ST.defer = true; else fn(el); } }
     const adm = $("#admin");
     if (adm) { adm.hidden = !ST.me.canEdit; if (ST.me.canEdit) renderAdmin(adm); }
   },
@@ -42,15 +45,10 @@ VIEWS.moi = {
 function voyActions(d, o, pfx) {
   const out = [], su = DATA.suivi.get(d.id) || {}, c = chiffrer(d);
   if (d.statut !== "ouverte") return out;
-  if (o.statut === "proposee") {
-    if (!su.paye) out.push(box("warn", "Vous êtes choisi", c.dir ? "N’achetez rien avant que Rihla confirme que le demandeur a réglé ses frais : ce sera indiqué ici." : "N’achetez rien avant que Rihla confirme le paiement du demandeur : ce sera indiqué ici."));
-    else out.push(box("ok", c.dir ? "Frais réglés par le demandeur" : "Paiement reçu par Rihla", c.dir ? "Achetez l’objet neuf et gardez le ticket. À la remise, le demandeur vous rembourse l’objet et les taxes de la quittance et vous paie la récompense. Vous avancez l’achat : si vous voulez un acompte, convenez-en avec lui dans les messages avant d’acheter." : "Achetez l’objet neuf et gardez le ticket.", h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => act(() => editItems("offres", ST.me.id, upd(o.id, { statut: "achetee" })), "Achat noté") }, "J’ai acheté l’objet"))));
-  } else if (o.statut === "achetee") {
-    const tx = DRAFT["tx" + o.id] ||= { v: "" };
-    out.push(box("brand", "À l’arrivée", "Couloir rouge : déclarez l’objet avec son ticket, payez les taxes et gardez la quittance. Puis remettez l’objet en main propre" + (c.dir ? ", contre le paiement de l’objet, de la récompense et des taxes." : "."),
-      h("div", { class: "f", style: "margin:10px 0 0" }, h("label", { for: pfx + "-tx" }, "Taxes payées (" + SYM[c.curB] + ", sur la quittance)"), h("input", { id: pfx + "-tx", inputmode: "decimal", value: tx.v, placeholder: String(Math.round(c.e.tot[1])), oninput: ev => { tx.v = ev.target.value; } })),
-      h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => { const t = num(tx.v); if (tx.v && !(t >= 0)) return toast("Montant de taxes invalide.", true); act(() => editItems("offres", ST.me.id, upd(o.id, { statut: "remise", taxes: isFinite(t) ? t : null })), "Remise notée"); } }, "J’ai remis l’objet"))));
-  } else if (o.statut === "remise") out.push(h("p", { class: "mute small", style: "margin-top:8px" }, "En attente de la confirmation du demandeur."));
+  if (o.statut === "proposee" && !su.paye) { out.push(box("warn", "Vous êtes choisi", (c.dir ? "N’achetez rien avant que Rihla confirme que le demandeur a réglé ses frais : ce sera indiqué ici." : "N’achetez rien avant que Rihla confirme le paiement du demandeur : ce sera indiqué ici.") + " Préparez-vous : au magasin, vous l’appellerez en vidéo avant de payer.")); return out; }
+  if (o.statut === "proposee") out.push(box("ok", c.dir ? "Frais réglés par le demandeur" : "Paiement reçu par Rihla", c.dir ? "Vous pouvez acheter l’objet. À la remise, le demandeur vous rembourse l’objet et les taxes de la quittance et vous paie la récompense. Vous avancez l’achat : si vous voulez un acompte, convenez-en avec lui avant d’acheter." : "Vous pouvez acheter l’objet : Rihla garde le paiement et vous le reverse quand le demandeur confirme la réception."));
+  if (pfx === "sh" || (o.statut === "remise" && !d.litige)) out.push(...dossierVoy(d, o, c));
+  else out.push(h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => openDemande(d.id) }, d.litige ? "Voir le défaut signalé" : "Ouvrir le dossier, étape par étape")));
   return out;
 }
 function offreCard(o) {
@@ -61,6 +59,8 @@ function offreCard(o) {
   const kids = [h("div", { class: "r1" }, h("span", {}, v ? fdate(v.date) : ""), badge(choisi ? etat(d) : autre ? { lab: "Autre voyageur choisi", tone: "" } : o.statut === "retiree" ? { lab: "Retirée", tone: "" } : d.statut !== "ouverte" ? { lab: "Fermée", tone: "" } : { lab: "En attente de réponse", tone: "gold" })),
     h("h3", { style: "cursor:pointer", onclick: () => openDemande(d.id) }, d.titre), h("p", { class: "small" }, routeTxt(d), " · gain net ", h("b", {}, money(c.netVoy, c.curA)), " · ", who(d.uid))];
   if (choisi) kids.push(...voyActions(d, o, "oc-" + o.id));
+  const nl = !d.choix && o.statut === "proposee" ? nonLusDe(d, d.uid) : 0;
+  if (nl) kids.push(h("div", { class: "btns" }, h("button", { type: "button", class: "btn gold", onclick: () => openDemande(d.id) }, plur(nl, "message non lu", "messages non lus"))));
   if (!d.choix && o.statut === "proposee" && d.statut === "ouverte") kids.push(h("div", { class: "btns" }, confirmBtn("Retirer ma proposition", "Confirmer le retrait", () => act(() => editItems("offres", ST.me.id, upd(o.id, { statut: "retiree" })), "Proposition retirée"), "ghost bad")));
   return h("article", { class: "card" }, kids);
 }

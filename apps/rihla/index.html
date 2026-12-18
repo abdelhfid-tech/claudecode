@@ -1,5 +1,5 @@
 <title>Rihla voyageurs</title>
-<meta name="claude:search" content="Application mobile qui met en relation des voyageurs entre la France et le Maroc, de ville à ville, et des personnes qui ont besoin d’un objet neuf acheté de l’autre côté ; autres pays d’Europe, États-Unis, Maghreb et Afrique de l’Ouest et centrale en bêta. On publie une demande avec récompense ou un voyage, on choisit un voyageur, on suit l’échange étape par étape avec messages chiffrés, position partagée et notes. Droits de douane, TVA et franchises sont calculés avant de publier, comme un service de livraison entre particuliers.">
+<meta name="claude:search" content="Application mobile qui met en relation des voyageurs entre la France et le Maroc, ou de ville à ville au Maroc, et des personnes qui ont besoin d’un objet neuf acheté de l’autre côté ; autres pays en bêta. On publie une demande avec récompense ou un voyage, on suit ses villes, on choisit un voyageur, puis on suit l’échange étape par étape : appel depuis le magasin, facture, valise, remise, avec messages chiffrés et notes. Douane, TVA et franchises sont calculées avant de publier.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root{color-scheme:light dark;
@@ -230,7 +230,19 @@ details ul{margin:4px 0 0;padding-left:20px;display:grid;gap:6px;font-size:15px}
 .radar .rm{fill:var(--ink)}
 .radar .rp{fill:var(--brand);stroke:var(--card);stroke-width:2}
 .radar .rn{font-size:11px;fill:var(--mute);text-anchor:middle;font-weight:650}
-.bad-t{color:var(--bad)}
+.bad-t{color:var(--bad)}.ok-t{color:var(--ok)}
+.nvl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.nv{display:grid;gap:3px;justify-items:start;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.nv:hover{border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+.btn.gold{background:var(--goldbg);color:var(--gold);border-color:color-mix(in srgb,var(--gold) 40%,var(--line))}
+.bulle span{white-space:pre-line}
+.dossier{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px;counter-reset:dos}
+.dos{counter-increment:dos;position:relative;padding:10px 12px 10px 44px;border:1px solid var(--line);border-radius:12px}
+.dos::before{content:counter(dos);position:absolute;left:12px;top:10px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--soft);color:var(--mute)}
+.dos.ok{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+.dos.ok::before{content:"✓";background:var(--okbg);color:var(--ok)}
+.dos>b{display:block}
+.dos .btns{margin-top:8px}
 .fil{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto;padding:2px}
 .bulle{align-self:flex-start;max-width:85%;padding:8px 12px;border-radius:14px 14px 14px 4px;background:var(--soft);overflow-wrap:anywhere}
 .bulle.moi{align-self:flex-end;border-radius:14px 14px 4px 14px;background:var(--brandbg)}
@@ -387,7 +399,7 @@ const PAYS = {
 };
 /* France ↔ Maroc est le trajet de référence, vérifié en priorité ; les autres pays restent en bêta. */
 const BETA_TXT = "Règles relevées sur les sources officielles, mais moins contrôlées que pour la France : vérifiez auprès de la douane avant de voyager.";
-const estBeta = x => !!(x && ((PAYS[x.de] || {}).beta || (PAYS[x.vers] || {}).beta));
+const estBeta = x => !!(x && (interieur(x) || (PAYS[x.de] || {}).beta || (PAYS[x.vers] || {}).beta));
 /* Autres noms courants d’une ville (forme simplifiée) vers le nom de la liste. */
 const ALIAS = {
   MA: { fez: "Fès", casa: "Casablanca", "dar el beida": "Casablanca", marrakesh: "Marrakech", tangier: "Tanger", tangiers: "Tanger", tanja: "Tanger", "el hoceima": "Al Hoceïma", hoceima: "Al Hoceïma", mogador: "Essaouira", benguerir: "Ben Guerir", mdiq: "M’diq", "el aaiun": "Laâyoune", "ad dakhla": "Dakhla", "beni mellal": "Béni Mellal" },
@@ -645,7 +657,7 @@ for (const c of [
   { id: "deglet", nom: "Dattes Deglet Nour", g: "Produits d’Afrique", s: "vers", sh: "0804.10", ma: .40, kg: 1, z: "afr" },
 ]) { CATS.splice(CATS.findIndex(x => x.id === "autre_vers"), 0, c); CAT[c.id] = c; }
 /* Catégorie valable pour un trajet : bon sens et, s’il y a lieu, bonne zone. */
-const catOk = (id, de, vers) => { const c = CAT[id], p = PAYS[de === "MA" ? vers : de]; return !!c && c.s === (vers === "MA" ? "vers" : "depuis") && (!c.z || (!!p && p.zone === c.z)); };
+const catOk = (id, de, vers) => { const c = CAT[id], p = PAYS[de === "MA" ? vers : de]; if (c && de === "MA" && vers === "MA") return !c.z && id !== "autre_vers"; return !!c && c.s === (vers === "MA" ? "vers" : "depuis") && (!c.z || (!!p && p.zone === c.z)); };
 /* Ce qu’on peut transporter vers l’Afrique : les interdits de Rihla restent interdits, le reste dépend du pays. */
 const REG_AFR_TXT = "Règles du pays d’arrivée non vérifiées par Rihla : renseignez-vous auprès de sa douane avant d’accepter.";
 const REG_AFR = {
@@ -678,6 +690,9 @@ Object.assign(SRC, {
   cm_vol: ["Le Matin, Royal Air Maroc au Cameroun", "https://lematin.ma/economie/royal-air-maroc-prevoit-six-vols-hebdomadaires-de-plus-au-cameroun/378310"],
   cm_imei: ["AllAfrica, dédouanement des téléphones au Cameroun (31/03/2026)", "https://fr.allafrica.com/stories/202603310614.html"],
 });
+/* ---------- trajets à l’intérieur du Maroc (bêta) ---------- */
+const BETA_INT_TXT = "Trajet à l’intérieur du Maroc, en bêta : pas de douane ni de TVA. L’objet voyage neuf avec son ticket d’achat et se remet en main propre dans la ville prévue.";
+function interieur(x) { return !!x && x.de === "MA" && x.vers === "MA"; }
 /* ---------- état ---------- */
 const okPays = v => AUTRES.includes(v);
 const ST = {
@@ -696,10 +711,10 @@ const ST = {
 };
 if (ST.f.pays && !okPays(ST.f.pays)) ST.f.pays = "";
 if (typeof ST.f.ville !== "string") ST.f.ville = "";
-if (!["tout", "vers", "depuis"].includes(ST.f.sens)) ST.f.sens = "tout";
+if (!["tout", "vers", "depuis", "int"].includes(ST.f.sens)) ST.f.sens = "tout";
 if (!["avant", "rec", "kg", "recent"].includes(ST.f.tri)) ST.f.tri = "avant";
 for (const k of ["de", "vers", "cat", "prix", "qte", "origine", "usage", "statut", "rec"]) if (typeof ST.calc[k] !== "string") ST.calc[k] = "";
-const DATA = { demandes: new Map(), voyages: new Map(), offres: new Map(), suivi: new Map(), contacts: new Map(), idees: new Map(), avis: new Map(), cles: new Map(), live: new Map(), msg: new Map() };
+const DATA = { demandes: new Map(), voyages: new Map(), offres: new Map(), suivi: new Map(), contacts: new Map(), idees: new Map(), avis: new Map(), cles: new Map(), live: new Map(), msg: new Map(), preuves: new Map() };
 /* Notes par membre, recalculées à chaque changement : uid → { sum, n, dist[1..5], list, fins } */
 let NOTES = new Map();
 let D = [], V = [], O = [];
@@ -719,7 +734,8 @@ const ouid = v => typeof v === "string" && /^[A-Za-z0-9_.~:@+-]{1,200}$/.test(v)
 const odate = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
 function ourl(v) { const s = str(v, 500); if (!s) return ""; try { const u = new URL(s); return u.protocol === "https:" ? u.href : ""; } catch { return ""; } }
 const opays = v => PAYS[v] ? v : null;
-const okRoute = (de, vers) => de && vers && de !== vers && (de === "MA") !== (vers === "MA");
+/* Le Maroc est toujours à un bout ; aux deux bouts, c’est un trajet intérieur (bêta). */
+const okRoute = (de, vers) => !!de && !!vers && (de === "MA" || vers === "MA");
 function listeVilles(v, p, sauf) {
   if (!Array.isArray(v)) return [];
   const out = [];
@@ -734,34 +750,37 @@ function cDem(x) {
   const cat = catOk(x.cat, de, vers) ? x.cat : sens === "vers" ? "autre_vers" : "autre_depuis";
   const ch = x.choix && typeof x.choix === "object" && oid(x.choix.offre) && ouid(x.choix.uid) ? { offre: x.choix.offre, uid: x.choix.uid } : null;
   const partout = x.partout === true;
-  return { id, de, vers, cat, titre: str(x.titre, 120) || "Objet", villeDe: partout ? "" : canonVille(de, str(x.villeDe, 40)), villeVers: canonVille(vers, str(x.villeVers, 40)), partout,
+  const r = { id, de, vers, cat, titre: str(x.titre, 120) || "Objet", villeDe: partout ? "" : canonVille(de, str(x.villeDe, 40)), villeVers: canonVille(vers, str(x.villeVers, 40)), partout,
     prix: nb(x.prix, 0, 1e6, 0), qte: Math.round(nb(x.qte, 1, 99, 1)), kg: nb(x.kg, .05, 60, 1), avant: odate(x.avant),
     rec: nb(x.rec, 0, 1e5, 0), origine: x.origine === "pref" ? "pref" : "autre", lien: ourl(x.lien), note: str(x.note, 400),
     urgent: x.urgent === true, idee: oid(x.idee),
-    statut: ["ouverte", "retiree", "recue"].includes(x.statut) ? x.statut : "ouverte", choix: ch, probleme: nb(x.probleme, 0, 1e14, 0), cree: nb(x.cree, 0, 1e14, 0) };
+    statut: ["ouverte", "retiree", "recue"].includes(x.statut) ? x.statut : "ouverte", choix: ch, valide: ch ? nb(x.valide, 0, 1e14, 0) : 0, litige: ch ? cLitige(x.litige) : null, probleme: nb(x.probleme, 0, 1e14, 0), cree: nb(x.cree, 0, 1e14, 0) };
+  if (interieur(r) && (!r.villeVers || villeEq(r.villeDe, r.villeVers))) return null;
+  return r;
 }
 function cVoy(x) {
   if (!x || typeof x !== "object") return null;
   const id = oid(x.id), de = opays(x.de), vers = opays(x.vers), date = odate(x.date);
   if (!id || !okRoute(de, vers) || !date) return null;
-  const villeVers = canonVille(vers, str(x.villeVers, 40));
-  return { id, de, vers, date, villeDe: canonVille(de, str(x.villeDe, 40)), villeVers, remise: listeVilles(x.remise, vers, villeVers),
+  const villeVers = canonVille(vers, str(x.villeVers, 40)), villeDe = canonVille(de, str(x.villeDe, 40));
+  if (de === vers && (!villeDe || !villeVers || villeEq(villeDe, villeVers))) return null;
+  return { id, de, vers, date, villeDe, villeVers, remise: listeVilles(x.remise, vers, villeVers),
     kg: nb(x.kg, 0, 200, 5), bagage: nb(x.bagage, 0, 5000, 0), note: str(x.note, 300), statut: x.statut === "annule" ? "annule" : "actif", cree: nb(x.cree, 0, 1e14, 0) };
 }
 function cOff(x) {
   if (!x || typeof x !== "object") return null;
   const id = oid(x.id), dem = oid(x.demande), duid = ouid(x.duid), voy = oid(x.voyage);
   if (!id || !dem || !duid || !voy) return null;
-  return { id, demande: dem, duid, voyage: voy, message: str(x.message, 400), statut: ["proposee", "retiree", "achetee", "remise"].includes(x.statut) ? x.statut : "proposee", taxes: x.taxes == null ? null : nb(x.taxes, 0, 1e6, null), probleme: nb(x.probleme, 0, 1e14, 0), cree: nb(x.cree, 0, 1e14, 0) };
+  return { id, demande: dem, duid, voyage: voy, message: str(x.message, 400), statut: ["proposee", "retiree", "achetee", "remise"].includes(x.statut) ? x.statut : "proposee", taxes: x.taxes == null ? null : nb(x.taxes, 0, 1e6, null), dossier: cDoss(x.dossier), probleme: nb(x.probleme, 0, 1e14, 0), cree: nb(x.cree, 0, 1e14, 0) };
 }
 function cTarif(x) {
   return { commission: nb(x?.commission, 0, .5, DEF.commission), fraisMin: nb(x?.fraisMin, 0, 100, DEF.fraisMin), comVoy: nb(x?.comVoy, 0, .5, DEF.comVoy),
     margeChange: nb(x?.margeChange, 0, .05, DEF.margeChange), prixUrgent: nb(x?.prixUrgent, 0, 100, DEF.prixUrgent), eurMad: nb(x?.eurMad, 5, 20, DEF.eurMad), usdMad: nb(x?.usdMad, 5, 20, DEF.usdMad),
     paiement: x?.paiement === "direct" ? "direct" : x?.paiement === "rihla" ? "rihla" : DEF.paiement };
 }
-const cCfg = x => ({ ...cTarif(x), lien: ourl(x?.lien) });
+const cCfg = x => ({ ...cTarif(x), lien: ourl(x?.lien), bannis: Array.isArray(x?.bannis) ? [...new Set(x.bannis.map(ouid).filter(Boolean))].slice(0, 300) : [], pause: x?.pause === true });
 const cSuivi = x => x && typeof x === "object" ? { paye: x.paye === true, regle: x.regle === true, encaisse: x.encaisse == null ? null : nb(x.encaisse, 0, 1e7, null), tarif: x.tarif && typeof x.tarif === "object" ? cTarif(x.tarif) : null,
-  dem: ouid(x.dem), voy: ouid(x.voy), maj: nb(x.maj, 0, 1e14, 0) } : null;
+  dem: ouid(x.dem), voy: ouid(x.voy), issue: ["voyageur", "demandeur", "partiel", "delai"].includes(x.issue) ? x.issue : "", rembourse: nb(x.rembourse, 0, 1e7, 0), maj: nb(x.maj, 0, 1e14, 0) } : null;
 /* Un avis : une note de 1 à 5 sur l’autre personne d’un échange terminé. */
 function cAvis(x) {
   if (!x || typeof x !== "object") return null;
@@ -785,18 +804,56 @@ function cIdee(x, id) {
 }
 
 function rebuild() {
-  D = []; V = []; O = [];
-  for (const [uid, its] of DATA.demandes) for (const it of its) D.push({ ...it, uid });
-  for (const [uid, its] of DATA.voyages) for (const it of its) V.push({ ...it, uid });
-  for (const [uid, its] of DATA.offres) for (const it of its) O.push({ ...it, uid });
+  D = []; V = []; O = []; CONFLITS = [];
+  for (const [uid, its] of DATA.demandes) if (!banni(uid)) for (const it of its) D.push({ ...it, uid });
+  for (const [uid, its] of DATA.voyages) if (!banni(uid)) for (const it of its) V.push({ ...it, uid });
+  for (const [uid, its] of DATA.offres) if (!banni(uid)) for (const it of its) O.push({ ...it, uid });
+  D = dedoublonner(D, "demandes", id => (DATA.suivi.get(id) || {}).dem);
+  const choisies = new Map(); for (const d of D) if (d.choix) choisies.set(d.choix.offre, d.choix.uid);
+  O = dedoublonner(O, "offres", id => choisies.get(id));
+  const voyDe = new Map(); for (const o of O) if (choisies.get(o.id) === o.uid) voyDe.set(o.voyage, o.uid);
+  V = dedoublonner(V, "voyages", id => voyDe.get(id));
   BY.d = new Map(D.map(x => [x.id, x])); BY.v = new Map(V.map(x => [x.id, x])); BY.o = new Map(O.map(x => [x.id, x]));
   NOTES = calcNotes();
 }
 
+/* ---------- modération : personnes bloquées, pause des annonces, identifiants en double ---------- */
+let CONFLITS = [];
+function banni(uid) { return !!uid && (ST.cfg.bannis || []).includes(uid); }
+function pauseNouv() { return !!ST.cfg.pause && !ST.me.canEdit; }
+/* Un identifiant tiré au hasard ne se retrouve chez deux personnes que par copie :
+   on garde l’original quand une référence sûre le désigne, sinon on masque toutes les copies. */
+function dedoublonner(list, col, prefer) {
+  const by = new Map();
+  for (const x of list) { const a = by.get(x.id); if (a) a.push(x); else by.set(x.id, [x]); }
+  const out = [];
+  for (const [id, xs] of by) {
+    if (xs.every(x => x.uid === xs[0].uid)) { out.push(xs[0]); continue; }
+    const u = prefer && prefer(id), k = u && xs.find(x => x.uid === u);
+    CONFLITS.push({ col, id, uids: [...new Set(xs.map(x => x.uid))].filter(x => x !== (k && k.uid)) });
+    if (k) out.push(k);
+  }
+  return out;
+}
+const cfgAutres = () => ({ bannis: ST.cfg.bannis || [], pause: !!ST.cfg.pause });
+function majCfg(patch, ok) { return act(() => retry1(() => db.doc("config/app").set({ ...tarifDe(ST.cfg), lien: ST.cfg.lien || "", ...cfgAutres(), ...patch, maj: Date.now() })), ok); }
+function bloquer(uid) { if (!uid || uid === ST.me.id) return; return majCfg({ bannis: [...new Set([...(ST.cfg.bannis || []), uid])].slice(0, 300) }, "Personne bloquée"); }
+function btnBloquer(uid) { return ST.me.canEdit && uid && uid !== ST.me.id && !banni(uid) ? confirmBtn("Bloquer cette personne", "Confirmer le blocage", () => bloquer(uid), "ghost bad") : null; }
+function blocSecurite() {
+  const c = ST.cfg, bl = c.bannis || [];
+  return h("div", { class: "card" },
+    h("p", {}, c.pause ? "Les nouvelles annonces et propositions sont suspendues. Les échanges en cours continuent." : "Les nouvelles annonces et propositions sont ouvertes."),
+    h("div", { class: "btns" }, h("button", { type: "button", class: c.pause ? "btn pri" : "btn", onclick: () => majCfg({ pause: !c.pause }, c.pause ? "Annonces rouvertes" : "Nouvelles annonces suspendues") }, c.pause ? "Rouvrir les annonces" : "Suspendre les nouvelles annonces")),
+    CONFLITS.length ? box("bad", "Annonces copiées", "Une même annonce apparaît chez plusieurs personnes. Les copies sont masquées ; bloquez la personne qui a copié.",
+      h("ul", { class: "small", style: "margin:6px 0 0;padding-left:18px" }, CONFLITS.map(k => h("li", {}, (k.col === "demandes" ? "Demande " : k.col === "offres" ? "Proposition " : "Voyage ") + k.id + " : ", k.uids.map(u => h("span", {}, who(u), " ", btnBloquer(u))))))) : null,
+    h("p", { class: "lab", style: "margin-top:12px" }, "Personnes bloquées"),
+    bl.length ? h("ul", { class: "small", style: "margin:4px 0 0;padding-left:18px" }, bl.map(u => h("li", {}, who(u), " ", h("button", { type: "button", class: "btn ghost", onclick: () => majCfg({ bannis: bl.filter(x => x !== u) }, "Personne débloquée") }, "Débloquer"))))
+      : h("p", { class: "mute small" }, "Personne. Bloquer quelqu’un masque ses annonces, ses propositions et ses avis, et l’empêche d’en publier de nouveaux."));
+}
 /* ---------- change, douane, prix ---------- */
 function eurPer(cur, cfg) { cfg = cfg || ST.cfg; return cur === "EUR" ? 1 : cur === "MAD" ? 1 / cfg.eurMad : cur === "USD" ? cfg.usdMad / cfg.eurMad : CHG[cur] ? 1 / CHG[cur].v : 1; }
 const conv = (v, a, b, cfg) => a === b ? v : v * eurPer(a, cfg) / eurPer(b, cfg);
-function sensOf(de, vers) { return vers === "MA" ? "vers" : "depuis"; }
+function sensOf(de, vers) { return de === "MA" && vers === "MA" ? "int" : vers === "MA" ? "vers" : "depuis"; }
 const autreBout = x => x.de === "MA" ? x.vers : x.de;
 function catsFor(de, vers) { return CATS.filter(c => catOk(c.id, de, vers)); }
 
@@ -809,6 +866,8 @@ function estimer(q, cfg) {
   const afr = A.zone === "afr" || B.zone === "afr", pref = q.origine === "pref" && !afr;
   const o = { C, cur: B.dev, curA: A.dev, valA, val, lignes: [], tot: [0, 0], franchise: "", docs: [], notes: [], src: [] };
   const add = (lab, r, det) => { r = RG(r); o.lignes.push({ lab, r, det }); o.tot[0] += r[0]; o.tot[1] += r[1]; };
+  /* Trajet intérieur : ni douane ni TVA */
+  if (sens === "int") { o.notes.push(BETA_INT_TXT); o.docs.push("Le ticket d’achat"); return o; }
   /* Afrique : vols, règles du pays et cours de change, avec leur source */
   if (afr) {
     const P = A.zone === "afr" ? A : B;
@@ -902,7 +961,9 @@ function estimer(q, cfg) {
   }
   return o;
 }
-function suggestion(total, cur, poids) {
+function suggestion(total, cur, poids, int) {
+  /* trajet intérieur : 10 % du prix, 30 DH au moins */
+  if (int) return Math.ceil(Math.max(30, 0.10 * conv(total, cur, "MAD")) / 10) * 10;
   const e = conv(total, cur, "EUR");
   let r = 0.10 * Math.min(e, 500) + 0.05 * Math.max(0, e - 500) + 4 * Math.max(0, poids - 0.5);
   r = Math.max(10, r);
@@ -936,7 +997,7 @@ function changeTxt(curA, curB, cfg) {
 const fraisTxt = cfg => pct(cfg.commission) + " du prix et de la récompense, " + money(cfg.fraisMin, "EUR") + " au minimum";
 /* Une idée de Rihla, chiffrée comme une demande avec la récompense conseillée. */
 function chiffrerIdee(i) {
-  const rec = suggestion(i.prixDe, PAYS[i.de].dev, i.kg);
+  const rec = suggestion(i.prixDe, PAYS[i.de].dev, i.kg, interieur(i));
   const c = chiffrer({ de: i.de, vers: i.vers, cat: i.cat, prix: i.prixDe, qte: 1, kg: i.kg, rec, origine: i.origine, urgent: false }, ST.cfg);
   const eco = i.prixVers - c.totalB[1];
   return { c, rec, eco, ecoPct: eco / i.prixVers };
@@ -947,11 +1008,12 @@ function etat(d) {
   if (d.statut === "retiree") return { k: "retiree", lab: "Retirée", tone: "" };
   const su = DATA.suivi.get(d.id) || {};
   const dir = direct(cfgFor(d));
+  if (su.issue && d.choix) return { k: "close", lab: su.issue === "delai" ? "Terminée" : "Litige réglé", tone: "ok" };
   if (d.statut === "recue") return su.regle || dir ? { k: "close", lab: "Terminée", tone: "ok" } : { k: "recue", lab: "Reçue, voyageur à régler", tone: "ok" };
   if (d.choix) {
     const o = BY.o.get(d.choix.offre);
     if (o && o.uid === d.choix.uid) {
-      if (o.statut === "remise") return { k: "remise", lab: "Remise, à confirmer", tone: "warn" };
+      if (o.statut === "remise") return d.litige ? { k: "litige", lab: "Défaut signalé, en examen", tone: "bad" } : { k: "remise", lab: "Remise, à confirmer", tone: "warn" };
       if (o.statut === "achetee") return { k: "achetee", lab: "Achetée, en route", tone: "brand" };
       if (o.statut === "retiree") return { k: "lache", lab: "Voyageur désisté", tone: "bad" };
     }
@@ -966,14 +1028,14 @@ const routeTxt = x => (x.partout ? "Partout " + PAYS[x.de].en : x.villeDe || PAY
 const isMine = x => !!ST.me.id && x.uid === ST.me.id;
 const ETAPES_D = ["Publiée", "Voyageur choisi", "Payée à Rihla", "Achetée", "Remise", "Reçue"];
 const etapesD = d => direct(cfgFor(d)) ? ETAPES_D.map((s, i) => i === 2 ? "Frais réglés" : s) : ETAPES_D;
-const IDX = Object.assign(Object.create(null), { ouverte: 0, expiree: 0, choisie: 1, lache: 1, payee: 2, achetee: 3, remise: 4, recue: 5, close: 6, retiree: -1 });
+const IDX = Object.assign(Object.create(null), { ouverte: 0, expiree: 0, choisie: 1, lache: 1, payee: 2, achetee: 3, remise: 4, litige: 4, recue: 5, close: 6, retiree: -1 });
 function aFaire() {
   let n = 0;
   for (const d of D) {
     const k = etat(d).k;
     if (isMine(d) && (["choisie", "remise", "lache"].includes(k) || (k === "ouverte" && etat(d).n))) n++;
     if (d.choix && d.choix.uid === ST.me.id && ["payee", "achetee"].includes(k)) n++;
-    if (ST.me.canEdit && (k === "choisie" || k === "recue" || (d.choix && !["close", "retiree"].includes(k) && (d.probleme || BY.o.get(d.choix.offre)?.probleme)))) n++;
+    if (ST.me.canEdit && (k === "choisie" || k === "recue" || k === "litige" || (d.choix && !["close", "retiree"].includes(k) && (d.probleme || BY.o.get(d.choix.offre)?.probleme)))) n++;
   }
   return n + avisAFaire();
 }
@@ -988,7 +1050,7 @@ function startDb() {
   const fail = e => { clearTimeout(slow); ST.db = "erreur"; changed(); };
   const perUser = (col, clean) => db.collection(col).onSnapshot(s => {
     const m = new Map();
-    for (const d of s.docs) { const v = d.data(); const its = v && Array.isArray(v.items) ? v.items.map(clean).filter(Boolean) : []; if (ouid(d.id)) m.set(d.id, its); }
+    for (const d of s.docs) { const v = d.data(); const its = v && Array.isArray(v.items) ? v.items.slice(0, MAXI).map(clean).filter(Boolean) : []; if (ouid(d.id)) m.set(d.id, its); }
     DATA[col] = m;
     if (col === "demandes") { if (!s.metadata.fromCache) { clearTimeout(slow); ST.db = "ok"; } else if (ST.db === "attente") ST.db = "cache"; }
     changed();
@@ -998,6 +1060,8 @@ function startDb() {
   db.collection("suivi").onSnapshot(s => { const m = new Map(); for (const d of s.docs) { const c = cSuivi(d.data()); if (c && oid(d.id)) m.set(d.id, c); } DATA.suivi = m; changed(); }, () => {});
   db.doc("config/app").onSnapshot(s => { ST.cfg = cCfg(s.exists ? s.data() : {}); changed(); }, () => {});
   db.collection("contacts").onSnapshot(s => { const m = new Map(); for (const d of s.docs) { const c = cContact(d.data()); if (c && ouid(d.id)) m.set(d.id, c); } DATA.contacts = m; changed(); }, () => {});
+  /* Pièces des dossiers : chacun lit les siennes, l’équipe les lit toutes. */
+  db.collection("preuves").onSnapshot(s => { const m = new Map(); for (const d of s.docs) { const v = d.data(); const its = v && Array.isArray(v.items) ? v.items.slice(0, MAXI).map(cPreuve).filter(Boolean) : []; if (ouid(d.id)) m.set(d.id, its); } DATA.preuves = m; changed(); }, () => {});
   db.collection("idees").onSnapshot(s => { const m = new Map(); for (const d of s.docs) { const c = cIdee(d.data(), d.id); if (c) m.set(c.id, c); } DATA.idees = m; changed(); }, () => {});
 }
 const queues = new Map();
@@ -1014,6 +1078,8 @@ const BLOC_TXT = { __proto__: null,
   absent: "Les annonces ne sont pas disponibles ici : ouvrez Rihla depuis claude.ai, connecté à votre compte.",
   inconnu: "Votre compte n’est pas reconnu sur cette page : impossible d’enregistrer.",
   lecture: "Votre accès est en lecture seule : demandez à l’administrateur de Rihla l’accès Contributeur pour publier.",
+  pause: "Les nouvelles annonces sont suspendues pour un moment par l’équipe de Rihla. Les échanges en cours continuent.",
+  suspendu: "Votre compte ne peut plus publier sur Rihla. Écrivez à l’équipe si vous pensez qu’il s’agit d’une erreur.",
 };
 function canAct() { const b = blocage(); if (b || !ST.me.id) { toast(BLOC_TXT[b || "attente"], true); return false; } return true; }
 function editItems(col, uid, fn) {
@@ -1032,13 +1098,14 @@ function writeErr(e) {
   const c = e && e.code;
   if (c === "invalid_argument") { ST.ro = true; toast("Enregistrement refusé : votre accès ne permet pas d’écrire ici.", true); refresh(); }
   else if (c === "quota_exceeded") toast("Votre liste est pleine : retirez d’anciennes annonces.", true);
+  else if (c === "pause" || c === "suspendu") toast(BLOC_TXT[c], true);
   else if (c === "nokey") toast("L’autre personne n’a pas encore ouvert Rihla depuis votre échange : réessayez plus tard.", true);
   else toast("L’enregistrement n’a pas abouti. Réessayez dans un instant.", true);
 }
 async function act(fn, ok) { if (!canAct()) return false; try { await fn(); if (ok) toast(ok); return true; } catch (e) { writeErr(e); return false; } }
 const upd = (id, patch) => items => { const i = items.findIndex(x => x && x.id === id); if (i < 0) return null; items[i] = { ...items[i], ...patch, maj: Date.now() }; return items; };
 const MAXI = 60;
-function pushItem(item) { return items => { if (items.length >= MAXI) { const j = items.findIndex(x => x && ["retiree", "recue", "annule"].includes(x.statut)); if (j >= 0) items.splice(j, 1); else throw { code: "quota_exceeded" }; } items.push(item); return items; }; }
+function pushItem(item) { return items => { if (banni(ST.me.id)) throw { code: "suspendu" }; if (pauseNouv()) throw { code: "pause" }; if (items.length >= MAXI) { const j = items.findIndex(x => x && ["retiree", "recue", "annule"].includes(x.statut)); if (j >= 0) items.splice(j, 1); else throw { code: "quota_exceeded" }; } items.push(item); return items; }; }
 async function setSuivi(id, patch) {
   const ref = db.doc("suivi/" + id);
   return act(() => enqueue(ref.path, () => retry1(async () => { const s = await ref.get(); const cur = cSuivi(s.exists ? s.data() : {}) || {}; await ref.set({ ...cur, ...patch, maj: Date.now() }); })), "Suivi mis à jour");
@@ -1118,7 +1185,7 @@ function paysSelect(id, val, onch, avecMaroc) {
       h("optgroup", { label: l }, ks.filter(k => PAYS[k].beta).map(k => h("option", { value: k, selected: k === val }, PAYS[k].nom + " (bêta)")))));
 }
 const betaBadge = x => estBeta(x) ? h("span", { class: "bd warn", title: BETA_TXT }, "Bêta") : null;
-const betaBox = x => { if (!estBeta(x)) return null; const p = PAYS[autreBout(x)]; return p && p.zone === "afr" ? box("warn", "Trajet en bêta", BETA_AFR_TXT + " " + p.vol[0]) : box("warn", "Trajet en bêta", BETA_TXT); };
+const betaBox = x => { if (!estBeta(x)) return null; if (interieur(x)) return box("warn", "Trajet en bêta", BETA_INT_TXT); const p = PAYS[autreBout(x)]; return p && p.zone === "afr" ? box("warn", "Trajet en bêta", BETA_AFR_TXT + " " + p.vol[0]) : box("warn", "Trajet en bêta", BETA_TXT); };
 /* un champ de la page est en cours de saisie : ne pas redessiner autour */
 const busy = el => { const a = document.activeElement; return !!(a && el && el.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)); };
 function srcA(s) { return s && /^https:\/\//.test(s[1]) ? h("a", { href: s[1], target: "_blank", rel: "noopener" }, s[0]) : s ? s[0] : null; }
@@ -1203,11 +1270,12 @@ function cardDemande(d) {
       voy ? h("div", { class: "g" }, h("span", {}, "Gain net"), h("b", {}, money(c.netVoy, c.curA))) : h("div", { class: "g" }, h("span", {}, "Récompense"), h("b", {}, money(d.rec, c.curA))),
       h("div", {}, h("span", {}, "Taxes à l’arrivée"), h("b", {}, moneyR(c.e.tot, c.curB))),
       h("div", {}, h("span", {}, "Poids"), h("b", {}, kg(d.kg)))),
+    nonLusDem(d) ? h("p", { class: "small", style: "margin-top:6px;font-weight:650;color:var(--brand)" }, plur(nonLusDem(d), "message non lu", "messages non lus")) : null,
     h("div", { class: "r3" }, h("span", { class: "mute" }, "Demandé par ", who(d.uid)), h("button", { type: "button", class: "btn", onclick: ev => { ev.stopPropagation(); openDemande(d.id); } }, "Voir")));
   el.addEventListener("click", () => openDemande(d.id));
   return el;
 }
-const sigDem = d => JSON.stringify([d, etat(d), cfgFor(d), ST.me.id, ST.role, DATA.suivi.get(d.id)]);
+const sigDem = d => JSON.stringify([d, etat(d), cfgFor(d), ST.me.id, ST.role, DATA.suivi.get(d.id), nonLusDem(d)]);
 
 /* ---------- carte d’une idée de Rihla ---------- */
 function ideesListe(filtre) {
@@ -1221,7 +1289,7 @@ function ideesListe(filtre) {
   }
   return out.sort((a, b) => (b.i.actif - a.i.actif) || (b.x.ecoPct - a.x.ecoPct));
 }
-const filtreSens = (sens, pays) => i => (sens === "vers" ? i.vers === "MA" : sens === "depuis" ? i.de === "MA" : true) && (!pays || autreBout(i) === pays);
+const filtreSens = (sens, pays) => i => (sens === "vers" ? i.vers === "MA" && i.de !== "MA" : sens === "depuis" ? i.de === "MA" && i.vers !== "MA" : sens === "int" ? interieur(i) : true) && (!pays || autreBout(i) === pays);
 const routeIdee = i => (PAYS[i.de].nom) + " → " + (i.villeVers || PAYS[i.vers].nom);
 function ideeBadge(o) {
   if (!o.i.actif) return h("span", { class: "bd" }, "Désactivée");
@@ -1286,7 +1354,7 @@ VIEWS.demandes = {
       h("section", { class: "wrap", id: "idees" }),
       h("section", { class: "wrap" },
         h("div", { class: "lh" }, h("h2", {}, "Demandes ouvertes"), h("span", { class: "mute small", id: "l-n" })),
-        h("div", { class: "chips", role: "group", "aria-label": "Sens du trajet" }, [["tout", "Tout"], ["vers", "Vers le Maroc"], ["depuis", "Depuis le Maroc"]].map(([k, l]) =>
+        h("div", { class: "chips", role: "group", "aria-label": "Sens du trajet" }, [["tout", "Tout"], ["vers", "Vers le Maroc"], ["depuis", "Depuis le Maroc"], ["int", "Au Maroc"]].map(([k, l]) =>
           h("button", { type: "button", class: "chip", "data-sens": k, "aria-pressed": String(ST.f.sens === k), onclick: () => { for (const b of document.querySelectorAll("[data-sens]")) b.setAttribute("aria-pressed", String(b.dataset.sens === k)); setF("sens", k); } }, l))),
         h("div", { class: "fsel" },
           h("label", {}, h("span", { class: "vh" }, "Pays"), h("select", { id: "f-pays", onchange: ev => setF("pays", ev.target.value) },
@@ -1317,7 +1385,7 @@ VIEWS.demandes = {
     renderFocus(open, trips);
     renderIdees();
     let L = open.slice();
-    if (ST.f.sens === "vers") L = L.filter(d => d.vers === "MA"); else if (ST.f.sens === "depuis") L = L.filter(d => d.de === "MA");
+    if (ST.f.sens !== "tout") L = L.filter(filtreSens(ST.f.sens, ""));
     if (ST.f.pays) L = L.filter(d => autreBout(d) === ST.f.pays);
     villesFiltre(L);
     if (ST.f.ville) L = L.filter(d => villeEq(d.villeVers, ST.f.ville) || (!d.partout && villeEq(d.villeDe, ST.f.ville)));
@@ -1477,7 +1545,8 @@ function openPartage(vid) {
 }
 function avantDePartir(v) {
   const items = [(direct(ST.cfg) ? "Achetez seulement quand Rihla a confirmé que le demandeur a réglé ses frais" : "Achetez seulement après la confirmation du paiement par Rihla") + ", et gardez chaque ticket sur le dessus de la valise.", "Batteries et appareils à batterie en cabine ; liquides de plus de 100 ml en soute."];
-  if (v.vers === "MA") items.push("À l’arrivée, couloir rouge : déclarez les objets des demandes, payez les droits, gardez la quittance (elle vous est remboursée).");
+  if (interieur(v)) items.push("Trajet intérieur : pas de douane. Gardez le ticket d’achat avec l’objet jusqu’à la remise.");
+  else if (v.vers === "MA") items.push("À l’arrivée, couloir rouge : déclarez les objets des demandes, payez les droits, gardez la quittance (elle vous est remboursée).");
   else if (v.vers === "US") items.push("Inscrivez tout sur la déclaration de douane, aliments compris : un objet acheté pour autrui n’a pas droit à la franchise de 800 $.", "Gardez la quittance des droits payés : elle vous est remboursée.");
   else if (PAYS[v.vers].zone === "afr") items.push("À l’arrivée, déclarez les objets des demandes et payez les droits : aucune franchise ne couvre un objet transporté contre une récompense. Gardez la quittance, elle vous est remboursée.");
   else items.push("À l’arrivée, couloir rouge : une marchandise de moins de 1 000 € peut se déclarer oralement. Gardez la quittance, elle vous est remboursée.");
@@ -1596,6 +1665,7 @@ function radioGroup(name, opts, val, onch) {
 }
 function lignes(e) { return h("div", { class: "lines" }, e.lignes.map(l => h("div", { class: "ln" }, h("span", {}, l.lab, h("small", {}, l.det)), h("span", { class: "v" }, moneyR(l.r, e.cur))))); }
 function origOpts(de, vers) {
+  if (de === "MA" && vers === "MA") return [["autre", "Sans objet", "Pas de douane sur un trajet intérieur"]];
   if ((PAYS[de] || {}).zone === "afr" || (PAYS[vers] || {}).zone === "afr") return [["autre", "Sans préférence d’origine", "Bêta : Rihla n’applique pas d’accord commercial sur ce trajet"]];
   if (vers === "MA") return de === "US"
     ? [["autre", "Fabriqué hors des États-Unis", "Chine, Vietnam, Mexique… : le cas le plus courant"], ["pref", "Fabriqué aux États-Unis", "Accord de libre-échange : plus de 95 % des produits sans droit"]]
@@ -1689,14 +1759,17 @@ function etapes(cfg) {
     "Des voyageurs qui font le trajet et passent par sa ville proposent de l’apporter ; elle choisit l’un d’eux.",
     ...(direct(cfg) ? [
       "Elle règle à Rihla ses frais de service. Pendant le test, ils se règlent avec l’équipe de Rihla, hors de l’application.",
-      "Le voyageur achète l’objet neuf, garde le ticket et le déclare à l’arrivée.",
-      "Il le remet en main propre dans la ville prévue. Elle lui paie alors l’objet, la récompense entière et les taxes de la quittance, puis confirme la réception dans Rihla.",
+      "Au magasin, le voyageur l’appelle en vidéo et fait ouvrir l’emballage devant le vendeur ; elle valide l’objet dans Rihla. Il l’achète et lui envoie la facture et la garantie.",
+      "Rihla lui rappelle chaque précaution : objet en cabine dans son emballage d’origine, assurance au-delà de 500 €, déclaration à l’arrivée avec le ticket.",
+      "Il le remet en main propre dans la ville prévue. Elle vérifie que c’est l’objet validé, intact, lui paie l’objet, la récompense entière et les taxes de la quittance, puis confirme la réception dans Rihla.",
     ] : [
       "Elle paie Rihla : prix, récompense, frais de service et taxes estimées au plus haut. Pendant le test, le paiement se règle avec l’équipe de Rihla, hors de l’application.",
-      "Le voyageur achète l’objet neuf, garde le ticket et le déclare à l’arrivée.",
-      "Il le remet en main propre dans la ville prévue ; elle confirme la réception dans Rihla.",
+      "Au magasin, le voyageur l’appelle en vidéo et fait ouvrir l’emballage devant le vendeur ; elle valide l’objet dans Rihla. Il l’achète et lui envoie la facture et la garantie.",
+      "Rihla lui rappelle chaque précaution : objet en cabine dans son emballage d’origine, assurance au-delà de 500 €, déclaration à l’arrivée avec le ticket.",
+      "Il le remet en main propre dans la ville prévue ; elle vérifie que c’est l’objet validé, intact, et confirme la réception dans Rihla.",
       "Rihla rembourse le voyageur (achat, et taxes sur quittance), lui verse sa récompense moins " + pct(cfg.comVoy) + " de commission, rend l’écart de taxes au demandeur et garde ses frais.",
     ]),
+    "Un objet validé en magasin ne se refuse pas à la remise, sauf faute du voyageur : abîmé pendant le transport, différent, incomplet ou remis en retard sans accord. L’équipe de Rihla tranche alors sur le dossier." + (direct(cfg) ? "" : " Sans réponse 72 h après la remise, elle débloque le paiement du voyageur."),
     "Après la remise, chacun note l’autre : les notes ne comptent que pour un échange confirmé par Rihla.",
   ];
 }
@@ -1751,6 +1824,7 @@ VIEWS.regles = {
       ["Jamais de paquet fermé", "N’acceptez rien qu’un autre a emballé. Vous achetez l’objet neuf vous-même, en magasin ou en ligne."],
       ["Le ticket voyage avec l’objet", "Facture ou ticket sur le dessus de la valise : il fixe la valeur en douane et prouve que l’objet est authentique."],
       ["Vous répondez de votre valise", "Devant la douane, c’est le voyageur qui répond de ce qu’il transporte. En cas de doute, refusez la demande."],
+      ["L’objet validé ne se refuse pas", "Le voyageur rend un service et prend toutes les précautions : appel depuis le magasin, objet ouvert devant le vendeur, facture envoyée, valise préparée. Une fois l’objet validé, la personne qui demande ne peut le refuser que pour une faute du voyageur."],
       ["Pas de détaxe sur une demande", "Le remboursement de la TVA européenne est réservé aux achats personnels d’un voyageur qui vit hors de l’Union, pas à un objet acheté pour quelqu’un contre une récompense."],
     ];
     const F = FRANCHISES[dest];
@@ -1762,7 +1836,7 @@ VIEWS.regles = {
       h("h2", { id: "r-tarifs" }, "Tarifs de Rihla"),
       h("div", { id: "r-tc" }),
       h("h2", {}, "Les règles de Rihla"),
-      h("div", { class: "list" }, regles.map(([t, x], i) => h("div", { class: "card" }, h("div", { class: "al" }, ico(i === 4 ? "info" : "regle"), h("div", {}, h("h3", { style: "font-size:17px" }, t), h("p", { class: "mute", style: "margin-top:4px" }, x)))))),
+      h("div", { class: "list" }, regles.map(([t, x], i) => h("div", { class: "card" }, h("div", { class: "al" }, ico(i === 5 ? "info" : "regle"), h("div", {}, h("h3", { style: "font-size:17px" }, t), h("p", { class: "mute", style: "margin-top:4px" }, x)))))),
       h("h2", { id: "r-dest" }, "Selon le pays d’arrivée"),
       h("div", { class: "seg light s4", role: "group", "aria-labelledby": "r-dest", style: "margin-bottom:14px" }, [["MA", "Maroc"], ["ue", "Europe"], ["us", "États-Unis"], ["afr", "Afrique"]].map(([k, l]) =>
         h("button", { type: "button", "aria-pressed": String(dest === k), onclick: () => { ST.regles = k; LS.set("regles", k); const y = window.scrollY; go("regles", true); window.scrollTo(0, y); } }, l))),
@@ -1770,7 +1844,7 @@ VIEWS.regles = {
       h("div", { class: "card" }, h("h3", {}, F.titre), h("ul", { class: "ul" }, F.items.map(t => h("li", {}, t))), F.note ? h("p", { class: "small mute", style: "margin-top:8px" }, F.note) : null, h("p", { class: "src", style: "margin-top:8px" }, sources(F.src), ".")),
       h("h2", {}, "Ce qu’on peut transporter " + DEST[dest]),
       h("div", { class: "card" }, h("div", { class: "rows" }, REGLES.map(r => { const niv = r[dest]; const tx = r["t" + dest] || r.t; return h("div", { class: "row" }, h("b", {}, r.nom), h("div", { class: "p" }, h("span", { class: "pill " + niv }, pillTxt[niv])), tx ? h("p", {}, tx) : null); }))),
-      box("brand", "Territoires couverts", "La France et le Maroc. En bêta : l’Espagne, l’Italie, la Belgique, les Pays-Bas, l’Allemagne, le Portugal, les États-Unis, l’Algérie, la Tunisie, la Mauritanie, le Sénégal, la Côte d’Ivoire, le Mali, la Guinée et le Cameroun. " + HORS_TXT),
+      box("brand", "Territoires couverts", "La France et le Maroc. En bêta : les trajets d’une ville à l’autre du Maroc, sans douane ; l’Espagne, l’Italie, la Belgique, les Pays-Bas, l’Allemagne, le Portugal, les États-Unis, l’Algérie, la Tunisie, la Mauritanie, le Sénégal, la Côte d’Ivoire, le Mali, la Guinée et le Cameroun. " + HORS_TXT),
       h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: () => openChiffres() }, ico("chart"), "Le marché en chiffres"), h("button", { type: "button", class: "btn", onclick: () => openInfos() }, ico("info"), "Vos données et le fonctionnement")),
       h("p", { class: "src", style: "margin-top:14px" }, "Rihla donne des estimations à partir des sources officielles ; seule la douane fixe le montant dû. Vérifiez avant chaque voyage.")));
   },
@@ -1793,8 +1867,10 @@ VIEWS.moi = {
     const secO = h("section", { class: "wrap" }, h("div", { class: "lh" }, h("h2", {}, "Mes transports"), fabVisible() ? h("button", { type: "button", class: "btn", onclick: () => openTrip() }, ico("plus"), "Voyage") : null), h("div", { id: "mo", class: "list" }));
     add(m, 
       h("section", { class: "wrap top" }, h("h1", {}, "Moi"), h("p", { class: "lead", id: "moi-l" })),
+      h("section", { class: "wrap", id: "villes-nv", hidden: true }),
       h("section", { class: "wrap", id: "admin", hidden: true }),
       ...(voy ? [secO, secD] : [secD, secO]),
+      h("section", { class: "wrap", id: "villes" }),
       h("section", { class: "wrap" }, h("h2", {}, "Mon contact"),
         h("form", { class: "card", id: "f-contact", onsubmit: async ev => { ev.preventDefault(); await saveContact(c.tel, c.ville); } },
           h("p", { class: "small mute", style: "margin-bottom:12px" }, "Visible seulement par l’équipe de Rihla, pour organiser le paiement et la remise. Les autres membres ne le voient pas."),
@@ -1821,6 +1897,7 @@ VIEWS.moi = {
     if (busy(mo)) ST.defer = true;
     else if (!offs.length) setBody(mo, h("p", { class: "mute" }, "Vous n’avez proposé d’apporter aucune demande. Annoncez un voyage pour voir celles de votre trajet."));
     else { if (mo.firstElementChild && !mo.firstElementChild.matches("article")) mo.replaceChildren(); patch(mo, offs, o => o.id, o => JSON.stringify([o, BY.d.get(o.demande), DATA.suivi.get(o.demande), BY.v.get(o.voyage), BY.d.get(o.demande) && etat(BY.d.get(o.demande)), ST.cfg]), offreCard); }
+    for (const [id, fn] of [["#villes-nv", renderNv], ["#villes", renderVilles]]) { const el = $(id); if (el) { if (busy(el)) ST.defer = true; else fn(el); } }
     const adm = $("#admin");
     if (adm) { adm.hidden = !ST.me.canEdit; if (ST.me.canEdit) renderAdmin(adm); }
   },
@@ -1828,15 +1905,10 @@ VIEWS.moi = {
 function voyActions(d, o, pfx) {
   const out = [], su = DATA.suivi.get(d.id) || {}, c = chiffrer(d);
   if (d.statut !== "ouverte") return out;
-  if (o.statut === "proposee") {
-    if (!su.paye) out.push(box("warn", "Vous êtes choisi", c.dir ? "N’achetez rien avant que Rihla confirme que le demandeur a réglé ses frais : ce sera indiqué ici." : "N’achetez rien avant que Rihla confirme le paiement du demandeur : ce sera indiqué ici."));
-    else out.push(box("ok", c.dir ? "Frais réglés par le demandeur" : "Paiement reçu par Rihla", c.dir ? "Achetez l’objet neuf et gardez le ticket. À la remise, le demandeur vous rembourse l’objet et les taxes de la quittance et vous paie la récompense. Vous avancez l’achat : si vous voulez un acompte, convenez-en avec lui dans les messages avant d’acheter." : "Achetez l’objet neuf et gardez le ticket.", h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => act(() => editItems("offres", ST.me.id, upd(o.id, { statut: "achetee" })), "Achat noté") }, "J’ai acheté l’objet"))));
-  } else if (o.statut === "achetee") {
-    const tx = DRAFT["tx" + o.id] ||= { v: "" };
-    out.push(box("brand", "À l’arrivée", "Couloir rouge : déclarez l’objet avec son ticket, payez les taxes et gardez la quittance. Puis remettez l’objet en main propre" + (c.dir ? ", contre le paiement de l’objet, de la récompense et des taxes." : "."),
-      h("div", { class: "f", style: "margin:10px 0 0" }, h("label", { for: pfx + "-tx" }, "Taxes payées (" + SYM[c.curB] + ", sur la quittance)"), h("input", { id: pfx + "-tx", inputmode: "decimal", value: tx.v, placeholder: String(Math.round(c.e.tot[1])), oninput: ev => { tx.v = ev.target.value; } })),
-      h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => { const t = num(tx.v); if (tx.v && !(t >= 0)) return toast("Montant de taxes invalide.", true); act(() => editItems("offres", ST.me.id, upd(o.id, { statut: "remise", taxes: isFinite(t) ? t : null })), "Remise notée"); } }, "J’ai remis l’objet"))));
-  } else if (o.statut === "remise") out.push(h("p", { class: "mute small", style: "margin-top:8px" }, "En attente de la confirmation du demandeur."));
+  if (o.statut === "proposee" && !su.paye) { out.push(box("warn", "Vous êtes choisi", (c.dir ? "N’achetez rien avant que Rihla confirme que le demandeur a réglé ses frais : ce sera indiqué ici." : "N’achetez rien avant que Rihla confirme le paiement du demandeur : ce sera indiqué ici.") + " Préparez-vous : au magasin, vous l’appellerez en vidéo avant de payer.")); return out; }
+  if (o.statut === "proposee") out.push(box("ok", c.dir ? "Frais réglés par le demandeur" : "Paiement reçu par Rihla", c.dir ? "Vous pouvez acheter l’objet. À la remise, le demandeur vous rembourse l’objet et les taxes de la quittance et vous paie la récompense. Vous avancez l’achat : si vous voulez un acompte, convenez-en avec lui avant d’acheter." : "Vous pouvez acheter l’objet : Rihla garde le paiement et vous le reverse quand le demandeur confirme la réception."));
+  if (pfx === "sh" || (o.statut === "remise" && !d.litige)) out.push(...dossierVoy(d, o, c));
+  else out.push(h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => openDemande(d.id) }, d.litige ? "Voir le défaut signalé" : "Ouvrir le dossier, étape par étape")));
   return out;
 }
 function offreCard(o) {
@@ -1847,6 +1919,8 @@ function offreCard(o) {
   const kids = [h("div", { class: "r1" }, h("span", {}, v ? fdate(v.date) : ""), badge(choisi ? etat(d) : autre ? { lab: "Autre voyageur choisi", tone: "" } : o.statut === "retiree" ? { lab: "Retirée", tone: "" } : d.statut !== "ouverte" ? { lab: "Fermée", tone: "" } : { lab: "En attente de réponse", tone: "gold" })),
     h("h3", { style: "cursor:pointer", onclick: () => openDemande(d.id) }, d.titre), h("p", { class: "small" }, routeTxt(d), " · gain net ", h("b", {}, money(c.netVoy, c.curA)), " · ", who(d.uid))];
   if (choisi) kids.push(...voyActions(d, o, "oc-" + o.id));
+  const nl = !d.choix && o.statut === "proposee" ? nonLusDe(d, d.uid) : 0;
+  if (nl) kids.push(h("div", { class: "btns" }, h("button", { type: "button", class: "btn gold", onclick: () => openDemande(d.id) }, plur(nl, "message non lu", "messages non lus"))));
   if (!d.choix && o.statut === "proposee" && d.statut === "ouverte") kids.push(h("div", { class: "btns" }, confirmBtn("Retirer ma proposition", "Confirmer le retrait", () => act(() => editItems("offres", ST.me.id, upd(o.id, { statut: "retiree" })), "Proposition retirée"), "ghost bad")));
   return h("article", { class: "card" }, kids);
 }
@@ -1902,18 +1976,19 @@ function transactionCard(d) {
     h("div", { class: "btns" },
       su.paye ? confirmBtn("Annuler « payé »", "Confirmer", () => setSuivi(d.id, { paye: false, encaisse: null, tarif: null, dem: null, voy: null }), "ghost")
         : e.k === "lache" ? null : h("button", { type: "button", class: "btn pri", onclick: () => setSuivi(d.id, { paye: true, encaisse: c.dir ? c.aRihlaB : round2(c.totalB[1]), tarif: tarifDe(ST.cfg), dem: d.uid, voy: d.choix.uid }) }, c.dir ? "Frais reçus" : "Paiement reçu"),
-      d.statut === "recue" && !su.regle && !c.dir ? h("button", { type: "button", class: "btn pri", onclick: () => setSuivi(d.id, { regle: true }) }, "Voyageur réglé") : null));
+      d.statut === "recue" && !su.regle && !c.dir ? h("button", { type: "button", class: "btn pri", onclick: () => setSuivi(d.id, { regle: true }) }, "Voyageur réglé") : null),
+    ...dossierAdmin(d, o && o.uid === d.choix.uid ? o : null, su));
 }
 /* d’abord ce qui attend l’équipe : un paiement à recevoir, un voyageur à régler */
 const aProbleme = d => !!(d.probleme || (d.choix && BY.o.get(d.choix.offre)?.probleme));
-const prioAdmin = d => aProbleme(d) ? -1 : ["choisie", "recue"].includes(etat(d).k) ? 0 : 1;
+const prioAdmin = d => aProbleme(d) || etat(d).k === "litige" ? -1 : ["choisie", "recue"].includes(etat(d).k) ? 0 : 1;
 function renderAdmin(el) {
   if (busy(el)) { ST.defer = true; return; }
   const suivis = D.filter(d => d.choix && d.statut !== "retiree");
   const aTraiter = suivis.filter(d => etat(d).k !== "close");
   const ouvertes = D.filter(d => etat(d).k === "ouverte");
   const I = [...DATA.idees.values()], actives = I.filter(i => i.actif), nonRent = actives.filter(i => !(chiffrerIdee(i).eco > 0));
-  const sig = JSON.stringify([suivis.map(sigDem), suivis.map(d => [BY.o.get(d.choix.offre), DATA.contacts.get(d.uid), DATA.contacts.get(d.choix.uid)]), ouvertes.length, I.length, actives.length, nonRent.length, ST.cfg, DRAFT.cfg && DRAFT.cfg.touche]);
+  const sig = JSON.stringify([suivis.map(sigDem), suivis.map(d => [BY.o.get(d.choix.offre), DATA.contacts.get(d.uid), DATA.contacts.get(d.choix.uid), DATA.suivi.get(d.id), [...DATA.preuves].map(([u, its]) => its.filter(p => p.d === d.id).length)]), ouvertes.length, I.length, actives.length, nonRent.length, ST.cfg, DRAFT.cfg && DRAFT.cfg.touche, CONFLITS]);
   if (el._sig === sig) return;
   el._sig = sig;
   const R = revenus(), f = cfgDraft();
@@ -1937,6 +2012,8 @@ function renderAdmin(el) {
     h("div", { class: "card" },
       h("p", {}, I.length ? plur(actives.length, "idée active", "idées actives") + (I.length > actives.length ? ", " + plur(I.length - actives.length, "désactivée", "désactivées") : "") + (nonRent.length ? ", dont " + plur(nonRent.length, "pas rentable", "pas rentables") + " aux tarifs actuels (cachées aux membres)" : "") + "." : "Aucune idée publiée. Les idées s’affichent aux membres quand personne n’a encore demandé l’objet."),
       h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => openFormIdee() }, ico("plus"), "Ajouter une idée"), I.length ? h("button", { type: "button", class: "btn", onclick: () => openIdees() }, "Voir toutes") : null)),
+    h("h3", { style: "margin:18px 0 8px" }, "Sécurité et modération"),
+    blocSecurite(),
     h("h3", { style: "margin:18px 0 8px" }, "Tarifs et réglages"),
     h("form", { class: "card", novalidate: true, onsubmit: async ev => {
       ev.preventDefault();
@@ -1947,7 +2024,7 @@ function renderAdmin(el) {
       if (e.length) return setBody(erreurs, box("bad", "À corriger", e.join(" ")));
       setBody(erreurs);
       v.paiement = f.paiement === "direct" ? "direct" : "rihla";
-      if (await act(() => retry1(() => db.doc("config/app").set({ ...v, lien, maj: Date.now() })), "Tarifs enregistrés")) { DRAFT.cfg = null; el._sig = ""; }
+      if (await act(() => retry1(() => db.doc("config/app").set({ ...cfgAutres(), ...v, lien, maj: Date.now() })), "Tarifs enregistrés")) { DRAFT.cfg = null; el._sig = ""; }
     } },
       h("fieldset", { class: "f modes" }, h("legend", { class: "lab" }, "Mode de paiement"),
         [["direct", "Frais à Rihla, le reste au voyageur à la remise", "Rihla n’encaisse que ses propres frais. Pas de commission sur la récompense ni de marge de change dans ce mode."],
@@ -1988,7 +2065,7 @@ function lignesPrix(d, c, tot) {
     ligne("Frais de service Rihla", fraisTxt(c.cfg), money(c.svc, c.curA)),
     c.urg ? ligne("Option urgente", "en tête de liste pour les voyageurs", money(c.urg, c.curA)) : null,
     c.margeB ? ligne("Marge de change Rihla", pct(c.m) + " du montant converti ; " + changeTxt(c.curA, c.curB, c.cfg), money(c.margeB, c.curB)) : null,
-    ligne("Taxes à l’arrivée", d.origine === "pref" ? "origine préférentielle déclarée" : "sans preuve d’origine", moneyR(c.e.tot, c.curB)),
+    ligne("Taxes à l’arrivée", interieur(d) ? "aucune : trajet à l’intérieur du Maroc" : d.origine === "pref" ? "origine préférentielle déclarée" : "sans preuve d’origine", moneyR(c.e.tot, c.curB)),
     c.e.lignes.map(l => ligne(l.lab, l.det, moneyR(l.r, c.curB), "sub")),
     ligne(tot || "Total pour le demandeur", "", h("span", {}, moneyR(c.totalB, c.curB), c.curA !== c.curB ? h("small", {}, moneyR(c.totalA, c.curA)) : null), "tot"),
     c.dir ? ligne("À régler à Rihla", "ses frais, quand vous choisissez un voyageur", money(c.aRihlaB, c.curB), "sub") : null,
@@ -2003,12 +2080,12 @@ function prochaineEtape(d, e, c, mine) {
     if (e.k === "ouverte" && e.n) out.push(box("warn", "Choisissez un voyageur", "Comparez les propositions ci-dessous et choisissez-en une."));
     if (e.k === "choisie") out.push(c.dir ? box("warn", "Prochaine étape : les frais de Rihla", "Réglez " + money(c.aRihlaB, c.curB) + " de frais avec l’équipe de Rihla. Le voyageur achète dès que c’est confirmé. À la remise, vous lui payez l’objet et sa récompense (" + money(conv(c.base, c.curA, c.curB, c.cfg), c.curB) + " environ) et les taxes inscrites sur la quittance.")
       : box("warn", "Prochaine étape : le paiement", "Réglez " + money(c.totalB[1], c.curB) + " avec l’équipe de Rihla (taxes comptées au plus haut, l’écart vous est rendu). Le voyageur achète dès que le paiement est confirmé."), contactPrompt("cpd", "Pour organiser le paiement et la remise."));
-    if (e.k === "payee") out.push(box("ok", c.dir ? "Frais reçus" : "Paiement reçu", "Le voyageur peut acheter l’objet."));
+    if (e.k === "payee" || e.k === "remise" || e.k === "litige") out.push(...dossierDem(d, e, c));
     if (e.k === "achetee") out.push(box("brand", "Objet acheté", "Il voyage avec le voyageur, qui le déclarera à l’arrivée."));
-    if (e.k === "remise") out.push(box("warn", "Le voyageur indique vous l’avoir remis", "Vérifiez l’objet, puis confirmez la réception.", h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => act(() => editItems("demandes", ST.me.id, upd(d.id, { statut: "recue" })), "Réception confirmée, merci !") }, "J’ai bien reçu l’objet"))));
-    if (e.k === "lache") out.push(box("bad", "Le voyageur s’est désisté", "Rouvrez la demande pour qu’un autre voyageur la prenne.", h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => act(() => editItems("demandes", ST.me.id, upd(d.id, { choix: null })), "Demande rouverte") }, "Rouvrir aux voyageurs"))));
+    if (e.k === "lache") out.push(box("bad", "Le voyageur s’est désisté", "Rouvrez la demande pour qu’un autre voyageur la prenne.", h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => act(() => editItems("demandes", ST.me.id, upd(d.id, { choix: null, valide: 0, litige: null })), "Demande rouverte") }, "Rouvrir aux voyageurs"))));
     if (e.k === "recue") out.push(box("ok", "Merci !", "Rihla règle le voyageur et vous rend l’écart de taxes s’il y en a un."));
-    if (e.k === "remise" && c.dir) out.push(box("brand", "À la remise", "Vérifiez l’objet, le ticket et la quittance de douane, puis payez au voyageur l’objet, sa récompense et les taxes de la quittance."));
+    if (e.k === "close" && (DATA.suivi.get(d.id) || {}).issue) out.push(box("ok", "Échange clos par l’équipe de Rihla", issueTxt(d, DATA.suivi.get(d.id))));
+    if (e.k === "remise" && c.dir) out.push(box("brand", "À la remise", interieur(d) ? "Vérifiez l’objet et le ticket, puis payez au voyageur l’objet et sa récompense." : "Vérifiez l’objet, le ticket et la quittance de douane, puis payez au voyageur l’objet, sa récompense et les taxes de la quittance."));
     if (e.k === "expiree") out.push(box("warn", "La date limite est passée", "Retirez la demande ou publiez-en une nouvelle avec une autre date."));
   }
   if (d.choix && d.choix.uid === ST.me.id) { const o = BY.o.get(d.choix.offre); if (o && o.uid === ST.me.id) out.push(...voyActions(d, o, "sh")); }
@@ -2098,11 +2175,17 @@ function sheetDemande(id) {
         h("p", {}, v ? routeTxt(v) + ", vol le " + fdate(v.date) : "Voyage retiré"),
         v && v.remise.length ? h("p", { class: "mute small" }, "Remise aussi à " + v.remise.join(", ")) : null,
         o.message ? h("p", { class: "mute small", style: "margin-top:4px" }, o.message) : null);
-      if (mine && !d.choix && d.statut === "ouverte" && v && v.statut === "actif") add(row, h("div", { class: "btns" }, confirmBtn("Choisir ce voyageur", "Confirmer le choix", () => act(() => editItems("demandes", ST.me.id, upd(d.id, { choix: { offre: o.id, uid: o.uid } })), "Voyageur choisi. Réglez maintenant avec Rihla."), "pri")));
+      const bt = h("div", { class: "btns" });
+      if (mine && !d.choix && d.statut === "ouverte" && v && v.statut === "actif") add(bt, confirmBtn("Choisir ce voyageur", "Confirmer le choix", () => act(() => editItems("demandes", ST.me.id, upd(d.id, { choix: { offre: o.id, uid: o.uid }, valide: 0, litige: null })), "Voyageur choisi. Réglez maintenant avec Rihla."), "pri"));
+      const parle = mine && conversePre(d) && o.statut === "proposee", ouvert = parle && DRAFT["mo" + d.id] === o.uid, n = parle ? nonLusDe(d, o.uid) : 0;
+      if (parle) add(bt, h("button", { type: "button", class: "btn" + (n && !ouvert ? " gold" : ""), "aria-expanded": ouvert ? "true" : "false", onclick: () => { DRAFT["mo" + d.id] = ouvert ? "" : o.uid; drawSheet(); } }, ouvert ? "Fermer les messages" : n ? plur(n, "message non lu", "messages non lus") : "Poser une question"));
+      if (bt.childNodes.length) add(row, bt);
+      if (ouvert) add(row, filPre(d, o.uid));
       add(out, row);
     }
   }
   if (!mine && e.k === "ouverte" && ST.me.id) add(out, ...proposerBloc(d, alerts));
+  if (!mine && conversePre(d)) add(out, filPre(d, d.uid));
   add(out, ...[h("h3", { style: "margin:18px 0 4px" }, "Le calcul"), lignesPrix(d, c),
     su.tarif ? h("p", { class: "small mute", style: "margin-top:6px" }, "Tarifs de Rihla figés le jour du paiement.") : null,
     box("brand", "Pour le voyageur", c.dir ? "Il gagne toute la récompense, " + money(d.rec, c.curA) + ". Il avance " + money(c.achat, c.curA) + " d’achat et " + moneyR(c.e.tot, c.curB) + " de taxes à l’arrivée ; la personne qui demande les lui rembourse à la remise, sur présentation du ticket et de la quittance, avec la récompense."
@@ -2113,7 +2196,7 @@ function sheetDemande(id) {
     if (["ouverte", "expiree", "choisie", "lache"].includes(e.k) && !su.paye) add(b, confirmBtn("Retirer la demande", "Confirmer le retrait", () => act(() => editItems("demandes", ST.me.id, upd(d.id, { statut: "retiree" })), "Demande retirée"), "ghost bad"));
     if (b.childNodes.length) add(out, b);
   }
-  if (ST.me.canEdit && !mine && d.statut !== "retiree") add(out, h("div", { class: "sep" }), h("p", { class: "lab" }, "Modération"), h("div", { class: "btns" }, confirmBtn("Retirer cette demande", "Confirmer le retrait", () => act(() => editItems("demandes", d.uid, upd(d.id, { statut: "retiree" })), "Demande retirée"), "ghost bad")));
+  if (ST.me.canEdit && !mine && d.statut !== "retiree") add(out, h("div", { class: "sep" }), h("p", { class: "lab" }, "Modération"), h("div", { class: "btns" }, confirmBtn("Retirer cette demande", "Confirmer le retrait", () => act(() => editItems("demandes", d.uid, upd(d.id, { statut: "retiree" })), "Demande retirée"), "ghost bad"), btnBloquer(d.uid)));
   return out;
 }
 function alertesPour(text, vers) {
@@ -2126,21 +2209,27 @@ function alertesPour(text, vers) {
 function datalist(id, pays) { return h("datalist", { id }, PAYS[pays].villes.map(v => h("option", { value: v }))); }
 /* Sens du trajet et pays hors du Maroc : la France d’abord, les autres pays en bêta. */
 function sensBloc(f, redraw, onSwitch) {
-  const sens = f.vers === "MA" ? "vers" : "depuis", loin = autreBout(f);
+  const sens = sensOf(f.de, f.vers), loin = sens === "int" ? (ST.pays !== "MA" ? ST.pays : "FR") : autreBout(f);
   const set = (s, p) => {
-    if (s !== sens) [f.villeDe, f.villeVers] = [f.villeVers, f.villeDe];
+    if (s === "int" || sens === "int") {
+      /* on garde la ville marocaine, la ville étrangère n’a plus de sens */
+      const ma = sens === "depuis" ? f.villeDe : f.villeVers;
+      Object.assign(f, s === "depuis" ? { villeDe: ma, villeVers: "" } : { villeDe: "", villeVers: ma });
+    } else if (s !== sens) [f.villeDe, f.villeVers] = [f.villeVers, f.villeDe];
     else if (p !== loin) { if (s === "vers") f.villeDe = ""; else f.villeVers = ""; }
-    Object.assign(f, s === "vers" ? { de: p, vers: "MA" } : { de: "MA", vers: p });
-    setPays(p); onSwitch && onSwitch(s !== sens); redraw();
+    Object.assign(f, s === "vers" ? { de: p, vers: "MA" } : s === "int" ? { de: "MA", vers: "MA" } : { de: "MA", vers: p });
+    if (s !== "int") setPays(p);
+    onSwitch && onSwitch(s !== sens); redraw();
   };
   return [
-    h("div", { class: "seg light", role: "group", "aria-label": "Sens du trajet", style: "margin-bottom:12px" },
+    h("div", { class: "seg light s3", role: "group", "aria-label": "Sens du trajet", style: "margin-bottom:12px" },
       h("button", { type: "button", "aria-pressed": String(sens === "vers"), onclick: () => sens !== "vers" && set("vers", loin) }, "Vers le Maroc"),
-      h("button", { type: "button", "aria-pressed": String(sens === "depuis"), onclick: () => sens !== "depuis" && set("depuis", loin) }, "Depuis le Maroc")),
-    h("div", { class: "f" }, h("label", { for: "f-loin" }, sens === "vers" ? "Pays de départ" : "Pays d’arrivée"), paysSelect("f-loin", loin, ev => set(sens, ev.target.value))),
+      h("button", { type: "button", "aria-pressed": String(sens === "depuis"), onclick: () => sens !== "depuis" && set("depuis", loin) }, "Depuis le Maroc"),
+      h("button", { type: "button", "aria-pressed": String(sens === "int"), onclick: () => sens !== "int" && set("int", "MA") }, "Au Maroc")),
+    sens === "int" ? null : h("div", { class: "f" }, h("label", { for: "f-loin" }, sens === "vers" ? "Pays de départ" : "Pays d’arrivée"), paysSelect("f-loin", loin, ev => set(sens, ev.target.value))),
     betaBox(f)];
 }
-function blocForm() { const b = blocage(); return b && b !== "attente" ? box("bad", "Publication impossible", BLOC_TXT[b]) : null; }
+function blocForm() { const b = blocage() || (banni(ST.me.id) ? "suspendu" : pauseNouv() ? "pause" : ""); return b && b !== "attente" ? box("bad", "Publication impossible", BLOC_TXT[b]) : null; }
 /* Une ville saisie : reconnue, hors des territoires non couverts. */
 function villeErr(v, p, lab, oblig) {
   const s = String(v || "").trim();
@@ -2181,7 +2270,7 @@ function formDemande(f) {
     const p = num(f.prix), C = CAT[f.cat];
     kgIn.placeholder = C ? nf(C.kg * n(), 1) : "1";
     if (!(p > 0) || !C) { recHint.textContent = ""; setBody(sum, h("p", { class: "mute small" }, "Le total, taxes et frais compris, s’affiche dès que la catégorie et le prix sont indiqués.")); return; }
-    const sug = suggestion(p * n(), A.dev, poids());
+    const sug = suggestion(p * n(), A.dev, poids(), interieur(f));
     recHint.textContent = "Conseillé : " + money(sug, A.dev) + ". Une récompense plus haute attire plus vite un voyageur.";
     if (!f.recTouche) { f.rec = String(sug); recIn.value = f.rec; }
     const rec = num(f.rec) >= 0 ? num(f.rec) : sug;
@@ -2225,6 +2314,7 @@ async function submitDemande(f, errs) {
   const titre = f.titre.trim(), p = num(f.prix), n = Math.round(num(f.qte) || 0), rec = num(f.rec), k = num(f.kg);
   if (titre.length < 3) e.push("Décrivez l’objet demandé.");
   if (!catOk(f.cat, f.de, f.vers)) e.push("Choisissez une catégorie.");
+  if (interieur(f) && !f.partout && villeEq(canonVille("MA", f.villeDe), canonVille("MA", f.villeVers))) e.push("La ville d’achat et la ville de remise doivent être différentes.");
   if (!(p > 0 && p <= 1e6)) e.push("Indiquez le prix en magasin.");
   if (!(n >= 1 && n <= 99)) e.push("Quantité entre 1 et 99.");
   if (!(rec >= 0 && rec <= 1e5)) e.push("Indiquez la récompense du voyageur.");
@@ -2264,6 +2354,7 @@ function formTrip(f) {
     const e = [], k = num(f.kg), bag = String(f.bagage).trim() ? num(f.bagage) : 0;
     const e1 = villeErr(f.villeDe, f.de, "ville de départ", true), e2 = villeErr(f.villeVers, f.vers, "ville d’arrivée", true);
     if (e1) e.push(e1); if (e2 && e2 !== e1) e.push(e2);
+    if (interieur(f) && !e1 && !e2 && villeEq(canonVille("MA", f.villeDe), canonVille("MA", f.villeVers))) e.push("La ville de départ et la ville d’arrivée doivent être différentes.");
     if (!f.date || f.date < today()) e.push("La date du voyage doit être aujourd’hui ou plus tard.");
     if (f.date && f.date > addDays(today(), 365)) e.push("Annoncez un voyage dans les douze prochains mois.");
     if (!(k > 0 && k <= 200)) e.push("Indiquez vos kilos libres pour les demandes.");
@@ -2332,7 +2423,7 @@ function sheetIdees() {
   const seg = (v, l) => h("button", { type: "button", "aria-pressed": String(f.sens === v), onclick: () => { f.sens = v; drawSheet(); } }, l);
   return h("div", {},
     h("p", { class: "mute small" }, "Des écarts de prix relevés et sourcés par Rihla. Chaque idée compare le prix sur place au prix via Rihla, taxes, frais et récompense du voyageur compris."),
-    h("div", { class: "seg light", role: "group", "aria-label": "Sens", style: "margin:12px 0" }, seg("tout", "Tout"), seg("vers", "Vers le Maroc"), seg("depuis", "Depuis le Maroc")),
+    h("div", { class: "seg light s4", role: "group", "aria-label": "Sens", style: "margin:12px 0" }, seg("tout", "Tout"), seg("vers", "Vers le Maroc"), seg("depuis", "Depuis le Maroc"), seg("int", "Au Maroc")),
     ST.me.canEdit ? h("div", { class: "btns", style: "margin:0 0 12px" }, h("button", { type: "button", class: "btn", onclick: () => openFormIdee() }, ico("plus"), "Ajouter une idée")) : null,
     vis.length ? h("div", { class: "list" }, vis.map(cardIdee)) : h("p", { class: "mute" }, "Aucune idée pour ce sens pour le moment."));
 }
@@ -2457,7 +2548,7 @@ function calcNotes() {
   const N = new Map(), vus = new Set();
   const get = uid => { let x = N.get(uid); if (!x) N.set(uid, x = { sum: 0, n: 0, dist: [0, 0, 0, 0, 0, 0], list: [], fins: 0 }); return x; };
   for (const id of DATA.suivi.keys()) { const p = partiesDe(id); if (p) { get(p.dem).fins++; get(p.voy).fins++; } }
-  for (const [auteur, its] of DATA.avis) for (const a of its) {
+  for (const [auteur, its] of DATA.avis) if (!banni(auteur)) for (const a of its) {
     const k = auteur + "|" + a.demande;
     if (vus.has(k)) continue;
     const p = partiesDe(a.demande);
@@ -2645,8 +2736,8 @@ const LIVE_MAX = 8 * 3600e3;
 const LV = Object.create(null), nettoye = new Set();
 const partieDe = d => !ST.me.id || !d.choix ? "" : d.uid === ST.me.id ? "dem" : d.choix.uid === ST.me.id ? "voy" : "";
 const autreDe = d => partieDe(d) === "dem" ? d.choix.uid : d.uid;
-const directActif = k => ["payee", "achetee", "remise"].includes(k);
-const msgActif = (d, k) => ["choisie", "payee", "achetee", "remise", "lache"].includes(k) || (["recue", "close"].includes(k) && (Date.now() - ((DATA.suivi.get(d.id) || {}).maj || 0)) < 7 * 864e5);
+const directActif = k => ["payee", "achetee", "remise", "litige"].includes(k);
+const msgActif = (d, k) => ["choisie", "payee", "achetee", "remise", "litige", "lache"].includes(k) || (["recue", "close"].includes(k) && (Date.now() - ((DATA.suivi.get(d.id) || {}).maj || 0)) < 7 * 864e5);
 function cleanPos(p) {
   if (!p || typeof p !== "object") return null;
   const lat = nb(p.lat, -90, 90, NaN), lng = nb(p.lng, -180, 180, NaN);
@@ -2769,19 +2860,35 @@ function filDe(d, autre) {
   const b = (DATA.msg.get(autre) || []).filter(m => m.d === d.id && m.to === ST.me.id).map(m => ({ ...m, de: autre }));
   return [...a, ...b].sort((x, y) => x.t - y.t);
 }
-const luKey = id => "lu:" + id;
+const luKey = (id, autre) => "lu:" + id + ":" + autre;
+const lu = (id, autre) => Math.max(LS.get(luKey(id, autre), 0) || 0, LS.get("lu:" + id, 0) || 0);
+/* Qui peut écrire à qui sur une demande : les deux personnes d’un échange ; avant le choix, la personne qui demande et chaque voyageur qui a proposé. */
+function peutParler(d, autre) {
+  if (!d || !ST.me.id || !autre || autre === ST.me.id) return false;
+  if (partieDe(d)) return autre === autreDe(d);
+  if (!conversePre(d)) return false;
+  return d.uid === ST.me.id ? offresDe(d.id).some(o => o.uid === autre && o.statut === "proposee") : autre === d.uid;
+}
+const nonLusDe = (d, autre) => (DATA.msg.get(autre) || []).filter(m => m.d === d.id && m.to === ST.me.id && m.t > lu(d.id, autre)).length;
+function nonLusDem(d) { let n = 0; if (ST.me.id) for (const auteur of DATA.msg.keys()) if (peutParler(d, auteur)) n += nonLusDe(d, auteur); return n; }
 function nonLus() {
   if (!ST.me.id) return 0;
   let n = 0;
-  for (const [auteur, its] of DATA.msg) { if (auteur === ST.me.id) continue; for (const m of its) if (m.to === ST.me.id && m.t > (LS.get(luKey(m.d), 0) || 0)) { const d = BY.d.get(m.d); if (d && partieDe(d)) n++; } }
+  for (const [auteur, its] of DATA.msg) { if (auteur === ST.me.id) continue; for (const m of its) if (m.to === ST.me.id && m.t > lu(m.d, auteur)) { const d = BY.d.get(m.d); if (d && peutParler(d, auteur)) n++; } }
   return n;
 }
-function messagesBloc(d, autre, peutEcrire) {
+/* Fil avant le choix : questions sur l’objet, sans numéro ni coordonnées. */
+function filPre(d, autre) {
+  if (E2E.ok === null && !E2E.p && Date.now() - E2E.failT >= 30e3) ensureKeys().then(() => { if (ST.sheet && SH.open) refreshSheet(); }, () => {});
+  if (E2E.ok === false) return box("warn", "Messages indisponibles", "Ce navigateur ne permet pas le chiffrement de bout en bout ici. Ouvrez Rihla dans un navigateur à jour.");
+  return messagesBloc(d, autre, (DATA.cles.get(autre) || []).length > 0, true);
+}
+function messagesBloc(d, autre, peutEcrire, pre) {
   const fil = filDe(d, autre).slice(-40);
-  if (fil.length) { const last = fil[fil.length - 1].t; if (last > (LS.get(luKey(d.id), 0) || 0)) { LS.set(luKey(d.id), last); setTimeout(badgeMoi, 0); } }
-  const dr = DRAFT["m" + d.id] ||= { t: "" };
+  if (fil.length) { const last = fil[fil.length - 1].t; if (last > lu(d.id, autre)) { LS.set(luKey(d.id, autre), last); setTimeout(badgeMoi, 0); } }
+  const dr = DRAFT["m" + d.id + ":" + autre] ||= { t: "" };
   const list = h("div", { class: "fil", role: "log", "aria-live": "polite", "aria-label": "Messages" });
-  if (!fil.length) add(list, h("p", { class: "small mute" }, "Aucun message. Convenez ici du lieu et de l’heure de la remise."));
+  if (!fil.length) add(list, h("p", { class: "small mute" }, pre ? (d.uid === ST.me.id ? "Aucun message. Posez vos questions à ce voyageur avant de choisir : quand il peut acheter, où il peut remettre." : "Aucun message. Posez vos questions avant d’être choisi : modèle exact, taille, couleur, lieu de remise.") : "Aucun message. Convenez ici du lieu et de l’heure de la remise."));
   for (const m of fil) {
     const v = lis(m, m.de, "msg", d.id), moi = m.de === ST.me.id;
     const txt = v && typeof v.txt === "string" ? v.txt.slice(0, 400) : v === null ? "Message chiffré pour un autre appareil." : "…";
@@ -2792,6 +2899,7 @@ function messagesBloc(d, autre, peutEcrire) {
     const t = dr.t.trim().slice(0, 400);
     if (!t) return;
     if (/\b(iban|rib|code\s*(cb|carte)|cvv|mot de passe)\b/i.test(t)) return toast("Ne partagez jamais de coordonnées bancaires ou de mot de passe dans les messages.", true);
+    if (pre && /(\d[\s.\-]?){8,}|\S@\S+\.\S|wa\.me|whatsapp/i.test(t)) return toast("Avant le choix, l’échange reste dans Rihla : numéros et contacts se partagent une fois le voyageur choisi.", true);
     const ok = await act(async () => {
       let enc;
       try { enc = await chiffrePour(autre, "msg", d.id, { txt: t }); } catch (e) { throw e && e.code === "nokey" ? { code: "nokey" } : e; }
@@ -2803,10 +2911,10 @@ function messagesBloc(d, autre, peutEcrire) {
     h("p", { class: "small mute", style: "margin:2px 0 8px" }, "Chiffrés de bout en bout : seules vous deux pouvez les lire."),
     list,
     peutEcrire ? h("form", { class: "envoi", onsubmit: envoyer },
-      h("label", { for: "m-" + d.id, class: "vh" }, "Votre message"),
-      h("textarea", { id: "m-" + d.id, rows: "2", maxlength: "400", placeholder: "Lieu, heure de remise…", oninput: ev => { dr.t = ev.target.value; } }, dr.t),
+      h("label", { for: "m-" + d.id + "-" + autre, class: "vh" }, "Votre message"),
+      h("textarea", { id: "m-" + d.id + "-" + autre, rows: "2", maxlength: "400", placeholder: pre ? "Votre question…" : "Lieu, heure de remise…", oninput: ev => { dr.t = ev.target.value; } }, dr.t),
       h("button", { type: "submit", class: "btn pri" }, "Envoyer")) : h("p", { class: "small mute" }, "Vous pourrez écrire dès que l’autre personne aura ouvert Rihla."),
-    h("p", { class: "hint" }, "Pour votre sécurité : remise dans un lieu public, jamais de paiement en dehors de ce qui est prévu, jamais de coordonnées bancaires ici."));
+    h("p", { class: "hint" }, pre ? "Avant le choix : ni numéro ni contact, jamais de paiement en dehors de Rihla." : "Pour votre sécurité : remise dans un lieu public, jamais de paiement en dehors de ce qui est prévu, jamais de coordonnées bancaires ici."));
 }
 /* ---------- vos données et le fonctionnement de Rihla ---------- */
 function openInfos() { openSheet("Vos données et le fonctionnement", () => sheetInfos(), false); }
@@ -2826,13 +2934,14 @@ function sheetInfos() {
     sec("Qui voit quoi",
       ul([
         "Tous les membres : les demandes (objet, villes, prix, récompense, date), les voyages (trajet, date, kilos disponibles), les propositions, les avis, et le nom de votre compte.",
-        "L’équipe de Rihla seulement : votre numéro WhatsApp et votre ville de contact.",
-        "Les deux personnes d’un échange seulement : les étapes, la position partagée et les messages. Ils sont chiffrés de bout en bout sur votre appareil : la base de Rihla ne stocke que des données illisibles.",
+        "Vous seul : les villes que vous suivez.",
+        "L’équipe de Rihla seulement : votre numéro WhatsApp et votre ville de contact ; pendant un échange, la copie de la facture et, en cas de défaut signalé, ce que chacun écrit.",
+        "Les deux personnes d’un échange seulement : les étapes, la position partagée et les messages. Avant le choix, la personne qui demande et chaque voyageur qui a proposé peuvent s’écrire. Ces échanges sont chiffrés de bout en bout sur votre appareil : la base de Rihla ne stocke que des données illisibles.",
       ])),
     sec("Combien de temps",
       ul([
         "Position : partagée seulement quand vous l’activez, effacée quand vous arrêtez, ignorée après 8 heures.",
-        "Messages : les 60 derniers que vous avez envoyés.",
+        "Messages : les 60 derniers que vous avez envoyés. Pièces des dossiers (facture, défaut signalé, votre version) : les 60 dernières, gardées pour régler un litige.",
         "Demandes, voyages et avis : jusqu’à ce que vous les effaciez.",
       ])),
     sec("Vos droits",
@@ -2848,20 +2957,283 @@ function sheetInfos() {
 /* Échange en cours : un voyageur choisi, et l’objet pas encore reçu. */
 function echangeEnCours() {
   if (!ST.me.id) return false;
-  return D.some(d => partieDe(d) && ["choisie", "payee", "achetee", "remise", "lache"].includes(etat(d).k));
+  return D.some(d => partieDe(d) && ["choisie", "payee", "achetee", "remise", "litige", "lache"].includes(etat(d).k));
 }
 async function effacerMesDonnees() {
   if (!canAct()) return;
   if (echangeEnCours()) return toast("Un échange est en cours : terminez-le ou retirez la demande avant d’effacer vos données.", true);
   for (const id in LV) if (LV[id].watch != null) { navigator.geolocation.clearWatch(LV[id].watch); LV[id].watch = null; LV[id].partage = false; }
-  const cols = ["demandes", "voyages", "offres", "avis", "live", "msg", "cles", "contacts"];
+  const cols = ["demandes", "voyages", "offres", "avis", "live", "msg", "cles", "contacts", "preuves"];
   const ok = await act(async () => {
     for (const c of cols) await retry1(() => db.doc(c + "/" + ST.me.id).delete());
+    await retry1(() => aboRef().delete());
     try { indexedDB.deleteDatabase("rihla-cles"); } catch {}
     try { for (const k of Object.keys(localStorage)) if (k.startsWith("rihla.")) localStorage.removeItem(k); } catch {}
     E2E.p = null; E2E.key = null; E2E.kid = ""; E2E.ok = null; E2E.dec.clear(); E2E.der.clear();
   }, "Vos données de Rihla sont effacées");
   if (ok) { DRAFT.contact = { tel: "", ville: "", charge: true }; go("demandes", true); }
+}
+/* ---------- dossier de l’échange : chaque étape demandée, notée et datée ---------- */
+const DOSS = ["appel", "ouverture", "facture", "valise", "assurance", "declaration", "remise"];
+function cDoss(x) { const o = {}; if (x && typeof x === "object") for (const k of DOSS) { const t = nb(x[k], 0, 1e14, 0); if (t) o[k] = t; } return o; }
+/* Les seuls motifs de refus à la remise : une faute du voyageur après la validation en magasin. */
+const MOTIFS = { __proto__: null,
+  abime: "Objet abîmé pendant le transport",
+  different: "Objet différent de celui validé en magasin",
+  manquant: "Pièce ou accessoire manquant par rapport à la facture",
+  retard: "Remise après la date convenue, sans accord",
+};
+function cLitige(x) { return x && typeof x === "object" && MOTIFS[x.motif] ? { motif: x.motif, t: nb(x.t, 0, 1e14, 0) } : null; }
+/* Pièces du dossier, lisibles seulement par leur auteur et l’équipe de Rihla. */
+function cPreuve(x) {
+  if (!x || typeof x !== "object" || !oid(x.id) || !oid(x.d) || !["facture", "litige", "reponse"].includes(x.type)) return null;
+  return { id: x.id, d: x.d, type: x.type, texte: str(x.texte, 1000), magasin: str(x.magasin, 80), numero: str(x.numero, 40), montant: nb(x.montant, 0, 1e6, 0), garantie: Math.round(nb(x.garantie, 0, 120, 0)), serie: str(x.serie, 60), t: nb(x.t, 0, 1e14, 0) };
+}
+const LIBERATION_H = 72;
+const valeurE = d => conv(d.prix * d.qte, PAYS[d.de].dev, "EUR");
+const assuranceUtile = d => valeurE(d) >= 500;
+const ajoutePreuve = p => editItems("preuves", ST.me.id, items => { items.push({ id: nid("p"), ...p, t: Date.now() }); while (items.length > MAXI) items.shift(); return items; });
+const factureTxt = f => ["Facture de l’achat", f.magasin && "Magasin : " + f.magasin, f.numero && "Ticket ou facture n° " + f.numero, f.montant && "Montant payé : " + f.montant, f.garantie ? "Garantie : " + f.garantie + " mois" : "", f.serie && "N° de série : " + f.serie].filter(Boolean).join("\n");
+
+/* Avant le choix : le demandeur et chaque voyageur qui a proposé peuvent s’écrire. */
+function conversePre(d) {
+  if (!ST.me.id || d.choix || d.statut !== "ouverte") return false;
+  const offs = offresDe(d.id).filter(o => o.statut === "proposee");
+  return d.uid === ST.me.id ? offs.length > 0 : offs.some(o => o.uid === ST.me.id);
+}
+
+/* ---- côté voyageur ---- */
+function etapeLi(fait, titre, txt, ...rest) {
+  return h("li", { class: "dos" + (fait ? " ok" : "") }, h("b", {}, titre, fait ? h("span", { class: "vh" }, " : fait") : null), txt ? h("p", { class: "small" }, txt) : null, ...rest);
+}
+function dossierVoy(d, o, c) {
+  const k = o.dossier || {}, int = interieur(d), su = DATA.suivi.get(d.id) || {};
+  const marque = (cle, msg) => act(() => editItems("offres", ST.me.id, upd(o.id, { dossier: { ...k, [cle]: Date.now() } })), msg || "Étape notée");
+  const bouton = (cle, lab) => k[cle] ? h("p", { class: "small mute" }, "Noté " + ilya(k[cle]) + ".") : h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: () => marque(cle) }, lab));
+  if (d.litige) {
+    const dr = DRAFT["rep" + d.id] ||= { t: "" };
+    if (su.issue) return [box("ok", "Échange clos par l’équipe de Rihla", issueTxt(d, su))];
+    return [box("bad", "Défaut signalé à la remise", MOTIFS[d.litige.motif] + ". L’équipe de Rihla examine le dossier : validation en magasin, facture, étapes notées, messages et votre version." + (c.dir ? " Elle vous recontacte tous les deux." : " Le paiement reste bloqué jusqu’à sa décision."),
+      h("form", { novalidate: true, onsubmit: ev => { ev.preventDefault(); const t = dr.t.trim(); if (t.length < 20) return toast("Expliquez en quelques phrases ce qui s’est passé.", true); act(() => ajoutePreuve({ d: d.id, type: "reponse", texte: t.slice(0, 1000) }), "Votre version est transmise à l’équipe").then(okk => { if (okk) dr.t = ""; }); } },
+        h("label", { for: "rep-" + d.id, class: "lab" }, "Votre version, pour l’équipe seulement"),
+        h("textarea", { id: "rep-" + d.id, rows: "3", maxlength: "1000", oninput: ev => { dr.t = ev.target.value; } }, dr.t),
+        h("div", { class: "btns" }, h("button", { type: "submit", class: "btn pri" }, "Envoyer ma version"))))];
+  }
+  if (o.statut === "proposee") {
+    const f = DRAFT["fa" + o.id] ||= { magasin: "", numero: "", montant: "", garantie: "", serie: "" };
+    const pret = !!(k.appel && k.ouverture && d.valide);
+    const champ = (id, lab, cle, attrs) => h("div", { class: "f" }, h("label", { for: id }, lab), h("input", { id, value: f[cle], autocomplete: "off", ...attrs, oninput: ev => { f[cle] = ev.target.value; } }));
+    return [h("div", { class: "card", style: "margin-top:10px" }, h("h3", {}, "Au magasin, étape par étape"),
+      h("ol", { class: "dossier" },
+        etapeLi(!!k.appel, "Appel vidéo depuis le magasin", "Avant de payer, appelez " + (NAMES.get(d.uid) || "la personne qui demande") + " en vidéo : elle voit l’objet, le modèle, la taille, la couleur et le prix. Échangez vos numéros dans les messages chiffrés.", bouton("appel", "Appel fait")),
+        etapeLi(!!k.ouverture, "Ouverture dans l’enseigne", "Pendant l’appel, faites ouvrir l’emballage devant le vendeur : objet neuf, complet, sans défaut, accessoires présents. Un produit scellé qui ne s’ouvre pas (parfum, crème) se vérifie sans l’ouvrir.", bouton("ouverture", "Objet vérifié")),
+        etapeLi(!!d.valide, "Validation par la personne qui demande", d.valide ? "Objet validé " + ilya(d.valide) + " : il ne peut plus être refusé, sauf faute de transport." : "Elle valide l’objet dans Rihla pendant l’appel. N’achetez pas avant."),
+        etapeLi(false, "Achat, facture et garantie", "Payez, gardez le ticket ou la facture et le bon de garantie. Photographiez-les avec l’objet et envoyez les photos à la personne qui demande pendant l’appel.",
+          h("div", { class: "g2" }, champ("fa-m-" + o.id, "Magasin", "magasin", { maxlength: "80" }), champ("fa-n-" + o.id, "N° de ticket", "numero", { maxlength: "40" })),
+          h("div", { class: "g2" }, champ("fa-p-" + o.id, "Montant payé (" + SYM[c.curA] + ")", "montant", { inputmode: "decimal" }), champ("fa-g-" + o.id, "Garantie (mois)", "garantie", { inputmode: "numeric" })),
+          champ("fa-s-" + o.id, "N° de série ou IMEI (facultatif)", "serie", { maxlength: "60" }),
+          h("p", { class: "hint" }, "Ces informations vont à la personne qui demande, chiffrées, et à l’équipe de Rihla en cas de litige."),
+          h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", disabled: !pret, onclick: () => acheter(d, o, f) }, "J’ai acheté : envoyer la facture")),
+          pret ? null : h("p", { class: "small mute" }, "Le bouton s’active après l’appel, l’ouverture et la validation."))))];
+  }
+  if (o.statut === "achetee") {
+    const tx = DRAFT["tx" + o.id] ||= { v: "" };
+    const besoinAss = assuranceUtile(d), pret = !!(k.valise && (!besoinAss || k.assurance));
+    return [h("div", { class: "card", style: "margin-top:10px" }, h("h3", {}, "Le voyage, étape par étape"),
+      h("ol", { class: "dossier" },
+        etapeLi(true, "Achat et facture", "Noté " + ilya(k.facture || Date.now()) + "."),
+        etapeLi(!!k.valise, "Précautions dans la valise", null,
+          h("ul", { class: "small", style: "margin:4px 0;padding-left:18px" }, h("li", {}, "Électronique, objet fragile ou de valeur : en cabine, jamais en soute."), h("li", {}, "Emballage d’origine gardé, ticket et facture sur le dessus."), h("li", {}, "Objet calé entre des vêtements, à l’abri de l’humidité."), h("li", {}, "Ne rouvrez pas l’emballage après le contrôle en magasin ; photographiez la valise fermée.")),
+          bouton("valise", "Valise prête")),
+        besoinAss ? etapeLi(!!k.assurance, "Assurance", "Objet de plus de 500 € : vérifiez que votre assurance (carte bancaire, voyage ou habitation) couvre un objet transporté pour quelqu’un d’autre, ou convenez d’une solution avec la personne qui demande avant le départ.", bouton("assurance", "Couverture vérifiée")) : null,
+        int ? null : etapeLi(!!k.declaration, "Déclaration à l’arrivée", "Couloir rouge : déclarez l’objet avec son ticket, payez les taxes et gardez la quittance.",
+          h("div", { class: "f", style: "margin:8px 0 0" }, h("label", { for: "sh-tx-" + o.id }, "Taxes payées (" + SYM[c.curB] + ", sur la quittance)"), h("input", { id: "sh-tx-" + o.id, inputmode: "decimal", value: tx.v, placeholder: String(Math.round(c.e.tot[1])), oninput: ev => { tx.v = ev.target.value; } }))),
+        etapeLi(false, "Remise en main propre", "Dans un lieu public, à " + (d.villeVers || PAYS[d.vers].nom) + ". La personne vérifie que c’est l’objet validé, intact, puis confirme la réception" + (c.dir ? " et vous paie l’objet, la récompense et les taxes." : " : Rihla débloque alors votre paiement."),
+          h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", disabled: !pret, onclick: () => remettre(d, o, tx) }, "J’ai remis l’objet")),
+          pret ? null : h("p", { class: "small mute" }, "Le bouton s’active quand la valise" + (besoinAss ? " et l’assurance sont notées." : " est notée.")))))];
+  }
+  if (o.statut === "remise") return [su.issue ? box("ok", "Échange clos par l’équipe de Rihla", issueTxt(d, su)) : h("p", { class: "mute small", style: "margin-top:8px" }, "En attente de la confirmation de la personne qui demande." + (c.dir ? "" : " Sans réponse " + LIBERATION_H + " h après la remise, l’équipe de Rihla peut débloquer votre paiement."))];
+  return [];
+}
+async function acheter(d, o, f) {
+  const montant = num(f.montant), garantie = num(f.garantie || "0");
+  const e = [];
+  if (str(f.magasin, 80).length < 2) e.push("le magasin");
+  if (str(f.numero, 40).length < 2) e.push("le numéro du ticket ou de la facture");
+  if (!(montant > 0)) e.push("le montant payé");
+  if (!(garantie >= 0 && garantie <= 120)) e.push("la garantie, en mois");
+  if (e.length) return toast("Indiquez " + e.join(", ") + ".", true);
+  const p = { d: d.id, type: "facture", magasin: str(f.magasin, 80), numero: str(f.numero, 40), montant, garantie: Math.round(garantie), serie: str(f.serie, 60) };
+  const ok = await act(async () => {
+    await ajoutePreuve(p);
+    await editItems("offres", ST.me.id, upd(o.id, { statut: "achetee", dossier: { ...(o.dossier || {}), facture: Date.now() } }));
+  }, "Achat noté, facture transmise");
+  if (!ok) return;
+  DRAFT["fa" + o.id] = null;
+  try {
+    const enc = await chiffrePour(d.uid, "msg", d.id, { txt: factureTxt({ ...p, montant: money(montant, PAYS[d.de].dev) }).slice(0, 400) });
+    await editItems("msg", ST.me.id, items => { items.push({ id: nid("m"), d: d.id, ...enc, t: Date.now() }); while (items.length > MSG_MAX) items.shift(); return items; });
+  } catch { toast("La facture est notée. Elle sera visible par la personne qui demande dans les messages quand elle aura ouvert Rihla : envoyez-lui aussi la photo.", true); }
+}
+function remettre(d, o, tx) {
+  const t = num(tx.v);
+  if (tx.v && !(t >= 0)) return toast("Montant de taxes invalide.", true);
+  const now = Date.now(), k = { ...(o.dossier || {}), remise: now };
+  if (!interieur(d)) k.declaration = now;
+  return act(() => editItems("offres", ST.me.id, upd(o.id, { statut: "remise", taxes: isFinite(t) && tx.v ? t : null, dossier: k })), "Remise notée");
+}
+
+/* ---- côté demandeur ---- */
+function dossierDem(d, e, c) {
+  const o = d.choix ? BY.o.get(d.choix.offre) : null, k = (o && o.uid === d.choix.uid && o.dossier) || {};
+  const out = [];
+  if (e.k === "payee") {
+    out.push(box(d.valide ? "ok" : "warn", "Au moment de l’achat", d.valide ? "Vous avez validé l’objet " + ilya(d.valide) + ". Le voyageur l’achète et vous envoie la facture dans les messages."
+      : "Le voyageur vous appelle en vidéo depuis le magasin, avant de payer. Vérifiez avec lui le modèle, la taille, la couleur, l’état neuf et le prix, l’emballage ouvert devant le vendeur. Puis validez ici.",
+      h("ul", { class: "small", style: "margin:6px 0 0;padding-left:18px" }, h("li", {}, (k.appel ? "✓ " : "… ") + "Appel depuis le magasin"), h("li", {}, (k.ouverture ? "✓ " : "… ") + "Objet ouvert et vérifié en magasin")),
+      d.valide ? null : h("p", { class: "small", style: "margin-top:6px" }, "Après votre validation, l’objet ne peut plus être refusé, sauf faute de transport : abîmé, différent ou incomplet."),
+      d.valide ? null : h("div", { class: "btns" }, confirmBtn("Je valide cet objet", "Confirmer : l’objet est conforme", () => act(() => editItems("demandes", ST.me.id, upd(d.id, { valide: Date.now() })), "Objet validé")))));
+  }
+  if (e.k === "remise") {
+    const dr = DRAFT["lit" + d.id] ||= { open: false, motif: "", t: "" };
+    const form = dr.open ? h("form", { novalidate: true, style: "margin-top:10px", onsubmit: ev => { ev.preventDefault(); signaler(d, dr); } },
+      h("span", { class: "lab" }, "Ce qui ne va pas"),
+      radioGroup("lit-m-" + d.id, Object.keys(MOTIFS).map(m => [m, MOTIFS[m]]), dr.motif, v => { dr.motif = v; }),
+      h("label", { for: "lit-t-" + d.id, class: "lab" }, "Décrivez le défaut, pour l’équipe de Rihla"),
+      h("textarea", { id: "lit-t-" + d.id, rows: "3", maxlength: "1000", oninput: ev => { dr.t = ev.target.value; } }, dr.t),
+      h("p", { class: "hint" }, "Gardez l’objet, son emballage et vos photos. Un changement d’avis ou un prix trouvé ailleurs n’est pas un motif de refus."),
+      h("div", { class: "btns" }, h("button", { type: "submit", class: "btn pri" }, "Envoyer à l’équipe de Rihla"), h("button", { type: "button", class: "btn ghost", onclick: () => { dr.open = false; drawSheet(); } }, "Annuler"))) : null;
+    out.push(box("warn", "Vérifiez à la remise", "Même objet que celui validé en magasin (modèle, numéro de série de la facture), emballage et accessoires complets, sans dégât de transport." + (c.dir ? "" : " Votre confirmation débloque le paiement du voyageur."),
+      h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", onclick: () => act(() => editItems("demandes", ST.me.id, upd(d.id, { statut: "recue" })), "Réception confirmée, merci !") }, "J’ai bien reçu l’objet"),
+        dr.open ? null : h("button", { type: "button", class: "btn ghost bad", onclick: () => { dr.open = true; drawSheet(); } }, "Signaler un défaut de transport")),
+      form,
+      c.dir ? null : h("p", { class: "small mute", style: "margin-top:6px" }, "Sans confirmation ni défaut signalé " + LIBERATION_H + " h après la remise, l’équipe de Rihla peut débloquer le paiement du voyageur.")));
+  }
+  if (e.k === "litige") out.push(box("bad", "Défaut signalé : " + MOTIFS[d.litige.motif], "L’équipe de Rihla examine le dossier : validation en magasin, facture, étapes notées, messages, et la version du voyageur. " + (c.dir ? "Elle vous recontacte tous les deux pour trouver une solution : paiement complet, remise sur le prix, ou objet rendu." : "Elle décide : paiement débloqué au voyageur, remboursement partiel, ou objet rendu et remboursement.") + " Gardez l’objet et son emballage d’ici là."));
+  return out;
+}
+function issueTxt(d, su) {
+  const dir = direct(su.tarif || cfgFor(d));
+  if (su.issue === "voyageur") return dir ? "Après examen du dossier, l’équipe donne raison au voyageur : l’objet, la récompense et les taxes lui sont dus." : "Après examen du dossier, l’équipe donne raison au voyageur : son paiement est débloqué.";
+  if (su.issue === "demandeur") return "Après examen du dossier, l’équipe donne raison à la personne qui demande : l’objet est rendu au voyageur" + (dir ? "." : " et elle est remboursée.");
+  if (su.issue === "partiel") return "Après examen du dossier, l’équipe accorde un remboursement partiel de " + money(su.rembourse || 0, PAYS[d.vers].dev) + " à la personne qui demande.";
+  return "Sans confirmation ni défaut signalé " + LIBERATION_H + " h après la remise, l’équipe a débloqué le paiement du voyageur.";
+}
+async function signaler(d, dr) {
+  const t = dr.t.trim();
+  if (!MOTIFS[dr.motif]) return toast("Choisissez ce qui ne va pas.", true);
+  if (t.length < 20) return toast("Décrivez le défaut en quelques phrases.", true);
+  const ok = await act(async () => {
+    await ajoutePreuve({ d: d.id, type: "litige", texte: MOTIFS[dr.motif] + " : " + t.slice(0, 900) });
+    await editItems("demandes", ST.me.id, upd(d.id, { litige: { motif: dr.motif, t: Date.now() } }));
+  }, "Défaut signalé à l’équipe de Rihla");
+  if (ok) DRAFT["lit" + d.id] = null;
+}
+
+/* ---- côté équipe ---- */
+function dossierAdmin(d, o, su) {
+  const k = (o && o.dossier) || {}, int = interieur(d), dir = direct(su.tarif || cfgFor(d));
+  const pas = [["appel", "appel"], ["ouverture", "ouverture"], ["valide", "validé"], ["facture", "facture"], ["valise", "valise"], ...(assuranceUtile(d) ? [["assurance", "assurance"]] : []), ...(int ? [] : [["declaration", "déclaration"]]), ["remise", "remise"]];
+  const fait = c => c === "valide" ? !!d.valide : !!k[c];
+  const pieces = [...DATA.preuves].flatMap(([uid, its]) => its.filter(p => p.d === d.id).map(p => ({ ...p, uid }))).sort((a, b) => a.t - b.t);
+  const out = [h("p", { class: "small", style: "margin-top:6px" }, "Dossier : ", pas.map(([c, l]) => (fait(c) ? "✓ " : "· ") + l).join("  "))];
+  for (const p of pieces) out.push(h("div", { class: "small", style: "margin-top:4px;white-space:pre-line" }, h("b", {}, who(p.uid), p.type === "facture" ? " — facture" : p.type === "litige" ? " — défaut signalé" : " — sa version", " "), p.type === "facture" ? factureTxt({ ...p, montant: money(p.montant, PAYS[d.de].dev) }) : p.texte));
+  const remiseVieille = !dir && k.remise && Date.now() - k.remise > LIBERATION_H * 3600e3;
+  if (!su.issue && su.paye && d.statut === "ouverte" && (d.litige || remiseVieille)) {
+    const dr = DRAFT["iss" + d.id] ||= { m: "" };
+    out.push(d.litige ? box("bad", "Litige : " + MOTIFS[d.litige.motif], "Décidez au vu du dossier. La validation en magasin vaut accord sur l’objet : seule une faute de transport justifie un remboursement.") : box("warn", "Remise sans réponse depuis plus de " + LIBERATION_H + " h", "Vous pouvez débloquer le paiement du voyageur."),
+      h("div", { class: "btns" },
+        confirmBtn(d.litige ? "Donner raison au voyageur" : "Débloquer le paiement", "Confirmer", () => setSuivi(d.id, { issue: d.litige ? "voyageur" : "delai", regle: true }), "pri"),
+        d.litige ? confirmBtn(dir ? "Donner raison à la personne qui demande" : "Rembourser la personne qui demande", dir ? "Confirmer : objet rendu" : "Confirmer : objet rendu, remboursement", () => setSuivi(d.id, { issue: "demandeur", regle: true }), "ghost bad") : null),
+      d.litige && !dir ? h("div", { class: "f", style: "margin-top:8px" }, h("label", { for: "iss-" + d.id }, "Remboursement partiel (" + SYM[PAYS[d.vers].dev] + ")"),
+        h("div", { class: "sfx" }, h("input", { id: "iss-" + d.id, inputmode: "decimal", value: dr.m, oninput: ev => { dr.m = ev.target.value; } }), h("button", { type: "button", class: "btn", onclick: () => { const m = num(dr.m); if (!(m > 0)) return toast("Indiquez le montant à rembourser.", true); setSuivi(d.id, { issue: "partiel", rembourse: m, regle: true }); } }, "Valider"))) : null);
+  }
+  if (su.issue) out.push(h("p", { class: "small ok-t", style: "margin-top:6px" }, issueTxt(d, su)), h("div", { class: "btns" }, confirmBtn("Annuler cette décision", "Confirmer l’annulation", () => setSuivi(d.id, { issue: "", rembourse: 0, regle: false }), "ghost")));
+  return out;
+}
+/* ---------- alertes par ville : liste privée, nouveautés signalées à chaque ouverture ---------- */
+/* Une page claude.ai ne peut pas envoyer de notification sur le téléphone : les nouveautés s’affichent dans Moi, avec la pastille. */
+const ABO_MAX = 10, ABO_RECUL = 3 * 864e5;
+const ABO = { ok: false, villes: [], vu: 0, uid: "" };
+function cAbos(x) {
+  const villes = [];
+  if (x && Array.isArray(x.villes)) for (const a of x.villes.slice(0, ABO_MAX)) {
+    const p = opays(a && a.p), v = p ? canonVille(p, str(a.v, 40)) : "";
+    if (p && v && !villes.some(b => b.p === p && villeEq(b.v, v))) villes.push({ p, v });
+  }
+  return { villes, vu: nb(x && x.vu, 0, 1e14, 0) };
+}
+const aboRef = () => db.doc("data/users/" + ST.me.id + "/abos");
+function startAbos() {
+  if (!db || !ST.me.id || ABO.uid === ST.me.id) return;
+  ABO.uid = ST.me.id;
+  aboRef().onSnapshot(s => { const a = cAbos(s.exists ? s.data() : null); ABO.villes = a.villes; ABO.vu = a.vu; ABO.ok = true; changed(); }, () => { ABO.ok = false; });
+}
+function majAbos(patch, msg) {
+  return act(() => enqueue("abos", () => retry1(async () => {
+    const s = await aboRef().get();
+    if (s.metadata && s.metadata.fromCache) throw { code: "unavailable" };
+    const cur = cAbos(s.exists ? s.data() : null);
+    const next = { ...cur, ...patch(cur), maj: Date.now() };
+    if (!next.vu) next.vu = Date.now() - ABO_RECUL;
+    await aboRef().set({ villes: next.villes, vu: next.vu, maj: next.maj });
+  })), msg);
+}
+const aboVille = (p, v) => !!v && ABO.villes.some(a => a.p === p && villeEq(a.v, v));
+function dansMesVilles(x, type) {
+  if (type === "d") return aboVille(x.de, x.villeDe) || aboVille(x.vers, x.villeVers) || (x.partout && ABO.villes.some(a => a.p === x.de));
+  return aboVille(x.de, x.villeDe) || aboVille(x.vers, x.villeVers) || x.remise.some(v => aboVille(x.vers, v));
+}
+function nouveautes() {
+  if (!ST.me.id || !ABO.villes.length) return [];
+  const depuis = ABO.vu || Date.now() - ABO_RECUL, t = today(), out = [];
+  for (const d of D) if (!isMine(d) && d.cree > depuis && etat(d).k === "ouverte" && dansMesVilles(d, "d")) out.push({ type: "d", x: d, t: d.cree });
+  for (const v of V) if (!isMine(v) && v.cree > depuis && v.statut === "actif" && v.date >= t && dansMesVilles(v, "v")) out.push({ type: "v", x: v, t: v.cree });
+  return out.sort((a, b) => b.t - a.t).slice(0, 30);
+}
+const quand = t => Date.now() - t < 864e5 ? ilya(t) : "le " + new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+function nouveauteLi(n) {
+  const x = n.x;
+  if (n.type === "d") return h("li", {}, h("button", { type: "button", class: "nv", onclick: () => openDemande(x.id) },
+    h("span", { class: "bd gold" }, "Demande"), h("b", {}, x.titre), h("span", { class: "small mute" }, routeTxt(x) + " · récompense " + money(x.rec, PAYS[x.de].dev) + " · " + quand(n.t))));
+  return h("li", {}, h("button", { type: "button", class: "nv", onclick: () => openNewDemande({ de: x.de, vers: x.vers, villeDe: x.villeDe, partout: false, villeVers: x.villeVers, avant: addDays(x.date, 3) }) },
+    h("span", { class: "bd brand" }, "Voyage"), h("b", {}, routeTxt(x) + ", le " + fdate(x.date)), h("span", { class: "small mute" }, who(x.uid), " · " + kg(x.kg) + " disponibles · " + quand(n.t) + " · toucher pour lui demander un objet")));
+}
+function renderNv(el) {
+  const nv = nouveautes();
+  const sig = JSON.stringify([ST.me.id, ABO.vu, nv.map(n => [n.type, n.x, NAMES.get(n.x.uid)])]);
+  if (el._sig === sig) return;
+  el._sig = sig;
+  el.hidden = !nv.length;
+  setBody(el, nv.length ? [h("div", { class: "lh" }, h("h2", {}, "Nouveau dans vos villes"), h("span", { class: "bd gold" }, String(nv.length))),
+    h("div", { class: "card" }, h("ul", { class: "nvl" }, nv.map(nouveauteLi)),
+      h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: () => majAbos(() => ({ vu: Date.now() }), "C’est noté") }, "Tout marquer comme vu")))] : []);
+}
+function renderVilles(el) {
+  const f = DRAFT.abo ||= { p: "MA", v: "" };
+  const sig = JSON.stringify([ST.me.id, ABO.villes, f.p, !!db]);
+  if (el._sig === sig) return;
+  el._sig = sig;
+  if (!ST.me.id || !db) { setBody(el); return; }
+  const pays = Object.keys(PAYS).filter(p => PAYS[p].villes && PAYS[p].villes.length).sort((a, b) => (a !== "MA") - (b !== "MA") || (a !== ST.pays) - (b !== ST.pays) || PAYS[a].nom.localeCompare(PAYS[b].nom, "fr"));
+  const ajouter = ev => {
+    ev.preventDefault();
+    const v = canonVille(f.p, f.v);
+    if (!v || v.length < 2) return toast("Indiquez une ville.", true);
+    if (aboVille(f.p, v)) return toast(v + " est déjà dans vos villes.", true);
+    if (ABO.villes.length >= ABO_MAX) return toast("Dix villes au plus : retirez-en une d’abord.", true);
+    majAbos(cur => ({ villes: [...cur.villes, { p: f.p, v }].slice(0, ABO_MAX) }), "Vous suivez " + v).then(ok => { if (ok) { f.v = ""; el._sig = ""; renderVilles(el); } });
+  };
+  setBody(el,
+    h("h2", {}, "Mes villes"),
+    h("form", { class: "card", novalidate: true, onsubmit: ajouter },
+      h("p", { class: "small mute", style: "margin-bottom:10px" }, "Suivez les villes où vous achetez, partez ou recevez : chaque nouvelle demande ou nouveau voyage qui y passe s’affiche en haut de Moi, avec une pastille, dès que vous ouvrez Rihla. La page ne peut pas envoyer de notification sur votre téléphone. Liste privée : ni les membres ni l’équipe de Rihla ne la voient."),
+      ABO.villes.length ? h("div", { class: "chips", style: "margin-bottom:10px" }, ABO.villes.map(a => h("button", { type: "button", class: "chip on", "aria-label": "Ne plus suivre " + a.v, onclick: () => majAbos(cur => ({ villes: cur.villes.filter(b => !(b.p === a.p && villeEq(b.v, a.v))) }), "Vous ne suivez plus " + a.v) }, a.v + (a.p === "MA" ? "" : ", " + PAYS[a.p].nom), " ×"))) : null,
+      h("div", { class: "g2" },
+        h("div", { class: "f" }, h("label", { for: "ab-p" }, "Pays"), h("select", { id: "ab-p", onchange: ev => { f.p = ev.target.value; f.v = ""; el._sig = ""; renderVilles(el); } }, pays.map(p => h("option", { value: p, selected: p === f.p }, PAYS[p].nom)))),
+        h("div", { class: "f" }, h("label", { for: "ab-v" }, "Ville"), h("input", { id: "ab-v", list: "ab-vl", autocomplete: "off", autocapitalize: "words", value: f.v, oninput: ev => { f.v = ev.target.value; } }),
+          h("datalist", { id: "ab-vl" }, PAYS[f.p].villes.map(v => h("option", { value: v }))))),
+      h("button", { type: "submit", class: "btn pri", disabled: ABO.villes.length >= ABO_MAX }, "Suivre cette ville")));
 }
 /* ---------- navigation ---------- */
 const TABS = [["demandes", "Demandes", "dem"], ["voyages", "Voyages", "vol"], ["calculer", "Calculer", "calc"], ["regles", "Règles", "regle"], ["moi", "Moi", "moi"]];
@@ -2876,13 +3248,14 @@ function go(tab, keep) {
   paintNames(); badgeMoi();
 }
 function badgeMoi() {
-  const n = aFaire() + nonLus(), b = $("#tb-moi"); if (!b) return;
+  const n = aFaire() + nonLus() + nouveautes().length, b = $("#tb-moi"); if (!b) return;
   b.hidden = !n; b.textContent = n > 9 ? "9+" : String(n);
-  const btn = b.parentNode; btn.setAttribute("aria-label", n ? "Moi, " + plur(n, "action", "actions") + " à faire" : "Moi");
+  const btn = b.parentNode; btn.setAttribute("aria-label", n ? "Moi, " + plur(n, "nouveauté ou action", "nouveautés ou actions") : "Moi");
 }
 function refresh() {
+  startAbos();
   VIEWS[ST.tab].update?.(); refreshSheet(); paintNames(); badgeMoi();
-  if (E2E.ok === null && !E2E.p && ST.db === "ok" && ST.me.id && !blocage() && Date.now() - E2E.failT >= 30e3 && D.some(d => partieDe(d))) ensureKeys().catch(() => {});
+  if (E2E.ok === null && !E2E.p && ST.db === "ok" && ST.me.id && !blocage() && Date.now() - E2E.failT >= 30e3 && D.some(d => partieDe(d) || conversePre(d))) ensureKeys().catch(() => {});
 }
 window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (t !== ST.tab && VIEWS[t]) go(t); });
 /* un champ de la page a perdu le focus : redessiner ce qui avait été mis en attente */

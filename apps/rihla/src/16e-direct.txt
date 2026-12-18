@@ -109,8 +109,8 @@ const LIVE_MAX = 8 * 3600e3;
 const LV = Object.create(null), nettoye = new Set();
 const partieDe = d => !ST.me.id || !d.choix ? "" : d.uid === ST.me.id ? "dem" : d.choix.uid === ST.me.id ? "voy" : "";
 const autreDe = d => partieDe(d) === "dem" ? d.choix.uid : d.uid;
-const directActif = k => ["payee", "achetee", "remise"].includes(k);
-const msgActif = (d, k) => ["choisie", "payee", "achetee", "remise", "lache"].includes(k) || (["recue", "close"].includes(k) && (Date.now() - ((DATA.suivi.get(d.id) || {}).maj || 0)) < 7 * 864e5);
+const directActif = k => ["payee", "achetee", "remise", "litige"].includes(k);
+const msgActif = (d, k) => ["choisie", "payee", "achetee", "remise", "litige", "lache"].includes(k) || (["recue", "close"].includes(k) && (Date.now() - ((DATA.suivi.get(d.id) || {}).maj || 0)) < 7 * 864e5);
 function cleanPos(p) {
   if (!p || typeof p !== "object") return null;
   const lat = nb(p.lat, -90, 90, NaN), lng = nb(p.lng, -180, 180, NaN);
@@ -233,19 +233,35 @@ function filDe(d, autre) {
   const b = (DATA.msg.get(autre) || []).filter(m => m.d === d.id && m.to === ST.me.id).map(m => ({ ...m, de: autre }));
   return [...a, ...b].sort((x, y) => x.t - y.t);
 }
-const luKey = id => "lu:" + id;
+const luKey = (id, autre) => "lu:" + id + ":" + autre;
+const lu = (id, autre) => Math.max(LS.get(luKey(id, autre), 0) || 0, LS.get("lu:" + id, 0) || 0);
+/* Qui peut écrire à qui sur une demande : les deux personnes d’un échange ; avant le choix, la personne qui demande et chaque voyageur qui a proposé. */
+function peutParler(d, autre) {
+  if (!d || !ST.me.id || !autre || autre === ST.me.id) return false;
+  if (partieDe(d)) return autre === autreDe(d);
+  if (!conversePre(d)) return false;
+  return d.uid === ST.me.id ? offresDe(d.id).some(o => o.uid === autre && o.statut === "proposee") : autre === d.uid;
+}
+const nonLusDe = (d, autre) => (DATA.msg.get(autre) || []).filter(m => m.d === d.id && m.to === ST.me.id && m.t > lu(d.id, autre)).length;
+function nonLusDem(d) { let n = 0; if (ST.me.id) for (const auteur of DATA.msg.keys()) if (peutParler(d, auteur)) n += nonLusDe(d, auteur); return n; }
 function nonLus() {
   if (!ST.me.id) return 0;
   let n = 0;
-  for (const [auteur, its] of DATA.msg) { if (auteur === ST.me.id) continue; for (const m of its) if (m.to === ST.me.id && m.t > (LS.get(luKey(m.d), 0) || 0)) { const d = BY.d.get(m.d); if (d && partieDe(d)) n++; } }
+  for (const [auteur, its] of DATA.msg) { if (auteur === ST.me.id) continue; for (const m of its) if (m.to === ST.me.id && m.t > lu(m.d, auteur)) { const d = BY.d.get(m.d); if (d && peutParler(d, auteur)) n++; } }
   return n;
 }
-function messagesBloc(d, autre, peutEcrire) {
+/* Fil avant le choix : questions sur l’objet, sans numéro ni coordonnées. */
+function filPre(d, autre) {
+  if (E2E.ok === null && !E2E.p && Date.now() - E2E.failT >= 30e3) ensureKeys().then(() => { if (ST.sheet && SH.open) refreshSheet(); }, () => {});
+  if (E2E.ok === false) return box("warn", "Messages indisponibles", "Ce navigateur ne permet pas le chiffrement de bout en bout ici. Ouvrez Rihla dans un navigateur à jour.");
+  return messagesBloc(d, autre, (DATA.cles.get(autre) || []).length > 0, true);
+}
+function messagesBloc(d, autre, peutEcrire, pre) {
   const fil = filDe(d, autre).slice(-40);
-  if (fil.length) { const last = fil[fil.length - 1].t; if (last > (LS.get(luKey(d.id), 0) || 0)) { LS.set(luKey(d.id), last); setTimeout(badgeMoi, 0); } }
-  const dr = DRAFT["m" + d.id] ||= { t: "" };
+  if (fil.length) { const last = fil[fil.length - 1].t; if (last > lu(d.id, autre)) { LS.set(luKey(d.id, autre), last); setTimeout(badgeMoi, 0); } }
+  const dr = DRAFT["m" + d.id + ":" + autre] ||= { t: "" };
   const list = h("div", { class: "fil", role: "log", "aria-live": "polite", "aria-label": "Messages" });
-  if (!fil.length) add(list, h("p", { class: "small mute" }, "Aucun message. Convenez ici du lieu et de l’heure de la remise."));
+  if (!fil.length) add(list, h("p", { class: "small mute" }, pre ? (d.uid === ST.me.id ? "Aucun message. Posez vos questions à ce voyageur avant de choisir : quand il peut acheter, où il peut remettre." : "Aucun message. Posez vos questions avant d’être choisi : modèle exact, taille, couleur, lieu de remise.") : "Aucun message. Convenez ici du lieu et de l’heure de la remise."));
   for (const m of fil) {
     const v = lis(m, m.de, "msg", d.id), moi = m.de === ST.me.id;
     const txt = v && typeof v.txt === "string" ? v.txt.slice(0, 400) : v === null ? "Message chiffré pour un autre appareil." : "…";
@@ -256,6 +272,7 @@ function messagesBloc(d, autre, peutEcrire) {
     const t = dr.t.trim().slice(0, 400);
     if (!t) return;
     if (/\b(iban|rib|code\s*(cb|carte)|cvv|mot de passe)\b/i.test(t)) return toast("Ne partagez jamais de coordonnées bancaires ou de mot de passe dans les messages.", true);
+    if (pre && /(\d[\s.\-]?){8,}|\S@\S+\.\S|wa\.me|whatsapp/i.test(t)) return toast("Avant le choix, l’échange reste dans Rihla : numéros et contacts se partagent une fois le voyageur choisi.", true);
     const ok = await act(async () => {
       let enc;
       try { enc = await chiffrePour(autre, "msg", d.id, { txt: t }); } catch (e) { throw e && e.code === "nokey" ? { code: "nokey" } : e; }
@@ -267,8 +284,8 @@ function messagesBloc(d, autre, peutEcrire) {
     h("p", { class: "small mute", style: "margin:2px 0 8px" }, "Chiffrés de bout en bout : seules vous deux pouvez les lire."),
     list,
     peutEcrire ? h("form", { class: "envoi", onsubmit: envoyer },
-      h("label", { for: "m-" + d.id, class: "vh" }, "Votre message"),
-      h("textarea", { id: "m-" + d.id, rows: "2", maxlength: "400", placeholder: "Lieu, heure de remise…", oninput: ev => { dr.t = ev.target.value; } }, dr.t),
+      h("label", { for: "m-" + d.id + "-" + autre, class: "vh" }, "Votre message"),
+      h("textarea", { id: "m-" + d.id + "-" + autre, rows: "2", maxlength: "400", placeholder: pre ? "Votre question…" : "Lieu, heure de remise…", oninput: ev => { dr.t = ev.target.value; } }, dr.t),
       h("button", { type: "submit", class: "btn pri" }, "Envoyer")) : h("p", { class: "small mute" }, "Vous pourrez écrire dès que l’autre personne aura ouvert Rihla."),
-    h("p", { class: "hint" }, "Pour votre sécurité : remise dans un lieu public, jamais de paiement en dehors de ce qui est prévu, jamais de coordonnées bancaires ici."));
+    h("p", { class: "hint" }, pre ? "Avant le choix : ni numéro ni contact, jamais de paiement en dehors de Rihla." : "Pour votre sécurité : remise dans un lieu public, jamais de paiement en dehors de ce qui est prévu, jamais de coordonnées bancaires ici."));
 }

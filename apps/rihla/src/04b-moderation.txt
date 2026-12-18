@@ -1,0 +1,33 @@
+/* ---------- modération : personnes bloquées, pause des annonces, identifiants en double ---------- */
+let CONFLITS = [];
+function banni(uid) { return !!uid && (ST.cfg.bannis || []).includes(uid); }
+function pauseNouv() { return !!ST.cfg.pause && !ST.me.canEdit; }
+/* Un identifiant tiré au hasard ne se retrouve chez deux personnes que par copie :
+   on garde l’original quand une référence sûre le désigne, sinon on masque toutes les copies. */
+function dedoublonner(list, col, prefer) {
+  const by = new Map();
+  for (const x of list) { const a = by.get(x.id); if (a) a.push(x); else by.set(x.id, [x]); }
+  const out = [];
+  for (const [id, xs] of by) {
+    if (xs.every(x => x.uid === xs[0].uid)) { out.push(xs[0]); continue; }
+    const u = prefer && prefer(id), k = u && xs.find(x => x.uid === u);
+    CONFLITS.push({ col, id, uids: [...new Set(xs.map(x => x.uid))].filter(x => x !== (k && k.uid)) });
+    if (k) out.push(k);
+  }
+  return out;
+}
+const cfgAutres = () => ({ bannis: ST.cfg.bannis || [], pause: !!ST.cfg.pause });
+function majCfg(patch, ok) { return act(() => retry1(() => db.doc("config/app").set({ ...tarifDe(ST.cfg), lien: ST.cfg.lien || "", ...cfgAutres(), ...patch, maj: Date.now() })), ok); }
+function bloquer(uid) { if (!uid || uid === ST.me.id) return; return majCfg({ bannis: [...new Set([...(ST.cfg.bannis || []), uid])].slice(0, 300) }, "Personne bloquée"); }
+function btnBloquer(uid) { return ST.me.canEdit && uid && uid !== ST.me.id && !banni(uid) ? confirmBtn("Bloquer cette personne", "Confirmer le blocage", () => bloquer(uid), "ghost bad") : null; }
+function blocSecurite() {
+  const c = ST.cfg, bl = c.bannis || [];
+  return h("div", { class: "card" },
+    h("p", {}, c.pause ? "Les nouvelles annonces et propositions sont suspendues. Les échanges en cours continuent." : "Les nouvelles annonces et propositions sont ouvertes."),
+    h("div", { class: "btns" }, h("button", { type: "button", class: c.pause ? "btn pri" : "btn", onclick: () => majCfg({ pause: !c.pause }, c.pause ? "Annonces rouvertes" : "Nouvelles annonces suspendues") }, c.pause ? "Rouvrir les annonces" : "Suspendre les nouvelles annonces")),
+    CONFLITS.length ? box("bad", "Annonces copiées", "Une même annonce apparaît chez plusieurs personnes. Les copies sont masquées ; bloquez la personne qui a copié.",
+      h("ul", { class: "small", style: "margin:6px 0 0;padding-left:18px" }, CONFLITS.map(k => h("li", {}, (k.col === "demandes" ? "Demande " : k.col === "offres" ? "Proposition " : "Voyage ") + k.id + " : ", k.uids.map(u => h("span", {}, who(u), " ", btnBloquer(u))))))) : null,
+    h("p", { class: "lab", style: "margin-top:12px" }, "Personnes bloquées"),
+    bl.length ? h("ul", { class: "small", style: "margin:4px 0 0;padding-left:18px" }, bl.map(u => h("li", {}, who(u), " ", h("button", { type: "button", class: "btn ghost", onclick: () => majCfg({ bannis: bl.filter(x => x !== u) }, "Personne débloquée") }, "Débloquer"))))
+      : h("p", { class: "mute small" }, "Personne. Bloquer quelqu’un masque ses annonces, ses propositions et ses avis, et l’empêche d’en publier de nouveaux."));
+}

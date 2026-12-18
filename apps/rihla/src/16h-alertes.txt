@@ -1,0 +1,84 @@
+/* ---------- alertes par ville : liste privée, nouveautés signalées à chaque ouverture ---------- */
+/* Une page claude.ai ne peut pas envoyer de notification sur le téléphone : les nouveautés s’affichent dans Moi, avec la pastille. */
+const ABO_MAX = 10, ABO_RECUL = 3 * 864e5;
+const ABO = { ok: false, villes: [], vu: 0, uid: "" };
+function cAbos(x) {
+  const villes = [];
+  if (x && Array.isArray(x.villes)) for (const a of x.villes.slice(0, ABO_MAX)) {
+    const p = opays(a && a.p), v = p ? canonVille(p, str(a.v, 40)) : "";
+    if (p && v && !villes.some(b => b.p === p && villeEq(b.v, v))) villes.push({ p, v });
+  }
+  return { villes, vu: nb(x && x.vu, 0, 1e14, 0) };
+}
+const aboRef = () => db.doc("data/users/" + ST.me.id + "/abos");
+function startAbos() {
+  if (!db || !ST.me.id || ABO.uid === ST.me.id) return;
+  ABO.uid = ST.me.id;
+  aboRef().onSnapshot(s => { const a = cAbos(s.exists ? s.data() : null); ABO.villes = a.villes; ABO.vu = a.vu; ABO.ok = true; changed(); }, () => { ABO.ok = false; });
+}
+function majAbos(patch, msg) {
+  return act(() => enqueue("abos", () => retry1(async () => {
+    const s = await aboRef().get();
+    if (s.metadata && s.metadata.fromCache) throw { code: "unavailable" };
+    const cur = cAbos(s.exists ? s.data() : null);
+    const next = { ...cur, ...patch(cur), maj: Date.now() };
+    if (!next.vu) next.vu = Date.now() - ABO_RECUL;
+    await aboRef().set({ villes: next.villes, vu: next.vu, maj: next.maj });
+  })), msg);
+}
+const aboVille = (p, v) => !!v && ABO.villes.some(a => a.p === p && villeEq(a.v, v));
+function dansMesVilles(x, type) {
+  if (type === "d") return aboVille(x.de, x.villeDe) || aboVille(x.vers, x.villeVers) || (x.partout && ABO.villes.some(a => a.p === x.de));
+  return aboVille(x.de, x.villeDe) || aboVille(x.vers, x.villeVers) || x.remise.some(v => aboVille(x.vers, v));
+}
+function nouveautes() {
+  if (!ST.me.id || !ABO.villes.length) return [];
+  const depuis = ABO.vu || Date.now() - ABO_RECUL, t = today(), out = [];
+  for (const d of D) if (!isMine(d) && d.cree > depuis && etat(d).k === "ouverte" && dansMesVilles(d, "d")) out.push({ type: "d", x: d, t: d.cree });
+  for (const v of V) if (!isMine(v) && v.cree > depuis && v.statut === "actif" && v.date >= t && dansMesVilles(v, "v")) out.push({ type: "v", x: v, t: v.cree });
+  return out.sort((a, b) => b.t - a.t).slice(0, 30);
+}
+const quand = t => Date.now() - t < 864e5 ? ilya(t) : "le " + new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+function nouveauteLi(n) {
+  const x = n.x;
+  if (n.type === "d") return h("li", {}, h("button", { type: "button", class: "nv", onclick: () => openDemande(x.id) },
+    h("span", { class: "bd gold" }, "Demande"), h("b", {}, x.titre), h("span", { class: "small mute" }, routeTxt(x) + " · récompense " + money(x.rec, PAYS[x.de].dev) + " · " + quand(n.t))));
+  return h("li", {}, h("button", { type: "button", class: "nv", onclick: () => openNewDemande({ de: x.de, vers: x.vers, villeDe: x.villeDe, partout: false, villeVers: x.villeVers, avant: addDays(x.date, 3) }) },
+    h("span", { class: "bd brand" }, "Voyage"), h("b", {}, routeTxt(x) + ", le " + fdate(x.date)), h("span", { class: "small mute" }, who(x.uid), " · " + kg(x.kg) + " disponibles · " + quand(n.t) + " · toucher pour lui demander un objet")));
+}
+function renderNv(el) {
+  const nv = nouveautes();
+  const sig = JSON.stringify([ST.me.id, ABO.vu, nv.map(n => [n.type, n.x, NAMES.get(n.x.uid)])]);
+  if (el._sig === sig) return;
+  el._sig = sig;
+  el.hidden = !nv.length;
+  setBody(el, nv.length ? [h("div", { class: "lh" }, h("h2", {}, "Nouveau dans vos villes"), h("span", { class: "bd gold" }, String(nv.length))),
+    h("div", { class: "card" }, h("ul", { class: "nvl" }, nv.map(nouveauteLi)),
+      h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: () => majAbos(() => ({ vu: Date.now() }), "C’est noté") }, "Tout marquer comme vu")))] : []);
+}
+function renderVilles(el) {
+  const f = DRAFT.abo ||= { p: "MA", v: "" };
+  const sig = JSON.stringify([ST.me.id, ABO.villes, f.p, !!db]);
+  if (el._sig === sig) return;
+  el._sig = sig;
+  if (!ST.me.id || !db) { setBody(el); return; }
+  const pays = Object.keys(PAYS).filter(p => PAYS[p].villes && PAYS[p].villes.length).sort((a, b) => (a !== "MA") - (b !== "MA") || (a !== ST.pays) - (b !== ST.pays) || PAYS[a].nom.localeCompare(PAYS[b].nom, "fr"));
+  const ajouter = ev => {
+    ev.preventDefault();
+    const v = canonVille(f.p, f.v);
+    if (!v || v.length < 2) return toast("Indiquez une ville.", true);
+    if (aboVille(f.p, v)) return toast(v + " est déjà dans vos villes.", true);
+    if (ABO.villes.length >= ABO_MAX) return toast("Dix villes au plus : retirez-en une d’abord.", true);
+    majAbos(cur => ({ villes: [...cur.villes, { p: f.p, v }].slice(0, ABO_MAX) }), "Vous suivez " + v).then(ok => { if (ok) { f.v = ""; el._sig = ""; renderVilles(el); } });
+  };
+  setBody(el,
+    h("h2", {}, "Mes villes"),
+    h("form", { class: "card", novalidate: true, onsubmit: ajouter },
+      h("p", { class: "small mute", style: "margin-bottom:10px" }, "Suivez les villes où vous achetez, partez ou recevez : chaque nouvelle demande ou nouveau voyage qui y passe s’affiche en haut de Moi, avec une pastille, dès que vous ouvrez Rihla. La page ne peut pas envoyer de notification sur votre téléphone. Liste privée : ni les membres ni l’équipe de Rihla ne la voient."),
+      ABO.villes.length ? h("div", { class: "chips", style: "margin-bottom:10px" }, ABO.villes.map(a => h("button", { type: "button", class: "chip on", "aria-label": "Ne plus suivre " + a.v, onclick: () => majAbos(cur => ({ villes: cur.villes.filter(b => !(b.p === a.p && villeEq(b.v, a.v))) }), "Vous ne suivez plus " + a.v) }, a.v + (a.p === "MA" ? "" : ", " + PAYS[a.p].nom), " ×"))) : null,
+      h("div", { class: "g2" },
+        h("div", { class: "f" }, h("label", { for: "ab-p" }, "Pays"), h("select", { id: "ab-p", onchange: ev => { f.p = ev.target.value; f.v = ""; el._sig = ""; renderVilles(el); } }, pays.map(p => h("option", { value: p, selected: p === f.p }, PAYS[p].nom)))),
+        h("div", { class: "f" }, h("label", { for: "ab-v" }, "Ville"), h("input", { id: "ab-v", list: "ab-vl", autocomplete: "off", autocapitalize: "words", value: f.v, oninput: ev => { f.v = ev.target.value; } }),
+          h("datalist", { id: "ab-vl" }, PAYS[f.p].villes.map(v => h("option", { value: v }))))),
+      h("button", { type: "submit", class: "btn pri", disabled: ABO.villes.length >= ABO_MAX }, "Suivre cette ville")));
+}

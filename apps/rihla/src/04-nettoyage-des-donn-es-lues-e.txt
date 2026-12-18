@@ -8,7 +8,8 @@ const ouid = v => typeof v === "string" && /^[A-Za-z0-9_.~:@+-]{1,200}$/.test(v)
 const odate = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
 function ourl(v) { const s = str(v, 500); if (!s) return ""; try { const u = new URL(s); return u.protocol === "https:" ? u.href : ""; } catch { return ""; } }
 const opays = v => PAYS[v] ? v : null;
-const okRoute = (de, vers) => de && vers && de !== vers && (de === "MA") !== (vers === "MA");
+/* Le Maroc est toujours à un bout ; aux deux bouts, c’est un trajet intérieur (bêta). */
+const okRoute = (de, vers) => !!de && !!vers && (de === "MA" || vers === "MA");
 function listeVilles(v, p, sauf) {
   if (!Array.isArray(v)) return [];
   const out = [];
@@ -23,34 +24,37 @@ function cDem(x) {
   const cat = catOk(x.cat, de, vers) ? x.cat : sens === "vers" ? "autre_vers" : "autre_depuis";
   const ch = x.choix && typeof x.choix === "object" && oid(x.choix.offre) && ouid(x.choix.uid) ? { offre: x.choix.offre, uid: x.choix.uid } : null;
   const partout = x.partout === true;
-  return { id, de, vers, cat, titre: str(x.titre, 120) || "Objet", villeDe: partout ? "" : canonVille(de, str(x.villeDe, 40)), villeVers: canonVille(vers, str(x.villeVers, 40)), partout,
+  const r = { id, de, vers, cat, titre: str(x.titre, 120) || "Objet", villeDe: partout ? "" : canonVille(de, str(x.villeDe, 40)), villeVers: canonVille(vers, str(x.villeVers, 40)), partout,
     prix: nb(x.prix, 0, 1e6, 0), qte: Math.round(nb(x.qte, 1, 99, 1)), kg: nb(x.kg, .05, 60, 1), avant: odate(x.avant),
     rec: nb(x.rec, 0, 1e5, 0), origine: x.origine === "pref" ? "pref" : "autre", lien: ourl(x.lien), note: str(x.note, 400),
     urgent: x.urgent === true, idee: oid(x.idee),
-    statut: ["ouverte", "retiree", "recue"].includes(x.statut) ? x.statut : "ouverte", choix: ch, probleme: nb(x.probleme, 0, 1e14, 0), cree: nb(x.cree, 0, 1e14, 0) };
+    statut: ["ouverte", "retiree", "recue"].includes(x.statut) ? x.statut : "ouverte", choix: ch, valide: ch ? nb(x.valide, 0, 1e14, 0) : 0, litige: ch ? cLitige(x.litige) : null, probleme: nb(x.probleme, 0, 1e14, 0), cree: nb(x.cree, 0, 1e14, 0) };
+  if (interieur(r) && (!r.villeVers || villeEq(r.villeDe, r.villeVers))) return null;
+  return r;
 }
 function cVoy(x) {
   if (!x || typeof x !== "object") return null;
   const id = oid(x.id), de = opays(x.de), vers = opays(x.vers), date = odate(x.date);
   if (!id || !okRoute(de, vers) || !date) return null;
-  const villeVers = canonVille(vers, str(x.villeVers, 40));
-  return { id, de, vers, date, villeDe: canonVille(de, str(x.villeDe, 40)), villeVers, remise: listeVilles(x.remise, vers, villeVers),
+  const villeVers = canonVille(vers, str(x.villeVers, 40)), villeDe = canonVille(de, str(x.villeDe, 40));
+  if (de === vers && (!villeDe || !villeVers || villeEq(villeDe, villeVers))) return null;
+  return { id, de, vers, date, villeDe, villeVers, remise: listeVilles(x.remise, vers, villeVers),
     kg: nb(x.kg, 0, 200, 5), bagage: nb(x.bagage, 0, 5000, 0), note: str(x.note, 300), statut: x.statut === "annule" ? "annule" : "actif", cree: nb(x.cree, 0, 1e14, 0) };
 }
 function cOff(x) {
   if (!x || typeof x !== "object") return null;
   const id = oid(x.id), dem = oid(x.demande), duid = ouid(x.duid), voy = oid(x.voyage);
   if (!id || !dem || !duid || !voy) return null;
-  return { id, demande: dem, duid, voyage: voy, message: str(x.message, 400), statut: ["proposee", "retiree", "achetee", "remise"].includes(x.statut) ? x.statut : "proposee", taxes: x.taxes == null ? null : nb(x.taxes, 0, 1e6, null), probleme: nb(x.probleme, 0, 1e14, 0), cree: nb(x.cree, 0, 1e14, 0) };
+  return { id, demande: dem, duid, voyage: voy, message: str(x.message, 400), statut: ["proposee", "retiree", "achetee", "remise"].includes(x.statut) ? x.statut : "proposee", taxes: x.taxes == null ? null : nb(x.taxes, 0, 1e6, null), dossier: cDoss(x.dossier), probleme: nb(x.probleme, 0, 1e14, 0), cree: nb(x.cree, 0, 1e14, 0) };
 }
 function cTarif(x) {
   return { commission: nb(x?.commission, 0, .5, DEF.commission), fraisMin: nb(x?.fraisMin, 0, 100, DEF.fraisMin), comVoy: nb(x?.comVoy, 0, .5, DEF.comVoy),
     margeChange: nb(x?.margeChange, 0, .05, DEF.margeChange), prixUrgent: nb(x?.prixUrgent, 0, 100, DEF.prixUrgent), eurMad: nb(x?.eurMad, 5, 20, DEF.eurMad), usdMad: nb(x?.usdMad, 5, 20, DEF.usdMad),
     paiement: x?.paiement === "direct" ? "direct" : x?.paiement === "rihla" ? "rihla" : DEF.paiement };
 }
-const cCfg = x => ({ ...cTarif(x), lien: ourl(x?.lien) });
+const cCfg = x => ({ ...cTarif(x), lien: ourl(x?.lien), bannis: Array.isArray(x?.bannis) ? [...new Set(x.bannis.map(ouid).filter(Boolean))].slice(0, 300) : [], pause: x?.pause === true });
 const cSuivi = x => x && typeof x === "object" ? { paye: x.paye === true, regle: x.regle === true, encaisse: x.encaisse == null ? null : nb(x.encaisse, 0, 1e7, null), tarif: x.tarif && typeof x.tarif === "object" ? cTarif(x.tarif) : null,
-  dem: ouid(x.dem), voy: ouid(x.voy), maj: nb(x.maj, 0, 1e14, 0) } : null;
+  dem: ouid(x.dem), voy: ouid(x.voy), issue: ["voyageur", "demandeur", "partiel", "delai"].includes(x.issue) ? x.issue : "", rembourse: nb(x.rembourse, 0, 1e7, 0), maj: nb(x.maj, 0, 1e14, 0) } : null;
 /* Un avis : une note de 1 à 5 sur l’autre personne d’un échange terminé. */
 function cAvis(x) {
   if (!x || typeof x !== "object") return null;
@@ -74,10 +78,15 @@ function cIdee(x, id) {
 }
 
 function rebuild() {
-  D = []; V = []; O = [];
-  for (const [uid, its] of DATA.demandes) for (const it of its) D.push({ ...it, uid });
-  for (const [uid, its] of DATA.voyages) for (const it of its) V.push({ ...it, uid });
-  for (const [uid, its] of DATA.offres) for (const it of its) O.push({ ...it, uid });
+  D = []; V = []; O = []; CONFLITS = [];
+  for (const [uid, its] of DATA.demandes) if (!banni(uid)) for (const it of its) D.push({ ...it, uid });
+  for (const [uid, its] of DATA.voyages) if (!banni(uid)) for (const it of its) V.push({ ...it, uid });
+  for (const [uid, its] of DATA.offres) if (!banni(uid)) for (const it of its) O.push({ ...it, uid });
+  D = dedoublonner(D, "demandes", id => (DATA.suivi.get(id) || {}).dem);
+  const choisies = new Map(); for (const d of D) if (d.choix) choisies.set(d.choix.offre, d.choix.uid);
+  O = dedoublonner(O, "offres", id => choisies.get(id));
+  const voyDe = new Map(); for (const o of O) if (choisies.get(o.id) === o.uid) voyDe.set(o.voyage, o.uid);
+  V = dedoublonner(V, "voyages", id => voyDe.get(id));
   BY.d = new Map(D.map(x => [x.id, x])); BY.v = new Map(V.map(x => [x.id, x])); BY.o = new Map(O.map(x => [x.id, x]));
   NOTES = calcNotes();
 }

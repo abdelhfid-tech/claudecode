@@ -11,13 +11,14 @@ function go(tab, keep) {
   paintNames(); badgeMoi();
 }
 function badgeMoi() {
-  const n = aFaire() + nonLus(), b = $("#tb-moi"); if (!b) return;
+  const n = aFaire() + nonLus() + nouveautes().length, b = $("#tb-moi"); if (!b) return;
   b.hidden = !n; b.textContent = n > 9 ? "9+" : String(n);
-  const btn = b.parentNode; btn.setAttribute("aria-label", n ? "Moi, " + plur(n, "action", "actions") + " à faire" : "Moi");
+  const btn = b.parentNode; btn.setAttribute("aria-label", n ? "Moi, " + plur(n, "nouveauté ou action", "nouveautés ou actions") : "Moi");
 }
 function refresh() {
+  startAbos();
   VIEWS[ST.tab].update?.(); refreshSheet(); paintNames(); badgeMoi();
-  if (E2E.ok === null && !E2E.p && ST.db === "ok" && ST.me.id && !blocage() && Date.now() - E2E.failT >= 30e3 && D.some(d => partieDe(d))) ensureKeys().catch(() => {});
+  if (E2E.ok === null && !E2E.p && ST.db === "ok" && ST.me.id && !blocage() && Date.now() - E2E.failT >= 30e3 && D.some(d => partieDe(d) || conversePre(d))) ensureKeys().catch(() => {});
 }
 window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (t !== ST.tab && VIEWS[t]) go(t); });
 /* un champ de la page a perdu le focus : redessiner ce qui avait été mis en attente */

@@ -85,14 +85,32 @@ const VIEW = { id: "u_lina_4", name: "Lina", level: "view" };
   await H.shot(adm, "admin-moi", true);
   await step("Nadia marque le paiement reçu", async () => { await adm.getByRole("button", { name: "Paiement reçu" }).click(); await adm.waitForTimeout(500); });
 
-  await step("Karim voit le paiement et achète", async () => {
+  await step("Karim voit le paiement, appelle depuis le magasin et vérifie l’objet", async () => {
     await kar.getByRole("button", { name: "Moi" }).click(); await kar.waitForTimeout(300);
     await H.shot(kar, "karim-moi-paye", true);
-    await kar.getByRole("button", { name: "J’ai acheté l’objet" }).click(); await kar.waitForTimeout(500);
+    await kar.getByRole("button", { name: "Ouvrir le dossier, étape par étape" }).first().click(); await kar.waitForSelector("#sheet[open]"); await kar.waitForTimeout(300);
+    await kar.getByRole("button", { name: "Appel fait" }).click(); await kar.waitForTimeout(400);
+    await kar.getByRole("button", { name: "Objet vérifié" }).click(); await kar.waitForTimeout(400);
   });
-  await step("Karim saisit les taxes et remet", async () => {
-    await kar.locator("input[id$=-tx]").first().fill("1520");
+  await step("Samira valide l’objet pendant l’appel", async () => {
+    await sam.locator("#md article").first().click(); await sam.waitForSelector("#sheet[open]"); await sam.waitForTimeout(300);
+    await sam.getByRole("button", { name: "Je valide cet objet" }).click(); await sam.getByRole("button", { name: "Confirmer : l’objet est conforme" }).click(); await sam.waitForTimeout(500);
+    await sam.keyboard.press("Escape");
+  });
+  await step("Karim achète et envoie la facture", async () => {
+    await H.notifyAll(); await kar.waitForTimeout(400);
+    await kar.fill("input[id^=fa-m-]", "Boutique de la marque");
+    await kar.fill("input[id^=fa-n-]", "T-2026-118");
+    await kar.fill("input[id^=fa-p-]", "449");
+    await kar.fill("input[id^=fa-g-]", "24");
+    await kar.getByRole("button", { name: "J’ai acheté : envoyer la facture" }).click(); await kar.waitForTimeout(600);
+  });
+  await H.shot(kar, "karim-dossier-voyage", true);
+  await step("Karim prépare la valise, déclare et remet", async () => {
+    await kar.getByRole("button", { name: "Valise prête" }).click(); await kar.waitForTimeout(400);
+    await kar.locator("input[id^=sh-tx-]").first().fill("1520");
     await kar.getByRole("button", { name: "J’ai remis l’objet" }).click(); await kar.waitForTimeout(500);
+    await kar.keyboard.press("Escape");
   });
   await step("Samira confirme la réception", async () => {
     await sam.locator("#md article").first().click(); await sam.waitForSelector("#sheet[open]"); await sam.waitForTimeout(300);

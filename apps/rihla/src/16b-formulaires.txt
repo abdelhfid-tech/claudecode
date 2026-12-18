@@ -2,21 +2,27 @@
 function datalist(id, pays) { return h("datalist", { id }, PAYS[pays].villes.map(v => h("option", { value: v }))); }
 /* Sens du trajet et pays hors du Maroc : la France d’abord, les autres pays en bêta. */
 function sensBloc(f, redraw, onSwitch) {
-  const sens = f.vers === "MA" ? "vers" : "depuis", loin = autreBout(f);
+  const sens = sensOf(f.de, f.vers), loin = sens === "int" ? (ST.pays !== "MA" ? ST.pays : "FR") : autreBout(f);
   const set = (s, p) => {
-    if (s !== sens) [f.villeDe, f.villeVers] = [f.villeVers, f.villeDe];
+    if (s === "int" || sens === "int") {
+      /* on garde la ville marocaine, la ville étrangère n’a plus de sens */
+      const ma = sens === "depuis" ? f.villeDe : f.villeVers;
+      Object.assign(f, s === "depuis" ? { villeDe: ma, villeVers: "" } : { villeDe: "", villeVers: ma });
+    } else if (s !== sens) [f.villeDe, f.villeVers] = [f.villeVers, f.villeDe];
     else if (p !== loin) { if (s === "vers") f.villeDe = ""; else f.villeVers = ""; }
-    Object.assign(f, s === "vers" ? { de: p, vers: "MA" } : { de: "MA", vers: p });
-    setPays(p); onSwitch && onSwitch(s !== sens); redraw();
+    Object.assign(f, s === "vers" ? { de: p, vers: "MA" } : s === "int" ? { de: "MA", vers: "MA" } : { de: "MA", vers: p });
+    if (s !== "int") setPays(p);
+    onSwitch && onSwitch(s !== sens); redraw();
   };
   return [
-    h("div", { class: "seg light", role: "group", "aria-label": "Sens du trajet", style: "margin-bottom:12px" },
+    h("div", { class: "seg light s3", role: "group", "aria-label": "Sens du trajet", style: "margin-bottom:12px" },
       h("button", { type: "button", "aria-pressed": String(sens === "vers"), onclick: () => sens !== "vers" && set("vers", loin) }, "Vers le Maroc"),
-      h("button", { type: "button", "aria-pressed": String(sens === "depuis"), onclick: () => sens !== "depuis" && set("depuis", loin) }, "Depuis le Maroc")),
-    h("div", { class: "f" }, h("label", { for: "f-loin" }, sens === "vers" ? "Pays de départ" : "Pays d’arrivée"), paysSelect("f-loin", loin, ev => set(sens, ev.target.value))),
+      h("button", { type: "button", "aria-pressed": String(sens === "depuis"), onclick: () => sens !== "depuis" && set("depuis", loin) }, "Depuis le Maroc"),
+      h("button", { type: "button", "aria-pressed": String(sens === "int"), onclick: () => sens !== "int" && set("int", "MA") }, "Au Maroc")),
+    sens === "int" ? null : h("div", { class: "f" }, h("label", { for: "f-loin" }, sens === "vers" ? "Pays de départ" : "Pays d’arrivée"), paysSelect("f-loin", loin, ev => set(sens, ev.target.value))),
     betaBox(f)];
 }
-function blocForm() { const b = blocage(); return b && b !== "attente" ? box("bad", "Publication impossible", BLOC_TXT[b]) : null; }
+function blocForm() { const b = blocage() || (banni(ST.me.id) ? "suspendu" : pauseNouv() ? "pause" : ""); return b && b !== "attente" ? box("bad", "Publication impossible", BLOC_TXT[b]) : null; }
 /* Une ville saisie : reconnue, hors des territoires non couverts. */
 function villeErr(v, p, lab, oblig) {
   const s = String(v || "").trim();
@@ -57,7 +63,7 @@ function formDemande(f) {
     const p = num(f.prix), C = CAT[f.cat];
     kgIn.placeholder = C ? nf(C.kg * n(), 1) : "1";
     if (!(p > 0) || !C) { recHint.textContent = ""; setBody(sum, h("p", { class: "mute small" }, "Le total, taxes et frais compris, s’affiche dès que la catégorie et le prix sont indiqués.")); return; }
-    const sug = suggestion(p * n(), A.dev, poids());
+    const sug = suggestion(p * n(), A.dev, poids(), interieur(f));
     recHint.textContent = "Conseillé : " + money(sug, A.dev) + ". Une récompense plus haute attire plus vite un voyageur.";
     if (!f.recTouche) { f.rec = String(sug); recIn.value = f.rec; }
     const rec = num(f.rec) >= 0 ? num(f.rec) : sug;
@@ -101,6 +107,7 @@ async function submitDemande(f, errs) {
   const titre = f.titre.trim(), p = num(f.prix), n = Math.round(num(f.qte) || 0), rec = num(f.rec), k = num(f.kg);
   if (titre.length < 3) e.push("Décrivez l’objet demandé.");
   if (!catOk(f.cat, f.de, f.vers)) e.push("Choisissez une catégorie.");
+  if (interieur(f) && !f.partout && villeEq(canonVille("MA", f.villeDe), canonVille("MA", f.villeVers))) e.push("La ville d’achat et la ville de remise doivent être différentes.");
   if (!(p > 0 && p <= 1e6)) e.push("Indiquez le prix en magasin.");
   if (!(n >= 1 && n <= 99)) e.push("Quantité entre 1 et 99.");
   if (!(rec >= 0 && rec <= 1e5)) e.push("Indiquez la récompense du voyageur.");
@@ -140,6 +147,7 @@ function formTrip(f) {
     const e = [], k = num(f.kg), bag = String(f.bagage).trim() ? num(f.bagage) : 0;
     const e1 = villeErr(f.villeDe, f.de, "ville de départ", true), e2 = villeErr(f.villeVers, f.vers, "ville d’arrivée", true);
     if (e1) e.push(e1); if (e2 && e2 !== e1) e.push(e2);
+    if (interieur(f) && !e1 && !e2 && villeEq(canonVille("MA", f.villeDe), canonVille("MA", f.villeVers))) e.push("La ville de départ et la ville d’arrivée doivent être différentes.");
     if (!f.date || f.date < today()) e.push("La date du voyage doit être aujourd’hui ou plus tard.");
     if (f.date && f.date > addDays(today(), 365)) e.push("Annoncez un voyage dans les douze prochains mois.");
     if (!(k > 0 && k <= 200)) e.push("Indiquez vos kilos libres pour les demandes.");

@@ -1,0 +1,3 @@
+/* ---------- trajets à l’intérieur du Maroc (bêta) ---------- */
+const BETA_INT_TXT = "Trajet à l’intérieur du Maroc, en bêta : pas de douane ni de TVA. L’objet voyage neuf avec son ticket d’achat et se remet en main propre dans la ville prévue.";
+function interieur(x) { return !!x && x.de === "MA" && x.vers === "MA"; }
