@@ -23,11 +23,25 @@ Le porteur veut « un truc comme Rakuten mais en mieux, et plus adapté aux arti
   - le choix des transporteurs et de la passerelle de paiement ;
   - la politique de retour depuis l'étranger.
 
+## Patrimoine de Fès (décisions du porteur, 17 décembre 2026)
+« Tout est fait pour valoriser le patrimoine de Fès médina. » Fès el-Bali est inscrite au patrimoine mondial de l'UNESCO depuis 1981 : Basmarket en est la vitrine vivante, pas un bazar en ligne.
+- **Chaque écran, chaque fiche, chaque texte se demande ce qu'il montre du savoir-faire de Fès.** Le maâlem est nommé, avec son métier, sa technique et son souk (Seffarine, Chouara, Nejjarine, Attarine…). On emploie les mots justes : maâlem, souk, derb, bab, fondouk. Les photos sont de vrais ateliers et de vraies pièces, jamais des images de banque ni du folklore de carte postale.
+- **Les textes sur le patrimoine sont des textes montrés aux acheteurs.** Histoire d'un métier, d'un souk, d'une technique : ce sont des brouillons, validés par le porteur ou par Iman, avec leurs sources notées. L'IA propose, l'humain valide (R1, R3).
+- **Le décor est fait de zellige.** Voir la charte ci-dessous et `docs/charte-zellige.md`.
+- **On peut demander un stage d'artisanat chez un maâlem** via l'application : une initiation de quelques heures, un stage de plusieurs jours ou un apprentissage (BM-23).
+- **On peut aussi passer commande à un maâlem.** Trois cas :
+  - une pièce en stock (BM-05) ;
+  - une pièce « sur commande », sur le modèle de l'atelier, avec son délai (BM-04, BM-05) ;
+  - une pièce sur mesure, avec demande, devis, acompte et jalons en photo (BM-18).
+
+  Le sur-mesure est ouvert au Maroc comme à l'étranger. La page d'un atelier et celle d'un stage proposent toujours « Commander à ce maâlem ».
+- **Les métiers et les souks de Fès ont leurs pages**, reliées aux ateliers, aux pièces et aux stages (BM-24).
+
 ## Le MVP, et rien d'autre
 - V1 : place de marché ; vendeurs inscrits et vérifiés par l'équipe ; pièces publiées ; couffin et commande ; paiement à la livraison ; collectes dans les ateliers ; reversements.
 - V1.1 : espace artisan ; dépôt guidé depuis le téléphone (photos, dictée, fiche proposée par l'IA) ; atelier placé sur la carte avec un repère ; suivi des ventes et des reversements.
 - V1.2 : avis vérifiés sur 4 critères ; QR code d'atelier ; paiement protégé visible ; paiement par carte derrière un interrupteur éteint ; mesures.
-- V2 · L'export (après V1.2, voir « Cap export » et `versions/V2.md`) : vitrine internationale (pays, devises), expédition internationale et douane, sur-mesure et devis, espace pro, vente sur plusieurs canaux, ce que le monde cherche, authenticité et histoire de l'atelier.
+- V2 · L'export (après V1.2, voir « Cap export » et `versions/V2.md`) : vitrine internationale (pays, devises), expédition internationale et douane, sur-mesure et devis, espace pro, vente sur plusieurs canaux, ce que le monde cherche, authenticité et histoire de l'atelier ; stages chez les maâlems ; les métiers et les souks de Fès.
 - Hors MVP, ne pas construire : itinéraires à pied, carte des souks « près de vous », suivi du livreur en direct, applications iOS et Android natives. Le retrait à la boutique BASMA HOME (ouverture en janvier 2027) existe comme option derrière un interrupteur éteint.
 
 ## Les rôles
@@ -63,6 +77,7 @@ Le porteur veut « un truc comme Rakuten mais en mieux, et plus adapté aux arti
 - Couleurs : Bois de porte #3A2417 (en-têtes, texte, navigation) ; Chaux #F4ECDD (fonds) ; Zellige #0F5B46 (actions principales) ; Bleu de Fès #1F4E96 (position, suivi) ; Safran #E2A42B (onglet actif, repères) ; Brique #A5401F (prix, étiquettes).
 - Polices : Markazi Text (titres), Readex Pro (texte latin et arabe), Aref Ruqaa (quelques touches calligraphiées).
 - Motifs : photos et vignettes dans une arche ; frise de zellige sous les en-têtes et la navigation.
+- Décor : le zellige, partout (décision du porteur, 17 décembre 2026). Ce sont des motifs de la géométrie fassie, comme l'étoile à huit branches, les rosaces et les bandes, dessinés par nous en SVG et jamais copiés d'une œuvre. On les pose dans les bandeaux, les cadres, les marges, les écrans d'attente et les icônes, jamais sous un texte. Ils sont légers et symétriques, donc justes aussi de droite à gauche. Les composants et utilitaires du socle sont décrits dans `docs/charte-zellige.md` : une brique les utilise, elle n'en invente pas d'autres.
 - Vocabulaire : maâlem, souk, derb, bab, riad, couffin (le panier), marhba.
 - Navigation acheteur : Médina · Couffin · Commandes · Vendre.
 - Navigation vendeur : Atelier · Déposer · Collectes · Reversements.

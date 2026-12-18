@@ -55,6 +55,21 @@ L'artisan est payé en dirhams après la réception confirmée (R5), par viremen
 6. **Déposer une fois, vendre partout.** Basmarket, puis d'autres vitrines (moteurs de recherche, réseaux sociaux, places de marché), sans rien ressaisir (BM-20).
 7. **L'authenticité prouvée.** Certificat numérique par pièce, QR code, histoire de l'atelier, part de l'artisan affichée (BM-22).
 
+## Le patrimoine de Fès d'abord, le zellige partout
+
+Décisions du porteur, le 17 décembre 2026 :
+- « Tout est fait pour valoriser le patrimoine de Fès médina. »
+- « Le décor doit être fait de zellige. »
+- « On peut demander un stage d'artisanat via l'application. »
+- « Passer une commande aussi sera possible. »
+
+Basmarket n'est pas un bazar en ligne : c'est la vitrine vivante de Fès el-Bali, patrimoine mondial de l'UNESCO depuis 1981. Pour l'acheteur étranger, c'est aussi ce qui fait la différence face aux copies « style marocain ».
+- **Le maâlem nommé.** Chaque pièce dit qui l'a faite, avec quel métier, quelle technique et dans quel souk.
+- **Les métiers et les souks de Fès ont leurs pages (BM-24).** Elles sont justes, sourcées et validées par l'équipe, et elles mènent aux ateliers, aux pièces et aux stages.
+- **Des stages chez les maâlems (BM-23).** Une initiation de quelques heures, un stage de plusieurs jours ou un apprentissage. Pour l'artisan, c'est un revenu de plus. Pour le touriste, le souvenir le plus fort de Fès. Pour le décorateur ou l'étudiant, une vraie formation.
+- **Commander à un maâlem.** Une pièce en stock, une pièce « sur commande » sur le modèle de l'atelier, ou une pièce sur mesure avec devis (BM-18), au Maroc comme à l'étranger.
+- **Le décor est en zellige** : motifs de la géométrie fassie dessinés pour Basmarket (`docs/charte-zellige.md`).
+
 ## Principes de construction
 
 - **BASMA HOME, vendeur et exportateur unique.** L'acheteur étranger achète à BASMA HOME. Une seule entité gère la douane, l'origine, la TVA et les devises. Le cadre exact reste à trancher par le porteur (M1) : achat-revente, dépôt-vente ou mandat.
@@ -86,6 +101,8 @@ Ordre proposé : V1, puis V1.1, puis V1.2, puis la V2. Les briques de V1 à V1.2
 | BM-20 | Déposer une fois, vendre partout | Flux de produits et adaptateurs vers d'autres vitrines et places de marché, stock unique synchronisé pour les pièces uniques, import des commandes. |
 | BM-21 | Ce que le monde cherche | Signaux de demande collectés par des adaptateurs, traduits en conseils simples pour l'artisan, calendrier des saisons. |
 | BM-22 | Authenticité et histoire | Certificat numérique par pièce (QR), histoire de l'atelier en voix et en vidéo (traduction validée, R1, R3), part de l'artisan affichée. |
+| BM-23 | Stages chez les maâlems | Demande de stage, confirmation par l'équipe avec l'artisan, paiement bloqué jusqu'au stage réalisé (QR code de l'atelier), avis, « Commander à ce maâlem ». |
+| BM-24 | Les métiers et les souks de Fès | Pages des métiers, des souks et un glossaire, textes validés et sourcés, qui mènent aux ateliers, aux pièces et aux stages. |
 
 Les fiches détaillées (`briques/BM-16.md` et suivantes) seront écrites à partir de la recherche.
 
