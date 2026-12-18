@@ -14,8 +14,22 @@ export function locale(langue: string): string {
 /** Nombre de lignes au plus d'une liste de la console (vendeurs, signalements), comme la base. */
 export const LIGNES_MAX = 500
 
-/** Longueur minimale d'un motif montré au vendeur (suspension, retrait), comme la base (motif_trop_court). */
+/**
+ * Un motif montré au vendeur (suspension, retrait) compte au moins 5 lettres
+ * ou chiffres, comme la base (motif_montre_au_vendeur, motif_trop_court) :
+ * « ..... » ou cinq caractères invisibles ne lui disent rien.
+ */
 export const MOTIF_MIN = 5
+
+/**
+ * Nombre de lettres et de chiffres d'un texte, comme public.lettres_et_chiffres :
+ * forme NFKD (accents et hamza détachés), puis ni signes combinants (accents,
+ * tachkil), ni allongement (tatweel), ni ponctuation, ni blancs, ni
+ * caractères invisibles.
+ */
+export function lettresEtChiffres(texte: string): number {
+  return Array.from(texte.normalize('NFKD')).filter((c) => c !== '\u0640' && /[\p{L}\p{Nd}]/u.test(c)).length
+}
 
 /** 1000 points de base → « 10 % » ; 850 → « 8,5 % » (selon la langue). */
 export function formaterTaux(pb: number, langue: string): string {

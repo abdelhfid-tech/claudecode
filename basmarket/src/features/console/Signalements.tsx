@@ -9,7 +9,7 @@ import { useAction, useRpc } from '../../lib/useRpc'
 import type { StatutSignalement } from '../signalements/motifs'
 import { EnTetePage, Puces } from './commun'
 import { useConsole } from './contexte'
-import { LIGNES_MAX, MOTIF_MIN, depuis, formaterDate } from './format'
+import { LIGNES_MAX, MOTIF_MIN, depuis, formaterDate, lettresEtChiffres } from './format'
 import type { SignalementConsole } from './types'
 
 const FILTRES = ['ouvert', 'retenu', 'rejete', 'tous'] as const
@@ -126,7 +126,7 @@ export function CarteSignalement({ signalement: s, onFait, sansLienCible = false
         <p data-testid="signalement-sur-moi" className="mt-3 border-t border-bois/10 pt-3 text-sm font-medium text-bois/80">
           {t('erreurs.decision_sur_soi_interdite')}
         </p>
-      ) : s.statut === 'ouvert' && s.par_moi ? (
+      ) : s.statut === 'ouvert' && (s.par_moi || s.cible_signalee_par_moi) ? (
         <p data-testid="signalement-par-moi" className="mt-3 border-t border-bois/10 pt-3 text-sm font-medium text-bois/80">
           {t('erreurs.decision_sur_son_signalement_interdite')}
         </p>
@@ -191,10 +191,9 @@ function Decisions({ signalement: s, onFait }: { signalement: SignalementConsole
     if (c) boutons.current[c]?.focus()
   }
 
-  // Le motif d'un retrait est montré au propriétaire de la cible : 5 caractères au moins.
-  const longueur = Array.from(texte.trim()).length
-  const motifManquant = choix === 'retirer' && longueur < MOTIF_MIN
-  const motifCourt = motifManquant && longueur > 0
+  // Le motif d'un retrait est montré au propriétaire de la cible : 5 lettres ou chiffres au moins.
+  const motifManquant = choix === 'retirer' && lettresEtChiffres(texte) < MOTIF_MIN
+  const motifCourt = motifManquant && texte.trim() !== ''
 
   async function confirmer(e: FormEvent) {
     e.preventDefault()

@@ -12,7 +12,7 @@ import { formaterTelephone } from '../comptes/telephone'
 import type { StatutVendeur } from '../comptes/useCompte'
 import { EnTetePage, LigneJournalVue, Succes } from './commun'
 import { useConsole } from './contexte'
-import { MOTIF_MIN, formaterDate } from './format'
+import { MOTIF_MIN, formaterDate, lettresEtChiffres } from './format'
 import { CarteSignalement } from './Signalements'
 import type { FicheVendeurConsole } from './types'
 
@@ -91,7 +91,7 @@ export default function FicheVendeur() {
           <h2 className="text-2xl">{t('console.fiche.atelier')}</h2>
           <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
             <Info terme={t('console.fiche.modes_vente')}>
-              {v.modes_vente.map((m) => t(`comptes.modes.${m}.titre`)).join(', ')}
+              {v.modes_vente.map((m) => t(`comptes.modes.${m}.titre`)).join(t('console.separateur_liste'))}
             </Info>
             <Info terme={t('console.fiche.demande_le')}>{formaterDate(v.cree_le, L)}</Info>
             {v.verifie_le ? <Info terme={t('console.fiche.verifie_le')}>{formaterDate(v.verifie_le, L)}</Info> : null}
@@ -210,10 +210,9 @@ function ChangerStatut({
     }
   })
   const suspension = choix === 'suspendu'
-  // Le motif est montré au vendeur : 5 caractères au moins (« . » ou « ok » ne lui disent rien).
-  const longueurMotif = Array.from(motif.trim()).length
-  const motifManquant = suspension && longueurMotif < MOTIF_MIN
-  const motifCourt = motifManquant && longueurMotif > 0
+  // Le motif est montré au vendeur : 5 lettres ou chiffres au moins (« ..... » ou « ok » ne lui disent rien).
+  const motifManquant = suspension && lettresEtChiffres(motif) < MOTIF_MIN
+  const motifCourt = motifManquant && motif.trim() !== ''
 
   if (fiche.est_moi) {
     return (

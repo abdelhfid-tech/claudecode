@@ -63,6 +63,11 @@ export interface SignalementConsole {
   sur_moi: boolean
   /** La personne connectée a envoyé ce signalement : elle ne le décide pas non plus. */
   par_moi?: boolean
+  /**
+   * La personne connectée a elle-même un signalement ouvert sur la même cible :
+   * elle ne décide d'aucun signalement sur cette cible (relecture, tour 2).
+   */
+  cible_signalee_par_moi?: boolean
 }
 
 export interface FicheVendeurConsole {

@@ -53,10 +53,33 @@ describe.skipIf(!peutTourner)('BM-03 · concurrence (vrai PostgreSQL)', () => {
     return execFileSync(c, a, { input: entree, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] })
   }
 
-  const psqlArgs = () => ['-h', socket, '-p', port, '-U', 'postgres', '-d', 'postgres', '-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1']
+  const psqlArgs = (base = 'postgres') => ['-h', socket, '-p', port, '-U', 'postgres', '-d', base, '-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1']
 
-  function psql(requete: string): string {
-    return executer('psql', psqlArgs(), requete)
+  function psql(requete: string, base = 'postgres'): string {
+    return executer('psql', psqlArgs(base), requete)
+  }
+
+  /** Un script psql lancé en arrière-plan (superutilisateur), pour tenir un verrou pendant que d'autres sessions attendent. */
+  function brut(script: string): Promise<{ ok: boolean; sortie: string }> {
+    const [c, a] = commande('psql', psqlArgs())
+    return new Promise((resolve) => {
+      const p = spawn(c, a, { stdio: ['pipe', 'pipe', 'pipe'] })
+      let sortie = ''
+      p.stdout.on('data', (d: Buffer) => (sortie += d.toString()))
+      p.stderr.on('data', (d: Buffer) => (sortie += d.toString()))
+      p.on('close', (code) => resolve({ ok: code === 0, sortie }))
+      p.stdin.end(script)
+    })
+  }
+
+  const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+  /** Fichier SQL lisible par le compte postgres (dans le dossier jetable). */
+  function fichierSql(nom: string, contenu: string): string {
+    const fichier = join(dossier, nom)
+    writeFileSync(fichier, contenu)
+    if (ROOT) execFileSync('chown', [COMPTE_PG, fichier])
+    return fichier
   }
 
   /** Une session comme celles de PostgREST : une transaction, l'identité posée en local. */
@@ -94,9 +117,7 @@ commit;
       '-o', `-k ${socket} -p ${port} -c listen_addresses=''`, 'start',
     ])
     const sources = lireSources(true)
-    const fichier = join(dossier, 'base.sql')
-    writeFileSync(fichier, [sources.shim, ...sources.migrations.map((m) => m.sql), sources.seed ?? ''].join('\n;\n'))
-    if (ROOT) execFileSync('chown', [COMPTE_PG, fichier])
+    const fichier = fichierSql('base.sql', [sources.shim, ...sources.migrations.map((m) => m.sql), sources.seed ?? ''].join('\n;\n'))
     executer('psql', [...psqlArgs(), '-f', fichier])
   }, 120_000)
 
@@ -154,6 +175,77 @@ select pg_sleep(0.4);`)
     expect(resultats.filter((r) => r.ok)).toHaveLength(1)
     expect(resultats.find((r) => !r.ok)?.sortie).toMatch(/categorie_existe/)
     expect(psql(`select count(*) from public.categories where noms ->> 'fr' = 'Bois et cuir'`).trim()).toBe('1')
+  })
+
+  it('deux créations simultanées du même nom dans deux langues : une catégorie, et categorie_existe pour l’autre', async () => {
+    const creer = (noms: Record<string, string>) =>
+      session(ADMIN, `select public.creer_categorie('${JSON.stringify({ noms })}'::jsonb) \\g /dev/null
+select pg_sleep(0.4);`)
+    const resultats = await Promise.all([
+      creer({ fr: 'Tadelakt' }),
+      creer({ fr: 'Enduit de chaux', en: 'TADELAKT' }),
+      creer({ fr: 'Chaux', es: 'Tadélakt' }),
+    ])
+    expect(resultats.filter((r) => r.ok)).toHaveLength(1)
+    for (const r of resultats.filter((x) => !x.ok)) expect(r.sortie).toMatch(/categorie_existe/)
+    expect(
+      psql(`select count(distinct c.id) from public.categories c, jsonb_each_text(c.noms) n where public.cle_nom_categorie(n.value) = 'tadelakt'`).trim(),
+    ).toBe('1')
+  })
+
+  it('deux retraits simultanés de la même cible depuis deux signalements : ni interblocage, ni double retrait', async () => {
+    const bazar = atelier('1017')
+    const signalements = psql(
+      `select id from public.signalements where cible_id = '${bazar}' and statut = 'ouvert' and auteur_id not in ('${ADMIN}', '${MODERATEUR}') order by cree_le`,
+    )
+      .trim()
+      .split('\n')
+    expect(signalements.length).toBeGreaterThanOrEqual(2)
+    // Une troisième session tient la ligne de l'atelier : les deux retraits
+    // ont chacun verrouillé leur signalement quand ils l'attendent. Avant, le
+    // premier qui la recevait balayait l'autre signalement, verrouillé par le
+    // second, qui attendait l'atelier : « deadlock detected » (40P01).
+    const tenue = brut(`begin;
+select 1 from public.vendeurs where id = '${bazar}' for update \\g /dev/null
+select pg_sleep(1.2) \\g /dev/null
+commit;
+`)
+    await attendre(300)
+    const retirer = (qui: string, id: string) =>
+      session(qui, `select public.retirer_cible_signalee('${id}', 'Retrait simultané (fictif)') \\g /dev/null`)
+    const a = retirer(ADMIN, signalements[0])
+    await attendre(150)
+    const b = retirer(MODERATEUR, signalements[1])
+    const resultats = await Promise.all([a, b])
+    expect((await tenue).ok).toBe(true)
+    for (const r of resultats) expect(r.sortie).not.toMatch(/deadlock|40P01/)
+    expect(resultats.filter((r) => r.ok)).toHaveLength(1)
+    expect(resultats.find((r) => !r.ok)?.sortie).toMatch(/signalement_deja_traite/)
+    expect(psql(`select statut from public.vendeurs where id = '${bazar}'`).trim()).toBe('suspendu')
+    expect(psql(`select count(*) from public.signalements where cible_id = '${bazar}' and statut = 'ouvert'`).trim()).toBe('0')
+    expect(psql(`select count(*) from public.journal where action = 'vendeur.suspendu' and cible_id = '${bazar}'`).trim()).toBe('1')
+  })
+
+  it('dans une base en locale « C », les clés des noms arabes et tifinaghes et le compte des lettres restent justes', () => {
+    psql(`create database basmarket_c template template0 encoding 'UTF8' lc_collate 'C' lc_ctype 'C'`)
+    expect(psql(`select datctype from pg_database where datname = 'basmarket_c'`).trim()).toBe('C')
+    const sources = lireSources(false)
+    const fichier = fichierSql('base_c.sql', [sources.shim, ...sources.migrations.map((m) => m.sql)].join('\n;\n'))
+    executer('psql', [...psqlArgs('basmarket_c'), '-f', fichier])
+    const lire = (requete: string) => psql(requete, 'basmarket_c').trim()
+    // Avant : [[:alnum:]] ne voyait que l'ASCII, et « الخزف » n'avait pas de clé.
+    expect(lire(`select public.cle_nom_categorie('الخزف')`)).toBe('خزف')
+    expect(lire(`select public.cle_nom_categorie('ﺍﻟﺨﺰﻑ')`)).toBe('خزف')
+    expect(lire(`select public.cle_nom_categorie('ⵜⴰⵙⵓⵜ ⵏ ⵓⵥⵟⵟⴰ')`)).toBe('ⵜⴰⵙⵓⵜ ⵏ ⵓⵥⵟⵟⴰ')
+    expect(lire(`select public.cle_nom_categorie('Céramique')`)).toBe('ceramique')
+    expect(lire(`select public.cle_nom_categorie('ÉTÉ')`)).toBe('ete')
+    expect(lire(`select public.lettres_et_chiffres('غش واضح')`)).toBe('6')
+    expect(lire(`select public.lettres_et_chiffres('ⵜⴰⵎⵙⵍⴰⵢⵜ')`)).toBe('8')
+    expect(lire(`select public.lettres_et_chiffres('Pièce abîmée')`)).toBe('11')
+    // Les blancs ne dépendent plus de la locale non plus.
+    expect(lire(`select public.texte_propre('a' || chr(8232) || 'b' || chr(160) || 'c')`)).toBe('a b c')
+    // Les noms arabes et tifinaghes se distinguent : deux catégories, pas une.
+    expect(lire(`select count(distinct public.cle_nom_categorie(x)) from unnest(array['الخزف', 'الجلد', 'ⵣⵍⵍⵉⵊ', 'ⴰⵥⵟⵟⴰ']) x`)).toBe('4')
   })
 
   it('le modérateur ne décide plus en direct dans la table, même avec une connexion à lui', async () => {

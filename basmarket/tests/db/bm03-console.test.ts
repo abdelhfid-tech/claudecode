@@ -688,12 +688,16 @@ describe('BM-03 · catégories', () => {
     await expect(admin(db, 'update public.categories set interdite = false where id = $1', [armes.id])).rejects.toThrow(
       /categorie_interdite_r6/,
     )
-    // Ses traductions, elles, se corrigent.
+    // Ses noms ne se libèrent pas (relecture, tour 2 : renommer puis recréer le
+    // nom contournait R6) ; une langue qui manque s'ajoute, une majuscule se corrige.
+    await expect(
+      rpc(db, ADMIN, 'modifier_categorie', { p_categorie_id: armes.id, p_modifs: { noms: { en: 'Weapons and arms' } } }),
+    ).rejects.toMatchObject({ code: 'categorie_interdite_r6' })
     const traduite = await rpc<Categorie>(db, ADMIN, 'modifier_categorie', {
       p_categorie_id: armes.id,
-      p_modifs: { noms: { en: 'Weapons and arms' } },
+      p_modifs: { noms: { en: 'WEAPONS', zgh: 'ⵉⵊⵏⵡⴰⵏ' } },
     })
-    expect(traduite).toMatchObject({ interdite: true, interdite_r6: true, noms: { en: 'Weapons and arms' } })
+    expect(traduite).toMatchObject({ interdite: true, interdite_r6: true, noms: { en: 'WEAPONS', zgh: 'ⵉⵊⵏⵡⴰⵏ' } })
     // Une catégorie créée dans la console n'est jamais « R6 » : elle peut être rouverte.
     const { id } = await rpc<Categorie>(db, ADMIN, 'creer_categorie', {
       p_categorie: { noms: { fr: 'Essai interdit' }, interdite: true, ouverte_particuliers: true },

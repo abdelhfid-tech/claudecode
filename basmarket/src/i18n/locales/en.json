@@ -81,7 +81,7 @@
     "vendeur_suspendu": "Your workshop is suspended: you cannot publish anything.",
     "statut_invalide": "Invalid status.",
     "motif_requis": "Give a reason.",
-    "motif_trop_court": "Reason too short: write at least 5 characters.",
+    "motif_trop_court": "Reason too short: write at least 5 letters or digits.",
     "role_sur_soi_interdit": "Nobody can change their own roles.",
     "role_invalide": "Unknown role.",
     "role_acheteur_permanent": "The buyer role cannot be removed.",
@@ -98,6 +98,7 @@
     "categorie_inconnue": "Category not found.",
     "categorie_existe": "A category already has this name.",
     "nom_categorie_invalide": "The French name is required (2 to 60 characters); other names are 60 characters at most.",
+    "nom_categorie_ecriture": "Write this name in Latin, Arabic or Tifinagh letters, with digits and simple punctuation if needed (no emoji or symbols).",
     "taux_commission_invalide": "Enter a rate between 0 and 100%, with at most two decimals.",
     "modification_invalide": "Invalid change.",
     "cible_type_invalide": "This cannot be reported.",
@@ -110,14 +111,15 @@
     "signalement_inconnu": "Report not found.",
     "signalement_deja_traite": "This report has already been handled.",
     "decision_sur_soi_interdite": "This report concerns your own workshop: another team member must handle it.",
-    "decision_sur_son_signalement_interdite": "You sent this report: another team member will decide on it.",
+    "decision_sur_son_signalement_interdite": "You sent a report about this item yourself: another team member will decide.",
     "decision_invalide": "Invalid decision.",
     "retrait_indisponible": "Removing this item is not possible yet.",
     "fonction_eteinte": "This feature is not available right now.",
-    "categorie_interdite_r6": "This category is forbidden by rule R6: it can be neither reopened nor opened to private sellers.",
+    "categorie_interdite_r6": "This category is forbidden by rule R6: it can be neither reopened, opened to private sellers, nor renamed.",
     "filtre_invalide": "Invalid log filter.",
     "texte_invalide": "This text contains characters that aren't allowed (invisible or control characters).",
     "demande_modifiee": "The seller changed their request while you were reviewing it. The record has been reloaded: read it again before deciding.",
+    "conflit_simultane": "Someone did the same thing at the same moment. Reload the page, then try again if needed.",
     "hors_connexion": "No internet connection. Check your network, then try again.",
     "trop_de_demandes": "Too many attempts in a short time. Wait a few minutes before trying again.",
     "code_expire": "This code is wrong or has expired. Check it, or ask for a new code.",
@@ -292,6 +294,7 @@
   "console": {
     "titre": "Console",
     "sans_nom": "No name",
+    "separateur_liste": ", ",
     "liste_tronquee": "Only the first {{n}} results are shown: narrow the search or the filter.",
     "retour_medina": "Back to the medina",
     "deconnexion": "Log out",
@@ -418,6 +421,7 @@
       "obligatoire": "required",
       "a_traduire": "To translate",
       "noms_aide": "A language left empty shows the French name.",
+      "noms_r6_aide": "Category forbidden by rule R6: its names don't change, so that no one can recreate the same category as an open one. You can add a missing language.",
       "regles": "Rules",
       "taux": "Commission rate",
       "taux_exemple": "On an item sold for {{prix}}, Basmarket keeps {{commission}} ({{taux}}) and the artisan receives {{artisan}}.",
@@ -476,7 +480,7 @@
         "reponse": "All reports to handle on this reply will be upheld."
       },
       "note_facultative": "Internal note (optional)",
-      "aide_retenu": "The report is founded but nothing is removed (for example: seller warned by phone). The note stays within the team.",
+      "aide_retenu": "The report is upheld but nothing is removed (for example: seller warned by phone). The note stays within the team.",
       "aide_rejete": "Nothing to blame. The note stays within the team: neither the reporter nor the seller sees it.",
       "confirmer": {
         "retirer": "Confirm removal",
@@ -667,7 +671,7 @@
       "envoyer": "Send the report",
       "envoi": "Sending…",
       "merci": "Thank you, it has been received.",
-      "suite": "The BASMA HOME team examines every report. If it is founded, the team acts: removing the item or suspending the workshop."
+      "suite": "The BASMA HOME team examines every report. If the report is justified, the team acts: removing the item or suspending the workshop."
     }
   }
 }

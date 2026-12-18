@@ -237,7 +237,7 @@ function Essai({ interrupteur: i, nom, onChange }: { interrupteur: InterrupteurC
                     <span className="min-w-0 py-1 text-sm">
                       <span className="block font-medium break-words">{nomDe(p)}</span>
                       <span className="block text-bois/75">
-                        {[p.nom_atelier, p.roles.map((r) => t(`comptes.roles.${r}`)).join(', ')].filter(Boolean).join(' · ')}
+                        {[p.nom_atelier, p.roles.map((r) => t(`comptes.roles.${r}`)).join(t('console.separateur_liste'))].filter(Boolean).join(' · ')}
                         {p.telephone_fin ? (
                           <>
                             {' · '}

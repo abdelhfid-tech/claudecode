@@ -192,11 +192,11 @@ describe('BM-03 relecture · signalements', () => {
     await u.click(within(carte).getByRole('button', { name: "Suspendre l'atelier" }))
     const confirmer = within(carte).getByRole('button', { name: 'Confirmer le retrait' })
     expect(confirmer).toHaveClass('btn-danger')
-    // Un motif de moins de 5 caractères ne passe pas, et l'écran dit pourquoi.
+    // Un motif de moins de 5 lettres ou chiffres ne passe pas, et l'écran dit pourquoi.
     const motif = within(carte).getByLabelText('Motif du retrait (obligatoire)')
     await u.type(motif, 'Non')
     expect(confirmer).toBeDisabled()
-    expect(texte(carte)).toContain('Motif trop court : écrivez au moins 5 caractères.')
+    expect(texte(carte)).toContain('Motif trop court : écrivez au moins 5 lettres ou chiffres.')
     await u.type(motif, ' conforme (fictif)')
     expect(confirmer).toBeEnabled()
   })
@@ -211,8 +211,8 @@ describe('BM-03 relecture · signalements', () => {
     })
     rendreApp(await enTantQue(MODERATEUR, base), '/console/signalements')
     const carte = (await screen.findAllByTestId('signalement')).find((c) => texte(c).includes('Signalé par le modérateur'))!
-    expect(within(carte).getByTestId('signalement-par-moi')).toHaveTextContent(
-      "Vous avez envoyé ce signalement : un autre membre de l'équipe en décidera.",
+    expect(texte(within(carte).getByTestId('signalement-par-moi'))).toBe(
+      "Vous avez vous-même envoyé un signalement sur cet élément : un autre membre de l'équipe en décidera.",
     )
     expect(within(carte).queryByRole('button', { name: 'Classer sans suite' })).not.toBeInTheDocument()
   })
@@ -250,9 +250,10 @@ describe('BM-03 relecture · textes', () => {
     verifier('console', fr.console)
     const erreursBm03 = [
       'action_journal_invalide', 'action_journal_reservee', 'categorie_existe', 'categorie_inconnue', 'categorie_interdite_r6',
-      'cible_inconnue', 'cible_type_invalide', 'decision_invalide', 'decision_sur_soi_interdite',
-      'decision_sur_son_signalement_interdite', 'details_requis', 'filtre_invalide', 'journal_inalterable',
-      'motif_signalement_invalide', 'motif_trop_court', 'nom_categorie_invalide', 'reglage_inconnu', 'retrait_indisponible',
+      'cible_inconnue', 'cible_type_invalide', 'conflit_simultane', 'decision_invalide', 'decision_sur_soi_interdite',
+      'decision_sur_son_signalement_interdite', 'demande_modifiee', 'details_requis', 'filtre_invalide', 'journal_inalterable',
+      'motif_signalement_invalide', 'motif_trop_court', 'nom_categorie_ecriture', 'nom_categorie_invalide', 'reglage_inconnu',
+      'retrait_indisponible',
       'signalement_deja_fait', 'signalement_deja_traite', 'signalement_inconnu', 'signalement_sur_soi_interdit',
       'taux_commission_invalide', 'trop_de_signalements', 'valeur_reglage_invalide',
     ] as const
@@ -268,6 +269,7 @@ describe('BM-03 relecture · textes', () => {
     expect(locale('ar')).toBe('ar-MA')
     expect(locale('zgh')).toBe('fr-MA')
     expect(formaterNombre(1000, 'fr')).toBe('1.000')
-    expect(formaterDh(100_000, 'fr')).toBe('1.000 DH')
+    // Espace insécable entre le nombre et l'unité : « DH » ne passe jamais seul à la ligne.
+    expect(formaterDh(100_000, 'fr')).toBe('1.000\u00a0DH')
   })
 })

@@ -7,7 +7,14 @@ import { Frise } from '../../components/Frise'
 import { Zellige } from '../../components/Zellige'
 import { useAction } from '../../lib/useRpc'
 import { Interrupteur } from '../interrupteurs/Interrupteurs'
-import { DETAILS_MAX, MOTIFS_PAR_CIBLE, detailsObligatoires, type CibleSignalement, type MotifSignalement } from './motifs'
+import {
+  DETAILS_MAX,
+  MOTIFS_PAR_CIBLE,
+  detailsObligatoires,
+  precisionSuffisante,
+  type CibleSignalement,
+  type MotifSignalement,
+} from './motifs'
 
 export interface BoutonSignalerProps {
   /** Ce qui est signalé : un atelier (BM-03), une pièce (BM-04), un avis ou une réponse (BM-12). */
@@ -94,6 +101,8 @@ function Fenetre({ cibleType, cibleId, libelle, onFermer }: Omit<BoutonSignalerP
   )
   const motifs: readonly MotifSignalement[] = MOTIFS_PAR_CIBLE[cibleType]
   const precisionObligatoire = detailsObligatoires(motif)
+  // « autre » : au moins une lettre ou un chiffre (« ... » n'explique rien), comme le serveur.
+  const precisionManquante = precisionObligatoire && !precisionSuffisante(details)
   // Pas de garde de type ici : TypeScript croit que showModal existe toujours.
   const natif = (d: HTMLDialogElement | null) => typeof d?.showModal === 'function'
 
@@ -122,7 +131,7 @@ function Fenetre({ cibleType, cibleId, libelle, onFermer }: Omit<BoutonSignalerP
 
   async function envoyer(e: FormEvent) {
     e.preventDefault()
-    if (!motif || (precisionObligatoire && !details.trim())) return
+    if (!motif || precisionManquante) return
     const r = await action.lancer(motif, details.trim())
     if (r !== undefined) setEnvoye(true)
   }
@@ -243,10 +252,19 @@ function Fenetre({ cibleType, cibleId, libelle, onFermer }: Omit<BoutonSignalerP
                 maxLength={DETAILS_MAX}
                 aria-describedby={idAide}
                 aria-required={precisionObligatoire}
+                aria-invalid={precisionManquante && details.trim() !== ''}
                 value={details}
-                onChange={(e) => setDetails(e.target.value)}
+                onChange={(e) => {
+                  setDetails(e.target.value)
+                  action.effacerErreur()
+                }}
               />
               <p id={idAide} className="mt-1 text-sm text-bois/75">
+                {precisionManquante && details.trim() !== '' ? (
+                  <span data-testid="precision-manquante" className="block font-medium text-brique">
+                    {t('erreurs.details_requis')}
+                  </span>
+                ) : null}
                 {t('console.signaler.confidentiel')}
               </p>
             </div>
@@ -254,7 +272,7 @@ function Fenetre({ cibleType, cibleId, libelle, onFermer }: Omit<BoutonSignalerP
             <button
               type="submit"
               className="btn-danger"
-              disabled={!motif || action.enCours || (precisionObligatoire && !details.trim())}
+              disabled={!motif || action.enCours || precisionManquante}
             >
               {action.enCours ? t('console.signaler.envoi') : t('console.signaler.envoyer')}
             </button>

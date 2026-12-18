@@ -287,7 +287,7 @@ describe('BM-03 · vendeurs', () => {
     await u.type(motif, 'ok.')
     expect(bouton).toBeDisabled()
     expect(motif).toHaveAttribute('aria-invalid', 'true')
-    expect(texte(formulaire)).toContain('Motif trop court : écrivez au moins 5 caractères.')
+    expect(texte(formulaire)).toContain('Motif trop court : écrivez au moins 5 lettres ou chiffres.')
     await u.clear(motif)
     await u.type(motif, 'Pièces en cuir synthétique (motif fictif)')
     expect(within(formulaire).getByText('Le vendeur verra ce motif dans son espace. Restez factuel et poli.')).toBeInTheDocument()

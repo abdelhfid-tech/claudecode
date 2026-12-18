@@ -22,5 +22,14 @@ export function detailsObligatoires(motif: MotifSignalement | null): boolean {
   return motif === 'autre'
 }
 
+/**
+ * Une précision compte : au moins une lettre ou un chiffre, comme le serveur
+ * (public.lettres_et_chiffres). « ... » ou des espaces seules ne disent rien.
+ */
+export function precisionSuffisante(details: string): boolean {
+  // L'allongement arabe (tatweel, U+0640) n'est pas une lettre pour le serveur.
+  return /[\p{L}\p{Nd}]/u.test(details.replace(/\u0640/g, ''))
+}
+
 /** Longueur maximale des précisions (contrainte SQL signalements.details). */
 export const DETAILS_MAX = 500

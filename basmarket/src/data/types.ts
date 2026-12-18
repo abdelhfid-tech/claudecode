@@ -82,10 +82,14 @@ export function codeErreur(message: string): string {
 /**
  * Code d'erreur d'un appel de fonction SQL. Un refus de droit de Postgres
  * (« permission denied for function … », SQLSTATE 42501) devient
- * `acces_refuse`, comme les refus levés par les fonctions elles-mêmes.
+ * `acces_refuse`, comme les refus levés par les fonctions elles-mêmes. Un
+ * interblocage (40P01) ou un conflit de sérialisation (40001) entre deux
+ * actions simultanées devient `conflit_simultane` : recharger et réessayer
+ * (BM-03, relecture : jamais « erreur inconnue » pour ce cas).
  */
 export function codeErreurSql(message: string, sqlstate?: string | null): string {
   const code = codeErreur(message)
   if (code === 'erreur_inconnue' && sqlstate === '42501') return 'acces_refuse'
+  if (code === 'erreur_inconnue' && (sqlstate === '40P01' || sqlstate === '40001')) return 'conflit_simultane'
   return code
 }

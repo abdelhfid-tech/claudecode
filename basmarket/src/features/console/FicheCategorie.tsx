@@ -85,6 +85,10 @@ function Formulaire({ categorie, tauxDefaut = 1000, creee = false, onEnregistre 
   const nomFr = noms.fr.trim()
   const nomFrValide = nomFr.length >= 2 && nomFr.length <= 60
   const verrouR6 = categorie?.interdite_r6 === true
+  // R6 : les noms existants d'une catégorie interdite ne changent pas (sinon le
+  // nom se libère et une catégorie ouverte le reprend) ; une langue qui manque s'ajoute.
+  const nomFige = (l: LangueNom) => verrouR6 && Boolean(categorie?.noms[l])
+  const idAideNoms = useId()
   const lecture = !administrateur
   const historique = useRpc<PageJournal>(
     categorie ? 'console_lister_journal' : null,
@@ -150,6 +154,8 @@ function Formulaire({ categorie, tauxDefaut = 1000, creee = false, onEnregistre 
                 lang={l}
                 className={`champ ${CHAMP_INACTIF}`}
                 maxLength={60}
+                disabled={nomFige(l)}
+                aria-describedby={idAideNoms}
                 aria-required={l === 'fr'}
                 aria-invalid={l === 'fr' && noms.fr !== '' && !nomFrValide}
                 placeholder={l === 'fr' ? '' : t('console.categories.a_traduire')}
@@ -161,7 +167,14 @@ function Formulaire({ categorie, tauxDefaut = 1000, creee = false, onEnregistre 
               />
             </div>
           ))}
-          <p className="text-sm text-bois/75">{t('console.categories.noms_aide')}</p>
+          <p id={idAideNoms} className="text-sm text-bois/75">
+            {verrouR6 ? (
+              <span data-testid="noms-r6" className="mb-1 block font-medium text-bois">
+                {t('console.categories.noms_r6_aide')}
+              </span>
+            ) : null}
+            {t('console.categories.noms_aide')}
+          </p>
         </fieldset>
 
         <fieldset disabled={lecture} className="carte grid content-start gap-5">

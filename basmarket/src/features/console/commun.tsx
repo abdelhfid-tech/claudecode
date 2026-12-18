@@ -247,7 +247,7 @@ function Resume({ ligne: l }: { ligne: LigneJournal }) {
     morceaux.push(
       noms.map((n, i) => (
         <Fragment key={i}>
-          {i > 0 ? ', ' : null}
+          {i > 0 ? t('console.separateur_liste') : null}
           <bdi>{n}</bdi>
         </Fragment>
       )),

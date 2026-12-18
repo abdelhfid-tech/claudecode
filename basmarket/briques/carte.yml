@@ -83,6 +83,7 @@ BM-03:
     - src/features/signalements/**
     - supabase/migrations/20261218000300_bm03_console.sql
     - supabase/migrations/20261218000330_bm03_relecture.sql   # relecture : droits, journal, catégories, signalements, textes
+    - supabase/migrations/20261218000340_bm03_relecture2.sql  # relecture, tour 2 : noms R6 figés, noms uniques toutes langues, invisibles, verrou par cible
     - tests/db/bm03-*.test.ts   # dont bm03-concurrence (vrai PostgreSQL, binaires par BASMARKET_PG_BIN)
     - tests/ui/bm03-*.test.{ts,tsx}
   sections:
@@ -93,7 +94,12 @@ BM-03:
   tables: [journal, reglages, categories, signalements]
   # Écriture de categories, reglages et des décisions de signalements : par les fonctions seulement (même l'administrateur).
   # reglages se lit colonne par colonne : une colonne publique ajoutée par une autre brique demande son grant select (colonne).
-  # categories : un nom unique par langue (index categories_nom_<langue>_unique sur cle_nom_categorie).
+  # categories : un nom unique toutes langues confondues (verifier_noms_categorie, sous le verrou basmarket.categories),
+  #   plus les index categories_nom_<langue>_unique sur cle_nom_categorie ; noms en lettres latines, arabes ou tifinaghes (NFKC).
+  # categories R6 (interdite_r6) : leurs noms ne changent plus depuis l'application (déclencheur) ; une langue manquante s'ajoute.
+  # signalements : qui a un signalement ouvert sur une cible ne décide d'aucun de ses signalements ; le déclencheur refuse
+  #   toute décision prise par l'auteur ; décisions et retraits sous un verrou par cible (verrouiller_cible, interne).
+  # Sur texte_propre de BM-02 : remplacée (même signature) par 000340, liste des invisibles complétée, blancs explicites.
   # Sur la table interrupteurs de BM-01 : le déclencheur interrupteurs_journaliser (chaque bascule, essai ou description au journal).
   interrupteurs: [signaler]
   contrat:
@@ -103,7 +109,9 @@ BM-03:
       - journaliser                # (action, cible_type, cible_id, cible_libelle, details) : équipe seulement, au nom de la personne connectée ; refuse les actions réservées à la console (action_journal_reservee) ; details 8 Ko au plus ; cible_id en [A-Za-z0-9_.:-]
       - action_journal_reservee    # compare après « . » → « _ » ; BM-30 la remplace (même signature) pour lire actions_journal_reservees et garde cette comparaison
       - texte_propre_multiligne    # comme texte_propre (BM-02), en gardant les retours à la ligne (précisions d'un signalement)
-      - motif_montre_au_vendeur    # motif de suspension ou de retrait : texte_propre, 5 à 500 caractères (motif_requis, motif_trop_court, texte_trop_long)
+      - motif_montre_au_vendeur    # motif de suspension ou de retrait : texte_propre, au moins 5 lettres ou chiffres, 500 caractères au plus (motif_requis, motif_trop_court, texte_trop_long)
+      - lettres_et_chiffres        # (texte) nombre de lettres et de chiffres, sans signes combinants ni tatweel ; latin, arabe, tifinagh quelle que soit la locale
+      - cle_nom_categorie          # clé de comparaison d'un nom (NFKD, casse, accents, tachkil, article « ال », invisibles) ; interne : EXECUTE fermé
       - lire_reglage               # valeur jsonb d'un réglage (lisible par tous)
       - reglage_entier             # valeur entière d'un réglage ; une brique ajoute ses réglages par sa migration (insert dans reglages)
       - lister_categories          # catégories ouvertes (et interdites sur demande), noms dans les 5 langues

@@ -12,7 +12,8 @@ export function formaterDh(centimes: number, langue = 'fr'): string {
     minimumFractionDigits: entier ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(dh)
-  return langue === 'ar' ? `${nombre} د.م.` : `${nombre} DH`
+  // Espace insécable : le montant et son unité ne se séparent jamais en fin de ligne.
+  return langue === 'ar' ? `${nombre}\u00a0د.م.` : `${nombre}\u00a0DH`
 }
 
 /**
