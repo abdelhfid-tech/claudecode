@@ -23,7 +23,7 @@ function messageVoyage(v, list) {
   const l = ["Je voyage " + routeTxt(v) + " le " + fdate(v.date, true) + (v.remise.length ? " (remise possible aussi à " + v.remise.join(", ") + ")" : "") + ".",
     "Je peux rapporter des objets neufs, achetés en magasin et déclarés à la douane, contre une récompense."];
   if (list.length) { l.push("", "Par exemple :"); for (const { i, x } of list.slice(0, 5)) l.push("– " + i.titre + " : environ " + money(x.c.totalB[1], x.c.curB) + " tout compris, au lieu de " + money(i.prixVers, x.c.curB) + " " + PAYS[i.vers].en + "."); }
-  l.push("", ST.cfg.lien ? "Faites votre demande sur Rihla : " + lienVers("demandes") : "Faites votre demande sur Rihla.");
+  l.push("", ST.cfg.lien ? "Faites votre demande sur Rihla : " + lienVers("voyage-" + jeton(v.id)) : "Faites votre demande sur Rihla.");
   return l.join("\n");
 }
 function openPartage(vid) {
@@ -32,7 +32,7 @@ function openPartage(vid) {
     const w = BY.v.get(vid); if (!w) return null;
     return h("div", {},
       h("p", { class: "mute", style: "margin-bottom:12px" }, "Envoyez ce message à vos proches et à vos groupes. Ils font leur demande dans Rihla, avec le prix complet affiché, et vous choisissez celles qui vous arrangent."),
-      partageBloc(messageVoyage(w, ideesTrajet(w)), "pv", lienVers("demandes")),
+      partageBloc(messageVoyage(w, ideesTrajet(w)), "pv", lienVers("voyage-" + jeton(w.id))),
       lienManquant());
   }, true);
 }

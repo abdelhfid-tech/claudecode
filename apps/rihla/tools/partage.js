@@ -17,7 +17,7 @@ const seed = {
   const href = (p, name) => p.locator("#sheet a", { hasText: name }).first().getAttribute("href");
 
   await step("Sans lien réglé : l’administration est prévenue, le message reste utilisable", async () => {
-    const adm = await H.open(ADM, { hash: "#demandes" }); await adm.waitForTimeout(800);
+    const adm = await H.open(ADM, { hash: "#forum" }); await adm.waitForTimeout(800);
     await adm.getByRole("button", { name: "Partager le forum" }).click(); await adm.waitForSelector("#sheet[open]");
     const t = await adm.locator("#sheet").innerText();
     ok(/Lien de Rihla manquant/.test(t), t.slice(0, 300));
@@ -50,10 +50,10 @@ const seed = {
     ok(/n’est plus en ligne/.test(await kar.locator("body").innerText()), "pas de message");
   });
   await step("Partager le forum : chiffres du moment et lien vers les demandes", async () => {
-    const sam = await H.open(SAM, { hash: "#demandes" }); await sam.waitForTimeout(800);
+    const sam = await H.open(SAM, { hash: "#forum" }); await sam.waitForTimeout(800);
     await sam.getByRole("button", { name: "Partager le forum" }).click(); await sam.waitForSelector("#sheet[open]");
     const t = await sam.inputValue("#pf-msg");
-    ok(/2\u00a0demandes ouvertes et 1\u00a0voyage à venir/.test(t) && t.includes(LIEN + "#demandes"), t);
+    ok(/2\u00a0demandes ouvertes et 1\u00a0voyage à venir/.test(t) && t.includes(LIEN + "#forum"), t);
     await sam.keyboard.press("Escape"); await sam.waitForTimeout(300);
     await sam.evaluate(() => openDemande("d_parfum1")); await sam.waitForTimeout(400);
     ok(await sam.getByRole("button", { name: "Partager pour trouver un voyageur" }).count() === 1, "bouton de la demandeuse absent");

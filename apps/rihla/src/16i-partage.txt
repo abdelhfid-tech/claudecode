@@ -2,14 +2,17 @@
 /* Une ancre « #demande-<jeton> » ouvre la demande ; le jeton est l’identifiant, les « _ » devenus « - ». */
 const jeton = id => String(id).replace(/_/g, "-");
 const lienVers = ancre => ST.cfg.lien ? ST.cfg.lien.replace(/#.*$/, "") + "#" + ancre : "";
-const LIEN = { d: "" };
+const LIEN = { d: "", v: "" };
 function lireAncre() {
-  const a = location.hash.slice(1), m = /^demande-([A-Za-z0-9-]{1,80})$/.exec(a);
+  const a = location.hash.slice(1), m = /^demande-([A-Za-z0-9-]{1,80})$/.exec(a), w = /^voyage-([A-Za-z0-9-]{1,80})$/.exec(a);
   if (m) { LIEN.d = m[1]; return "demandes"; }
+  if (w) { LIEN.v = w[1]; return "forum"; }
   return VIEWS[a] ? a : "";
 }
 function suivreLien() {
-  if (!LIEN.d || ST.db !== "ok") return;
+  if (ST.db !== "ok") return;
+  if (LIEN.v && ST.vok) { const j = LIEN.v; LIEN.v = ""; montrerVoyage(j); }
+  if (!LIEN.d) return;
   const d = D.find(x => jeton(x.id) === LIEN.d);
   LIEN.d = "";
   if (d) openDemande(d.id); else toast("Cette annonce n’est plus en ligne.", true);
@@ -22,7 +25,7 @@ function messageDemande(d) {
     "", u ? "Voir la demande et proposer de l’apporter sur Rihla : " + u : "Voir la demande sur Rihla."].join("\n");
 }
 function messageForum() {
-  const t = today(), n = D.filter(d => etat(d).k === "ouverte").length, nv = V.filter(v => v.statut === "actif" && v.date >= t).length, u = lienVers("demandes");
+  const t = today(), n = D.filter(d => etat(d).k === "ouverte").length, nv = V.filter(v => v.statut === "actif" && v.date >= t).length, u = lienVers("forum");
   return ["Rihla, le forum des voyageurs entre la France et le Maroc : on y demande un objet neuf acheté de l’autre côté, un voyageur le rapporte contre une récompense, déclaré à la douane.",
     n || nv ? "En ce moment : " + plur(n, "demande ouverte", "demandes ouvertes") + " et " + plur(nv, "voyage à venir", "voyages à venir") + "." : "",
     u ? "Voir les annonces : " + u : ""].filter(Boolean).join("\n");
@@ -38,5 +41,5 @@ function openPartageDem(id) {
 }
 function openPartageForum() {
   openSheet("Partager le forum", () => h("div", {}, h("p", { class: "mute", style: "margin-bottom:12px" }, "Faites connaître Rihla dans vos groupes et sur vos réseaux. " + accesTxt),
-    partageBloc(messageForum(), "pf", lienVers("demandes")), lienManquant()), true);
+    partageBloc(messageForum(), "pf", lienVers("forum")), lienManquant()), true);
 }

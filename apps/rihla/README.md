@@ -22,7 +22,8 @@ Application mobile (une page HTML publiée comme artefact sur claude.ai) qui met
   - Chaque taux cite sa source. Les montants sont des estimations : seule la douane fixe le montant dû.
 - **Questions avant le choix.** Chaque voyageur qui a proposé peut écrire à la personne qui demande, et inversement, dans un fil chiffré. Les autres voyageurs ne lisent pas ce fil. Avant le choix, les numéros et contacts sont refusés. Après le choix, seul le fil du voyageur choisi continue.
 - **Alertes par ville.** Chacun suit jusqu’à dix villes. Les nouvelles demandes et les nouveaux voyages qui y passent s’affichent en haut de « Moi », avec une pastille. La liste est privée (`data/users/<id>/abos`) : ni les membres ni l’administration ne la lisent. Une page claude.ai ne peut pas envoyer de notification sur le téléphone : l’alerte se voit à l’ouverture de Rihla.
-- **Forum partageable.** Les onglets « Demandes » et « Voyages » forment le forum. « Partager le forum » et « Partager cette demande » préparent un message (objet, ville, date, récompense) et un lien direct : `#demande-<identifiant>` ouvre la demande. Envoi par WhatsApp, Facebook, X ou Telegram, ou copie pour Instagram et TikTok. Le lien vient du réglage « lien de partage » de l’administration, jamais du code. Seules les personnes qui ont accès à l’artefact sur claude.ai peuvent l’ouvrir.
+- **Forum.** Un onglet « Forum » réunit dans un seul fil toutes les demandes ouvertes et tous les voyages à venir, les plus récents en premier. Chaque annonce y paraît dès sa publication. Filtres par type, sens du trajet et ville ; « Suivre » une ville depuis le forum (la nouveauté s’affiche alors en haut de « Moi », marquée « Nouveau ») ; 30 annonces à la fois.
+- **Partage.** « Partager le forum », « Partager cette demande » et « Partager » sur un voyage préparent un message et un lien direct : `#demande-<identifiant>` ouvre la demande, `#voyage-<identifiant>` ouvre le forum sur ce voyage. Envoi par WhatsApp, Facebook, X ou Telegram, ou copie pour Instagram et TikTok. Le lien vient du réglage « lien de partage » de l’administration, jamais du code. Seules les personnes qui ont accès à l’artefact sur claude.ai peuvent l’ouvrir.
 - **Dossier de l’échange, étape par étape.** L’application demande et date chaque précaution :
   1. appel vidéo depuis le magasin, avant de payer ;
   2. ouverture de l’emballage devant le vendeur (un produit scellé se vérifie sans l’ouvrir) ;
@@ -71,6 +72,7 @@ node dossier.js    # dossier d’achat étape par étape, facture, valise, assur
 node messages.js   # questions avant le choix : fil chiffré par voyageur, numéros refusés, fil fermé aux autres
 node alertes.js    # villes suivies : liste privée, nouveautés, « vu », effacement
 node partage.js    # lien direct vers une demande, annonce disparue, message et liens WhatsApp, Facebook, X, Telegram
+node forum.js      # fil unique, ordre, filtres, suivre une ville, nouveauté en tête, lien vers un voyage, pagination, onglets à 360 px
 ```
 
 `rep.py` fait des remplacements exacts dans les morceaux. `a2m_*.py` relèvent les droits de douane publics sur Access2Markets (Commission européenne).

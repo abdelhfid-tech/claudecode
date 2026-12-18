@@ -1,0 +1,132 @@
+/* ---------- forum : un seul fil, du plus récent au plus ancien, de tout ce qui est publié ---------- */
+/* Chaque demande ouverte et chaque voyage à venir y paraît dès sa publication ; on filtre par type, sens et ville, on suit une ville, on partage. */
+const FO_PAS = 30;
+const FO = (() => { const x = LS.get("fo", {}) || {};
+  return { type: ["d", "v"].includes(x.type) ? x.type : "tout", sens: ["vers", "depuis", "int"].includes(x.sens) ? x.sens : "tout", ville: typeof x.ville === "string" ? x.ville.slice(0, 50) : "", n: FO_PAS, hl: "" }; })();
+function setFo(k, v) { FO[k] = v; FO.n = FO_PAS; LS.set("fo", { type: FO.type, sens: FO.sens, ville: FO.ville }); if (ST.tab === "forum") VIEWS.forum.update(); }
+/* villes d’une annonce, avec le pays de chacune : « MA|Fès » */
+function villesPost(n) {
+  const x = n.x, out = [];
+  if (n.type === "d") { if (x.villeVers) out.push([x.vers, x.villeVers]); if (!x.partout && x.villeDe) out.push([x.de, x.villeDe]); }
+  else { if (x.villeDe) out.push([x.de, x.villeDe]); if (x.villeVers) out.push([x.vers, x.villeVers]); for (const r of x.remise) out.push([x.vers, r]); }
+  return out;
+}
+const foCle = (p, v) => p + "|" + v;
+const foVille = () => { const i = FO.ville.indexOf("|"); return i > 0 ? { p: FO.ville.slice(0, i), v: FO.ville.slice(i + 1) } : null; };
+function filForum(sansVille) {
+  const t = today(), out = [];
+  if (FO.type !== "v") for (const d of D) if (etat(d).k === "ouverte") out.push({ type: "d", x: d, t: d.cree });
+  if (FO.type !== "d") for (const v of V) if (v.statut === "actif" && v.date >= t) out.push({ type: "v", x: v, t: v.cree });
+  let L = FO.sens === "tout" ? out : out.filter(n => filtreSens(FO.sens, "")(n.x));
+  const fv = !sansVille && foVille();
+  if (fv) L = L.filter(n => villesPost(n).some(([p, v]) => p === fv.p && villeEq(v, fv.v)));
+  return L.sort((a, b) => b.t - a.t);
+}
+function messageVoyageForum(v) {
+  return ["Un voyageur part " + routeTxt(v) + " le " + fdate(v.date, true) + ", avec " + kg(v.kg) + " libres" + (v.remise.length ? " (remise possible aussi à " + v.remise.join(", ") + ")" : "") + ".",
+    "Besoin d’un objet neuf " + PAYS[v.de].en + " ? Il peut l’acheter en magasin, le déclarer à la douane et vous le remettre contre une récompense.",
+    "", ST.cfg.lien ? "Lui demander un objet sur Rihla : " + lienVers("voyage-" + jeton(v.id)) : "Lui demander un objet sur Rihla."].join("\n");
+}
+function openPartageVoyage(vid) {
+  const v = BY.v.get(vid); if (!v) return;
+  if (isMine(v)) return openPartage(vid);
+  openSheet("Partager ce voyage", () => {
+    const w = BY.v.get(vid); if (!w) return null;
+    return h("div", {}, h("p", { class: "mute", style: "margin-bottom:12px" }, "Faites-le connaître à ceux qui ont besoin d’un objet de " + (w.villeDe || PAYS[w.de].nom) + " : le lien ouvre ce voyage dans le forum. " + accesTxt),
+      partageBloc(messageVoyageForum(w), "pw", lienVers("voyage-" + jeton(w.id))), lienManquant());
+  }, true);
+}
+function postForum(n, nv) {
+  const x = n.x, dem = n.type === "d", mine = isMine(x);
+  const action = dem ? h("button", { type: "button", class: "btn", onclick: () => openDemande(x.id) }, mine ? "Voir ma demande" : "Voir la demande")
+    : mine ? h("button", { type: "button", class: "btn", onclick: () => go("voyages") }, "Voir mon voyage")
+    : fabVisible() ? h("button", { type: "button", class: "btn", onclick: () => openNewDemande({ de: x.de, vers: x.vers, villeDe: x.villeDe, partout: false, villeVers: x.villeVers, avant: addDays(x.date, 3) }) }, "Lui demander un objet") : null;
+  return h("article", { class: "card post" + (FO.hl === n.type + x.id ? " hl" : ""), id: "p-" + n.type + "-" + jeton(x.id) },
+    h("div", { class: "r1" }, h("span", { class: "pbd" }, h("span", { class: "bd " + (dem ? "gold" : "brand") }, dem ? "Demande" : "Voyage"), nv ? h("span", { class: "bd ok" }, "Nouveau") : null, betaBadge(x)),
+      h("span", { class: "small" }, who(x.uid), " · " + quand(n.t))),
+    h("h3", {}, dem ? x.titre + (x.qte > 1 ? " ×" + x.qte : "") : routeTxt(x) + ", le " + fdate(x.date)),
+    h("p", { class: "small mute" }, dem ? routeTxt(x) + (x.avant ? " · avant le " + fdate(x.avant) : "") + " · récompense " + money(x.rec, PAYS[x.de].dev) + " · " + kg(x.kg)
+      : kg(x.kg) + " libres" + (x.remise.length ? " · remise aussi à " + x.remise.join(", ") : "") + (x.note ? " · " + x.note : "")),
+    h("div", { class: "btns" }, action,
+      h("button", { type: "button", class: "btn ghost", onclick: () => dem ? openPartageDem(x.id) : openPartageVoyage(x.id) }, ico("share"), "Partager")));
+}
+function foSuivre(el) {
+  const fv = foVille();
+  const sig = JSON.stringify([FO.ville, ABO.villes, ABO.ok, ST.me.id, !!db]);
+  if (el._sig === sig) return;
+  el._sig = sig;
+  if (!fv || !ST.me.id || !db) return setBody(el, !fv && ST.me.id && db && ABO.ok && !ABO.villes.length ? h("p", { class: "small mute" }, "Choisissez une ville pour la suivre : ce qui y passe s’affichera en haut de Moi, avec une pastille.") : null);
+  if (aboVille(fv.p, fv.v)) return setBody(el, h("p", { class: "small" }, h("span", { class: "ok-t" }, "Vous suivez " + fv.v + "."), " ",
+    h("button", { type: "button", class: "lk", onclick: () => majAbos(cur => ({ villes: cur.villes.filter(b => !(b.p === fv.p && villeEq(b.v, fv.v))) }), "Vous ne suivez plus " + fv.v) }, "Ne plus suivre")));
+  setBody(el, h("button", { type: "button", class: "btn", onclick: () => {
+    if (ABO.villes.length >= ABO_MAX) return toast("Dix villes au plus : retirez-en une dans Moi d’abord.", true);
+    majAbos(cur => ({ villes: [...cur.villes.filter(b => !(b.p === fv.p && villeEq(b.v, fv.v))), { p: fv.p, v: fv.v }].slice(0, ABO_MAX) }), "Vous suivez " + fv.v);
+  } }, ico("plus"), "Suivre " + fv.v));
+}
+function foVilles() {
+  const sel = $("#fo-ville"); if (!sel || document.activeElement === sel) return;
+  const vs = new Map();
+  for (const n of filForum(true)) for (const [p, v] of villesPost(n)) { const k = foCle(p, canonVille(p, v) || v); if (![...vs.keys()].some(c => c.split("|")[0] === p && villeEq(c.split("|")[1], v))) vs.set(k, v); }
+  const fv = foVille();
+  if (fv && ![...vs.keys()].some(c => c.split("|")[0] === fv.p && villeEq(c.split("|")[1], fv.v))) vs.set(FO.ville, fv.v);
+  const L = [...vs].sort((a, b) => a[1].localeCompare(b[1], "fr"));
+  const k = L.map(e => e[0]).join("¦") + "#" + FO.ville;
+  if (sel._k === k) return;
+  sel._k = k;
+  sel.replaceChildren(h("option", { value: "", selected: !FO.ville }, "Toutes les villes"),
+    ...L.map(([c, v]) => { const p = c.split("|")[0]; return h("option", { value: c, selected: c === FO.ville }, v + (p === "MA" || p === "FR" ? "" : " (" + PAYS[p].nom + ")")); }));
+}
+VIEWS.forum = {
+  build(m) {
+    const chips = (k, list, label) => h("div", { class: "chips", role: "group", "aria-label": label }, list.map(([v, l]) =>
+      h("button", { type: "button", class: "chip", "data-fo": k, "data-v": v, "aria-pressed": String(FO[k] === v), onclick: () => { for (const b of document.querySelectorAll("[data-fo=" + k + "]")) b.setAttribute("aria-pressed", String(b.dataset.v === v)); setFo(k, v); } }, l)));
+    add(m,
+      h("section", { class: "wrap top" },
+        h("div", { class: "lh" }, h("h1", {}, "Forum"), h("button", { type: "button", class: "btn", onclick: () => openPartageForum() }, ico("share"), "Partager le forum")),
+        h("p", { class: "lead" }, "Toutes les demandes et tous les voyages publiés sur Rihla, les plus récents en premier."),
+        fabVisible() ? h("div", { class: "btns", style: "margin-bottom:16px" },
+          h("button", { type: "button", class: "btn pri", "data-cta": "", onclick: () => openNewDemande() }, "Faire une demande"),
+          h("button", { type: "button", class: "btn", "data-cta": "", onclick: () => openTrip() }, "Annoncer un voyage")) : null),
+      h("section", { class: "wrap" },
+        chips("type", [["tout", "Tout"], ["d", "Demandes"], ["v", "Voyages"]], "Type d’annonce"),
+        h("div", { class: "fsel" },
+          h("label", {}, h("span", { class: "vh" }, "Sens du trajet"), h("select", { id: "fo-sens", onchange: ev => setFo("sens", ev.target.value) },
+            [["tout", "Tous les sens"], ["vers", "Vers le Maroc"], ["depuis", "Depuis le Maroc"], ["int", "Au Maroc"]].map(([v, l]) => h("option", { value: v, selected: FO.sens === v }, l)))),
+          h("label", {}, h("span", { class: "vh" }, "Ville"), h("select", { id: "fo-ville", onchange: ev => setFo("ville", ev.target.value) }, h("option", { value: "" }, "Toutes les villes")))),
+        h("div", { id: "fo-suivre", style: "margin-bottom:12px" }),
+        h("p", { id: "fo-n", class: "small mute", style: "margin-bottom:10px" }),
+        h("div", { id: "fo-l", class: "list" }),
+        h("div", { id: "fo-plus", class: "btns" })));
+  },
+  update() {
+    foVilles(); foSuivre($("#fo-suivre"));
+    const all = filForum(), L = all.slice(0, FO.n), box = $("#fo-l");
+    const nd = all.filter(n => n.type === "d").length, nv = all.length - nd;
+    $("#fo-n").textContent = all.length ? plur(all.length, "annonce", "annonces") + (FO.type === "tout" ? " : " + plur(nd, "demande", "demandes") + ", " + plur(nv, "voyage", "voyages") : "") : "";
+    if (!all.length) {
+      setBody($("#fo-plus"));
+      const ls = loadingState();
+      if (ls && ST.db !== "ok") return setBody(box, ls);
+      const filtre = FO.type !== "tout" || FO.sens !== "tout" || FO.ville;
+      return setBody(box, filtre ? h("div", { class: "card" }, h("p", { class: "mute" }, "Aucune annonce pour ces filtres."),
+          h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: () => { FO.type = FO.sens = "tout"; FO.ville = ""; setFo("n", FO_PAS); go("forum", true); } }, "Tout afficher")))
+        : emptyState("Le forum est vide pour l’instant", "Publiez la première demande ou le premier voyage : chaque annonce s’affiche ici dès sa publication.",
+          fabVisible() ? h("div", { class: "btns" }, h("button", { type: "button", class: "btn pri", "data-cta": "", onclick: () => openNewDemande() }, "Faire une demande")) : null));
+    }
+    const nvs = new Set(nouveautes().map(n => n.type + n.x.id));
+    if (box.firstElementChild && !box.firstElementChild.matches("article")) box.replaceChildren();
+    patch(box, L, n => n.type + n.x.id, n => JSON.stringify([n.x, nvs.has(n.type + n.x.id), FO.hl === n.type + n.x.id, ST.me.id, fabVisible(), ST.cfg.lien]), n => postForum(n, nvs.has(n.type + n.x.id)));
+    const reste = all.length - L.length;
+    setBody($("#fo-plus"), reste > 0 ? h("button", { type: "button", class: "btn", onclick: () => { FO.n += FO_PAS; VIEWS.forum.update(); } }, "Voir " + plur(Math.min(reste, FO_PAS), "annonce de plus", "annonces de plus")) : null);
+  },
+};
+/* lien « #voyage-<jeton> » : ouvre le forum sur ce voyage */
+function montrerVoyage(j) {
+  const v = V.find(x => jeton(x.id) === j);
+  if (!v || v.statut !== "actif" || v.date < today()) return toast("Ce voyage n’est plus en ligne.", true);
+  FO.type = "tout"; FO.sens = "tout"; FO.ville = ""; FO.hl = "v" + v.id;
+  const i = filForum().findIndex(n => n.type === "v" && n.x.id === v.id);
+  FO.n = Math.max(FO_PAS, i + 1);
+  if (ST.tab !== "forum") go("forum"); else go("forum", true);
+  requestAnimationFrame(() => { const el = document.getElementById("p-v-" + jeton(v.id)); if (el) el.scrollIntoView({ block: "center" }); });
+}

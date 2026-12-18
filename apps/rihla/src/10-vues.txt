@@ -34,7 +34,7 @@ VIEWS.demandes = {
       h("section", { class: "wrap", id: "focus" }),
       h("section", { class: "wrap", id: "idees" }),
       h("section", { class: "wrap" },
-        h("div", { class: "lh" }, h("h2", {}, "Demandes ouvertes", h("span", { class: "mute small", id: "l-n", style: "margin-left:8px;font-weight:400" })), h("button", { type: "button", class: "btn", onclick: () => openPartageForum() }, ico("share"), "Partager le forum")),
+        h("div", { class: "lh" }, h("h2", {}, "Demandes ouvertes", h("span", { class: "mute small", id: "l-n", style: "margin-left:8px;font-weight:400" })), h("button", { type: "button", class: "btn", onclick: () => go("forum") }, ico("forum"), "Voir le forum")),
         h("div", { class: "chips", role: "group", "aria-label": "Sens du trajet" }, [["tout", "Tout"], ["vers", "Vers le Maroc"], ["depuis", "Depuis le Maroc"], ["int", "Au Maroc"]].map(([k, l]) =>
           h("button", { type: "button", class: "chip", "data-sens": k, "aria-pressed": String(ST.f.sens === k), onclick: () => { for (const b of document.querySelectorAll("[data-sens]")) b.setAttribute("aria-pressed", String(b.dataset.sens === k)); setF("sens", k); } }, l))),
         h("div", { class: "fsel" },

@@ -10,6 +10,7 @@ function startDb() {
     const m = new Map();
     for (const d of s.docs) { const v = d.data(); const its = v && Array.isArray(v.items) ? v.items.slice(0, MAXI).map(clean).filter(Boolean) : []; if (ouid(d.id)) m.set(d.id, its); }
     DATA[col] = m;
+    if (col === "voyages" && !s.metadata.fromCache) ST.vok = true;
     if (col === "demandes") { if (!s.metadata.fromCache) { clearTimeout(slow); ST.db = "ok"; } else if (ST.db === "attente") ST.db = "cache"; }
     changed();
   }, fail);
