@@ -81,7 +81,31 @@
     "langue_invalide": "Idioma desconocido.",
     "statut_sur_soi_interdit": "Nadie puede cambiar el estado de su propio taller. Debe hacerlo otro miembro del equipo.",
     "role_gere_par_statut": "El rol de vendedor sigue el estado del taller: verifica o suspende el taller en su lugar.",
-    "fonction_eteinte": "Esta función no está disponible por ahora."
+    "journal_inalterable": "El registro no se puede modificar ni borrar.",
+    "action_journal_invalide": "Acción de registro no válida.",
+    "action_journal_reservee": "Solo la propia consola puede inscribir esta acción en el registro.",
+    "valeur_reglage_invalide": "Este valor no está permitido para este ajuste.",
+    "reglage_inconnu": "Ajuste desconocido.",
+    "categorie_inconnue": "Categoría no encontrada.",
+    "categorie_existe": "Ya existe una categoría con este nombre.",
+    "nom_categorie_invalide": "El nombre en francés es obligatorio (de 2 a 60 caracteres); los demás, 60 caracteres como máximo.",
+    "taux_commission_invalide": "Indica una tasa entre 0 y 100 %, con dos decimales como máximo.",
+    "modification_invalide": "Modificación no válida.",
+    "cible_type_invalide": "Esto no se puede denunciar.",
+    "cible_inconnue": "Elemento no encontrado.",
+    "motif_signalement_invalide": "Elige un motivo.",
+    "details_requis": "Precisa el problema.",
+    "signalement_deja_fait": "Ya denunciaste este elemento: el equipo se ocupa.",
+    "signalement_sur_soi_interdit": "No puedes denunciar tu propio taller ni lo que has publicado.",
+    "trop_de_signalements": "Has enviado muchas denuncias hoy. Vuelve a intentarlo mañana.",
+    "signalement_inconnu": "Denuncia no encontrada.",
+    "signalement_deja_traite": "Esta denuncia ya fue tratada.",
+    "decision_sur_soi_interdite": "Esta denuncia afecta a tu propio taller: debe tratarla otro miembro del equipo.",
+    "decision_invalide": "Decisión no válida.",
+    "retrait_indisponible": "Todavía no es posible retirar este elemento.",
+    "fonction_eteinte": "Esta función no está disponible por ahora.",
+    "categorie_interdite_r6": "Esta categoría está prohibida por la regla R6: no puede reabrirse ni abrirse a particulares.",
+    "filtre_invalide": "Filtro del registro no válido."
   },
   "actions": {
     "reessayer": "Reintentar",
@@ -240,6 +264,384 @@
       "etape_publier": "Puedes publicar tus piezas",
       "modifier": "Modificar mi solicitud",
       "changement_equipe": "Para modificar tu taller, contacta con el equipo BASMA HOME."
+    }
+  },
+  "console": {
+    "titre": "Consola",
+    "sans_nom": "Sin nombre",
+    "retour_medina": "Volver a la medina",
+    "deconnexion": "Cerrar sesión",
+    "aller_au_contenu": "Ir al contenido",
+    "hors_ligne": "Estás sin conexión: la consola necesita la red para mostrar y guardar.",
+    "nav": {
+      "titre": "Menú de la consola",
+      "tableau": "Inicio",
+      "vendeurs": "Vendedores",
+      "signalements": "Denuncias",
+      "categories": "Categorías",
+      "interrupteurs": "Interruptores",
+      "journal": "Registro",
+      "reglages": "Ajustes",
+      "a_traiter": "pendientes: {{n}}"
+    },
+    "refus": {
+      "titre": "Acceso reservado al equipo",
+      "texte": "La consola está reservada a los administradores y moderadores de BASMA HOME. Tu cuenta no tiene acceso."
+    },
+    "connexion_eteinte": {
+      "titre": "El inicio de sesión está apagado",
+      "texte": "El interruptor «Inicio de sesión» está apagado: nadie puede iniciar sesión, tampoco el equipo. Para entrar en la consola, el administrador lo vuelve a encender en Supabase (tabla «interrupteurs», fila «connexion») y recarga esta página.",
+      "recharger": "Recargar la página"
+    },
+    "tableau": {
+      "titre": "Marhba {{prenom}}",
+      "titre_sans_nom": "Marhba",
+      "sous_titre": "Lo que espera al equipo hoy.",
+      "a_traiter": "Pendiente",
+      "vendeurs_a_verifier": "Talleres por verificar",
+      "plus_ancienne_demande": "Solicitud más antigua: {{quand}}",
+      "aucune_demande": "Ninguna solicitud pendiente.",
+      "signalements_ouverts": "Denuncias por tratar",
+      "plus_ancien_signalement": "La más antigua: {{quand}}",
+      "aucun_signalement": "Ninguna denuncia por tratar.",
+      "la_place": "El mercado en cifras",
+      "ateliers_verifies": "Talleres verificados",
+      "ateliers_suspendus": "Talleres suspendidos",
+      "categories_ouvertes": "Categorías abiertas (prohibidas: {{interdites}})",
+      "interrupteurs_allumes": "Interruptores encendidos",
+      "dernieres_actions": "Últimas acciones del equipo",
+      "tout_le_journal": "Todo el registro",
+      "journal_vide": "Todavía no hay acciones del equipo."
+    },
+    "vendeurs": {
+      "titre": "Vendedores",
+      "sous_titre": "Verifica cada taller antes de que venda. Las solicitudes pendientes van primero, la más antigua delante.",
+      "filtrer": "Filtrar por estado",
+      "filtres": {
+        "tous": "Todos",
+        "en_attente": "Por verificar",
+        "verifie": "Verificados",
+        "suspendu": "Suspendidos"
+      },
+      "rechercher": "Buscar",
+      "rechercher_exemple": "Taller, oficio, zoco, nombre o teléfono",
+      "resultats": "Talleres mostrados: {{n}}",
+      "vide": "Ningún taller aquí.",
+      "aucun_resultat": "Ningún taller coincide con «{{q}}».",
+      "signalements_ouverts": "Denuncias por tratar: {{n}}",
+      "demande": "solicitud recibida {{quand}}",
+      "statut_depuis": "estado cambiado {{quand}}"
+    },
+    "fiche": {
+      "introuvable": "Taller no encontrado",
+      "decision_titre": "Tu decisión",
+      "decision_aide": "Comprueba el taller (en persona o por teléfono) antes de hacerlo visible.",
+      "changer_statut": "Cambiar el estado",
+      "nouveau_statut": "Nuevo estado",
+      "vers": {
+        "verifie": "Verificado",
+        "suspendu": "Suspendido",
+        "en_attente": "Pendiente"
+      },
+      "motif_obligatoire": "Motivo de la suspensión (obligatorio)",
+      "motif_exemple": "P. ej.: piezas que no corresponden a su descripción",
+      "motif_visible": "El vendedor verá este motivo en su espacio. Sé objetivo y cortés.",
+      "note_facultative": "Nota (opcional)",
+      "note_exemple": "P. ej.: taller visitado en el zoco Seffarine",
+      "note_aide": "Se guarda en la ficha del taller y en el registro. Cíñete a los hechos: como cualquier dato que le concierne, el vendedor puede pedir una copia (ley marroquí 09-08).",
+      "confirmer": {
+        "verifie": "Verificar el taller",
+        "suspendu": "Suspender el taller",
+        "en_attente": "Volver a poner pendiente"
+      },
+      "statut_change": "Estado cambiado: {{statut}}. La acción queda en el registro.",
+      "atelier": "El taller",
+      "modes_vente": "Venta",
+      "demande_le": "Solicitud recibida",
+      "verifie_le": "Verificado el",
+      "motif_suspension": "Motivo de la suspensión",
+      "derniere_note": "Última nota",
+      "personne": "La persona",
+      "nom": "Nombre",
+      "telephone": "Teléfono",
+      "courriel": "Correo electrónico",
+      "langue": "Idioma",
+      "roles": "Funciones",
+      "donnees_personnelles": "Datos personales (ley 09-08): úsalos solo para contactar con este vendedor sobre su taller.",
+      "signalements": "Denuncias sobre este taller",
+      "aucun_signalement": "Ninguna denuncia sobre este taller.",
+      "historique": "Historial",
+      "historique_vide": "Todavía no hay acciones del equipo sobre este taller."
+    },
+    "categories": {
+      "titre": "Categorías",
+      "sous_titre": "Comisión, apertura a particulares, prohibición y nombres en los 5 idiomas.",
+      "lecture_seule": "Solo lectura: solo un administrador modifica las categorías y las comisiones.",
+      "nouvelle": "Nueva categoría",
+      "nouvelle_aide": "La tasa propuesta es la comisión por defecto (ver Ajustes).",
+      "introuvable": "Categoría no encontrada",
+      "ouvertes": "Categorías abiertas",
+      "interdite": "Prohibida",
+      "interdite_r6": "Prohibida (R6)",
+      "ouverte_particuliers": "Abierta a particulares",
+      "traductions": "Idiomas: {{n}}/{{total}}",
+      "commission": "comisión",
+      "interdites": "Categorías prohibidas",
+      "interdites_aide": "Nadie puede vender en ellas. Las marcadas R6 (alimentación, cosméticos y complementos de segunda mano, medicamentos, armas) están prohibidas por las reglas de Basmarket y no pueden reabrirse.",
+      "code": "Código: {{code}}",
+      "noms": "Nombres",
+      "obligatoire": "obligatorio",
+      "a_traduire": "Por traducir",
+      "noms_aide": "Un idioma vacío muestra el nombre en francés.",
+      "regles": "Reglas",
+      "taux": "Tasa de comisión",
+      "taux_exemple": "En una pieza vendida a {{prix}}, Basmarket se queda {{commission}} ({{taux}}) y el artesano recibe {{artisan}}.",
+      "particuliers_aide": "Un particular puede vender aquí sus objetos de segunda mano.",
+      "particuliers_interdite": "Cerrada: la categoría está prohibida.",
+      "interdire": "Prohibir esta categoría",
+      "interdire_aide": "Nadie podrá vender en ella; desaparece del escaparate.",
+      "interdite_r6_aide": "Prohibida por la regla R6: no puede reabrirse.",
+      "creer": "Crear la categoría",
+      "creee": "Categoría creada. La acción queda en el registro.",
+      "enregistree": "Categoría guardada. Cada cambio queda en el registro.",
+      "historique": "Historial",
+      "historique_vide": "Todavía no hay cambios del equipo."
+    },
+    "signalements": {
+      "titre": "Denuncias",
+      "sous_titre": "Talleres, piezas y opiniones denunciados por los visitantes. Las más antiguas primero.",
+      "filtrer": "Filtrar por decisión",
+      "filtres": {
+        "ouvert": "Por tratar",
+        "retenu": "Aceptadas",
+        "rejete": "Archivadas",
+        "tous": "Todas"
+      },
+      "vide_ouverts": "Ninguna denuncia por tratar. La medina está tranquila.",
+      "vide": "Ninguna denuncia aquí.",
+      "cibles": {
+        "vendeur": "Taller",
+        "piece": "Pieza",
+        "avis": "Opinión",
+        "reponse": "Respuesta a una opinión"
+      },
+      "statuts": {
+        "ouvert": "Por tratar",
+        "retenu": "Aceptada",
+        "rejete": "Archivada"
+      },
+      "cible_disparue": "Elemento desaparecido",
+      "par": "Denunciado por {{nom}}",
+      "compte_supprime": "una cuenta eliminada",
+      "autres": "Otras denuncias por tratar sobre el mismo elemento: {{n}}",
+      "retirer": {
+        "vendeur": "Suspender el taller",
+        "piece": "Retirar la pieza",
+        "avis": "Retirar la opinión",
+        "reponse": "Retirar la respuesta"
+      },
+      "retenir": "Fundada, sin retirada",
+      "classer": "Archivar",
+      "motif_retrait_obligatoire": "Motivo de la retirada (obligatorio)",
+      "motif_retrait_exemple": "P. ej.: falsificación confirmada",
+      "aide_retrait": {
+        "vendeur": "El vendedor verá este motivo en su espacio. Todas las denuncias por tratar sobre este taller se aceptarán.",
+        "piece": "El vendedor verá este motivo. Todas las denuncias por tratar sobre esta pieza se aceptarán.",
+        "avis": "Todas las denuncias por tratar sobre esta opinión se aceptarán.",
+        "reponse": "Todas las denuncias por tratar sobre esta respuesta se aceptarán."
+      },
+      "note_facultative": "Nota interna (opcional)",
+      "aide_retenu": "La denuncia es fundada pero no se retira nada (por ejemplo: vendedor avisado por teléfono). La nota queda en el equipo.",
+      "aide_rejete": "Nada que reprochar. La nota queda en el equipo: ni quien denunció ni el vendedor la ven.",
+      "confirmer": {
+        "retirer": "Confirmar la retirada",
+        "retenu": "Aceptar la denuncia",
+        "rejete": "Archivar"
+      },
+      "decide_par": "Decidido por {{nom}}",
+      "retiree": {
+        "vendeur": "Taller suspendido",
+        "piece": "Pieza retirada",
+        "avis": "Opinión retirada",
+        "reponse": "Respuesta retirada"
+      },
+      "motif_retrait": "Motivo:",
+      "note_interne": "Nota interna:"
+    },
+    "interrupteurs": {
+      "titre": "Interruptores",
+      "sous_titre": "Enciende o apaga una función sin nueva versión: el efecto llega en un minuto. Cada cambio queda en el registro.",
+      "noms": {
+        "demo": "Pantalla de demostración",
+        "connexion": "Inicio de sesión",
+        "connexion_courriel": "Inicio de sesión por correo",
+        "devenir_vendeur": "Hacerse vendedor",
+        "signaler": "Botón Denunciar"
+      },
+      "etats": {
+        "allume": "Encendido para todos",
+        "essai": "Apagado, salvo para las personas en prueba ({{n}})",
+        "eteint": "Apagado"
+      },
+      "modifie": "modificado {{quand}}",
+      "pour_tous": "Encendido para todos",
+      "confirmation": "Confirmación",
+      "confirmer_allumer": "¿Encender «{{nom}}» para todos?",
+      "confirmer_eteindre": "¿Apagar «{{nom}}» para todos?",
+      "effet_allumer": "La función aparecerá para todos en un minuto.",
+      "effet_eteindre": "La función desaparecerá en un minuto, salvo para las personas en prueba.",
+      "attention_connexion": "Atención: nadie podrá iniciar sesión, tampoco el equipo. Quienes ya han iniciado sesión la mantienen.",
+      "allumer": "Encender",
+      "eteindre": "Apagar",
+      "allume_pour_tous": "«{{nom}}» está encendido para todos.",
+      "eteint_pour_tous": "«{{nom}}» está apagado.",
+      "essai_titre": "Prueba con algunas personas",
+      "essai_vide": "Nadie en prueba. Añade personas para enseñarles la función antes que a nadie.",
+      "essai_liste": "Personas en prueba de «{{nom}}»",
+      "essai_inutile": "La función está encendida para todos: la prueba solo cuenta cuando está apagada.",
+      "retirer_essai": "Quitar a {{nom}} de la prueba",
+      "ajouter_personne": "Añadir una persona",
+      "chercher": "Buscar una persona",
+      "chercher_exemple": "Nombre, taller o teléfono (2 caracteres como mínimo)",
+      "personne_introuvable": "Nadie coincide.",
+      "deja_en_essai": "Ya en prueba",
+      "ajouter": "Añadir",
+      "ajouter_a_essai": "Añadir a {{nom}} a la prueba"
+    },
+    "journal": {
+      "titre": "Registro",
+      "sous_titre": "Cada acción del equipo: quién, qué, cuándo, sobre qué.",
+      "filtrer": "Filtrar el registro",
+      "filtres": {
+        "tout": "Todo",
+        "vendeur": "Vendedores",
+        "signalement": "Denuncias",
+        "categorie": "Categorías",
+        "interrupteur": "Interruptores",
+        "reglage": "Ajustes"
+      },
+      "mes_actions": "Solo mis acciones",
+      "vide": "Nada en el registro para este filtro.",
+      "plus": "Ver más antiguo",
+      "debut": "Es el principio del registro.",
+      "inalterable": "El registro es inalterable: nadie, ni siquiera un administrador, puede modificarlo ni borrarlo.",
+      "motif": "Motivo: {{motif}}",
+      "commission": "Comisión: {{avant}} → {{apres}}",
+      "commission_initiale": "Comisión: {{taux}}",
+      "ouverte_particuliers": "abierta a particulares",
+      "fermee_particuliers": "cerrada a particulares",
+      "interdite": "prohibida",
+      "autorisee": "autorizada de nuevo",
+      "noms": "nombres modificados",
+      "ordre": "orden modificado",
+      "cible_retiree": "retirada",
+      "decision": "«{{decision}}»",
+      "valeur": "{{avant}} → {{apres}}",
+      "description": "Nueva descripción: «{{texte}}»",
+      "actions": {
+        "vendeur_verifie": "{{qui}} verificó el taller {{cible}}",
+        "vendeur_suspendu": "{{qui}} suspendió el taller {{cible}}",
+        "vendeur_en_attente": "{{qui}} volvió a poner pendiente el taller {{cible}}",
+        "categorie_creee": "{{qui}} creó la categoría {{cible}}",
+        "categorie_modifiee": "{{qui}} modificó la categoría {{cible}}",
+        "signalement_retenu": "{{qui}} aceptó una denuncia sobre {{cible}}",
+        "signalement_rejete": "{{qui}} archivó una denuncia sobre {{cible}}",
+        "interrupteur_allume": "{{qui}} encendió {{cible}}",
+        "interrupteur_eteint": "{{qui}} apagó {{cible}}",
+        "interrupteur_cree": "{{qui}} creó el interruptor {{cible}}",
+        "interrupteur_commentaire_modifie": "{{qui}} modificó la descripción de {{cible}}",
+        "interrupteur_profil_ajoute": "{{qui}} añadió personas a la prueba de {{cible}}",
+        "interrupteur_profil_retire": "{{qui}} quitó personas de la prueba de {{cible}}",
+        "reglage_modifie": "{{qui}} modificó el ajuste {{cible}}",
+        "inconnue": "{{qui}} · {{action}} · {{cible}}"
+      }
+    },
+    "reglages": {
+      "titre": "Ajustes",
+      "sous_titre": "Los parámetros de negocio de Basmarket, ajustables sin nueva versión. Cada cambio queda en el registro.",
+      "lecture_seule": "Solo lectura: solo un administrador modifica los ajustes.",
+      "en_service": "En uso",
+      "a_venir": "Listos para las próximas etapas",
+      "a_venir_aide": "Estos valores los leerán los próximos módulos (envío, códigos de compra, alertas). Ya puedes ajustarlos.",
+      "oui": "Sí",
+      "non": "No",
+      "activer": "Activado",
+      "nouvelle_valeur": "Nuevo valor",
+      "bornes": "Entre {{min}} y {{max}}",
+      "invalide": "Valor no permitido. {{bornes}}",
+      "inchangee": "Es el valor actual.",
+      "apres": "Después de guardar: {{valeur}}",
+      "enregistre": "Ajuste guardado. El cambio queda en el registro.",
+      "modifie_par": "Modificado por {{nom}} {{quand}}",
+      "par_jour": "{{n}} al día",
+      "unites": {
+        "jours": "días",
+        "par_jour": "al día"
+      },
+      "cles": {
+        "commission_par_defaut_pb": {
+          "titre": "Comisión por defecto",
+          "aide": "Tasa propuesta para una nueva categoría."
+        },
+        "signalements_par_jour_max": {
+          "titre": "Denuncias por persona y día",
+          "aide": "Por encima, el botón «Denunciar» se niega: protege contra los abusos."
+        },
+        "frais_livraison_fes_medina_centimes": {
+          "titre": "Envío dentro de la medina de Fez",
+          "aide": "Gastos que paga el comprador por un envío dentro de la medina."
+        },
+        "frais_livraison_fes_ville_centimes": {
+          "titre": "Envío en Fez, fuera de la medina",
+          "aide": "Gastos que paga el comprador por un envío en la ciudad."
+        },
+        "frais_livraison_maroc_centimes": {
+          "titre": "Envío al resto de Marruecos",
+          "aide": "Gastos que paga el comprador por un envío fuera de Fez."
+        },
+        "delai_confirmation_auto_jours": {
+          "titre": "Confirmación automática de recepción",
+          "aide": "Si el comprador no responde tras la entrega, la recepción se confirma al cabo de este plazo."
+        },
+        "duree_validite_code_achat_jours": {
+          "titre": "Validez de un código de compra",
+          "aide": "Tiempo durante el que un código de compra en tienda sigue siendo válido."
+        },
+        "alerte_commande_bloquee_jours": {
+          "titre": "Alerta: pedido bloqueado",
+          "aide": "Se avisa al equipo cuando el dinero de un pedido sigue bloqueado más allá de este plazo."
+        },
+        "alerte_reversement_retard_jours": {
+          "titre": "Alerta: pago al vendedor con retraso",
+          "aide": "Se avisa al equipo cuando un pago espera más allá de este plazo tras la recepción confirmada."
+        }
+      }
+    },
+    "signaler": {
+      "bouton": "Denunciar",
+      "titre": "Denunciar un problema",
+      "titre_cible": "Denunciar «{{cible}}»",
+      "connexion": "Inicia sesión para denunciar un problema: así se evitan las denuncias falsas.",
+      "se_connecter": "Iniciar sesión",
+      "pourquoi": "¿Cuál es el problema?",
+      "motifs": {
+        "contrefacon": "Falsificación o copia",
+        "produit_interdit": "Producto prohibido (alimentos, medicamento, arma…)",
+        "description_trompeuse": "Descripción engañosa",
+        "contenu_offensant": "Contenido chocante o insultante",
+        "arnaque": "Estafa o pago fuera de Basmarket",
+        "faux_atelier": "Taller inexistente o falso",
+        "faux_avis": "Opinión falsa",
+        "donnees_personnelles": "Datos personales expuestos",
+        "autre": "Otro motivo"
+      },
+      "details": "Precisa (opcional)",
+      "details_obligatoires": "Describe el problema (obligatorio)",
+      "confidentiel": "Tu nombre nunca se muestra a la persona denunciada.",
+      "envoyer": "Enviar la denuncia",
+      "envoi": "Enviando…",
+      "merci": "Gracias, la hemos recibido.",
+      "suite": "El equipo de BASMA HOME examina cada denuncia. Si es fundada, actúa: retirada de la pieza o suspensión del taller."
     }
   }
 }

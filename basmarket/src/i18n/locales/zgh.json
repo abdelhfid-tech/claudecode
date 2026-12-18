@@ -81,7 +81,31 @@
     "langue_invalide": "ⵜⵓⵜⵍⴰⵢⵜ ⵓⵔ ⵜⵜⵡⴰⵙⵙⵏ.",
     "statut_sur_soi_interdit": "ⵓⵍⴰ ⵢⴰⵏ ⵓⵔ ⵉⵣⵎⵔ ⴰⴷ ⵉⵙⵏⴼⵍ ⴰⴷⴷⴰⴷ ⵏ ⵜⵙⵏⵡⴰⵔⵜ ⵏⵏⵙ. ⵢⴰⵏ ⵓⵎⴷⴰⵏ ⵢⴰⴹⵏ ⵏ ⵜⵔⴰⴱⴱⵓⵜ ⴰⴷ ⵜ ⵉⴳⵏ.",
     "role_gere_par_statut": "ⴰⵡⵍⴰⵍ ⵏ ⵓⵎⵣⵏⵣⵉ ⵉⵜⵜⴰⴱⵄ ⴰⴷⴷⴰⴷ ⵏ ⵜⵙⵏⵡⴰⵔⵜ.",
-    "fonction_eteinte": "ⵜⴰⵖⵓⵔⵉ ⴰ ⵓⵔ ⵜⵍⵍⵉ ⴷⵖⵉ."
+    "journal_inalterable": "ⴰⵖⵎⵉⵙ ⵓⵔ ⵉⵜⵜⵓⴱⴷⴷⴰⵍ ⵓⵔ ⵉⵜⵜⵓⴽⴽⴰⵙ.",
+    "action_journal_invalide": "ⵜⴰⴳⴰⵡⵜ ⵓⵔ ⵉⵚⵃⵉⵃⵏ.",
+    "action_journal_reservee": "ⵜⴰⴳⴰⵡⵜ ⴰⴷ ⵜⵜⵓⵔⴰ ⴳ ⵓⵖⵎⵉⵙ ⵙ ⵜⴼⵍⵡⵉⵜ ⵖⴰⵙ.",
+    "valeur_reglage_invalide": "ⴰⵣⴰⵍ ⴰⴷ ⵓⵔ ⵉⵜⵜⵓⵙⵓⵔⴳ.",
+    "reglage_inconnu": "ⵜⴰⵙⵖⴰⵍⵜ ⵓⵔ ⵉⵜⵜⵡⴰⵙⵙⵏⵏ.",
+    "categorie_inconnue": "ⵓⵔ ⵜⵍⵍⵉ ⵜⵙⵓⵜ.",
+    "categorie_existe": "ⵜⵍⵍⴰ ⵢⴰⵜ ⵜⵙⵓⵜ ⵙ ⵢⵉⵙⵎ ⴰⴷ.",
+    "nom_categorie_invalide": "ⵉⵙⵎ ⵙ ⵜⴼⵔⴰⵏⵙⵉⵙⵜ ⵉⵇⵇⴰⵏ (2 ⴰⵔ 60 ⵏ ⵉⵙⴽⴽⵉⵍⵏ).",
+    "taux_commission_invalide": "ⵎⵍ ⴰⴼⴰⵔⵙ ⴳⵔ 0 ⴷ 100 %.",
+    "modification_invalide": "ⴰⴱⴷⴷⵍ ⵓⵔ ⵉⵚⵃⵉⵃⵏ.",
+    "cible_type_invalide": "ⵓⵔ ⵉⵣⵎⵉⵔ ⵓⵙⵎⵎⴰⵍ ⵏ ⵡⴰ.",
+    "cible_inconnue": "ⵓⵔ ⵉⵍⵍⵉ.",
+    "motif_signalement_invalide": "ⴼⵔⵏ ⴰⵙⵔⴰⴳ.",
+    "details_requis": "ⵙⵙⴼⵙⵔ ⴰⵎⵓⴽⵔⵉⵙ.",
+    "signalement_deja_fait": "ⵜⵎⵎⴰⵍⴷ ⵡⴰ ⵢⴰⴷ : ⵜⴰⵔⴰⴱⴱⵓⵜ ⵜⵙⵙⵓⴷⵓⵙ ⵜ.",
+    "signalement_sur_soi_interdit": "ⵓⵔ ⵜⵣⵎⵔⴷ ⴰⴷ ⵜⵎⵎⴰⵍⴷ ⵜⴰⵙⴷⵡⴰⵡⵜ ⵏⵏⴽ ⵓⵍⴰ ⵎⴰ ⵜⵙⵙⵓⴼⵖⴷ.",
+    "trop_de_signalements": "ⵜⵓⵣⵏⴷ ⴰⵟⵟⴰⵙ ⵏ ⵉⵙⵎⵎⴰⵍⵏ ⴰⵙⵙⴰ. ⴰⵍⵙ ⴰⵙⴽⴽⴰ.",
+    "signalement_inconnu": "ⵓⵔ ⵉⵍⵍⵉ ⵓⵙⵎⵎⴰⵍ.",
+    "signalement_deja_traite": "ⴰⵙⵎⵎⴰⵍ ⴰⴷ ⵉⵜⵜⵓⵙⴳⴷ ⵢⴰⴷ.",
+    "decision_sur_soi_interdite": "ⴰⵙⵎⵎⴰⵍ ⴰⴷ ⵉⵇⵇⴰⵏ ⵜⴰⵙⴷⵡⴰⵡⵜ ⵏⵏⴽ : ⵢⴰⵏ ⵓⵎⴷⴰⵏ ⵢⴰⴹⵏ ⵏ ⵜⵔⴰⴱⴱⵓⵜ ⴰⴷ ⵜ ⵉⵙⴳⴷ.",
+    "decision_invalide": "ⵜⴰⴳⵜⵜⴰ ⵓⵔ ⵉⵚⵃⵉⵃⵏ.",
+    "retrait_indisponible": "ⴰⴽⴽⵙ ⵏ ⵡⴰ ⵓⵔ ⵉⵣⵎⵉⵔ ⵖⵉⵍⴰ.",
+    "fonction_eteinte": "ⵜⴰⵖⵓⵔⵉ ⴰ ⵓⵔ ⵜⵍⵍⵉ ⴷⵖⵉ.",
+    "categorie_interdite_r6": "ⵜⴰⵙⵓⵜ ⴰ ⵜⵜⵓⴳⴷⵍ ⵙ ⵜⵍⴳⴰⵎⵜ R6 : ⵓⵔ ⵜⵜⵓⵕⵥⵎ ⴷⴰⵖ, ⵓⵍⴰ ⵉ ⵉⵢⵏⴰⵡⵏ.",
+    "filtre_invalide": "ⴰⵙⵙⵓⴼⵖ ⵏ ⵓⵖⵎⵉⵙ ⵓⵔ ⵉⵚⵃⵉⵃ."
   },
   "actions": {
     "reessayer": "ⴰⵍⵙ",
@@ -240,6 +264,384 @@
       "etape_publier": "ⵜⵣⵎⵔⴷ ⴰⴷ ⵜⵙⵙⵓⴼⵖⴷ ⵜⵉⴼⵔⴷⵉⵙⵉⵏ ⵏⵏⴽ",
       "modifier": "ⵙⵏⴼⵍ ⴰⵙⵓⵜⵔ ⵉⵏⵓ",
       "changement_equipe": "ⵉ ⵓⵙⵏⴼⵍ ⵏ ⵜⵙⴷⵡⴰⵡⵜ ⵏⵏⴽ, ⵎⵢⴰⵡⴰⴹ ⴷ ⵜⵔⴰⴱⴱⵓⵜ BASMA HOME."
+    }
+  },
+  "console": {
+    "titre": "ⵜⴰⴼⵍⵡⵉⵜ",
+    "sans_nom": "ⴱⵍⴰ ⵉⵙⵎ",
+    "retour_medina": "ⴰⵖⵓⵍ ⵖⵔ ⵜⵎⴷⵉⵏⵜ",
+    "deconnexion": "ⴼⴼⵖ",
+    "aller_au_contenu": "ⴷⴷⵓ ⵖⵔ ⵜⵓⵎⴰⵢⵜ",
+    "hors_ligne": "ⵓⵔ ⵜⵇⵇⵏⴷ : ⵜⴰⴼⵍⵡⵉⵜ ⵜⵔⴰ ⴰⵥⵟⵟⴰ ⴰⴷ ⵜⵙⴽⵏ ⴷ ⴰⴷ ⵜⵃⴹⵓ.",
+    "nav": {
+      "titre": "ⴰⵙⵎⵓⵙⵙⵓ ⵏ ⵜⴼⵍⵡⵉⵜ",
+      "tableau": "ⴰⵙⵏⵓⴱⴳ",
+      "vendeurs": "ⵉⵎⵣⵣⵏⵣⵏ",
+      "signalements": "ⵉⵙⵎⵎⴰⵍⵏ",
+      "categories": "ⵜⵉⵙⵓⵜⴰ",
+      "interrupteurs": "ⵉⵙⵏⴼⵍⵏ",
+      "journal": "ⴰⵖⵎⵉⵙ",
+      "reglages": "ⵜⵉⵙⵖⴰⵍ",
+      "a_traiter": "ⵉ ⵓⵙⵎⴷ : {{n}}"
+    },
+    "refus": {
+      "titre": "ⴰⴽⵛⵛⵓⵎ ⵉ ⵜⵔⴰⴱⴱⵓⵜ ⵖⴰⵙ",
+      "texte": "ⵜⴰⴼⵍⵡⵉⵜ ⵉ ⵉⵏⵙⴱⴰⴷⵓⵜⵏ ⴷ ⵉⵎⵙⵓⴷⵙⵏ ⵏ BASMA HOME ⵖⴰⵙ. ⴰⵎⵉⴹⴰⵏ ⵏⵏⴽ ⵓⵔ ⵉⵣⵎⵔ ⴰⴷ ⵢⴰⴽⵛⵎ."
+    },
+    "connexion_eteinte": {
+      "titre": "ⴰⴽⵛⵛⵓⵎ ⵉⵙⵏⵙⴰ",
+      "texte": "ⴰⵙⵏⴼⵍ «ⴰⴽⵛⵛⵓⵎ» ⵉⵙⵏⵙⴰ : ⵢⴰⵏ ⵓⵔ ⵉⵣⵎⵔ ⴰⴷ ⵢⴰⴽⵛⵎ, ⵓⵍⴰ ⵜⴰⵔⴰⴱⴱⵓⵜ. ⵉ ⵓⴽⵛⵛⵓⵎ ⵖⵔ ⵜⴼⵍⵡⵉⵜ, ⴰⵏⵙⴱⴰⴷⵓ ⴰⴷ ⵜ ⵉⵙⵙⵓⵖ ⴳ Supabase (ⵜⴰⴼⵍⵡⵉⵜ «interrupteurs», ⴰⵣⵔⵉⵔⵓ «connexion»), ⵙ ⵉⵙⵙⴰⵍⵉ ⵜⴰⵙⵏⴰ ⴰⴷ.",
+      "recharger": "ⵙⵙⴰⵍⵉ ⵜⴰⵙⵏⴰ"
+    },
+    "tableau": {
+      "titre": "ⴰⵏⵙⵓⴼ {{prenom}}",
+      "titre_sans_nom": "ⴰⵏⵙⵓⴼ",
+      "sous_titre": "ⵎⴰⵢⴷ ⵉⵜⵜⵔⴰⵊⵓⵏ ⵜⴰⵔⴰⴱⴱⵓⵜ ⴰⵙⵙⴰ.",
+      "a_traiter": "ⵉ ⵓⵙⵎⴷ",
+      "vendeurs_a_verifier": "ⵜⵉⵙⴷⵡⴰⵡⵉⵏ ⵏ ⵓⵙⵏⵇⴷ",
+      "plus_ancienne_demande": "ⴰⵙⵓⵜⵔ ⴰⵇⴷⵉⵎ : {{quand}}",
+      "aucune_demande": "ⵓⵍⴰ ⵢⴰⵏ ⵓⵙⵓⵜⵔ ⴳ ⵓⵔⴰⵊⵓ.",
+      "signalements_ouverts": "ⵉⵙⵎⵎⴰⵍⵏ ⵏ ⵓⵙⵎⴷ",
+      "plus_ancien_signalement": "ⴰⵇⴷⵉⵎ : {{quand}}",
+      "aucun_signalement": "ⵓⵍⴰ ⵢⴰⵏ ⵓⵙⵎⵎⴰⵍ ⵏ ⵓⵙⵎⴷ.",
+      "la_place": "ⴰⵙⵡⵉⵇ ⵙ ⵉⵎⴹⴰⵏ",
+      "ateliers_verifies": "ⵜⵉⵙⴷⵡⴰⵡⵉⵏ ⵉⵜⵜⵓⵙⵏⵇⴷⵏ",
+      "ateliers_suspendus": "ⵜⵉⵙⴷⵡⴰⵡⵉⵏ ⵉⵜⵜⵓⵃⴱⵙⵏ",
+      "categories_ouvertes": "ⵜⵉⵙⵓⵜⴰ ⵕⵥⵎⵏⵉⵏ (ⵉⵜⵜⵓⴳⴷⵍⵏ : {{interdites}})",
+      "interrupteurs_allumes": "ⵉⵙⵏⴼⵍⵏ ⵉⵜⵜⵡⴰⵙⵙⵓⵖⵏ",
+      "dernieres_actions": "ⵜⵉⴳⴰⵡⵉⵏ ⵜⵉⴳⴳⵓⵔⴰ ⵏ ⵜⵔⴰⴱⴱⵓⵜ",
+      "tout_le_journal": "ⴰⵖⵎⵉⵙ ⴰⴽⴽ",
+      "journal_vide": "ⵓⵍⴰ ⵢⴰⵜ ⵜⴳⴰⵡⵜ ⵏ ⵜⵔⴰⴱⴱⵓⵜ ⴰⵔ ⴷⵖⵉ."
+    },
+    "vendeurs": {
+      "titre": "ⵉⵎⵣⵣⵏⵣⵏ",
+      "sous_titre": "ⵙⵏⵇⴷ ⴽⵓ ⵜⴰⵙⴷⵡⴰⵡⵜ ⵇⴱⵍ ⴰⴷ ⵜⵣⵣⵏⵣ. ⵉⵙⵓⵜⵔⴰ ⴳ ⵓⵔⴰⵊⵓ ⴷⴰⵜ, ⴰⵇⴷⵉⵎ ⴷⴰⵜ.",
+      "filtrer": "ⵙⵙⵓⴼⵖ ⵙ ⵡⴰⴷⴷⴰⴷ",
+      "filtres": {
+        "tous": "ⵎⴰⵕⵕⴰ",
+        "en_attente": "ⵏ ⵓⵙⵏⵇⴷ",
+        "verifie": "ⵉⵜⵜⵓⵙⵏⵇⴷⵏ",
+        "suspendu": "ⵉⵜⵜⵓⵃⴱⵙⵏ"
+      },
+      "rechercher": "ⵔⵣⵓ",
+      "rechercher_exemple": "ⵜⴰⵙⴷⵡⴰⵡⵜ, ⵜⴰⵥⵓⵕⵉ, ⵙⵙⵓⵇ, ⵉⵙⵎ ⵏⵖ ⵜⵉⵍⵉⴼⵓⵏ",
+      "resultats": "ⵜⵉⵙⴷⵡⴰⵡⵉⵏ ⵉⵜⵜⵓⵙⴽⴰⵏⵏ : {{n}}",
+      "vide": "ⵓⵍⴰ ⵢⴰⵜ ⵜⵙⴷⵡⴰⵡⵜ ⴷⴰ.",
+      "aucun_resultat": "ⵓⵍⴰ ⵢⴰⵜ ⵜⵙⴷⵡⴰⵡⵜ ⵉⵎⵙⴰⵙⴰⵏ ⴷ «{{q}}».",
+      "signalements_ouverts": "ⵉⵙⵎⵎⴰⵍⵏ ⵏ ⵓⵙⵎⴷ : {{n}}",
+      "demande": "ⴰⵙⵓⵜⵔ ⵢⵓⵡⴹ {{quand}}",
+      "statut_depuis": "ⴰⴷⴷⴰⴷ ⵉⵜⵜⵓⴱⴷⴷⵍ {{quand}}"
+    },
+    "fiche": {
+      "introuvable": "ⵓⵔ ⵜⵍⵍⵉ ⵜⴰⵙⴷⵡⴰⵡⵜ",
+      "decision_titre": "ⴰⵙⵖⵜⵙ ⵏⵏⴽ",
+      "decision_aide": "ⵙⵏⵇⴷ ⵜⴰⵙⴷⵡⴰⵡⵜ (ⴳ ⵓⴷⵖⴰⵔ ⵏⵖ ⵙ ⵜⵉⵍⵉⴼⵓⵏ) ⵇⴱⵍ ⴰⴷ ⵜⵜ ⵜⵙⵙⴱⴰⵢⵏⴷ.",
+      "changer_statut": "ⴱⴷⴷⵍ ⴰⴷⴷⴰⴷ",
+      "nouveau_statut": "ⴰⴷⴷⴰⴷ ⴰⵎⴰⵢⵏⵓ",
+      "vers": {
+        "verifie": "ⵉⵜⵜⵓⵙⵏⵇⴷ",
+        "suspendu": "ⵉⵜⵜⵓⵃⴱⵙ",
+        "en_attente": "ⴳ ⵓⵔⴰⵊⵓ"
+      },
+      "motif_obligatoire": "ⴰⵙⵔⴰⴳ ⵏ ⵓⵃⴱⴰⵙ (ⵉⵇⵇⴰⵏ)",
+      "motif_exemple": "ⵎⴷⵢⴰ : ⵜⵉⴼⵔⴷⵉⵙⵉⵏ ⵓⵔ ⵎⵙⴰⵙⴰⵏⵜ ⴷ ⵓⴳⵍⴰⵎ ⵏⵏⵙⵏⵜ",
+      "motif_visible": "ⴰⵎⵣⵣⵏⵣ ⴰⴷ ⵉⵥⵕ ⴰⵙⵔⴰⴳ ⴰⴷ ⴳ ⵓⵙⴰⵢⵙ ⵏⵏⵙ. ⵉⵍⵉ ⵜⵙⵙⴰⵔⴷ.",
+      "note_facultative": "ⵜⴰⵏⴰⵡⵜ (ⵙ ⵓⴼⵔⴰⵏ)",
+      "note_exemple": "ⵎⴷⵢⴰ : ⵜⴰⵙⴷⵡⴰⵡⵜ ⵜⵜⵓⵥⵕⴰ ⴳ ⵙⵙⵓⵇ ⵏ ⵚⵚⴼⴼⴰⵔⵉⵏ",
+      "note_aide": "ⴰⴷ ⵜⵇⵇⵉⵎ ⴳ ⵜⴼⵍⵓⵢⵜ ⵏ ⵜⵙⴷⵡⴰⵡⵜ ⴷ ⵓⵖⵎⵉⵙ. ⴰⵎⵣⵏⵣⴰ ⵉⵣⵎⵔ ⴰⴷ ⵉⵙⵓⵜⵔ ⵜⴰⵏⵖⵍⴰ ⵏⵏⵙ (ⴰⵙⵏⴰⴹ 09-08).",
+      "confirmer": {
+        "verifie": "ⵙⵏⵇⴷ ⵜⴰⵙⴷⵡⴰⵡⵜ",
+        "suspendu": "ⵃⴱⵙ ⵜⴰⵙⴷⵡⴰⵡⵜ",
+        "en_attente": "ⵔⴰⵔ ⵖⵔ ⵓⵔⴰⵊⵓ"
+      },
+      "statut_change": "ⵉⵜⵜⵓⴱⴷⴷⵍ ⵓⴷⴷⴰⴷ : {{statut}}. ⵜⴰⴳⴰⵡⵜ ⵜⵜⵓⵔⴰ ⴳ ⵓⵖⵎⵉⵙ.",
+      "atelier": "ⵜⴰⵙⴷⵡⴰⵡⵜ",
+      "modes_vente": "ⴰⵣⵣⵏⵣ",
+      "demande_le": "ⴰⵙⵓⵜⵔ ⵢⵓⵡⴹ",
+      "verifie_le": "ⵉⵜⵜⵓⵙⵏⵇⴷ ⴳ",
+      "motif_suspension": "ⴰⵙⵔⴰⴳ ⵏ ⵓⵃⴱⴰⵙ",
+      "derniere_note": "ⵜⴰⵏⴰⵡⵜ ⵜⴰⴳⴳⵓⵔⴰ",
+      "personne": "ⴰⵎⴷⴰⵏ",
+      "nom": "ⵉⵙⵎ",
+      "telephone": "ⵜⵉⵍⵉⴼⵓⵏ",
+      "courriel": "ⵉⵎⴰⵢⵍ",
+      "langue": "ⵜⵓⵜⵍⴰⵢⵜ",
+      "roles": "ⵉⵎⴽⴰⵏⵏ",
+      "donnees_personnelles": "ⵉⵙⴼⴽⴰ ⵉⵏⵎⵎⴰⵍⴰⵏ (ⴰⵙⵍⴰⵢ 09-08) : ⵖⴰⵙ ⵉ ⵓⵎⵢⴰⵡⴰⴹ ⴷ ⵓⵎⵣⵣⵏⵣ ⴰⴷ ⵅⴼ ⵜⵙⴷⵡⴰⵡⵜ ⵏⵏⵙ.",
+      "signalements": "ⵉⵙⵎⵎⴰⵍⵏ ⵅⴼ ⵜⵙⴷⵡⴰⵡⵜ ⴰⴷ",
+      "aucun_signalement": "ⵓⵍⴰ ⵢⴰⵏ ⵓⵙⵎⵎⴰⵍ ⵅⴼ ⵜⵙⴷⵡⴰⵡⵜ ⴰⴷ.",
+      "historique": "ⴰⵎⵣⵔⵓⵢ",
+      "historique_vide": "ⵓⵍⴰ ⵢⴰⵜ ⵜⴳⴰⵡⵜ ⵏ ⵜⵔⴰⴱⴱⵓⵜ ⵅⴼ ⵜⵙⴷⵡⴰⵡⵜ ⴰⴷ ⴰⵔ ⴷⵖⵉ."
+    },
+    "categories": {
+      "titre": "ⵜⵉⵙⵓⵜⴰ",
+      "sous_titre": "ⵜⴰⵎⵙⵙⵓⵖⵜ, ⴰⵕⵥⵥⵎ ⵉ ⵉⵢⵏⴰⵡⵏ, ⴰⴳⴷⵍ ⴷ ⵉⵙⵎⴰⵡⵏ ⵙ 5 ⵜⵓⵜⵍⴰⵢⵉⵏ.",
+      "lecture_seule": "ⵖⵔ ⵖⴰⵙ : ⴰⵏⵙⴱⴰⴷⵓ ⵖⴰⵙ ⴰⵢ ⵉⴱⴷⴷⵍⵏ ⵜⵉⵙⵓⵜⴰ ⴷ ⵜⵎⵙⵙⵓⵖⵉⵏ.",
+      "nouvelle": "ⵜⴰⵙⵓⵜ ⵜⴰⵎⴰⵢⵏⵓⵜ",
+      "nouvelle_aide": "ⴰⴼⴰⵔⵙ ⵉⵜⵜⵓⵙⵓⵎⵔⵏ ⵉⴳⴰ ⵜⴰⵎⵙⵙⵓⵖⵜ ⵙ ⵓⵎⵓⵔⵙ (ⵥⵕ ⵜⵉⵙⵖⴰⵍ).",
+      "introuvable": "ⵓⵔ ⵜⵍⵍⵉ ⵜⴰⵙⵓⵜ",
+      "ouvertes": "ⵜⵉⵙⵓⵜⴰ ⵕⵥⵎⵏⵉⵏ",
+      "interdite": "ⵜⵜⵓⴳⴷⵍ",
+      "interdite_r6": "ⵜⵜⵓⴳⴷⵍ (R6)",
+      "ouverte_particuliers": "ⵜⵕⵥⵎ ⵉ ⵉⵢⵏⴰⵡⵏ",
+      "traductions": "ⵜⵓⵜⵍⴰⵢⵉⵏ : {{n}}/{{total}}",
+      "commission": "ⵜⴰⵎⵙⵙⵓⵖⵜ",
+      "interdites": "ⵜⵉⵙⵓⵜⴰ ⵉⵜⵜⵓⴳⴷⵍⵏ",
+      "interdites_aide": "ⵢⴰⵏ ⵓⵔ ⵉⵣⵣⵏⵣ ⴳⵉⵙⵏⵜ. ⵜⵉⵏ R6 (ⵜⵉⵔⵎⵜ, ⵉⵙⴼⵔⴰ ⴷ ⵉⵙⵎⴷⴰⵢⵏ ⵉⵜⵜⵡⴰⵙⵙⵎⵔⵙⵏ, ⵉⵙⴰⴼⴰⵔⵏ, ⵉⵏⴰⴱⴰⵏ) ⵜⵜⵓⴳⴷⵍⵏⵜ ⵙ ⵜⵍⴳⴰⵎⵉⵏ ⵏ Basmarket, ⵓⵔ ⵜⵜⵓⵕⵥⵎⵏⵜ ⴷⴰⵖ.",
+      "code": "ⴰⴽⵓⴷ : {{code}}",
+      "noms": "ⵉⵙⵎⴰⵡⵏ",
+      "obligatoire": "ⵉⵇⵇⴰⵏ",
+      "a_traduire": "ⵉ ⵜⵙⵓⵖⵍⵜ",
+      "noms_aide": "ⵜⵓⵜⵍⴰⵢⵜ ⵉⵅⵡⴰⵏ ⵜⵙⴽⴰⵏ ⵉⵙⵎ ⵙ ⵜⴼⵔⴰⵏⵙⵉⵙⵜ.",
+      "regles": "ⵜⵉⵍⴳⴰⵎⵉⵏ",
+      "taux": "ⴰⴼⴰⵔⵙ ⵏ ⵜⵎⵙⵙⵓⵖⵜ",
+      "taux_exemple": "ⴳ ⵢⴰⵜ ⵜⴼⵔⴷⵉⵙⵜ ⵉⵜⵜⵓⵣⵣⵏⵣⵏ ⵙ {{prix}}, Basmarket ⴰⴷ ⵜⴰⵎⵥ {{commission}} ({{taux}}), ⴰⵏⴰⵥⵓⵕ ⴰⴷ ⵢⴰⵎⵥ {{artisan}}.",
+      "particuliers_aide": "ⴰⵢⵏⴰⵡ ⵉⵣⵎⵔ ⴰⴷ ⵉⵣⵣⵏⵣ ⴷⵉⴳⵙ ⵉⵖⴰⵡⵙⴰ ⵏⵏⵙ ⵉⵜⵜⵡⴰⵙⵙⵎⵔⵙⵏ.",
+      "particuliers_interdite": "ⵜⵎⵎⵔⴳⵍ : ⵜⴰⵙⵓⵜ ⵜⵜⵓⴳⴷⵍ.",
+      "interdire": "ⴳⴷⵍ ⵜⴰⵙⵓⵜ ⴰ",
+      "interdire_aide": "ⵢⴰⵏ ⵓⵔ ⵉⵣⵣⵏⵣ ⴷⵉⴳⵙ ; ⴰⴷ ⵜⵙⵏⴳⵓⵎ ⵙⴳ ⵓⵙⵎⵙⴰⵍ.",
+      "interdite_r6_aide": "ⵜⵜⵓⴳⴷⵍ ⵙ ⵜⵍⴳⴰⵎⵜ R6 : ⵓⵔ ⵜⵜⵓⵕⵥⵎ ⴷⴰⵖ.",
+      "creer": "ⵙⵏⵓⵍⴼⵓ ⵜⴰⵙⵓⵜ",
+      "creee": "ⵜⵜⵓⵙⵏⵓⵍⴼⴰ ⵜⴰⵙⵓⵜ. ⵜⴰⴳⴰⵡⵜ ⵜⵜⵓⵔⴰ ⴳ ⵓⵖⵎⵉⵙ.",
+      "enregistree": "ⵜⵜⵓⵃⴹⴰ ⵜⴰⵙⵓⵜ. ⴽⵓ ⴰⴱⴷⴷⵍ ⵉⵜⵜⵓⵔⴰ ⴳ ⵓⵖⵎⵉⵙ.",
+      "historique": "ⴰⵎⵣⵔⵓⵢ",
+      "historique_vide": "ⵓⵍⴰ ⵢⴰⵏ ⵓⴱⴷⴷⵍ ⵏ ⵜⵔⴰⴱⴱⵓⵜ ⴰⵔ ⴷⵖⵉ."
+    },
+    "signalements": {
+      "titre": "ⵉⵙⵎⵎⴰⵍⵏ",
+      "sous_titre": "ⵜⵉⵙⴷⵡⴰⵡⵉⵏ, ⵜⵉⴼⵔⴷⵉⵙⵉⵏ ⴷ ⵜⵎⵓⵖⵍⵉⵡⵉⵏ ⵉⵎⵎⴰⵍⵏ ⵉⵎⵔⵣⴰⵢⵏ. ⵉⵇⴷⵉⵎⵏ ⴷⴰⵜ.",
+      "filtrer": "ⵙⵙⵓⴼⵖ ⵙ ⵓⵙⵖⵜⵙ",
+      "filtres": {
+        "ouvert": "ⵉ ⵓⵙⵎⴷ",
+        "retenu": "ⵉⵜⵜⵓⵇⴱⵍⵏ",
+        "rejete": "ⵉⵜⵜⵓⵔⴳⵍⵏ",
+        "tous": "ⵎⴰⵕⵕⴰ"
+      },
+      "vide_ouverts": "ⵓⵍⴰ ⵢⴰⵏ ⵓⵙⵎⵎⴰⵍ ⵏ ⵓⵙⵎⴷ. ⵜⴰⵎⴷⵉⵏⵜ ⵜⵙⴳⵓⵏⴼⵓ.",
+      "vide": "ⵓⵍⴰ ⵢⴰⵏ ⵓⵙⵎⵎⴰⵍ ⴷⴰ.",
+      "cibles": {
+        "vendeur": "ⵜⴰⵙⴷⵡⴰⵡⵜ",
+        "piece": "ⵜⴰⴼⵔⴷⵉⵙⵜ",
+        "avis": "ⵜⴰⵎⵓⵖⵍⵉ",
+        "reponse": "ⵜⴰⵔⵉⵔⴰⵢⵜ ⵅⴼ ⵜⵎⵓⵖⵍⵉ"
+      },
+      "statuts": {
+        "ouvert": "ⵉ ⵓⵙⵎⴷ",
+        "retenu": "ⵉⵜⵜⵓⵇⴱⵍ",
+        "rejete": "ⵉⵜⵜⵓⵔⴳⵍ"
+      },
+      "cible_disparue": "ⵓⵔ ⵉⵍⵍⵉ ⴷⴰⵖ",
+      "par": "ⵉⵎⵎⴰⵍ ⵜ {{nom}}",
+      "compte_supprime": "ⴰⵎⵉⴹⴰⵏ ⵉⵜⵜⵓⴽⴽⵙⵏ",
+      "autres": "ⵉⵙⵎⵎⴰⵍⵏ ⵢⴰⴹⵏ ⵏ ⵓⵙⵎⴷ ⵅⴼ ⵢⴰⵏ ⵓⵖⴰⵡⵙ : {{n}}",
+      "retirer": {
+        "vendeur": "ⵃⴱⵙ ⵜⴰⵙⴷⵡⴰⵡⵜ",
+        "piece": "ⴽⴽⵙ ⵜⴰⴼⵔⴷⵉⵙⵜ",
+        "avis": "ⴽⴽⵙ ⵜⴰⵎⵓⵖⵍⵉ",
+        "reponse": "ⴽⴽⵙ ⵜⴰⵔⵉⵔⴰⵢⵜ"
+      },
+      "retenir": "ⵉⵚⵃⴰ, ⴱⵍⴰ ⴰⴽⴽⵙ",
+      "classer": "ⵔⴳⵍ",
+      "motif_retrait_obligatoire": "ⴰⵙⵔⴰⴳ ⵏ ⵓⴽⴽⵙ (ⵉⵇⵇⴰⵏ)",
+      "motif_retrait_exemple": "ⵎⴷⵢⴰ : ⵜⴰⵙⵉⵙⵙⵓⵜ ⵜⵜⵓⵙⵏⵇⴷ",
+      "aide_retrait": {
+        "vendeur": "ⴰⵎⵣⵣⵏⵣ ⴰⴷ ⵉⵥⵕ ⴰⵙⵔⴰⴳ ⴰⴷ. ⵎⴰⵕⵕⴰ ⵉⵙⵎⵎⴰⵍⵏ ⵏ ⵓⵙⵎⴷ ⵅⴼ ⵜⵙⴷⵡⴰⵡⵜ ⴰⴷ ⴰⴷ ⵜⵜⵓⵇⴱⵍⵏ.",
+        "piece": "ⴰⵎⵣⵣⵏⵣ ⴰⴷ ⵉⵥⵕ ⴰⵙⵔⴰⴳ ⴰⴷ. ⵎⴰⵕⵕⴰ ⵉⵙⵎⵎⴰⵍⵏ ⵏ ⵓⵙⵎⴷ ⵅⴼ ⵜⴼⵔⴷⵉⵙⵜ ⴰⴷ ⴰⴷ ⵜⵜⵓⵇⴱⵍⵏ.",
+        "avis": "ⵎⴰⵕⵕⴰ ⵉⵙⵎⵎⴰⵍⵏ ⵏ ⵓⵙⵎⴷ ⵅⴼ ⵜⵎⵓⵖⵍⵉ ⴰⴷ ⴰⴷ ⵜⵜⵓⵇⴱⵍⵏ.",
+        "reponse": "ⵎⴰⵕⵕⴰ ⵉⵙⵎⵎⴰⵍⵏ ⵏ ⵓⵙⵎⴷ ⵅⴼ ⵜⵔⵉⵔⴰⵢⵜ ⴰⴷ ⴰⴷ ⵜⵜⵓⵇⴱⵍⵏ."
+      },
+      "note_facultative": "ⵜⴰⵏⴰⵡⵜ ⵜⴰⴳⵏⵙⴰⵏⵜ (ⵙ ⵓⴼⵔⴰⵏ)",
+      "aide_retenu": "ⴰⵙⵎⵎⴰⵍ ⵉⵚⵃⴰ ⵎⴰⵛⴰ ⵓⵔ ⵉⵜⵜⵓⴽⴽⴰⵙ ⴽⵔⴰ (ⵎⴷⵢⴰ : ⴰⵎⵣⵣⵏⵣ ⵉⵜⵜⵓⵙⵙⵓⴷⵙ ⵙ ⵜⵉⵍⵉⴼⵓⵏ). ⵜⴰⵏⴰⵡⵜ ⴰⴷ ⵜⵇⵇⵉⵎ ⴳ ⵜⵔⴰⴱⴱⵓⵜ.",
+      "aide_rejete": "ⵓⵍⴰ ⴽⵔⴰ. ⵜⴰⵏⴰⵡⵜ ⴰⴷ ⵜⵇⵇⵉⵎ ⴳ ⵜⵔⴰⴱⴱⵓⵜ : ⵓⵔ ⵜⵜ ⵉⵥⵕⵕⴰ ⵓⵏⵏⴰ ⵉⵎⵎⴰⵍⵏ ⵓⵍⴰ ⴰⵎⵣⵣⵏⵣ.",
+      "confirmer": {
+        "retirer": "ⵙⵙⵖⵜ ⴰⴽⴽⵙ",
+        "retenu": "ⵇⴱⵍ ⴰⵙⵎⵎⴰⵍ",
+        "rejete": "ⵔⴳⵍ"
+      },
+      "decide_par": "ⵉⵙⵖⵜⵙ ⵜ {{nom}}",
+      "retiree": {
+        "vendeur": "ⵜⴰⵙⴷⵡⴰⵡⵜ ⵜⵜⵓⵃⴱⵙ",
+        "piece": "ⵜⴰⴼⵔⴷⵉⵙⵜ ⵜⵜⵓⴽⴽⵙ",
+        "avis": "ⵜⴰⵎⵓⵖⵍⵉ ⵜⵜⵓⴽⴽⵙ",
+        "reponse": "ⵜⴰⵔⵉⵔⴰⵢⵜ ⵜⵜⵓⴽⴽⵙ"
+      },
+      "motif_retrait": "ⴰⵙⵔⴰⴳ :",
+      "note_interne": "ⵜⴰⵏⴰⵡⵜ ⵜⴰⴳⵏⵙⴰⵏⵜ :"
+    },
+    "interrupteurs": {
+      "titre": "ⵉⵙⵏⴼⵍⵏ",
+      "sous_titre": "ⵙⵙⵓⵖ ⵏⵖ ⵙⵏⵙ ⵢⴰⵜ ⵜⵡⵓⵔⵉ ⴱⵍⴰ ⵜⴰⵏⵖⵍⵜ ⵜⴰⵎⴰⵢⵏⵓⵜ : ⴰⵙⵏⴼⵍ ⵉⵜⵜⴰⵡⴹ ⴳ ⵢⴰⵜ ⵜⵓⵙⴷⵉⴷⵜ. ⴽⵓ ⴰⴱⴷⴷⵍ ⵉⵜⵜⵓⵔⴰ ⴳ ⵓⵖⵎⵉⵙ.",
+      "noms": {
+        "demo": "ⴰⴳⴷⵉⴷ ⵏ ⵓⵙⴽⴰⵏ",
+        "connexion": "ⴰⴽⵛⵛⵓⵎ",
+        "connexion_courriel": "ⴰⴽⵛⵛⵓⵎ ⵙ ⵉⵎⴰⵢⵍ",
+        "devenir_vendeur": "ⴳ ⴰⵎⵣⵣⵏⵣ",
+        "signaler": "ⵜⴰⵙⵏⵏⴰⵙⵜ ⵏ ⵓⵙⵎⵎⴰⵍ"
+      },
+      "etats": {
+        "allume": "ⵉⵜⵜⵓⵙⵙⵓⵖ ⵉ ⵎⴰⵕⵕⴰ",
+        "essai": "ⵉⵏⵙⴰ, ⵖⴰⵙ ⵉ ⵎⵉⴷⴷⵏ ⴳ ⵓⵔⵎ ({{n}})",
+        "eteint": "ⵉⵏⵙⴰ"
+      },
+      "modifie": "ⵉⵜⵜⵓⴱⴷⴷⵍ {{quand}}",
+      "pour_tous": "ⵉⵜⵜⵓⵙⵙⵓⵖ ⵉ ⵎⴰⵕⵕⴰ",
+      "confirmation": "ⴰⵙⵙⵖⵜ",
+      "confirmer_allumer": "ⴰⴷ ⵜⵙⵙⵓⵖⴷ «{{nom}}» ⵉ ⵎⴰⵕⵕⴰ ?",
+      "confirmer_eteindre": "ⴰⴷ ⵜⵙⵏⵙⴷ «{{nom}}» ⵉ ⵎⴰⵕⵕⴰ ?",
+      "effet_allumer": "ⵜⴰⵡⵓⵔⵉ ⴰⴷ ⵜⴱⴰⵢⵏ ⵉ ⵎⴰⵕⵕⴰ ⴳ ⵢⴰⵜ ⵜⵓⵙⴷⵉⴷⵜ.",
+      "effet_eteindre": "ⵜⴰⵡⵓⵔⵉ ⴰⴷ ⵜⵙⵏⴳⵓⵎ ⴳ ⵢⴰⵜ ⵜⵓⵙⴷⵉⴷⵜ, ⵖⴰⵙ ⵉ ⵎⵉⴷⴷⵏ ⴳ ⵓⵔⵎ.",
+      "attention_connexion": "ⴰⵔⴰⵜⵜⴰⵢ : ⵢⴰⵏ ⵓⵔ ⵉⵣⵎⵔ ⴰⴷ ⵢⴰⴽⵛⵎ, ⵓⵍⴰ ⵜⴰⵔⴰⴱⴱⵓⵜ. ⵡⵉⵏⵏⴰ ⵢⵓⴽⵛⵎⵏ ⴰⴷ ⵇⵇⵉⵎⵏ.",
+      "allumer": "ⵙⵙⵓⵖ",
+      "eteindre": "ⵙⵏⵙ",
+      "allume_pour_tous": "«{{nom}}» ⵉⵜⵜⵓⵙⵙⵓⵖ ⵉ ⵎⴰⵕⵕⴰ.",
+      "eteint_pour_tous": "«{{nom}}» ⵉⵏⵙⴰ.",
+      "essai_titre": "ⴰⵔⵎ ⴷ ⴽⵔⴰ ⵏ ⵎⵉⴷⴷⵏ",
+      "essai_vide": "ⵓⵍⴰ ⵢⴰⵏ ⴳ ⵓⵔⵎ. ⵔⵏⵓ ⵎⵉⴷⴷⵏ ⴰⴷ ⴰⵙⵏ ⵜⵙⴽⵏⴷ ⵜⴰⵡⵓⵔⵉ ⵇⴱⵍ ⵎⴰⵕⵕⴰ.",
+      "essai_liste": "ⵎⵉⴷⴷⵏ ⴳ ⵓⵔⵎ ⵏ «{{nom}}»",
+      "essai_inutile": "ⵜⴰⵡⵓⵔⵉ ⵜⵜⵓⵙⵙⵓⵖ ⵉ ⵎⴰⵕⵕⴰ : ⴰⵔⵎ ⵉⵙⵡⵓⵔⵉ ⵖⴰⵙ ⵎⵍ ⵜⵏⵙⴰ.",
+      "retirer_essai": "ⴽⴽⵙ {{nom}} ⵙⴳ ⵓⵔⵎ",
+      "ajouter_personne": "ⵔⵏⵓ ⵢⴰⵏ ⵓⵎⴷⴰⵏ",
+      "chercher": "ⵔⵣⵓ ⵅⴼ ⵢⴰⵏ ⵓⵎⴷⴰⵏ",
+      "chercher_exemple": "ⵉⵙⵎ, ⵜⴰⵙⴷⵡⴰⵡⵜ ⵏⵖ ⵜⵉⵍⵉⴼⵓⵏ (2 ⵏ ⵉⵙⴽⴽⵉⵍⵏ ⵓⴳⴳⴰⵔ)",
+      "personne_introuvable": "ⵓⵍⴰ ⵢⴰⵏ ⵉⵎⵙⴰⵙⴰⵏ.",
+      "deja_en_essai": "ⵢⴰⴷ ⴳ ⵓⵔⵎ",
+      "ajouter": "ⵔⵏⵓ",
+      "ajouter_a_essai": "ⵔⵏⵓ {{nom}} ⵖⵔ ⵓⵔⵎ"
+    },
+    "journal": {
+      "titre": "ⴰⵖⵎⵉⵙ",
+      "sous_titre": "ⴽⵓ ⵜⴰⴳⴰⵡⵜ ⵏ ⵜⵔⴰⴱⴱⵓⵜ : ⵎⴰⵏⵡ, ⵎⴰⵏ, ⵎⴰⵏⵉⴽ, ⵅⴼ ⵎⴰⵏ.",
+      "filtrer": "ⵙⵙⵓⴼⵖ ⴰⵖⵎⵉⵙ",
+      "filtres": {
+        "tout": "ⵎⴰⵕⵕⴰ",
+        "vendeur": "ⵉⵎⵣⵣⵏⵣⵏ",
+        "signalement": "ⵉⵙⵎⵎⴰⵍⵏ",
+        "categorie": "ⵜⵉⵙⵓⵜⴰ",
+        "interrupteur": "ⵉⵙⵏⴼⵍⵏ",
+        "reglage": "ⵜⵉⵙⵖⴰⵍ"
+      },
+      "mes_actions": "ⵜⵉⴳⴰⵡⵉⵏ ⵉⵏⵓ ⵖⴰⵙ",
+      "vide": "ⵓⵍⴰ ⴽⵔⴰ ⴳ ⵓⵖⵎⵉⵙ ⵉ ⵓⵙⵙⵓⴼⵖ ⴰⴷ.",
+      "plus": "ⵥⵕ ⵉⵇⴷⵉⵎⵏ",
+      "debut": "ⴰⴷ ⴰⵢ ⵉⴳⴰⵏ ⴰⵙⵙⵏⵜⵉ ⵏ ⵓⵖⵎⵉⵙ.",
+      "inalterable": "ⴰⵖⵎⵉⵙ ⵓⵔ ⵉⵜⵜⵓⴱⴷⴷⴰⵍ : ⵢⴰⵏ, ⵓⵍⴰ ⴰⵏⵙⴱⴰⴷⵓ, ⵓⵔ ⵜ ⵉⵣⵎⵔ ⴰⴷ ⵜ ⵉⴱⴷⴷⵍ ⵏⵖ ⴰⴷ ⵜ ⵉⴽⴽⵙ.",
+      "motif": "ⴰⵙⵔⴰⴳ : {{motif}}",
+      "commission": "ⵜⴰⵎⵙⵙⵓⵖⵜ : {{avant}} → {{apres}}",
+      "commission_initiale": "ⵜⴰⵎⵙⵙⵓⵖⵜ : {{taux}}",
+      "ouverte_particuliers": "ⵜⵕⵥⵎ ⵉ ⵉⵢⵏⴰⵡⵏ",
+      "fermee_particuliers": "ⵜⵎⵎⵔⴳⵍ ⵉ ⵉⵢⵏⴰⵡⵏ",
+      "interdite": "ⵜⵜⵓⴳⴷⵍ",
+      "autorisee": "ⵜⵜⵓⵙⵓⵔⴳ ⴷⴰⵖ",
+      "noms": "ⵉⵙⵎⴰⵡⵏ ⵜⵜⵓⴱⴷⴷⵍⵏ",
+      "ordre": "ⴰⵙⵓⴷⵓ ⵉⵜⵜⵓⴱⴷⴷⵍ",
+      "cible_retiree": "ⴰⴽⴽⵙ",
+      "decision": "«{{decision}}»",
+      "valeur": "{{avant}} → {{apres}}",
+      "description": "ⴰⴳⵍⴰⵎ ⴰⵎⴰⵢⵏⵓ : «{{texte}}»",
+      "actions": {
+        "vendeur_verifie": "{{qui}} ⵉⵙⵏⵇⴷ ⵜⴰⵙⴷⵡⴰⵡⵜ {{cible}}",
+        "vendeur_suspendu": "{{qui}} ⵉⵃⴱⵙ ⵜⴰⵙⴷⵡⴰⵡⵜ {{cible}}",
+        "vendeur_en_attente": "{{qui}} ⵉⵔⴰⵔ ⵜⴰⵙⴷⵡⴰⵡⵜ {{cible}} ⵖⵔ ⵓⵔⴰⵊⵓ",
+        "categorie_creee": "{{qui}} ⵉⵙⵏⵓⵍⴼⴰ ⵜⴰⵙⵓⵜ {{cible}}",
+        "categorie_modifiee": "{{qui}} ⵉⴱⴷⴷⵍ ⵜⴰⵙⵓⵜ {{cible}}",
+        "signalement_retenu": "{{qui}} ⵉⵇⴱⵍ ⴰⵙⵎⵎⴰⵍ ⵅⴼ {{cible}}",
+        "signalement_rejete": "{{qui}} ⵉⵔⴳⵍ ⴰⵙⵎⵎⴰⵍ ⵅⴼ {{cible}}",
+        "interrupteur_allume": "{{qui}} ⵉⵙⵙⵓⵖ {{cible}}",
+        "interrupteur_eteint": "{{qui}} ⵉⵙⵏⵙⴰ {{cible}}",
+        "interrupteur_cree": "{{qui}} ⵉⵙⵏⵓⵍⴼⵓ ⴰⵙⵏⴼⵍ {{cible}}",
+        "interrupteur_commentaire_modifie": "{{qui}} ⵉⴱⴷⴷⵍ ⴰⴳⵍⴰⵎ ⵏ {{cible}}",
+        "interrupteur_profil_ajoute": "{{qui}} ⵉⵔⵏⴰ ⵎⵉⴷⴷⵏ ⵖⵔ ⵓⵔⵎ ⵏ {{cible}}",
+        "interrupteur_profil_retire": "{{qui}} ⵉⴽⴽⵙ ⵎⵉⴷⴷⵏ ⵙⴳ ⵓⵔⵎ ⵏ {{cible}}",
+        "reglage_modifie": "{{qui}} ⵉⴱⴷⴷⵍ ⵜⴰⵙⵖⴰⵍⵜ {{cible}}",
+        "inconnue": "{{qui}} · {{action}} · {{cible}}"
+      }
+    },
+    "reglages": {
+      "titre": "ⵜⵉⵙⵖⴰⵍ",
+      "sous_titre": "ⵉⵙⵖⴰⵍ ⵏ ⵜⵡⵓⵔⵉ ⵏ Basmarket, ⵜⵜⵓⴱⴷⴷⴰⵍⵏⵜ ⴱⵍⴰ ⵜⴰⵏⵖⵍⵜ ⵜⴰⵎⴰⵢⵏⵓⵜ. ⴽⵓ ⴰⴱⴷⴷⵍ ⵉⵜⵜⵓⵔⴰ ⴳ ⵓⵖⵎⵉⵙ.",
+      "lecture_seule": "ⵖⵔ ⵖⴰⵙ : ⴰⵏⵙⴱⴰⴷⵓ ⵖⴰⵙ ⴰⵢ ⵉⴱⴷⴷⵍⵏ ⵜⵉⵙⵖⴰⵍ.",
+      "en_service": "ⴳ ⵓⵙⵎⵔⵙ",
+      "a_venir": "ⵡⵊⴷⵏⵜ ⵉ ⵜⵙⵓⵔⵉⵡⵉⵏ ⴷ ⵉⵜⵜⴰⵙⵏ",
+      "a_venir_aide": "ⵉⵜⵉⴳⵏ ⴰ ⴰⴷ ⵜⵏ ⵖⵔⵏⵜ ⵜⵡⵓⵔⵉⵡⵉⵏ ⴷ ⵉⵜⵜⴰⵙⵏ (ⴰⵙⵡⵡⴹ, ⵉⴽⵓⴷⵏ ⵏ ⵓⵙⵖ, ⵉⵙⵍⵖⵎⵏ). ⵜⵣⵎⵔⴷ ⴰⴷ ⵜⵏ ⵜⵙⵙⵓⴷⵙⴷ ⵙⴳ ⴷⵖⵉ.",
+      "oui": "ⵢⴰⵀ",
+      "non": "ⵓⵀⵓ",
+      "activer": "ⵉⵜⵜⵓⵙⵙⵓⵖ",
+      "nouvelle_valeur": "ⴰⵜⵉⴳ ⴰⵎⴰⵢⵏⵓ",
+      "bornes": "ⴳⵔ {{min}} ⴷ {{max}}",
+      "invalide": "ⴰⵜⵉⴳ ⵓⵔ ⵉⵜⵜⵓⵙⵓⵔⴳⵏ. {{bornes}}",
+      "inchangee": "ⴰⴷ ⴰⵢ ⵉⴳⴰⵏ ⴰⵜⵉⴳ ⵏ ⴷⵖⵉ.",
+      "apres": "ⴷⴼⴼⵉⵔ ⵓⵃⴹⴰⴹ : {{valeur}}",
+      "enregistre": "ⵜⵜⵓⵃⴹⴰ ⵜⵙⵖⴰⵍⵜ. ⴰⴱⴷⴷⵍ ⵉⵜⵜⵓⵔⴰ ⴳ ⵓⵖⵎⵉⵙ.",
+      "modifie_par": "ⵉⴱⴷⴷⵍ ⵜ {{nom}} {{quand}}",
+      "par_jour": "{{n}} ⴳ ⵡⴰⵙⵙ",
+      "unites": {
+        "jours": "ⵓⵙⵙⴰⵏ",
+        "par_jour": "ⴳ ⵡⴰⵙⵙ"
+      },
+      "cles": {
+        "commission_par_defaut_pb": {
+          "titre": "ⵜⴰⵎⵙⵙⵓⵖⵜ ⵙ ⵓⵎⵓⵔⵙ",
+          "aide": "ⴰⴼⴰⵔⵙ ⵉⵜⵜⵓⵙⵓⵎⵔⵏ ⵉ ⵢⴰⵜ ⵜⵙⵓⵜ ⵜⴰⵎⴰⵢⵏⵓⵜ."
+        },
+        "signalements_par_jour_max": {
+          "titre": "ⵉⵙⵎⵎⴰⵍⵏ ⵉ ⵢⴰⵏ ⵓⵎⴷⴰⵏ ⴳ ⵡⴰⵙⵙ",
+          "aide": "ⵙⴳ ⵓⵎⴹⴰⵏ ⴰⴷ, ⵜⴰⵙⵏⵏⴰⵙⵜ «ⵎⵎⴰⵍ» ⵜⴳⴷⵍ : ⴰⴷ ⵉⴳ ⵜⴰⴳⴷⵍⵜ ⵙⴳ ⵓⵙⵙⴰⵔⵓ."
+        },
+        "frais_livraison_fes_medina_centimes": {
+          "titre": "ⴰⵙⵡⵡⴹ ⴳ ⵜⵎⴷⵉⵏⵜ ⵏ ⴼⴰⵙ",
+          "aide": "ⴰⵜⵉⴳ ⵏⵏⴰ ⵉⵜⵜⴰⵔⵓ ⵓⵎⵙⵖⴰ ⵉ ⵓⵙⵡⵡⴹ ⴳ ⵜⵎⴷⵉⵏⵜ."
+        },
+        "frais_livraison_fes_ville_centimes": {
+          "titre": "ⴰⵙⵡⵡⴹ ⴳ ⴼⴰⵙ, ⴱⵔⵔⴰ ⵏ ⵜⵎⴷⵉⵏⵜ",
+          "aide": "ⴰⵜⵉⴳ ⵏⵏⴰ ⵉⵜⵜⴰⵔⵓ ⵓⵎⵙⵖⴰ ⵉ ⵓⵙⵡⵡⴹ ⴳ ⵜⵖⵔⵎⵜ."
+        },
+        "frais_livraison_maroc_centimes": {
+          "titre": "ⴰⵙⵡⵡⴹ ⵖⵔ ⵓⴳⴰⵔ ⵏ ⵍⵎⵖⵔⵉⴱ",
+          "aide": "ⴰⵜⵉⴳ ⵏⵏⴰ ⵉⵜⵜⴰⵔⵓ ⵓⵎⵙⵖⴰ ⵉ ⵓⵙⵡⵡⴹ ⴱⵔⵔⴰ ⵏ ⴼⴰⵙ."
+        },
+        "delai_confirmation_auto_jours": {
+          "titre": "ⴰⵙⵙⵖⵜ ⴰⵡⵓⵔⵎⴰⵏ ⵏ ⵓⵎⵓⵙ",
+          "aide": "ⵎⴽ ⵓⵔ ⵢⵔⵓⵔ ⵓⵎⵙⵖⴰ ⴷⴼⴼⵉⵔ ⵓⵙⵡⵡⴹ, ⴰⵎⵓⵙ ⵉⵜⵜⵓⵙⵙⵖⵜ ⴷⴼⴼⵉⵔ ⵜⴰⵙⵙⴰⵖⵜ ⴰ."
+        },
+        "duree_validite_code_achat_jours": {
+          "titre": "ⵜⴰⵏⴼⵍⵓⵜ ⵏ ⵓⴽⵓⴷ ⵏ ⵓⵙⵖ",
+          "aide": "ⵜⴰⵙⵙⴰⵖⵜ ⵏⵏⴰ ⴳ ⵉⵇⵇⵉⵎ ⵓⴽⵓⴷ ⵏ ⵓⵙⵖ ⴳ ⵜⵃⴰⵏⵓⵜ ⵉⵚⵃⴰ."
+        },
+        "alerte_commande_bloquee_jours": {
+          "titre": "ⴰⵙⵍⵖⵎ : ⵜⴰⵜⵜⵔⴰ ⵉⵃⴱⵙⵏ",
+          "aide": "ⵜⴰⵔⴰⴱⴱⵓⵜ ⵜⵜⵓⵙⵙⵓⴷⵙ ⵎⴽ ⵇⵇⵉⵎⵏ ⵉⴷⵔⵉⵎⵏ ⵏ ⵢⴰⵜ ⵜⵓⵜⵜⵔⴰ ⵃⴱⵙⵏ ⴷⴼⴼⵉⵔ ⵜⴰⵙⵙⴰⵖⵜ ⴰ."
+        },
+        "alerte_reversement_retard_jours": {
+          "titre": "ⴰⵙⵍⵖⵎ : ⴰⵔⵓⵔ ⵉⵜⵜⵓⵙⵙⴰⵡⴰⵍⵏ",
+          "aide": "ⵜⴰⵔⴰⴱⴱⵓⵜ ⵜⵜⵓⵙⵙⵓⴷⵙ ⵎⴽ ⵉⵔⴰⵊⵓ ⵓⵔⵓⵔ ⵉ ⵓⵎⵣⵣⵏⵣ ⴷⴼⴼⵉⵔ ⵜⴰⵙⵙⴰⵖⵜ ⴰ ⵙⴳ ⵓⵙⵙⵖⵜ ⵏ ⵓⵎⵓⵙ."
+        }
+      }
+    },
+    "signaler": {
+      "bouton": "ⵎⵎⴰⵍ",
+      "titre": "ⵎⵎⴰⵍ ⵢⴰⵏ ⵓⵎⵓⴽⵔⵉⵙ",
+      "titre_cible": "ⵎⵎⴰⵍ «{{cible}}»",
+      "connexion": "ⴽⵛⵎ ⴰⴷ ⵜⵎⵎⴰⵍⴷ ⴰⵎⵓⴽⵔⵉⵙ : ⵙ ⵡⴰⵢⴰ ⴰⵢ ⵏⵜⵜⴳⴷⵍ ⵉⵙⵎⵎⴰⵍⵏ ⵏ ⵜⵉⵅⵔⵉⵇⵉⵏ.",
+      "se_connecter": "ⴽⵛⵎ",
+      "pourquoi": "ⵎⴰ ⵉⴳⴰⵏ ⴰⵎⵓⴽⵔⵉⵙ ?",
+      "motifs": {
+        "contrefacon": "ⵜⴰⵙⵉⵙⵙⵓⵜ ⵏⵖ ⵜⴰⵏⵖⵍⵜ",
+        "produit_interdit": "ⴰⴼⴰⵔⵙ ⵉⵜⵜⵓⴳⴷⵍⵏ (ⵜⵉⵔⵎⵜ, ⴰⵙⴰⴼⴰⵔ, ⴰⵏⴰⴱⴰ…)",
+        "description_trompeuse": "ⴰⴳⵍⴰⵎ ⵉⴽⵔⵔⵙⵏ",
+        "contenu_offensant": "ⴰⴳⴱⵓⵔ ⵉⵙⵙⵔⵖⵉⵏ ⵏⵖ ⵉⵔⵓⵔⵏ ⴰⵙⵙⵔⵖⵓ",
+        "arnaque": "ⵜⴰⵅⴰⵔⴹⵉⵜ ⵏⵖ ⴰⵅⵍⵍⵚ ⴱⵔⵔⴰ ⵏ Basmarket",
+        "faux_atelier": "ⵜⴰⵙⴷⵡⴰⵡⵜ ⵓⵔ ⵉⵍⵍⵉⵏ ⵏⵖ ⵏ ⵜⵉⵅⵔⵉⵇⵉⵏ",
+        "faux_avis": "ⵜⴰⵎⵓⵖⵍⵉ ⵏ ⵜⵉⵅⵔⵉⵇⵉⵏ",
+        "donnees_personnelles": "ⵉⵙⴼⴽⴰ ⵉⵏⵎⵎⴰⵍⴰⵏ ⵉⵜⵜⵓⵙⴽⴰⵏⵏ",
+        "autre": "ⴰⵙⵔⴰⴳ ⵢⴰⴹⵏ"
+      },
+      "details": "ⵙⵙⴼⵔⵓ (ⵙ ⵓⴼⵔⴰⵏ)",
+      "details_obligatoires": "ⴳⵍⵎ ⴰⵎⵓⴽⵔⵉⵙ (ⵉⵇⵇⴰⵏ)",
+      "confidentiel": "ⵉⵙⵎ ⵏⵏⴽ ⵓⵔ ⵉⵜⵜⵓⵙⴽⴰⵏ ⴰⴱⴷⴰ ⵉ ⵓⵏⵏⴰ ⵉⵜⵜⵓⵎⵎⴰⵍⵏ.",
+      "envoyer": "ⴰⵣⵏ ⴰⵙⵎⵎⴰⵍ",
+      "envoi": "ⴰⵣⴰⵏ…",
+      "merci": "ⵜⴰⵏⵎⵎⵉⵔⵜ, ⵏⵓⵎⵥ ⵜ.",
+      "suite": "ⵜⴰⵔⴰⴱⴱⵓⵜ ⵏ BASMA HOME ⵜⵙⵙⵓⴷⵓⵙ ⴽⵓ ⴰⵙⵎⵎⴰⵍ. ⵎⴽ ⵉⵚⵃⴰ, ⴰⴷ ⵜⴳ ⴽⵔⴰ : ⴰⴽⴽⵙ ⵏ ⵜⴼⵔⴷⵉⵙⵜ ⵏⵖ ⴰⵃⴱⴰⵙ ⵏ ⵜⵙⴷⵡⴰⵡⵜ."
     }
   }
 }

@@ -81,7 +81,31 @@
     "langue_invalide": "Unknown language.",
     "statut_sur_soi_interdit": "Nobody can change the status of their own workshop. Another team member must do it.",
     "role_gere_par_statut": "The seller role follows the workshop status: verify or suspend the workshop instead.",
-    "fonction_eteinte": "This feature is not available right now."
+    "journal_inalterable": "The log can be neither changed nor erased.",
+    "action_journal_invalide": "Invalid log action.",
+    "action_journal_reservee": "Only the console itself can write this action to the log.",
+    "valeur_reglage_invalide": "This value is not allowed for this setting.",
+    "reglage_inconnu": "Unknown setting.",
+    "categorie_inconnue": "Category not found.",
+    "categorie_existe": "A category already has this name.",
+    "nom_categorie_invalide": "The French name is required (2 to 60 characters); other names are 60 characters at most.",
+    "taux_commission_invalide": "Enter a rate between 0 and 100%, with at most two decimals.",
+    "modification_invalide": "Invalid change.",
+    "cible_type_invalide": "This cannot be reported.",
+    "cible_inconnue": "Item not found.",
+    "motif_signalement_invalide": "Choose a reason.",
+    "details_requis": "Describe the problem.",
+    "signalement_deja_fait": "You have already reported this: the team is on it.",
+    "signalement_sur_soi_interdit": "You cannot report your own workshop or anything you have published.",
+    "trop_de_signalements": "You have sent many reports today. Try again tomorrow.",
+    "signalement_inconnu": "Report not found.",
+    "signalement_deja_traite": "This report has already been handled.",
+    "decision_sur_soi_interdite": "This report concerns your own workshop: another team member must handle it.",
+    "decision_invalide": "Invalid decision.",
+    "retrait_indisponible": "Removing this item is not possible yet.",
+    "fonction_eteinte": "This feature is not available right now.",
+    "categorie_interdite_r6": "This category is forbidden by rule R6: it can be neither reopened nor opened to private sellers.",
+    "filtre_invalide": "Invalid log filter."
   },
   "actions": {
     "reessayer": "Try again",
@@ -240,6 +264,384 @@
       "etape_publier": "You can publish your pieces",
       "modifier": "Edit my request",
       "changement_equipe": "To change your workshop, contact the BASMA HOME team."
+    }
+  },
+  "console": {
+    "titre": "Console",
+    "sans_nom": "No name",
+    "retour_medina": "Back to the medina",
+    "deconnexion": "Log out",
+    "aller_au_contenu": "Skip to content",
+    "hors_ligne": "You are offline: the console needs the network to show and save.",
+    "nav": {
+      "titre": "Console menu",
+      "tableau": "Home",
+      "vendeurs": "Sellers",
+      "signalements": "Reports",
+      "categories": "Categories",
+      "interrupteurs": "Switches",
+      "journal": "Log",
+      "reglages": "Settings",
+      "a_traiter": "to handle: {{n}}"
+    },
+    "refus": {
+      "titre": "Team members only",
+      "texte": "The console is reserved for BASMA HOME administrators and moderators. Your account does not have access."
+    },
+    "connexion_eteinte": {
+      "titre": "Login is switched off",
+      "texte": "The “Login” switch is off: nobody can log in, not even the team. To enter the console, the administrator turns it back on in Supabase (table “interrupteurs”, row “connexion”), then reloads this page.",
+      "recharger": "Reload the page"
+    },
+    "tableau": {
+      "titre": "Marhba {{prenom}}",
+      "titre_sans_nom": "Marhba",
+      "sous_titre": "What is waiting for the team today.",
+      "a_traiter": "To handle",
+      "vendeurs_a_verifier": "Workshops to verify",
+      "plus_ancienne_demande": "Oldest request: {{quand}}",
+      "aucune_demande": "No pending request.",
+      "signalements_ouverts": "Reports to handle",
+      "plus_ancien_signalement": "Oldest: {{quand}}",
+      "aucun_signalement": "No report to handle.",
+      "la_place": "The marketplace in figures",
+      "ateliers_verifies": "Verified workshops",
+      "ateliers_suspendus": "Suspended workshops",
+      "categories_ouvertes": "Open categories (forbidden: {{interdites}})",
+      "interrupteurs_allumes": "Switches on",
+      "dernieres_actions": "Latest team actions",
+      "tout_le_journal": "Full log",
+      "journal_vide": "No team action yet."
+    },
+    "vendeurs": {
+      "titre": "Sellers",
+      "sous_titre": "Verify each workshop before it sells. Pending requests come first, oldest first.",
+      "filtrer": "Filter by status",
+      "filtres": {
+        "tous": "All",
+        "en_attente": "To verify",
+        "verifie": "Verified",
+        "suspendu": "Suspended"
+      },
+      "rechercher": "Search",
+      "rechercher_exemple": "Workshop, craft, souk, name or phone",
+      "resultats": "Workshops shown: {{n}}",
+      "vide": "No workshop here.",
+      "aucun_resultat": "No workshop matches “{{q}}”.",
+      "signalements_ouverts": "Reports to handle: {{n}}",
+      "demande": "requested {{quand}}",
+      "statut_depuis": "status changed {{quand}}"
+    },
+    "fiche": {
+      "introuvable": "Workshop not found",
+      "decision_titre": "Your decision",
+      "decision_aide": "Check the workshop (on site or by phone) before making it visible.",
+      "changer_statut": "Change status",
+      "nouveau_statut": "New status",
+      "vers": {
+        "verifie": "Verified",
+        "suspendu": "Suspended",
+        "en_attente": "Pending"
+      },
+      "motif_obligatoire": "Reason for suspension (required)",
+      "motif_exemple": "E.g. items not matching their description",
+      "motif_visible": "The seller will see this reason in their space. Stay factual and polite.",
+      "note_facultative": "Note (optional)",
+      "note_exemple": "E.g. workshop visited at the Seffarine souk",
+      "note_aide": "Kept on the workshop record and in the log. Stick to the facts: like any data about them, the seller may ask for a copy (Moroccan law 09-08).",
+      "confirmer": {
+        "verifie": "Verify the workshop",
+        "suspendu": "Suspend the workshop",
+        "en_attente": "Set back to pending"
+      },
+      "statut_change": "Status changed: {{statut}}. The action is recorded in the log.",
+      "atelier": "The workshop",
+      "modes_vente": "Selling",
+      "demande_le": "Request received",
+      "verifie_le": "Verified on",
+      "motif_suspension": "Reason for suspension",
+      "derniere_note": "Latest note",
+      "personne": "The person",
+      "nom": "Name",
+      "telephone": "Phone",
+      "courriel": "Email",
+      "langue": "Language",
+      "roles": "Roles",
+      "donnees_personnelles": "Personal data (law 09-08): use it only to contact this seller about their workshop.",
+      "signalements": "Reports about this workshop",
+      "aucun_signalement": "No report about this workshop.",
+      "historique": "History",
+      "historique_vide": "No team action on this workshop yet."
+    },
+    "categories": {
+      "titre": "Categories",
+      "sous_titre": "Commission, opening to private sellers, ban, and names in the 5 languages.",
+      "lecture_seule": "Read only: only an administrator changes categories and commissions.",
+      "nouvelle": "New category",
+      "nouvelle_aide": "The suggested rate is the default commission (see Settings).",
+      "introuvable": "Category not found",
+      "ouvertes": "Open categories",
+      "interdite": "Forbidden",
+      "interdite_r6": "Forbidden (R6)",
+      "ouverte_particuliers": "Open to private sellers",
+      "traductions": "Languages: {{n}}/{{total}}",
+      "commission": "commission",
+      "interdites": "Forbidden categories",
+      "interdites_aide": "Nobody can sell in them. Those marked R6 (food, second-hand cosmetics and supplements, medicines, weapons) are forbidden by Basmarket's rules and cannot be reopened.",
+      "code": "Code: {{code}}",
+      "noms": "Names",
+      "obligatoire": "required",
+      "a_traduire": "To translate",
+      "noms_aide": "A language left empty shows the French name.",
+      "regles": "Rules",
+      "taux": "Commission rate",
+      "taux_exemple": "On an item sold for {{prix}}, Basmarket keeps {{commission}} ({{taux}}) and the artisan receives {{artisan}}.",
+      "particuliers_aide": "A private seller can sell second-hand items here.",
+      "particuliers_interdite": "Closed: the category is forbidden.",
+      "interdire": "Forbid this category",
+      "interdire_aide": "Nobody can sell in it any more; it disappears from the shop window.",
+      "interdite_r6_aide": "Forbidden by rule R6: it cannot be reopened.",
+      "creer": "Create the category",
+      "creee": "Category created. The action is recorded in the log.",
+      "enregistree": "Category saved. Each change is recorded in the log.",
+      "historique": "History",
+      "historique_vide": "No change by the team yet."
+    },
+    "signalements": {
+      "titre": "Reports",
+      "sous_titre": "Workshops, items and reviews reported by visitors. Oldest first.",
+      "filtrer": "Filter by decision",
+      "filtres": {
+        "ouvert": "To handle",
+        "retenu": "Upheld",
+        "rejete": "Dismissed",
+        "tous": "All"
+      },
+      "vide_ouverts": "No report to handle. The medina is calm.",
+      "vide": "No report here.",
+      "cibles": {
+        "vendeur": "Workshop",
+        "piece": "Item",
+        "avis": "Review",
+        "reponse": "Reply to a review"
+      },
+      "statuts": {
+        "ouvert": "To handle",
+        "retenu": "Upheld",
+        "rejete": "Dismissed"
+      },
+      "cible_disparue": "Item no longer exists",
+      "par": "Reported by {{nom}}",
+      "compte_supprime": "a deleted account",
+      "autres": "Other reports to handle on the same target: {{n}}",
+      "retirer": {
+        "vendeur": "Suspend the workshop",
+        "piece": "Remove the item",
+        "avis": "Remove the review",
+        "reponse": "Remove the reply"
+      },
+      "retenir": "Founded, no removal",
+      "classer": "Dismiss",
+      "motif_retrait_obligatoire": "Reason for removal (required)",
+      "motif_retrait_exemple": "E.g. counterfeit confirmed",
+      "aide_retrait": {
+        "vendeur": "The seller will see this reason in their space. All reports to handle on this workshop will be upheld.",
+        "piece": "The seller will see this reason. All reports to handle on this item will be upheld.",
+        "avis": "All reports to handle on this review will be upheld.",
+        "reponse": "All reports to handle on this reply will be upheld."
+      },
+      "note_facultative": "Internal note (optional)",
+      "aide_retenu": "The report is founded but nothing is removed (for example: seller warned by phone). The note stays within the team.",
+      "aide_rejete": "Nothing to blame. The note stays within the team: neither the reporter nor the seller sees it.",
+      "confirmer": {
+        "retirer": "Confirm removal",
+        "retenu": "Uphold the report",
+        "rejete": "Dismiss"
+      },
+      "decide_par": "Decided by {{nom}}",
+      "retiree": {
+        "vendeur": "Workshop suspended",
+        "piece": "Item removed",
+        "avis": "Review removed",
+        "reponse": "Reply removed"
+      },
+      "motif_retrait": "Reason:",
+      "note_interne": "Internal note:"
+    },
+    "interrupteurs": {
+      "titre": "Switches",
+      "sous_titre": "Turn a feature on or off without a new release: it takes effect within a minute. Each change is recorded in the log.",
+      "noms": {
+        "demo": "Demo screen",
+        "connexion": "Login",
+        "connexion_courriel": "Login by email",
+        "devenir_vendeur": "Become a seller",
+        "signaler": "Report button"
+      },
+      "etats": {
+        "allume": "On for everyone",
+        "essai": "Off, except for people in the trial ({{n}})",
+        "eteint": "Off"
+      },
+      "modifie": "changed {{quand}}",
+      "pour_tous": "On for everyone",
+      "confirmation": "Confirmation",
+      "confirmer_allumer": "Turn on “{{nom}}” for everyone?",
+      "confirmer_eteindre": "Turn off “{{nom}}” for everyone?",
+      "effet_allumer": "The feature will appear for everyone within a minute.",
+      "effet_eteindre": "The feature will disappear within a minute, except for people in the trial.",
+      "attention_connexion": "Warning: nobody will be able to log in any more, not even the team. People already logged in stay logged in.",
+      "allumer": "Turn on",
+      "eteindre": "Turn off",
+      "allume_pour_tous": "“{{nom}}” is on for everyone.",
+      "eteint_pour_tous": "“{{nom}}” is off.",
+      "essai_titre": "Trial with a few people",
+      "essai_vide": "Nobody in the trial. Add people to show them the feature before everyone else.",
+      "essai_liste": "People in the trial of “{{nom}}”",
+      "essai_inutile": "The feature is on for everyone: the trial only matters once it is off.",
+      "retirer_essai": "Remove {{nom}} from the trial",
+      "ajouter_personne": "Add a person",
+      "chercher": "Find a person",
+      "chercher_exemple": "Name, workshop or phone (at least 2 characters)",
+      "personne_introuvable": "Nobody matches.",
+      "deja_en_essai": "Already in the trial",
+      "ajouter": "Add",
+      "ajouter_a_essai": "Add {{nom}} to the trial"
+    },
+    "journal": {
+      "titre": "Log",
+      "sous_titre": "Every team action: who, what, when, on what.",
+      "filtrer": "Filter the log",
+      "filtres": {
+        "tout": "All",
+        "vendeur": "Sellers",
+        "signalement": "Reports",
+        "categorie": "Categories",
+        "interrupteur": "Switches",
+        "reglage": "Settings"
+      },
+      "mes_actions": "Only my actions",
+      "vide": "Nothing in the log for this filter.",
+      "plus": "Show older",
+      "debut": "This is the start of the log.",
+      "inalterable": "The log cannot be altered: nobody, not even an administrator, can change or delete it.",
+      "motif": "Reason: {{motif}}",
+      "commission": "Commission: {{avant}} → {{apres}}",
+      "commission_initiale": "Commission: {{taux}}",
+      "ouverte_particuliers": "open to private sellers",
+      "fermee_particuliers": "closed to private sellers",
+      "interdite": "forbidden",
+      "autorisee": "allowed again",
+      "noms": "names changed",
+      "ordre": "order changed",
+      "cible_retiree": "removal",
+      "decision": "“{{decision}}”",
+      "valeur": "{{avant}} → {{apres}}",
+      "description": "New description: “{{texte}}”",
+      "actions": {
+        "vendeur_verifie": "{{qui}} verified the workshop {{cible}}",
+        "vendeur_suspendu": "{{qui}} suspended the workshop {{cible}}",
+        "vendeur_en_attente": "{{qui}} set the workshop {{cible}} back to pending",
+        "categorie_creee": "{{qui}} created the category {{cible}}",
+        "categorie_modifiee": "{{qui}} changed the category {{cible}}",
+        "signalement_retenu": "{{qui}} upheld a report about {{cible}}",
+        "signalement_rejete": "{{qui}} dismissed a report about {{cible}}",
+        "interrupteur_allume": "{{qui}} turned on {{cible}}",
+        "interrupteur_eteint": "{{qui}} turned off {{cible}}",
+        "interrupteur_cree": "{{qui}} created the switch {{cible}}",
+        "interrupteur_commentaire_modifie": "{{qui}} changed the description of {{cible}}",
+        "interrupteur_profil_ajoute": "{{qui}} added people to the trial of {{cible}}",
+        "interrupteur_profil_retire": "{{qui}} removed people from the trial of {{cible}}",
+        "reglage_modifie": "{{qui}} changed the setting {{cible}}",
+        "inconnue": "{{qui}} · {{action}} · {{cible}}"
+      }
+    },
+    "reglages": {
+      "titre": "Settings",
+      "sous_titre": "Basmarket's business parameters, adjustable without a new release. Each change is recorded in the log.",
+      "lecture_seule": "Read only: only an administrator changes settings.",
+      "en_service": "In use",
+      "a_venir": "Ready for the next steps",
+      "a_venir_aide": "These values will be read by upcoming bricks (delivery, purchase codes, alerts). You can already adjust them.",
+      "oui": "Yes",
+      "non": "No",
+      "activer": "Enabled",
+      "nouvelle_valeur": "New value",
+      "bornes": "Between {{min}} and {{max}}",
+      "invalide": "Value not allowed. {{bornes}}",
+      "inchangee": "This is the current value.",
+      "apres": "After saving: {{valeur}}",
+      "enregistre": "Setting saved. The change is recorded in the log.",
+      "modifie_par": "Changed by {{nom}} {{quand}}",
+      "par_jour": "{{n}} per day",
+      "unites": {
+        "jours": "days",
+        "par_jour": "per day"
+      },
+      "cles": {
+        "commission_par_defaut_pb": {
+          "titre": "Default commission",
+          "aide": "Rate suggested for a new category."
+        },
+        "signalements_par_jour_max": {
+          "titre": "Reports per person per day",
+          "aide": "Beyond this, the “Report” button refuses: it protects against abuse."
+        },
+        "frais_livraison_fes_medina_centimes": {
+          "titre": "Delivery in the Fez medina",
+          "aide": "Fee paid by the buyer for a delivery inside the medina."
+        },
+        "frais_livraison_fes_ville_centimes": {
+          "titre": "Delivery in Fez, outside the medina",
+          "aide": "Fee paid by the buyer for a delivery in town."
+        },
+        "frais_livraison_maroc_centimes": {
+          "titre": "Delivery elsewhere in Morocco",
+          "aide": "Fee paid by the buyer for a delivery outside Fez."
+        },
+        "delai_confirmation_auto_jours": {
+          "titre": "Automatic receipt confirmation",
+          "aide": "Without an answer from the buyer after delivery, receipt is confirmed after this delay."
+        },
+        "duree_validite_code_achat_jours": {
+          "titre": "Purchase code validity",
+          "aide": "How long an in-store purchase code stays valid."
+        },
+        "alerte_commande_bloquee_jours": {
+          "titre": "Alert: stuck order",
+          "aide": "The team is alerted when an order's money stays blocked beyond this delay."
+        },
+        "alerte_reversement_retard_jours": {
+          "titre": "Alert: late payout",
+          "aide": "The team is alerted when a payout waits beyond this delay after confirmed receipt."
+        }
+      }
+    },
+    "signaler": {
+      "bouton": "Report",
+      "titre": "Report a problem",
+      "titre_cible": "Report “{{cible}}”",
+      "connexion": "Log in to report a problem: this is what prevents false reports.",
+      "se_connecter": "Log in",
+      "pourquoi": "What is the problem?",
+      "motifs": {
+        "contrefacon": "Counterfeit or copy",
+        "produit_interdit": "Forbidden product (food, medicine, weapon…)",
+        "description_trompeuse": "Misleading description",
+        "contenu_offensant": "Shocking or insulting content",
+        "arnaque": "Scam or payment outside Basmarket",
+        "faux_atelier": "Workshop not found or fake",
+        "faux_avis": "Fake review",
+        "donnees_personnelles": "Personal data exposed",
+        "autre": "Other reason"
+      },
+      "details": "Details (optional)",
+      "details_obligatoires": "Describe the problem (required)",
+      "confidentiel": "Your name is never shown to the person reported.",
+      "envoyer": "Send the report",
+      "envoi": "Sending…",
+      "merci": "Thank you, it has been received.",
+      "suite": "The BASMA HOME team examines every report. If it is founded, the team acts: removing the item or suspending the workshop."
     }
   }
 }

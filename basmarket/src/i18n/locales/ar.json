@@ -81,7 +81,31 @@
     "langue_invalide": "لغة غير معروفة.",
     "statut_sur_soi_interdit": "لا يمكن لأحد تغيير حالة ورشته بنفسه. يجب أن يقوم بذلك عضو آخر في الفريق.",
     "role_gere_par_statut": "دور البائع يتبع حالة الورشة: قم بتأكيد الورشة أو إيقافها بدلًا من ذلك.",
-    "fonction_eteinte": "هذه الخدمة غير متاحة حاليًا."
+    "journal_inalterable": "لا يمكن تعديل السجل ولا محوه.",
+    "action_journal_invalide": "عملية سجل غير صالحة.",
+    "action_journal_reservee": "لا تُسجَّل هذه العملية في السجل إلا عبر لوحة الإدارة نفسها.",
+    "valeur_reglage_invalide": "هذه القيمة غير مسموح بها لهذا الإعداد.",
+    "reglage_inconnu": "إعداد غير معروف.",
+    "categorie_inconnue": "الصنف غير موجود.",
+    "categorie_existe": "يوجد صنف بهذا الاسم.",
+    "nom_categorie_invalide": "الاسم بالفرنسية إلزامي (من 2 إلى 60 حرفا)، والأسماء الأخرى 60 حرفا على الأكثر.",
+    "taux_commission_invalide": "أدخل نسبة بين 0 و100٪، برقمين عشريين على الأكثر.",
+    "modification_invalide": "تعديل غير صالح.",
+    "cible_type_invalide": "لا يمكن الإبلاغ عن هذا العنصر.",
+    "cible_inconnue": "العنصر غير موجود.",
+    "motif_signalement_invalide": "اختر سببا.",
+    "details_requis": "وضّح المشكل.",
+    "signalement_deja_fait": "سبق أن أبلغت عن هذا العنصر: الفريق يتابعه.",
+    "signalement_sur_soi_interdit": "لا يمكنك الإبلاغ عن ورشتك ولا عمّا نشرته بنفسك.",
+    "trop_de_signalements": "أرسلت بلاغات كثيرة اليوم. أعد المحاولة غدا.",
+    "signalement_inconnu": "البلاغ غير موجود.",
+    "signalement_deja_traite": "تمت معالجة هذا البلاغ من قبل.",
+    "decision_sur_soi_interdite": "هذا البلاغ يخص ورشتك: يجب أن يعالجه عضو آخر في الفريق.",
+    "decision_invalide": "قرار غير صالح.",
+    "retrait_indisponible": "سحب هذا العنصر غير ممكن بعد.",
+    "fonction_eteinte": "هذه الخدمة غير متاحة حاليًا.",
+    "categorie_interdite_r6": "هذا الصنف ممنوع بالقاعدة R6: لا يمكن إعادة فتحه ولا فتحه للأفراد.",
+    "filtre_invalide": "تصفية السجل غير صالحة."
   },
   "actions": {
     "reessayer": "إعادة المحاولة",
@@ -240,6 +264,384 @@
       "etape_publier": "يمكنك نشر قطعك",
       "modifier": "تعديل طلبي",
       "changement_equipe": "لتعديل ورشتك، تواصل مع فريق بسمة هوم."
+    }
+  },
+  "console": {
+    "titre": "لوحة الإدارة",
+    "sans_nom": "بدون اسم",
+    "retour_medina": "العودة إلى المدينة",
+    "deconnexion": "تسجيل الخروج",
+    "aller_au_contenu": "الانتقال إلى المحتوى",
+    "hors_ligne": "أنت غير متصل: تحتاج لوحة الإدارة إلى الشبكة للعرض والحفظ.",
+    "nav": {
+      "titre": "قائمة لوحة الإدارة",
+      "tableau": "الرئيسية",
+      "vendeurs": "البائعون",
+      "signalements": "البلاغات",
+      "categories": "الأصناف",
+      "interrupteurs": "المفاتيح",
+      "journal": "السجل",
+      "reglages": "الإعدادات",
+      "a_traiter": "للمعالجة: {{n}}"
+    },
+    "refus": {
+      "titre": "الدخول مخصص للفريق",
+      "texte": "لوحة الإدارة مخصصة لمديري ومشرفي بسمة هوم. حسابك لا يملك صلاحية الدخول إليها."
+    },
+    "connexion_eteinte": {
+      "titre": "تسجيل الدخول مُطفأ",
+      "texte": "مفتاح «تسجيل الدخول» مُطفأ: لا يمكن لأحد تسجيل الدخول، ولا الفريق نفسه. لدخول لوحة الإدارة، يعيد المدير تشغيله في Supabase (جدول «interrupteurs»، سطر «connexion»)، ثم يعيد تحميل هذه الصفحة.",
+      "recharger": "إعادة تحميل الصفحة"
+    },
+    "tableau": {
+      "titre": "مرحبا {{prenom}}",
+      "titre_sans_nom": "مرحبا",
+      "sous_titre": "ما ينتظر الفريق اليوم.",
+      "a_traiter": "للمعالجة",
+      "vendeurs_a_verifier": "ورشات للتحقق منها",
+      "plus_ancienne_demande": "أقدم طلب: {{quand}}",
+      "aucune_demande": "لا يوجد أي طلب في الانتظار.",
+      "signalements_ouverts": "بلاغات للمعالجة",
+      "plus_ancien_signalement": "أقدمها: {{quand}}",
+      "aucun_signalement": "لا يوجد أي بلاغ للمعالجة.",
+      "la_place": "السوق بالأرقام",
+      "ateliers_verifies": "ورشات موثّقة",
+      "ateliers_suspendus": "ورشات موقوفة",
+      "categories_ouvertes": "أصناف مفتوحة (الممنوعة: {{interdites}})",
+      "interrupteurs_allumes": "مفاتيح مشغّلة",
+      "dernieres_actions": "آخر إجراءات الفريق",
+      "tout_le_journal": "السجل كاملًا",
+      "journal_vide": "لا توجد إجراءات للفريق بعد."
+    },
+    "vendeurs": {
+      "titre": "البائعون",
+      "sous_titre": "تحقّق من كل ورشة قبل أن تبيع. الطلبات المنتظرة في الأعلى، الأقدم أولًا.",
+      "filtrer": "التصفية حسب الحالة",
+      "filtres": {
+        "tous": "الكل",
+        "en_attente": "للتحقق",
+        "verifie": "موثّقة",
+        "suspendu": "موقوفة"
+      },
+      "rechercher": "بحث",
+      "rechercher_exemple": "الورشة، الحرفة، السوق، الاسم أو الهاتف",
+      "resultats": "الورشات المعروضة: {{n}}",
+      "vide": "لا توجد أي ورشة هنا.",
+      "aucun_resultat": "لا توجد ورشة تطابق «{{q}}».",
+      "signalements_ouverts": "بلاغات للمعالجة: {{n}}",
+      "demande": "وصل الطلب {{quand}}",
+      "statut_depuis": "تغيّرت الحالة {{quand}}"
+    },
+    "fiche": {
+      "introuvable": "الورشة غير موجودة",
+      "decision_titre": "قرارك",
+      "decision_aide": "تحقّق من الورشة (في عين المكان أو بالهاتف) قبل إظهارها.",
+      "changer_statut": "تغيير الحالة",
+      "nouveau_statut": "الحالة الجديدة",
+      "vers": {
+        "verifie": "موثّقة",
+        "suspendu": "موقوفة",
+        "en_attente": "في الانتظار"
+      },
+      "motif_obligatoire": "سبب الإيقاف (إلزامي)",
+      "motif_exemple": "مثلًا: قطع لا تطابق وصفها",
+      "motif_visible": "سيرى البائع هذا السبب في فضائه. التزم بالوقائع وبالأدب.",
+      "note_facultative": "ملاحظة (اختيارية)",
+      "note_exemple": "مثلًا: زرنا الورشة في سوق الصفارين",
+      "note_aide": "تُحفظ في ملف الورشة وفي السجل. التزم بالوقائع: يمكن للبائع، كما في كل بيانات تخصه، أن يطلب نسخة منها (القانون 09-08).",
+      "confirmer": {
+        "verifie": "توثيق الورشة",
+        "suspendu": "إيقاف الورشة",
+        "en_attente": "إعادتها إلى الانتظار"
+      },
+      "statut_change": "تغيّرت الحالة: {{statut}}. سُجّل الإجراء في السجل.",
+      "atelier": "الورشة",
+      "modes_vente": "البيع",
+      "demande_le": "وصول الطلب",
+      "verifie_le": "تاريخ التوثيق",
+      "motif_suspension": "سبب الإيقاف",
+      "derniere_note": "آخر ملاحظة",
+      "personne": "الشخص",
+      "nom": "الاسم",
+      "telephone": "الهاتف",
+      "courriel": "البريد الإلكتروني",
+      "langue": "اللغة",
+      "roles": "الأدوار",
+      "donnees_personnelles": "معطيات شخصية (القانون 09-08): لا تُستعمل إلا للتواصل مع هذا البائع بشأن ورشته.",
+      "signalements": "البلاغات عن هذه الورشة",
+      "aucun_signalement": "لا يوجد أي بلاغ عن هذه الورشة.",
+      "historique": "السجل التاريخي",
+      "historique_vide": "لا توجد إجراءات للفريق على هذه الورشة بعد."
+    },
+    "categories": {
+      "titre": "الأصناف",
+      "sous_titre": "العمولة، الفتح للأفراد، المنع، والأسماء باللغات الخمس.",
+      "lecture_seule": "قراءة فقط: المدير وحده يعدّل الأصناف والعمولات.",
+      "nouvelle": "صنف جديد",
+      "nouvelle_aide": "النسبة المقترحة هي العمولة الافتراضية (انظر الإعدادات).",
+      "introuvable": "الصنف غير موجود",
+      "ouvertes": "الأصناف المفتوحة",
+      "interdite": "ممنوع",
+      "interdite_r6": "ممنوع (R6)",
+      "ouverte_particuliers": "مفتوح للأفراد",
+      "traductions": "اللغات: {{n}}/{{total}}",
+      "commission": "عمولة",
+      "interdites": "الأصناف الممنوعة",
+      "interdites_aide": "لا يمكن لأحد البيع فيها. الأصناف المعلّمة بـ R6 (المواد الغذائية، مستحضرات التجميل والمكمّلات المستعملة، الأدوية، الأسلحة) ممنوعة بقواعد بازماركت ولا يمكن إعادة فتحها.",
+      "code": "الرمز: {{code}}",
+      "noms": "الأسماء",
+      "obligatoire": "إلزامي",
+      "a_traduire": "للترجمة",
+      "noms_aide": "اللغة المتروكة فارغة تعرض الاسم الفرنسي.",
+      "regles": "القواعد",
+      "taux": "نسبة العمولة",
+      "taux_exemple": "على قطعة بيعت بـ {{prix}}، تحتفظ بازماركت بـ {{commission}} ({{taux}}) ويتسلّم الحرفي {{artisan}}.",
+      "particuliers_aide": "يمكن للفرد أن يبيع هنا أغراضه المستعملة.",
+      "particuliers_interdite": "مغلق: الصنف ممنوع.",
+      "interdire": "منع هذا الصنف",
+      "interdire_aide": "لن يتمكن أحد من البيع فيه؛ ويختفي من الواجهة.",
+      "interdite_r6_aide": "ممنوع بالقاعدة R6: لا يمكن إعادة فتحه.",
+      "creer": "إنشاء الصنف",
+      "creee": "أُنشئ الصنف. سُجّل الإجراء في السجل.",
+      "enregistree": "حُفظ الصنف. كل تغيير يُسجَّل في السجل.",
+      "historique": "السجل التاريخي",
+      "historique_vide": "لا توجد تعديلات من الفريق بعد."
+    },
+    "signalements": {
+      "titre": "البلاغات",
+      "sous_titre": "ورشات وقطع وآراء أبلغ عنها الزوار. الأقدم أولًا.",
+      "filtrer": "التصفية حسب القرار",
+      "filtres": {
+        "ouvert": "للمعالجة",
+        "retenu": "مقبولة",
+        "rejete": "محفوظة",
+        "tous": "الكل"
+      },
+      "vide_ouverts": "لا يوجد أي بلاغ للمعالجة. المدينة هادئة.",
+      "vide": "لا يوجد أي بلاغ هنا.",
+      "cibles": {
+        "vendeur": "ورشة",
+        "piece": "قطعة",
+        "avis": "رأي",
+        "reponse": "رد على رأي"
+      },
+      "statuts": {
+        "ouvert": "للمعالجة",
+        "retenu": "مقبول",
+        "rejete": "محفوظ دون متابعة"
+      },
+      "cible_disparue": "عنصر لم يعد موجودًا",
+      "par": "أبلغ عنه {{nom}}",
+      "compte_supprime": "حساب محذوف",
+      "autres": "بلاغات أخرى للمعالجة على نفس العنصر: {{n}}",
+      "retirer": {
+        "vendeur": "إيقاف الورشة",
+        "piece": "سحب القطعة",
+        "avis": "سحب الرأي",
+        "reponse": "سحب الرد"
+      },
+      "retenir": "مؤسّس، دون سحب",
+      "classer": "حفظ دون متابعة",
+      "motif_retrait_obligatoire": "سبب السحب (إلزامي)",
+      "motif_retrait_exemple": "مثلًا: تقليد مؤكد",
+      "aide_retrait": {
+        "vendeur": "سيرى البائع هذا السبب في فضائه. كل البلاغات المنتظرة عن هذه الورشة ستُقبل.",
+        "piece": "سيرى البائع هذا السبب. كل البلاغات المنتظرة عن هذه القطعة ستُقبل.",
+        "avis": "كل البلاغات المنتظرة عن هذا الرأي ستُقبل.",
+        "reponse": "كل البلاغات المنتظرة عن هذا الرد ستُقبل."
+      },
+      "note_facultative": "ملاحظة داخلية (اختيارية)",
+      "aide_retenu": "البلاغ مؤسّس لكن لا شيء يُسحب (مثلًا: نُبّه البائع بالهاتف). تبقى الملاحظة داخل الفريق.",
+      "aide_rejete": "لا شيء يُعاب. تبقى الملاحظة داخل الفريق: لا يراها صاحب البلاغ ولا البائع.",
+      "confirmer": {
+        "retirer": "تأكيد السحب",
+        "retenu": "قبول البلاغ",
+        "rejete": "حفظ دون متابعة"
+      },
+      "decide_par": "قرّره {{nom}}",
+      "retiree": {
+        "vendeur": "ورشة موقوفة",
+        "piece": "قطعة مسحوبة",
+        "avis": "رأي مسحوب",
+        "reponse": "رد مسحوب"
+      },
+      "motif_retrait": "السبب:",
+      "note_interne": "ملاحظة داخلية:"
+    },
+    "interrupteurs": {
+      "titre": "المفاتيح",
+      "sous_titre": "شغّل خدمة أو أطفئها دون إصدار جديد: يظهر الأثر خلال دقيقة. كل تغيير يُسجَّل في السجل.",
+      "noms": {
+        "demo": "شاشة العرض التجريبي",
+        "connexion": "تسجيل الدخول",
+        "connexion_courriel": "الدخول بالبريد الإلكتروني",
+        "devenir_vendeur": "كن بائعًا",
+        "signaler": "زر الإبلاغ"
+      },
+      "etats": {
+        "allume": "مشغّل للجميع",
+        "essai": "مطفأ، إلا للأشخاص في التجربة ({{n}})",
+        "eteint": "مطفأ"
+      },
+      "modifie": "عُدّل {{quand}}",
+      "pour_tous": "مشغّل للجميع",
+      "confirmation": "تأكيد",
+      "confirmer_allumer": "تشغيل «{{nom}}» للجميع؟",
+      "confirmer_eteindre": "إطفاء «{{nom}}» للجميع؟",
+      "effet_allumer": "ستظهر الخدمة للجميع خلال دقيقة.",
+      "effet_eteindre": "ستختفي الخدمة خلال دقيقة، إلا للأشخاص في التجربة.",
+      "attention_connexion": "انتبه: لن يتمكن أحد من تسجيل الدخول، ولا الفريق نفسه. من سجّل دخوله يبقى متصلًا.",
+      "allumer": "تشغيل",
+      "eteindre": "إطفاء",
+      "allume_pour_tous": "«{{nom}}» مشغّل للجميع.",
+      "eteint_pour_tous": "«{{nom}}» مطفأ.",
+      "essai_titre": "تجربة مع بعض الأشخاص",
+      "essai_vide": "لا أحد في التجربة. أضف أشخاصًا لتريهم الخدمة قبل الجميع.",
+      "essai_liste": "الأشخاص في تجربة «{{nom}}»",
+      "essai_inutile": "الخدمة مشغّلة للجميع: التجربة لا تُحتسب إلا عندما تكون مطفأة.",
+      "retirer_essai": "إخراج {{nom}} من التجربة",
+      "ajouter_personne": "إضافة شخص",
+      "chercher": "البحث عن شخص",
+      "chercher_exemple": "الاسم أو الورشة أو الهاتف (حرفان على الأقل)",
+      "personne_introuvable": "لا أحد يطابق البحث.",
+      "deja_en_essai": "في التجربة سابقًا",
+      "ajouter": "إضافة",
+      "ajouter_a_essai": "إضافة {{nom}} إلى التجربة"
+    },
+    "journal": {
+      "titre": "السجل",
+      "sous_titre": "كل إجراء للفريق: من، ماذا، متى، وعلى ماذا.",
+      "filtrer": "تصفية السجل",
+      "filtres": {
+        "tout": "الكل",
+        "vendeur": "البائعون",
+        "signalement": "البلاغات",
+        "categorie": "الأصناف",
+        "interrupteur": "المفاتيح",
+        "reglage": "الإعدادات"
+      },
+      "mes_actions": "إجراءاتي فقط",
+      "vide": "لا شيء في السجل لهذه التصفية.",
+      "plus": "عرض الأقدم",
+      "debut": "هذه بداية السجل.",
+      "inalterable": "السجل غير قابل للتغيير: لا أحد، ولا حتى المدير، يستطيع تعديله أو حذفه.",
+      "motif": "السبب: {{motif}}",
+      "commission": "العمولة: {{avant}} ← {{apres}}",
+      "commission_initiale": "العمولة: {{taux}}",
+      "ouverte_particuliers": "مفتوح للأفراد",
+      "fermee_particuliers": "مغلق أمام الأفراد",
+      "interdite": "ممنوع",
+      "autorisee": "مسموح من جديد",
+      "noms": "تعديل الأسماء",
+      "ordre": "تعديل الترتيب",
+      "cible_retiree": "سحب",
+      "decision": "«{{decision}}»",
+      "valeur": "{{avant}} ← {{apres}}",
+      "description": "الوصف الجديد: «{{texte}}»",
+      "actions": {
+        "vendeur_verifie": "{{qui}} وثّق الورشة {{cible}}",
+        "vendeur_suspendu": "{{qui}} أوقف الورشة {{cible}}",
+        "vendeur_en_attente": "{{qui}} أعاد الورشة {{cible}} إلى الانتظار",
+        "categorie_creee": "{{qui}} أنشأ الصنف {{cible}}",
+        "categorie_modifiee": "{{qui}} عدّل الصنف {{cible}}",
+        "signalement_retenu": "{{qui}} قبل بلاغًا عن {{cible}}",
+        "signalement_rejete": "{{qui}} حفظ بلاغًا عن {{cible}} دون متابعة",
+        "interrupteur_allume": "{{qui}} شغّل {{cible}}",
+        "interrupteur_eteint": "{{qui}} أطفأ {{cible}}",
+        "interrupteur_cree": "{{qui}} أنشأ المفتاح {{cible}}",
+        "interrupteur_commentaire_modifie": "{{qui}} عدّل وصف {{cible}}",
+        "interrupteur_profil_ajoute": "{{qui}} أضاف أشخاصًا إلى تجربة {{cible}}",
+        "interrupteur_profil_retire": "{{qui}} أخرج أشخاصًا من تجربة {{cible}}",
+        "reglage_modifie": "{{qui}} عدّل الإعداد {{cible}}",
+        "inconnue": "{{qui}} · {{action}} · {{cible}}"
+      }
+    },
+    "reglages": {
+      "titre": "الإعدادات",
+      "sous_titre": "معايير عمل بازماركت، قابلة للتعديل دون إصدار جديد. كل تعديل يُسجَّل في السجل.",
+      "lecture_seule": "قراءة فقط: المدير وحده يعدّل الإعدادات.",
+      "en_service": "قيد الاستعمال",
+      "a_venir": "جاهزة للمراحل القادمة",
+      "a_venir_aide": "ستقرأ هذه القيم الوحدات القادمة (التوصيل، رموز الشراء، التنبيهات). يمكنك ضبطها من الآن.",
+      "oui": "نعم",
+      "non": "لا",
+      "activer": "مفعّل",
+      "nouvelle_valeur": "القيمة الجديدة",
+      "bornes": "بين {{min}} و{{max}}",
+      "invalide": "قيمة غير مسموح بها. {{bornes}}",
+      "inchangee": "هذه هي القيمة الحالية.",
+      "apres": "بعد الحفظ: {{valeur}}",
+      "enregistre": "حُفظ الإعداد. سُجّل التغيير في السجل.",
+      "modifie_par": "عدّله {{nom}} {{quand}}",
+      "par_jour": "{{n}} في اليوم",
+      "unites": {
+        "jours": "أيام",
+        "par_jour": "في اليوم"
+      },
+      "cles": {
+        "commission_par_defaut_pb": {
+          "titre": "العمولة الافتراضية",
+          "aide": "النسبة المقترحة لكل صنف جديد."
+        },
+        "signalements_par_jour_max": {
+          "titre": "البلاغات لكل شخص في اليوم",
+          "aide": "بعد هذا العدد يرفض زر «إبلاغ»: هذا يحمي من التجاوزات."
+        },
+        "frais_livraison_fes_medina_centimes": {
+          "titre": "التوصيل داخل مدينة فاس العتيقة",
+          "aide": "رسوم يدفعها المشتري للتوصيل داخل المدينة العتيقة."
+        },
+        "frais_livraison_fes_ville_centimes": {
+          "titre": "التوصيل في فاس، خارج المدينة العتيقة",
+          "aide": "رسوم يدفعها المشتري للتوصيل داخل المدينة."
+        },
+        "frais_livraison_maroc_centimes": {
+          "titre": "التوصيل إلى باقي المغرب",
+          "aide": "رسوم يدفعها المشتري للتوصيل خارج فاس."
+        },
+        "delai_confirmation_auto_jours": {
+          "titre": "التأكيد التلقائي للاستلام",
+          "aide": "إن لم يجب المشتري بعد التوصيل، يُؤكَّد الاستلام بعد هذه المدة."
+        },
+        "duree_validite_code_achat_jours": {
+          "titre": "صلاحية رمز الشراء",
+          "aide": "المدة التي يبقى فيها رمز الشراء في المحل صالحًا."
+        },
+        "alerte_commande_bloquee_jours": {
+          "titre": "تنبيه: طلب معلّق",
+          "aide": "يُنبَّه الفريق حين تبقى أموال طلب محجوزة بعد هذه المدة."
+        },
+        "alerte_reversement_retard_jours": {
+          "titre": "تنبيه: تحويل متأخر",
+          "aide": "يُنبَّه الفريق حين ينتظر تحويل للبائع أكثر من هذه المدة بعد تأكيد الاستلام."
+        }
+      }
+    },
+    "signaler": {
+      "bouton": "إبلاغ",
+      "titre": "الإبلاغ عن مشكلة",
+      "titre_cible": "الإبلاغ عن «{{cible}}»",
+      "connexion": "سجّل الدخول للإبلاغ عن مشكلة: هكذا نتجنّب البلاغات الكاذبة.",
+      "se_connecter": "تسجيل الدخول",
+      "pourquoi": "ما المشكلة؟",
+      "motifs": {
+        "contrefacon": "تقليد أو نسخة مزيفة",
+        "produit_interdit": "منتج ممنوع (مواد غذائية، دواء، سلاح…)",
+        "description_trompeuse": "وصف مضلِّل",
+        "contenu_offensant": "محتوى صادم أو مسيء",
+        "arnaque": "احتيال أو دفع خارج بازماركت",
+        "faux_atelier": "ورشة غير موجودة أو مزيفة",
+        "faux_avis": "رأي مزيف",
+        "donnees_personnelles": "معطيات شخصية مكشوفة",
+        "autre": "سبب آخر"
+      },
+      "details": "وضّح (اختياري)",
+      "details_obligatoires": "صف المشكلة (إلزامي)",
+      "confidentiel": "لا يظهر اسمك أبدًا للشخص المُبلَّغ عنه.",
+      "envoyer": "إرسال البلاغ",
+      "envoi": "جارٍ الإرسال…",
+      "merci": "شكرًا، وصلنا بلاغك.",
+      "suite": "يدرس فريق بسمة هوم كل بلاغ. إن كان مؤسّسًا يتصرّف: سحب القطعة أو إيقاف الورشة."
     }
   }
 }

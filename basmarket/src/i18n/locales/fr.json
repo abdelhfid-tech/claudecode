@@ -81,7 +81,31 @@
     "langue_invalide": "Langue inconnue.",
     "statut_sur_soi_interdit": "Personne ne peut changer le statut de son propre atelier. Un autre membre de l'équipe doit le faire.",
     "role_gere_par_statut": "Le rôle vendeur suit le statut de l'atelier : vérifiez ou suspendez l'atelier à la place.",
-    "fonction_eteinte": "Cette fonction n'est pas disponible pour le moment."
+    "journal_inalterable": "Le journal ne peut être ni modifié ni effacé.",
+    "action_journal_invalide": "Action du journal invalide.",
+    "action_journal_reservee": "Cette action ne s'inscrit au journal que par la console elle-même.",
+    "valeur_reglage_invalide": "Cette valeur n'est pas permise pour ce réglage.",
+    "reglage_inconnu": "Réglage inconnu.",
+    "categorie_inconnue": "Catégorie introuvable.",
+    "categorie_existe": "Une catégorie porte déjà ce nom.",
+    "nom_categorie_invalide": "Le nom français est obligatoire (2 à 60 caractères) ; les autres noms font 60 caractères au plus.",
+    "taux_commission_invalide": "Indiquez un taux entre 0 et 100 %, avec deux décimales au plus.",
+    "modification_invalide": "Modification invalide.",
+    "cible_type_invalide": "On ne peut pas signaler cet élément.",
+    "cible_inconnue": "Élément introuvable.",
+    "motif_signalement_invalide": "Choisissez un motif.",
+    "details_requis": "Précisez le problème.",
+    "signalement_deja_fait": "Vous avez déjà signalé cet élément : l'équipe s'en occupe.",
+    "signalement_sur_soi_interdit": "Vous ne pouvez pas signaler votre propre atelier ni ce que vous avez publié.",
+    "trop_de_signalements": "Vous avez envoyé beaucoup de signalements aujourd'hui. Réessayez demain.",
+    "signalement_inconnu": "Signalement introuvable.",
+    "signalement_deja_traite": "Ce signalement a déjà été traité.",
+    "decision_sur_soi_interdite": "Ce signalement concerne votre propre atelier : un autre membre de l'équipe doit le traiter.",
+    "decision_invalide": "Décision invalide.",
+    "retrait_indisponible": "Le retrait de cet élément n'est pas encore possible.",
+    "fonction_eteinte": "Cette fonction n'est pas disponible pour le moment.",
+    "categorie_interdite_r6": "Cette catégorie est interdite par la règle R6 : elle ne peut être ni rouverte ni ouverte aux particuliers.",
+    "filtre_invalide": "Filtre du journal invalide."
   },
   "actions": {
     "reessayer": "Réessayer",
@@ -240,6 +264,384 @@
       "etape_publier": "Vous pouvez publier vos pièces",
       "modifier": "Modifier ma demande",
       "changement_equipe": "Pour modifier votre atelier, contactez l'équipe BASMA HOME."
+    }
+  },
+  "console": {
+    "titre": "Console",
+    "sans_nom": "Sans nom",
+    "retour_medina": "Retour à la médina",
+    "deconnexion": "Se déconnecter",
+    "aller_au_contenu": "Aller au contenu",
+    "hors_ligne": "Vous êtes hors connexion : la console a besoin du réseau pour afficher et enregistrer.",
+    "nav": {
+      "titre": "Menu de la console",
+      "tableau": "Accueil",
+      "vendeurs": "Vendeurs",
+      "signalements": "Signalements",
+      "categories": "Catégories",
+      "interrupteurs": "Interrupteurs",
+      "journal": "Journal",
+      "reglages": "Réglages",
+      "a_traiter": "à traiter : {{n}}"
+    },
+    "refus": {
+      "titre": "Accès réservé à l'équipe",
+      "texte": "La console est réservée aux administrateurs et aux modérateurs de BASMA HOME. Votre compte n'y a pas accès."
+    },
+    "connexion_eteinte": {
+      "titre": "La connexion est éteinte",
+      "texte": "L'interrupteur « Connexion » est éteint : personne ne peut se connecter, l'équipe non plus. Pour entrer dans la console, l'administrateur le rallume dans Supabase (table « interrupteurs », ligne « connexion »), puis recharge cette page.",
+      "recharger": "Recharger la page"
+    },
+    "tableau": {
+      "titre": "Marhba {{prenom}}",
+      "titre_sans_nom": "Marhba",
+      "sous_titre": "Ce qui attend l'équipe aujourd'hui.",
+      "a_traiter": "À traiter",
+      "vendeurs_a_verifier": "Ateliers à vérifier",
+      "plus_ancienne_demande": "Plus ancienne demande : {{quand}}",
+      "aucune_demande": "Aucune demande en attente.",
+      "signalements_ouverts": "Signalements à traiter",
+      "plus_ancien_signalement": "Le plus ancien : {{quand}}",
+      "aucun_signalement": "Aucun signalement à traiter.",
+      "la_place": "La place en chiffres",
+      "ateliers_verifies": "Ateliers vérifiés",
+      "ateliers_suspendus": "Ateliers suspendus",
+      "categories_ouvertes": "Catégories ouvertes (interdites : {{interdites}})",
+      "interrupteurs_allumes": "Interrupteurs allumés",
+      "dernieres_actions": "Dernières actions de l'équipe",
+      "tout_le_journal": "Tout le journal",
+      "journal_vide": "Aucune action de l'équipe pour l'instant."
+    },
+    "vendeurs": {
+      "titre": "Vendeurs",
+      "sous_titre": "Vérifiez chaque atelier avant qu'il ne vende. Les demandes en attente sont en tête, la plus ancienne d'abord.",
+      "filtrer": "Filtrer par statut",
+      "filtres": {
+        "tous": "Tous",
+        "en_attente": "À vérifier",
+        "verifie": "Vérifiés",
+        "suspendu": "Suspendus"
+      },
+      "rechercher": "Rechercher",
+      "rechercher_exemple": "Atelier, métier, souk, nom ou téléphone",
+      "resultats": "Ateliers affichés : {{n}}",
+      "vide": "Aucun atelier ici.",
+      "aucun_resultat": "Aucun atelier ne correspond à « {{q}} ».",
+      "signalements_ouverts": "Signalements à traiter : {{n}}",
+      "demande": "demande reçue {{quand}}",
+      "statut_depuis": "statut changé {{quand}}"
+    },
+    "fiche": {
+      "introuvable": "Atelier introuvable",
+      "decision_titre": "Votre décision",
+      "decision_aide": "Vérifiez l'atelier (sur place ou par téléphone) avant de le rendre visible.",
+      "changer_statut": "Changer le statut",
+      "nouveau_statut": "Nouveau statut",
+      "vers": {
+        "verifie": "Vérifié",
+        "suspendu": "Suspendu",
+        "en_attente": "En attente"
+      },
+      "motif_obligatoire": "Motif de la suspension (obligatoire)",
+      "motif_exemple": "Ex. : pièces non conformes à leur description",
+      "motif_visible": "Le vendeur verra ce motif dans son espace. Restez factuel et poli.",
+      "note_facultative": "Note (facultative)",
+      "note_exemple": "Ex. : atelier vu sur place au souk Seffarine",
+      "note_aide": "Gardée sur la fiche de l'atelier et au journal. Restez factuel : comme toute donnée qui le concerne, le vendeur peut en demander une copie (loi 09-08).",
+      "confirmer": {
+        "verifie": "Vérifier l'atelier",
+        "suspendu": "Suspendre l'atelier",
+        "en_attente": "Remettre en attente"
+      },
+      "statut_change": "Statut changé : {{statut}}. L'action est inscrite au journal.",
+      "atelier": "L'atelier",
+      "modes_vente": "Vente",
+      "demande_le": "Demande reçue",
+      "verifie_le": "Vérifié le",
+      "motif_suspension": "Motif de suspension",
+      "derniere_note": "Dernière note",
+      "personne": "La personne",
+      "nom": "Nom",
+      "telephone": "Téléphone",
+      "courriel": "Courriel",
+      "langue": "Langue",
+      "roles": "Rôles",
+      "donnees_personnelles": "Données personnelles (loi 09-08) : à n'utiliser que pour joindre ce vendeur au sujet de son atelier.",
+      "signalements": "Signalements sur cet atelier",
+      "aucun_signalement": "Aucun signalement sur cet atelier.",
+      "historique": "Historique",
+      "historique_vide": "Aucune action de l'équipe sur cet atelier pour l'instant."
+    },
+    "categories": {
+      "titre": "Catégories",
+      "sous_titre": "Commission, ouverture aux particuliers, interdiction et noms dans les 5 langues.",
+      "lecture_seule": "Lecture seule : seul un administrateur modifie les catégories et les commissions.",
+      "nouvelle": "Nouvelle catégorie",
+      "nouvelle_aide": "Le taux proposé est la commission par défaut (voir Réglages).",
+      "introuvable": "Catégorie introuvable",
+      "ouvertes": "Catégories ouvertes",
+      "interdite": "Interdite",
+      "interdite_r6": "Interdite (R6)",
+      "ouverte_particuliers": "Ouverte aux particuliers",
+      "traductions": "Langues : {{n}}/{{total}}",
+      "commission": "commission",
+      "interdites": "Catégories interdites",
+      "interdites_aide": "Personne ne peut y vendre. Celles marquées R6 (alimentaire, cosmétiques et compléments d'occasion, médicaments, armes) sont interdites par les règles de Basmarket et ne peuvent pas être rouvertes.",
+      "code": "Code : {{code}}",
+      "noms": "Noms",
+      "obligatoire": "obligatoire",
+      "a_traduire": "À traduire",
+      "noms_aide": "Une langue laissée vide affiche le nom français.",
+      "regles": "Règles",
+      "taux": "Taux de commission",
+      "taux_exemple": "Sur une pièce vendue {{prix}}, Basmarket garde {{commission}} ({{taux}}) et l'artisan reçoit {{artisan}}.",
+      "particuliers_aide": "Un particulier peut y vendre ses objets d'occasion.",
+      "particuliers_interdite": "Fermée : la catégorie est interdite.",
+      "interdire": "Interdire cette catégorie",
+      "interdire_aide": "Plus personne ne peut y vendre ; elle disparaît de la vitrine.",
+      "interdite_r6_aide": "Interdite par la règle R6 : elle ne peut pas être rouverte.",
+      "creer": "Créer la catégorie",
+      "creee": "Catégorie créée. L'action est inscrite au journal.",
+      "enregistree": "Catégorie enregistrée. Chaque changement est inscrit au journal.",
+      "historique": "Historique",
+      "historique_vide": "Aucune modification par l'équipe pour l'instant."
+    },
+    "signalements": {
+      "titre": "Signalements",
+      "sous_titre": "Ateliers, pièces et avis signalés par les visiteurs. Les plus anciens d'abord.",
+      "filtrer": "Filtrer par décision",
+      "filtres": {
+        "ouvert": "À traiter",
+        "retenu": "Retenus",
+        "rejete": "Classés",
+        "tous": "Tous"
+      },
+      "vide_ouverts": "Aucun signalement à traiter. La médina est calme.",
+      "vide": "Aucun signalement ici.",
+      "cibles": {
+        "vendeur": "Atelier",
+        "piece": "Pièce",
+        "avis": "Avis",
+        "reponse": "Réponse à un avis"
+      },
+      "statuts": {
+        "ouvert": "À traiter",
+        "retenu": "Retenu",
+        "rejete": "Classé sans suite"
+      },
+      "cible_disparue": "Élément disparu",
+      "par": "Signalé par {{nom}}",
+      "compte_supprime": "un compte supprimé",
+      "autres": "Autres signalements à traiter sur la même cible : {{n}}",
+      "retirer": {
+        "vendeur": "Suspendre l'atelier",
+        "piece": "Retirer la pièce",
+        "avis": "Retirer l'avis",
+        "reponse": "Retirer la réponse"
+      },
+      "retenir": "Fondé, sans retrait",
+      "classer": "Classer sans suite",
+      "motif_retrait_obligatoire": "Motif du retrait (obligatoire)",
+      "motif_retrait_exemple": "Ex. : contrefaçon confirmée",
+      "aide_retrait": {
+        "vendeur": "Le vendeur verra ce motif dans son espace. Tous les signalements à traiter sur cet atelier seront retenus.",
+        "piece": "Le vendeur verra ce motif. Tous les signalements à traiter sur cette pièce seront retenus.",
+        "avis": "Tous les signalements à traiter sur cet avis seront retenus.",
+        "reponse": "Tous les signalements à traiter sur cette réponse seront retenus."
+      },
+      "note_facultative": "Note interne (facultative)",
+      "aide_retenu": "Le signalement est fondé mais rien n'est retiré (par exemple : vendeur averti par téléphone). La note reste dans l'équipe.",
+      "aide_rejete": "Rien à reprocher. La note reste dans l'équipe : ni l'auteur du signalement ni le vendeur ne la voient.",
+      "confirmer": {
+        "retirer": "Confirmer le retrait",
+        "retenu": "Retenir le signalement",
+        "rejete": "Classer sans suite"
+      },
+      "decide_par": "Décidé par {{nom}}",
+      "retiree": {
+        "vendeur": "Atelier suspendu",
+        "piece": "Pièce retirée",
+        "avis": "Avis retiré",
+        "reponse": "Réponse retirée"
+      },
+      "motif_retrait": "Motif :",
+      "note_interne": "Note interne :"
+    },
+    "interrupteurs": {
+      "titre": "Interrupteurs",
+      "sous_titre": "Allumez ou éteignez une fonction sans nouvelle version : l'effet arrive dans la minute. Chaque changement est inscrit au journal.",
+      "noms": {
+        "demo": "Écran de démonstration",
+        "connexion": "Connexion",
+        "connexion_courriel": "Connexion par courriel",
+        "devenir_vendeur": "Devenir vendeur",
+        "signaler": "Bouton Signaler"
+      },
+      "etats": {
+        "allume": "Allumé pour tout le monde",
+        "essai": "Éteint, sauf pour les personnes en essai ({{n}})",
+        "eteint": "Éteint"
+      },
+      "modifie": "modifié {{quand}}",
+      "pour_tous": "Allumé pour tout le monde",
+      "confirmation": "Confirmation",
+      "confirmer_allumer": "Allumer « {{nom}} » pour tout le monde ?",
+      "confirmer_eteindre": "Éteindre « {{nom}} » pour tout le monde ?",
+      "effet_allumer": "La fonction apparaîtra pour tout le monde dans la minute.",
+      "effet_eteindre": "La fonction disparaîtra dans la minute, sauf pour les personnes en essai.",
+      "attention_connexion": "Attention : plus personne ne pourra se connecter, l'équipe non plus. Les personnes déjà connectées le restent.",
+      "allumer": "Allumer",
+      "eteindre": "Éteindre",
+      "allume_pour_tous": "« {{nom}} » est allumé pour tout le monde.",
+      "eteint_pour_tous": "« {{nom}} » est éteint.",
+      "essai_titre": "Essai avec quelques personnes",
+      "essai_vide": "Personne en essai. Ajoutez des personnes pour leur montrer la fonction avant tout le monde.",
+      "essai_liste": "Personnes en essai pour « {{nom}} »",
+      "essai_inutile": "La fonction est allumée pour tout le monde : l'essai ne compte qu'une fois éteinte.",
+      "retirer_essai": "Retirer {{nom}} de l'essai",
+      "ajouter_personne": "Ajouter une personne",
+      "chercher": "Chercher une personne",
+      "chercher_exemple": "Nom, atelier ou téléphone (2 caractères au moins)",
+      "personne_introuvable": "Personne ne correspond.",
+      "deja_en_essai": "Déjà en essai",
+      "ajouter": "Ajouter",
+      "ajouter_a_essai": "Ajouter {{nom}} à l'essai"
+    },
+    "journal": {
+      "titre": "Journal",
+      "sous_titre": "Chaque action de l'équipe : qui, quoi, quand, sur quoi.",
+      "filtrer": "Filtrer le journal",
+      "filtres": {
+        "tout": "Tout",
+        "vendeur": "Vendeurs",
+        "signalement": "Signalements",
+        "categorie": "Catégories",
+        "interrupteur": "Interrupteurs",
+        "reglage": "Réglages"
+      },
+      "mes_actions": "Seulement mes actions",
+      "vide": "Rien au journal pour ce filtre.",
+      "plus": "Voir plus ancien",
+      "debut": "C'est le début du journal.",
+      "inalterable": "Le journal est inaltérable : personne, même un administrateur, ne peut le modifier ni l'effacer.",
+      "motif": "Motif : {{motif}}",
+      "commission": "Commission : {{avant}} → {{apres}}",
+      "commission_initiale": "Commission : {{taux}}",
+      "ouverte_particuliers": "ouverte aux particuliers",
+      "fermee_particuliers": "fermée aux particuliers",
+      "interdite": "interdite",
+      "autorisee": "autorisée à nouveau",
+      "noms": "noms modifiés",
+      "ordre": "ordre modifié",
+      "cible_retiree": "retrait",
+      "decision": "« {{decision}} »",
+      "valeur": "{{avant}} → {{apres}}",
+      "description": "Nouvelle description : « {{texte}} »",
+      "actions": {
+        "vendeur_verifie": "{{qui}} a vérifié l'atelier {{cible}}",
+        "vendeur_suspendu": "{{qui}} a suspendu l'atelier {{cible}}",
+        "vendeur_en_attente": "{{qui}} a remis en attente l'atelier {{cible}}",
+        "categorie_creee": "{{qui}} a créé la catégorie {{cible}}",
+        "categorie_modifiee": "{{qui}} a modifié la catégorie {{cible}}",
+        "signalement_retenu": "{{qui}} a retenu un signalement sur {{cible}}",
+        "signalement_rejete": "{{qui}} a classé sans suite un signalement sur {{cible}}",
+        "interrupteur_allume": "{{qui}} a allumé {{cible}}",
+        "interrupteur_eteint": "{{qui}} a éteint {{cible}}",
+        "interrupteur_cree": "{{qui}} a créé l'interrupteur {{cible}}",
+        "interrupteur_commentaire_modifie": "{{qui}} a modifié la description de {{cible}}",
+        "interrupteur_profil_ajoute": "{{qui}} a ajouté des personnes à l'essai de {{cible}}",
+        "interrupteur_profil_retire": "{{qui}} a retiré des personnes de l'essai de {{cible}}",
+        "reglage_modifie": "{{qui}} a modifié le réglage {{cible}}",
+        "inconnue": "{{qui}} · {{action}} · {{cible}}"
+      }
+    },
+    "reglages": {
+      "titre": "Réglages",
+      "sous_titre": "Les paramètres métier de Basmarket, réglables sans nouvelle version. Chaque modification est inscrite au journal.",
+      "lecture_seule": "Lecture seule : seul un administrateur modifie les réglages.",
+      "en_service": "En service",
+      "a_venir": "Prêts pour les prochaines étapes",
+      "a_venir_aide": "Ces valeurs seront lues par les briques à venir (livraison, codes d'achat, alertes). Vous pouvez déjà les ajuster.",
+      "oui": "Oui",
+      "non": "Non",
+      "activer": "Activé",
+      "nouvelle_valeur": "Nouvelle valeur",
+      "bornes": "Entre {{min}} et {{max}}",
+      "invalide": "Valeur non permise. {{bornes}}",
+      "inchangee": "C'est la valeur actuelle.",
+      "apres": "Après enregistrement : {{valeur}}",
+      "enregistre": "Réglage enregistré. Le changement est inscrit au journal.",
+      "modifie_par": "Modifié par {{nom}} {{quand}}",
+      "par_jour": "{{n}} par jour",
+      "unites": {
+        "jours": "jours",
+        "par_jour": "par jour"
+      },
+      "cles": {
+        "commission_par_defaut_pb": {
+          "titre": "Commission par défaut",
+          "aide": "Taux proposé pour une nouvelle catégorie."
+        },
+        "signalements_par_jour_max": {
+          "titre": "Signalements par personne et par jour",
+          "aide": "Au-delà, le bouton « Signaler » refuse : cela protège contre les abus."
+        },
+        "frais_livraison_fes_medina_centimes": {
+          "titre": "Livraison dans la médina de Fès",
+          "aide": "Frais payés par l'acheteur pour une livraison dans la médina."
+        },
+        "frais_livraison_fes_ville_centimes": {
+          "titre": "Livraison dans Fès, hors médina",
+          "aide": "Frais payés par l'acheteur pour une livraison en ville."
+        },
+        "frais_livraison_maroc_centimes": {
+          "titre": "Livraison ailleurs au Maroc",
+          "aide": "Frais payés par l'acheteur pour une livraison hors de Fès."
+        },
+        "delai_confirmation_auto_jours": {
+          "titre": "Confirmation automatique de réception",
+          "aide": "Sans réponse de l'acheteur après la livraison, la réception est confirmée au bout de ce délai."
+        },
+        "duree_validite_code_achat_jours": {
+          "titre": "Validité d'un code d'achat",
+          "aide": "Durée pendant laquelle un code d'achat sur place reste valable."
+        },
+        "alerte_commande_bloquee_jours": {
+          "titre": "Alerte : commande bloquée",
+          "aide": "L'équipe est alertée quand l'argent d'une commande reste bloqué au-delà de ce délai."
+        },
+        "alerte_reversement_retard_jours": {
+          "titre": "Alerte : reversement en retard",
+          "aide": "L'équipe est alertée quand un reversement attend au-delà de ce délai après la réception confirmée."
+        }
+      }
+    },
+    "signaler": {
+      "bouton": "Signaler",
+      "titre": "Signaler un problème",
+      "titre_cible": "Signaler « {{cible}} »",
+      "connexion": "Connectez-vous pour signaler un problème : c'est ce qui évite les faux signalements.",
+      "se_connecter": "Se connecter",
+      "pourquoi": "Quel est le problème ?",
+      "motifs": {
+        "contrefacon": "Contrefaçon ou copie",
+        "produit_interdit": "Produit interdit (alimentaire, médicament, arme…)",
+        "description_trompeuse": "Description trompeuse",
+        "contenu_offensant": "Contenu choquant ou insultant",
+        "arnaque": "Arnaque ou paiement hors de Basmarket",
+        "faux_atelier": "Atelier introuvable ou faux",
+        "faux_avis": "Faux avis",
+        "donnees_personnelles": "Données personnelles exposées",
+        "autre": "Autre raison"
+      },
+      "details": "Précisez (facultatif)",
+      "details_obligatoires": "Précisez le problème (obligatoire)",
+      "confidentiel": "Votre nom n'est jamais montré à la personne signalée.",
+      "envoyer": "Envoyer le signalement",
+      "envoi": "Envoi…",
+      "merci": "Merci, c'est bien reçu.",
+      "suite": "L'équipe BASMA HOME examine chaque signalement. Si c'est fondé, elle agit : retrait de la pièce ou suspension de l'atelier."
     }
   }
 }

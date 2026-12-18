@@ -8,6 +8,7 @@ import Introuvable from './pages/Introuvable'
 import Connexion from './features/comptes/Connexion'
 import Compte from './features/comptes/Compte'
 import { EnteteCompte } from './features/comptes/EnteteCompte'
+import { ConsoleDifferee } from './features/console/ConsoleDifferee'
 
 /**
  * Table des routes. Chaque brique ajoute ses routes dans sa section,
@@ -30,4 +31,7 @@ export const routes: RouteObject[] = [
       { path: '*', element: <Introuvable /> },
     ],
   },
+  // BM-03 · Console de l'équipe : sa propre mise en page (ordinateur et téléphone),
+  // réservée à l'administrateur et au modérateur, chargée à la demande.
+  { path: '/console/*', element: <ConsoleDifferee /> },
 ]

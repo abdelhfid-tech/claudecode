@@ -1,0 +1,273 @@
+import { useId, useState, type FormEvent, type ReactNode } from 'react'
+import { useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { useBackend } from '../../data/backend'
+import { Chargement } from '../../components/Chargement'
+import { Erreur } from '../../components/Erreur'
+import { useAction, useRpc } from '../../lib/useRpc'
+import { ressources, LANGUES } from '../../i18n'
+import { BadgeStatut } from '../comptes/BadgeStatut'
+import { formaterTelephone } from '../comptes/telephone'
+import type { StatutVendeur } from '../comptes/useCompte'
+import { EnTetePage, LigneJournalVue, Succes } from './commun'
+import { useConsole } from './contexte'
+import { formaterDate } from './format'
+import { CarteSignalement } from './Signalements'
+import type { FicheVendeurConsole } from './types'
+
+/** Changements de statut possibles depuis chaque statut (le premier est proposé par défaut). */
+const PASSAGES: Record<StatutVendeur, StatutVendeur[]> = {
+  en_attente: ['verifie', 'suspendu'],
+  verifie: ['suspendu', 'en_attente'],
+  suspendu: ['verifie', 'en_attente'],
+}
+
+function Info({ terme, children }: { terme: string; children: ReactNode }) {
+  return (
+    <>
+      <dt className="text-bois/75">{terme}</dt>
+      <dd className="min-w-0 break-words">{children}</dd>
+    </>
+  )
+}
+
+/** Fiche d'un vendeur : décision (vérifier, suspendre avec motif), atelier, personne, signalements, historique. */
+export default function FicheVendeur() {
+  const { id = '' } = useParams()
+  const { t, i18n } = useTranslation()
+  const { rafraichirTableau } = useConsole()
+  const { donnees: f, erreur, recharger } = useRpc<FicheVendeurConsole>('console_vendeur', { p_vendeur_id: id }, { cache: false })
+  const [fait, setFait] = useState<StatutVendeur | null>(null)
+  const retour = { vers: '/console/vendeurs', texte: t('console.vendeurs.titre') }
+
+  if (!f && erreur) {
+    return (
+      <section>
+        <EnTetePage retour={retour} titre={t('console.fiche.introuvable')} />
+        <Erreur erreur={erreur} onReessayer={() => void recharger()} />
+      </section>
+    )
+  }
+  if (!f) return <Chargement />
+  const { vendeur: v, profil: p } = f
+  const L = i18n.language
+  const nomLangue = (LANGUES as readonly string[]).includes(p.langue)
+    ? ressources[p.langue as (typeof LANGUES)[number]]._meta.nom
+    : p.langue
+
+  const decision = (
+    <ChangerStatut
+      key={v.statut}
+      fiche={f}
+      onFait={(s) => {
+        setFait(s)
+        void recharger()
+        rafraichirTableau()
+      }}
+    />
+  )
+
+  return (
+    <section>
+      <EnTetePage
+        retour={retour}
+        titre={v.nom_atelier}
+        sousTitre={[t(`comptes.types.${v.type}.titre`), v.metier, v.souk].filter(Boolean).join(' · ')}
+        action={<BadgeStatut statut={v.statut} />}
+      />
+
+      {fait ? (
+        <div className="mb-4">
+          <Succes>{t('console.fiche.statut_change', { statut: t(`comptes.statuts.${fait}`) })}</Succes>
+        </div>
+      ) : null}
+
+      {v.statut === 'en_attente' ? decision : null}
+
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="carte">
+          <h2 className="text-2xl">{t('console.fiche.atelier')}</h2>
+          <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
+            <Info terme={t('console.fiche.modes_vente')}>
+              {v.modes_vente.map((m) => t(`comptes.modes.${m}.titre`)).join(', ')}
+            </Info>
+            <Info terme={t('console.fiche.demande_le')}>{formaterDate(v.cree_le, L)}</Info>
+            {v.verifie_le ? <Info terme={t('console.fiche.verifie_le')}>{formaterDate(v.verifie_le, L)}</Info> : null}
+            {v.motif_statut ? (
+              <Info terme={v.statut === 'suspendu' ? t('console.fiche.motif_suspension') : t('console.fiche.derniere_note')}>
+                <bdi data-testid="motif-statut">{v.motif_statut}</bdi>
+              </Info>
+            ) : null}
+          </dl>
+        </div>
+        <div className="carte">
+          <h2 className="text-2xl">{t('console.fiche.personne')}</h2>
+          <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
+            <Info terme={t('console.fiche.nom')}>{p.nom_affiche || t('console.sans_nom')}</Info>
+            {p.telephone ? (
+              <Info terme={t('console.fiche.telephone')}>
+                <a className="-my-3 inline-block py-3 underline underline-offset-4" dir="ltr" href={`tel:${p.telephone}`}>
+                  {formaterTelephone(p.telephone)}
+                </a>
+              </Info>
+            ) : null}
+            {p.email ? (
+              <Info terme={t('console.fiche.courriel')}>
+                <span dir="ltr">{p.email}</span>
+              </Info>
+            ) : null}
+            <Info terme={t('console.fiche.langue')}>{nomLangue}</Info>
+            <Info terme={t('console.fiche.roles')}>
+              <span className="flex flex-wrap gap-1">
+                {p.roles.map((r) => (
+                  <span key={r} className="etiquette bg-bois/10 text-bois">
+                    {t(`comptes.roles.${r}`)}
+                  </span>
+                ))}
+              </span>
+            </Info>
+          </dl>
+          <p className="mt-3 text-xs text-bois/75">{t('console.fiche.donnees_personnelles')}</p>
+        </div>
+      </div>
+
+      {v.statut !== 'en_attente' ? <div className="mt-4">{decision}</div> : null}
+
+      <div className="mt-8">
+        <h2 className="mb-3 text-2xl">{t('console.fiche.signalements')}</h2>
+        {f.signalements.length === 0 ? (
+          <p className="carte text-bois/75">{t('console.fiche.aucun_signalement')}</p>
+        ) : (
+          <ul className="grid gap-3">
+            {f.signalements.map((s) => (
+              <CarteSignalement
+                key={s.id}
+                signalement={s}
+                sansLienCible
+                onFait={() => {
+                  void recharger()
+                  rafraichirTableau()
+                }}
+              />
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="carte mt-8">
+        <h2 className="text-2xl">{t('console.fiche.historique')}</h2>
+        {f.journal.length === 0 ? (
+          <p className="py-3 text-bois/75">{t('console.fiche.historique_vide')}</p>
+        ) : (
+          <ul className="divide-y divide-bois/10" data-testid="historique-vendeur">
+            {f.journal.map((l) => (
+              <LigneJournalVue key={l.id} ligne={l} />
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/** Vérifier, suspendre (motif obligatoire, montré au vendeur) ou remettre en attente. */
+function ChangerStatut({ fiche, onFait }: { fiche: FicheVendeurConsole; onFait: (s: StatutVendeur) => void }) {
+  const { t } = useTranslation()
+  const backend = useBackend()
+  const idMotif = useId()
+  const idAide = useId()
+  const v = fiche.vendeur
+  const [choix, setChoix] = useState<StatutVendeur>(PASSAGES[v.statut][0])
+  const [motif, setMotif] = useState('')
+  const action = useAction((statut: StatutVendeur, m: string) =>
+    backend.rpc('definir_statut_vendeur', { p_vendeur_id: v.id, p_statut: statut, p_motif: m || null }),
+  )
+  const suspension = choix === 'suspendu'
+  const motifManquant = suspension && !motif.trim()
+
+  if (fiche.est_moi) {
+    return (
+      <p data-testid="statut-sur-soi" className="carte border-s-4 border-safran text-bois/80">
+        {t('erreurs.statut_sur_soi_interdit')}
+      </p>
+    )
+  }
+
+  async function envoyer(e: FormEvent) {
+    e.preventDefault()
+    if (motifManquant) return
+    const r = await action.lancer(choix, motif.trim())
+    if (r !== undefined) onFait(choix)
+  }
+
+  return (
+    <form
+      onSubmit={envoyer}
+      data-testid="changer-statut"
+      className={`carte grid gap-4 border-s-4 ${v.statut === 'en_attente' ? 'border-safran' : 'border-bois/20'}`}
+    >
+      <div>
+        <h2 className="text-2xl">{v.statut === 'en_attente' ? t('console.fiche.decision_titre') : t('console.fiche.changer_statut')}</h2>
+        {v.statut === 'en_attente' ? <p className="text-sm text-bois/75">{t('console.fiche.decision_aide')}</p> : null}
+      </div>
+      <fieldset>
+        <legend className="mb-2 font-medium">{t('console.fiche.nouveau_statut')}</legend>
+        <div className="flex flex-wrap gap-2">
+          {PASSAGES[v.statut].map((s) => (
+            <label
+              key={s}
+              className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-4 ring-2 transition has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-safran ${
+                choix === s
+                  ? s === 'suspendu'
+                    ? 'bg-brique text-chaux ring-brique'
+                    : 'bg-zellige text-chaux ring-zellige'
+                  : 'bg-white ring-bois/15 hover:ring-bois/30'
+              }`}
+            >
+              <input
+                type="radio"
+                name="statut"
+                value={s}
+                checked={choix === s}
+                onChange={() => {
+                  setChoix(s)
+                  action.effacerErreur()
+                }}
+                className="sr-only"
+              />
+              <span aria-hidden="true">{s === 'verifie' ? '✓' : s === 'suspendu' ? '⛔' : '⏳'}</span>
+              {t(`console.fiche.vers.${s}`)}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div>
+        <label htmlFor={idMotif} className="mb-1 block font-medium">
+          {suspension ? t('console.fiche.motif_obligatoire') : t('console.fiche.note_facultative')}
+        </label>
+        <textarea
+          dir="auto"
+          id={idMotif}
+          className="champ min-h-[5rem]"
+          maxLength={500}
+          value={motif}
+          aria-required={suspension}
+          aria-describedby={idAide}
+          onChange={(e) => setMotif(e.target.value)}
+          placeholder={suspension ? t('console.fiche.motif_exemple') : t('console.fiche.note_exemple')}
+        />
+        <p id={idAide} className="mt-1 text-sm text-bois/75">
+          {suspension ? t('console.fiche.motif_visible') : t('console.fiche.note_aide')}
+        </p>
+      </div>
+      <Erreur erreur={action.erreur} />
+      <button
+        type="submit"
+        disabled={action.enCours || motifManquant}
+        className={`${suspension ? 'btn-danger' : 'btn-principal'} sm:justify-self-start`}
+      >
+        {t(`console.fiche.confirmer.${choix}`)}
+      </button>
+    </form>
+  )
+}
