@@ -74,7 +74,7 @@ function villeField(id, label, pays, val, onin, hint) {
     h("datalist", { id: id + "-l" }, PAYS[pays].villes.map(v => h("option", { value: v }))),
     hint ? h("p", { class: "hint" }, hint) : null);
 }
-function partageBloc(texte, pfx) {
+function partageBloc(texte, pfx, url) {
   const ta = h("textarea", { id: pfx + "-msg", readonly: true, rows: "7", "aria-label": "Message à partager" }, texte);
   const copier = async () => {
     let ok = false;
@@ -84,7 +84,12 @@ function partageBloc(texte, pfx) {
   };
   return h("div", { class: "share" }, ta, h("div", { class: "btns" },
     h("button", { type: "button", class: "btn", onclick: copier }, ico("copy"), "Copier"),
-    h("a", { class: "btn pri", href: "https://wa.me/?text=" + encodeURIComponent(texte), target: "_blank", rel: "noopener" }, ico("share"), "Envoyer sur WhatsApp")));
+    h("a", { class: "btn pri", href: "https://wa.me/?text=" + encodeURIComponent(texte), target: "_blank", rel: "noopener" }, ico("share"), "Envoyer sur WhatsApp")),
+    h("div", { class: "btns" },
+      url ? h("a", { class: "btn", href: "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url), target: "_blank", rel: "noopener" }, "Facebook") : null,
+      h("a", { class: "btn", href: "https://twitter.com/intent/tweet?text=" + encodeURIComponent(texte), target: "_blank", rel: "noopener" }, "X"),
+      url ? h("a", { class: "btn", href: "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(texte.replace(url, "").trim()), target: "_blank", rel: "noopener" }, "Telegram") : null),
+    h("p", { class: "hint" }, "Instagram et TikTok n’acceptent pas de lien de partage : copiez le message pour une story, une publication ou votre bio."));
 }
 /* barres horizontales classées : une série, valeur au bout, infobulle au survol et au clavier */
 function barres(rows, opts) {

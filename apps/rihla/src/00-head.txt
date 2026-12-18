@@ -1,5 +1,5 @@
 <title>Rihla voyageurs</title>
-<meta name="claude:search" content="Application mobile qui met en relation des voyageurs entre la France et le Maroc, ou de ville à ville au Maroc, et des personnes qui ont besoin d’un objet neuf acheté de l’autre côté ; autres pays en bêta. On publie une demande avec récompense ou un voyage, on suit ses villes, on choisit un voyageur, puis on suit l’échange étape par étape : appel depuis le magasin, facture, valise, remise, avec messages chiffrés et notes. Douane, TVA et franchises sont calculées avant de publier.">
+<meta name="claude:search" content="Application mobile qui met en relation des voyageurs entre la France et le Maroc, ou de ville à ville au Maroc, et des personnes qui ont besoin d’un objet neuf acheté de l’autre côté ; autres pays en bêta. On publie une demande avec récompense ou un voyage, on suit ses villes, on choisit un voyageur, puis on suit l’échange étape par étape : appel depuis le magasin, facture, valise, remise, avec messages chiffrés et notes. Chaque demande a son lien, à partager sur WhatsApp ou les réseaux. Douane, TVA et franchises sont calculées avant de publier.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root{color-scheme:light dark;

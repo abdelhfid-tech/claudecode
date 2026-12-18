@@ -7,7 +7,7 @@ Ce dépôt contient **radar-decalage**, un radar d'arbitrage de tendances. Il re
 - **Depuis le téléphone**, dans une session ouverte sur ce dépôt : le skill [`.claude/skills/radar`](.claude/skills/radar/SKILL.md) donne accès au radar sans rien installer.
 - **Le faire tourner chaque semaine** : sur votre serveur ([deploy/README.md](deploy/README.md)), ou avec l'agent de la Claude Console ([deploy/console/README.md](deploy/console/README.md)).
 - **Le tableau de bord** sur claude.ai : [deploy/tableau-de-bord/README.md](deploy/tableau-de-bord/README.md).
-- **Rihla**, l’application de voyageurs France ↔ Maroc (douane calculée, dossier d’achat étape par étape, litiges, messages chiffrés, alertes par ville, notes), avec l’Europe, les États-Unis, huit pays d’Afrique et les trajets intérieurs au Maroc en bêta : [apps/rihla/README.md](apps/rihla/README.md).
+- **Rihla**, l’application de voyageurs France ↔ Maroc (douane calculée, dossier d’achat étape par étape, litiges, messages chiffrés, alertes par ville, forum partageable, notes), avec l’Europe, les États-Unis, huit pays d’Afrique et les trajets intérieurs au Maroc en bêta : [apps/rihla/README.md](apps/rihla/README.md).
 - **Le plan du projet** : [docs/PLAN.md](docs/PLAN.md). L'étude préalable : [docs/etude/](docs/etude/README.md).
 
 ## Dépôt public ou privé

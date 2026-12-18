@@ -16,11 +16,11 @@ function badgeMoi() {
   const btn = b.parentNode; btn.setAttribute("aria-label", n ? "Moi, " + plur(n, "nouveauté ou action", "nouveautés ou actions") : "Moi");
 }
 function refresh() {
-  startAbos();
+  startAbos(); suivreLien();
   VIEWS[ST.tab].update?.(); refreshSheet(); paintNames(); badgeMoi();
   if (E2E.ok === null && !E2E.p && ST.db === "ok" && ST.me.id && !blocage() && Date.now() - E2E.failT >= 30e3 && D.some(d => partieDe(d) || conversePre(d))) ensureKeys().catch(() => {});
 }
-window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (t !== ST.tab && VIEWS[t]) go(t); });
+window.addEventListener("hashchange", () => { const t = lireAncre(); if (LIEN.d) { if (ST.tab !== "demandes") go("demandes"); suivreLien(); } else if (t && t !== ST.tab) go(t); });
 /* un champ de la page a perdu le focus : redessiner ce qui avait été mis en attente */
 const inField = () => { const a = document.activeElement; return !!(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)); };
 document.addEventListener("focusout", () => setTimeout(() => { if (ST.defer && !inField()) { ST.defer = false; refresh(); } }, 0));

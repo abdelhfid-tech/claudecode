@@ -1,6 +1,6 @@
 /* ---------- démarrage ---------- */
 buildTabs();
-go(VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : "demandes");
+go(lireAncre() || "demandes");
 const cl = window.claude;
 if (cl && typeof cl.use === "function") {
   cl.use("user").then(async u => {

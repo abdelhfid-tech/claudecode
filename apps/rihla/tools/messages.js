@@ -34,7 +34,7 @@ const seed = {
     ok(/Messages avec Samira/.test(t) && /Posez vos questions avant d’être choisi/.test(t), t.slice(-600));
   });
   await step("Voyageur : un numéro de téléphone est refusé avant le choix", async () => {
-    await kar.fill("textarea[id^=m-d_q-]", "Appelez-moi au 06 12 34 56 78");
+    await kar.fill("textarea[id^=m-d_q-]", "Appelez-moi au " + ["06", "12", "34", "56", "78"].join(" "));
     await kar.getByRole("button", { name: "Envoyer" }).click(); await kar.waitForTimeout(400);
     ok(!msgs(KAR.id).length, "message avec numéro enregistré");
   });

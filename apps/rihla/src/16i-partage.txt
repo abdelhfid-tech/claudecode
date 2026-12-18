@@ -1,0 +1,42 @@
+/* ---------- forum partageable : lien direct vers une demande, partage sur les réseaux ---------- */
+/* Une ancre « #demande-<jeton> » ouvre la demande ; le jeton est l’identifiant, les « _ » devenus « - ». */
+const jeton = id => String(id).replace(/_/g, "-");
+const lienVers = ancre => ST.cfg.lien ? ST.cfg.lien.replace(/#.*$/, "") + "#" + ancre : "";
+const LIEN = { d: "" };
+function lireAncre() {
+  const a = location.hash.slice(1), m = /^demande-([A-Za-z0-9-]{1,80})$/.exec(a);
+  if (m) { LIEN.d = m[1]; return "demandes"; }
+  return VIEWS[a] ? a : "";
+}
+function suivreLien() {
+  if (!LIEN.d || ST.db !== "ok") return;
+  const d = D.find(x => jeton(x.id) === LIEN.d);
+  LIEN.d = "";
+  if (d) openDemande(d.id); else toast("Cette annonce n’est plus en ligne.", true);
+}
+function messageDemande(d) {
+  const c = chiffrer(d), u = lienVers("demande-" + jeton(d.id));
+  return ["Qui voyage " + (d.partout ? "de " + PAYS[d.de].nom : "de " + (d.villeDe || PAYS[d.de].nom)) + " vers " + (d.villeVers || PAYS[d.vers].nom) + (d.avant ? " avant le " + fdate(d.avant, true) : "") + " ?",
+    "Objet recherché : " + d.titre + (d.qte > 1 ? " ×" + d.qte : "") + ", environ " + money(c.achat, c.curA) + ".",
+    "Récompense pour le voyageur : " + money(d.rec, c.curA) + ". Objet neuf, acheté en magasin et déclaré à la douane.",
+    "", u ? "Voir la demande et proposer de l’apporter sur Rihla : " + u : "Voir la demande sur Rihla."].join("\n");
+}
+function messageForum() {
+  const t = today(), n = D.filter(d => etat(d).k === "ouverte").length, nv = V.filter(v => v.statut === "actif" && v.date >= t).length, u = lienVers("demandes");
+  return ["Rihla, le forum des voyageurs entre la France et le Maroc : on y demande un objet neuf acheté de l’autre côté, un voyageur le rapporte contre une récompense, déclaré à la douane.",
+    n || nv ? "En ce moment : " + plur(n, "demande ouverte", "demandes ouvertes") + " et " + plur(nv, "voyage à venir", "voyages à venir") + "." : "",
+    u ? "Voir les annonces : " + u : ""].filter(Boolean).join("\n");
+}
+const lienManquant = () => !ST.cfg.lien && ST.me.canEdit ? box("warn", "Lien de Rihla manquant", "Ajoutez le lien de partage de Rihla dans Moi, Tarifs et réglages : il figurera à la fin du message.") : null;
+const accesTxt = "Seules les personnes qui ont accès à Rihla sur claude.ai peuvent ouvrir le lien.";
+function openPartageDem(id) {
+  openSheet("Partager cette demande", () => {
+    const d = BY.d.get(id); if (!d) return null;
+    return h("div", {}, h("p", { class: "mute", style: "margin-bottom:12px" }, "Envoyez-la dans vos groupes de voyageurs : le lien ouvre directement la demande. " + accesTxt),
+      partageBloc(messageDemande(d), "pd", lienVers("demande-" + jeton(d.id))), lienManquant());
+  }, true);
+}
+function openPartageForum() {
+  openSheet("Partager le forum", () => h("div", {}, h("p", { class: "mute", style: "margin-bottom:12px" }, "Faites connaître Rihla dans vos groupes et sur vos réseaux. " + accesTxt),
+    partageBloc(messageForum(), "pf", lienVers("demandes")), lienManquant()), true);
+}

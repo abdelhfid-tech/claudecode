@@ -114,7 +114,8 @@ function sheetDemande(id) {
   add(out, 
     h("div", { class: "r1" }, h("span", {}, d.urgent && e.k === "ouverte" ? h("span", { class: "bd bad", style: "margin-right:6px" }, ico("bolt"), "Urgent") : null, C.nom + (d.qte > 1 ? " ×" + d.qte : "")), badge(e)),
     h("p", { class: "route" }, d.partout ? "À acheter n’importe où " + PAYS[d.de].en : "À acheter à " + (d.villeDe || PAYS[d.de].nom), ", à remettre à " + (d.villeVers || PAYS[d.vers].nom), d.avant ? ", avant le " + fdate(d.avant, true) : ""),
-    h("p", { class: "small", style: "margin-top:4px" }, "Demandé par ", who(d.uid), " ", mine ? null : noteBadge(d.uid)), betaBox(d));
+    h("p", { class: "small", style: "margin-top:4px" }, "Demandé par ", who(d.uid), " ", mine ? null : noteBadge(d.uid)), betaBox(d),
+    e.k === "ouverte" ? h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: () => openPartageDem(d.id) }, ico("share"), mine ? "Partager pour trouver un voyageur" : "Partager cette demande")) : null);
   if (idx >= 0) add(out, h("ol", { class: "prog", "aria-hidden": "true" }, ETAPES_D.map((s, i) => h("li", { class: i < idx ? "done" : i === idx ? "now" : "" }))), h("p", { class: "stepl" }, idx >= 6 ? "Terminée" : "Étape " + (idx + 1) + " sur 6 : " + etapesD(d)[Math.min(idx, 5)]));
   add(out, ...prochaineEtape(d, e, c, mine).filter(Boolean));
   const nb = notesBloc(d); if (nb) add(out, nb);

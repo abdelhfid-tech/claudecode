@@ -1,5 +1,5 @@
 <title>Rihla voyageurs</title>
-<meta name="claude:search" content="Application mobile qui met en relation des voyageurs entre la France et le Maroc, ou de ville à ville au Maroc, et des personnes qui ont besoin d’un objet neuf acheté de l’autre côté ; autres pays en bêta. On publie une demande avec récompense ou un voyage, on suit ses villes, on choisit un voyageur, puis on suit l’échange étape par étape : appel depuis le magasin, facture, valise, remise, avec messages chiffrés et notes. Douane, TVA et franchises sont calculées avant de publier.">
+<meta name="claude:search" content="Application mobile qui met en relation des voyageurs entre la France et le Maroc, ou de ville à ville au Maroc, et des personnes qui ont besoin d’un objet neuf acheté de l’autre côté ; autres pays en bêta. On publie une demande avec récompense ou un voyage, on suit ses villes, on choisit un voyageur, puis on suit l’échange étape par étape : appel depuis le magasin, facture, valise, remise, avec messages chiffrés et notes. Chaque demande a son lien, à partager sur WhatsApp ou les réseaux. Douane, TVA et franchises sont calculées avant de publier.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root{color-scheme:light dark;
@@ -1195,7 +1195,7 @@ function villeField(id, label, pays, val, onin, hint) {
     h("datalist", { id: id + "-l" }, PAYS[pays].villes.map(v => h("option", { value: v }))),
     hint ? h("p", { class: "hint" }, hint) : null);
 }
-function partageBloc(texte, pfx) {
+function partageBloc(texte, pfx, url) {
   const ta = h("textarea", { id: pfx + "-msg", readonly: true, rows: "7", "aria-label": "Message à partager" }, texte);
   const copier = async () => {
     let ok = false;
@@ -1205,7 +1205,12 @@ function partageBloc(texte, pfx) {
   };
   return h("div", { class: "share" }, ta, h("div", { class: "btns" },
     h("button", { type: "button", class: "btn", onclick: copier }, ico("copy"), "Copier"),
-    h("a", { class: "btn pri", href: "https://wa.me/?text=" + encodeURIComponent(texte), target: "_blank", rel: "noopener" }, ico("share"), "Envoyer sur WhatsApp")));
+    h("a", { class: "btn pri", href: "https://wa.me/?text=" + encodeURIComponent(texte), target: "_blank", rel: "noopener" }, ico("share"), "Envoyer sur WhatsApp")),
+    h("div", { class: "btns" },
+      url ? h("a", { class: "btn", href: "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url), target: "_blank", rel: "noopener" }, "Facebook") : null,
+      h("a", { class: "btn", href: "https://twitter.com/intent/tweet?text=" + encodeURIComponent(texte), target: "_blank", rel: "noopener" }, "X"),
+      url ? h("a", { class: "btn", href: "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(texte.replace(url, "").trim()), target: "_blank", rel: "noopener" }, "Telegram") : null),
+    h("p", { class: "hint" }, "Instagram et TikTok n’acceptent pas de lien de partage : copiez le message pour une story, une publication ou votre bio."));
 }
 /* barres horizontales classées : une série, valeur au bout, infobulle au survol et au clavier */
 function barres(rows, opts) {
@@ -1353,7 +1358,7 @@ VIEWS.demandes = {
       h("section", { class: "wrap", id: "focus" }),
       h("section", { class: "wrap", id: "idees" }),
       h("section", { class: "wrap" },
-        h("div", { class: "lh" }, h("h2", {}, "Demandes ouvertes"), h("span", { class: "mute small", id: "l-n" })),
+        h("div", { class: "lh" }, h("h2", {}, "Demandes ouvertes", h("span", { class: "mute small", id: "l-n", style: "margin-left:8px;font-weight:400" })), h("button", { type: "button", class: "btn", onclick: () => openPartageForum() }, ico("share"), "Partager le forum")),
         h("div", { class: "chips", role: "group", "aria-label": "Sens du trajet" }, [["tout", "Tout"], ["vers", "Vers le Maroc"], ["depuis", "Depuis le Maroc"], ["int", "Au Maroc"]].map(([k, l]) =>
           h("button", { type: "button", class: "chip", "data-sens": k, "aria-pressed": String(ST.f.sens === k), onclick: () => { for (const b of document.querySelectorAll("[data-sens]")) b.setAttribute("aria-pressed", String(b.dataset.sens === k)); setF("sens", k); } }, l))),
         h("div", { class: "fsel" },
@@ -1530,7 +1535,7 @@ function messageVoyage(v, list) {
   const l = ["Je voyage " + routeTxt(v) + " le " + fdate(v.date, true) + (v.remise.length ? " (remise possible aussi à " + v.remise.join(", ") + ")" : "") + ".",
     "Je peux rapporter des objets neufs, achetés en magasin et déclarés à la douane, contre une récompense."];
   if (list.length) { l.push("", "Par exemple :"); for (const { i, x } of list.slice(0, 5)) l.push("– " + i.titre + " : environ " + money(x.c.totalB[1], x.c.curB) + " tout compris, au lieu de " + money(i.prixVers, x.c.curB) + " " + PAYS[i.vers].en + "."); }
-  l.push("", ST.cfg.lien ? "Faites votre demande sur Rihla : " + ST.cfg.lien : "Faites votre demande sur Rihla.");
+  l.push("", ST.cfg.lien ? "Faites votre demande sur Rihla : " + lienVers("demandes") : "Faites votre demande sur Rihla.");
   return l.join("\n");
 }
 function openPartage(vid) {
@@ -1539,8 +1544,8 @@ function openPartage(vid) {
     const w = BY.v.get(vid); if (!w) return null;
     return h("div", {},
       h("p", { class: "mute", style: "margin-bottom:12px" }, "Envoyez ce message à vos proches et à vos groupes. Ils font leur demande dans Rihla, avec le prix complet affiché, et vous choisissez celles qui vous arrangent."),
-      partageBloc(messageVoyage(w, ideesTrajet(w)), "pv"),
-      !ST.cfg.lien && ST.me.canEdit ? box("warn", "Lien de Rihla manquant", "Ajoutez le lien de partage de Rihla dans Moi, Réglages : il figurera à la fin du message.") : null);
+      partageBloc(messageVoyage(w, ideesTrajet(w)), "pv", lienVers("demandes")),
+      lienManquant());
   }, true);
 }
 function avantDePartir(v) {
@@ -2153,7 +2158,8 @@ function sheetDemande(id) {
   add(out, 
     h("div", { class: "r1" }, h("span", {}, d.urgent && e.k === "ouverte" ? h("span", { class: "bd bad", style: "margin-right:6px" }, ico("bolt"), "Urgent") : null, C.nom + (d.qte > 1 ? " ×" + d.qte : "")), badge(e)),
     h("p", { class: "route" }, d.partout ? "À acheter n’importe où " + PAYS[d.de].en : "À acheter à " + (d.villeDe || PAYS[d.de].nom), ", à remettre à " + (d.villeVers || PAYS[d.vers].nom), d.avant ? ", avant le " + fdate(d.avant, true) : ""),
-    h("p", { class: "small", style: "margin-top:4px" }, "Demandé par ", who(d.uid), " ", mine ? null : noteBadge(d.uid)), betaBox(d));
+    h("p", { class: "small", style: "margin-top:4px" }, "Demandé par ", who(d.uid), " ", mine ? null : noteBadge(d.uid)), betaBox(d),
+    e.k === "ouverte" ? h("div", { class: "btns" }, h("button", { type: "button", class: "btn", onclick: () => openPartageDem(d.id) }, ico("share"), mine ? "Partager pour trouver un voyageur" : "Partager cette demande")) : null);
   if (idx >= 0) add(out, h("ol", { class: "prog", "aria-hidden": "true" }, ETAPES_D.map((s, i) => h("li", { class: i < idx ? "done" : i === idx ? "now" : "" }))), h("p", { class: "stepl" }, idx >= 6 ? "Terminée" : "Étape " + (idx + 1) + " sur 6 : " + etapesD(d)[Math.min(idx, 5)]));
   add(out, ...prochaineEtape(d, e, c, mine).filter(Boolean));
   const nb = notesBloc(d); if (nb) add(out, nb);
@@ -3235,6 +3241,48 @@ function renderVilles(el) {
           h("datalist", { id: "ab-vl" }, PAYS[f.p].villes.map(v => h("option", { value: v }))))),
       h("button", { type: "submit", class: "btn pri", disabled: ABO.villes.length >= ABO_MAX }, "Suivre cette ville")));
 }
+/* ---------- forum partageable : lien direct vers une demande, partage sur les réseaux ---------- */
+/* Une ancre « #demande-<jeton> » ouvre la demande ; le jeton est l’identifiant, les « _ » devenus « - ». */
+const jeton = id => String(id).replace(/_/g, "-");
+const lienVers = ancre => ST.cfg.lien ? ST.cfg.lien.replace(/#.*$/, "") + "#" + ancre : "";
+const LIEN = { d: "" };
+function lireAncre() {
+  const a = location.hash.slice(1), m = /^demande-([A-Za-z0-9-]{1,80})$/.exec(a);
+  if (m) { LIEN.d = m[1]; return "demandes"; }
+  return VIEWS[a] ? a : "";
+}
+function suivreLien() {
+  if (!LIEN.d || ST.db !== "ok") return;
+  const d = D.find(x => jeton(x.id) === LIEN.d);
+  LIEN.d = "";
+  if (d) openDemande(d.id); else toast("Cette annonce n’est plus en ligne.", true);
+}
+function messageDemande(d) {
+  const c = chiffrer(d), u = lienVers("demande-" + jeton(d.id));
+  return ["Qui voyage " + (d.partout ? "de " + PAYS[d.de].nom : "de " + (d.villeDe || PAYS[d.de].nom)) + " vers " + (d.villeVers || PAYS[d.vers].nom) + (d.avant ? " avant le " + fdate(d.avant, true) : "") + " ?",
+    "Objet recherché : " + d.titre + (d.qte > 1 ? " ×" + d.qte : "") + ", environ " + money(c.achat, c.curA) + ".",
+    "Récompense pour le voyageur : " + money(d.rec, c.curA) + ". Objet neuf, acheté en magasin et déclaré à la douane.",
+    "", u ? "Voir la demande et proposer de l’apporter sur Rihla : " + u : "Voir la demande sur Rihla."].join("\n");
+}
+function messageForum() {
+  const t = today(), n = D.filter(d => etat(d).k === "ouverte").length, nv = V.filter(v => v.statut === "actif" && v.date >= t).length, u = lienVers("demandes");
+  return ["Rihla, le forum des voyageurs entre la France et le Maroc : on y demande un objet neuf acheté de l’autre côté, un voyageur le rapporte contre une récompense, déclaré à la douane.",
+    n || nv ? "En ce moment : " + plur(n, "demande ouverte", "demandes ouvertes") + " et " + plur(nv, "voyage à venir", "voyages à venir") + "." : "",
+    u ? "Voir les annonces : " + u : ""].filter(Boolean).join("\n");
+}
+const lienManquant = () => !ST.cfg.lien && ST.me.canEdit ? box("warn", "Lien de Rihla manquant", "Ajoutez le lien de partage de Rihla dans Moi, Tarifs et réglages : il figurera à la fin du message.") : null;
+const accesTxt = "Seules les personnes qui ont accès à Rihla sur claude.ai peuvent ouvrir le lien.";
+function openPartageDem(id) {
+  openSheet("Partager cette demande", () => {
+    const d = BY.d.get(id); if (!d) return null;
+    return h("div", {}, h("p", { class: "mute", style: "margin-bottom:12px" }, "Envoyez-la dans vos groupes de voyageurs : le lien ouvre directement la demande. " + accesTxt),
+      partageBloc(messageDemande(d), "pd", lienVers("demande-" + jeton(d.id))), lienManquant());
+  }, true);
+}
+function openPartageForum() {
+  openSheet("Partager le forum", () => h("div", {}, h("p", { class: "mute", style: "margin-bottom:12px" }, "Faites connaître Rihla dans vos groupes et sur vos réseaux. " + accesTxt),
+    partageBloc(messageForum(), "pf", lienVers("demandes")), lienManquant()), true);
+}
 /* ---------- navigation ---------- */
 const TABS = [["demandes", "Demandes", "dem"], ["voyages", "Voyages", "vol"], ["calculer", "Calculer", "calc"], ["regles", "Règles", "regle"], ["moi", "Moi", "moi"]];
 function buildTabs() { $("#tabsin").replaceChildren(...TABS.map(([id, l, i]) => h("button", { type: "button", "data-tab": id, onclick: () => go(id) }, ico(i), h("span", {}, l), id === "moi" ? h("span", { class: "tbn", id: "tb-moi", hidden: true }) : null))); }
@@ -3253,11 +3301,11 @@ function badgeMoi() {
   const btn = b.parentNode; btn.setAttribute("aria-label", n ? "Moi, " + plur(n, "nouveauté ou action", "nouveautés ou actions") : "Moi");
 }
 function refresh() {
-  startAbos();
+  startAbos(); suivreLien();
   VIEWS[ST.tab].update?.(); refreshSheet(); paintNames(); badgeMoi();
   if (E2E.ok === null && !E2E.p && ST.db === "ok" && ST.me.id && !blocage() && Date.now() - E2E.failT >= 30e3 && D.some(d => partieDe(d) || conversePre(d))) ensureKeys().catch(() => {});
 }
-window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (t !== ST.tab && VIEWS[t]) go(t); });
+window.addEventListener("hashchange", () => { const t = lireAncre(); if (LIEN.d) { if (ST.tab !== "demandes") go("demandes"); suivreLien(); } else if (t && t !== ST.tab) go(t); });
 /* un champ de la page a perdu le focus : redessiner ce qui avait été mis en attente */
 const inField = () => { const a = document.activeElement; return !!(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)); };
 document.addEventListener("focusout", () => setTimeout(() => { if (ST.defer && !inField()) { ST.defer = false; refresh(); } }, 0));
@@ -3266,7 +3314,7 @@ $("#sh-x").addEventListener("click", () => SH.close());
 
 /* ---------- démarrage ---------- */
 buildTabs();
-go(VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : "demandes");
+go(lireAncre() || "demandes");
 const cl = window.claude;
 if (cl && typeof cl.use === "function") {
   cl.use("user").then(async u => {
