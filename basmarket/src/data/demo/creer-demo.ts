@@ -30,6 +30,14 @@ function empreinte(): string {
 
 const CLE_VERSION = 'basmarket.demo.version'
 
+function effacerBase(version: string) {
+  try {
+    indexedDB.deleteDatabase(`/pglite/basmarket-demo-${version}`)
+  } catch {
+    // IndexedDB indisponible : il n'y a rien à effacer.
+  }
+}
+
 export type SurProgression = (p: { recu: number; total: number }) => void
 
 async function ouvrirCachePglite(): Promise<Cache | null> {
@@ -107,11 +115,16 @@ export async function creerBackendDemo(surProgression?: SurProgression): Promise
   const nomBase = `basmarket-demo-${version}`
   const ancienne = localStorage.getItem(CLE_VERSION)
   if (ancienne && ancienne !== version) {
-    indexedDB.deleteDatabase(`/pglite/basmarket-demo-${ancienne}`)
+    effacerBase(ancienne)
     localStorage.removeItem('basmarket.demo.session')
   }
   const fichiers = await telechargerPglite(surProgression)
-  const db = await PGlite.create(`idb://${nomBase}`, fichiers)
+  // Sans IndexedDB (cadre isolé, stockage bloqué), la démo tourne en mémoire :
+  // elle marche, mais repart des données fictives à chaque ouverture.
+  const db = await PGlite.create(`idb://${nomBase}`, fichiers).catch((e: unknown) => {
+    console.warn('[démo] IndexedDB indisponible : base en mémoire.', e)
+    return PGlite.create(fichiers)
+  })
   const dejaPrete = await db
     .query<{ ok: boolean }>(`select to_regclass('demo.pret') is not null as ok`)
     .then((r) => r.rows[0]?.ok)
@@ -130,6 +143,6 @@ export async function reinitialiserDemo() {
   const version = localStorage.getItem(CLE_VERSION)
   localStorage.removeItem(CLE_VERSION)
   localStorage.removeItem('basmarket.demo.session')
-  if (version) indexedDB.deleteDatabase(`/pglite/basmarket-demo-${version}`)
+  if (version) effacerBase(version)
   location.reload()
 }

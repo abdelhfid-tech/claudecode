@@ -1,3 +1,5 @@
+// En premier : stockage de secours si localStorage est refusé (cadre isolé).
+import './lib/stockage-sur'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 // Polices de la charte : seulement les sous-ensembles utiles (latin, arabe,

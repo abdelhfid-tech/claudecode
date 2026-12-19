@@ -13,6 +13,16 @@ npm run dev
 
 Sans variables Supabase, l'application tourne en **mode démonstration** : une vraie base Postgres (PGlite) tourne dans le navigateur, avec les mêmes migrations et les mêmes règles d'accès que la production, et des données **fictives** (`supabase/seed.sql`). Le bandeau jaune le rappelle ; « Réinitialiser la démo » repart de zéro. En démo, la connexion par SMS affiche le code à l'écran au lieu de l'envoyer.
 
+## Démo à partager (page privée sur claude.ai)
+
+Même démo (PGlite, données fictives), construite pour vivre dans un cadre isolé : chemins relatifs, pas de service worker, navigation en mémoire, stockage de secours si le navigateur refuse `localStorage` ou IndexedDB (la démo repart alors des données fictives à chaque ouverture).
+
+```bash
+BASMARKET_CIBLE=artefact VITE_DATA_MODE=demo npx vite build --outDir dist-artefact
+```
+
+Le dossier `dist-artefact` (sans `_headers` ni `_redirects`) se publie tel quel comme page. Jamais en production : le build refuse cette cible hors mode démo.
+
 ## Lancer contre Supabase (préproduction)
 
 1. Copier `.env.example` en `.env.local`.

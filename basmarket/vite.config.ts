@@ -45,16 +45,27 @@ export default defineConfig(({ mode, command }) => {
   // Mode démo (doublure PGlite) : choisi au build. En mode Supabase, tout le
   // code et les ~15 Mo de PGlite disparaissent du build (branche morte).
   const demo = choisirModeDonnees(env, command) === 'demo'
+  // Cible « artefact » : la démo servie comme page privée sur claude.ai (cadre
+  // isolé, adresse inconnue d'avance) : chemins relatifs, pas de service
+  // worker (refusé par le cadre), routeur en mémoire (App.tsx). Démo seulement.
+  const artefact = env.BASMARKET_CIBLE === 'artefact'
+  if (artefact && !demo) throw new Error('BASMARKET_CIBLE=artefact demande le mode démo (VITE_DATA_MODE=demo).')
   if (command === 'build' && mode !== 'test') {
     console.info(demo ? '[basmarket] Build en mode DÉMO (PGlite, données fictives).' : '[basmarket] Build en mode SUPABASE.')
   }
   return {
-  define: { __MODE_DEMO__: JSON.stringify(demo), __TAILLE_PGLITE__: JSON.stringify(demo ? taillePglite() : 0) },
+  base: artefact ? './' : '/',
+  define: {
+    __MODE_DEMO__: JSON.stringify(demo),
+    __TAILLE_PGLITE__: JSON.stringify(demo ? taillePglite() : 0),
+    __CIBLE_ARTEFACT__: JSON.stringify(artefact),
+  },
   plugins: [
     fichiersSelonMode(demo),
     react(),
     tailwindcss(),
     VitePWA({
+      disable: artefact,
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons/*.png'],
       manifest: {
