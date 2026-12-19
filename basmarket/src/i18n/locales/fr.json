@@ -136,6 +136,7 @@
     "delai_invalide": "Le délai de fabrication doit être un nombre entier de jours, de 1 à 365.",
     "stock_invalide": "Le nombre de pièces disponibles doit être un nombre entier, de 0 à 9999.",
     "dimension_invalide": "Chaque dimension doit être comprise entre 0,1 cm et 1.000 cm (une décimale au plus).",
+    "dimensions_incompletes": "Indiquez la longueur et la largeur ensemble ; la hauteur seulement avec elles.",
     "poids_invalide": "Le poids doit être un nombre entier de grammes, de 1 g à 500 kg.",
     "matiere_inconnue": "Matière inconnue : choisissez dans la liste.",
     "matiere_en_double": "La même matière est indiquée deux fois.",
@@ -157,7 +158,7 @@
     "photo_illisible": "Cette photo n'a pas pu être lue. Essayez une autre photo ou un autre format.",
     "statut_piece_invalide": "Ce geste n'est pas possible dans l'état actuel de la pièce : rechargez-la.",
     "piece_pas_a_relire": "Cette pièce n'attend plus de relecture : quelqu'un s'en est déjà occupé.",
-    "relecture_par_soi_interdite": "Vous avez préparé ou envoyé cette pièce : un autre membre de l'équipe doit la relire.",
+    "relecture_par_soi_interdite": "Vous avez préparé ou envoyé cette pièce, ou vous l'avez modifiée depuis son envoi en relecture : un autre membre de l'équipe doit la relire.",
     "traduction_langue_origine": "Une traduction ne peut pas être dans la langue d'origine de la pièce : supprimez d'abord la traduction dans cette langue.",
     "traduction_inconnue": "Il n'y a pas de traduction dans cette langue.",
     "nom_maalem_invalide": "Le nom doit compter de 2 à 60 caractères.",
@@ -165,7 +166,8 @@
     "appellation_invalide": "« Maâlem » et « maâlma » demandent le nom de la personne ; une boutique ou un particulier garde « atelier ».",
     "atelier_introuvable": "Cet atelier n'est pas en vitrine.",
     "suppression_interdite": "Rien ne s'efface ici : une pièce se retire, une photo se retire de la fiche, et leurs originaux restent gardés.",
-    "presentation_modifiee": "Quelqu'un a modifié cette présentation entre-temps : rechargez-la pour voir la version à jour."
+    "presentation_modifiee": "Quelqu'un a modifié cette présentation entre-temps : rechargez-la pour voir la version à jour.",
+    "accord_atelier_requis": "Notez l'accord de l'atelier (au moins 5 lettres) avant de publier la pièce ou de changer le prix ou la fiche d'une pièce en vitrine."
   },
   "actions": {
     "reessayer": "Réessayer",
@@ -644,7 +646,8 @@
       "par_jour": "{{n}} par jour",
       "unites": {
         "jours": "jours",
-        "par_jour": "par jour"
+        "par_jour": "par jour",
+        "px": "px"
       },
       "cles": {
         "commission_par_defaut_pb": {
@@ -682,6 +685,10 @@
         "alerte_reversement_retard_jours": {
           "titre": "Alerte : reversement en retard",
           "aide": "L'équipe est alertée quand un reversement attend au-delà de ce délai après la réception confirmée."
+        },
+        "photo_principale_min_px": {
+          "titre": "Taille minimale de la photo principale",
+          "aide": "Côté le plus court, en pixels. En dessous, la console avertit (Google refuse les images trop petites) ; la pièce se publie quand même."
         }
       }
     },
@@ -767,7 +774,13 @@
       "traduit": {
         "vendeur": "Traduit {{depuis}} par l'atelier",
         "equipe": "Traduit {{depuis}} par l'équipe Basmarket, relu par l'atelier",
-        "ia": "Traduit {{depuis}} par IA, relu par l'atelier"
+        "ia": "Traduit {{depuis}} par IA, relu par l'atelier",
+        "vendeur_boutique": "Traduit {{depuis}} par la boutique",
+        "vendeur_particulier": "Traduit {{depuis}} par la personne qui vend",
+        "equipe_boutique": "Traduit {{depuis}} par l'équipe Basmarket, relu par la boutique",
+        "equipe_particulier": "Traduit {{depuis}} par l'équipe Basmarket, relu par la personne qui vend",
+        "ia_boutique": "Traduit {{depuis}} par IA, relu par la boutique",
+        "ia_particulier": "Traduit {{depuis}} par IA, relu par la personne qui vend"
       },
       "texte_original": "Texte original en {{langue}}",
       "redige_ia": "Texte rédigé avec l'aide de l'IA, validé par l'atelier",
@@ -781,20 +794,26 @@
       "poids": "Poids",
       "matieres": "Matières",
       "fragile": "Fragile",
-      "fragile_oui": "Oui, emballée avec soin",
+      "fragile_oui": "Oui",
       "usage": "Usage",
-      "contact_alimentaire": "Convient au contact des aliments",
+      "contact_alimentaire": "Usage alimentaire prévu (déclaré par l'atelier)",
       "par": {
         "artisan": "Faite à la main par",
         "commercant": "Choisie par",
         "particulier": "Vendue par"
       },
       "origine_titre": "Photo d'origine",
-      "origine_aide": "La photo telle que l'atelier l'a prise, sans retouche.",
+      "origine_aide": "La photo telle que l'atelier l'a prise, sans retouche. Seules les informations cachées du fichier (lieu, appareil) ont été retirées.",
       "origine_alt": "{{titre}}, photo d'origine",
       "origine_indisponible": "La photo d'origine n'a pas pu être chargée. Réessayez plus tard.",
       "origine_taille": "{{largeur}} × {{hauteur}} pixels",
-      "origine_telecharger": "Télécharger la photo d'origine"
+      "origine_telecharger": "Télécharger la photo d'origine",
+      "redige_ia_boutique": "Texte rédigé avec l'aide de l'IA, validé par la boutique",
+      "redige_ia_particulier": "Texte rédigé avec l'aide de l'IA, validé par la personne qui vend",
+      "contact_alimentaire_boutique": "Usage alimentaire prévu (déclaré par la boutique)",
+      "contact_alimentaire_particulier": "Usage alimentaire prévu (déclaré par la personne qui vend)",
+      "origine_aide_boutique": "La photo telle que la boutique l'a prise, sans retouche. Seules les informations cachées du fichier (lieu, appareil) ont été retirées.",
+      "origine_aide_particulier": "La photo telle que la personne qui vend l'a prise, sans retouche. Seules les informations cachées du fichier (lieu, appareil) ont été retirées."
     },
     "verifie": {
       "artisan": "Atelier vérifié",
@@ -820,7 +839,9 @@
       "introuvable": "Cet atelier n'est pas en vitrine",
       "ses_pieces": "Ses pièces",
       "sur_commande_d_abord": "D'abord les pièces faites sur commande : l'atelier les fabrique pour vous.",
-      "aucune_piece": "Aucune pièce en vitrine pour le moment."
+      "aucune_piece": "Aucune pièce en vitrine pour le moment.",
+      "voir_boutique": "Voir la boutique et ses pièces",
+      "sur_commande_d_abord_boutique": "D'abord les pièces faites sur commande : la boutique les fait fabriquer pour vous."
     },
     "console": {
       "nav": "Pièces",
@@ -851,6 +872,7 @@
         "atelier_filtre": "Atelier :",
         "tous_ateliers": "Tous les ateliers",
         "sans_photo": "Sans photo",
+        "epuisee": "Épuisée, hors des listes",
         "signalements": "Signalements ouverts : {{n}}",
         "pas_vous": "Relue par quelqu'un d'autre",
         "envoyee": "Envoyée {{quand}}",
@@ -911,7 +933,7 @@
         "fragile": "Fragile",
         "fragile_aide": "Verre, céramique, plâtre : à emballer avec soin.",
         "contact_alimentaire": "Contact alimentaire",
-        "contact_alimentaire_aide": "Faite pour recevoir aliments ou boissons : plat, tajine, théière, verre."
+        "contact_alimentaire_aide": "Faite pour recevoir aliments ou boissons : plat, tajine, théière, verre. La fiche dira « usage alimentaire prévu, déclaré par l'atelier » ; jamais « sans plomb » sans rapport d'essai."
       },
       "fiche": {
         "formulaire": "Informations de la pièce",
@@ -925,9 +947,8 @@
       "vitrine": {
         "titre": "Mise en vitrine",
         "brouillon": "Brouillon : la pièce ne se voit pas dans la vitrine.",
-        "a_relire": "Première pièce de son atelier : elle attend une relecture (envoyée {{quand}}).",
+        "a_relire": "Elle attend la relecture d'un autre membre de l'équipe (envoyée {{quand}}).",
         "publiee": "En vitrine : tout le monde peut la voir.",
-        "publiee_cachee": "Publiée, mais cachée : l'atelier n'est pas vérifié en ce moment, ou sa catégorie lui est fermée.",
         "retiree": "Retirée de la vitrine. Elle reste gardée, avec ses photos, et peut y revenir.",
         "atelier": "Atelier",
         "preparee_par": "Préparée par",
@@ -955,7 +976,17 @@
         "motif_retirer_exemple": "Ex. : pièce vendue à l'atelier",
         "motif_aide": "Au moins 5 lettres ou chiffres. Restez factuel et poli.",
         "confirmer_renvoyer": "Renvoyer en brouillon",
-        "confirmer_retirer": "Retirer la pièce"
+        "confirmer_retirer": "Retirer la pièce",
+        "cachee": {
+          "atelier": "Publiée, mais cachée : l'atelier n'est pas vérifié en ce moment.",
+          "categorie": "Publiée, mais cachée : sa catégorie est fermée, ou n'est pas ouverte à ce type de vendeur.",
+          "mode_vente": "Publiée, mais cachée : l'atelier ne propose plus ce mode de vente (en stock ou sur commande)."
+        },
+        "epuisee": "Épuisée (stock à 0) : elle sort des listes de la Médina et de l'atelier ; sa fiche reste joignable par son adresse. Remettez du stock quand l'atelier en a de nouveau.",
+        "vitrine_eteinte": "L'interrupteur « Vitrine » est éteint : en dehors de l'équipe, personne ne voit les pièces. Vous pouvez quand même préparer, relire et publier ; elles apparaîtront quand la vitrine sera rallumée.",
+        "accord_requis": "Notez l'accord de l'atelier sur le prix et la fiche avant de la publier.",
+        "relecture_exigee": "Cette pièce a été renvoyée en brouillon, ou retirée après un signalement : un autre membre de l'équipe la relira avant son retour en vitrine.",
+        "quatre_yeux_modifiee": "Vous avez modifié cette pièce depuis son envoi en relecture (texte, photos, traduction ou accord) : un autre membre de l'équipe doit la publier. Vous pouvez seulement la renvoyer en brouillon."
       },
       "photos": {
         "titre": "Photos",
@@ -1027,7 +1058,17 @@
         "piece_photos_rangees": "{{qui}} a rangé les photos",
         "piece_traduction_enregistree": "{{qui}} a enregistré la traduction ({{langue}})",
         "piece_traduction_supprimee": "{{qui}} a supprimé la traduction ({{langue}})",
-        "autre": "{{qui}} · {{action}}"
+        "autre": "{{qui}} · {{action}}",
+        "valeur": "{{champ}} : {{avant}} → {{apres}}",
+        "champs": {
+          "prix_centimes": "Prix",
+          "stock": "Stock",
+          "mode_vente": "Mode de vente",
+          "delai_jours": "Délai",
+          "etat": "État",
+          "categorie": "Catégorie"
+        },
+        "accord": "Accord de l'atelier : « {{note}} »"
       },
       "ateliers": {
         "lien": "Présentation des ateliers",
@@ -1065,6 +1106,22 @@
         },
         "apercu": "Dans la vitrine",
         "enregistree": "Présentation enregistrée. Elle est inscrite au journal."
+      },
+      "accord": {
+        "titre": "Accord de l'atelier",
+        "aide": "Basmarket propose, l'atelier décide : notez quand et comment il a accepté ce prix et ce texte.",
+        "label": "Nouvel accord de l'atelier (facultatif)",
+        "label_requis": "Accord de l'atelier sur ces changements (obligatoire)",
+        "exemple": "Ex. : accord du maâlem par téléphone le 18/12, en darija, pour 450 DH",
+        "quand_requis": "La pièce est en vitrine ou en relecture et vous changez son prix, son texte ou ses caractéristiques : notez l'accord de l'atelier (au moins 5 lettres). Le stock se met à jour sans accord.",
+        "actuel": "Dernier accord noté {{quand}} par {{qui}} :",
+        "perime": "La fiche a changé depuis : il faut un nouvel accord pour la publier.",
+        "aucun": "Aucun accord de l'atelier n'est encore noté : il en faut un pour publier."
+      },
+      "tableau": {
+        "a_relire": "Pièces à relire",
+        "plus_ancienne": "La plus ancienne : {{quand}}",
+        "aucune": "Aucune pièce à relire."
       }
     },
     "matieres": {

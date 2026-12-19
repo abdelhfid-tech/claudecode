@@ -1,11 +1,14 @@
 import { ErreurMetier, type Backend } from '../../../data/types'
 import type { PieceConsole, VuePhoto } from '../types'
+import { sansMetadonnees } from './metadonnees'
 
 /**
  * Photos d'une pièce, depuis la console : l'original est déposé tel quel
- * (R2 : jamais retouché, jamais remplacé), une copie optimisée (1600 px au
- * plus, WebP) et une vignette (480 px, pour les listes) sont faites dans le
- * navigateur, sans service extérieur. Les trois partent dans le bucket
+ * (R2 : jamais retouché, jamais remplacé), avec sa copie publique sans
+ * métadonnées (mêmes pixels, sans GPS ni appareil : c'est elle que voit
+ * l'acheteur), une copie optimisée (1600 px au plus, WebP) et une vignette
+ * (480 px, pour les listes), faites dans le navigateur, sans service
+ * extérieur. Les quatre partent dans le bucket
  * « pieces » par l'adaptateur de stockage (BM-01), puis la base enregistre la
  * photo (console_ajouter_photo), qui vérifie chemins, format, poids et fichiers.
  */
@@ -46,6 +49,8 @@ export interface PhotoPreparee {
   hauteur_px: number
   poids_octets: number
   origine: Blob
+  /** L'original sans ses métadonnées (GPS, appareil, dates) : les mêmes octets d'image. */
+  originePublique: Blob
   optimisee: Copie
   vignette: Copie
 }
@@ -96,6 +101,7 @@ export async function preparerPhoto(f: File): Promise<PhotoPreparee> {
       hauteur_px: image.height,
       poids_octets: f.size,
       origine: f,
+      originePublique: await sansMetadonnees(f, type),
       optimisee: await reduire(image, COTE_OPTIMISEE, 0.82),
       vignette: await reduire(image, COTE_VIGNETTE, 0.78),
     }
@@ -131,11 +137,13 @@ export async function deposerPhoto(
   const base = `${piece.id}/${id}/`
   const chemins = {
     origine: `${base}origine.${p.extension}`,
+    originePublique: `${base}origine-publique.${p.extension}`,
     optimisee: `${base}optimisee.${p.optimisee.extension}`,
     vignette: `${base}vignette.${p.vignette.extension}`,
   }
   etape('envoi')
   await backend.stockage.deposer('pieces', chemins.origine, p.origine)
+  await backend.stockage.deposer('pieces', chemins.originePublique, p.originePublique)
   await backend.stockage.deposer('pieces', chemins.optimisee, p.optimisee.blob)
   await backend.stockage.deposer('pieces', chemins.vignette, p.vignette.blob)
   etape('enregistrement')
@@ -143,6 +151,7 @@ export async function deposerPhoto(
     id,
     vue,
     chemin_origine: chemins.origine,
+    chemin_origine_publique: chemins.originePublique,
     chemin_optimisee: chemins.optimisee,
     chemin_vignette: chemins.vignette,
     type_mime: p.type_mime,

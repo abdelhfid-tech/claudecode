@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { moisAnnee, nomSouk } from './format'
-import { nomPersonne } from './libelles'
+import { contexteVendeur, nomPersonne } from './libelles'
 import type { AtelierPublic } from './types'
 
 /** Lien de retour vers la Médina (ou la page d'avant, si on vient de l'application). */
@@ -86,7 +86,7 @@ export function BlocAtelier({ atelier: a }: { atelier: AtelierPublic }) {
       <MetierSouk atelier={a} className="text-sm text-bois/80" />
       {a.depuis ? <p className="text-xs text-bois/75">{t('pieces.atelier.depuis', { quand: moisAnnee(a.depuis, i18n.language) })}</p> : null}
       <Link to={`/atelier/${a.id}`} className="btn-secondaire mt-1">
-        {a.type === 'particulier' ? t('pieces.atelier.voir_particulier') : t('pieces.atelier.voir')}
+        {t('pieces.atelier.voir', { context: contexteVendeur(a.type) })}
         <span aria-hidden="true" className="inline-block rtl:rotate-180">
           →
         </span>

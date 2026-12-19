@@ -229,14 +229,45 @@ class AuthDoublure implements AuthAdapter {
   }
 }
 
+/**
+ * Buckets dont les règles d'accès sont celles de Supabase Storage (BM-04) :
+ * la doublure les évalue avec les mêmes fonctions SQL, au nom de la personne
+ * connectée. `depot` : peut-elle déposer ce chemin ; `lecture` : peut-elle
+ * lire ce fichier (sinon, son adresse est vide, comme une URL signée refusée).
+ */
+const REGLES_STOCKAGE: Record<string, { depot: string; lecture: string }> = {
+  pieces: { depot: 'public.chemin_photo_permis', lecture: 'public.photo_lisible' },
+}
+
 class StockageDoublure implements StorageAdapter {
   private readonly db: PGlite
-  constructor(db: PGlite) {
+  private readonly identite: () => Identite
+  constructor(db: PGlite, identite: () => Identite = () => null) {
     this.db = db
+    this.identite = identite
+  }
+
+  /** Les chemins que la personne connectée peut lire dans ce bucket. */
+  private async lisibles(bucket: string, chemins: string[]): Promise<Set<string>> {
+    const regle = REGLES_STOCKAGE[bucket]
+    if (!regle) return new Set(chemins)
+    const r = await enTantQue(this.db, this.identite(), (tx) =>
+      tx.query<{ c: string }>(`select c from unnest($1::text[]) c where ${regle.lecture}(c)`, [chemins]),
+    )
+    return new Set(r.rows.map((l) => l.c))
   }
 
   /** Écriture unique, comme StockageSupabase (R2) : un fichier déposé ne se remplace pas. */
   async deposer(bucket: string, chemin: string, fichier: Blob) {
+    const regle = REGLES_STOCKAGE[bucket]
+    if (regle) {
+      const qui = this.identite()
+      const permis =
+        qui !== null &&
+        (await enTantQue(this.db, qui, (tx) => tx.query<{ ok: boolean }>(`select ${regle.depot}($1) as ok`, [chemin])))
+          .rows[0]?.ok === true
+      if (!permis) throw new ErreurMetier('acces_refuse', `Dépôt refusé : ${bucket}/${chemin}`)
+    }
     const dataUrl = await blobEnDataUrl(fichier)
     const r = await this.db.query(
       `insert into demo.fichiers (bucket, chemin, type_mime, donnees) values ($1, $2, $3, $4)
@@ -248,6 +279,7 @@ class StockageDoublure implements StorageAdapter {
   }
 
   async adresse(bucket: string, chemin: string) {
+    if (!(await this.lisibles(bucket, [chemin])).has(chemin)) return ''
     const r = await this.db.query<{ donnees: string }>(
       'select donnees from demo.fichiers where bucket = $1 and chemin = $2',
       [bucket, chemin],
@@ -259,9 +291,10 @@ class StockageDoublure implements StorageAdapter {
     const uniques = [...new Set(chemins)]
     const resultat: Record<string, string> = Object.fromEntries(uniques.map((c) => [c, '']))
     if (uniques.length === 0) return resultat
+    const permis = [...(await this.lisibles(bucket, uniques))]
     const r = await this.db.query<{ chemin: string; donnees: string }>(
       'select chemin, donnees from demo.fichiers where bucket = $1 and chemin = any($2::text[])',
-      [bucket, uniques],
+      [bucket, permis],
     )
     for (const l of r.rows) resultat[l.chemin] = l.donnees
     return resultat
@@ -297,7 +330,10 @@ export class PgliteBackend implements Backend {
   constructor(db: PGlite, memoire: Storage | null = null) {
     this.db = db
     this.auth = new AuthDoublure(db, memoire)
-    this.stockage = new StockageDoublure(db)
+    this.stockage = new StockageDoublure(db, () => {
+      const s = this.auth.session()
+      return s ? { userId: s.userId } : null
+    })
   }
 
   rpc<T = unknown>(fonction: string, args: RpcArgs = {}): Promise<T> {

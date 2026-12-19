@@ -223,7 +223,9 @@ describe('BM-04 · critères d’acceptation (écrans de la console)', () => {
     expect(await lignesJournal('piece.modifiee', P(7))).toBe(avant)
 
     // 2. Le serveur refuse ce que l'écran n'a pas vu, avec le même message clair.
+    // (La pièce est en vitrine : changer son poids demande l'accord de l'atelier, R1.)
     await taper(u, poids, '1200')
+    await taper(u, screen.getByLabelText(fr.pieces.console.accord.label_requis), 'Poids vérifié avec l’atelier au téléphone (accord fictif).')
     glisser = { matieres: ['plastique'] }
     await u.click(enregistrer)
     const matieres = screen.getByRole('group', { name: fr.pieces.console.champs.matieres })
@@ -239,8 +241,9 @@ describe('BM-04 · critères d’acceptation (écrans de la console)', () => {
     glisser = { longueur_mm: 10_001 }
     await taper(u, poids, '1200')
     await u.click(enregistrer)
-    const alerte = await screen.findByRole('alert')
-    expect(texte(alerte)).toBe(norm(fr.erreurs.dimension_invalide))
+    // Le refus du serveur sur une dimension se lit sous le champ « Longueur » (relecture), pas dans une alerte en haut.
+    await waitFor(() => expect(longueur).toHaveAttribute('aria-invalid', 'true'))
+    expect(descriptions(longueur)[0]).toBe(norm(fr.erreurs.dimension_invalide))
     expect(await lignesJournal('piece.modifiee', P(7))).toBe(avant)
     const [inchangee] = await admin<{ poids_g: number | null; matieres: string[] }>(
       db,

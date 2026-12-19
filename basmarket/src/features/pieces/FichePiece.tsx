@@ -13,6 +13,7 @@ import { formaterJours, nomCategorie } from '../console/format'
 import { Interrupteur } from '../interrupteurs/Interrupteurs'
 import { BoutonSignaler } from '../signalements/BoutonSignaler'
 import { BlocAtelier, RetourMedina } from './atelier'
+import { contexteVendeur } from './libelles'
 import { useTitreOnglet } from './useTitreOnglet'
 import { formaterDimensions, formaterPoids, listeLisible, nomsMatieres } from './format'
 import { useAdressesPhotos } from './usePhotos'
@@ -38,7 +39,8 @@ function FichePiece() {
   const { donnees: f, erreur, recharger } = useRpc<Fiche>('vitrine_piece', { p_piece_id: id, p_langue: langue })
   useTitreOnglet(f?.titre ?? (erreur?.code === 'piece_introuvable' ? t('pieces.fiche.introuvable') : null))
 
-  if (!f && erreur) {
+  // Une pièce retirée entre deux visites : « introuvable », même si une réponse précédente est encore là.
+  if (erreur && (!f || erreur.code === 'piece_introuvable')) {
     if (erreur.code === 'piece_introuvable') {
       return (
         <section className="px-4 pt-4">
@@ -88,15 +90,19 @@ function Contenu({ fiche: f, langueTexte, onLangueTexte }: {
   const poids = formaterPoids(f.poids_g, L)
   const matieres = listeLisible(nomsMatieres(f.matieres, t), L)
 
-  // R3 : d'où vient le texte montré.
+  // R3 : d'où vient le texte montré, et qui l'a validé (l'atelier, la boutique ou la personne qui vend).
   const nomLangue = (l: string) => t(`pieces.langues.${l}`)
+  const vendeur = contexteVendeur(f.atelier.type)
   const mentions: string[] = []
   if (f.traduction) {
-    mentions.push(t(`pieces.fiche.traduit.${f.origine_texte}`, { depuis: t(`pieces.langues_depuis.${f.langue_origine}`) }))
+    mentions.push(
+      t(`pieces.fiche.traduit.${f.origine_texte}`, { depuis: t(`pieces.langues_depuis.${f.langue_origine}`), context: vendeur }),
+    )
   } else {
     if (f.langue !== langueTexte) mentions.push(t('pieces.fiche.texte_original', { langue: nomLangue(f.langue) }))
-    if (f.origine_texte === 'ia') mentions.push(t('pieces.fiche.redige_ia'))
+    if (f.origine_texte === 'ia') mentions.push(t('pieces.fiche.redige_ia', { context: vendeur }))
   }
+  const enAttente = f.mode_vente === 'en_stock' && !f.disponible
 
   return (
     <article className="px-4 pt-3 pb-6" data-testid="fiche-piece" data-piece={f.id}>
@@ -175,9 +181,12 @@ function Contenu({ fiche: f, langueTexte, onLangueTexte }: {
 
           <p
             data-testid="mode-vente"
-            className={`flex items-start gap-2 rounded-xl px-4 py-3 ${f.mode_vente === 'sur_commande' ? 'bg-fes/10 text-fes' : 'bg-zellige/10 text-zellige-fonce'}`}
+            data-disponible={f.disponible}
+            className={`flex items-start gap-2 rounded-xl px-4 py-3 ${
+              f.mode_vente === 'sur_commande' ? 'bg-fes/10 text-fes' : enAttente ? 'bg-bois/10 text-bois/80' : 'bg-zellige/10 text-zellige-fonce'
+            }`}
           >
-            <span aria-hidden="true">{f.mode_vente === 'sur_commande' ? '🛠️' : '📦'}</span>
+            <span aria-hidden="true">{f.mode_vente === 'sur_commande' ? '🛠️' : enAttente ? '⏳' : '📦'}</span>
             <span>
               {f.mode_vente === 'sur_commande'
                 ? t('pieces.fiche.sur_commande', { delai: formaterJours(f.delai_jours ?? 0, L) })
@@ -236,7 +245,7 @@ function Contenu({ fiche: f, langueTexte, onLangueTexte }: {
               ) : null}
               {f.fragile ? <Caracteristique terme={t('pieces.fiche.fragile')}>{t('pieces.fiche.fragile_oui')}</Caracteristique> : null}
               {f.contact_alimentaire ? (
-                <Caracteristique terme={t('pieces.fiche.usage')}>{t('pieces.fiche.contact_alimentaire')}</Caracteristique>
+                <Caracteristique terme={t('pieces.fiche.usage')}>{t('pieces.fiche.contact_alimentaire', { context: vendeur })}</Caracteristique>
               ) : null}
             </dl>
           </section>
@@ -254,6 +263,7 @@ function Contenu({ fiche: f, langueTexte, onLangueTexte }: {
           photo={photo}
           adresse={adresses[photo.origine] ?? ''}
           titre={f.titre}
+          vendeur={vendeur}
           onFermer={() => {
             setOrigineOuverte(false)
             boutonOrigine.current?.focus()
@@ -269,7 +279,13 @@ function Contenu({ fiche: f, langueTexte, onLangueTexte }: {
  * une fenêtre de la page : une data URL (démo) ne s'ouvre pas dans un nouvel onglet. Elle
  * se télécharge aussi.
  */
-function PhotoOrigine({ photo, adresse, titre, onFermer }: { photo: PhotoPublique; adresse: string; titre: string; onFermer: () => void }) {
+function PhotoOrigine({ photo, adresse, titre, vendeur, onFermer }: {
+  photo: PhotoPublique
+  adresse: string
+  titre: string
+  vendeur: ReturnType<typeof contexteVendeur>
+  onFermer: () => void
+}) {
   const { t, i18n } = useTranslation()
   const idTitre = useId()
   const dialogue = useRef<HTMLDialogElement>(null)
@@ -325,7 +341,7 @@ function PhotoOrigine({ photo, adresse, titre, onFermer }: { photo: PhotoPubliqu
             <span aria-hidden="true">×</span>
           </button>
         </div>
-        <p className="text-sm text-bois/80">{t('pieces.fiche.origine_aide')}</p>
+        <p className="text-sm text-bois/80">{t('pieces.fiche.origine_aide', { context: vendeur })}</p>
         <div className="overflow-hidden rounded-xl bg-bois/10">
           {adresse ? (
             <img

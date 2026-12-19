@@ -9,7 +9,7 @@ import { initiale } from '../console/format'
 import { Interrupteur } from '../interrupteurs/Interrupteurs'
 import { BoutonSignaler } from '../signalements/BoutonSignaler'
 import { BadgeVerifie, MetierSouk, RetourMedina } from './atelier'
-import { libelleCommander, nomPersonne } from './libelles'
+import { contexteVendeur, libelleCommander, nomPersonne } from './libelles'
 import { CartePiece } from './CartePiece'
 import { useTitreOnglet } from './useTitreOnglet'
 import { moisAnnee } from './format'
@@ -38,7 +38,8 @@ function Atelier() {
   const adresses = useAdressesPhotos(d?.pieces.map((p) => p.photo?.optimisee) ?? [])
   useTitreOnglet(d?.atelier.nom_atelier ?? (erreur?.code === 'atelier_introuvable' ? t('pieces.atelier.introuvable') : null))
 
-  if (!d && erreur) {
+  // Un atelier qui n'est plus visible : « introuvable », même si une réponse précédente est encore là.
+  if (erreur && (!d || erreur.code === 'atelier_introuvable')) {
     return (
       <section className="px-4 pt-4">
         <RetourMedina />
@@ -90,9 +91,11 @@ function Atelier() {
 
       <section id="pieces-atelier" aria-labelledby="titre-pieces-atelier" className="mt-6 scroll-mt-20">
         <h2 id="titre-pieces-atelier" className="text-2xl">
-          {commander ?? t('pieces.atelier.ses_pieces')}
+          {commander && d.pieces.length > 0 ? commander : t('pieces.atelier.ses_pieces')}
         </h2>
-        {commander && surCommande ? <p className="mt-1 mb-3 text-bois/80">{t('pieces.atelier.sur_commande_d_abord')}</p> : null}
+        {commander && surCommande ? (
+          <p className="mt-1 mb-3 text-bois/80">{t('pieces.atelier.sur_commande_d_abord', { context: contexteVendeur(a.type) })}</p>
+        ) : null}
         {d.pieces.length === 0 ? (
           <EtatVide icone="🏺" titre={t('pieces.atelier.aucune_piece')} />
         ) : (

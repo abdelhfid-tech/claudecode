@@ -136,6 +136,7 @@
     "delai_invalide": "El plazo de fabricación debe ser un número entero de días, de 1 a 365.",
     "stock_invalide": "El número de piezas disponibles debe ser un número entero, de 0 a 9999.",
     "dimension_invalide": "Cada medida debe estar entre 0,1 cm y 1.000 cm (un decimal como máximo).",
+    "dimensions_incompletes": "Indica el largo y el ancho juntos; el alto solo con ellos.",
     "poids_invalide": "El peso debe ser un número entero de gramos, de 1 g a 500 kg.",
     "matiere_inconnue": "Material desconocido: elige de la lista.",
     "matiere_en_double": "El mismo material aparece dos veces.",
@@ -157,7 +158,7 @@
     "photo_illisible": "No se pudo leer esta foto. Prueba con otra foto u otro formato.",
     "statut_piece_invalide": "Esta acción no es posible en el estado actual de la pieza: recárgala.",
     "piece_pas_a_relire": "Esta pieza ya no espera revisión: alguien ya se ocupó de ella.",
-    "relecture_par_soi_interdite": "Tú preparaste o enviaste esta pieza: debe revisarla otro miembro del equipo.",
+    "relecture_par_soi_interdite": "Tú preparaste o enviaste esta pieza, o la modificaste desde su envío a revisión: debe revisarla otro miembro del equipo.",
     "traduction_langue_origine": "Una traducción no puede estar en el idioma original de la pieza: elimina primero la traducción en ese idioma.",
     "traduction_inconnue": "No hay traducción en este idioma.",
     "nom_maalem_invalide": "El nombre debe tener de 2 a 60 caracteres.",
@@ -165,7 +166,8 @@
     "appellation_invalide": "«Maâlem» y «maâlma» requieren el nombre de la persona; una tienda o un particular mantiene «taller».",
     "atelier_introuvable": "Este taller no está expuesto.",
     "suppression_interdite": "Aquí no se borra nada: una pieza se retira, una foto se quita de la ficha, y sus originales se conservan.",
-    "presentation_modifiee": "Alguien ha modificado esta presentación mientras tanto: recárgala para ver la versión actual."
+    "presentation_modifiee": "Alguien ha modificado esta presentación mientras tanto: recárgala para ver la versión actual.",
+    "accord_atelier_requis": "Anota el acuerdo del taller (al menos 5 letras) antes de publicar la pieza o de cambiar el precio o la ficha de una pieza expuesta."
   },
   "actions": {
     "reessayer": "Reintentar",
@@ -644,7 +646,8 @@
       "par_jour": "{{n}} al día",
       "unites": {
         "jours": "días",
-        "par_jour": "al día"
+        "par_jour": "al día",
+        "px": "px"
       },
       "cles": {
         "commission_par_defaut_pb": {
@@ -682,6 +685,10 @@
         "alerte_reversement_retard_jours": {
           "titre": "Alerta: pago al vendedor con retraso",
           "aide": "Se avisa al equipo cuando un pago espera más allá de este plazo tras la recepción confirmada."
+        },
+        "photo_principale_min_px": {
+          "titre": "Tamaño mínimo de la foto principal",
+          "aide": "Lado más corto, en píxeles. Por debajo, la consola avisa (Google rechaza las imágenes demasiado pequeñas); la pieza se publica igualmente."
         }
       }
     },
@@ -716,7 +723,7 @@
     "vitrine": {
       "accroche": "Piezas hechas a mano en los talleres de la medina de Fez, elegidas una a una.",
       "rechercher": "Buscar una pieza",
-      "rechercher_exemple": "Tetera, alfombra, cobre, نحاس…",
+      "rechercher_exemple": "Latón, alfombra, cobre, نحاس…",
       "par_categorie": "Por categoría",
       "toutes_categories": "Todas",
       "par_souk": "Por zoco o barrio",
@@ -767,7 +774,13 @@
       "traduit": {
         "vendeur": "Traducido {{depuis}} por el taller",
         "equipe": "Traducido {{depuis}} por el equipo de Basmarket, revisado por el taller",
-        "ia": "Traducido {{depuis}} por IA, revisado por el taller"
+        "ia": "Traducido {{depuis}} por IA, revisado por el taller",
+        "vendeur_boutique": "Traducido {{depuis}} por la tienda",
+        "vendeur_particulier": "Traducido {{depuis}} por quien lo vende",
+        "equipe_boutique": "Traducido {{depuis}} por el equipo de Basmarket, revisado por la tienda",
+        "equipe_particulier": "Traducido {{depuis}} por el equipo de Basmarket, revisado por quien lo vende",
+        "ia_boutique": "Traducido {{depuis}} por IA, revisado por la tienda",
+        "ia_particulier": "Traducido {{depuis}} por IA, revisado por quien lo vende"
       },
       "texte_original": "Texto original en {{langue}}",
       "redige_ia": "Texto redactado con ayuda de la IA, validado por el taller",
@@ -781,20 +794,26 @@
       "poids": "Peso",
       "matieres": "Materiales",
       "fragile": "Frágil",
-      "fragile_oui": "Sí, embalada con cuidado",
+      "fragile_oui": "Sí",
       "usage": "Uso",
-      "contact_alimentaire": "Apta para el contacto con alimentos",
+      "contact_alimentaire": "Uso alimentario previsto (declarado por el taller)",
       "par": {
         "artisan": "Hecha a mano por",
         "commercant": "Elegida por",
         "particulier": "Vendida por"
       },
       "origine_titre": "Foto original",
-      "origine_aide": "La foto tal como la tomó el taller, sin retoques.",
+      "origine_aide": "La foto tal como la tomó el taller, sin retoques. Solo se ha quitado la información oculta del archivo (lugar, aparato).",
       "origine_alt": "{{titre}}, foto original",
       "origine_indisponible": "No se pudo cargar la foto original. Inténtalo más tarde.",
       "origine_taille": "{{largeur}} × {{hauteur}} píxeles",
-      "origine_telecharger": "Descargar la foto original"
+      "origine_telecharger": "Descargar la foto original",
+      "redige_ia_boutique": "Texto redactado con ayuda de la IA, validado por la tienda",
+      "redige_ia_particulier": "Texto redactado con ayuda de la IA, validado por quien lo vende",
+      "contact_alimentaire_boutique": "Uso alimentario previsto (declarado por la tienda)",
+      "contact_alimentaire_particulier": "Uso alimentario previsto (declarado por quien lo vende)",
+      "origine_aide_boutique": "La foto tal como la tomó la tienda, sin retoques. Solo se ha quitado la información oculta del archivo (lugar, aparato).",
+      "origine_aide_particulier": "La foto tal como la tomó quien lo vende, sin retoques. Solo se ha quitado la información oculta del archivo (lugar, aparato)."
     },
     "verifie": {
       "artisan": "Taller verificado",
@@ -820,7 +839,9 @@
       "introuvable": "Este taller no está expuesto",
       "ses_pieces": "Sus piezas",
       "sur_commande_d_abord": "Primero las piezas por encargo: el taller las hace para ti.",
-      "aucune_piece": "Ninguna pieza expuesta por ahora."
+      "aucune_piece": "Ninguna pieza expuesta por ahora.",
+      "voir_boutique": "Ver la tienda y sus piezas",
+      "sur_commande_d_abord_boutique": "Primero las piezas por encargo: la tienda las manda hacer para ti."
     },
     "console": {
       "nav": "Piezas",
@@ -851,6 +872,7 @@
         "atelier_filtre": "Taller:",
         "tous_ateliers": "Todos los talleres",
         "sans_photo": "Sin foto",
+        "epuisee": "Agotada, fuera de las listas",
         "signalements": "Denuncias abiertas: {{n}}",
         "pas_vous": "La revisa otra persona",
         "envoyee": "Enviada {{quand}}",
@@ -911,7 +933,7 @@
         "fragile": "Frágil",
         "fragile_aide": "Vidrio, cerámica, yeso: embalar con cuidado.",
         "contact_alimentaire": "Contacto con alimentos",
-        "contact_alimentaire_aide": "Hecha para contener comida o bebida: plato, tajín, tetera, vaso."
+        "contact_alimentaire_aide": "Hecha para contener comida o bebida: plato, tajín, tetera, vaso. La ficha dirá «uso alimentario previsto, declarado por el taller»; nunca «sin plomo» sin un informe de ensayo."
       },
       "fiche": {
         "formulaire": "Información de la pieza",
@@ -925,9 +947,8 @@
       "vitrine": {
         "titre": "En vitrina",
         "brouillon": "Borrador: la pieza no se ve en la vitrina.",
-        "a_relire": "Primera pieza de su taller: espera una revisión (enviada {{quand}}).",
+        "a_relire": "Espera la revisión de otro miembro del equipo (enviada {{quand}}).",
         "publiee": "Expuesta: todo el mundo puede verla.",
-        "publiee_cachee": "Publicada, pero oculta: el taller no está verificado ahora mismo, o su categoría le está cerrada.",
         "retiree": "Retirada de la vitrina. Se conserva, con sus fotos, y puede volver.",
         "atelier": "Taller",
         "preparee_par": "Preparada por",
@@ -955,7 +976,17 @@
         "motif_retirer_exemple": "Ej.: pieza vendida en el taller",
         "motif_aide": "Al menos 5 letras o cifras. Sé objetivo y cortés.",
         "confirmer_renvoyer": "Devolver a borrador",
-        "confirmer_retirer": "Retirar la pieza"
+        "confirmer_retirer": "Retirar la pieza",
+        "cachee": {
+          "atelier": "Publicada, pero oculta: el taller no está verificado ahora mismo.",
+          "categorie": "Publicada, pero oculta: su categoría está cerrada o no está abierta a este tipo de vendedor.",
+          "mode_vente": "Publicada, pero oculta: el taller ya no ofrece este modo de venta (en stock o por encargo)."
+        },
+        "epuisee": "Agotada (stock a 0): sale de las listas de la Medina y del taller; su ficha sigue accesible por su dirección. Vuelve a poner stock cuando el taller tenga más.",
+        "vitrine_eteinte": "El interruptor «Escaparate» está apagado: fuera del equipo, nadie ve las piezas. Aun así puedes preparar, revisar y publicar; aparecerán cuando se vuelva a encender el escaparate.",
+        "accord_requis": "Anota el acuerdo del taller sobre el precio y la ficha antes de publicarla.",
+        "relecture_exigee": "Esta pieza fue devuelta a borrador, o retirada tras una denuncia: otro miembro del equipo la revisará antes de que vuelva al escaparate.",
+        "quatre_yeux_modifiee": "Has modificado esta pieza desde su envío a revisión (texto, fotos, traducción o acuerdo): debe publicarla otro miembro del equipo. Solo puedes devolverla a borrador."
       },
       "photos": {
         "titre": "Fotos",
@@ -1027,7 +1058,17 @@
         "piece_photos_rangees": "{{qui}} ordenó las fotos",
         "piece_traduction_enregistree": "{{qui}} guardó la traducción ({{langue}})",
         "piece_traduction_supprimee": "{{qui}} eliminó la traducción ({{langue}})",
-        "autre": "{{qui}} · {{action}}"
+        "autre": "{{qui}} · {{action}}",
+        "valeur": "{{champ}}: {{avant}} → {{apres}}",
+        "champs": {
+          "prix_centimes": "Precio",
+          "stock": "Stock",
+          "mode_vente": "Modo de venta",
+          "delai_jours": "Plazo",
+          "etat": "Estado",
+          "categorie": "Categoría"
+        },
+        "accord": "Acuerdo del taller: «{{note}}»"
       },
       "ateliers": {
         "lien": "Presentación de los talleres",
@@ -1065,6 +1106,22 @@
         },
         "apercu": "En la vitrina",
         "enregistree": "Presentación guardada. Queda anotada en el registro."
+      },
+      "accord": {
+        "titre": "Acuerdo del taller",
+        "aide": "Basmarket propone, el taller decide: anota cuándo y cómo aceptó este precio y este texto.",
+        "label": "Nuevo acuerdo del taller (opcional)",
+        "label_requis": "Acuerdo del taller sobre estos cambios (obligatorio)",
+        "exemple": "Ej.: acuerdo del maâlem por teléfono el 18/12, en dariya, por 450 DH",
+        "quand_requis": "La pieza está expuesta o en revisión y cambias su precio, su texto o sus características: anota el acuerdo del taller (al menos 5 letras). El stock se actualiza sin acuerdo.",
+        "actuel": "Último acuerdo anotado {{quand}} por {{qui}}:",
+        "perime": "La ficha ha cambiado desde entonces: hace falta un nuevo acuerdo para publicarla.",
+        "aucun": "Aún no se ha anotado ningún acuerdo del taller: hace falta uno para publicar."
+      },
+      "tableau": {
+        "a_relire": "Piezas por revisar",
+        "plus_ancienne": "La más antigua: {{quand}}",
+        "aucune": "Ninguna pieza por revisar."
       }
     },
     "matieres": {

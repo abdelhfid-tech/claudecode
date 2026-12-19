@@ -37,6 +37,7 @@ const GRENIER = id('1019') // particulière : occasion seulement
 const KETTANI = id('1020') // suspendu
 const SIGNALEMENT_TAPIS = id('3006') // signalement fictif sur la pièce 16, par Carlos
 const P = idPiece
+const ACCORD = 'Prix et fiche relus au téléphone avec l’atelier (accord fictif de test).'
 const LANGUES = ['fr', 'ar', 'en', 'es', 'zgh'] as const
 const LOCALES = { fr, ar, en, es, zgh } as const
 
@@ -60,6 +61,8 @@ const creer = (db: Base, vendeur: string, champs: Record<string, unknown> = {}, 
       etat: 'neuf',
       mode_vente: 'en_stock',
       stock: 2,
+      // L'accord de l'atelier sur le prix et la fiche (R1), noté dès la création.
+      accord_atelier: 'Prix et fiche lus avec l’atelier (accord fictif de test).',
       ...champs,
     },
   })
@@ -116,6 +119,7 @@ function photoPour(piece: string, o: Partial<{ id: string; largeur: number; haut
     id: pid,
     vue: o.vue ?? 'face',
     chemin_origine: `${base}origine.jpg`,
+    chemin_origine_publique: `${base}origine-publique.jpg`,
     chemin_optimisee: `${base}optimisee.webp`,
     chemin_vignette: `${base}vignette.webp`,
     type_mime: 'image/jpeg',
@@ -134,7 +138,7 @@ async function deposer(db: Base, ...chemins: string[]) {
 
 async function ajouterPhoto(db: Base, p: Piece, o: Parameters<typeof photoPour>[1] = {}, qui = ADMIN) {
   const photo = photoPour(p.id, o)
-  await deposer(db, photo.chemin_origine, photo.chemin_optimisee, photo.chemin_vignette)
+  await deposer(db, photo.chemin_origine, photo.chemin_origine_publique, photo.chemin_optimisee, photo.chemin_vignette)
   return rpc<Piece>(db, qui, 'console_ajouter_photo', { p_piece_id: p.id, p_photo: photo, p_modifiee_le: p.modifie_le })
 }
 
@@ -160,7 +164,7 @@ describe('BM-04 · critères d’acceptation (base de données)', () => {
     expect(vitrine).toHaveLength(22)
     expect(vitrine).not.toContain(P(21))
     expect(vitrine).not.toContain(P(22))
-    expect((await liste(db, { recherche: 'lanterne fer forgé' })).pieces.map((p) => p.id)).not.toContain(P(21))
+    expect((await liste(db, { recherche: 'lanterne laiton verres' })).pieces.map((p) => p.id)).not.toContain(P(21))
     expect((await atelier(db, BAZAR)).pieces).toEqual([])
 
     // Ni par son adresse : la même réponse pour le public, une acheteuse, l'atelier lui-même et l'équipe.
@@ -185,7 +189,7 @@ describe('BM-04 · critères d’acceptation (base de données)', () => {
     // Relue et publiée par un autre membre de l'équipe : elle apparaît ; l'autre reste cachée.
     const relue = await relire(db, await lire(db, P(21), MODERATEUR), 'publier', MODERATEUR)
     expect(relue).toMatchObject({ statut: 'publiee', relue_par: MODERATEUR, visible: true })
-    expect((await fiche(db, P(21))).titre).toBe('Lanterne en fer forgé et verres de couleur')
+    expect((await fiche(db, P(21))).titre).toBe('Lanterne en laiton et verres de couleur')
     expect((await toute(db)).map((p) => p.id)).toContain(P(21))
     await expect(fiche(db, P(22))).rejects.toMatchObject({ code: 'piece_introuvable' })
   })
@@ -261,7 +265,16 @@ describe('BM-04 · critères d’acceptation (base de données)', () => {
 
     // Il ne se remplace ni ne s'efface (R2), par le stockage ni en base, même en propriétaire.
     await expect(stockage.supprimer('pieces', principale.origine)).rejects.toMatchObject({ code: 'suppression_interdite' })
+    // Le public ne dépose rien (règle de dépôt du bucket, appliquée aussi par la doublure).
     await expect(stockage.deposer('pieces', principale.origine, new Blob(['autre'], { type: 'image/jpeg' }))).rejects.toMatchObject({
+      code: 'acces_refuse',
+    })
+    // L'équipe non plus ne remplace un fichier déjà déposé.
+    const equipe = backendDeTest(db)
+    await equipe.auth.incarner(ADMIN)
+    const depose = `${P(1)}/${randomUUID()}/origine.jpg`
+    await equipe.stockage.deposer('pieces', depose, new Blob(['un'], { type: 'image/jpeg' }))
+    await expect(equipe.stockage.deposer('pieces', depose, new Blob(['autre'], { type: 'image/jpeg' }))).rejects.toMatchObject({
       code: 'depot_echoue',
     })
     expect(await stockage.adresse('pieces', principale.origine)).toBe(adresse)
@@ -282,7 +295,8 @@ describe('BM-04 · critères d’acceptation (base de données)', () => {
       [idPhoto(1, 3), 2],
     ])
     expect(apres.photos.find((p) => p.id === principale.id)).toMatchObject({ chemin_origine: principale.origine, retiree_le: expect.any(String) })
-    expect(await stockage.adresse('pieces', principale.origine)).toBe(adresse)
+    expect(await equipe.stockage.adresse('pieces', principale.origine)).toBe(adresse)
+    expect(await stockage.adresse('pieces', principale.origine)).toBe('')
     expect(await rpc(db, null, 'photo_lisible', { p_chemin: principale.origine })).toBe(false)
     expect(await rpc(db, MODERATEUR, 'photo_lisible', { p_chemin: principale.origine })).toBe(true)
     // Une photo retirée ne revient pas d'elle-même dans la fiche.
@@ -316,7 +330,9 @@ describe('BM-04 · critères d’acceptation (base de données)', () => {
       expect(await fiche(db, simple.id)).toMatchObject(vide)
 
       // Les effacer d'une pièce en vitrine (null) : elle y reste.
-      const effacee = await modifier(db, publiee, { longueur_mm: null, largeur_mm: null, hauteur_mm: null, poids_g: null, matieres: null })
+      const effacee = await modifier(db, publiee, {
+        longueur_mm: null, largeur_mm: null, hauteur_mm: null, poids_g: null, matieres: null, accord_atelier: ACCORD,
+      })
       expect(effacee).toMatchObject({ ...vide, statut: 'publiee', visible: true })
       expect(await fiche(db, coffret.id)).toMatchObject(vide)
     },
@@ -326,7 +342,7 @@ describe('BM-04 · critères d’acceptation (base de données)', () => {
     '(Export) Un poids ou une dimension nuls, négatifs ou hors plafond, ou une matière inconnue, sont refusés par le serveur avec un message clair.',
     async () => {
       const db = await nouvelleBase(true)
-      const temoin = await creer(db, BASMA, { categorie: 'tissage', titre: 'Coussin témoin', longueur_mm: 500, poids_g: 300, matieres: ['coton'] })
+      const temoin = await creer(db, BASMA, { categorie: 'tissage', titre: 'Coussin témoin', longueur_mm: 500, largeur_mm: 400, poids_g: 300, matieres: ['coton'] })
       const cas: Array<[Record<string, unknown>, string]> = []
       for (const champ of ['longueur_mm', 'largeur_mm', 'hauteur_mm']) {
         for (const v of [0, -1, -250, 10_001, 1e9, 12.5, '300', true, [300], {}]) cas.push([{ [champ]: v }, 'dimension_invalide'])
@@ -554,10 +570,12 @@ describe('BM-04 · relecture de la première pièce (quatre yeux)', () => {
     // Karim publie la première : l'atelier a désormais une pièce en vitrine.
     expect((await relire(db, await lire(db, P(21), MODERATEUR), 'publier', MODERATEUR)).statut).toBe('publiee')
     expect(await nbJournal(db, 'piece.relue_publiee', P(21))).toBe(1)
-    // La pièce renvoyée, corrigée, se publie directement ; une nouvelle aussi.
-    const corrigee = await modifier(db, await lire(db, P(22)), { prix_centimes: 89_000 })
-    expect(corrigee.premiere_piece).toBe(false)
-    expect((await publier(db, corrigee)).statut).toBe('publiee')
+    // La pièce renvoyée, corrigée avec l'accord de l'atelier, repasse par la relecture ; une nouvelle se publie directement.
+    const corrigee = await modifier(db, await lire(db, P(22)), { prix_centimes: 89_000, accord_atelier: ACCORD })
+    expect(corrigee).toMatchObject({ premiere_piece: false, relecture_requise: true, accord_valide: true })
+    const renvoyeeDeNouveau = await publier(db, corrigee)
+    expect(renvoyeeDeNouveau).toMatchObject({ statut: 'a_relire', soumise_par: ADMIN })
+    expect((await relire(db, await lire(db, P(22), MODERATEUR), 'publier', MODERATEUR)).statut).toBe('publiee')
     const nouvelle = await publier(db, await ajouterPhoto(db, await creer(db, BAZAR, { titre: 'Plateau en laiton, 30 cm' })))
     expect(nouvelle.statut).toBe('publiee')
     expect(await nbJournal(db, 'piece.publiee', nouvelle.id)).toBe(1)
@@ -590,25 +608,42 @@ describe('BM-04 · publication : photo, atelier vérifié, interrupteur', () => 
     await expect(retirer(db, enLigne, 'x'.repeat(501))).rejects.toMatchObject({ code: 'texte_trop_long' })
   })
 
-  it('interrupteur « vitrine » éteint : la vitrine et la publication s’arrêtent, la console continue', async () => {
+  it('interrupteur « vitrine » éteint : rien n’est public (fiches, photos, signalements) ; la console continue, publication comprise', async () => {
     const db = await nouvelleBase(true)
     const prete = await ajouterPhoto(db, await creer(db, BASMA, { categorie: 'tissage', titre: 'Coussin prêt' }))
+    const photoP1 = (await lire(db, P(1))).photos[0].chemin_optimisee
+    expect(await rpc(db, null, 'photo_lisible', { p_chemin: photoP1 })).toBe(true)
     await rpc(db, ADMIN, 'basculer_interrupteur', { p_nom: 'vitrine', p_allume: false })
     for (const qui of [null, LEILA, ADMIN]) {
       await expect(liste(db, {}, qui)).rejects.toMatchObject({ code: 'fonction_eteinte' })
       await expect(fiche(db, P(1), 'fr', qui)).rejects.toMatchObject({ code: 'fonction_eteinte' })
       await expect(atelier(db, DINANDERIE, 'fr', qui)).rejects.toMatchObject({ code: 'fonction_eteinte' })
     }
-    await expect(publier(db, prete)).rejects.toMatchObject({ code: 'fonction_eteinte' })
-    await expect(relire(db, await lire(db, P(21), MODERATEUR), 'publier', MODERATEUR)).rejects.toMatchObject({ code: 'fonction_eteinte' })
-    // La console prépare toujours : créer, corriger, retirer.
-    expect((await modifier(db, prete, { prix_centimes: 60_000 })).prix_centimes).toBe(60_000)
+    // Les photos d'une pièce en vitrine ne se lisent plus par le public (avant : vrai) ; l'atelier et l'équipe, si.
+    for (const qui of [null, LEILA]) {
+      expect(await rpc(db, qui, 'photo_lisible', { p_chemin: photoP1 }), String(qui)).toBe(false)
+      expect(await rpc(db, qui, 'piece_publique', { p_piece_id: P(1) }), String(qui)).toBe(false)
+    }
+    for (const qui of [PROFIL_SEFFARINE, ADMIN, MODERATEUR]) expect(await rpc(db, qui, 'photo_lisible', { p_chemin: photoP1 }), qui).toBe(true)
+    // On ne signale pas une pièce que personne ne voit.
+    await expect(
+      rpc(db, LEILA, 'signaler', { p_cible_type: 'piece', p_cible_id: P(1), p_motif: 'description_trompeuse', p_details: 'Signalement fictif.' }),
+    ).rejects.toMatchObject({ code: 'cible_inconnue' })
+
+    // La console prépare le catalogue avant l'ouverture : publier, relire, corriger, retirer (décision 128).
+    const publiee = await publier(db, prete)
+    expect(publiee).toMatchObject({ statut: 'publiee', visible: true, vitrine_allumee: false })
+    expect((await relire(db, await lire(db, P(21), MODERATEUR), 'publier', MODERATEUR)).statut).toBe('publiee')
+    expect((await modifier(db, publiee, { prix_centimes: 60_000, accord_atelier: ACCORD })).prix_centimes).toBe(60_000)
     expect((await retirer(db, await lire(db, P(4)), 'Retrait pendant la coupure (fictif).')).statut).toBe('retiree')
     expect((await rpc<{ pieces: unknown[] }>(db, ADMIN, 'console_lister_pieces', {})).pieces.length).toBeGreaterThan(0)
 
     await rpc(db, ADMIN, 'basculer_interrupteur', { p_nom: 'vitrine', p_allume: true })
-    expect((await publier(db, await lire(db, prete.id))).statut).toBe('publiee')
-    expect((await toute(db)).length).toBe(22) // + la nouvelle, − la pièce 4 retirée
+    expect((await lire(db, prete.id)).vitrine_allumee).toBe(true)
+    const vitrine = (await toute(db)).map((p) => p.id)
+    expect(vitrine).toHaveLength(23) // + la nouvelle et la pièce 21, − la pièce 4 retirée
+    expect(vitrine).toContain(prete.id)
+    expect(await rpc(db, null, 'photo_lisible', { p_chemin: photoP1 })).toBe(true)
   })
 })
 
@@ -624,7 +659,7 @@ describe('BM-04 · double clic et modifications croisées', () => {
 
     // Une correction faite sur une version périmée : refusée, sans rien écrire.
     const lue = await lire(db, prete.id)
-    const corrigee = await modifier(db, lue, { prix_centimes: 70_000 })
+    const corrigee = await modifier(db, lue, { prix_centimes: 70_000, accord_atelier: ACCORD })
     await expect(modifier(db, lue, { prix_centimes: 10_000 })).rejects.toMatchObject({ code: 'piece_modifiee' })
     await expect(modifier(db, { ...lue, modifie_le: null as never }, { prix_centimes: 10_000 })).rejects.toMatchObject({ code: 'piece_modifiee' })
     await expect(ajouterPhoto(db, lue)).rejects.toMatchObject({ code: 'piece_modifiee' })
@@ -645,7 +680,7 @@ describe('BM-04 · double clic et modifications croisées', () => {
     // Une même photo envoyée deux fois (même identifiant) : enregistrée une fois.
     const piece = await lire(db, prete.id)
     const photo = photoPour(piece.id)
-    await deposer(db, photo.chemin_origine, photo.chemin_optimisee, photo.chemin_vignette)
+    await deposer(db, photo.chemin_origine, photo.chemin_origine_publique, photo.chemin_optimisee, photo.chemin_vignette)
     const apres = await rpc<Piece>(db, ADMIN, 'console_ajouter_photo', { p_piece_id: piece.id, p_photo: photo, p_modifiee_le: piece.modifie_le })
     await expect(
       rpc(db, ADMIN, 'console_ajouter_photo', { p_piece_id: piece.id, p_photo: photo, p_modifiee_le: apres.modifie_le }),
@@ -766,7 +801,7 @@ describe('BM-04 · photos', () => {
     const p = await creer(db, BASMA, { categorie: 'tissage', titre: 'Coussin pour les photos' })
     const autre = P(2)
     const ok = photoPour(p.id)
-    await deposer(db, ok.chemin_origine, ok.chemin_optimisee, ok.chemin_vignette)
+    await deposer(db, ok.chemin_origine, ok.chemin_origine_publique, ok.chemin_optimisee, ok.chemin_vignette)
     const essais: Array<[Record<string, unknown>, string]> = [
       [{ type_mime: 'image/heic' }, 'photo_format_invalide'],
       [{ type_mime: 'image/gif' }, 'photo_format_invalide'],
@@ -775,6 +810,10 @@ describe('BM-04 · photos', () => {
       [{ chemin_origine: `${autre}/${ok.id}/origine.jpg` }, 'photo_invalide'],
       [{ chemin_origine: `${p.id}/${ok.id}/../origine.jpg` }, 'photo_invalide'],
       [{ chemin_optimisee: `${p.id}/${ok.id}/optimisee.png` }, 'photo_invalide'],
+      // La copie publique sans métadonnées est obligatoire, à côté de l'original.
+      [{ chemin_origine_publique: undefined }, 'photo_invalide'],
+      [{ chemin_origine_publique: `${p.id}/${ok.id}/origine.jpg` }, 'photo_invalide'],
+      [{ chemin_origine_publique: `${p.id}/${randomUUID()}/origine-publique.jpg` }, 'photo_invalide'],
       [{ chemin_vignette: `${p.id}/${randomUUID()}/vignette.webp` }, 'photo_invalide'],
       [{ id: 'pas-un-id' }, 'photo_invalide'],
       [{ vue: 'profil' }, 'photo_invalide'],
@@ -886,9 +925,9 @@ describe('BM-04 · traductions (R1, R3)', () => {
     let p4 = await lire(db, P(4))
     expect(p4.traductions.find((t) => t.langue === 'ar')?.validee).toBe(true)
     expect((await fiche(db, P(4), 'ar')).langue).toBe('ar')
-    p4 = await modifier(db, p4, { prix_centimes: 55_000 })
+    p4 = await modifier(db, p4, { prix_centimes: 55_000, accord_atelier: ACCORD })
     expect(p4.traductions.find((t) => t.langue === 'ar')?.validee).toBe(true)
-    p4 = await modifier(db, p4, { titre: 'Seau de hammam en cuivre martelé, anse en laiton' })
+    p4 = await modifier(db, p4, { titre: 'Seau de hammam en cuivre martelé, anse en laiton', accord_atelier: ACCORD })
     expect(p4.traductions.find((t) => t.langue === 'ar')).toMatchObject({ validee: false, validee_le: null, validee_par: null })
     expect(await fiche(db, P(4), 'ar')).toMatchObject({ langue: 'fr', traduction: false, titre: 'Seau de hammam en cuivre martelé, anse en laiton' })
     // La langue d'origine ne peut pas devenir celle d'une traduction existante.

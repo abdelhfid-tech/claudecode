@@ -10,14 +10,24 @@ import { formaterDh } from '../../../lib/argent'
 import { useRpc, type EtatRpc } from '../../../lib/useRpc'
 import { BadgeStatut } from '../../comptes/BadgeStatut'
 import { EnTetePage, Phrase, Succes } from '../../console/commun'
-import { MOTIF_MIN, depuis, formaterDate, lettresEtChiffres, nomCategorie } from '../../console/format'
+import { MOTIF_MIN, depuis, formaterDate, formaterJours, lettresEtChiffres, locale, nomCategorie } from '../../console/format'
 import type { LigneJournal, PageJournal } from '../../console/types'
 import type { AtelierConsole, LangueTexte, PieceConsole } from '../types'
 import { ChampsPiece } from './ChampsPiece'
 import { BadgeStatutPiece, ErreurPiece } from './commun'
 import { useGeste } from './outils'
 import { PhotosPiece } from './PhotosPiece'
-import { CHAMP_DE_L_ERREUR, categoriesPermises, lireSaisie, saisieDepuisPiece, saisieVide, type CategorieListe, type ErreursSaisie, type Saisie } from './saisie'
+import {
+  CHAMP_DE_L_ERREUR,
+  categoriesPermises,
+  couvertsChanges,
+  lireSaisie,
+  saisieDepuisPiece,
+  saisieVide,
+  type CategorieListe,
+  type ErreursSaisie,
+  type Saisie,
+} from './saisie'
 import { TraductionsPiece } from './TraductionsPiece'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -83,7 +93,9 @@ function Fiche({ initiale, categories, creee, onRecharger }: {
     { cache: false },
   )
   const sale = JSON.stringify(saisie) !== JSON.stringify(base)
-  const lu = lireSaisie(saisie)
+  // R1 : changer le prix ou la fiche d'une pièce en vitrine ou à relire demande l'accord de l'atelier, noté avec.
+  const accordRequis = (piece.statut === 'publiee' || piece.statut === 'a_relire') && couvertsChanges(base, saisie)
+  const lu = lireSaisie(saisie, accordRequis)
   const enregistrer = useGeste(() =>
     backend.rpc<PieceConsole>('console_modifier_piece', {
       p_piece_id: piece.id,
@@ -138,7 +150,7 @@ function Fiche({ initiale, categories, creee, onRecharger }: {
           <>
             <Link
               to={`/console/pieces/ateliers/${piece.vendeur.id}`}
-              className="font-medium text-zellige-fonce underline decoration-zellige/30 underline-offset-4"
+              className="inline-flex min-h-11 items-center font-medium text-zellige-fonce underline decoration-zellige/30 underline-offset-4"
             >
               <bdi>{piece.vendeur.nom_atelier}</bdi>
             </Link>
@@ -171,6 +183,13 @@ function Fiche({ initiale, categories, creee, onRecharger }: {
             erreurs={erreurs}
             vendeur={piece.vendeur}
             categories={categories}
+            accord={{
+              le: piece.accord_atelier_le,
+              parNom: piece.accord_atelier_par_nom,
+              note: piece.accord_atelier_note,
+              valide: piece.accord_valide,
+              requis: accordRequis,
+            }}
           />
           <div className="grid gap-3 md:col-span-2">
             {piece.traductions.some((tr) => tr.validee) && (saisie.titre !== base.titre || saisie.description !== base.description || saisie.langue_origine !== base.langue_origine) ? (
@@ -247,23 +266,42 @@ function MiseEnVitrine({ piece, sale, onPiece, onRecharger }: {
   let explication: ReactNode
   if (s === 'brouillon') explication = t('pieces.console.vitrine.brouillon')
   else if (s === 'a_relire') explication = t('pieces.console.vitrine.a_relire', { quand: depuis(piece.soumise_le ?? piece.modifie_le, L) })
-  else if (s === 'publiee') explication = piece.visible ? t('pieces.console.vitrine.publiee') : t('pieces.console.vitrine.publiee_cachee')
-  else explication = t('pieces.console.vitrine.retiree')
+  else if (s === 'publiee') {
+    explication = !piece.visible
+      ? t(`pieces.console.vitrine.cachee.${piece.raison_cachee ?? 'categorie'}`)
+      : piece.epuisee
+        ? t('pieces.console.vitrine.epuisee')
+        : t('pieces.console.vitrine.publiee')
+  } else explication = t('pieces.console.vitrine.retiree')
 
   const bloque: string | null = !atelierActif
     ? t('pieces.console.vitrine.atelier_inactif')
     : photos === 0
       ? t('pieces.console.vitrine.sans_photo')
-      : sale
-        ? t('pieces.console.vitrine.enregistrer_dabord')
-        : null
+      : !piece.accord_valide
+        ? t('pieces.console.vitrine.accord_requis')
+        : sale
+          ? t('pieces.console.vitrine.enregistrer_dabord')
+          : null
+  const boutonRenvoyer = (
+    <button type="button" className="btn-secondaire" disabled={geste.enCours} onClick={() => setMotif('renvoyer')}>
+      {t('pieces.console.vitrine.renvoyer')}
+    </button>
+  )
 
   return (
     <section aria-labelledby={idTitre} className="carte" data-testid="mise-en-vitrine">
       <h2 id={idTitre} className="text-2xl">
         {t('pieces.console.vitrine.titre')}
       </h2>
-      <p className="mt-1 max-w-prose">{explication}</p>
+      <p className="mt-1 max-w-prose" data-testid="explication-vitrine">
+        {explication}
+      </p>
+      {piece.vitrine_allumee ? null : (
+        <p className="mt-3 rounded-xl bg-safran/20 px-4 py-3 text-sm" data-testid="vitrine-eteinte">
+          {t('pieces.console.vitrine.vitrine_eteinte')}
+        </p>
+      )}
       <dl className="mt-2 grid gap-1 text-sm">
         <Ligne etiquette={t('pieces.console.vitrine.atelier')}>
           <span className="inline-flex flex-wrap items-center gap-2">
@@ -313,7 +351,13 @@ function MiseEnVitrine({ piece, sale, onPiece, onRecharger }: {
       <div className="mt-4 grid gap-3">
         {(s === 'brouillon' || s === 'retiree') && (
           <>
-            {piece.premiere_piece ? <p className="text-sm text-bois/75">{t('pieces.console.vitrine.premiere_piece')}</p> : null}
+            {piece.premiere_piece ? (
+              <p className="text-sm text-bois/75">{t('pieces.console.vitrine.premiere_piece')}</p>
+            ) : piece.relecture_requise ? (
+              <p className="text-sm text-bois/75" data-testid="relecture-exigee">
+                {t('pieces.console.vitrine.relecture_exigee')}
+              </p>
+            ) : null}
             {bloque ? <p className="text-sm font-medium text-brique">{bloque}</p> : null}
             <div>
               <button
@@ -323,7 +367,7 @@ function MiseEnVitrine({ piece, sale, onPiece, onRecharger }: {
                 disabled={geste.enCours || bloque !== null}
                 onClick={() => void geste.lancer('console_publier_piece', {})}
               >
-                {piece.premiere_piece
+                {piece.relecture_requise
                   ? t('pieces.console.vitrine.envoyer_relecture')
                   : s === 'retiree'
                     ? t('pieces.console.vitrine.remettre')
@@ -345,16 +389,22 @@ function MiseEnVitrine({ piece, sale, onPiece, onRecharger }: {
                   type="button"
                   className="btn-principal"
                   data-testid="relire-publier"
-                  disabled={geste.enCours || !atelierActif || photos === 0 || sale}
+                  disabled={geste.enCours || !atelierActif || photos === 0 || !piece.accord_valide || sale}
                   onClick={() => void geste.lancer('console_relire_piece', { p_decision: 'publier', p_motif: null })}
                 >
                   {t('pieces.console.vitrine.relire_publier')}
                 </button>
-                <button type="button" className="btn-secondaire" disabled={geste.enCours} onClick={() => setMotif('renvoyer')}>
-                  {t('pieces.console.vitrine.renvoyer')}
-                </button>
+                {boutonRenvoyer}
               </div>
               {sale ? <p className="text-sm text-bois/75">{t('pieces.console.vitrine.enregistrer_dabord')}</p> : null}
+            </>
+          ) : piece.peut_renvoyer ? (
+            // A changé la pièce depuis son envoi en relecture : ne la publie pas, peut la renvoyer.
+            <>
+              <p className="rounded-xl bg-fes/10 px-4 py-3 text-sm text-fes" data-testid="quatre-yeux">
+                {t('pieces.console.vitrine.quatre_yeux_modifiee')}
+              </p>
+              <div>{boutonRenvoyer}</div>
             </>
           ) : (
             <p className="rounded-xl bg-fes/10 px-4 py-3 text-sm text-fes" data-testid="quatre-yeux">
@@ -362,7 +412,7 @@ function MiseEnVitrine({ piece, sale, onPiece, onRecharger }: {
             </p>
           ))}
 
-        {(s === 'publiee' || s === 'a_relire') && motif === null ? (
+        {s === 'publiee' && motif === null ? (
           <div>
             <button type="button" className="btn-danger" disabled={geste.enCours} onClick={() => setMotif('retirer')}>
               {t('pieces.console.vitrine.retirer')}
@@ -465,6 +515,7 @@ function LigneHistorique({ ligne: l }: { ligne: LigneJournal }) {
           }}
         />
       </p>
+      <ValeursChangees details={l.details} />
       {motif ? (
         <p className="text-sm break-words text-bois/75">
           <Phrase cle="console.journal.motif" morceaux={{ motif: <bdi>{motif}</bdi> }} />
@@ -477,6 +528,45 @@ function LigneHistorique({ ligne: l }: { ligne: LigneJournal }) {
         </time>
       </p>
     </li>
+  )
+}
+
+/** Champs sensibles dont l'historique montre l'avant et l'après (R1 : ce que l'atelier a accepté). */
+const VALEURS_SUIVIES = ['prix_centimes', 'stock', 'mode_vente', 'delai_jours', 'etat', 'categorie'] as const
+
+function ValeursChangees({ details }: { details: LigneJournal['details'] }) {
+  const { t, i18n } = useTranslation()
+  const L = i18n.language
+  const valeurs = (details.valeurs ?? null) as Record<string, { avant: unknown; apres: unknown }> | null
+  const accord = (details.accord ?? null) as { note?: unknown } | null
+  const lisible = (champ: string, v: unknown): string => {
+    if (v === null || v === undefined) return '—'
+    if (champ === 'prix_centimes' && typeof v === 'number') return formaterDh(v, L)
+    if (champ === 'mode_vente' && typeof v === 'string') return t(`comptes.modes.${v}.titre`)
+    if (champ === 'etat' && typeof v === 'string') return t(`pieces.etats.${v}`)
+    if (champ === 'delai_jours' && typeof v === 'number') return formaterJours(v, L)
+    if (typeof v === 'number') return new Intl.NumberFormat(locale(L)).format(v)
+    return String(v)
+  }
+  const lignes = valeurs && typeof valeurs === 'object' ? VALEURS_SUIVIES.filter((c) => c in valeurs) : []
+  if (lignes.length === 0 && !(accord && typeof accord.note === 'string')) return null
+  return (
+    <ul className="mt-1 text-sm text-bois/80" data-testid="valeurs-changees">
+      {lignes.map((c) => (
+        <li key={c}>
+          {t('pieces.console.historique.valeur', {
+            champ: t(`pieces.console.historique.champs.${c}`),
+            avant: lisible(c, valeurs?.[c]?.avant),
+            apres: lisible(c, valeurs?.[c]?.apres),
+          })}
+        </li>
+      ))}
+      {accord && typeof accord.note === 'string' ? (
+        <li>
+          <Phrase cle="pieces.console.historique.accord" morceaux={{ note: <bdi>{accord.note}</bdi> }} />
+        </li>
+      ) : null}
+    </ul>
   )
 }
 

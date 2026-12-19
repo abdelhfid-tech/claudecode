@@ -201,8 +201,11 @@ describe('BM-04 · textes', () => {
     }
   })
 
-  it('chaque code d’erreur levé par la migration BM-04 a son texte dans les 5 langues', () => {
-    const sql = lireSources().migrations.find((m) => m.nom.includes('bm04'))!.sql
+  it('chaque code d’erreur levé par les migrations BM-04 a son texte dans les 5 langues', () => {
+    const sql = lireSources()
+      .migrations.filter((m) => m.nom.includes('bm04'))
+      .map((m) => m.sql)
+      .join('\n')
     const codes = new Set([...sql.matchAll(/raise exception '([a-z_]+)'/g)].map((m) => m[1]))
     // entier_json lève le code reçu : ceux de ses appels.
     for (const m of sql.matchAll(/entier_json\([^)]*'([a-z_]+)'\)/g)) codes.add(m[1])
@@ -227,7 +230,10 @@ describe('BM-04 · textes', () => {
       }
     }
     verifier('pieces', fr.pieces)
-    const sql = lireSources().migrations.find((m) => m.nom.includes('bm04'))!.sql
+    const sql = lireSources()
+      .migrations.filter((m) => m.nom.includes('bm04'))
+      .map((m) => m.sql)
+      .join('\n')
     for (const m of sql.matchAll(/raise exception '([a-z_]+)'/g)) verifier(`erreurs.${m[1]}`, (fr.erreurs as Record<string, string>)[m[1]])
     expect(fautes).toEqual([])
   })

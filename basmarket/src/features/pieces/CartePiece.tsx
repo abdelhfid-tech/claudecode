@@ -47,15 +47,15 @@ export function CartePiece({ piece: p, adresse, prioritaire = false }: { piece: 
           </Link>
         </h2>
         <p className="prix text-lg leading-tight">{formaterDh(p.prix_centimes, L)}</p>
-        <p className="truncate text-xs text-bois/75">
+        {/* L'atelier puis le souk, chacun sur sa ligne : le souk ne disparaît plus derrière « … ». */}
+        <p className="line-clamp-2 text-xs break-words text-bois/75" data-testid="carte-atelier">
           <bdi>{p.vendeur.nom_atelier}</bdi>
-          {souk ? (
-            <>
-              {' · '}
-              <bdi>{souk}</bdi>
-            </>
-          ) : null}
         </p>
+        {souk ? (
+          <p className="text-xs text-bois/75" data-testid="carte-souk">
+            <bdi>{souk}</bdi>
+          </p>
+        ) : null}
         {p.mode_vente === 'sur_commande' && p.delai_jours ? (
           <p className="text-xs text-fes">{t('pieces.carte.delai', { delai: formaterJours(p.delai_jours, L) })}</p>
         ) : null}

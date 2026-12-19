@@ -140,6 +140,8 @@ BM-04:
     - src/pages/Medina.tsx          # reprise de la coquille de BM-01
     - scripts/pieces-fictives.mjs   # écrit les illustrations du seed pour le bucket « pieces » de la préproduction
     - supabase/migrations/20261218000400_bm04_pieces_vitrine.sql
+    - supabase/migrations/20261218000410_bm04_relecture.sql   # corrections de relecture (quatre yeux, accord de l'atelier, vitrine éteinte, copie publique de l'original)
+    - supabase/tests/shim-stockage.sql   # schéma storage minimal pour tests/db/bm04-stockage.test.ts
     - tests/db/bm04-*.test.ts       # dont bm04-concurrence (vrai PostgreSQL, binaires par BASMARKET_PG_BIN)
     - tests/ui/bm04-*.test.{ts,tsx}
   sections:
@@ -156,6 +158,12 @@ BM-04:
   # Sur les fonctions de BM-03, remplacées (même signature) : cible_signalable, cible_est_a_moi, libelle_cible, retirer_cible (pièce),
   #   action_journal_reservee (actions « piece.* » et « atelier.presentation_modifiee » réservées à BM-04) ;
   #   tests/db/bm03-console.test.ts adapté (compteurs du seed, retrait d'une pièce désormais possible).
+  # Relecture de BM-04 (2026-12-18), adaptations minimales à confirmer par les gardiens de BM-01 et BM-03 :
+  #   src/lib/useRpc.ts : une erreur du serveur (autre qu'une coupure réseau) efface la lecture gardée (une pièce retirée ne reste pas affichée) ;
+  #   src/data/demo/pglite-backend.ts : la doublure du stockage applique chemin_photo_permis et photo_lisible au bucket « pieces » ;
+  #   console_tableau_de_bord (BM-03, même signature) : clé « pieces » (a_relire, a_relire_depuis) ; src/features/console/TableauDeBord.tsx,
+  #     types.ts, pages.ts (compteur de l'entrée Pièces), valeurs.ts (unité « px ») ; Console.tsx : menu « relative » (le texte sr-only de
+  #     la pastille débordait de la page sur téléphone).
   # Écriture des 4 tables : par les fonctions console_* seulement (équipe). Lecture directe : l'équipe, et le vendeur pour ce qui est à lui.
   # Le public ne lit que par vitrine_* (pieces_visibles : publiée, atelier vérifié avec le rôle vendeur, catégorie permise R6).
   # Photos : l'original n'est ni modifié ni supprimé (déclencheur et bucket sans règle update/delete) ; une photo se « retire » de la fiche.

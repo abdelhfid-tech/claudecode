@@ -156,6 +156,8 @@ export interface Reglage {
 export interface TableauDeBord {
   vendeurs: { en_attente: number; verifie: number; suspendu: number; attente_depuis: string | null }
   signalements: { ouverts: number; ouvert_depuis: string | null }
+  /** BM-04 : les pièces qui attendent une relecture (quatre yeux). */
+  pieces: { a_relire: number; a_relire_depuis: string | null }
   categories: { ouvertes: number; interdites: number }
   interrupteurs: { allumes: number; total: number }
   journal: LigneJournal[]

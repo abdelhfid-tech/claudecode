@@ -75,6 +75,12 @@ export function useRpc<T>(fonction: string | null, args: RpcArgs = {}, options: 
         setErreur(null)
       } else {
         if (cleLocale) oublierCache(cleLocale)
+        // Un refus du serveur (pièce retirée, atelier suspendu, accès retiré) :
+        // la réponse d'avant ne vaut plus, l'écran ne doit pas la montrer.
+        if (!estPanneReseau(e)) {
+          setDonnees(undefined)
+          setDepuisCache(false)
+        }
         setErreur(e instanceof ErreurMetier ? e : new ErreurMetier('erreur_inconnue'))
       }
     } finally {

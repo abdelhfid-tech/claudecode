@@ -106,11 +106,18 @@ commit;
     }
   })
 
+  // Depuis la relecture de BM-04 (migration 000410), publier demande l'accord de l'atelier (R1) :
+  // les brouillons du seed n'en ont pas encore.
+  const noterAccord = (id: string) =>
+    psql(`update public.pieces set accord_atelier_le = now(), accord_atelier_par = '${ADMIN}',
+            accord_atelier_note = 'Prix et fiche relus avec l''atelier (accord fictif de test).' where id = '${id}'`)
+
   it('une pièce envoyée pendant que la première de son atelier est publiée se décide après elle (pas de relecture en trop)', async () => {
     // Le Bazar Attarine n'a encore aucune pièce en vitrine (ce test passe en premier) : n° 21 attend la relecture ;
     // n° 23 (brouillon) reçoit une photo et sera envoyée au même moment par Salma.
     psql(`insert into public.photos (piece_id, ordre, vue, chemin_origine, chemin_optimisee, type_mime, largeur_px, hauteur_px)
           values ('${piece(23)}', 1, 'face', '${piece(23)}/essai/origine.svg', '${piece(23)}/essai/optimisee.svg', 'image/svg+xml', 1600, 1200)`)
+    noterAccord(piece(23))
     const premiere = session(
       MODERATEUR,
       `select public.console_relire_piece('${piece(21)}', 'publier', null, '${modifieLe(piece(21))}') \\g /dev/null
@@ -151,6 +158,7 @@ commit;
     psql(`update public.profils set roles = array_append(roles, 'vendeur') where id = '00000000-0000-4000-8000-000000000016' and not 'vendeur' = any (roles)`)
     psql(`insert into public.photos (piece_id, ordre, vue, chemin_origine, chemin_optimisee, type_mime, largeur_px, hauteur_px)
           values ('${id}', 1, 'face', '${id}/essai/origine.svg', '${id}/essai/optimisee.svg', 'image/svg+xml', 1600, 1200)`)
+    noterAccord(id)
     const lu = modifieLe(id)
     const publier = () => session(ADMIN, `select public.console_publier_piece('${id}', '${lu}') \\g /dev/null
 select pg_sleep(0.3) \\g /dev/null`)

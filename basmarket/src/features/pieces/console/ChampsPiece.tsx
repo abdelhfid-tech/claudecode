@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { LANGUES, direction, ressources } from '../../../i18n'
 import { dhEnCentimes, formaterDh } from '../../../lib/argent'
 import type { ModeVente, TypeVendeur } from '../../comptes/reperes'
-import { nomCategorie } from '../../console/format'
+import { formaterDate, nomCategorie } from '../../console/format'
 import { formaterDimensions, formaterPoids } from '../format'
 import { MATIERES, type LangueTexte } from '../types'
 import { ErreurChamp } from './commun'
@@ -23,7 +23,17 @@ function Legende({ children, aide }: { children: ReactNode; aide?: ReactNode }) 
  * Les champs d'une pièce (création et correction) : la pièce, son prix et sa
  * façon d'être vendue, puis les compléments pour l'expédition (export).
  */
-export function ChampsPiece({ saisie: s, onChange, erreurs, vendeur, categories, lecture = false }: {
+export interface AccordActuel {
+  le: string | null
+  parNom: string | null
+  note: string
+  /** L'accord noté vaut pour la version enregistrée. */
+  valide: boolean
+  /** La correction en cours le demande (pièce en vitrine ou à relire, prix ou fiche changés). */
+  requis: boolean
+}
+
+export function ChampsPiece({ saisie: s, onChange, erreurs, vendeur, categories, lecture = false, accord }: {
   saisie: Saisie
   onChange: (s: Saisie) => void
   /** Erreurs à montrer sous les champs (après une première tentative d'envoi). */
@@ -31,6 +41,8 @@ export function ChampsPiece({ saisie: s, onChange, erreurs, vendeur, categories,
   vendeur: { type: TypeVendeur; modes_vente: ModeVente[] } | null
   categories: CategorieListe[]
   lecture?: boolean
+  /** L'accord déjà noté pour cette pièce (absent à la création). */
+  accord?: AccordActuel
 }) {
   const { t, i18n } = useTranslation()
   const L = i18n.language
@@ -392,6 +404,46 @@ export function ChampsPiece({ saisie: s, onChange, erreurs, vendeur, categories,
               <span className="block text-sm text-bois/75">{t('pieces.console.champs.contact_alimentaire_aide')}</span>
             </span>
           </label>
+        </div>
+      </fieldset>
+
+      <fieldset disabled={lecture} className="carte grid content-start gap-3 md:col-span-2" data-testid="accord-atelier">
+        <Legende aide={t('pieces.console.accord.aide')}>{t('pieces.console.accord.titre')}</Legende>
+        {accord ? (
+          <p
+            data-testid="accord-actuel"
+            className={`rounded-xl px-4 py-3 text-sm ${accord.le && accord.valide ? 'bg-zellige/10 text-zellige-fonce' : 'bg-safran/20'}`}
+          >
+            {accord.le ? (
+              <>
+                {t('pieces.console.accord.actuel', { quand: formaterDate(accord.le, L), qui: accord.parNom ?? t('console.sans_nom') })}{' '}
+                <bdi className="font-medium">« {accord.note} »</bdi>
+                {accord.valide ? null : <span className="block font-medium">{t('pieces.console.accord.perime')}</span>}
+              </>
+            ) : (
+              t('pieces.console.accord.aucun')
+            )}
+          </p>
+        ) : null}
+        <div>
+          <label htmlFor={ids('accord').champ} className="mb-1 block font-medium">
+            {accord?.requis ? t('pieces.console.accord.label_requis') : t('pieces.console.accord.label')}
+          </label>
+          <textarea
+            id={ids('accord').champ}
+            className={`champ min-h-20 ${CHAMP_INACTIF}`}
+            dir="auto"
+            maxLength={BORNES.accord.max}
+            value={s.accord}
+            placeholder={t('pieces.console.accord.exemple')}
+            aria-describedby={erreurs.accord ? ids('accord').erreur : ids('accord').aide}
+            aria-invalid={erreurs.accord ? true : undefined}
+            onChange={(e) => maj({ accord: e.target.value })}
+          />
+          <p id={ids('accord').aide} className="mt-1 text-sm text-bois/75">
+            {t('pieces.console.accord.quand_requis')}
+          </p>
+          <ErreurChamp id={ids('accord').erreur} code={erreurs.accord} />
         </div>
       </fieldset>
     </>

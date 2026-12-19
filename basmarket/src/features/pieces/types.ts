@@ -119,6 +119,8 @@ export interface PhotoConsole {
   ordre: number
   vue: VuePhoto
   chemin_origine: string
+  /** Copie de l'original sans métadonnées (GPS, appareil), montrée à l'acheteur ; null pour les illustrations du seed. */
+  chemin_origine_publique: string | null
   chemin_optimisee: string
   chemin_vignette: string | null
   type_mime: string
@@ -175,6 +177,19 @@ export interface PieceConsole {
   relue_par: string | null
   publiee_le: string | null
   retiree_le: string | null
+  /** Dernier changement d'un champ couvert par l'accord de l'atelier (tout sauf le stock). */
+  contenu_modifie_le: string
+  /** Membres de l'équipe qui ont changé la pièce depuis son envoi en relecture (quatre yeux). */
+  modifiee_par_depuis_envoi: string[]
+  /** Renvoyée par un relecteur ou retirée après un signalement : repasse par la relecture. */
+  relecture_exigee: boolean
+  /** Accord de l'atelier sur le prix et la fiche (R1) : quand, comment, par qui. */
+  accord_atelier_le: string | null
+  accord_atelier_note: string
+  accord_atelier_par: string | null
+  accord_atelier_par_nom: string | null
+  /** L'accord noté vaut pour cette version (donné après la dernière correction). */
+  accord_valide: boolean
   categorie: { id: string; code: string; noms: Noms; ouverte_particuliers: boolean; interdite: boolean }
   vendeur: {
     id: string
@@ -192,10 +207,20 @@ export interface PieceConsole {
   relue_par_nom: string | null
   /** Vrai si son atelier n'a encore aucune pièce publiée : elle passera par la relecture. */
   premiere_piece: boolean
-  /** Faux pour qui l'a préparée ou envoyée (relecture à quatre yeux). */
+  /** La publier l'envoie en relecture (première pièce, ou relecture exigée). */
+  relecture_requise: boolean
+  /** Faux pour qui l'a préparée, envoyée ou changée depuis son envoi en relecture (quatre yeux). */
   peut_relire: boolean
-  /** En vitrine en ce moment (publiée, atelier vérifié, catégorie permise). */
+  /** Faux pour qui l'a préparée ou envoyée. */
+  peut_renvoyer: boolean
+  /** En vitrine en ce moment (publiée, atelier vérifié, façon de vendre proposée, catégorie permise). */
   visible: boolean
+  /** En stock à 0 : hors des listes, sa fiche reste joignable par son adresse. */
+  epuisee: boolean
+  /** Publiée mais cachée : pourquoi. */
+  raison_cachee: 'atelier' | 'categorie' | 'mode_vente' | null
+  /** L'interrupteur « vitrine » est allumé pour le public. */
+  vitrine_allumee: boolean
   photo_min_px: number
   photo_principale_petite: boolean
 }
@@ -219,6 +244,7 @@ export interface LignePieceConsole {
   cree_par_nom: string | null
   soumise_par_nom: string | null
   peut_relire: boolean
+  epuisee: boolean
   signalements_ouverts: number
 }
 

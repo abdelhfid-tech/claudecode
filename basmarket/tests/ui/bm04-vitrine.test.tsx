@@ -170,11 +170,12 @@ describe('BM-04 · critères d’acceptation (écrans de la vitrine)', () => {
     // Ni dans la Médina, ni en la cherchant.
     rendreApp(backendDeTest(db), '/')
     await screen.findByRole('link', { name: /Seau de hammam en cuivre martelé/ })
-    expect(screen.queryByText(/Lanterne en fer forgé/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Lanterne en laiton et verres/)).not.toBeInTheDocument()
     cleanup()
-    rendreApp(backendDeTest(db), '/?q=lanterne%20fer')
+    // « lanterne bougie » ne décrit que la n° 21 (« Livrée avec sa bougie ») : rien ne doit sortir.
+    rendreApp(backendDeTest(db), '/?q=lanterne%20bougie')
     expect(await screen.findByText(fr.pieces.vitrine.aucune)).toBeInTheDocument()
-    expect(screen.queryByText(/Lanterne en fer forgé/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Lanterne en laiton et verres/)).not.toBeInTheDocument()
   })
 })
 

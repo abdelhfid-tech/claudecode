@@ -19,3 +19,14 @@ export function nomPersonne(a: Pick<AtelierPublic, 'nom_maalem' | 'appellation'>
   if (a.appellation === 'maalem' || a.appellation === 'maalma') return t(`pieces.atelier.titre.${a.appellation}`, { nom: a.nom_maalem })
   return a.nom_maalem
 }
+
+/**
+ * Variante d'un texte selon qui vend (option « context » d'i18next) : l'atelier par
+ * défaut, « boutique » pour un commerçant, « particulier » pour une personne qui vend
+ * ses objets. Les clés <cle>_boutique et <cle>_particulier existent dans les 5 langues.
+ */
+export function contexteVendeur(type: AtelierPublic['type']): 'boutique' | 'particulier' | undefined {
+  if (type === 'commercant') return 'boutique'
+  if (type === 'particulier') return 'particulier'
+  return undefined
+}

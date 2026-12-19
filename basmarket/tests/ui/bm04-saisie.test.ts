@@ -138,9 +138,12 @@ describe('BM-04 · mise en forme sur la fiche', () => {
     expect(formaterPoids(0, 'fr')).toBeNull()
   })
 
-  it('les matières se lisent comme une phrase de la langue', () => {
-    expect(listeLisible(['Cuivre', 'Laiton', 'Verre'], 'fr')).toBe('Cuivre, Laiton et Verre')
-    expect(listeLisible(['Copper', 'Brass'], 'en')).toBe('Copper and Brass')
+  it('les matières se lisent comme une phrase de la langue (seul le premier mot garde sa majuscule)', () => {
+    expect(listeLisible(['Cuivre', 'Laiton', 'Verre'], 'fr')).toBe('Cuivre, laiton et verre')
+    expect(listeLisible(['Bois de cèdre', 'Laiton'], 'fr')).toBe('Bois de cèdre et laiton')
+    expect(listeLisible(['Copper', 'Brass'], 'en')).toBe('Copper and brass')
+    expect(listeLisible(['Cobre', 'Latón', 'Vidrio'], 'es')).toBe('Cobre, latón y vidrio')
+    expect(listeLisible(['ⵏⵏⵃⴰⵙ', 'ⵍⵊⴰⵊ'], 'zgh')).toBe('ⵏⵏⵃⴰⵙ, ⵍⵊⴰⵊ')
     expect(listeLisible(['نحاس أحمر', 'نحاس أصفر'], 'ar')).toBe('نحاس أحمر ونحاس أصفر')
     expect(listeLisible([], 'fr')).toBe('')
   })

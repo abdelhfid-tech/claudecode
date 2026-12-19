@@ -31,6 +31,11 @@ export interface Saisie {
   matieres: Matiere[]
   fragile: boolean
   contact_alimentaire: boolean
+  /**
+   * Accord de l'atelier sur le prix et la fiche (R1) : comment et avec qui il a
+   * été donné. Vide à chaque ouverture : chaque accord est noté et daté à part.
+   */
+  accord: string
 }
 
 export type ChampSaisie = keyof Saisie
@@ -58,7 +63,19 @@ export const BORNES = {
   dimension_mm: { min: 1, max: 10_000 },
   poids_g: { min: 1, max: 500_000 },
   description: 2000,
+  accord: { lettres: 5, max: 300 },
 } as const
+
+/** Les champs couverts par l'accord de l'atelier : tout ce que montre la fiche, sauf le stock. */
+const CHAMPS_COUVERTS: readonly ChampSaisie[] = [
+  'categorie', 'titre', 'description', 'langue_origine', 'origine_texte', 'prix', 'etat', 'mode_vente', 'delai',
+  'longueur', 'largeur', 'hauteur', 'poids', 'matieres', 'fragile', 'contact_alimentaire',
+]
+
+/** Vrai si un champ couvert par l'accord de l'atelier a changé entre deux saisies. */
+export function couvertsChanges(avant: Saisie, apres: Saisie): boolean {
+  return CHAMPS_COUVERTS.some((c) => JSON.stringify(avant[c]) !== JSON.stringify(apres[c]))
+}
 
 export function saisieVide(vendeur?: { type: TypeVendeur; modes_vente: ModeVente[] }): Saisie {
   return {
@@ -79,6 +96,7 @@ export function saisieVide(vendeur?: { type: TypeVendeur; modes_vente: ModeVente
     matieres: [],
     fragile: false,
     contact_alimentaire: false,
+    accord: '',
   }
 }
 
@@ -108,6 +126,7 @@ export function saisieDepuisPiece(p: PieceConsole, langue: string): Saisie {
     matieres: [...p.matieres],
     fragile: p.fragile,
     contact_alimentaire: p.contact_alimentaire,
+    accord: '',
   }
 }
 
@@ -134,8 +153,10 @@ export function rangerMatieres(m: readonly Matiere[]): Matiere[] {
 /**
  * Contrôle la saisie et construit l'objet pour le serveur. Les champs
  * facultatifs vides partent à null (le serveur efface la valeur).
+ * `accordRequis` : la pièce est en vitrine ou à relire et son prix ou sa fiche
+ * changent ; l'accord de l'atelier doit être noté dans le même geste.
  */
-export function lireSaisie(s: Saisie): { piece: Record<string, unknown>; erreurs: ErreursSaisie } {
+export function lireSaisie(s: Saisie, accordRequis = false): { piece: Record<string, unknown>; erreurs: ErreursSaisie } {
   const erreurs: ErreursSaisie = {}
   const titre = s.titre.trim().replace(/\s+/g, ' ')
   if (titre.length < BORNES.titre.min || titre.length > BORNES.titre.max || lettresEtChiffres(titre) < 3) {
@@ -179,12 +200,26 @@ export function lireSaisie(s: Saisie): { piece: Record<string, unknown>; erreurs
     if (mm === null || mm < BORNES.dimension_mm.min || mm > BORNES.dimension_mm.max) erreurs[champ] = 'dimension_invalide'
     piece[`${champ}_mm`] = mm
   }
+  // Longueur et largeur vont ensemble, la hauteur seulement avec elles
+  // (la vitrine n'affiche jamais une dimension isolée ; même règle côté serveur).
+  const [lo, la, ha] = [piece.longueur_mm, piece.largeur_mm, piece.hauteur_mm].map((v) => v !== null)
+  if ((lo !== la || (ha && !lo)) && !erreurs.longueur && !erreurs.largeur && !erreurs.hauteur) {
+    erreurs.longueur = 'dimensions_incompletes'
+  }
   if (!s.poids.trim()) {
     piece.poids_g = null
   } else {
     const g = lireEntier(s.poids)
     if (g === null || g < BORNES.poids_g.min || g > BORNES.poids_g.max) erreurs.poids = 'poids_invalide'
     piece.poids_g = g
+  }
+  const accord = s.accord.trim().replace(/\s+/g, ' ')
+  if (accord) {
+    if (lettresEtChiffres(accord) < BORNES.accord.lettres) erreurs.accord = 'accord_atelier_requis'
+    else if (accord.length > BORNES.accord.max) erreurs.accord = 'texte_trop_long'
+    piece.accord_atelier = accord
+  } else if (accordRequis) {
+    erreurs.accord = 'accord_atelier_requis'
   }
   return { piece, erreurs }
 }
@@ -199,7 +234,10 @@ export const CHAMP_DE_L_ERREUR: Record<string, ChampSaisie> = {
   mode_vente_non_propose: 'mode_vente',
   delai_invalide: 'delai',
   stock_invalide: 'stock',
+  dimension_invalide: 'longueur',
+  dimensions_incompletes: 'longueur',
   poids_invalide: 'poids',
+  accord_atelier_requis: 'accord',
   matiere_inconnue: 'matieres',
   matiere_en_double: 'matieres',
   categorie_inconnue: 'categorie',

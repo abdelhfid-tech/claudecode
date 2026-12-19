@@ -64,7 +64,7 @@ export const PAGES_CONSOLE: PageConsole[] = [
   {
     chemin: 'pieces',
     composant: lazy(() => import('../pieces/console/PiecesConsole')),
-    menu: { libelle: 'pieces.console.nav', icone: '🏺' },
+    menu: { libelle: 'pieces.console.nav', icone: '🏺', compteur: (t) => t.pieces?.a_relire ?? 0 },
   },
   { chemin: 'pieces/ateliers', composant: lazy(() => import('../pieces/console/AteliersPieces')) },
   { chemin: 'pieces/ateliers/:id', composant: lazy(() => import('../pieces/console/PresentationAtelier')) },

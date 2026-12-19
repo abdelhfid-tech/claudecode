@@ -127,7 +127,8 @@ update public.interrupteurs set allume = true where nom = 'signaler' and not all
 insert into public.pieces (
   id, vendeur_id, categorie_id, titre, description, langue_origine, origine_texte, prix_centimes, etat, mode_vente,
   delai_jours, stock, statut, motif_statut, longueur_mm, largeur_mm, hauteur_mm, poids_g, matieres, fragile,
-  contact_alimentaire, cree_le, cree_par, modifie_le, soumise_le, soumise_par, relue_le, relue_par, publiee_le, retiree_le
+  contact_alimentaire, cree_le, cree_par, modifie_le, soumise_le, soumise_par, relue_le, relue_par, publiee_le, retiree_le,
+  contenu_modifie_le, accord_atelier_le, accord_atelier_note, accord_atelier_par
 )
 select ('00000000-0000-4000-8000-0000000040' || lpad(x.n::text, 2, '0'))::uuid,
        ('00000000-0000-4000-8000-0000000010' || x.vendeur)::uuid,
@@ -143,7 +144,15 @@ select ('00000000-0000-4000-8000-0000000040' || lpad(x.n::text, 2, '0'))::uuid,
        case when x.publiee is not null or x.soumise is not null then '00000000-0000-4000-8000-0000000000a1'::uuid end,
        case when x.premiere then now() - x.publiee::interval end,
        case when x.premiere then '00000000-0000-4000-8000-0000000000a2'::uuid end,
-       now() - x.publiee::interval, now() - x.retiree::interval
+       now() - x.publiee::interval, now() - x.retiree::interval,
+       -- Accord de l'atelier sur le prix et la fiche (R1), noté à l'envoi ;
+       -- les brouillons n'en ont pas encore (fictif).
+       now() - x.cree::interval,
+       case when x.statut <> 'brouillon' then
+         case when x.publiee is not null then now() - x.publiee::interval - case when x.premiere then interval '3 hours' else interval '0' end
+              else now() - x.soumise::interval end end,
+       case when x.statut <> 'brouillon' then 'Prix et fiche relus avec l''atelier, sur place, en darija (accord fictif).' else '' end,
+       case when x.statut <> 'brouillon' then '00000000-0000-4000-8000-0000000000a1'::uuid end
   from (values
     -- Dinanderie Benjelloun (artisan, Seffarine)
     (1, '11', 'cuivre_laiton', 'صينية نحاسية منقوشة باليد، 60 سم',
@@ -233,9 +242,9 @@ select ('00000000-0000-4000-8000-0000000040' || lpad(x.n::text, 2, '0'))::uuid,
      'ar', 'vendeur', 280, 'neuf', 'en_stock', null, 5, 'brouillon', null, null, null, null, null, '{}', false, false,
      '2 days', null, false, null, null),
     -- Bazar Attarine (commerçant) : sa première pièce attend la relecture
-    (21, '17', 'cuivre_laiton', 'Lanterne en fer forgé et verres de couleur',
-     'Lanterne en fer forgé, verres de couleur, à poser ou à suspendre. Livrée avec sa bougie.',
-     'fr', 'vendeur', 390, 'neuf', 'en_stock', null, 6, 'a_relire', null, 200, 200, 450, 1600, '{fer,verre}', true, false,
+    (21, '17', 'cuivre_laiton', 'Lanterne en laiton et verres de couleur',
+     'Lanterne en laiton ajouré, verres de couleur, à poser ou à suspendre. Livrée avec sa bougie.',
+     'fr', 'vendeur', 390, 'neuf', 'en_stock', null, 6, 'a_relire', null, 200, 200, 450, 1600, '{laiton,verre}', true, false,
      '2 days', null, false, '20 hours', null),
     (22, '17', 'cuivre_laiton', 'Plateau en laiton gravé, 45 cm',
      'Plateau rond en laiton, gravé à la main d''une rosace. Sélectionné dans un atelier du souk Seffarine.',
@@ -334,6 +343,9 @@ select ('00000000-0000-4000-8000-0000000040' || lpad(x.n::text, 2, '0'))::uuid, 
     (2, 'fr', 'Lanterne en laiton ajouré, verres de couleur',
      'Lanterne en laiton ajouré à la main de motifs d''étoiles, verres de couleur. Faite sur commande en 21 jours environ.',
      'ia', false),
+    (3, 'fr', 'Théière traditionnelle en maillechort',
+     'Théière pour le thé à la menthe, faite main en maillechort et finement ciselée. Elle contient un litre environ ; sa poignée isolée reste froide. Lavage à la main, à l''eau tiède.',
+     'equipe', true),
     (3, 'en', 'Traditional nickel-silver teapot',
      'Teapot for Moroccan tea, handmade in nickel silver and finely engraved. Holds about one litre; the handle is insulated so it stays cool. Hand-wash in warm water.',
      'equipe', true),
@@ -443,10 +455,22 @@ select now() - x.il_y_a::interval, x.auteur_id::uuid, x.auteur_nom, x.auteur_rol
      'piece.retiree', '08', 'Ceinture en cuir tressé',
      '{"avant": "publiee", "apres": "retiree", "motif": "Photo floue : à reprendre avant de la remettre en vitrine (motif fictif).", "source": "console", "vendeur_id": "00000000-0000-4000-8000-000000001012", "seed": "bm04-3"}'),
     ('20 hours', '00000000-0000-4000-8000-0000000000a1', 'Salma Alaoui', array['acheteur', 'administrateur'],
-     'piece.envoyee_relecture', '21', 'Lanterne en fer forgé et verres de couleur',
+     'piece.envoyee_relecture', '21', 'Lanterne en laiton et verres de couleur',
      '{"avant": "brouillon", "apres": "a_relire", "vendeur_id": "00000000-0000-4000-8000-000000001017", "seed": "bm04-4"}')
   ) as x(il_y_a, auteur_id, auteur_nom, auteur_roles, action, n, libelle, details)
  where not exists (select 1 from public.journal j where j.details ->> 'seed' = x.details::jsonb ->> 'seed')
  order by now() - x.il_y_a::interval;
 
 update public.interrupteurs set allume = true where nom = 'vitrine' and not allume;
+
+-- Préproduction : le bucket « pieces » accepte aussi le SVG, pour les seules
+-- illustrations fictives (la production ne le reçoit pas : migration 000410).
+do $$
+begin
+  if to_regclass('storage.buckets') is not null then
+    execute $q$
+      update storage.buckets set allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml']
+       where id = 'pieces'
+    $q$;
+  end if;
+end $$;

@@ -13,6 +13,8 @@ export function useValeurLisible() {
     if (unite === 'centimes') return formaterDh(n, i18n.language)
     if (unite === 'jours') return formaterJours(n, i18n.language)
     if (unite === 'par_jour') return t('console.reglages.par_jour', { n: formaterNombre(n, i18n.language) })
-    return formaterNombre(n, i18n.language)
+    // Une autre unité traduite (« px » pour la photo principale, BM-04) suit le nombre.
+    const u = unite ? t(`console.reglages.unites.${unite}`, { defaultValue: '' }) : ''
+    return u ? `${formaterNombre(n, i18n.language)}\u00a0${u}` : formaterNombre(n, i18n.language)
   }
 }

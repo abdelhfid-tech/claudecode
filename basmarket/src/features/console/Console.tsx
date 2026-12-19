@@ -294,9 +294,12 @@ function Menu({ vertical = false, tableau }: { vertical?: boolean; tableau: Tabl
 
   const entrees = PAGES_CONSOLE.filter((p) => p.menu)
   return (
+    // relative : le texte « à traiter » réservé aux lecteurs d'écran (sr-only, en
+    // position absolue) reste dans le menu défilant ; sinon un onglet hors de
+    // l'écran (Pièces) élargissait toute la page sur téléphone.
     <nav
       aria-label={t('console.nav.titre')}
-      className={vertical ? 'flex-1 overflow-y-auto px-3 py-4' : 'overflow-x-auto px-3 pt-1 pb-2 [scrollbar-width:none]'}
+      className={vertical ? 'relative flex-1 overflow-y-auto px-3 py-4' : 'relative overflow-x-auto px-3 pt-1 pb-2 [scrollbar-width:none]'}
     >
       <ul className={vertical ? 'grid gap-1' : 'flex gap-2'}>
         {entrees.map((p) => {

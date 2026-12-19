@@ -92,6 +92,20 @@ export default function TableauDeBord() {
               : t('console.tableau.aucun_signalement')
           }
         />
+        {d.pieces ? (
+          <ATraiter
+            idTest="a-traiter-pieces"
+            vers="/console/pieces?statut=a_relire"
+            n={d.pieces.a_relire}
+            icone="🏺"
+            titre={t('pieces.console.tableau.a_relire')}
+            detail={
+              d.pieces.a_relire_depuis
+                ? t('pieces.console.tableau.plus_ancienne', { quand: depuis(d.pieces.a_relire_depuis, L) })
+                : t('pieces.console.tableau.aucune')
+            }
+          />
+        ) : null}
       </div>
 
       <h2 className="mt-8 mb-3 text-2xl">{t('console.tableau.la_place')}</h2>

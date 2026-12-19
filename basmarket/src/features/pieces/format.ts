@@ -38,8 +38,16 @@ export function formaterPoids(g: number | null, langue: string): string | null {
 /** « Cuivre, laiton et verre » (« et » de la langue) ; en amazigh, une simple liste. */
 export function listeLisible(elements: string[], langue: string): string {
   if (elements.length === 0) return ''
-  if (langue === 'zgh') return elements.join(', ')
-  return new Intl.ListFormat(locale(langue), { type: 'conjunction' }).format(elements)
+  // En français, en anglais et en espagnol, seul le premier mot de la liste garde sa
+  // majuscule (« Cuivre, laiton et verre », pas « Cuivre, Laiton et Verre ») ; l'arabe et
+  // le tifinagh n'ont pas de majuscules.
+  const morceaux = langue === 'fr' || langue === 'en' || langue === 'es' ? elements.map((e, i) => (i === 0 ? e : minusculeInitiale(e, langue))) : elements
+  if (langue === 'zgh') return morceaux.join(', ')
+  return new Intl.ListFormat(locale(langue), { type: 'conjunction' }).format(morceaux)
+}
+
+function minusculeInitiale(mot: string, langue: string): string {
+  return mot.charAt(0).toLocaleLowerCase(locale(langue)) + mot.slice(1)
 }
 
 /** Les noms des matières dans la langue (textes pieces.matieres.<code>, identiques à la table matieres). */

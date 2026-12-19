@@ -157,6 +157,11 @@ export default function PiecesConsole() {
                     {p.photos === 0 ? (
                       <span className="etiquette bg-brique/10 text-brique">{t('pieces.console.liste.sans_photo')}</span>
                     ) : null}
+                    {p.statut === 'publiee' && p.epuisee ? (
+                      <span className="etiquette bg-bois/10 text-bois" data-testid="liste-epuisee">
+                        {t('pieces.console.liste.epuisee')}
+                      </span>
+                    ) : null}
                     {p.signalements_ouverts > 0 ? (
                       <span className="etiquette bg-brique/10 text-brique">
                         <span aria-hidden="true">🚩</span>
